@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-024"
+  ],
+  "classification": "new regression repair on current main; not recovered historical source and not engineering acceptance",
+  "baseSha": "a3a16cbbb4f7dddb06fc6f7229e35a2d010dd3d8",
+  "branch": "agent/structure/fix-floor-connectivity-regression-20261218",
+  "changedFiles": [
+    "tests/structural/floor-connectivity-audit.test.mjs",
+    "docs/work-packages/WP-010/floor-connectivity-regression-repair-20261218.json"
+  ],
+  "observedFailures": [
+    {
+      "run": 50256497658,
+      "test": "four-floor connectivity, explicit missing spans, supports, split joints and revisions",
+      "error": "TypeError: assert.throws is not a function; runCases receives a callback assertion helper, not the strict assert module."
+    },
+    {
+      "run": 50256497658,
+      "test": "explicit four-floor support DOFs: locate free rigid translations with independent kinematic witnesses",
+      "error": "Unknown-DOF test retained expectedSupports while mutating actual supports, so the separate support-intent mismatch correctly made topologyReviewClear false."
+    }
+  ],
+  "repairs": [
+    "Use explicit try/catch and message predicate to assert malformed expected support intent rejection through the existing callback.",
+    "Clear expectedSupports in the isolated unknown-DOF kinematic case; dedicated expected-support tests remain unchanged."
+  ],
+  "verification": {
+    "workflowRun": 50256497658,
+    "artifactId": 17208933995,
+    "artifactSha256": "87bf7f466212d04578eb0acb42e822a4b6dece6d41fde169a913284224f6d337",
+    "tapSummary": {
+      "tests": 2770,
+      "pass": 2767,
+      "fail": 3
+    },
+    "targetedFailuresFixed": 2,
+    "remainingRootRegistrationFailures": [
+      "tests/hvac/equipment-port-fit.test.mjs",
+      "tests/source-adapters/multilevel-cad-evidence-index.test.mjs"
+    ],
+    "localExecution": "not available; no local pass claimed",
+    "required": "exact PR-head verify plus targeted node --test tests/structural/floor-connectivity-audit.test.mjs"
+  },
+  "scopeLimits": [
+    "Test-only repair; no production solver change.",
+    "No wall/slab/foundation coupling or four-storey overall analysis claim.",
+    "No real project acceptance."
+  ],
+  "integrationImpact": "No root test registration, shared contract, global workflow, release policy or deployment changes. Two remaining unregistered suites are outside this structural line and require integration-owner coordination."
+}
