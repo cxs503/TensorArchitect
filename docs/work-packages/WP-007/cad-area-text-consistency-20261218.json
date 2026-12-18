@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-18",
+  "workPackage": "WP-007/WP-016",
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-002",
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "a3a16cbbb4f7dddb06fc6f7229e35a2d010dd3d8",
+  "implementation": "New additive validation in the existing multilevel CAD evidence index; no historical ZIP bytes were recovered.",
+  "files": [
+    {
+      "path": "dist/core/source-adapters/multilevel-cad-evidence-index.js",
+      "bytes": 7569,
+      "blob": "043d02218295cb51de84d8ad56a596fb8c3c4a99"
+    },
+    {
+      "path": "tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+      "bytes": 4090,
+      "blob": "467bf1257d6070152896f1e2dbf5c228cb227d5d"
+    }
+  ],
+  "capability": "Extract exactly one metric area token from a visible area label and compare it with the normalized numeric field before allowing a reviewable source match. Room source provenance is now reported by wall/column/door/window counts; missing, duplicate, unsupported-kind and cross-level/frame references are isolated on the affected room and propagated to matched area labels rather than aborting the entire index.",
+  "syntheticCases": [
+    "decimal-comma m² accepted when consistent",
+    "missing metric area value isolated",
+    "multiple metric area values isolated",
+    "visible text and structured numeric field disagreement isolated",
+    "room source kinds counted independently",
+    "missing wall source isolated",
+    "duplicate and unsupported source references isolated",
+    "cross-level room source mismatch localized without aborting other rooms"
+  ],
+  "testCommand": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+  "execution": "Not executed locally in this environment; exact updated PR-head CI required.",
+  "limits": [
+    "Consumes normalized annotations only; no DWG/DXF parser",
+    "Does not reconstruct or author rooms",
+    "Does not generate quantities or approve design",
+    "No native CAD application edit-save-reopen evidence",
+    "No real-project acceptance",
+    "Source evidence classification does not infer geometry from entity types or reconstruct adjacency/topology."
+  ]
+}
