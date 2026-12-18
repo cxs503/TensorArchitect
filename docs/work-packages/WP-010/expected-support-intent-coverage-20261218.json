@@ -24,5 +24,20 @@
     "No stiffness, load-path, foundation, seismic, code compliance, or engineering approval is inferred."
   ],
   "privateData": "None; public synthetic fixtures only.",
-  "integration": "No shared contract, global registration, model schema, production project, merge, or deployment changes."
+  "integration": "No shared contract, global registration, model schema, production project, merge, or deployment changes.",
+  "prDeclarations": {
+    "workPackage": "WP-010",
+    "requirements": [
+      "REQ-013",
+      "REQ-014"
+    ],
+    "scenarios": [
+      "SCN-003",
+      "SCN-008"
+    ],
+    "evidence": [
+      "docs/work-packages/WP-010/expected-support-intent-coverage-20261218.json"
+    ],
+    "integrationImpact": "Extends the existing same-BIM floor audit so the project workflow can locate missing or changed reviewed support declarations before handing the mapped model to the existing structural analysis chain. No shared contract or registration changes."
+  }
 }
