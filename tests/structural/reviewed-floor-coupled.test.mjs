@@ -130,3 +130,57 @@ test('reviewed coupled request binds the invocation snapshot during asynchronous
  const next=await buildReviewedCoupledRequest(revised.audit,revised.conditions);
  check(next.request.cases[0].request.expectedModelSHA256!==actual.request.cases[0].request.expectedModelSHA256,'revised model was not recomputed');
 });
+
+import {verifyReviewedCoupledAudit} from '../../dist/core/structural/reviewed-floor-coupled.js';
+import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from '../../dist/core/structural/floor-connectivity-audit.js';
+
+// Public synthetic preview receipt; no fabricated actual BIM or whole-solve acceptance.
+async function interiorGateFixture(height,revision,offset=null){
+ const f=fixture(height,revision),a=f.audit;
+ const p={format:'tensorarchitect-project-structural-preview',schemaVersion:1,project:{id:'PUBLIC-COUPLED-INTERIOR',revision,sha256:a.projectSHA256},candidates:[],unsupported:[],geometryDraft:{nodes:[],memberAssignments:[]}};
+ const groups=a.nodes.map(n=>({nodeId:n.id,position:n.position.slice(),endpointIds:[],source:'Synthetic explicit joint'}));
+ const byId=id=>groups.find(g=>g.nodeId===id);
+ const add=(m,levelId,category)=>{
+  const start=byId(m.from).position,end=byId(m.to).position,from=m.id+'-I',to=m.id+'-J';
+  p.candidates.push({objectId:m.objectId,levelId,category,axis:{start:start.slice(),end:end.slice()}});
+  p.geometryDraft.nodes.push({id:from,position:start.slice()},{id:to,position:end.slice()});
+  p.geometryDraft.memberAssignments.push({id:m.id,objectId:m.objectId,from,to,materialId:null,sectionId:'S',localY:m.localY.slice()});
+  byId(m.from).endpointIds.push(from);byId(m.to).endpointIds.push(to);
+ };
+ for(const m of a.members)add(m,'L'+m.objectId[1],m.objectId.startsWith('C')?'column':'beam');
+ if(offset!==null){
+  groups.push({nodeId:'MID',position:[2,offset,2*height],endpointIds:[],source:'Synthetic branch endpoint'});
+  add({id:'M-BRANCH',objectId:'BRANCH',from:'MID',to:'N30',localY:[0,1,0]},'L2','beam');
+ }
+ p.previewSHA256=await hashJSON(p);
+ const supports=groups.map(g=>({nodeId:g.nodeId,restraints:Array(6).fill(g.nodeId.startsWith('N0')),source:'Explicit synthetic DOFs'}));
+ const input={expectedPreviewSHA256:p.previewSHA256,expectedProjectSHA256:p.project.sha256,toleranceM:1e-8,groups,supports,expectedBeams:a.floors.map((_,i)=>({levelId:'L'+(i+1),from:'N'+(i+1)+'0',to:'N'+(i+1)+'1',source:'Explicit synthetic frame schedule'}))};
+ const audit=await verifyAndAuditFloorConnectivity(p,input,p.project.sha256);
+ return {p,input,audit,digest:await hashJSON(audit)};
+}
+test('coupled receiving rejects unresolved exact or near interior joints in both revisions before solve',async()=>{
+ for(const [height,revision] of [[3,1],[3.2,2]]){
+  const clean=await interiorGateFixture(height,revision),ok=await verifyReviewedCoupledAudit(clean.p,clean.input,clean.digest);
+  check(ok.auditSHA256===clean.digest&&ok.audit.topologyReviewClear,'normal reviewed topology rejected');
+  for(const offset of [0,5e-9]){
+   const f=await interiorGateFixture(height,revision,offset);
+   // Reproduce the previous gate: basic audit is clear, digest valid, but no split.
+   check(f.audit.topologyReviewClear&&f.audit.issues.length===0,'old graph audit was not clear');
+   const receipt=await buildFloorConnectionReceiving(f.p,f.input,f.p.project.sha256);
+   check(receipt.interiorContacts.length===1,'expected one interior contact');
+   const c=receipt.interiorContacts[0];
+   check(c.nodeId==='MID'&&c.targetObjectId==='B2'&&c.targetLevelId==='L2'&&Math.abs(c.stationM-2)<1e-12&&Math.abs(c.projectionM[2]-2*height)<1e-12,'incorrect contact location');
+   let err;try{await verifyReviewedCoupledAudit(f.p,f.input,f.digest);}catch(e){err=e;}
+   check(err instanceof Error&&/Unresolved interior contact: MID -> B2 \(L2\) at 2 m/.test(err.message),'unresolved joint not rejected or located: '+String(err));
+  }
+  const off=await interiorGateFixture(height,revision,.001);
+  check((await verifyReviewedCoupledAudit(off.p,off.input,off.digest)).auditSHA256===off.digest,'off-axis geometry incorrectly rejected');
+  let stale;try{await verifyReviewedCoupledAudit(clean.p,clean.input,'0'.repeat(64));}catch(e){stale=e;}
+  check(stale instanceof Error&&/Stale reviewed topology digest/.test(stale.message),'stale review accepted');
+  const missing=await interiorGateFixture(height,revision);
+  missing.input.supports=missing.input.supports.filter(s=>s.nodeId!=='N40');
+  missing.audit=await verifyAndAuditFloorConnectivity(missing.p,missing.input,missing.p.project.sha256);
+  let unknown;try{await verifyReviewedCoupledAudit(missing.p,missing.input,await hashJSON(missing.audit));}catch(e){unknown=e;}
+  check(unknown instanceof Error&&/Explicit free or restrained DOFs required at N40/.test(unknown.message),'unknown DOF accepted');
+ }
+});
