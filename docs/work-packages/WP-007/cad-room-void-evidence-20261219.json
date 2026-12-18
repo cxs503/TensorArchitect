@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-19",
+  "workPackage": "WP-007",
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "parent": "31a2f269a4fe36fb41c612b8ac36599a1d154b5f",
+  "priorBlobs": [
+    "d11f63fd1f7d756c91f1a20e38cd34175cefd402",
+    "acd210c2890b76e3e880959f3f91883db0e47ee3"
+  ],
+  "scope": "New review-only normalized CAD boundary.holes extension; not historical recovery or native CAD authoring. Explicitly closed rings in metre XY frame; no geometry repair. 32 rings, 512 vertices per ring, 2048 total vertices. No shared model contract modified.",
+  "method": "Reuse ring validation, reject holes not strictly inside outer ring and holes overlapping/touching/nested; net area gross minus void area; classify void interior and edge separately; invert hole winding for solid-overlap checks. Invalid room boundary now isolates source evidence.",
+  "verification": {
+    "runtime": "Exact remote JS with import/export adapted in isolated V8, synchronous test bodies using limited assertion shim (JSON structural equality); NOT native Node runner or full CI.",
+    "nativeGitFailure": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD: Could not resolve host github.com",
+    "before": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "pass": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "pass": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "pass": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "pass": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "pass": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "pass": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "pass": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "pass": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "pass": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "pass": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "pass": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "pass": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "pass": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "pass": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "pass": true
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "pass": true
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "pass": true
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "pass": true
+      },
+      {
+        "name": "same-floor overlapping rooms isolate both labels even outside shared area, then clear on boundary revision",
+        "pass": true
+      },
+      {
+        "name": "coincident same-floor interiors are conflicts with either polygon winding at large offsets",
+        "pass": true
+      },
+      {
+        "name": "strict containment and inscribed boundary vertices are isolated even without crossing edges",
+        "pass": true
+      },
+      {
+        "name": "proper crossing of interiors is isolated when no vertices lie strictly inside",
+        "pass": true
+      },
+      {
+        "name": "adjacent edge, corner contact, concave notch and different floor do not create interior conflict",
+        "pass": true
+      },
+      {
+        "name": "closed void rings produce net area, preserve geometry and recompute after JSON save and reopen",
+        "pass": false,
+        "error": "Error: equal: undefined != 30"
+      },
+      {
+        "name": "labels in a void or on its edge cannot silently match the surrounding room",
+        "pass": false,
+        "error": "Error: equal: \"r1\" != null"
+      },
+      {
+        "name": "void ring order and winding do not change net area, including large coordinates",
+        "pass": false,
+        "error": "Error: equal: 50 != 40"
+      },
+      {
+        "name": "invalid void topology isolates only affected room, including malformed, open, touching and nested rings",
+        "pass": false,
+        "error": "Error: equal: true != false"
+      },
+      {
+        "name": "a room occupying the void does not overlap the surrounding solid, but extending through the void edge does",
+        "pass": false,
+        "error": "Error: equal: 0 != 2"
+      },
+      {
+        "name": "unclosed outer ring cannot be reviewable even if all source entity references are correct",
+        "pass": false,
+        "error": "Error: equal: \"reviewable-source-evidence\" != \"isolated-conflict\""
+      }
+    ],
+    "after": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "pass": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "pass": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "pass": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "pass": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "pass": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "pass": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "pass": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "pass": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "pass": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "pass": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "pass": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "pass": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "pass": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "pass": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "pass": true
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "pass": true
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "pass": true
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "pass": true
+      },
+      {
+        "name": "same-floor overlapping rooms isolate both labels even outside shared area, then clear on boundary revision",
+        "pass": true
+      },
+      {
+        "name": "coincident same-floor interiors are conflicts with either polygon winding at large offsets",
+        "pass": true
+      },
+      {
+        "name": "strict containment and inscribed boundary vertices are isolated even without crossing edges",
+        "pass": true
+      },
+      {
+        "name": "proper crossing of interiors is isolated when no vertices lie strictly inside",
+        "pass": true
+      },
+      {
+        "name": "adjacent edge, corner contact, concave notch and different floor do not create interior conflict",
+        "pass": true
+      },
+      {
+        "name": "closed void rings produce net area, preserve geometry and recompute after JSON save and reopen",
+        "pass": true
+      },
+      {
+        "name": "labels in a void or on its edge cannot silently match the surrounding room",
+        "pass": true
+      },
+      {
+        "name": "void ring order and winding do not change net area, including large coordinates",
+        "pass": true
+      },
+      {
+        "name": "invalid void topology isolates only affected room, including malformed, open, touching and nested rings",
+        "pass": true
+      },
+      {
+        "name": "a room occupying the void does not overlap the surrounding solid, but extending through the void edge does",
+        "pass": true
+      },
+      {
+        "name": "unclosed outer ring cannot be reviewable even if all source entity references are correct",
+        "pass": true
+      }
+    ],
+    "analyticalControls": [
+      "30-4=26 m2; JSON reload and edit hole area 4->6 gives 24 m2, stale label conflict until updated",
+      "50-4-6=40 m2 at 1e9 offset either winding",
+      "36-4=32 m2 surrounding room, 4 m2 void occupant no overlap, 6 m2 extending beyond hole isolates both"
+    ]
+  },
+  "limitations": [
+    "No native DXF/IFC edit and reopen; JSON serialization only",
+    "No proof of native receiving adapter wiring, full CI, production chain or actual project approval",
+    "No performance scaling or robust predicates beyond existing numeric tolerances",
+    "Root suite registration remains #463 integration owner; #371/#373 unchanged"
+  ],
+  "engineeringApproved": false,
+  "quantityEligible": false
+}

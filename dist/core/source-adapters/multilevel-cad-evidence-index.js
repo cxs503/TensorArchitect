@@ -6,33 +6,121 @@ const text=(v,n)=>{if(typeof v!=='string'||!v.trim()||v.length>160)bad(n+' inval
 const num=(v,n)=>{if(typeof v!=='number'||!Number.isFinite(v))bad(n+' invalid');return v};
 const index=(a,n)=>{const m=new Map();for(const x of list(a,n)){const id=text(x.id,n+' id');if(m.has(id))bad('duplicate '+n+' '+id);m.set(id,x)}return m};
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==='number'&&Number.isFinite(v));
-const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+// Translate to a local numerical origin before accumulating cross products; keep CAD coordinates unchanged.
+function signedArea(p){
+ const [ox,oy]=p[0];let sum=0,correction=0;
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const term=(a[0]-ox)*(b[1]-oy)-(b[0]-ox)*(a[1]-oy);const next=sum+term;correction+=Math.abs(sum)>=Math.abs(term)?(sum-next)+term:(term-next)+sum;sum=next}
+ return (sum+correction)/2;
+}
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 function onSegment(p,a,b){return Math.abs(cross(a,b,p))<=1e-9&&p[0]>=Math.min(a[0],b[0])-1e-9&&p[0]<=Math.max(a[0],b[0])+1e-9&&p[1]>=Math.min(a[1],b[1])-1e-9&&p[1]<=Math.max(a[1],b[1])+1e-9}
 function intersects(a,b,c,d){const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);return (x>1e-9&&y< -1e-9||x< -1e-9&&y>1e-9)&&(z>1e-9&&w< -1e-9||z< -1e-9&&w>1e-9)||onSegment(c,a,b)||onSegment(d,a,b)||onSegment(a,c,d)||onSegment(b,c,d)}
-function validateBoundary(b){obj(b,'boundary');const v=list(b.vertices,'vertices',512),issues=[];if(b.closed!==true||v.length<4||!v.every(point)||JSON.stringify(v[0])!==JSON.stringify(v.at(-1)))issues.push('not-explicitly-closed');if(issues.length)return {valid:false,issues,poly:[],area:null};const p=v.slice(0,-1);if(new Set(p.map(q=>q.join(','))).size<3)issues.push('fewer-than-three-distinct-vertices');for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<=1e-9)issues.push('zero-length-edge')}for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){if(j===i+1||i===0&&j===p.length-1)continue;if(intersects(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push('self-intersecting-boundary')}const a=area(p);if(!(a>1e-9))issues.push('zero-area-boundary');return {valid:issues.length===0,issues:[...new Set(issues)],poly:p,area:issues.length?null:a}}
+function validateRing(b){obj(b,'boundary');const v=list(b.vertices,'vertices',512),issues=[];if(b.closed!==true||v.length<4||!v.every(point)||JSON.stringify(v[0])!==JSON.stringify(v.at(-1)))issues.push('not-explicitly-closed');if(issues.length)return {valid:false,issues,poly:[],area:null};const p=v.slice(0,-1);if(new Set(p.map(q=>q.join(','))).size<3)issues.push('fewer-than-three-distinct-vertices');for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<=1e-9)issues.push('zero-length-edge')}for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){if(j===i+1||i===0&&j===p.length-1)continue;if(intersects(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push('self-intersecting-boundary')}const a=Math.abs(signedArea(p));if(!Number.isFinite(a))issues.push('non-finite-boundary-area');else if(!(a>1e-9))issues.push('zero-area-boundary');return {valid:issues.length===0,issues:[...new Set(issues)],poly:p,area:issues.length?null:a}}
 function contains(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],crossing=(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]),dot=(p[0]-a[0])*(p[0]-b[0])+(p[1]-a[1])*(p[1]-b[1]);if(Math.abs(crossing)<1e-9&&dot<=1e-9)return true;if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
+
+// Optional boundary.holes: explicitly closed XY rings in the same metre frame as the outer ring.
+// Interior voids must be disjoint, strictly inside the outer ring, and never touch any other ring.
+// This is review-only source geometry, not a repair, authoring or quantity approval.
+function ringsTouch(a,b){
+ return a.some((v,i)=>b.some((w,j)=>intersects(v,a[(i+1)%a.length],w,b[(j+1)%b.length])));
+}
+function validateBoundary(b){
+ const outer=validateRing(b);
+ if(!outer.valid)return {...outer,holes:[],grossArea:null,holeArea:null};
+ const raw=b.holes===undefined?[]:b.holes;
+ const issues=[],holes=[];let holeArea=0;
+ if(!Array.isArray(raw)||raw.length>32)return {...outer,valid:false,issues:['invalid-hole-list'],area:null,holes:[],grossArea:outer.area,holeArea:null};
+ if(raw.reduce((n,v)=>n+(Array.isArray(v)?v.length:0),b.vertices.length)>2048)
+  return {...outer,valid:false,issues:['too-many-boundary-vertices'],area:null,holes:[],grossArea:outer.area,holeArea:null};
+ for(const [i,v] of raw.entries()){
+  if(!Array.isArray(v)||v.length>512){issues.push('invalid-hole-ring:'+i);continue}
+  const hole=validateRing({closed:true,vertices:v});
+  if(!hole.valid){issues.push(...hole.issues.map(x=>'hole-'+i+':'+x));continue}
+  if(!hole.poly.every(p=>strictlyInside(p,outer.poly))||ringsTouch(outer.poly,hole.poly)){
+   issues.push('hole-not-strictly-inside:'+i);continue;
+  }
+  for(const prev of holes){
+   if(ringsTouch(prev.poly,hole.poly)||contains(prev.poly[0],hole.poly)||contains(hole.poly[0],prev.poly))
+    issues.push('hole-overlap-or-touch:'+prev.index+':'+i);
+  }
+  holes.push({...hole,index:i});holeArea+=hole.area;
+ }
+ const net=outer.area-holeArea;
+ if(!Number.isFinite(net)||net<=1e-9)issues.push('invalid-net-boundary-area');
+ return {...outer,valid:issues.length===0,issues,holes:holes.map(x=>x.poly),grossArea:outer.area,
+  holeArea:issues.length?null:holeArea,area:issues.length?null:net};
+}
+const onRing=(p,ring)=>ring.some((a,i)=>onSegment(p,a,ring[(i+1)%ring.length]));
+const onHole=(p,room)=>room.holes.some(r=>onRing(p,r));
+const containsRoom=(p,room)=>contains(p,room.poly)&&!room.holes.some(r=>strictlyInside(p,r));
+const strictlyInsideRoom=(p,room)=>strictlyInside(p,room.poly)&&!room.holes.some(r=>contains(p,r));
+// Boundary orientation is converted to the side occupied by the solid; holes invert it.
+function polygonBox(p){return [Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))]}
+function strictlyInside(p,poly){return !poly.some((a,i)=>onSegment(p,a,poly[(i+1)%poly.length]))&&contains(p,poly)}
+function interiorsOverlap(pRoom,qRoom){
+ const rings=room=>[room.poly,...room.holes].map((ring,i)=>({ring,sign:(i?-1:1)*Math.sign(signedArea(ring))}));
+ const pRings=rings(pRoom),qRings=rings(qRoom);
+ const opposite=(x,y)=>x>1e-9&&y< -1e-9||x< -1e-9&&y>1e-9;
+ for(const {ring:p,sign:ps} of pRings)for(const {ring:q,sign:qs} of qRings)
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+  for(let j=0;j<q.length;j++){const c=q[j],d=q[(j+1)%q.length];
+   const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
+   if(opposite(x,y)&&opposite(z,w))return true;
+   if([x,y,z,w].every(v=>Math.abs(v)<=1e-9)){
+    const k=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+    const common=Math.min(Math.max(a[k],b[k]),Math.max(c[k],d[k]))-Math.max(Math.min(a[k],b[k]),Math.min(c[k],d[k]));
+    if(common>1e-9&&ps*Math.sign(b[k]-a[k])===qs*Math.sign(d[k]-c[k]))return true;
+   }
+  }
+ }
+ // Midpoints cover an inscribed polygon whose vertices all lie on the other boundary.
+ const enters=(rings,room)=>rings.some(({ring:a})=>a.some((v,i)=>{const w=a[(i+1)%a.length];return strictlyInsideRoom(v,room)||strictlyInsideRoom([v[0]+(w[0]-v[0])/2,v[1]+(w[1]-v[1])/2],room)}));
+ return enters(pRings,qRoom)||enters(qRings,pRoom);
+}
+function isolateRoomOverlaps(prepared){
+ const groups=new Map();
+ for(const x of prepared){if(!x.valid)continue;const key=JSON.stringify([x.r.levelId,x.r.frameId]);const group=groups.get(key)||[];group.push({x,box:polygonBox(x.poly),sign:Math.sign(signedArea(x.poly))});groups.set(key,group)}
+ for(const group of groups.values()){group.sort((a,b)=>a.box[0]-b.box[0]||a.x.r.id.localeCompare(b.x.r.id));
+  for(let i=0;i<group.length;i++){const a=group[i];for(let j=i+1;j<group.length;j++){const b=group[j];if(b.box[0]>=a.box[2])break;
+   if(Math.min(a.box[3],b.box[3])<=Math.max(a.box[1],b.box[1]))continue;
+   if(interiorsOverlap(a.x,b.x)){
+    a.x.sourceIssues.push({code:'same-level-room-interior-overlap',otherRoomId:b.x.r.id});
+    b.x.sourceIssues.push({code:'same-level-room-interior-overlap',otherRoomId:a.x.r.id});
+   }
+  }}
+ }
+}
+
 const name=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
-function statedAreaFromText(value){const matches=[...value.normalize('NFKC').matchAll(/(\d+(?:[.,]\d+)?)\s*(?:m²|m2|㎡)/giu)];if(matches.length!==1)return {status:matches.length?'ambiguous':'missing',value:null};return {status:'found',value:Number(matches[0][1].replace(',','.'))}}
+function statedAreaFromText(value){const matches=[...value.normalize('NFKC').matchAll(/(?<![\w.,+\-−])((?:[+\-−]\s*)?\d+(?:[.,]\d+)?)\s*m2(?![\w])/giu)];if(matches.length!==1)return {status:matches.length?'ambiguous':'missing',value:null};return {status:'found',value:Number(matches[0][1].replace(/\s/g,'').replace('−','-').replace(',','.'))}}
 export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  obj(input,'input');if(!Number.isFinite(areaToleranceM2)||areaToleranceM2<0||areaToleranceM2>1)bad('area tolerance invalid');
  const levels=index(input.levels,'levels'),rooms=index(input.rooms,'rooms'),labels=index(input.labels,'labels'),entities=index(input.entities,'entities');
  for(const l of levels.values()){text(l.frameId,'frame');num(l.elevationM,'elevation')}
  for(const e of entities.values()){const l=levels.get(text(e.levelId,'entity level'));if(!l||l.frameId!==e.frameId)bad('entity level/frame mismatch '+e.id);if(!['wall','column','door','window','dimension','other'].includes(e.kind))bad('unsupported entity kind')}
  const prepared=[];
- for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});prepared.push({r,...boundary,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
+ for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});if(!boundary.valid)sourceIssues.push({code:'room-boundary-invalid',boundaryIssues:[...boundary.issues]});prepared.push({r,...boundary,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
+ isolateRoomOverlaps(prepared);
  const names=new Map();for(const r of rooms.values()){const k=r.levelId+'|'+name(text(r.name,'room name'));names.set(k,[...(names.get(k)||[]),r.id])}
+ for(const x of prepared){const ids=names.get(x.r.levelId+'|'+name(x.r.name));if(ids.length>1)x.sourceIssues.push({code:'duplicate-room-name',roomIds:[...ids].sort()})}
  const labelNames=new Map();for(const a of labels.values()){const k=a.levelId+'|'+a.frameId+'|'+name(text(a.text,'label text'));labelNames.set(k,[...(labelNames.get(k)||[]),a.id])}
  const rows=[];
  for(const a of labels.values()){const l=levels.get(text(a.levelId,'label level'));if(!l||l.frameId!==a.frameId)bad('label level/frame mismatch '+a.id);if(!point(a.point))bad('invalid label point '+a.id);const refs=list(a.sourceEntityIds??[],'label refs');for(const id of refs){const e=entities.get(text(id,'label ref'));if(!e)bad('missing label source entity '+id);if(e.levelId!==a.levelId||e.frameId!==a.frameId)bad('label source entity not on explicit level '+a.id)}
- const inside=prepared.filter(x=>x.valid&&x.r.frameId===a.frameId&&contains(a.point,x.poly)),same=inside.filter(x=>x.r.levelId===a.levelId),other=inside.filter(x=>x.r.levelId!==a.levelId),c=[];
+ const inside=prepared.filter(x=>x.valid&&x.r.frameId===a.frameId&&containsRoom(a.point,x)),same=inside.filter(x=>x.r.levelId===a.levelId),other=inside.filter(x=>x.r.levelId!==a.levelId),c=[];
  if(other.length)c.push({code:'wrong-level-spatial-overlap',roomIds:other.map(x=>x.r.id).sort()});
  if(same.length!==1)c.push({code:same.length?'ambiguous-room-containment':'no-room-containment',roomIds:same.map(x=>x.r.id).sort()});
  const chosen=same.length===1?same[0]:null;
+ const refSeen=new Set();for(const id of refs){if(refSeen.has(id))c.push({code:'duplicate-label-source-entity',entityId:id});refSeen.add(id)}
  const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
- if(chosen){for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const k=chosen.r.levelId+'|'+name(chosen.r.name);if((names.get(k)||[]).length>1)c.push({code:'duplicate-room-name',roomIds:[...names.get(k)].sort()});const stated=num(a.areaM2,'annotation area');if(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2)c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
+ if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=num(a.areaM2,'annotation area');if(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2)c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
  const duplicates=labelNames.get(a.levelId+'|'+a.frameId+'|'+name(a.text))||[];if(duplicates.length>1)c.push({code:'duplicate-area-label-text',labelIds:[...duplicates].sort()});
  rows.push({labelId:a.id,text:a.text,levelId:a.levelId,frameId:a.frameId,point:[...a.point],sourceEntityIds:[...refs].sort(),candidateRoomId:chosen?.r.id??null,roomSourceEntityIds:chosen?[...(chosen.r.sourceEntityIds??[])].sort():[],status:c.length?'isolated-conflict':'reviewable-source-match',conflicts:c})}
- const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
+ // Do not silently choose between independent visible area labels claiming one room.
+ const claims=new Map();for(const row of rows){if(row.candidateRoomId!==null){const group=claims.get(row.candidateRoomId)||[];group.push(row);claims.set(row.candidateRoomId,group)}}
+ for(const x of prepared){const group=claims.get(x.r.id)||[];if(group.length>1){
+  const issue={code:'multiple-area-labels-for-room',labelIds:group.map(y=>y.labelId).sort()};
+  x.sourceIssues.push(issue);for(const row of group){row.conflicts.push({...issue,roomId:x.r.id});row.status='isolated-conflict'}
+ }}
+ const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
  return {schemaVersion:1,units:'m',areaToleranceM2,rooms:roomRows,labels:rows,summary:{roomCount:roomRows.length,labelCount:rows.length,reviewable:rows.filter(x=>x.status==='reviewable-source-match').length,isolated:rows.filter(x=>x.status==='isolated-conflict').length},engineeringApproved:false,quantityEligible:false,scope:'Source index only: no topology reconstruction, room authoring, boundary repair, quantity approval or engineering acceptance.'}
 }

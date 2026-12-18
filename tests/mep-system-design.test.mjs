@@ -1,3 +1,4 @@
+import './hvac/equipment-port-fit.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {listMepSystemDesignTools,runMepSystemDesignTool,MEP_SYSTEM_DESIGN_LIMITS} from '../dist/core/mep-system-design.js';
