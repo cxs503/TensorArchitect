@@ -200,5 +200,147 @@
     },
     "engineeringApproved": false,
     "readyForConstruction": false
+  },
+  "interiorReceivingGateFollowup": {
+    "date": "2026-12-19",
+    "claim": 7850373122,
+    "baseSHA": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+    "previousHead": "0deaa7e253c6e15da81f3c295d5a129ae3fa7f41",
+    "sourceCommit": "906606cd68e2bab0216ae10eeb6662b63a46d3c9",
+    "testCommit": "05efa60dc20d90fb069442d27e9c944c6d0707de",
+    "sourceBlobsBefore": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "sha": "b99ccd0bc798c4a09ab8a4f02a2230e6bdb16bbf",
+        "bytes": 11911
+      },
+      {
+        "path": "tests/structural/reviewed-floor-coupled.test.mjs",
+        "sha": "556859d03cdd69320b5517849eecfff37ca00903",
+        "bytes": 11056
+      },
+      {
+        "path": "docs/work-packages/WP-010/reviewed-coupled-input-20261218.json",
+        "sha": "f47b1aef7e472bc99046e3be541fb586d8f1fcce",
+        "bytes": 9232
+      },
+      {
+        "path": "dist/core/production-data.js",
+        "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+        "bytes": 7162
+      },
+      {
+        "path": "dist/core/structural/floor-connectivity-audit.js",
+        "sha": "70ea168cac8890926cf9443f442d6079941d26d5",
+        "bytes": 16970
+      }
+    ],
+    "sourceAndTestAfter": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "sha": "4dbc34ed07cc9d31b99b65fea04d6e0ffeab016e",
+        "bytes": 12851
+      },
+      {
+        "path": "tests/structural/reviewed-floor-coupled.test.mjs",
+        "sha": "a455c5e31eda6a640376fdae5bd5d30cd1b67bb3",
+        "bytes": 15543
+      }
+    ],
+    "newImplementation": true,
+    "method": "Actual fetched production-data and floor-connectivity-audit functions and proposed coupled module executed in isolated ECMAScript; SHA256 adapter abc KAT, UTF8/JSON clone adapters; unexecuted imports not invoked. Existing synthetic fixture transformed into hash-verified preview, not actual native BIM workspace or full solver invocation.",
+    "priorFailure": "Old freshReviewedAudit only verifies basic graph audit and digest; all four contact fixtures pass that exact audit condition despite unresolved midpoint contact. No claim that whole old coupled solve was executed.",
+    "cases": [
+      {
+        "heightM": 3,
+        "revision": 1,
+        "offsetM": 0,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6
+        ],
+        "gapM": 0,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3,
+        "revision": 1,
+        "offsetM": 5e-9,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6
+        ],
+        "gapM": 5e-9,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3.2,
+        "revision": 2,
+        "offsetM": 0,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6.4
+        ],
+        "gapM": 0,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3.2,
+        "revision": 2,
+        "offsetM": 5e-9,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6.4
+        ],
+        "gapM": 5e-9,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      }
+    ],
+    "regression": {
+      "passed": 1,
+      "total": 1,
+      "normalRevisions": 2,
+      "exactAndNearContactsRejected": 4,
+      "offAxisAccepted": 2,
+      "staleDigestRejected": 2,
+      "unknownDofRejected": 2
+    },
+    "pending": [
+      "Native Node test runner and exact head CI",
+      "Full current BIM geometry replay",
+      "Explicit reviewed subdivision in coupled model not supported; fail closed, no inference",
+      "No actual engineering acceptance"
+    ],
+    "handoffNote": "Sequential source update succeeded; PR metadata temporarily lagged, so writes stopped and current branch/head re-read before publishing test/evidence. No overwrite of intervening commits.",
+    "engineeringApproved": false,
+    "readyForConstruction": false
   }
 }
