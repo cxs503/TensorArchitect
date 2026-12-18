@@ -4,7 +4,7 @@
 import {checkJSON,plain,hashJSON} from '../production-data.js';
 import {mapReviewedCoupledFrameTopology} from './reviewed-coupled-input.js';
 import {previewStructuralWorkflow} from '../project-structural-workflow.js';
-import {verifyAndAuditFloorConnectivity} from './floor-connectivity-audit.js';
+import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from './floor-connectivity-audit.js';
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 
@@ -69,15 +69,29 @@ export function checkReviewedCoupledTopology(audit,request){
  * require identical full calculation digest, not merely matching counts.
  * No result returned if any stage fails.
  */
+/** Reuse the established endpoint-to-member receiving audit before coupling.
+ * Interior connections require a reviewed, subdivided topology; this entry
+ * cannot infer a rigid joint or silently solve an unsplit member. */
+export async function verifyReviewedCoupledAudit(preview,auditInput,expectedAuditSHA256){
+ preview=snapshot(preview);auditInput=snapshot(auditInput);
+ const audit=await verifyAndAuditFloorConnectivity(preview,auditInput,preview.project.sha256);
+ const auditSHA256=await hashJSON(audit);
+ if(auditSHA256!==expectedAuditSHA256)fail('Stale reviewed topology digest');
+ const receiving=await buildFloorConnectionReceiving(preview,auditInput,preview.project.sha256);
+ if(receiving.interiorContacts.length){
+  const c=receiving.interiorContacts[0];
+  fail('Unresolved interior contact: '+c.nodeId+' -> '+c.targetObjectId+' ('+c.targetLevelId+') at '+c.stationM+' m; explicit subdivision required');
+ }
+ if(receiving.unresolvedDofs.length)fail('Explicit free or restrained DOFs required at '+receiving.unresolvedDofs[0].nodeId);
+ return {audit,auditSHA256};
+}
+
 async function freshReviewedAudit(workspace,review){
  if(!Array.isArray(review.objectIds)||!review.objectIds.length||new Set(review.objectIds).size!==review.objectIds.length)fail('Explicit unique frame object selection required');
  const preview=await previewStructuralWorkflow(workspace,{objectIds:review.objectIds});
  if(!preview.canApply||preview.candidates.length!==review.objectIds.length||
     review.objectIds.some(id=>!preview.candidates.some(c=>c.objectId===id)))fail('Selected frame objects not fully supported');
- const audit=await verifyAndAuditFloorConnectivity(preview,review.auditInput,preview.project.sha256);
- const auditSHA256=await hashJSON(audit);
- if(auditSHA256!==review.expectedAuditSHA256)fail('Stale reviewed topology digest');
- return {audit,auditSHA256};
+ return verifyReviewedCoupledAudit(preview,review.auditInput,review.expectedAuditSHA256);
 }
 
 async function finishReviewedCoupled(workspace,audit,auditSHA256,request,geometrySources){
