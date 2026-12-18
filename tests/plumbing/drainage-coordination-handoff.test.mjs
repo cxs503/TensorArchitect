@@ -102,7 +102,8 @@ test('CSV receiving preserves ordinary IDs and neutralizes formula-like strings 
 
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
+import {buildDrainageReviewPackage,verifyDrainageReviewPackage} from '../../dist/core/plumbing/drainage-review-package.js';
 import {buildDrainageCoordinationHandoff,buildDrainageCoordinationSchedule} from '../../dist/core/plumbing/drainage-coordination-handoff.js';
 
 test('current four-floor BIM drainage and clearance receipt: stale inputs, two revisions and CSV readback',async()=>{
@@ -196,6 +197,51 @@ test('current four-floor BIM drainage and clearance receipt: stale inputs, two r
   for(const key of ['projectSHA256','drainageInputSHA256','spaceInputSHA256','inputSHA256'])assert.equal(r[key],final.association[key]);
   assert.notEqual(r.projectSHA256,baseline.association.projectSHA256);
  }
+
+ // Reuse this actual canonical project and same conditions for editable review artifacts.
+ const packageInput={...structuredClone(resized),cuts:[{buildingId:b.id,axis:'x',positionM:25},{buildingId:b.id,axis:'x',positionM:100}]};
+ const originalInput={...structuredClone(raw),cuts:structuredClone(packageInput.cuts)};
+ const originalPackage=await buildDrainageReviewPackage(originalInput);
+ const review=await buildDrainageReviewPackage(packageInput);
+ assert.equal(review.association.inputSHA256,await hashJSON(packageInput));
+ assert.equal(review.association.projectSHA256,final.association.projectSHA256);
+ assert.equal(review.rows.length,8);
+ assert.equal(review.files.filter(f=>f.name.endsWith('.dxf')).length,6);
+ const manifest=JSON.parse(review.files.find(f=>f.name==='review-manifest.json').content);
+ assert.deepEqual(manifest.association,review.association);
+ assert.equal(manifest.fileIndex.length,review.files.length-1);
+ for(const f of manifest.fileIndex){
+  const actual=review.files.find(x=>x.name===f.name);
+  assert.ok(actual);assert.equal(actual.mime,f.mime);
+  assert.equal(f.sha256,await sha256(actual.content));
+ }
+ const packet={input:packageInput,files:review.files};
+ const received=await verifyDrainageReviewPackage(packet);
+ assert.equal(received.fileCount,review.files.length);
+ assert.equal(received.byteCount,review.files.reduce((n,f)=>n+Buffer.byteLength(f.content,'utf8'),0));
+ assert.equal(received.byteIdentityVerified,true);
+ assert.equal(received.engineeringApproved,false);assert.equal(received.readyForConstruction,false);
+ await assert.rejects(()=>verifyDrainageReviewPackage({input:packageInput,files:originalPackage.files}),/drainage receiving file mismatch/);
+ for(const change of [
+  p=>p.files.find(f=>f.name.endsWith('.dxf')).content+=' ',
+  p=>p.files.find(f=>f.name==='review-manifest.json').content+=' ',
+  p=>p.files.pop(),
+  p=>p.files.push({...p.files[0],name:'extra.dxf'}),
+  p=>p.files[0].mime='text/plain'
+ ]){
+  const altered=structuredClone(packet);change(altered);
+  await assert.rejects(()=>verifyDrainageReviewPackage(altered),/drainage receiving file mismatch/);
+ }
+ const mutable=structuredClone(packageInput),pending=buildDrainageReviewPackage(mutable);
+ mutable.cuts[0].positionM=1000;
+ mutable.drainageInput.project.bim.elements.find(e=>e.id==='P3').geometry.diameter=.18;
+ assert.deepEqual(await pending,review,'producer owns snapshot before async digest');
+ const mutablePacket=structuredClone(packet),pendingRead=verifyDrainageReviewPackage(mutablePacket);
+ mutablePacket.files[0].content+=' ';
+ mutablePacket.input.cuts[0].positionM=1000;
+ assert.deepEqual(await pendingRead,received,'receiver owns snapshot before async digest');
+ console.log('drainage review native receiving',JSON.stringify({fileCount:received.fileCount,byteCount:received.byteCount,rows:review.rows.length,manifestFiles:manifest.fileIndex.length,revision:review.association.projectSHA256,approved:received.engineeringApproved}));
+
  const peak=records.find(r=>r.conditionId==='peak'&&r.pipeId==='P3');
  near(Number(peak.capacityM3s),cap(.24));near(Number(peak.conservativeGapM),gap(.26));
  assert.equal(peak.hydraulicStatus,'solved');assert.equal(peak.status,'separated-by-declared-bound-gap');
