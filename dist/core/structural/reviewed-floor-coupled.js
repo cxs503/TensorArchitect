@@ -7,6 +7,7 @@ import {previewStructuralWorkflow} from '../project-structural-workflow.js';
 import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from './floor-connectivity-audit.js';
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
+import {replayRcMultiSurfaceFrame} from '../structural-detailing/rc-multi-surface-frame-replay.js';
 
 const fail=m=>{throw new RangeError(m);};
 // Validate the caller's JSON before cloning; capture all inputs synchronously
@@ -163,6 +164,26 @@ export async function runReviewedFloorCoupledFromConditions(workspace,review,con
  const {audit,auditSHA256}=await freshReviewedAudit(workspace,review);
  const built=await buildReviewedCoupledRequest(audit,conditions);
  const result=await finishReviewedCoupled(workspace,audit,auditSHA256,built.request,geometrySources);
- return {...result,conditionsSHA256:await hashJSON(conditions),memberPropertySources:built.memberPropertySources,zeroPrescribedSource:built.zeroPrescribedSource};
+ return {...result,conditionsSHA256:await hashJSON(conditions),combinationRequest:built.request,memberPropertySources:built.memberPropertySources,zeroPrescribedSource:built.zeroPrescribedSource};
 }
 
+/** Opt-in current BIM -> explicit coupled cases -> fresh discrete RC replay.
+ * Section/material/axis mapping and reinforcement patches must be provided.
+ * Preserve simultaneous signed actions; never synthesize an envelope vector.
+ * This is a sectional equilibrium candidate, not a capacity or code check.
+ */
+export async function runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,geometrySources,members){
+ members=snapshot(members);
+ const coupled=await runReviewedFloorCoupledFromConditions(workspace,review,conditions,geometrySources);
+ const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,
+  combinationRequest:coupled.combinationRequest,expectedCombinationInputSHA256:coupled.combinationInputSHA256,
+  expectedCombinationResultSHA256:coupled.combinationResultSHA256,members};
+ const replay=await replayRcMultiSurfaceFrame(replayRequest);
+ if(replay.sourceRevision!==coupled.sourceRevision||replay.sourceModelSHA256!==coupled.projectSHA256||
+    replay.combinationInputSHA256!==coupled.combinationInputSHA256||
+    replay.combinationResultSHA256!==coupled.combinationResultSHA256)fail('RC replay source binding failed');
+ return {format:'tensorarchitect-reviewed-floor-coupled-rc-result',schemaVersion:1,
+  projectId:coupled.projectId,sourceRevision:coupled.sourceRevision,projectSHA256:coupled.projectSHA256,
+  coupled,replayRequest,replay,replayRequestSHA256:await hashJSON(replayRequest),replaySHA256:await hashJSON(replay),
+  engineeringApproved:false,readyForConstruction:false,wholeBuildingVerified:false};
+}
