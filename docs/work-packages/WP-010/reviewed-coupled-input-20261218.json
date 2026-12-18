@@ -31,5 +31,32 @@
     "Registered four-storey full coupled numerical series reference and revised geometry recomputation, exact head CI, real BIM replay, professional acceptance"
   ],
   "engineeringApproved": false,
-  "readyForConstruction": false
+  "readyForConstruction": false,
+  "snapshotIsolationFollowup": {
+    "date": "2026-12-19",
+    "parentHead": "e5b9fb03dcbed1b9e58db667afd72de87bd260f4",
+    "priorClaimComment": 7845969989,
+    "implementation": "New narrow reconstruction from the current PR source and previous failure description; not recovered original local patch bytes. Synchronously check and clone workspace, review, request, conditions, geometry sources and audit at the three public async entries, before any await. Existing source/geometry/solver gates unchanged.",
+    "isolatedExecution": {
+      "environment": "ECMAScript isolate; exact fetched builder, mapper, shared JSON checking/canonicalization and existing four-storey fixture, extracted without imports. Environment adapter: JSON round-trip clone for the validated JSON-only fixture and actual SHA-256 implementation (abc known-answer passed); not Node native structuredClone/WebCrypto and not full solver.",
+      "before": {
+        "pass": 0,
+        "fail": 1,
+        "error": "invocation snapshot was changed by caller"
+      },
+      "after": {
+        "pass": 1,
+        "fail": 0
+      },
+      "checks": "Mutation of audit geometry, section area, assignment provenance, nodal load, plate load and combination factor immediately after invocation; full result equality against independent invocation, actual per-model digests, changed revision recomputation.",
+      "testedSourceSHA256": "77e7da0d6bd726c91919b8e81af0e0dc43f30bacdbea13ce8050fff2813be0c3",
+      "testedTestSHA256": "2360bcad56db8b8263f2c19df42ca4aa79bbf0a1586bd6622c38c1b96d3cea8a"
+    },
+    "pending": [
+      "Native Node regression on exact full module and complete solver/BIM replay; full precise head CI and root registration; real engineering review"
+    ],
+    "nativeGit": "git ls-remote failed DNS (128) on 2026-12-19",
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  }
 }
