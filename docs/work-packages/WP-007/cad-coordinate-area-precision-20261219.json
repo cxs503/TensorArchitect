@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-19",
+  "workPackage": "WP-007",
+  "sourceBase": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "parent": "5dabd54b9e5afe9ffb038876067053b84adeb83e",
+  "priorSourceBlob": "d80e3fc45ad2b4e50666faf3ff0c7cae6ad6f8f2",
+  "priorTestBlob": "cdf3158dde0cd75d1028aad30862b523da05607f",
+  "scope": "New numerical correction in existing normalized CAD evidence index; no old archive recovery, no native CAD authoring or approval.",
+  "method": "Translated-coordinate compensated shoelace; no change to original coordinates, units or thresholds. Nonfinite area is isolated.",
+  "verification": {
+    "runtime": "Isolated V8 execution of fetched exact UTF-8 JavaScript; export/import adapted only for execution; synchronous existing and appended test bodies with limited assertion shim. Not node --test, not full checkout or CI.",
+    "nativeGitFailure": "git ls-remote exit 128: Could not resolve host github.com",
+    "before": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "passed": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "passed": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "passed": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "passed": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "passed": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "passed": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "passed": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "passed": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "passed": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "passed": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "passed": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "passed": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "passed": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "passed": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "passed": false,
+        "error": "Error: null !== 20"
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "passed": false,
+        "error": "Error: null !== 18"
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "passed": false,
+        "error": "Error: null !== 20"
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "passed": false,
+        "error": "Error: true !== false"
+      }
+    ],
+    "after": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "passed": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "passed": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "passed": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "passed": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "passed": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "passed": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "passed": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "passed": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "passed": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "passed": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "passed": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "passed": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "passed": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "passed": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "passed": true
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "passed": true
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "passed": true
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "passed": true
+      }
+    ],
+    "analyticalReference": "5*4=20 m2; edited 6*4=24 m2; L polygon 6*2+2*3=18 m2; shared edge ambiguous",
+    "nodeCommand": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+    "fullCI": "Required by integration owner"
+  },
+  "engineeringApproved": false,
+  "quantityEligible": false,
+  "limitations": [
+    "No native CAD edit/save/reopen",
+    "No room topology reconstruction",
+    "No independent engineering acceptance",
+    "Coordinates must be representable in binary64",
+    "No new root registration"
+  ]
+}

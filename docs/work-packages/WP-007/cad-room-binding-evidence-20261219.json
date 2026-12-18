@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-19",
+  "scope": "Normalized CAD review-only source binding; no private geometry, native authoring or engineering approval",
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "parent": "f038a128653fc75bc2a04fcded6fd6ddb6c378ff",
+  "priorBlobs": [
+    "f919d2c1ea9b646c21de8375c55fcb5fba7d9ff8",
+    "9ce030235d28c961cc75eb7a82ff00076180848c"
+  ],
+  "claim": 7850349095,
+  "execution": "Exact UTF-8 remote source and synchronous test bodies executed with V8 Function, limited strict equality / JSON equality / throws assertion adapter; not native Node runner or full repository checkout. Reproduction: node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs (not run here).",
+  "before": {
+    "total": 33,
+    "passed": 29,
+    "assertions": 186,
+    "failures": [
+      {
+        "name": "single exterior boundary label cannot authorize a room match, move inside after save/reopen",
+        "pass": false,
+        "error": "equal: \"reviewable-source-match\" != \"isolated-conflict\""
+      },
+      {
+        "name": "same floor duplicate room name blocks both room source records without relying on any label",
+        "pass": false,
+        "error": "equal: \"reviewable-source-evidence\" != \"isolated-conflict\""
+      },
+      {
+        "name": "different visible labels claiming one room block both and room evidence, revision clears only after removing extra label",
+        "pass": false,
+        "error": "equal: 2 != 0"
+      },
+      {
+        "name": "duplicate label source IDs are localized while other floor remains reviewable",
+        "pass": false,
+        "error": "equal: \"reviewable-source-match\" != \"isolated-conflict\""
+      }
+    ]
+  },
+  "after": {
+    "total": 33,
+    "passed": 33,
+    "assertions": 202,
+    "failures": []
+  },
+  "decision": "Conservative one visible area label per candidate room; additional labels isolated for review, not deleted. Outer edge is not an interior point. Existing wrong-level label contract rejection unchanged. Duplicate names scoped to explicit floor. No shared schema change.",
+  "revision": "JSON serialize/reopen, move outer-edge label inside; rename same-floor room; remove extra label; deduplicate label source references; preserve other floor.",
+  "limitations": [
+    "No native CAD file edit, source segment alignment or physical opening host geometry; no full CI, shared registration or private acceptance.",
+    "JSON deep equality adapter differs from Node strict deep equality."
+  ]
+}
