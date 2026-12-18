@@ -1,0 +1,19 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "claim": 474,
+  "baseSHA": "e9a2335b9dd060b1dfefda35b2d64b5dfd0b36aa",
+  "scope": "Explicitly selected, planar rectangular INSERT. Two direct jamb returns, four rails at thirds and two endcaps. LINE or two-point straight unweighted LWPOLYLINE only. Width exceeds depth. Signed anisotropic XY scales, reversed returns and planar rotations allowed.",
+  "units": "Metres after header units or digest-bound independent frame evidence. Match tolerance 0.000001 m.",
+  "verification": {
+    "command": "python3 -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "localSubset": ["test_dxf_jamb_room_review.py", "test_dxf_opening_span_review.py", "test_dxf_outlined_swing.py", "test_dxf_window_return_review.py"],
+    "passed": 26,
+    "reference": "Analytical 2.4 m by 0.18 m fixture, independent trigonometric end points, reversed LINE direction, signed scales, explicit and provisional units, changed digest and project revision, frame mismatch, hidden, bulged, repeated, missing, displaced and non-planar entities.",
+    "initialFailure": "A zero-spacing repeated INSERT had effective mcount 1. Explicit row and column counts are now required to equal one. Original regression retained.",
+    "planning": "Map checked. Partial checkout lacks historical files. All 227 missing paths present in the base Git tree. Full plan verification left to exact-ref CI."
+  },
+  "engineeringApproved": false,
+  "physicalOpeningVerified": false,
+  "readyForConstruction": false,
+  "quantityEligible": false
+}
