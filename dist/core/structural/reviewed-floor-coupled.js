@@ -9,6 +9,9 @@ import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinatio
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 
 const fail=m=>{throw new RangeError(m);};
+// Validate the caller's JSON before cloning; capture all inputs synchronously
+// so an edit during an await cannot change the model or its provenance.
+const snapshot=value=>structuredClone(checkJSON(value));
 const vector=(a,b,n)=>Array.isArray(a)&&Array.isArray(b)&&a.length===n&&b.length===n&&a.every((v,i)=>v===b[i]);
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const source=v=>typeof v==='string'&&v.trim().length>0;
@@ -101,7 +104,7 @@ async function finishReviewedCoupled(workspace,audit,auditSHA256,request,geometr
 
 /** Existing full-request API, unchanged input and result contract. */
 export async function runReviewedFloorCoupled(workspace,review,request,geometrySources){
- checkJSON(review);checkJSON(request);checkJSON(geometrySources);
+ workspace=snapshot(workspace);review=snapshot(review);request=snapshot(request);geometrySources=snapshot(geometrySources);
  plain(review,['objectIds','auditInput','expectedAuditSHA256'],'coupled floor review');
  plain(geometrySources,['plateSources','wallSources','footingSources'],'coupled geometry sources');
  const {audit,auditSHA256}=await freshReviewedAudit(workspace,review);
@@ -113,7 +116,7 @@ export async function runReviewedFloorCoupled(workspace,review,request,geometryS
  * production entry below independently recomputes the current BIM audit.
  */
 export async function buildReviewedCoupledRequest(audit,conditions){
- checkJSON(audit);checkJSON(conditions);
+ audit=snapshot(audit);conditions=snapshot(conditions);
  plain(conditions,['expectedAuditSHA256','frame','memberProperties','zeroPrescribedSource','cases','combinations'],'coupled engineering conditions');
  if(conditions.expectedAuditSHA256!==await hashJSON(audit))fail('Stale engineering conditions: audit digest mismatch');
  const mapping=mapReviewedCoupledFrameTopology(audit,conditions.memberProperties,conditions.zeroPrescribedSource);
@@ -141,7 +144,7 @@ export async function buildReviewedCoupledRequest(audit,conditions){
  * are retained. No automatic material, surface tie, load or approval inference.
  */
 export async function runReviewedFloorCoupledFromConditions(workspace,review,conditions,geometrySources){
- checkJSON(review);checkJSON(conditions);
+ workspace=snapshot(workspace);review=snapshot(review);conditions=snapshot(conditions);geometrySources=snapshot(geometrySources);
  plain(review,['objectIds','auditInput','expectedAuditSHA256'],'coupled floor review');
  const {audit,auditSHA256}=await freshReviewedAudit(workspace,review);
  const built=await buildReviewedCoupledRequest(audit,conditions);
