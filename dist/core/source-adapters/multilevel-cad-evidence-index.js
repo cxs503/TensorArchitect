@@ -91,6 +91,61 @@ function isolateRoomOverlaps(prepared){
  }
 }
 
+
+// Explicit, normalized source face/opening witnesses only. Never infer a face from a wall axis.
+// entity.boundaryFaceSegmentsM: array of [startXY,endXY] in its existing metre frame.
+// room.boundaryWitnesses: references to source segment, outer ring (0) or hole (1..n), and edge.
+// Missing witness data is not a geometric validation; a declared but incomplete set fails closed.
+function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
+ if(r.boundaryWitnesses===undefined)return {status:'not-supplied',edges:[]};
+ const fail=(code,detail={})=>issues.push({code,...detail});
+ const start=issues.length;
+ if(!boundary.valid){fail('boundary-witness-invalid-room');return {status:'isolated-conflict',edges:[]}}
+ const raw=r.boundaryWitnesses;
+ if(!Array.isArray(raw)||raw.length>8192){fail('invalid-boundary-witness-list');return {status:'isolated-conflict',edges:[]}}
+ const rings=[boundary.poly,...boundary.holes],edges=rings.map(ring=>ring.map(()=>[])),seen=new Set();
+ for(const [witnessIndex,w] of raw.entries()){
+  if(!w||typeof w!=='object'||!Number.isInteger(w.ringIndex)||!Number.isInteger(w.edgeIndex)||!Number.isInteger(w.segmentIndex)||w.ringIndex<0||w.edgeIndex<0||w.segmentIndex<0||typeof w.entityId!=='string'){
+   fail('invalid-boundary-witness-reference',{witnessIndex});continue;
+  }
+  const {entityId,ringIndex,edgeIndex,segmentIndex}=w,detail={witnessIndex,entityId,ringIndex,edgeIndex,segmentIndex};
+  const key=JSON.stringify([entityId,segmentIndex,ringIndex,edgeIndex]);
+  if(seen.has(key)){fail('duplicate-boundary-witness',detail);continue}seen.add(key);
+  const ring=rings[ringIndex],e=entities.get(entityId);
+  if(!ring||edgeIndex>=ring.length){fail('boundary-witness-edge-not-found',detail);continue}
+  if(!e||!sourceIds.has(entityId)||e.levelId!==r.levelId||e.frameId!==r.frameId||!['wall','column','door','window'].includes(e.kind)){
+   fail('boundary-witness-source-mismatch',detail);continue;
+  }
+  const segments=e.boundaryFaceSegmentsM;
+  const seg=Array.isArray(segments)&&segments.length<=512?segments[segmentIndex]:null;
+  if(!Array.isArray(seg)||seg.length!==2||!seg.every(point)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9){
+   fail('invalid-boundary-witness-segment',detail);continue;
+  }
+  const a=ring[edgeIndex],b=ring[(edgeIndex+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+  if(!Number.isFinite(length)||!seg.every(q=>onSegment(q,a,b))){
+   fail('boundary-witness-segment-off-edge',detail);continue;
+  }
+  const k=Math.abs(dx)>=Math.abs(dy)?0:1,project=q=>Math.max(0,Math.min(length,(q[k]-a[k])/(b[k]-a[k])*length));
+  const u=project(seg[0]),v=project(seg[1]);
+  if(!Number.isFinite(u)||!Number.isFinite(v)||Math.abs(v-u)<=1e-9){fail('invalid-boundary-witness-span',detail);continue}
+  edges[ringIndex][edgeIndex].push({entityId,segmentIndex,fromM:Math.min(u,v),toM:Math.max(u,v)});
+ }
+ const rows=[];
+ for(const [ringIndex,ring] of rings.entries())for(const [edgeIndex,a] of ring.entries()){
+  const b=ring[(edgeIndex+1)%ring.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]),spans=edges[ringIndex][edgeIndex].sort((a,b)=>a.fromM-b.fromM||a.toM-b.toM||a.entityId.localeCompare(b.entityId)||a.segmentIndex-b.segmentIndex);
+  if(!Number.isFinite(length)){fail('boundary-witness-nonfinite-edge',{ringIndex,edgeIndex});continue}
+  let end=0,covered=0;const gaps=[];
+  for(const span of spans){
+   if(span.fromM>end+1e-9)gaps.push({fromM:end,toM:span.fromM});
+   covered+=Math.max(0,span.toM-Math.max(end,span.fromM));end=Math.max(end,span.toM);
+  }
+  if(length>end+1e-9)gaps.push({fromM:end,toM:length});
+  if(gaps.length)fail('boundary-witness-uncovered-edge',{ringIndex,edgeIndex,gaps});
+  rows.push({ringIndex,edgeIndex,lengthM:length,coveredLengthM:covered,gaps,spans});
+ }
+ return {status:issues.length===start?'complete-reviewable-geometry':'isolated-conflict',edges:rows};
+}
+
 const name=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 function statedAreaFromText(value){const matches=[...value.normalize('NFKC').matchAll(/(?<![\w.,+\-−])((?:[+\-−]\s*)?\d+(?:[.,]\d+)?)\s*m2(?![\w])/giu)];if(matches.length!==1)return {status:matches.length?'ambiguous':'missing',value:null};return {status:'found',value:Number(matches[0][1].replace(/\s/g,'').replace('−','-').replace(',','.'))}}
 export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
@@ -99,7 +154,7 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  for(const l of levels.values()){text(l.frameId,'frame');num(l.elevationM,'elevation')}
  for(const e of entities.values()){const l=levels.get(text(e.levelId,'entity level'));if(!l||l.frameId!==e.frameId)bad('entity level/frame mismatch '+e.id);if(!['wall','column','door','window','dimension','other'].includes(e.kind))bad('unsupported entity kind')}
  const prepared=[];
- for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});if(!boundary.valid)sourceIssues.push({code:'room-boundary-invalid',boundaryIssues:[...boundary.issues]});prepared.push({r,...boundary,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
+ for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});if(!boundary.valid)sourceIssues.push({code:'room-boundary-invalid',boundaryIssues:[...boundary.issues]});const boundaryWitness=reviewBoundaryWitnesses(r,boundary,entities,seen,sourceIssues);prepared.push({r,...boundary,boundaryWitness,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
  isolateRoomOverlaps(prepared);
  const names=new Map();for(const r of rooms.values()){const k=r.levelId+'|'+name(text(r.name,'room name'));names.set(k,[...(names.get(k)||[]),r.id])}
  for(const x of prepared){const ids=names.get(x.r.levelId+'|'+name(x.r.name));if(ids.length>1)x.sourceIssues.push({code:'duplicate-room-name',roomIds:[...ids].sort()})}
@@ -121,6 +176,6 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
   const issue={code:'multiple-area-labels-for-room',labelIds:group.map(y=>y.labelId).sort()};
   x.sourceIssues.push(issue);for(const row of group){row.conflicts.push({...issue,roomId:x.r.id});row.status='isolated-conflict'}
  }}
- const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
+ const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,boundaryWitness:x.boundaryWitness,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
  return {schemaVersion:1,units:'m',areaToleranceM2,rooms:roomRows,labels:rows,summary:{roomCount:roomRows.length,labelCount:rows.length,reviewable:rows.filter(x=>x.status==='reviewable-source-match').length,isolated:rows.filter(x=>x.status==='isolated-conflict').length},engineeringApproved:false,quantityEligible:false,scope:'Source index only: no topology reconstruction, room authoring, boundary repair, quantity approval or engineering acceptance.'}
 }

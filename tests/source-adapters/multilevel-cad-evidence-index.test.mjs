@@ -185,3 +185,66 @@ test('duplicate label source IDs are localized while other floor remains reviewa
  const a=run(x);assert.equal(a.labels[0].status,'isolated-conflict');assert.ok(a.labels[0].conflicts.some(c=>c.code==='duplicate-label-source-entity'&&c.entityId==='w1'));assert.equal(a.labels[1].status,'reviewable-source-match');
  x.labels[0].sourceEntityIds=['w1'];assert.equal(run(x).summary.reviewable,2);
 });
+
+const bindWitnesses=(x,room,sourceId,ringIndex,ring)=>{
+ const e=x.entities.find(e=>e.id===sourceId),segments=e.boundaryFaceSegmentsM??(e.boundaryFaceSegmentsM=[]);
+ room.boundaryWitnesses??=[];
+ for(let i=0;i<ring.length-1;i++){
+  const segmentIndex=segments.length;segments.push([ring[i],ring[i+1]]);
+  room.boundaryWitnesses.push({entityId:sourceId,segmentIndex,ringIndex,edgeIndex:i});
+ }
+};
+test('legacy evidence never claims actual boundary face coverage',()=>{
+ const r=run(fixture());assert.equal(r.rooms[0].boundaryWitness.status,'not-supplied');assert.equal(r.quantityEligible,false);
+});
+test('four synthetic floors explicitly bind outer faces and a hole without changing coordinates',()=>{
+ const x=fixture();for(const i of [3,4]){
+  x.levels.push({id:'L'+i,frameId:'F'+i,elevationM:(i-1)*3.2});
+  x.entities.push({id:'w'+i,kind:'wall',levelId:'L'+i,frameId:'F'+i});
+  x.rooms.push({id:'r'+i,name:'Office '+i,levelId:'L'+i,frameId:'F'+i,boundary:{closed:true,vertices:rect(0,0,5,4)},sourceEntityIds:['w'+i]});
+ }
+ x.rooms[0].boundary.holes=[rect(1,1,1,1)];x.labels[0].point=[3,2];x.labels[0].areaM2=19;x.labels[0].text='Office 01 19m2';
+ for(const room of x.rooms){bindWitnesses(x,room,'w'+room.levelId.slice(1),0,room.boundary.vertices);for(const [j,hole] of (room.boundary.holes??[]).entries())bindWitnesses(x,room,'w'+room.levelId.slice(1),j+1,hole)}
+ const before=JSON.stringify(x),r=run(x);assert.equal(JSON.stringify(x),before);
+ assert.ok(r.rooms.every(z=>z.boundaryWitness.status==='complete-reviewable-geometry'));
+ assert.equal(r.rooms[0].boundaryWitness.edges.length,8);assert.equal(r.rooms[0].boundaryAreaM2,19);
+ assert.equal(r.rooms[0].boundaryWitness.edges.reduce((n,e)=>n+e.coveredLengthM,0),22);
+ assert.equal(r.labels[0].status,'reviewable-source-match');assert.equal(r.engineeringApproved,false);
+});
+test('adjacent rooms share opposite-oriented face witnesses and finite door span completes an edge',()=>{
+ const x=fixture(),a=x.rooms[0],b={id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(5,0,5,4)},sourceEntityIds:['w1','d1']};x.rooms.push(b);
+ bindWitnesses(x,a,'w1',0,a.boundary.vertices);bindWitnesses(x,b,'w1',0,b.boundary.vertices);
+ const w=x.entities[0],d=x.entities[2];
+ w.boundaryFaceSegmentsM[1]=[[5,0],[5,1]];w.boundaryFaceSegmentsM[7]=[[5,4],[5,2]];
+ d.boundaryFaceSegmentsM=[[[5,1],[5,2]]];
+ for(const [room,edge] of [[a,1],[b,3]]){
+  room.boundaryWitnesses=room.boundaryWitnesses.filter(q=>q.edgeIndex!==edge);
+  room.boundaryWitnesses.push(...[1,7].map(segmentIndex=>({entityId:'w1',ringIndex:0,edgeIndex:edge,segmentIndex})),{entityId:'d1',ringIndex:0,edgeIndex:edge,segmentIndex:0});
+ }
+ const r=run(x);for(const i of [0,2]){
+  assert.equal(r.rooms[i].boundaryWitness.status,'complete-reviewable-geometry');
+  assert.equal(r.rooms[i].boundaryWitness.edges[i===0?1:3].coveredLengthM,4);
+  assert.equal(r.rooms[i].sourceEvidenceStatus,'reviewable-source-evidence');
+ }
+ d.boundaryFaceSegmentsM[0]=[[5,1],[5,1.5]];
+ const gap=run(x);for(const i of [0,2])assert.ok(gap.rooms[i].sourceEvidenceIssues.some(e=>e.code==='boundary-witness-uncovered-edge'));
+ assert.equal(gap.rooms[1].sourceEvidenceStatus,'reviewable-source-evidence');
+ const revised=JSON.parse(JSON.stringify(x));revised.entities[2].boundaryFaceSegmentsM[0]=[[5,1],[5,2]];
+ assert.ok([0,2].every(i=>run(revised).rooms[i].boundaryWitness.status==='complete-reviewable-geometry'));
+});
+test('displaced source face, duplicate witness and wrong floor are isolated with edge and entity IDs',()=>{
+ const x=fixture(),room=x.rooms[0];bindWitnesses(x,room,'w1',0,room.boundary.vertices);
+ x.entities[0].boundaryFaceSegmentsM[0]=[[0,0.5],[5,0.5]];
+ room.boundaryWitnesses.push({...room.boundaryWitnesses[1]},{entityId:'w2',ringIndex:0,edgeIndex:0,segmentIndex:0});
+ const r=run(x),issues=r.rooms[0].sourceEvidenceIssues;
+ assert.ok(issues.some(e=>e.code==='boundary-witness-segment-off-edge'&&e.entityId==='w1'&&e.edgeIndex===0));
+ assert.ok(issues.some(e=>e.code==='duplicate-boundary-witness'));assert.ok(issues.some(e=>e.code==='boundary-witness-source-mismatch'&&e.entityId==='w2'));
+ assert.equal(r.labels[0].status,'isolated-conflict');assert.equal(r.rooms[1].sourceEvidenceStatus,'reviewable-source-evidence');
+});
+test('moving a room edge invalidates stale source witnesses until the actual source geometry is revised',()=>{
+ const x=fixture(),room=x.rooms[0];bindWitnesses(x,room,'w1',0,room.boundary.vertices);
+ const revised=JSON.parse(JSON.stringify(x));revised.rooms[0].boundary.vertices=rect(0,0,6,4);revised.labels[0].text='Office 01 24m2';revised.labels[0].areaM2=24;
+ const stale=run(revised);assert.equal(stale.rooms[0].boundaryAreaM2,24);assert.equal(stale.rooms[0].boundaryWitness.status,'isolated-conflict');
+ revised.rooms[0].boundaryWitnesses=[];revised.entities[0].boundaryFaceSegmentsM=[];bindWitnesses(revised,revised.rooms[0],'w1',0,revised.rooms[0].boundary.vertices);
+ const current=run(JSON.parse(JSON.stringify(revised)));assert.equal(current.rooms[0].boundaryWitness.status,'complete-reviewable-geometry');assert.equal(current.labels[0].status,'reviewable-source-match');assert.equal(current.quantityEligible,false);
+});

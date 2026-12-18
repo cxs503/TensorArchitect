@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "parent": "421c4245b0d7576515fa35d040e86925aa3f99b9",
+  "scope": "Normalized explicit source-face witnesses only; no inference from wall axis, no native CAD authoring, no engineering approval",
+  "method": "Synchronous exact-source V8 with limited Node assertion adapter; not native Node runner or full CI",
+  "commands": [
+    "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs (required in full checkout; not executed here)"
+  ],
+  "before": {
+    "total": 38,
+    "passed": 33,
+    "assertions": 205,
+    "failures": [
+      {
+        "name": "legacy evidence never claims actual boundary face coverage",
+        "pass": false,
+        "error": "TypeError: Cannot read properties of undefined (reading 'status')"
+      },
+      {
+        "name": "four synthetic floors explicitly bind outer faces and a hole without changing coordinates",
+        "pass": false,
+        "error": "TypeError: Cannot read properties of undefined (reading 'status')"
+      },
+      {
+        "name": "adjacent rooms share opposite-oriented face witnesses and finite door span completes an edge",
+        "pass": false,
+        "error": "TypeError: Cannot read properties of undefined (reading 'status')"
+      },
+      {
+        "name": "displaced source face, duplicate witness and wrong floor are isolated with edge and entity IDs",
+        "pass": false,
+        "error": "Error: assert.ok failed"
+      },
+      {
+        "name": "moving a room edge invalidates stale source witnesses until the actual source geometry is revised",
+        "pass": false,
+        "error": "TypeError: Cannot read properties of undefined (reading 'status')"
+      }
+    ]
+  },
+  "after": {
+    "total": 38,
+    "passed": 38,
+    "assertions": 231,
+    "failures": []
+  },
+  "synthetic": "four floors, outer and hole rings, adjacent rooms with finite door span, gap, displaced source, duplicate and wrong floor, JSON save/reopen and 20 to 24 m2 revision",
+  "contract": "Optional entity.boundaryFaceSegmentsM and room.boundaryWitnesses in this local evidence index only. No evidence supplied is explicitly not-supplied. No shared schema or authoring changes.",
+  "limitations": [
+    "Source extractor must provide explicit face/opening segments in the same metre frame; centerlines do not qualify",
+    "No native CAD or BIM edit/reopen; integration owner #371/#373 and root registration #463",
+    "Existing geometric tolerances retained; no performance benchmark",
+    "Historical missing ZIP is not recovered"
+  ]
+}
