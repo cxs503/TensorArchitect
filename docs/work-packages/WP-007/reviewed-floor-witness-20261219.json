@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-19",
+  "base": "d4d123fa38646f56671b81d10ffe0db5100acb00",
+  "scope": "Existing admitted floor report -> existing source index -> digest-listed sidecar. Explicit outside face only, independent per-room, no opening/column or label inference.",
+  "method": "V8 exact-source synchronous limited assertion adapter (first attempt missing notDeepEqual; added missing assertion implementation and reran); not native Node test runner. Git DNS unavailable.",
+  "before": {
+    "total": 41,
+    "passed": 38,
+    "assertions": 231,
+    "failures": [
+      {
+        "name": "admitted report adapter preserves actual face path, placement and candidate-only area",
+        "pass": false,
+        "error": "ReferenceError: reviewAdmittedCADRoomFaces is not defined"
+      },
+      {
+        "name": "admitted report adapter does not invent a hole face or fill missing wall evidence",
+        "pass": false,
+        "error": "ReferenceError: reviewAdmittedCADRoomFaces is not defined"
+      },
+      {
+        "name": "reopened revised room report detects stale actual wall face instead of fitting it to room",
+        "pass": false,
+        "error": "ReferenceError: reviewAdmittedCADRoomFaces is not defined"
+      }
+    ]
+  },
+  "after": {
+    "total": 41,
+    "passed": 41,
+    "assertions": 245,
+    "failures": []
+  },
+  "required": [
+    "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+    "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Exact full CI"
+  ],
+  "limitations": [
+    "Sidecar digest bound by existing receipt; independent semantic recomputation from original source not performed by existing --verify",
+    "Existing admission, native model, shared registration and engineering eligibility unchanged",
+    "No actual native CAD receiving this run; no historical ZIP recovery"
+  ]
+}

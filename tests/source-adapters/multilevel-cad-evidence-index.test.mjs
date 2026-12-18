@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {indexMultilevelCADEvidence as run} from '../../dist/core/source-adapters/multilevel-cad-evidence-index.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {indexMultilevelCADEvidence as run,reviewAdmittedCADRoomFaces} from '../../dist/core/source-adapters/multilevel-cad-evidence-index.js';
 const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
 const fixture=()=>({levels:[{id:'L1',frameId:'F1',elevationM:0},{id:'L2',frameId:'F2',elevationM:3.2}],entities:[{id:'w1',kind:'wall',levelId:'L1',frameId:'F1'},{id:'c1',kind:'column',levelId:'L1',frameId:'F1'},{id:'d1',kind:'door',levelId:'L1',frameId:'F1'},{id:'w2',kind:'wall',levelId:'L2',frameId:'F2'}],rooms:[{id:'r1',name:'Office 01',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(0,0,5,4)},sourceEntityIds:['w1','c1','d1']},{id:'r2',name:'Office 02',levelId:'L2',frameId:'F2',boundary:{closed:true,vertices:rect(0,0,5,4)},sourceEntityIds:['w2']}],labels:[{id:'a1',text:'Office 01 20m2',areaM2:20,levelId:'L1',frameId:'F1',point:[2,2],sourceEntityIds:['w1']}]});
 test('two-level provenance includes wall, column and hosted door source IDs',()=>{const r=run(fixture());assert.equal(r.summary.reviewable,1);assert.deepEqual(r.labels[0].roomSourceEntityIds,['c1','d1','w1']);assert.equal(r.quantityEligible,false)});
@@ -247,4 +247,38 @@ test('moving a room edge invalidates stale source witnesses until the actual sou
  const stale=run(revised);assert.equal(stale.rooms[0].boundaryAreaM2,24);assert.equal(stale.rooms[0].boundaryWitness.status,'isolated-conflict');
  revised.rooms[0].boundaryWitnesses=[];revised.entities[0].boundaryFaceSegmentsM=[];bindWitnesses(revised,revised.rooms[0],'w1',0,revised.rooms[0].boundary.vertices);
  const current=run(JSON.parse(JSON.stringify(revised)));assert.equal(current.rooms[0].boundaryWitness.status,'complete-reviewable-geometry');assert.equal(current.labels[0].status,'reviewable-source-match');assert.equal(current.quantityEligible,false);
+});
+
+const admittedFixture=()=>{
+ const profile=rect(0,0,5,4).slice(0,-1),floor={levelId:'L1',elevation:0,translation:[6,5],room:{id:'R1',name:'Office'},sourceSHA256:'a'.repeat(64),reportSHA256:'b'.repeat(64),walls:[]};
+ const report={projectionEvidenceSHA256:'c'.repeat(64),roomWallReview:{roomBoundary:{profile,holes:[]},wallRecords:[]}};
+ for(let i=0;i<4;i++){
+  const paths=[['A',String(i)],['B',String(i)]],line=[profile[i],profile[(i+1)%4]];
+  floor.walls.push({id:'W'+i,linePaths:paths});
+  report.roomWallReview.wallRecords.push({linePaths:paths,sourceLines:[{projection:{pointsMetres:line.map(uvMetres=>({uvMetres}))}}],matches:[{localSide:'outside-room-side',ringIndex:0,edgeIndex:i}]});
+ }
+ return {floor,report};
+};
+test('admitted report adapter preserves actual face path, placement and candidate-only area',()=>{
+ const {floor,report}=admittedFixture(),before=JSON.stringify({floor,report});
+ const q=reviewAdmittedCADRoomFaces(floor,report);
+ assert.equal(q.evidence.boundaryWitness.status,'complete-reviewable-geometry');assert.equal(q.evidence.boundaryAreaM2,20);
+ assert.deepEqual(q.sourceBindings[0].segmentM,[[6,5],[11,5]]);assert.deepEqual(q.sourceBindings[0].handlePath,['A','0']);
+ assert.equal(q.areaLabelEvidence,'not-supplied');assert.equal(q.quantityEligible,false);assert.equal(JSON.stringify({floor,report}),before);
+});
+test('admitted report adapter does not invent a hole face or fill missing wall evidence',()=>{
+ const {floor,report}=admittedFixture();report.roomWallReview.roomBoundary.holes=[rect(1,1,1,1).slice(0,-1)];floor.walls.pop();
+ const q=reviewAdmittedCADRoomFaces(floor,report);
+ assert.equal(q.evidence.boundaryAreaM2,19);assert.equal(q.evidence.boundaryWitness.status,'isolated-conflict');
+ assert.ok(q.evidence.sourceEvidenceIssues.some(x=>x.code==='boundary-witness-uncovered-edge'&&x.ringIndex===1));
+ assert.equal(q.sourceBindings.length,3);
+});
+test('reopened revised room report detects stale actual wall face instead of fitting it to room',()=>{
+ const {floor,report}=JSON.parse(JSON.stringify(admittedFixture()));
+ report.roomWallReview.roomBoundary.profile=rect(0,0,6,4).slice(0,-1);
+ const q=reviewAdmittedCADRoomFaces(floor,report);
+ assert.equal(q.evidence.boundaryAreaM2,24);assert.equal(q.evidence.boundaryWitness.status,'isolated-conflict');
+ const p=report.roomWallReview.roomBoundary.profile;
+ report.roomWallReview.wallRecords.forEach((w,i)=>w.sourceLines[0].projection.pointsMetres=[p[i],p[(i+1)%4]].map(uvMetres=>({uvMetres})));
+ assert.equal(reviewAdmittedCADRoomFaces(floor,report).evidence.boundaryWitness.status,'complete-reviewable-geometry');
 });

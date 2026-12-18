@@ -1,4 +1,5 @@
 /** Admitted DXF review -> existing native BIM; no inference of engineering approval. */
+import {reviewAdmittedCADRoomFaces} from './multilevel-cad-evidence-index.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {applyAuthoringCommands} from '../bim-authoring-commands.js';
 import {listBimObjects,exportBimScheduleCSV,exportBimQuantitiesCSV,bimQuantities} from '../bim-model.js';
@@ -95,7 +96,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
   await sha(projectText,admission.projectSHA256,'Current project');
   require(project.bim&&admission.projectId===project.id&&admission.projectRevision===project.revision&&text(admission.reference),'Current BIM identity or admission reference missing');
   require(Array.isArray(admission.floors)&&admission.floors.length>0&&admission.floors.length<=20&&inputs.length===admission.floors.length,'Explicit floor inputs required');
-  const commands=[],mapping=[],omissions=[],usedIds=new Set(),levels=new Map();
+  const commands=[],mapping=[],omissions=[],boundarySourceEvidence=[],usedIds=new Set(),levels=new Map();
   const add=(collection,value)=>{require(id(value.id)&&!usedIds.has(value.id),'Invalid or duplicate admitted ID');usedIds.add(value.id);commands.push({op:'add',collection,value});};
   for(const [i,f] of admission.floors.entries()){
     fields(f,'sourceSHA256 reportSHA256 levelId elevation translation reference room walls openings');
@@ -184,6 +185,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
       }
       selectedOpenings.add(key(o.jambLinePaths));
     }
+    boundarySourceEvidence.push(reviewAdmittedCADRoomFaces(f,r));
     omissions.push({...bind,...(shared?{roomId:f.room.id}:{}),walls:rw.wallRecords.filter(x=>!hosts.has(key(x.linePaths))).map(x=>({linePaths:x.linePaths,reason:'not admitted'})),openings:r.openingRecords.filter(x=>!selectedOpenings.has(key(x.jambLinePaths))).map(x=>({jambLinePaths:x.jambLinePaths,status:x.status,reason:'not admitted'})),sourceOmissions:room.sourceOmissions,unselectedBoundaryGeometry:room.selectionScope.unselectedGeometry});
   }
   if(revising){
@@ -240,6 +242,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     'Admitted object level disagrees with source mapping');
   const modelText=JSON.stringify(model,null,2)+'\n',report=bimQuantities(model,{objectIds:[...ids]});
   const files=[{name:'model.json',content:modelText},{name:'model.ifc',content:exportBIMIFC(model)},{name:'objects.csv',content:exportBimScheduleCSV(model)},{name:'quantities.csv',content:exportBimQuantitiesCSV(model)},{name:'admitted-quantities.json',content:JSON.stringify(report,null,2)+'\n'},...drawings.files];
+  files.push({name:'cad-boundary-source-evidence.json',content:JSON.stringify({schemaVersion:1,projectId:model.id,projectRevision:model.revision,modelSHA256:await sha256(modelText),admissionSHA256,rooms:boundarySourceEvidence,engineeringApproved:false,quantityEligible:false,scope:'Review-only per admitted room; no label, opening, column, cross-room or professional acceptance inference.'},null,2)+'\n'});
   validateFileNames(files);
   const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(revising?{revisionOfSourceMapSHA256:admission.revisionOfSourceMapSHA256}:{}),...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(revising?['Controlled same-identity floor revision; no approval or cross-discipline acceptance inherited.']:['Admission requires previously unmodeled architectural target floors.']),...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'source-map.json',content:JSON.stringify(manifest,null,2)+'\n'});

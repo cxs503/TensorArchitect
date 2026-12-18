@@ -179,3 +179,30 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,boundaryWitness:x.boundaryWitness,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
  return {schemaVersion:1,units:'m',areaToleranceM2,rooms:roomRows,labels:rows,summary:{roomCount:roomRows.length,labelCount:rows.length,reviewable:rows.filter(x=>x.status==='reviewable-source-match').length,isolated:rows.filter(x=>x.status==='isolated-conflict').length},engineeringApproved:false,quantityEligible:false,scope:'Source index only: no topology reconstruction, room authoring, boundary repair, quantity approval or engineering acceptance.'}
 }
+/** Review evidence from an explicitly admitted, digest-checked DXF report.
+ * Caller must first perform the existing reviewed-floor-delivery admission.
+ * No inferred faces, opening geometry or engineering approval.
+ */
+export function reviewAdmittedCADRoomFaces(floor,report){
+ const rw=report.roomWallReview,room=rw.roomBoundary,frameId=floor.levelId+'|'+floor.room.id;
+ const place=p=>p.map((v,j)=>v+floor.translation[j]);
+ const closed=ring=>[...ring.map(place),place(ring[0])];
+ const entities=[],boundaryWitnesses=[],sourceBindings=[];
+ for(const w of floor.walls){
+  const row=rw.wallRecords.find(q=>JSON.stringify(q.linePaths)===JSON.stringify(w.linePaths));
+  if(!row||row.matches.length!==1||row.matches[0].localSide!=='outside-room-side')continue;
+  const match=row.matches[0],face=row.sourceLines[0];
+  const segment=face.projection.pointsMetres.map(p=>place(p.uvMetres));
+  entities.push({id:w.id,kind:'wall',levelId:floor.levelId,frameId,boundaryFaceSegmentsM:[segment]});
+  boundaryWitnesses.push({entityId:w.id,ringIndex:match.ringIndex,edgeIndex:match.edgeIndex,segmentIndex:0});
+  sourceBindings.push({entityId:w.id,handlePath:row.linePaths[0],segmentM:segment,ringIndex:match.ringIndex,edgeIndex:match.edgeIndex});
+ }
+ const result=indexMultilevelCADEvidence({levels:[{id:floor.levelId,frameId,elevationM:floor.elevation}],entities,
+  rooms:[{id:floor.room.id,name:floor.room.name,levelId:floor.levelId,frameId,
+   boundary:{closed:true,vertices:closed(room.profile),holes:room.holes.map(closed)},sourceEntityIds:entities.map(e=>e.id),boundaryWitnesses}],labels:[]});
+ return {roomId:floor.room.id,levelId:floor.levelId,frameId,sourceSHA256:floor.sourceSHA256,
+  reportSHA256:floor.reportSHA256,projectionEvidenceSHA256:report.projectionEvidenceSHA256,
+  translationM:[...floor.translation],sourceBindings,evidence:result.rooms[0],
+  areaLabelEvidence:'not-supplied',openingAndColumnEvidence:'not-evaluated-by-this-adapter',
+  crossRoomEvidence:'not-evaluated-by-this-adapter',engineeringApproved:false,quantityEligible:false};
+}
