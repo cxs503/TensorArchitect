@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-18",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "claim": 7844402697,
+  "implementation": "New correction to existing #461, not recovery of missing ZIP. NFKC metric area token boundaries, signed value retained rather than silently stripping sign. Same-floor duplicate fixture corrected, both original assertions preserved; different explicit floors positive control.",
+  "files": [
+    {
+      "path": "dist/core/source-adapters/multilevel-cad-evidence-index.js",
+      "originalBlob": "962676b22afb1f0cf35b5ea3f9a01534d4429145",
+      "targetBlob": "d80e3fc45ad2b4e50666faf3ff0c7cae6ad6f8f2",
+      "bytes": 8527
+    },
+    {
+      "path": "tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+      "originalBlob": "70319fc6a0d774b753fdfc31679975d9ebf104fc",
+      "targetBlob": "cdf3158dde0cd75d1028aad30862b523da05607f",
+      "bytes": 6196
+    }
+  ],
+  "testCommand": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+  "execution": {
+    "node": "22.16.0",
+    "scope": "Isolated exact two source/test blobs (git hash-object matched remote originals), minimal ESM package, not full checkout; git ls-remote DNS error exit 128.",
+    "baseline": {
+      "pass": 11,
+      "fail": 1,
+      "total": 12,
+      "failure": "duplicate-room-name assertion expected across distinct floors"
+    },
+    "red": {
+      "pass": 13,
+      "fail": 1,
+      "total": 14,
+      "failure": "-20m2 was reviewable-source-match before production fix"
+    },
+    "after": {
+      "pass": 14,
+      "fail": 0,
+      "total": 14
+    }
+  },
+  "syntheticCases": [
+    "same-floor adjacent rooms duplicate name and area mismatch; both original assertions retained",
+    "same name on distinct explicit floors remains reviewable",
+    "negative ASCII and Unicode minus (including separated sign), exponent, malformed decimal, suffix digit and suffix letters isolated",
+    "fullwidth Chinese area label valid"
+  ],
+  "integration": "Root registration belongs to #463; no shared files modified. Exact head full CI and plan gates pending.",
+  "limitations": [
+    "Normalized CAD review evidence only; no raw DWG/DXF, editable room authoring, native save/reopen or engineering acceptance.",
+    "Not a full CAD numeric grammar; unsupported token forms require review. No threshold change.",
+    "Prior historical evidence is retained unchanged."
+  ]
+}
