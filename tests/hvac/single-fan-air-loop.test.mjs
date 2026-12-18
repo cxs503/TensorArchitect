@@ -252,6 +252,67 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const stalePort=structuredClone(portInput);stalePort.ports[2].objectContextSHA256='stale';assert.equal((await buildSharedTreePortFit(stalePort)).coverage.blocked,1);
  const portTable=await buildSharedTreePortFitSchedule(portInput,portFit);assert.equal(portTable.rowCount,12);
  const forgedPort=structuredClone(portFit);forgedPort.rows[0].status='clear-opening-fit';await assert.rejects(()=>buildSharedTreePortFitSchedule(portInput,forgedPort),/stale or altered/);
+ // Verify all twelve physical endpoint rows against independent rectangular references.
+ assert.equal(new Set(portFit.rows.map(r=>r.interfaceId+':'+r.side)).size,12);
+ for(const [i,row] of portFit.rows.entries()){
+  const j=Math.floor(i/2),side=i%2===0?'from':'to',center=.1*(j+1),clearance=Math.min(center,1-center)-.14;
+  assert.equal(row.interfaceId,pairs[j][0]);assert.equal(row.side,side);
+  assert.equal(row.objectId,pairs[j][side==='from'?1:2]);assert.equal(row.ductObjectId,'ahu-connector-'+j);
+  assert.ok(Math.abs(row.ductAreaM2-.28*.18)<1e-12);
+  assert.ok(Math.abs(row.openingAreaM2-.28*.18)<1e-12);
+  assert.ok(Math.abs(row.minFaceEdgeClearanceM-clearance)<1e-12);
+  assert.ok(Math.abs(row.normalDot-1)<1e-12);
+ }
+ const duplicatePort=structuredClone(portInput);duplicatePort.ports[11]=structuredClone(duplicatePort.ports[0]);
+ await assert.rejects(()=>buildSharedTreePortFit(duplicatePort),/unknown or duplicate port record/);
+ const unknownPort=structuredClone(portInput);unknownPort.ports[11].interfaceId='unknown-interface';
+ await assert.rejects(()=>buildSharedTreePortFit(unknownPort),/unknown or duplicate port record/);
+
+ // Actual BIM revision, not merely an invented stale hash: change one connector wall
+ // thickness, rebind its object context and recompute the unchanged ideal loop.
+ const revisedBim=structuredClone(portInput),revisedLoop=revisedBim.interfaceInput.loopInput;
+ const changedId='ahu-connector-2',revisedObject=revisedLoop.project.bim.elements.find(e=>e.id===changedId);
+ revisedObject.geometry.wallThickness=.02;
+ revisedLoop.project=normalizeBuildingProject(revisedLoop.project);
+ revisedLoop.expectedProjectSHA256=await hashJSON(revisedLoop.project);
+ const changedObject=revisedLoop.project.bim.elements.find(e=>e.id===changedId);
+ const changedLevel=revisedLoop.project.levels.find(e=>e.id===changedObject.levelId);
+ const changedBuilding=revisedLoop.project.buildings.find(e=>e.id===changedLevel.buildingId);
+ const changedSystem=revisedLoop.project.bim.systems.find(e=>e.id===changedObject.systemId);
+ const changedContext=await hashJSON({object:changedObject,level:changedLevel,building:changedBuilding,system:changedSystem});
+ revisedBim.interfaceInput.connections[2].ducts[0].objectContextSHA256=changedContext;
+ await assert.rejects(()=>buildSharedTreePortFit(revisedBim),/stale port fit interface input/);
+ revisedBim.interfaceInputSHA256=await hashJSON(revisedBim.interfaceInput);
+ const staleBim=await buildSharedTreePortFit(revisedBim);
+ assert.equal(staleBim.association.projectSHA256,revisedLoop.expectedProjectSHA256);
+ assert.notEqual(staleBim.association.projectSHA256,portFit.association.projectSHA256);
+ assert.equal(staleBim.coverage.blocked,2);assert.equal(staleBim.coverage.fitCount,8);
+ assert.deepEqual(staleBim.rows.filter(r=>r.status==='blocked-stale-port').map(r=>[r.interfaceId,r.side]),[['recirc-mixer','from'],['recirc-mixer','to']]);
+ for(const [i,row] of staleBim.rows.entries())if(row.ductObjectId!==changedId)assert.deepEqual(row,portFit.rows[i]);
+ // Refresh context alone: old aperture dimensions still do not fit the new net section.
+ const rebindOnly=structuredClone(revisedBim);
+ for(const p of rebindOnly.ports.filter(p=>p.interfaceId==='recirc-mixer'))p.ductContextSHA256=changedContext;
+ const mismatch=await buildSharedTreePortFit(rebindOnly);
+ assert.equal(mismatch.coverage.blocked,0);assert.equal(mismatch.coverage.requiresCorrection,4);
+ assert.ok(mismatch.rows.filter(r=>r.ductObjectId===changedId).every(r=>r.issues.includes('clear-section-mismatch')));
+ // New explicit synthetic aperture dimensions; do not change any other endpoint.
+ for(const p of rebindOnly.ports.filter(p=>p.interfaceId==='recirc-mixer')){p.opening.widthM=.26;p.opening.heightM=.16;}
+ const recalculated=await buildSharedTreePortFit(rebindOnly);
+ assert.equal(recalculated.coverage.fitCount,10);assert.equal(recalculated.coverage.requiresCorrection,2);
+ assert.notEqual(recalculated.association.portFitInputSHA256,portFit.association.portFitInputSHA256);
+ for(const [i,row] of recalculated.rows.entries()){
+  if(row.ductObjectId===changedId){
+   assert.equal(row.status,'clear-opening-fit');assert.ok(Math.abs(row.ductAreaM2-.26*.16)<1e-12);
+   assert.ok(Math.abs(row.openingAreaM2-.26*.16)<1e-12);assert.ok(Math.abs(row.minFaceEdgeClearanceM-.17)<1e-12);
+  }else assert.deepEqual(row,portFit.rows[i]);
+ }
+ await assert.rejects(()=>buildSharedTreePortFitSchedule(rebindOnly,portFit),/stale or altered port fit receipt/);
+ const revisedSchedule=await buildSharedTreePortFitSchedule(rebindOnly,recalculated);
+ assert.equal(revisedSchedule.rowCount,12);assert.equal(revisedSchedule.readyForConstruction,false);
+ assert.ok(revisedSchedule.csv.includes(recalculated.association.projectSHA256));
+ assert.ok(revisedSchedule.csv.includes(recalculated.association.portFitInputSHA256));
+ assert.ok(!revisedSchedule.csv.includes(portFit.association.portFitInputSHA256));
+ console.log('shared-tree port revision reference',JSON.stringify({baseline:portFit.coverage,stale:staleBim.coverage,rebindOnly:mismatch.coverage,recalculated:recalculated.coverage,oldArea:.28*.18,newArea:.26*.16,unchangedRows:10}));
  const clearanceInput={portFitInput:portInput,portFitInputSHA256:await hashJSON(portInput),clearances:y.geometry.equipment.map(e=>({objectId:e.objectId,objectContextSHA256:e.objectContextSHA256,marginsM:[.2,.2,.2,.2,.2,.2],source:S}))};
  const clear=await buildSharedTreeEquipmentClearance(clearanceInput);
  assert.equal(clear.coverage.expectedEquipment,7);assert.equal(clear.coverage.bodyPairChecks,21);assert.equal(clear.coverage.clearanceChecked,7);assert.equal(clear.coverage.maintenanceConflictEquipment,0);assert.equal(clear.portCoverage.fitCount,10);assert.equal(clear.readyForConstruction,false);
