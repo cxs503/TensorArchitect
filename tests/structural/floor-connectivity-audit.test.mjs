@@ -36,7 +36,8 @@ function runCases(audit,assert) {
  const mismatchAudit=audit(mismatch.p,mismatch.input),mismatchIssue=mismatchAudit.issues.find(i=>i.code==='support-intent-mismatch');
  assert(mismatchIssue?.nodeId==='N00'&&mismatchIssue.levelIds.join(',')==='L1'&&mismatchIssue.actualRestraints[0]===false,'locate six-DOF support intent mismatch');
  const malformed=fixture();malformed.input.expectedSupports[0].restraints.pop();
- assert.throws(()=>audit(malformed.p,malformed.input),/Invalid expected support intent/);
+ let malformedRejected=false;try{audit(malformed.p,malformed.input);}catch(error){malformedRejected=/Invalid expected support intent/.test(error.message);}
+ assert(malformedRejected,'malformed expected support intent must fail closed');
  x=get({split:true});assert(x.issues.some(i=>i.code==='separate-coincident-or-near-nodes'&&i.nodeIds.includes('Split20'))&&x.issues.some(i=>i.code==='column-base-transfer-unverified'&&i.nodeId==='Split20'),'split node');out.split=x.issues.map(i=>i.code);
  const stale=fixture();stale.input.expectedPreviewSHA256='c'.repeat(64);let threw=false;try{audit(stale.p,stale.input);}catch{threw=true;}assert(threw,'stale rejected');
  const shifted=fixture();shifted.input.groups[0].position[0]+=.1;threw=false;try{audit(shifted.p,shifted.input);}catch{threw=true;}assert(threw,'displaced endpoint rejected');
@@ -129,6 +130,8 @@ function translationCases(audit,assert){
   const mixed=complete(revision,[true,false,true,false,false,false],[false,true,false,false,false,false]);
   const mixedAudit=audit(mixed.p,mixed.input);assert(!mixedAudit.issues.some(i=>i.code==='component-missing-explicit-translation-restraint'),'distributed translational constraints satisfy translation check only');assert(mixedAudit.issues.some(i=>i.code==='component-rigid-restraint-rank-deficient'),'distributed constraints may leave rotations');
   const unknown=fixture({revision});
+  // Isolate unknown/unreviewed DOFs from the separate explicit expected-support contract.
+  unknown.input.expectedSupports=[];
   unknown.input.supports.forEach(s=>s.restraints=[false,false,false,true,true,true]);
   const q=audit(unknown.p,unknown.input);
   assert(q.topologyReviewClear&&!q.issues.some(i=>i.code==='component-missing-explicit-translation-restraint'),'unknown DOFs are not inferred absent; receiving and handoff gates still apply');
