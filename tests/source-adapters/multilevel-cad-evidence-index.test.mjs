@@ -160,3 +160,28 @@ test('unclosed outer ring cannot be reviewable even if all source entity referen
  const r=run(x);assert.equal(r.rooms[0].sourceEvidenceStatus,'isolated-conflict');
  assert.ok(r.rooms[0].sourceEvidenceIssues.some(a=>a.code==='room-boundary-invalid'));
 });
+
+test('single exterior boundary label cannot authorize a room match, move inside after save/reopen',()=>{
+ const x=fixture();x.labels[0].point=[0,2];const a=run(x);
+ assert.equal(a.labels[0].status,'isolated-conflict');assert.ok(a.labels[0].conflicts.some(c=>c.code==='area-label-on-outer-boundary'));
+ const revised=JSON.parse(JSON.stringify(x));revised.labels[0].point=[1,2];
+ assert.equal(run(revised).labels[0].status,'reviewable-source-match');assert.equal(run(revised).quantityEligible,false);
+});
+test('same floor duplicate room name blocks both room source records without relying on any label',()=>{
+ const x=fixture();x.labels=[];x.rooms.push({id:'r3',name:'  OFFICE 01 ',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(6,0,5,4)},sourceEntityIds:['w1']});
+ const a=run(x);for(const i of [0,2]){assert.equal(a.rooms[i].sourceEvidenceStatus,'isolated-conflict');assert.ok(a.rooms[i].sourceEvidenceIssues.some(c=>c.code==='duplicate-room-name'))}
+ assert.equal(a.rooms[1].sourceEvidenceStatus,'reviewable-source-evidence');
+ x.rooms[2].name='Office 03';assert.ok(run(x).rooms.every(y=>y.sourceEvidenceStatus==='reviewable-source-evidence'));
+});
+test('different visible labels claiming one room block both and room evidence, revision clears only after removing extra label',()=>{
+ const x=fixture();x.labels.push({...x.labels[0],id:'a3',text:'Area 20m2',point:[3,2]});
+ const a=run(x);assert.equal(a.summary.reviewable,0);assert.ok(a.labels.every(y=>y.conflicts.some(c=>c.code==='multiple-area-labels-for-room')));
+ assert.equal(a.rooms[0].sourceEvidenceStatus,'isolated-conflict');assert.equal(a.rooms[1].sourceEvidenceStatus,'reviewable-source-evidence');
+ const z=JSON.parse(JSON.stringify(x));z.labels.pop();assert.equal(run(z).summary.reviewable,1);
+ assert.equal(run(z).rooms[0].sourceEvidenceStatus,'reviewable-source-evidence');
+});
+test('duplicate label source IDs are localized while other floor remains reviewable',()=>{
+ const x=fixture();x.labels[0].sourceEntityIds=['w1','w1'];x.labels.push({id:'a2',text:'Office 02 20m2',areaM2:20,levelId:'L2',frameId:'F2',point:[2,2],sourceEntityIds:['w2']});
+ const a=run(x);assert.equal(a.labels[0].status,'isolated-conflict');assert.ok(a.labels[0].conflicts.some(c=>c.code==='duplicate-label-source-entity'&&c.entityId==='w1'));assert.equal(a.labels[1].status,'reviewable-source-match');
+ x.labels[0].sourceEntityIds=['w1'];assert.equal(run(x).summary.reviewable,2);
+});
