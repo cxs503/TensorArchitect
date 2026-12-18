@@ -1,0 +1,43 @@
+{
+  "workPackage": "WP-010",
+  "title": "Explicit expected support intent coverage",
+  "implementation": "New implementation extending the existing floor-connectivity audit; no historical package recovery claimed.",
+  "base": "241611449fec4e4a00416dcaafb58ea3dfab1004",
+  "paths": [
+    "dist/core/structural/floor-connectivity-audit.js",
+    "tests/structural/floor-connectivity-audit.test.mjs"
+  ],
+  "method": "Accept optional expectedSupports records bound to explicit reviewed node IDs, six boolean DOF restraints, and source. Compare each expected record with the actual support declaration and emit located missing-expected-support or support-intent-mismatch issues including node coordinates, incident BIM object IDs, and levels. Preserve explicit free DOFs as distinct from a missing support declaration; no support or connection is inferred.",
+  "testsAdded": [
+    "Four-storey synthetic model: remove both expected base support declarations and locate each missing support at its reviewed node and incident columns.",
+    "Alter one actual translational restraint and verify the exact six-DOF mismatch is located.",
+    "Reject malformed expected restraint vectors."
+  ],
+  "execution": {
+    "localTestRun": false,
+    "reason": "This worker session has no checked-out repository runtime; exact-head GitHub Actions is the required executable verification.",
+    "requiredCommand": "node --test tests/structural/floor-connectivity-audit.test.mjs"
+  },
+  "limits": [
+    "Expected support intents are optional for backward compatibility; callers must supply them to obtain intent-coverage findings.",
+    "A missing support intent finding is not proof that the physical structure lacks a support.",
+    "No stiffness, load-path, foundation, seismic, code compliance, or engineering approval is inferred."
+  ],
+  "privateData": "None; public synthetic fixtures only.",
+  "integration": "No shared contract, global registration, model schema, production project, merge, or deployment changes.",
+  "prDeclarations": {
+    "workPackage": "WP-010",
+    "requirements": [
+      "REQ-013",
+      "REQ-014"
+    ],
+    "scenarios": [
+      "SCN-003",
+      "SCN-008"
+    ],
+    "evidence": [
+      "docs/work-packages/WP-010/expected-support-intent-coverage-20261218.json"
+    ],
+    "integrationImpact": "Extends the existing same-BIM floor audit so the project workflow can locate missing or changed reviewed support declarations before handing the mapped model to the existing structural analysis chain. No shared contract or registration changes."
+  }
+}

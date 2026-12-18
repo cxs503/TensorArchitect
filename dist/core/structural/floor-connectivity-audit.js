@@ -44,11 +44,12 @@ export function auditFloorConnectivity(preview, input) {
  const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
  const pair=(a,b)=>JSON.stringify([a,b].sort());
  const {expectedPreviewSHA256,expectedProjectSHA256,toleranceM,groups,supports,expectedBeams}=input;
+ const expectedSupports=input.expectedSupports??[];
  if(preview.format!=='tensorarchitect-project-structural-preview'||preview.schemaVersion!==1||
     !/^[a-f0-9]{64}$/.test(expectedPreviewSHA256)||! /^[a-f0-9]{64}$/.test(expectedProjectSHA256)||
     preview.previewSHA256!==expectedPreviewSHA256||preview.project.sha256!==expectedProjectSHA256)fail('Stale structural preview binding');
  if(!Number.isFinite(toleranceM)||toleranceM<0||toleranceM>.01)fail('Explicit tolerance 0..0.01 m required');
- if(![groups,supports,expectedBeams].every(Array.isArray)||groups.length>800||supports.length>800||expectedBeams.length>400)fail('Invalid audit scope');
+ if(![groups,supports,expectedBeams,expectedSupports].every(Array.isArray)||groups.length>800||supports.length>800||expectedBeams.length>400||expectedSupports.length>800)fail('Invalid audit scope');
  const draft=preview.geometryDraft,candidates=new Map(),endpoints=new Map(),assignmentIds=new Set(),objectAssignments=new Set();
  if(!Array.isArray(preview.candidates)||preview.candidates.length>400||!Array.isArray(draft.nodes)||draft.nodes.length>800||!Array.isArray(draft.memberAssignments)||draft.memberAssignments.length!==preview.candidates.length)fail('Invalid candidate scope');
  for(const c of preview.candidates){if(!validId(c.objectId)||!validId(c.levelId)||!['beam','column'].includes(c.category)||candidates.has(c.objectId)||!point(c.axis.start)||!point(c.axis.end)||distance(c.axis.start,c.axis.end)===0)fail('Invalid candidate axis');candidates.set(c.objectId,c);}
@@ -73,6 +74,23 @@ export function auditFloorConnectivity(preview, input) {
  for(const s of supports){const n=nodes.get(s.nodeId);if(!n||n.connectionSource===null||n.restraints!==null||!source(s.source)||!Array.isArray(s.restraints)||s.restraints.length!==6||!s.restraints.every(v=>typeof v==='boolean'))fail('Invalid or duplicate explicit support');n.restraints=s.restraints.slice();n.supportSource=s.source;}
  const members=draft.memberAssignments.map(m=>{const c=candidates.get(m.objectId),from=endpointToNode.get(m.from),to=endpointToNode.get(m.to);if(from===to)fail('Collapsed member');return {...m,from,to,levelId:c.levelId,category:c.category};});
  const adjacency=new Map([...nodes.keys()].map(id=>[id,new Set()])),beamPairs=new Set();
+ const actualSupports=new Map(supports.map(s=>[s.nodeId,s]));
+ const expectedSupportIds=new Set();
+ for(const expected of expectedSupports){
+  if(!validId(expected.nodeId)||expectedSupportIds.has(expected.nodeId)||!nodes.has(expected.nodeId)||
+     !source(expected.source)||!Array.isArray(expected.restraints)||expected.restraints.length!==6||
+     !expected.restraints.every(v=>typeof v==='boolean'))fail('Invalid expected support intent');
+  expectedSupportIds.add(expected.nodeId);
+  const node=nodes.get(expected.nodeId),actual=actualSupports.get(expected.nodeId);
+  const incidentMembers=members.filter(m=>m.from===expected.nodeId||m.to===expected.nodeId);
+  const location={nodeId:expected.nodeId,positionM:node.position.slice(),
+   objectIds:[...new Set(incidentMembers.map(m=>m.objectId))],
+   levelIds:[...new Set(incidentMembers.map(m=>m.levelId))].sort(),
+   expectedRestraints:expected.restraints.slice(),source:expected.source};
+  if(!actual)addIssue('missing-expected-support',location);
+  else if(expected.restraints.some((v,i)=>v!==actual.restraints[i]))
+   addIssue('support-intent-mismatch',{...location,actualRestraints:actual.restraints.slice(),actualSource:actual.source});
+ }
  for(const m of members){adjacency.get(m.from).add(m.to);adjacency.get(m.to).add(m.from);if(m.category==='beam')beamPairs.add(JSON.stringify([m.levelId,pair(m.from,m.to)]));}
  const expectedKeys=new Set();
  for(const b of expectedBeams){
@@ -119,7 +137,7 @@ export function auditFloorConnectivity(preview, input) {
  for(const f of floors.values())f.nodeIds=[...new Set(f.nodeIds)];
  return {format:'tensorarchitect-floor-connectivity-audit',schemaVersion:1,projectId:preview.project.id,sourceRevision:preview.project.revision,projectSHA256:expectedProjectSHA256,previewSHA256:expectedPreviewSHA256,toleranceM,
   floors:[...floors.values()].sort((a,b)=>a.levelId.localeCompare(b.levelId)),nodes:all,members,components,issues,
-  coverage:{candidateMembers:members.length,expectedBeams:expectedBeams.length,explicitEndpoints:groups.reduce((n,g)=>n+g.endpointIds.length,0),allEndpoints:endpoints.size,unsupportedObjects:(preview.unsupported??[]).length},
+  coverage:{candidateMembers:members.length,expectedBeams:expectedBeams.length,expectedSupports:expectedSupports.length,explicitEndpoints:groups.reduce((n,g)=>n+g.endpointIds.length,0),allEndpoints:endpoints.size,unsupportedObjects:(preview.unsupported??[]).length},
   topologyReviewClear:members.length>0&&issues.length===0,engineeringApproved:false,readyForSolver:false,readyForConstruction:false,
   limitations:['Expected beams and supports require explicit evidence; no inferred missing span or automatic connection.','A restrained graph component is not proof of stiffness, stability, load path or foundation adequacy.','Wall/slab/foundation connections, loads, sections and materials remain outside this audit. Use existing BIM-bound builder and coupled solver after explicit engineering conditions.']};
 }
