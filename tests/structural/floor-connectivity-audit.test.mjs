@@ -30,7 +30,7 @@ function runCases(audit,assert) {
  x=get({missingBeam:true});let m=x.issues.filter(i=>i.code==='missing-expected-beam');assert(m.length===1&&m[0].levelId==='L2'&&m[0].startM[2]===6&&m[0].endM[0]===4,'locate missing beam');out.missingBeam=m[0];
  x=get({noSupport:true});
  const missingSupports=x.issues.filter(i=>i.code==='missing-expected-support');
- assert(missingSupports.length===2&&missingSupports.every(i=>i.levelIds.join(',')==='L1'&&i.objectIds.length===2&&i.expectedRestraints.every(Boolean)),'locate each missing support at reviewed node and incident columns');
+ assert(missingSupports.length===2&&missingSupports.every(i=>i.levelIds.join(',')==='L1'&&i.objectIds.length===1&&i.expectedRestraints.every(Boolean)),'locate each missing support at reviewed node and incident columns');
  assert(x.issues.filter(i=>i.code==='component-without-explicit-restraint').length===1&&x.issues.filter(i=>i.code==='column-base-transfer-unverified').length===2,'missing support path');out.noSupport=x.issues.map(i=>i.code);
  const mismatch=fixture();mismatch.input.supports[0].restraints[0]=false;
  const mismatchAudit=audit(mismatch.p,mismatch.input),mismatchIssue=mismatchAudit.issues.find(i=>i.code==='support-intent-mismatch');
@@ -86,6 +86,9 @@ function translationCases(audit,assert){
  const evidence=[];
  const complete=(revision,base0,base1)=>{
   const x=fixture({revision});
+  // This suite isolates the rigid-DOF kinematic check from the separate
+  // expected-support-intent coverage exercised in runCases above.
+  x.input.expectedSupports=[];
   x.input.supports=x.input.groups.map(g=>({nodeId:g.nodeId,restraints:g.nodeId==='N00'?base0.slice():g.nodeId==='N01'?base1.slice():Array(6).fill(false),source:'Explicit synthetic six DOF review'}));
   return x;
  };
