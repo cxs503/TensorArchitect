@@ -4,7 +4,7 @@ import {auditFloorConnectivity,verifyAndAuditFloorConnectivity} from '../../dist
 import {hashJSON} from '../../dist/core/production-data.js';
 function fixture({missingBeam=false,split=false,noSupport=false,revision=1}={}) {
  const p={format:'tensorarchitect-project-structural-preview',schemaVersion:1,project:{id:'synthetic-four-floor',revision,sha256:'a'.repeat(64)},previewSHA256:'b'.repeat(64),candidates:[],unsupported:[],geometryDraft:{nodes:[],memberAssignments:[]}};
- const input={expectedPreviewSHA256:p.previewSHA256,expectedProjectSHA256:p.project.sha256,toleranceM:1e-8,groups:[],supports:[],expectedBeams:[]};
+ const input={expectedPreviewSHA256:p.previewSHA256,expectedProjectSHA256:p.project.sha256,toleranceM:1e-8,groups:[],supports:[],expectedBeams:[],expectedSupports:[]};
  const coords=(i,j)=>[j*4,0,i*(revision===1?3:3.2)];
  const get=(i,j)=>'N'+i+j;
  for(let i=0;i<=4;i++)for(let j=0;j<2;j++)input.groups.push({nodeId:get(i,j),position:coords(i,j),endpointIds:[],source:'Synthetic explicit connection'});
@@ -20,6 +20,7 @@ function fixture({missingBeam=false,split=false,noSupport=false,revision=1}={}) 
   if(!(missingBeam&&i===2))add('B'+i,'beam',level,[i,0],[i,1]);
  }
  if(split){const g=input.groups.find(g=>g.nodeId==='N20');g.endpointIds=g.endpointIds.filter(e=>e!=='C30-I');input.groups.push({nodeId:'Split20',position:coords(2,0),endpointIds:['C30-I'],source:'Synthetic separate joint'});}
+ for(let j=0;j<2;j++)input.expectedSupports.push({nodeId:get(0,j),restraints:Array(6).fill(true),source:'Synthetic reviewed foundation support intent'});
  if(!noSupport)for(let j=0;j<2;j++)input.supports.push({nodeId:get(0,j),restraints:Array(6).fill(true),source:'Synthetic fixed support'});
  return {p,input};
 }
@@ -27,7 +28,15 @@ function runCases(audit,assert) {
  const out={};const get=(options)=>{const {p,input}=fixture(options);return audit(p,input);};
  let x=get();assert(x.members.length===12&&x.nodes.length===10&&x.floors.length===4&&x.components.length===1&&x.issues.length===0&&x.topologyReviewClear&&!x.readyForSolver,'complete four floor map');assert(x.coverage.allEndpoints===24&&x.coverage.explicitEndpoints===24,'endpoint coverage');out.positive={members:x.members.length,nodes:x.nodes.length,floors:x.floors.length,components:x.components.length,endpoints:x.coverage.allEndpoints};
  x=get({missingBeam:true});let m=x.issues.filter(i=>i.code==='missing-expected-beam');assert(m.length===1&&m[0].levelId==='L2'&&m[0].startM[2]===6&&m[0].endM[0]===4,'locate missing beam');out.missingBeam=m[0];
- x=get({noSupport:true});assert(x.issues.filter(i=>i.code==='component-without-explicit-restraint').length===1&&x.issues.filter(i=>i.code==='column-base-transfer-unverified').length===2,'missing support path');out.noSupport=x.issues.map(i=>i.code);
+ x=get({noSupport:true});
+ const missingSupports=x.issues.filter(i=>i.code==='missing-expected-support');
+ assert(missingSupports.length===2&&missingSupports.every(i=>i.levelIds.join(',')==='L1'&&i.objectIds.length===2&&i.expectedRestraints.every(Boolean)),'locate each missing support at reviewed node and incident columns');
+ assert(x.issues.filter(i=>i.code==='component-without-explicit-restraint').length===1&&x.issues.filter(i=>i.code==='column-base-transfer-unverified').length===2,'missing support path');out.noSupport=x.issues.map(i=>i.code);
+ const mismatch=fixture();mismatch.input.supports[0].restraints[0]=false;
+ const mismatchAudit=audit(mismatch.p,mismatch.input),mismatchIssue=mismatchAudit.issues.find(i=>i.code==='support-intent-mismatch');
+ assert(mismatchIssue?.nodeId==='N00'&&mismatchIssue.levelIds.join(',')==='L1'&&mismatchIssue.actualRestraints[0]===false,'locate six-DOF support intent mismatch');
+ const malformed=fixture();malformed.input.expectedSupports[0].restraints.pop();
+ assert.throws(()=>audit(malformed.p,malformed.input),/Invalid expected support intent/);
  x=get({split:true});assert(x.issues.some(i=>i.code==='separate-coincident-or-near-nodes'&&i.nodeIds.includes('Split20'))&&x.issues.some(i=>i.code==='column-base-transfer-unverified'&&i.nodeId==='Split20'),'split node');out.split=x.issues.map(i=>i.code);
  const stale=fixture();stale.input.expectedPreviewSHA256='c'.repeat(64);let threw=false;try{audit(stale.p,stale.input);}catch{threw=true;}assert(threw,'stale rejected');
  const shifted=fixture();shifted.input.groups[0].position[0]+=.1;threw=false;try{audit(shifted.p,shifted.input);}catch{threw=true;}assert(threw,'displaced endpoint rejected');
