@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-19",
+  "baseSHA": "824de85683897d1f4928bfeb870f687e8d876962",
+  "claimIssue": 52,
+  "predecessor": {
+    "pr": 464,
+    "merge": "020ae7616c76494c8c8fc843f1392b3345c994b5",
+    "run": 50396651251,
+    "conclusion": "success"
+  },
+  "scope": "Public synthetic reviewed BIM to RC replay to conditional nominal hoop tables. No real project admission.",
+  "actual": {
+    "modifiedModuleAndRegressionDelta": "Parsed in isolated ECMAScript environment; not native module execution",
+    "existingGeometryBlob": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c",
+    "isolatedExistingGeometry": {
+      "diameterMm": 8,
+      "outerWidthMm": 360,
+      "outerHeightMm": 210,
+      "innerRadiusMm": 12,
+      "densityKgM3": 7850,
+      "actualLengthMm": 1080.5309649148735,
+      "referenceLengthMm": 1080.5309649148735,
+      "actualMassKg": 0.42636027055391884,
+      "referenceMassKg": 0.42636027055391884,
+      "pass": true
+    },
+    "gitLsRemoteExit": 128,
+    "gitError": "Could not resolve host: github.com"
+  },
+  "acceptanceNotYetExecuted": {
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "hostCount": 16,
+    "actionRows": 64,
+    "checks": [
+      "complete host mapping",
+      "independent ring and total mass",
+      "CSV row counts and digest binding",
+      "changed load combination rejects prior review",
+      "stale section mapping rejects"
+    ]
+  },
+  "required": [
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "exact head full CI"
+  ],
+  "limitations": [
+    "No complete native integration execution in this session",
+    "No longitudinal bars, global steel solids, drawing edit/reopen or full code/anchor/seismic design",
+    "No formal approval"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "wholeBuildingVerified": false
+}
