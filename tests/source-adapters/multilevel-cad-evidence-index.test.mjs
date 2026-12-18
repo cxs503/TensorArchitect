@@ -95,3 +95,68 @@ test('adjacent edge, corner contact, concave notch and different floor do not cr
  x.rooms[0].boundary.vertices=[[0,0],[5,0],[5,1],[1,1],[1,4],[0,4],[0,0]];x.rooms[2].boundary.vertices=rect(1,1,4,3);
  const r=run(x);assert.ok(r.rooms.every(a=>!a.sourceEvidenceIssues.some(b=>b.code==='same-level-room-interior-overlap')));
 });
+
+
+test('closed void rings produce net area, preserve geometry and recompute after JSON save and reopen',()=>{
+ const x=fixture();x.rooms[0].boundary.vertices=rect(0,0,6,5);
+ x.rooms[0].boundary.holes=[rect(2,2,2,2)];x.labels[0].point=[1,1];
+ x.labels[0].text='Office 01 26m2';x.labels[0].areaM2=26;
+ const saved=JSON.stringify(x),r=run(JSON.parse(saved));
+ assert.equal(r.rooms[0].grossBoundaryAreaM2,30);assert.equal(r.rooms[0].holeAreaM2,4);
+ assert.equal(r.rooms[0].boundaryAreaM2,26);assert.equal(r.rooms[0].holeCount,1);
+ assert.equal(r.labels[0].status,'reviewable-source-match');assert.equal(JSON.stringify(x),saved);
+ const reopened=JSON.parse(saved);reopened.rooms[0].boundary.holes=[rect(2,2,3,2)];
+ const stale=run(reopened);assert.equal(stale.rooms[0].boundaryAreaM2,24);
+ assert.ok(stale.labels[0].conflicts.some(a=>a.code==='area-disagreement'));
+ reopened.labels[0].areaM2=24;reopened.labels[0].text='Office 01 24m2';
+ const revised=run(reopened);assert.equal(revised.labels[0].status,'reviewable-source-match');
+ assert.deepEqual(run(JSON.parse(JSON.stringify(reopened))),revised);assert.equal(revised.quantityEligible,false);
+});
+test('labels in a void or on its edge cannot silently match the surrounding room',()=>{
+ const x=fixture();x.rooms[0].boundary.holes=[rect(1,1,2,2)];x.labels[0].areaM2=16;x.labels[0].text='Office 01 16m2';
+ x.labels[0].point=[2,2];const inside=run(x);assert.equal(inside.labels[0].candidateRoomId,null);
+ assert.equal(inside.labels[0].status,'isolated-conflict');
+ x.labels[0].point=[1,2];const edge=run(x);assert.equal(edge.labels[0].status,'isolated-conflict');
+ assert.ok(edge.labels[0].conflicts.some(a=>a.code==='area-label-on-hole-boundary'));
+});
+test('void ring order and winding do not change net area, including large coordinates',()=>{
+ const x=fixture(),o=1e9;const shift=p=>[p[0]+o,p[1]-o];
+ const outer=rect(0,0,10,5),holes=[rect(1,1,2,2),rect(6,1,3,2)];
+ x.labels[0].point=shift([.5,.5]);x.labels[0].areaM2=40;x.labels[0].text='Office 01 40m2';
+ for(const reverse of [false,true]){
+  const ring=a=>(reverse?[...a].reverse():a).map(shift);
+  x.rooms[0].boundary.vertices=ring(outer);x.rooms[0].boundary.holes=(reverse?[...holes].reverse():holes).map(ring);
+  const r=run(x);assert.equal(r.rooms[0].boundaryAreaM2,50-4-6);assert.equal(r.labels[0].status,'reviewable-source-match');
+ }
+});
+test('invalid void topology isolates only affected room, including malformed, open, touching and nested rings',()=>{
+ for(const holes of [null,[rect(4,1,2,2)],[rect(0,1,1,2)],[[[1,1],[2,1],[2,2]]],
+  [rect(1,1,2,2),rect(2,1,2,2)],[rect(1,1,2,2),rect(1.5,1.5,.5,.5)],
+  [rect(1,1,1,1),rect(2,1,1,1)],[[[1,1],[3,3],[1,3],[3,1],[1,1]]]]){
+  const x=fixture();x.rooms[0].boundary.holes=holes;
+  x.labels.push({id:'a2',text:'Office 02 20m2',areaM2:20,levelId:'L2',frameId:'F2',point:[2,2],sourceEntityIds:['w2']});
+  const r=run(x);assert.equal(r.rooms[0].boundaryValid,false);assert.equal(r.rooms[0].boundaryAreaM2,null);
+  assert.equal(r.rooms[0].sourceEvidenceStatus,'isolated-conflict');
+  assert.equal(r.labels[0].status,'isolated-conflict');assert.equal(r.labels[1].status,'reviewable-source-match');
+ }
+});
+test('a room occupying the void does not overlap the surrounding solid, but extending through the void edge does',()=>{
+ const x=fixture();x.rooms[0].boundary.vertices=rect(0,0,6,6);x.rooms[0].boundary.holes=[rect(2,2,2,2)];
+ x.labels[0].point=[1,1];x.labels[0].text='Office 01 32m2';x.labels[0].areaM2=32;
+ const room={id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(2,2,2,2)},sourceEntityIds:['w1']};
+ x.rooms.push(room);x.labels.push({id:'a3',text:'Office 03 4m2',areaM2:4,levelId:'L1',frameId:'F1',point:[3,3],sourceEntityIds:['w1']});
+ for(const reverse of [false,true]){
+  room.boundary.vertices=reverse?[...rect(2,2,2,2)].reverse():rect(2,2,2,2);
+  const r=run(x);assert.equal(r.summary.reviewable,2);
+  assert.equal(r.labels[1].candidateRoomId,'r3');assert.ok(r.rooms.every(a=>!a.sourceEvidenceIssues.some(b=>b.code==='same-level-room-interior-overlap')));
+ }
+ room.boundary.vertices=rect(2,2,3,2);x.labels[1].text='Office 03 6m2';x.labels[1].areaM2=6;
+ const r=run(x);assert.ok(r.rooms[0].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'&&a.otherRoomId==='r3'));
+ assert.ok(r.rooms[2].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'&&a.otherRoomId==='r1'));
+ assert.equal(r.summary.reviewable,0);
+});
+test('unclosed outer ring cannot be reviewable even if all source entity references are correct',()=>{
+ const x=fixture();x.rooms[0].boundary.closed=false;
+ const r=run(x);assert.equal(r.rooms[0].sourceEvidenceStatus,'isolated-conflict');
+ assert.ok(r.rooms[0].sourceEvidenceIssues.some(a=>a.code==='room-boundary-invalid'));
+});
