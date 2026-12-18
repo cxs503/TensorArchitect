@@ -58,5 +58,147 @@
     "nativeGit": "git ls-remote failed DNS (128) on 2026-12-19",
     "engineeringApproved": false,
     "readyForConstruction": false
+  },
+  "fourStoreyNumericalExecution": {
+    "date": "2026-12-19",
+    "claimComment": 7848956586,
+    "testedHead": "094844c247fe566e1e68c3b60f82ee3d0ba33bfe",
+    "scope": "Actual solver execution on existing public synthetic fixture, not real BIM geometry authentication or engineering acceptance.",
+    "environment": "Isolated ECMAScript module bodies fetched at exact tested head; ES import/export transformed to dependency injection. JSON round-trip clone for these JSON-only inputs, UTF-8 encoder adapter and actual SHA-256 implementation (abc known-answer passed). The three unused BIM/workspace imports in reviewed-floor-coupled.js omitted; no solver stub or numerical substitute. Not native Node test runner, full CI or BIM geometry replay.",
+    "testCommandForNativeReproduction": "node --test tests/structural/reviewed-floor-coupled.test.mjs",
+    "testBodies": {
+      "pass": 5,
+      "fail": 0,
+      "names": [
+        "four-storey exact topology, both primitive cases and revised geometry",
+        "changed topology, supports, member orientation or identity in either case fail closed",
+        "four-storey reviewed topology generates coupled load input and solves axial series reference",
+        "coupled condition input cannot inject topology, unknown assignments or unsupported load types",
+        "reviewed coupled request binds the invocation snapshot during asynchronous edits"
+      ]
+    },
+    "sourceBlobs": {
+      "dist/core/structural/reviewed-floor-coupled.js": "b99ccd0bc798c4a09ab8a4f02a2230e6bdb16bbf",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "dist/core/structural/reviewed-coupled-input.js": "8d243249af7cc1afe6a91714e98233e197027464",
+      "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+      "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+      "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+      "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+      "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+      "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+      "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+      "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+      "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+      "tests/structural/reviewed-floor-coupled.test.mjs": "556859d03cdd69320b5517849eecfff37ca00903"
+    },
+    "model": {
+      "floors": 4,
+      "frameNodes": 20,
+      "frameMembers": 32,
+      "plates": 4,
+      "walls": 4,
+      "footings": 4,
+      "freeDofs": 108,
+      "primitiveCases": [
+        "G",
+        "Q"
+      ],
+      "combination": "1.2G+1.6Q",
+      "heightM": 3,
+      "revision": 1
+    },
+    "independentReference": {
+      "totalVerticalReactionN": 48000,
+      "footingReactionN": [
+        16000,
+        16000,
+        8000,
+        8000
+      ],
+      "nodeN00toN40VerticalDisplacementM": [
+        -0.0004,
+        -0.000408,
+        -0.000414,
+        -0.000418,
+        -0.00042
+      ],
+      "columnAxialNByFloor": [
+        8000,
+        6000,
+        4000,
+        2000
+      ],
+      "revisedHeightM": 3.2,
+      "revisedRoofDisplacementM": -0.00042133333333333335,
+      "relativeTolerance": 1e-8,
+      "residualTolerance": 1e-8
+    },
+    "actual": {
+      "footingReactionN": [
+        16000.000000000497,
+        16000.000000000065,
+        7999.999999999887,
+        8000.000000000097
+      ],
+      "nodeN00toN40VerticalDisplacementM": [
+        -0.00040000000000001243,
+        -0.0004080000000000126,
+        -0.00041400000000001267,
+        -0.0004180000000000129,
+        -0.000420000000000013
+      ],
+      "columnAxialN": [
+        8000.000000000116,
+        8000,
+        7999.999999999884,
+        8000.000000000116,
+        6000.000000000116,
+        5999.999999999942,
+        6000.000000000058,
+        6000.000000000291,
+        4000.000000000233,
+        3999.999999999942,
+        3999.9999999998836,
+        4000.000000000233,
+        2000.0000000000582,
+        2000,
+        1999.9999999998836,
+        2000.0000000002328
+      ],
+      "freeBackwardError": 2.2895527535636805e-15,
+      "forceResidual": 5.684341886080769e-15,
+      "momentResidual": 1.515824502954881e-15,
+      "energyResidual": 4.726250626918261e-15,
+      "structuralEnergyJ": 0.35999999999998955,
+      "soilEnergyJ": 9.600000000000218,
+      "externalWorkJ": 19.920000000000226,
+      "globalForceErrorN": [
+        -9.773690269489959e-11,
+        -2.76898710052126e-22,
+        5.456968210637569e-10
+      ],
+      "globalMomentErrorNm": [
+        -6.184563972055912e-11,
+        1.4551915228366852e-10,
+        -1.2651638611706194e-21
+      ],
+      "all20NodeDisplacementsAnd16ColumnForcesPass": true,
+      "staleConditionsRejected": true,
+      "revisedGeometryRecomputedAndAnalyticReferencePassed": true,
+      "changedModelDigest": true
+    },
+    "limitations": [
+      "Symmetric axial verification fixture; not independent asymmetric lateral/bending/seismic benchmark or complete building structural design.",
+      "No actual BIM-bound runReviewedFloorCoupledFromConditions replay; no proof of wall/plate geometry coverage or source receiving.",
+      "No native git checkout (DNS exit 128), no native full Node/plan/full CI. #463 integration owner retains root registration.",
+      "No new production source changes in this evidence-only numerical verification continuation. No engineering approval."
+    ],
+    "priorHeadCI": {
+      "runId": 50345828755,
+      "status": "queued"
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false
   }
 }
