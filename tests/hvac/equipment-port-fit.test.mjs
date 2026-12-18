@@ -27,8 +27,21 @@ test('reversed face normal and endpoint displacement are rejected independently'
 });
 
 test('rectangular roll and clear-section mismatch remain explicit',()=>{
- const rolled=inspectPortFace(box,[0,0,0],[0,.5,.5],rectangularDuct,rectangularDuct,'from',{...rectangle,ductWidthAxisM:[0,0,1]});
+ // A non-orthogonal frame cannot fit merely by exchanging width and height.
+ const rolled=inspectPortFace(box,[0,0,0],[0,.5,.5],rectangularDuct,rectangularDuct,'from',{...rectangle,ductWidthAxisM:[0,Math.SQRT1_2,Math.SQRT1_2]});
+ assert.equal(rolled.status,'requires-correction');
  assert.ok(rolled.issues.includes('rectangle-roll-mismatch'));
+ // A quarter-turn is geometrically admissible only when the rectangular dimensions swap.
+ const quarter={...rectangle,ductWidthAxisM:[0,0,1]};
+ const wrong=inspectPortFace(box,[0,0,0],[0,.5,.5],rectangularDuct,rectangularDuct,'from',quarter);
+ assert.equal(wrong.status,'requires-correction');
+ assert.ok(wrong.issues.includes('clear-section-mismatch'));
+ const swapped=inspectPortFace(box,[0,0,0],[0,.5,.5],rectangularDuct,rectangularDuct,'from',{...quarter,widthM:.2,heightM:.3});
+ assert.equal(swapped.status,'clear-opening-fit');
+ assert.deepEqual(swapped.issues,[]);
+ assert.ok(Math.abs(swapped.openingAreaM2-.06)<1e-12);
+ assert.ok(Math.abs(swapped.ductAreaM2-.06)<1e-12);
+ assert.ok(Math.abs(swapped.minFaceEdgeClearanceM-.35)<1e-12);
  const undersized=inspectPortFace(box,[0,0,0],[0,.5,.5],rectangularDuct,rectangularDuct,'from',{...rectangle,widthM:.28});
  assert.ok(undersized.issues.includes('clear-section-mismatch'));
 });

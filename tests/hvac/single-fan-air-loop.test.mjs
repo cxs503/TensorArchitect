@@ -252,6 +252,67 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const stalePort=structuredClone(portInput);stalePort.ports[2].objectContextSHA256='stale';assert.equal((await buildSharedTreePortFit(stalePort)).coverage.blocked,1);
  const portTable=await buildSharedTreePortFitSchedule(portInput,portFit);assert.equal(portTable.rowCount,12);
  const forgedPort=structuredClone(portFit);forgedPort.rows[0].status='clear-opening-fit';await assert.rejects(()=>buildSharedTreePortFitSchedule(portInput,forgedPort),/stale or altered/);
+ // Verify all twelve physical endpoint rows against independent rectangular references.
+ assert.equal(new Set(portFit.rows.map(r=>r.interfaceId+':'+r.side)).size,12);
+ for(const [i,row] of portFit.rows.entries()){
+  const j=Math.floor(i/2),side=i%2===0?'from':'to',center=.1*(j+1),clearance=Math.min(center,1-center)-.14;
+  assert.equal(row.interfaceId,pairs[j][0]);assert.equal(row.side,side);
+  assert.equal(row.objectId,pairs[j][side==='from'?1:2]);assert.equal(row.ductObjectId,'ahu-connector-'+j);
+  assert.ok(Math.abs(row.ductAreaM2-.28*.18)<1e-12);
+  assert.ok(Math.abs(row.openingAreaM2-.28*.18)<1e-12);
+  assert.ok(Math.abs(row.minFaceEdgeClearanceM-clearance)<1e-12);
+  assert.ok(Math.abs(row.normalDot-1)<1e-12);
+ }
+ const duplicatePort=structuredClone(portInput);duplicatePort.ports[11]=structuredClone(duplicatePort.ports[0]);
+ await assert.rejects(()=>buildSharedTreePortFit(duplicatePort),/unknown or duplicate port record/);
+ const unknownPort=structuredClone(portInput);unknownPort.ports[11].interfaceId='unknown-interface';
+ await assert.rejects(()=>buildSharedTreePortFit(unknownPort),/unknown or duplicate port record/);
+
+ // Actual BIM revision, not merely an invented stale hash: change one connector wall
+ // thickness, rebind its object context and recompute the unchanged ideal loop.
+ const revisedBim=structuredClone(portInput),revisedLoop=revisedBim.interfaceInput.loopInput;
+ const changedId='ahu-connector-2',revisedObject=revisedLoop.project.bim.elements.find(e=>e.id===changedId);
+ revisedObject.geometry.wallThickness=.02;
+ revisedLoop.project=normalizeBuildingProject(revisedLoop.project);
+ revisedLoop.expectedProjectSHA256=await hashJSON(revisedLoop.project);
+ const changedObject=revisedLoop.project.bim.elements.find(e=>e.id===changedId);
+ const changedLevel=revisedLoop.project.levels.find(e=>e.id===changedObject.levelId);
+ const changedBuilding=revisedLoop.project.buildings.find(e=>e.id===changedLevel.buildingId);
+ const changedSystem=revisedLoop.project.bim.systems.find(e=>e.id===changedObject.systemId);
+ const changedContext=await hashJSON({object:changedObject,level:changedLevel,building:changedBuilding,system:changedSystem});
+ revisedBim.interfaceInput.connections[2].ducts[0].objectContextSHA256=changedContext;
+ await assert.rejects(()=>buildSharedTreePortFit(revisedBim),/stale port fit interface input/);
+ revisedBim.interfaceInputSHA256=await hashJSON(revisedBim.interfaceInput);
+ const staleBim=await buildSharedTreePortFit(revisedBim);
+ assert.equal(staleBim.association.projectSHA256,revisedLoop.expectedProjectSHA256);
+ assert.notEqual(staleBim.association.projectSHA256,portFit.association.projectSHA256);
+ assert.equal(staleBim.coverage.blocked,2);assert.equal(staleBim.coverage.fitCount,8);
+ assert.deepEqual(staleBim.rows.filter(r=>r.status==='blocked-stale-port').map(r=>[r.interfaceId,r.side]),[['recirc-mixer','from'],['recirc-mixer','to']]);
+ for(const [i,row] of staleBim.rows.entries())if(row.ductObjectId!==changedId)assert.deepEqual(row,portFit.rows[i]);
+ // Refresh context alone: old aperture dimensions still do not fit the new net section.
+ const rebindOnly=structuredClone(revisedBim);
+ for(const p of rebindOnly.ports.filter(p=>p.interfaceId==='recirc-mixer'))p.ductContextSHA256=changedContext;
+ const mismatch=await buildSharedTreePortFit(rebindOnly);
+ assert.equal(mismatch.coverage.blocked,0);assert.equal(mismatch.coverage.requiresCorrection,4);
+ assert.ok(mismatch.rows.filter(r=>r.ductObjectId===changedId).every(r=>r.issues.includes('clear-section-mismatch')));
+ // New explicit synthetic aperture dimensions; do not change any other endpoint.
+ for(const p of rebindOnly.ports.filter(p=>p.interfaceId==='recirc-mixer')){p.opening.widthM=.26;p.opening.heightM=.16;}
+ const recalculated=await buildSharedTreePortFit(rebindOnly);
+ assert.equal(recalculated.coverage.fitCount,10);assert.equal(recalculated.coverage.requiresCorrection,2);
+ assert.notEqual(recalculated.association.portFitInputSHA256,portFit.association.portFitInputSHA256);
+ for(const [i,row] of recalculated.rows.entries()){
+  if(row.ductObjectId===changedId){
+   assert.equal(row.status,'clear-opening-fit');assert.ok(Math.abs(row.ductAreaM2-.26*.16)<1e-12);
+   assert.ok(Math.abs(row.openingAreaM2-.26*.16)<1e-12);assert.ok(Math.abs(row.minFaceEdgeClearanceM-.17)<1e-12);
+  }else assert.deepEqual(row,portFit.rows[i]);
+ }
+ await assert.rejects(()=>buildSharedTreePortFitSchedule(rebindOnly,portFit),/stale or altered port fit receipt/);
+ const revisedSchedule=await buildSharedTreePortFitSchedule(rebindOnly,recalculated);
+ assert.equal(revisedSchedule.rowCount,12);assert.equal(revisedSchedule.readyForConstruction,false);
+ assert.ok(revisedSchedule.csv.includes(recalculated.association.projectSHA256));
+ assert.ok(revisedSchedule.csv.includes(recalculated.association.portFitInputSHA256));
+ assert.ok(!revisedSchedule.csv.includes(portFit.association.portFitInputSHA256));
+ console.log('shared-tree port revision reference',JSON.stringify({baseline:portFit.coverage,stale:staleBim.coverage,rebindOnly:mismatch.coverage,recalculated:recalculated.coverage,oldArea:.28*.18,newArea:.26*.16,unchangedRows:10}));
  const clearanceInput={portFitInput:portInput,portFitInputSHA256:await hashJSON(portInput),clearances:y.geometry.equipment.map(e=>({objectId:e.objectId,objectContextSHA256:e.objectContextSHA256,marginsM:[.2,.2,.2,.2,.2,.2],source:S}))};
  const clear=await buildSharedTreeEquipmentClearance(clearanceInput);
  assert.equal(clear.coverage.expectedEquipment,7);assert.equal(clear.coverage.bodyPairChecks,21);assert.equal(clear.coverage.clearanceChecked,7);assert.equal(clear.coverage.maintenanceConflictEquipment,0);assert.equal(clear.portCoverage.fitCount,10);assert.equal(clear.readyForConstruction,false);
@@ -307,6 +368,33 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const staleLoss=structuredClone(request);staleLoss.ductConditions[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleLoss),/missing or stale connector condition/);
  const duplicate=structuredClone(request);duplicate.ductConditions.push(duplicate.ductConditions[0]);await assert.rejects(()=>buildSharedTreeConnectorThermal(duplicate),/duplicate connector condition/);
  const staleInterface=structuredClone(request);staleInterface.interfaceInputSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleInterface),/stale interface input/);
+
+ // Actual duct geometry revision drives connector pressure, fan duty and thermal duty.
+ const pressureRevision=structuredClone(request),pressureLoop=pressureRevision.interfaceInput.loopInput;
+ const pressureDuct=pressureLoop.project.bim.elements.find(e=>e.id==='ahu-connector-2');
+ pressureDuct.geometry.wallThickness=.02;
+ pressureLoop.project=normalizeBuildingProject(pressureLoop.project);pressureLoop.expectedProjectSHA256=await hashJSON(pressureLoop.project);
+ const pdObject=pressureLoop.project.bim.elements.find(e=>e.id===pressureDuct.id),pdLevel=pressureLoop.project.levels.find(e=>e.id===pdObject.levelId),pdBuilding=pressureLoop.project.buildings.find(e=>e.id===pdLevel.buildingId),pdSystem=pressureLoop.project.bim.systems.find(e=>e.id===pdObject.systemId);
+ const pdContext=await hashJSON({object:pdObject,level:pdLevel,building:pdBuilding,system:pdSystem});
+ pressureRevision.interfaceInput.connections[2].ducts[0].objectContextSHA256=pdContext;
+ await assert.rejects(()=>buildSharedTreeConnectorThermal(pressureRevision),/stale interface input/);
+ pressureRevision.interfaceInputSHA256=await hashJSON(pressureRevision.interfaceInput);
+ await assert.rejects(()=>buildSharedTreeConnectorThermal(pressureRevision),/missing or stale connector condition/);
+ pressureRevision.ductConditions.find(c=>c.objectId===pdObject.id).objectContextSHA256=pdContext;
+ const pressureRecomputed=await buildSharedTreeConnectorThermal(pressureRevision),pr=pressureRecomputed.results;
+ assert.ok(pr.conserved);assert.ok(pr.thermalDuty.balanced);assert.equal(pr.roomRows.length,44);
+ assert.equal(pr.connectorPressure.rows.length,6);assert.equal(pressureRecomputed.readyForConstruction,false);
+ const prRow=pr.connectorPressure.rows.find(c=>c.objectId===pdObject.id),oldRow=budget.rows.find(c=>c.objectId===pdObject.id);
+ near(prRow.innerAreaM2,.26*.16);near(prRow.hydraulicDiameterM,2*.26*.16/(.26+.16));
+ near(prRow.lossK,(.02*prRow.lengthM/prRow.hydraulicDiameterM+.1)*prRow.moistDensityKgM3/(2*(.26*.16)**2));
+ near(prRow.lossPa,prRow.lossK*prRow.flowM3S**2);assert.ok(prRow.lossK>oldRow.lossK);
+ assert.ok(pr.outdoorFraction>r.outdoorFraction);
+ assert.notEqual(pr.fan.operatingPoint.flowM3S,r.fan.operatingPoint.flowM3S);
+ assert.notEqual(pr.thermalDuty.thermal.coolingW,r.thermalDuty.thermal.coolingW);
+ near(pr.roomRows.reduce((sum,row)=>sum+row.dryAirKgS,0),pr.totalDryAirKgS);
+ assert.equal(pr.association.projectSHA256,pressureLoop.expectedProjectSHA256);
+ assert.notEqual(pr.association.projectSHA256,r.association.projectSHA256);
+ assert.notEqual(pr.association.inputSHA256,r.association.inputSHA256);
  const roomInput=raw.rooms.map(x=>({spaceId:x.spaceId,terminalId:x.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
  const good={conditionId:'base',conditionSource:S,supply:{temperatureC:15,relativeHumidity:.6,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},rooms:roomInput};
  const high=structuredClone(good);high.conditionId='higher-load';high.rooms[0].internalSensibleW=30000;
@@ -322,6 +410,26 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  for(const [c,d] of [[baseService,r],[changedService,z.results]]){near(c.actualFlowM3S,d.fan.operatingPoint.flowM3S);for(const v of c.roomRows){const q=d.roomRows.find(w=>w.spaceId===v.spaceId);near(v.actualDryAirKgS,q.dryAirKgS);near(v.sensibleCapacityW,q.dryAirKgS*(1006+1860*sa.humidityRatio)*11);}}
  assert.notEqual(baseService.actualFlowM3S,changedService.actualFlowM3S);assert.notEqual(baseService.requestSHA256,changedService.requestSHA256);
  const output=await buildRoomConditionConnectorSchedules(handoffInput,handoff);assert.equal(output.tables.summary.rowCount,6);assert.equal(output.tables.rooms.rowCount,264);assert.equal(output.tables.connectors.rowCount,18);assert.equal(output.readyForConstruction,false);assert.ok(!output.tables.connectors.csv.includes('"missing-room"'));
+
+ // The revised building is a new receipt lineage; keep the old result immutable.
+ const revisedBatchInput={project:pressureLoop.project,expectedProjectSHA256:pressureLoop.expectedProjectSHA256,conditions:[structuredClone(good)]};
+ const revisedBatchReceipt=await buildRoomConditionBatch(revisedBatchInput);
+ const revisedHandoffInput={batchInput:revisedBatchInput,batchReceipt:revisedBatchReceipt,connectorConditions:[{conditionId:'base',request:pressureRevision}]};
+ const oldVersionInput={...revisedHandoffInput,connectorConditions:[{conditionId:'base',request}]};
+ const oldVersionResult=await buildRoomConditionConnectorHandoff(oldVersionInput);
+ assert.equal(oldVersionResult.conditions[0].status,'blocked-connector-input');
+ assert.equal(oldVersionResult.conditions[0].actualFlowM3S,null);
+ assert.equal(oldVersionResult.conditions[0].coverage.loadCalculated,44);
+ const revisedHandoff=await buildRoomConditionConnectorHandoff(revisedHandoffInput),revisedService=revisedHandoff.conditions[0];
+ assert.equal(revisedService.roomRows.length,44);
+ near(revisedService.actualFlowM3S,pr.fan.operatingPoint.flowM3S);
+ for(const v of revisedService.roomRows){const q=pr.roomRows.find(w=>w.spaceId===v.spaceId);near(v.actualDryAirKgS,q.dryAirKgS);}
+ await assert.rejects(()=>buildRoomConditionConnectorSchedules(revisedHandoffInput,handoff),/stale or altered/);
+ const revisedOutput=await buildRoomConditionConnectorSchedules(revisedHandoffInput,revisedHandoff);
+ assert.equal(revisedOutput.tables.summary.rowCount,1);assert.equal(revisedOutput.tables.rooms.rowCount,44);assert.equal(revisedOutput.tables.connectors.rowCount,6);
+ for(const t of Object.values(revisedOutput.tables)){assert.ok(t.csv.includes(pr.association.projectSHA256));assert.ok(!t.csv.includes(r.association.projectSHA256));}
+ assert.equal(revisedOutput.readyForConstruction,false);
+ console.log('geometry-pressure-thermal revision',JSON.stringify({before:{area:oldRow.innerAreaM2,k:oldRow.lossK,loss:oldRow.lossPa,flow:r.fan.operatingPoint.flowM3S,outdoor:r.outdoorFraction,cooling:r.thermalDuty.thermal.coolingW},after:{area:prRow.innerAreaM2,k:prRow.lossK,loss:prRow.lossPa,flow:pr.fan.operatingPoint.flowM3S,outdoor:pr.outdoorFraction,cooling:pr.thermalDuty.thermal.coolingW},rooms:revisedOutput.tables.rooms.rowCount,connectors:revisedOutput.tables.connectors.rowCount}));
  const forged=structuredClone(handoff);forged.conditions[0].roomRows[0].actualFlowM3S+=.1;await assert.rejects(()=>verifyRoomConditionConnectorHandoff(handoffInput,forged),/stale or altered/);
  console.log('connector room service',JSON.stringify({rooms:baseService.roomRows.length,basePassed:baseService.servicePassedRooms,highPassed:highService.servicePassedRooms,missingCalculated:missingService.coverage.loadCalculated,baseFlowM3S:baseService.actualFlowM3S,revisedFlowM3S:changedService.actualFlowM3S,baseCoolingW:r.thermalDuty.thermal.coolingW,revisedCoolingW:z.results.thermalDuty.thermal.coolingW,rows:Object.fromEntries(Object.entries(output.tables).map(([k,v])=>[k,v.rowCount]))}));
  console.log('shared connector thermal',JSON.stringify({rooms:r.roomRows.length,connectors:budget.rows.length,totalDryAirKgS:r.totalDryAirKgS,outdoorFraction:r.outdoorFraction,coolingW:r.thermalDuty.thermal.coolingW,revisedOutdoorFraction:z.results.outdoorFraction,revisedCoolingW:z.results.thermalDuty.thermal.coolingW}));
