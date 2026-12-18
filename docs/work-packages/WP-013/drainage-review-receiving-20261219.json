@@ -1,0 +1,66 @@
+{
+  "schema": "tensorarchitect.wp013.drainage-review-receiving/1",
+  "date": "2026-12-19",
+  "baseSHA": "824de85683897d1f4928bfeb870f687e8d876962",
+  "codeHeadSHA": "bcae38dd893541f33cf0f50d319326b3fca4bbc5",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "priorNativeEvidence": {
+    "pr": 467,
+    "head": "ac594308612c5ad0a5325a30a0e611d2eae05672",
+    "run": 50397306139,
+    "conclusion": "success",
+    "merge": "b9f55b414e2b4906ba3a393ad2a11307981738b0",
+    "mainRun": 50400442949,
+    "mainConclusion": "success",
+    "laterCancelledRuns": [
+      50406354014,
+      50406573208
+    ]
+  },
+  "files": [
+    {
+      "path": "dist/core/plumbing/drainage-review-package.js",
+      "oldBlob": "019eb0e5f32257107028a887846863167ffc49b6",
+      "newBlob": "94692a062ac4a650f843bb36dc953d28396b7a76",
+      "oldBytes": 5848,
+      "newBytes": 7347,
+      "deltaBytes": 1499
+    },
+    {
+      "path": "tests/plumbing/drainage-coordination-handoff.test.mjs",
+      "oldBlob": "ac41217a1a6069e484655f06528e87f33737a21d",
+      "newBlob": "bcdab51b281e5b7e6aefbfdae436eff228ed4510",
+      "oldBytes": 19269,
+      "newBytes": 22371,
+      "deltaBytes": 3102
+    }
+  ],
+  "newImplementation": "Snapshot validated inputs before asynchronous digest; receiver rebuilds current package and checks exact UTF-8 text, MIME, portable path and full file set including manifest. Not recovery of historical archive.",
+  "verification": {
+    "executed": "Exact edited source syntax checked using V8 Function after removing module import/export declarations; remote source blobs read back. Local git ls-remote failed DNS exit 128. New native tests have not run.",
+    "command": "node --test tests/plumbing/drainage-coordination-handoff.test.mjs",
+    "rootRegistration": "Existing tests/mep-system-design.test.mjs import retained",
+    "nativePending": [
+      "canonical four-floor baseline and resized review packages",
+      "six editable DXF, eight pipe-condition records, manifest and actual SHA-256 verification",
+      "stale package and modified DXF/manifest, missing/extra file, incorrect MIME rejection",
+      "producer and receiver caller mutation after dispatch",
+      "full planning and native CI"
+    ]
+  },
+  "limitations": [
+    "No new hydraulic solver; existing #467 actual canonical regression has green CI. New receipt verification is exact regeneration, not native CAD edit/save/open or engineering approval.",
+    "Receiver uses existing bounded JSON input guard, 16 MiB total packet; larger packages remain outside verified scope.",
+    "No vertical stack, fittings, vent, actual installation, private project or formal receipt."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
