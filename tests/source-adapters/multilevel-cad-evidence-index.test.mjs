@@ -54,3 +54,44 @@ test('unrepresentable finite-coordinate polygon area is not accepted as valid ge
  const x=fixture();x.rooms[0].boundary.vertices=rect(0,0,1e155,1e155);const r=run(x);
  assert.equal(r.rooms[0].boundaryValid,false);assert.ok(r.rooms[0].boundaryIssues.includes('non-finite-boundary-area'));assert.equal(r.rooms[0].boundaryAreaM2,null);
 });
+
+
+test('same-floor overlapping rooms isolate both labels even outside shared area, then clear on boundary revision',()=>{
+ const x=fixture();x.rooms.push({id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(4,0,5,4)},sourceEntityIds:['w1']});
+ x.labels.push({id:'a3',text:'Office 03 20m2',areaM2:20,levelId:'L1',frameId:'F1',point:[7,2],sourceEntityIds:['w1']});
+ const before=JSON.stringify(x),r=run(x);
+ for(const [id,other] of [['r1','r3'],['r3','r1']]){
+  const room=r.rooms.find(a=>a.roomId===id),label=r.labels.find(a=>a.candidateRoomId===id);
+  assert.equal(room.sourceEvidenceStatus,'isolated-conflict');assert.ok(room.sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'&&a.otherRoomId===other));assert.equal(label.status,'isolated-conflict');assert.ok(label.conflicts.some(a=>a.code==='same-level-room-interior-overlap'&&a.otherRoomId===other));
+ }
+ assert.equal(JSON.stringify(x),before);
+ x.rooms[2].boundary.vertices=rect(5,0,5,4);const after=run(x);assert.equal(after.summary.reviewable,2);assert.equal(after.rooms[2].boundaryAreaM2,20);assert.deepEqual(run(x),after);assert.equal(after.quantityEligible,false);
+});
+test('coincident same-floor interiors are conflicts with either polygon winding at large offsets',()=>{
+ const x=fixture(),o=1e9;x.rooms[0].boundary.vertices=rect(o,o,5,4);x.labels[0].point=[o+2,o+2];
+ for(const reverse of [false,true]){
+  x.rooms[2]={id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:reverse?[...x.rooms[0].boundary.vertices].reverse():x.rooms[0].boundary.vertices},sourceEntityIds:['w1']};
+  const r=run(x);assert.ok(r.rooms[0].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'));assert.ok(r.rooms[2].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'));assert.equal(r.summary.reviewable,0);
+ }
+});
+test('strict containment and inscribed boundary vertices are isolated even without crossing edges',()=>{
+ const x=fixture();
+ for(const vertices of [rect(1,1,2,2),[[2.5,0],[5,2],[2.5,4],[0,2],[2.5,0]]]){
+  x.rooms[2]={id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices},sourceEntityIds:['w1']};
+  const r=run(x);assert.ok(r.rooms[0].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'));assert.ok(r.rooms[2].sourceEvidenceIssues.some(a=>a.code==='same-level-room-interior-overlap'));
+ }
+});
+test('proper crossing of interiors is isolated when no vertices lie strictly inside',()=>{
+ const x=fixture();x.rooms[0].boundary.vertices=rect(0,1,5,2);x.labels[0].text='Office 01 10m2';x.labels[0].areaM2=10;x.labels[0].point=[1,2];
+ x.rooms.push({id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(2,0,1,4)},sourceEntityIds:['w1']});
+ const r=run(x);assert.ok(r.labels[0].conflicts.some(a=>a.code==='same-level-room-interior-overlap'));assert.equal(r.rooms[0].boundaryAreaM2,10);assert.equal(r.rooms[2].boundaryAreaM2,4);
+});
+test('adjacent edge, corner contact, concave notch and different floor do not create interior conflict',()=>{
+ const x=fixture();x.levels[1].frameId='F1';x.rooms[1].frameId='F1';x.entities[3].frameId='F1';
+ for(const vertices of [rect(5,0,5,4),rect(5,4,5,4),[...rect(5,0,5,4)].reverse()]){
+  x.rooms[2]={id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices},sourceEntityIds:['w1']};
+  const r=run(x);assert.ok(r.rooms.every(a=>!a.sourceEvidenceIssues.some(b=>b.code==='same-level-room-interior-overlap')));
+ }
+ x.rooms[0].boundary.vertices=[[0,0],[5,0],[5,1],[1,1],[1,4],[0,4],[0,0]];x.rooms[2].boundary.vertices=rect(1,1,4,3);
+ const r=run(x);assert.ok(r.rooms.every(a=>!a.sourceEvidenceIssues.some(b=>b.code==='same-level-room-interior-overlap')));
+});
