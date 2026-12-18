@@ -1,0 +1,114 @@
+{
+  "schema": "tensorarchitect.wp012.port-roll-regression/1",
+  "date": "2026-12-19",
+  "baseSHA": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "priorHeadSHA": "58f777ec320a1702e6deb082a305bf7edcc5bbc5",
+  "testCommitSHA": "6f6d37f42afc0558cc1b2ef81367b8c0e45132f0",
+  "sourceBlobSHA": "41c92969a39eb31089ff2ca25a0e6e6fd1f0f5f1",
+  "originalTestBlobSHA": "41fbccbd97bb79fd79d8ec38a105e6ca719bcc12",
+  "revisedTestBlobSHA": "39f54eb6462f5151de3486ddbc3a4fb235039538",
+  "scope": "Public synthetic fixture only; correct mismatched regression oracle, not solver tolerances or installed approval.",
+  "failure": {
+    "integrationPR": 463,
+    "runId": 50331202755,
+    "jobId": 155326820405,
+    "artifactId": 17257962437,
+    "zipCRC": "verified",
+    "tap": "docs/test-results.tap",
+    "tests": 2787,
+    "pass": 2785,
+    "fail": 2,
+    "mepSubtest": 1149,
+    "message": "assert.ok(rolled.issues.includes('rectangle-roll-mismatch'))",
+    "otherFailure": "CAD duplicate-room-name, #466 owned separately"
+  },
+  "reference": {
+    "method": "A rectangle rotated 90 degrees can match only by swapping its clear dimensions; a 45-degree rotation is not an axis-aligned match.",
+    "ductOuterM": [
+      0.32,
+      0.22
+    ],
+    "wallM": 0.01,
+    "netDimensionsM": [
+      0.3,
+      0.2
+    ],
+    "areaM2": 0.06,
+    "faceEdgeClearanceM": 0.35,
+    "unitNormalDot": 1
+  },
+  "execution": {
+    "method": "V8 executed exact fetched inspectPortFace body and original/revised actual test callbacks with a minimal synchronous assertion compatibility harness; native Node module suite not executed (git DNS failure). No substitution of geometry code.",
+    "before": {
+      "passed": 4,
+      "failed": 1
+    },
+    "after": {
+      "passed": 5,
+      "failed": 0
+    },
+    "cases": [
+      {
+        "angleDeg": 0,
+        "dimensionsM": [
+          0.3,
+          0.2
+        ],
+        "status": "clear-opening-fit",
+        "issues": []
+      },
+      {
+        "angleDeg": 45,
+        "dimensionsM": [
+          0.3,
+          0.2
+        ],
+        "status": "requires-correction",
+        "issues": [
+          "rectangle-roll-mismatch"
+        ]
+      },
+      {
+        "angleDeg": 90,
+        "dimensionsM": [
+          0.3,
+          0.2
+        ],
+        "status": "requires-correction",
+        "issues": [
+          "clear-section-mismatch"
+        ]
+      },
+      {
+        "angleDeg": 90,
+        "dimensionsM": [
+          0.2,
+          0.3
+        ],
+        "status": "clear-opening-fit",
+        "issues": []
+      }
+    ],
+    "allCases": {
+      "openingAreaM2": 0.06,
+      "ductAreaM2": 0.06,
+      "minFaceEdgeClearanceM": 0.35,
+      "normalDot": 1
+    }
+  },
+  "test": {
+    "path": "tests/hvac/equipment-port-fit.test.mjs",
+    "command": "node --test tests/hvac/equipment-port-fit.test.mjs",
+    "originalBytes": 2888,
+    "revisedBytes": 3782,
+    "netDeltaBytes": 894,
+    "sourceChanged": false
+  },
+  "limitations": [
+    "Native GitHub checkout unavailable: Could not resolve host: github.com",
+    "Full four-floor and current exact base CI remain pending; #463 shared registration owned by integration lead.",
+    "No engineering approval or construction readiness."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
