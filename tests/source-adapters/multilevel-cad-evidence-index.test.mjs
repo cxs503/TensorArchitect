@@ -18,3 +18,39 @@ test('room without an explicit wall source is not marked as reviewable evidence'
 
 test('same room name on different explicit floors is not a same-floor duplicate',()=>{const x=fixture();x.rooms[1].name='Office 01';x.labels.push({id:'a2',text:'Office 01 20m2',areaM2:20,levelId:'L2',frameId:'F2',point:[2,2],sourceEntityIds:['w2']});const r=run(x);assert.equal(r.summary.reviewable,2);assert.equal(r.labels[1].candidateRoomId,'r2');assert.ok(r.rooms.every(a=>!a.duplicateName))});
 test('negative and malformed area tokens never admit a matching room',()=>{for(const raw of ['-20m2','− 20m2','1e20m2','1.20.20m2','20m20','20m2extra']){const x=fixture();x.labels[0].text=raw;assert.equal(run(x).labels[0].status,'isolated-conflict',raw)}const x=fixture();x.labels[0].text='面积２０㎡';assert.equal(run(x).labels[0].status,'reviewable-source-match')});
+
+test('large CAD offsets preserve exact rectangle area, source IDs and edit recomputation',()=>{
+ for(const offset of [1e8,1e9,-1e9]){
+  const x=fixture();const shift=p=>[p[0]+offset,p[1]+offset];
+  for(const r of x.rooms)r.boundary.vertices=r.boundary.vertices.map(shift);
+  for(const a of x.labels)a.point=shift(a.point);
+  const before=JSON.stringify(x),initial=run(x);
+  assert.equal(initial.rooms[0].boundaryAreaM2,20);assert.equal(initial.labels[0].status,'reviewable-source-match');
+  assert.deepEqual(initial.labels[0].roomSourceEntityIds,['c1','d1','w1']);assert.equal(JSON.stringify(x),before);
+  x.rooms[0].boundary.vertices=rect(0,0,6,4).map(shift);
+  const stale=run(x);assert.equal(stale.rooms[0].boundaryAreaM2,24);assert.ok(stale.labels[0].conflicts.some(c=>c.code==='area-disagreement'));
+  x.labels[0].areaM2=24;x.labels[0].text='Office 01 24m2';
+  const revised=run(x);assert.equal(revised.labels[0].status,'reviewable-source-match');assert.deepEqual(run(x),revised);
+  assert.equal(revised.quantityEligible,false);
+ }
+});
+test('translated concave room area agrees with rectangle decomposition in both orientations',()=>{
+ const x=fixture(),offset=1e9;const shift=p=>[p[0]+offset,p[1]-offset];
+ const polygon=[[0,0],[6,0],[6,2],[2,2],[2,5],[0,5],[0,0]];
+ x.labels[0].point=shift([1,3]);x.labels[0].areaM2=18;x.labels[0].text='Office 01 18m2';
+ for(const vertices of [polygon,[...polygon].reverse()]){
+  x.rooms[0].boundary.vertices=vertices.map(shift);const r=run(x);
+  assert.equal(r.rooms[0].boundaryAreaM2,6*2+2*3);assert.equal(r.labels[0].status,'reviewable-source-match');
+ }
+});
+test('large-offset shared-edge label remains ambiguous rather than assigned to either room',()=>{
+ const x=fixture(),o=1e9;x.rooms[0].boundary.vertices=rect(o,o,5,4);
+ x.rooms.push({id:'r3',name:'Office 03',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(o+5,o,5,4)},sourceEntityIds:['w1']});
+ x.labels[0].point=[o+5,o+2];const r=run(x);
+ assert.equal(r.rooms[0].boundaryAreaM2,20);assert.equal(r.rooms[2].boundaryAreaM2,20);
+ assert.equal(r.labels[0].candidateRoomId,null);assert.ok(r.labels[0].conflicts.some(c=>c.code==='ambiguous-room-containment'));
+});
+test('unrepresentable finite-coordinate polygon area is not accepted as valid geometry',()=>{
+ const x=fixture();x.rooms[0].boundary.vertices=rect(0,0,1e155,1e155);const r=run(x);
+ assert.equal(r.rooms[0].boundaryValid,false);assert.ok(r.rooms[0].boundaryIssues.includes('non-finite-boundary-area'));assert.equal(r.rooms[0].boundaryAreaM2,null);
+});
