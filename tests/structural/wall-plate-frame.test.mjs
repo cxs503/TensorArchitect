@@ -330,11 +330,10 @@ test('current BIM multi-surface production task delivers calculations, coverage 
  if(process.env.TA_BOUND_COUPLED_CAPTURE){const {mkdirSync,writeFileSync}=await import('node:fs'),{dirname,join}=await import('node:path');const out=process.env.TA_BOUND_COUPLED_CAPTURE;for(const [name,content] of files){const dest=join(out,name);mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,content);}writeFileSync(join(out,'delivery.zip'),d.bytes);writeFileSync(join(out,'local-test-receipt.json'),JSON.stringify({scope:a.result.results.result.scope,files:d.files.length,sheets:d.sheets.length,execution:a.result.results.result.execution,objectCount:a.result.results.objectIds.length,omitted:a.result.results.coverage.unrepresentedOrUnverifiedObjects.length,archiveSHA256:d.zipSHA256,negativeInputs:4,staleRevision:true,engineeringApproved:false},null,2));}
 });
 
-test('reviewed floor combinations replay the authored window, slab void and footing load path', async () => {
+async function reviewedBoundWallsFixture(){
   const {createDesignProduction}=await import('../../dist/core/design-production.js');
   const {previewStructuralWorkflow}=await import('../../dist/core/project-structural-workflow.js');
   const {verifyAndAuditFloorConnectivity}=await import('../../dist/core/structural/floor-connectivity-audit.js');
-  const {runReviewedFloorCoupled}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
   const {project,staticRequest,plateSources,wallSources,footingSources}=await boundWallsFixture();
   const workspace=createDesignProduction({project});
   const frame=staticRequest.model.frame;
@@ -372,6 +371,12 @@ test('reviewed floor combinations replay the authored window, slab void and foot
     combinations:[{id:'Base',source:src,factors:[{caseId:'P',factor:1},{caseId:'Q',factor:0}]},
       {id:'Half',source:src,factors:[{caseId:'P',factor:.5},{caseId:'Q',factor:.5}]}]};
   const sources={plateSources,wallSources,footingSources};
+  return {workspace,review,request,sources,frame};
+}
+
+test('reviewed floor combinations replay the authored window, slab void and footing load path', async () => {
+  const {runReviewedFloorCoupled}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
+  const {workspace,review,request,sources}=await reviewedBoundWallsFixture();
   const result=await runReviewedFloorCoupled(workspace,review,request,sources);
   assert.equal(result.stageCalculated,true);
   assert.equal(result.topology.reviewedNodes,12);
@@ -394,7 +399,68 @@ test('reviewed floor combinations replay the authored window, slab void and foot
   wrong.cases[1].request.model.frame.members[0].localY=[0,0,0];
   await assert.rejects(()=>runReviewedFloorCoupled(workspace,review,wrong,sources),/member differs/);
   await assert.rejects(()=>runReviewedFloorCoupled(workspace,review,request,
-    {...sources,wallSources:wallSources.slice(1)}),/wall source coverage/);
+    {...sources,wallSources:sources.wallSources.slice(1)}),/wall source coverage/);
+});
+
+
+test('reviewed BIM conditions preserve exact combination request and replay simultaneous RC end actions',async()=>{
+ const {runReviewedFloorCoupledRcFromConditions}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
+ const {workspace,review,request,sources,frame}=await reviewedBoundWallsFixture();
+ // Use the authored rectangular dimensions (400 x 250 mm); explicit material/steel
+ // conditions are public synthetic section trials, never inferred from geometry.
+ const sections=frame.sections.map(s=>({...s,A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12}));
+ const conditions={expectedAuditSHA256:review.expectedAuditSHA256,
+  frame:{id:frame.id,units:frame.units,basis:frame.basis,materials:frame.materials,sections},
+  memberProperties:frame.members.map(m=>({objectId:m.objectId,materialId:m.materialId,sectionId:m.sectionId,source:src})),
+  zeroPrescribedSource:src,cases:request.cases.map(c=>{const m=c.request.model;return {id:c.id,source:c.source,
+   loadCase:{...m.frame.loadCases[0],id:c.id},plates:m.plates,walls:m.walls,footings:m.footings};}),
+  combinations:request.combinations};
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},
+  steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},
+  patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const members=frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,
+  sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const before=await hashJSON({workspace,review,conditions,sources,members});
+ const out=await runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,members);
+ const {coupled,replay,replayRequest}=out;
+ assert.equal(await hashJSON({workspace,review,conditions,sources,members}),before);
+ assert.equal(await hashJSON(coupled.combinationRequest),coupled.combinationInputSHA256);
+ assert.equal(await hashJSON(coupled.combinations),coupled.combinationResultSHA256);
+ assert.deepEqual(replayRequest.combinationRequest,coupled.combinationRequest);
+ assert.equal(out.replayRequestSHA256,await hashJSON(replayRequest));assert.equal(out.replaySHA256,await hashJSON(replay));
+ assert.equal(replay.sourceRevision,out.sourceRevision);assert.equal(replay.sourceModelSHA256,out.projectSHA256);
+ assert.equal(replay.combinationResultSHA256,coupled.combinationResultSHA256);
+ assert.deepEqual(coupled.geometry.wallBindings.map(v=>v.openings.length),[1,0]);
+ assert.deepEqual(coupled.geometry.result,coupled.combinations.results[0].result);
+ for(const [i,load] of [11000,11750].entries()){
+  const r=coupled.combinations.results[i].result;
+  near(r.footings.reduce((sum,f)=>sum+f.centerReaction[0],0),load,1e-8);
+ }
+ assert.equal(replay.members.length,16);assert.deepEqual(replay.omittedMemberIds,[]);assert.equal(replay.unproven.length,0);
+ let count=0,maxIndependent=0;
+ for(const m of replay.members){
+  assert.equal(m.actions.length,4);
+  for(const a of m.actions){
+   const c=coupled.combinations.results.find(v=>v.id===a.caseId);
+   const e=c.result.frameMembers.find(v=>v.id===m.memberId).localEndForces;
+   const expected=a.station==='end-i'?[-e[0],e[1],e[2],-e[3],-e[4],-e[5]]:[e[6],-e[7],-e[8],e[9],e[10],e[11]];
+   assert.equal(a.caseModelSHA256,c.result.modelSHA256);
+   for(const [i,k] of ['N','Vy','Vz','T','My','Mz'].entries())near(a.frameActionsSI[k],expected[i],1e-8);
+   const demand=[a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm];
+   const witness=a.sectionalCheck.witness;assert.ok(witness);assert.ok(a.sectionalCheck.maxScaledResidual<=1e-8);
+   const ind=rcIndependent(section,witness.strain);
+   maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-demand[i])/Math.max(1,Math.abs(demand[i]))));
+   count++;
+  }
+ }
+ assert.equal(count,64);assert.ok(maxIndependent<.002);
+ for(const flag of ['engineeringApproved','wholeBuildingVerified','readyForConstruction'])assert.equal(out[flag],false);
+ assert.equal(replay.fullLengthVerified,false);assert.equal(replay.regulatoryComplianceChecked,false);
+ console.log('Reviewed BIM RC receiving',{count,maxIndependent,sourceRevision:out.sourceRevision,sourceModelSHA256:out.projectSHA256});
+ const stale={...conditions,expectedAuditSHA256:'0'.repeat(64)};
+ await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,stale,sources,members),/Stale engineering conditions/);
+ const wrong=structuredClone(members);wrong[0].section.widthMm+=1;
+ await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,wrong),/gross rectangular geometry/);
 });
 
 test('four-storey frame/plate/wall/footing combinations: independent axial series and revision replay',async()=>{

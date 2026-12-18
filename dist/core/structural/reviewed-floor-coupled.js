@@ -2,12 +2,17 @@
  * No inferred joints, boundary conditions, surface loads or approval.
  */
 import {checkJSON,plain,hashJSON} from '../production-data.js';
+import {mapReviewedCoupledFrameTopology} from './reviewed-coupled-input.js';
 import {previewStructuralWorkflow} from '../project-structural-workflow.js';
-import {verifyAndAuditFloorConnectivity} from './floor-connectivity-audit.js';
+import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from './floor-connectivity-audit.js';
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
+import {replayRcMultiSurfaceFrame} from '../structural-detailing/rc-multi-surface-frame-replay.js';
 
 const fail=m=>{throw new RangeError(m);};
+// Validate the caller's JSON before cloning; capture all inputs synchronously
+// so an edit during an await cannot change the model or its provenance.
+const snapshot=value=>structuredClone(checkJSON(value));
 const vector=(a,b,n)=>Array.isArray(a)&&Array.isArray(b)&&a.length===n&&b.length===n&&a.every((v,i)=>v===b[i]);
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const source=v=>typeof v==='string'&&v.trim().length>0;
@@ -65,17 +70,34 @@ export function checkReviewedCoupledTopology(audit,request){
  * require identical full calculation digest, not merely matching counts.
  * No result returned if any stage fails.
  */
-export async function runReviewedFloorCoupled(workspace,review,request,geometrySources){
- checkJSON(review);checkJSON(request);checkJSON(geometrySources);
- plain(review,['objectIds','auditInput','expectedAuditSHA256'],'coupled floor review');
- plain(geometrySources,['plateSources','wallSources','footingSources'],'coupled geometry sources');
+/** Reuse the established endpoint-to-member receiving audit before coupling.
+ * Interior connections require a reviewed, subdivided topology; this entry
+ * cannot infer a rigid joint or silently solve an unsplit member. */
+export async function verifyReviewedCoupledAudit(preview,auditInput,expectedAuditSHA256){
+ preview=snapshot(preview);auditInput=snapshot(auditInput);
+ const audit=await verifyAndAuditFloorConnectivity(preview,auditInput,preview.project.sha256);
+ const auditSHA256=await hashJSON(audit);
+ if(auditSHA256!==expectedAuditSHA256)fail('Stale reviewed topology digest');
+ const receiving=await buildFloorConnectionReceiving(preview,auditInput,preview.project.sha256);
+ if(receiving.interiorContacts.length){
+  const c=receiving.interiorContacts[0];
+  fail('Unresolved interior contact: '+c.nodeId+' -> '+c.targetObjectId+' ('+c.targetLevelId+') at '+c.stationM+' m; explicit subdivision required');
+ }
+ if(receiving.unresolvedDofs.length)fail('Explicit free or restrained DOFs required at '+receiving.unresolvedDofs[0].nodeId);
+ return {audit,auditSHA256};
+}
+
+async function freshReviewedAudit(workspace,review){
  if(!Array.isArray(review.objectIds)||!review.objectIds.length||new Set(review.objectIds).size!==review.objectIds.length)fail('Explicit unique frame object selection required');
  const preview=await previewStructuralWorkflow(workspace,{objectIds:review.objectIds});
  if(!preview.canApply||preview.candidates.length!==review.objectIds.length||
     review.objectIds.some(id=>!preview.candidates.some(c=>c.objectId===id)))fail('Selected frame objects not fully supported');
- const audit=await verifyAndAuditFloorConnectivity(preview,review.auditInput,preview.project.sha256);
- const auditSHA256=await hashJSON(audit);
- if(auditSHA256!==review.expectedAuditSHA256)fail('Stale reviewed topology digest');
+ return verifyReviewedCoupledAudit(preview,review.auditInput,review.expectedAuditSHA256);
+}
+
+async function finishReviewedCoupled(workspace,audit,auditSHA256,request,geometrySources){
+ checkJSON(request);checkJSON(geometrySources);
+ plain(geometrySources,['plateSources','wallSources','footingSources'],'coupled geometry sources');
  const topology=checkReviewedCoupledTopology(audit,request);
  const combinations=await solveMultiSurfaceLoadCombinations(request);
  if(combinations.sourceRevision!==audit.sourceRevision||combinations.sourceModelSHA256!==audit.projectSHA256||
@@ -93,4 +115,75 @@ export async function runReviewedFloorCoupled(workspace,review,request,geometryS
   limitations:['Explicit reviewed frame joints and zero prescribed motion only; no automatic surface or footing ties.',
    'All combinations share one non-load model; first combined case separately replayed through current BIM geometry binding.',
    'The existing linear bending plate, membrane wall and full-contact footing restrictions remain. No stability, seismic, RC design or regulatory approval. Unrepresented objects remain in geometry.coverage.']};
+}
+
+/** Existing full-request API, unchanged input and result contract. */
+export async function runReviewedFloorCoupled(workspace,review,request,geometrySources){
+ workspace=snapshot(workspace);review=snapshot(review);request=snapshot(request);geometrySources=snapshot(geometrySources);
+ plain(review,['objectIds','auditInput','expectedAuditSHA256'],'coupled floor review');
+ plain(geometrySources,['plateSources','wallSources','footingSources'],'coupled geometry sources');
+ const {audit,auditSHA256}=await freshReviewedAudit(workspace,review);
+ return finishReviewedCoupled(workspace,audit,auditSHA256,request,geometrySources);
+}
+
+/** Construct the existing coupled request from a reviewed topology and explicit
+ * engineering conditions. The audit digest binds the condition packet; the
+ * production entry below independently recomputes the current BIM audit.
+ */
+export async function buildReviewedCoupledRequest(audit,conditions){
+ audit=snapshot(audit);conditions=snapshot(conditions);
+ plain(conditions,['expectedAuditSHA256','frame','memberProperties','zeroPrescribedSource','cases','combinations'],'coupled engineering conditions');
+ if(conditions.expectedAuditSHA256!==await hashJSON(audit))fail('Stale engineering conditions: audit digest mismatch');
+ const mapping=mapReviewedCoupledFrameTopology(audit,conditions.memberProperties,conditions.zeroPrescribedSource);
+ plain(conditions.frame,['id','name','units','basis','materials','sections'],'explicit frame conditions');
+ const materials=index(conditions.frame.materials,'material'),sections=index(conditions.frame.sections,'section');
+ for(const m of mapping.members)if(!materials.has(m.materialId)||!sections.has(m.sectionId))fail('Unknown material or section for '+m.objectId);
+ const cases=index(conditions.cases,'primitive condition case');
+ if(!Array.isArray(conditions.combinations)||!conditions.combinations.length)fail('Explicit combinations required');
+ const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[],combinations:structuredClone(conditions.combinations)};
+ for(const c of cases.values()){
+  plain(c,['id','source','loadCase','plates','walls','footings'],'primitive condition case');
+  plain(c.loadCase,['id','name','source','nodalLoads'],'explicit primitive nodal load case');
+  if(c.loadCase.id!==c.id||!source(c.source)||!source(c.loadCase.source)||!Array.isArray(c.loadCase.nodalLoads))fail('Explicit matching primitive load case required');
+  for(const k of ['plates','walls','footings'])if(!Array.isArray(c[k]))fail('Explicit '+k+' required');
+  const frame={...structuredClone(conditions.frame),sourceRevision:audit.sourceRevision,sourceModelHash:audit.projectSHA256,nodes:structuredClone(mapping.nodes),members:structuredClone(mapping.members),loadCases:[structuredClone(c.loadCase)],combinations:[],assumptions:['Explicit zero prescribed displacement basis: '+mapping.zeroPrescribedSource]};
+  const model={frame,plates:structuredClone(c.plates),walls:structuredClone(c.walls),footings:structuredClone(c.footings)};
+  request.cases.push({id:c.id,source:c.source,request:{format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceModelSHA256:audit.projectSHA256,expectedSourceRevision:audit.sourceRevision,expectedModelSHA256:await hashJSON(model)}});
+ }
+ checkReviewedCoupledTopology(audit,request);
+ return {request,memberPropertySources:mapping.memberPropertySources,zeroPrescribedSource:mapping.zeroPrescribedSource};
+}
+
+/** Production entry: authenticate the current BIM audit before generating the
+ * primitive analysis topology; existing combination and geometry replay gates
+ * are retained. No automatic material, surface tie, load or approval inference.
+ */
+export async function runReviewedFloorCoupledFromConditions(workspace,review,conditions,geometrySources){
+ workspace=snapshot(workspace);review=snapshot(review);conditions=snapshot(conditions);geometrySources=snapshot(geometrySources);
+ plain(review,['objectIds','auditInput','expectedAuditSHA256'],'coupled floor review');
+ const {audit,auditSHA256}=await freshReviewedAudit(workspace,review);
+ const built=await buildReviewedCoupledRequest(audit,conditions);
+ const result=await finishReviewedCoupled(workspace,audit,auditSHA256,built.request,geometrySources);
+ return {...result,conditionsSHA256:await hashJSON(conditions),combinationRequest:built.request,memberPropertySources:built.memberPropertySources,zeroPrescribedSource:built.zeroPrescribedSource};
+}
+
+/** Opt-in current BIM -> explicit coupled cases -> fresh discrete RC replay.
+ * Section/material/axis mapping and reinforcement patches must be provided.
+ * Preserve simultaneous signed actions; never synthesize an envelope vector.
+ * This is a sectional equilibrium candidate, not a capacity or code check.
+ */
+export async function runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,geometrySources,members){
+ members=snapshot(members);
+ const coupled=await runReviewedFloorCoupledFromConditions(workspace,review,conditions,geometrySources);
+ const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,
+  combinationRequest:coupled.combinationRequest,expectedCombinationInputSHA256:coupled.combinationInputSHA256,
+  expectedCombinationResultSHA256:coupled.combinationResultSHA256,members};
+ const replay=await replayRcMultiSurfaceFrame(replayRequest);
+ if(replay.sourceRevision!==coupled.sourceRevision||replay.sourceModelSHA256!==coupled.projectSHA256||
+    replay.combinationInputSHA256!==coupled.combinationInputSHA256||
+    replay.combinationResultSHA256!==coupled.combinationResultSHA256)fail('RC replay source binding failed');
+ return {format:'tensorarchitect-reviewed-floor-coupled-rc-result',schemaVersion:1,
+  projectId:coupled.projectId,sourceRevision:coupled.sourceRevision,projectSHA256:coupled.projectSHA256,
+  coupled,replayRequest,replay,replayRequestSHA256:await hashJSON(replayRequest),replaySHA256:await hashJSON(replay),
+  engineeringApproved:false,readyForConstruction:false,wholeBuildingVerified:false};
 }

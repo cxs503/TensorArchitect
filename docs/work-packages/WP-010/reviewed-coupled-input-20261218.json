@@ -1,0 +1,417 @@
+{
+  "format": "tensorarchitect-work-package-evidence",
+  "schemaVersion": 1,
+  "workPackage": "WP-010",
+  "baseSHA": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "scope": "New reviewed topology-to-coupled input adapter. Synthetic only.",
+  "localExecution": {
+    "node": "v22.16.0",
+    "command": "node --test scripts/structural/verify-reviewed-coupled-input.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "negativeMutations": 12,
+    "verifiedBlobs": {
+      "dist/core/structural/reviewed-coupled-input.js": "8d243249af7cc1afe6a91714e98233e197027464",
+      "scripts/structural/verify-reviewed-coupled-input.mjs": "197adeb8e5b6bd0d7d8cfd0de119804ad7cee8e6"
+    },
+    "limitations": "Isolated actual mapping module only; no local checkout (Git DNS failed), full BIM/solver tests not executed locally."
+  },
+  "baselineCI": {
+    "runId": 50304654437,
+    "artifactId": 17231171348,
+    "artifactSHA256": "1b5a57b5cc845e0ac466f64a1cb2a4c2f04ccc7f931329cd880ffa4f72a9533c",
+    "zipCRC": "pass",
+    "tests": 2770,
+    "pass": 2769,
+    "fail": 1,
+    "failure": "Unregistered nested HVAC equipment-port-fit and CAD multilevel-cad-evidence-index tests; integration PR #463. No structure failure."
+  },
+  "pending": [
+    "Registered four-storey full coupled numerical series reference and revised geometry recomputation, exact head CI, real BIM replay, professional acceptance"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "snapshotIsolationFollowup": {
+    "date": "2026-12-19",
+    "parentHead": "e5b9fb03dcbed1b9e58db667afd72de87bd260f4",
+    "priorClaimComment": 7845969989,
+    "implementation": "New narrow reconstruction from the current PR source and previous failure description; not recovered original local patch bytes. Synchronously check and clone workspace, review, request, conditions, geometry sources and audit at the three public async entries, before any await. Existing source/geometry/solver gates unchanged.",
+    "isolatedExecution": {
+      "environment": "ECMAScript isolate; exact fetched builder, mapper, shared JSON checking/canonicalization and existing four-storey fixture, extracted without imports. Environment adapter: JSON round-trip clone for the validated JSON-only fixture and actual SHA-256 implementation (abc known-answer passed); not Node native structuredClone/WebCrypto and not full solver.",
+      "before": {
+        "pass": 0,
+        "fail": 1,
+        "error": "invocation snapshot was changed by caller"
+      },
+      "after": {
+        "pass": 1,
+        "fail": 0
+      },
+      "checks": "Mutation of audit geometry, section area, assignment provenance, nodal load, plate load and combination factor immediately after invocation; full result equality against independent invocation, actual per-model digests, changed revision recomputation.",
+      "testedSourceSHA256": "77e7da0d6bd726c91919b8e81af0e0dc43f30bacdbea13ce8050fff2813be0c3",
+      "testedTestSHA256": "2360bcad56db8b8263f2c19df42ca4aa79bbf0a1586bd6622c38c1b96d3cea8a"
+    },
+    "pending": [
+      "Native Node regression on exact full module and complete solver/BIM replay; full precise head CI and root registration; real engineering review"
+    ],
+    "nativeGit": "git ls-remote failed DNS (128) on 2026-12-19",
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "fourStoreyNumericalExecution": {
+    "date": "2026-12-19",
+    "claimComment": 7848956586,
+    "testedHead": "094844c247fe566e1e68c3b60f82ee3d0ba33bfe",
+    "scope": "Actual solver execution on existing public synthetic fixture, not real BIM geometry authentication or engineering acceptance.",
+    "environment": "Isolated ECMAScript module bodies fetched at exact tested head; ES import/export transformed to dependency injection. JSON round-trip clone for these JSON-only inputs, UTF-8 encoder adapter and actual SHA-256 implementation (abc known-answer passed). The three unused BIM/workspace imports in reviewed-floor-coupled.js omitted; no solver stub or numerical substitute. Not native Node test runner, full CI or BIM geometry replay.",
+    "testCommandForNativeReproduction": "node --test tests/structural/reviewed-floor-coupled.test.mjs",
+    "testBodies": {
+      "pass": 5,
+      "fail": 0,
+      "names": [
+        "four-storey exact topology, both primitive cases and revised geometry",
+        "changed topology, supports, member orientation or identity in either case fail closed",
+        "four-storey reviewed topology generates coupled load input and solves axial series reference",
+        "coupled condition input cannot inject topology, unknown assignments or unsupported load types",
+        "reviewed coupled request binds the invocation snapshot during asynchronous edits"
+      ]
+    },
+    "sourceBlobs": {
+      "dist/core/structural/reviewed-floor-coupled.js": "b99ccd0bc798c4a09ab8a4f02a2230e6bdb16bbf",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "dist/core/structural/reviewed-coupled-input.js": "8d243249af7cc1afe6a91714e98233e197027464",
+      "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+      "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+      "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+      "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+      "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+      "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+      "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+      "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+      "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+      "tests/structural/reviewed-floor-coupled.test.mjs": "556859d03cdd69320b5517849eecfff37ca00903"
+    },
+    "model": {
+      "floors": 4,
+      "frameNodes": 20,
+      "frameMembers": 32,
+      "plates": 4,
+      "walls": 4,
+      "footings": 4,
+      "freeDofs": 108,
+      "primitiveCases": [
+        "G",
+        "Q"
+      ],
+      "combination": "1.2G+1.6Q",
+      "heightM": 3,
+      "revision": 1
+    },
+    "independentReference": {
+      "totalVerticalReactionN": 48000,
+      "footingReactionN": [
+        16000,
+        16000,
+        8000,
+        8000
+      ],
+      "nodeN00toN40VerticalDisplacementM": [
+        -0.0004,
+        -0.000408,
+        -0.000414,
+        -0.000418,
+        -0.00042
+      ],
+      "columnAxialNByFloor": [
+        8000,
+        6000,
+        4000,
+        2000
+      ],
+      "revisedHeightM": 3.2,
+      "revisedRoofDisplacementM": -0.00042133333333333335,
+      "relativeTolerance": 1e-8,
+      "residualTolerance": 1e-8
+    },
+    "actual": {
+      "footingReactionN": [
+        16000.000000000497,
+        16000.000000000065,
+        7999.999999999887,
+        8000.000000000097
+      ],
+      "nodeN00toN40VerticalDisplacementM": [
+        -0.00040000000000001243,
+        -0.0004080000000000126,
+        -0.00041400000000001267,
+        -0.0004180000000000129,
+        -0.000420000000000013
+      ],
+      "columnAxialN": [
+        8000.000000000116,
+        8000,
+        7999.999999999884,
+        8000.000000000116,
+        6000.000000000116,
+        5999.999999999942,
+        6000.000000000058,
+        6000.000000000291,
+        4000.000000000233,
+        3999.999999999942,
+        3999.9999999998836,
+        4000.000000000233,
+        2000.0000000000582,
+        2000,
+        1999.9999999998836,
+        2000.0000000002328
+      ],
+      "freeBackwardError": 2.2895527535636805e-15,
+      "forceResidual": 5.684341886080769e-15,
+      "momentResidual": 1.515824502954881e-15,
+      "energyResidual": 4.726250626918261e-15,
+      "structuralEnergyJ": 0.35999999999998955,
+      "soilEnergyJ": 9.600000000000218,
+      "externalWorkJ": 19.920000000000226,
+      "globalForceErrorN": [
+        -9.773690269489959e-11,
+        -2.76898710052126e-22,
+        5.456968210637569e-10
+      ],
+      "globalMomentErrorNm": [
+        -6.184563972055912e-11,
+        1.4551915228366852e-10,
+        -1.2651638611706194e-21
+      ],
+      "all20NodeDisplacementsAnd16ColumnForcesPass": true,
+      "staleConditionsRejected": true,
+      "revisedGeometryRecomputedAndAnalyticReferencePassed": true,
+      "changedModelDigest": true
+    },
+    "limitations": [
+      "Symmetric axial verification fixture; not independent asymmetric lateral/bending/seismic benchmark or complete building structural design.",
+      "No actual BIM-bound runReviewedFloorCoupledFromConditions replay; no proof of wall/plate geometry coverage or source receiving.",
+      "No native git checkout (DNS exit 128), no native full Node/plan/full CI. #463 integration owner retains root registration.",
+      "No new production source changes in this evidence-only numerical verification continuation. No engineering approval."
+    ],
+    "priorHeadCI": {
+      "runId": 50345828755,
+      "status": "queued"
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "interiorReceivingGateFollowup": {
+    "date": "2026-12-19",
+    "claim": 7850373122,
+    "baseSHA": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+    "previousHead": "0deaa7e253c6e15da81f3c295d5a129ae3fa7f41",
+    "sourceCommit": "906606cd68e2bab0216ae10eeb6662b63a46d3c9",
+    "testCommit": "05efa60dc20d90fb069442d27e9c944c6d0707de",
+    "sourceBlobsBefore": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "sha": "b99ccd0bc798c4a09ab8a4f02a2230e6bdb16bbf",
+        "bytes": 11911
+      },
+      {
+        "path": "tests/structural/reviewed-floor-coupled.test.mjs",
+        "sha": "556859d03cdd69320b5517849eecfff37ca00903",
+        "bytes": 11056
+      },
+      {
+        "path": "docs/work-packages/WP-010/reviewed-coupled-input-20261218.json",
+        "sha": "f47b1aef7e472bc99046e3be541fb586d8f1fcce",
+        "bytes": 9232
+      },
+      {
+        "path": "dist/core/production-data.js",
+        "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+        "bytes": 7162
+      },
+      {
+        "path": "dist/core/structural/floor-connectivity-audit.js",
+        "sha": "70ea168cac8890926cf9443f442d6079941d26d5",
+        "bytes": 16970
+      }
+    ],
+    "sourceAndTestAfter": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "sha": "4dbc34ed07cc9d31b99b65fea04d6e0ffeab016e",
+        "bytes": 12851
+      },
+      {
+        "path": "tests/structural/reviewed-floor-coupled.test.mjs",
+        "sha": "a455c5e31eda6a640376fdae5bd5d30cd1b67bb3",
+        "bytes": 15543
+      }
+    ],
+    "newImplementation": true,
+    "method": "Actual fetched production-data and floor-connectivity-audit functions and proposed coupled module executed in isolated ECMAScript; SHA256 adapter abc KAT, UTF8/JSON clone adapters; unexecuted imports not invoked. Existing synthetic fixture transformed into hash-verified preview, not actual native BIM workspace or full solver invocation.",
+    "priorFailure": "Old freshReviewedAudit only verifies basic graph audit and digest; all four contact fixtures pass that exact audit condition despite unresolved midpoint contact. No claim that whole old coupled solve was executed.",
+    "cases": [
+      {
+        "heightM": 3,
+        "revision": 1,
+        "offsetM": 0,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6
+        ],
+        "gapM": 0,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3,
+        "revision": 1,
+        "offsetM": 5e-9,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6
+        ],
+        "gapM": 5e-9,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3.2,
+        "revision": 2,
+        "offsetM": 0,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6.4
+        ],
+        "gapM": 0,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      },
+      {
+        "heightM": 3.2,
+        "revision": 2,
+        "offsetM": 5e-9,
+        "oldGraphGateClear": true,
+        "oldDigestMatched": true,
+        "nodeId": "MID",
+        "targetObjectId": "B2",
+        "targetLevelId": "L2",
+        "stationM": 2,
+        "projectionM": [
+          2,
+          0,
+          6.4
+        ],
+        "gapM": 5e-9,
+        "rejected": "Unresolved interior contact: MID -> B2 (L2) at 2 m; explicit subdivision required"
+      }
+    ],
+    "regression": {
+      "passed": 1,
+      "total": 1,
+      "normalRevisions": 2,
+      "exactAndNearContactsRejected": 4,
+      "offAxisAccepted": 2,
+      "staleDigestRejected": 2,
+      "unknownDofRejected": 2
+    },
+    "pending": [
+      "Native Node test runner and exact head CI",
+      "Full current BIM geometry replay",
+      "Explicit reviewed subdivision in coupled model not supported; fail closed, no inference",
+      "No actual engineering acceptance"
+    ],
+    "handoffNote": "Sequential source update succeeded; PR metadata temporarily lagged, so writes stopped and current branch/head re-read before publishing test/evidence. No overwrite of intervening commits.",
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "reviewedBimRcReplayFollowup": {
+    "date": "2026-12-19",
+    "claimIssue": 52,
+    "claimComment": 7853366942,
+    "workPackages": [
+      "WP-010",
+      "WP-011"
+    ],
+    "mainAtCheck": "ee0f2be9aed28721c5cc7ce7acbbbd3fefede5b4",
+    "mainRun": {
+      "id": 50385875578,
+      "conclusion": "success"
+    },
+    "branchMergeBase": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+    "sourceAndTestHead": "ffca166823ef1b528563bd4c010d67830af69d8c",
+    "files": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "oldBlob": "4dbc34ed07cc9d31b99b65fea04d6e0ffeab016e",
+        "blob": "1d40b1dc97324952665351580cfd4c9350974bc7",
+        "bytes": 14565,
+        "commit": "bf05cc5f090029916e83e1a0ab74bb0c6a1b9487"
+      },
+      {
+        "path": "tests/structural/wall-plate-frame.test.mjs",
+        "oldBlob": "6d39769c1add1f704fefa044f7eac73df37fb559",
+        "blob": "c8cca9774a51ca378ffe40b5a7e69e5fdbee972f",
+        "bytes": 55862,
+        "commit": "ffca166823ef1b528563bd4c010d67830af69d8c"
+      }
+    ],
+    "scope": "Opt-in fresh reviewed BIM -> explicit coupled load combinations -> selected discrete RC equilibrium replay. Conditions result retains exact primitive combination request; existing RC kernel re-solves and checks result digest, gross geometry, material identity, signed axes, simultaneous end actions and explicit RC trial inputs. No component-wise envelope synthesis; no shared changes.",
+    "verification": {
+      "sourceAndChangedTestFragmentSyntaxParse": "passed, isolated ECMAScript Function parser with imports stripped for source; not native module execution",
+      "remoteReadback": "exact for both changed files",
+      "nativeGit": "DNS resolution failed (exit 128); no full local worktree",
+      "nativeRegression": "not executed locally",
+      "preEvidenceHeadCI": {
+        "id": 50388814781,
+        "statusAtCheck": "queued"
+      },
+      "nativeTestCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+      "rootCommand": "node --test tests/structural-advanced.test.mjs tests/specialist-test-registration.test.mjs",
+      "expectedAssertionsNotMeasured": {
+        "syntheticFixture": "existing two-storey authored BIM with one wall window and one slab void; 16 frame members",
+        "verticalReactionsN": [
+          11000,
+          11750
+        ],
+        "discreteEndChecks": 64,
+        "independentSectionMidpointMaxScaledErrorLessThan": 0.002,
+        "solverSectionResidualAtMost": 1e-8,
+        "negativeCases": [
+          "stale audit-bound conditions",
+          "rectangular gross section mismatch"
+        ],
+        "exactSourceAndResultDigests": true
+      }
+    },
+    "pending": [
+      "Native CI for final exact head and latest main by integration owner",
+      "Independent numerical execution of new full BIM-to-RC path",
+      "Explicit reviewed member subdivision",
+      "RC capacity/anchorage/shear/torsion/stability and seismic checks",
+      "Reinforcement geometry, editable drawings, quantities and full receiving from the same source revision"
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "wholeBuildingVerified": false,
+    "actualCommissionAccepted": false
+  }
+}
