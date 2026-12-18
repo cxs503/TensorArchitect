@@ -75,6 +75,33 @@ async function verifyReceipt(dir,expected,details=false){
   const summary={projectId:model.id,revision:model.revision,objects:ids.length,files:entries.length,sourceMapSHA256:expected,receiptVerified:true,engineeringApproved:false};
   return details?{summary,manifest:m,by,objectCount:objects.length,model,index,basis:{buildings:model.buildings,levels:model.levels}}:summary;
 }
+// Optional stronger receiving: independently pinned original input bytes and
+// the same admitted report are replayed through the existing production entry.
+// This is deterministic admission replay, NOT independent CAD interpretation.
+async function verifySourceReplay(dir,expected,project,admission,admissionSHA,pairs,previousMap=null){
+  const actual=await verifyReceipt(dir,expected,true);
+  const m=actual.manifest;
+  require(digest(admissionSHA)&&admissionSHA===m.admissionSHA256,'Replay admission SHA256 mismatch');
+  require(pairs.length>=2&&pairs.length%2===0,'Replay requires original SOURCE REPORT pairs');
+  const projectText=await fs.readFile(project,'utf8'),decision=await fs.readFile(admission,'utf8');
+  require(await sha256(projectText)===m.baseProjectSHA256,'Replay base model SHA256 mismatch');
+  const inputs=[];
+  for(let i=0;i<pairs.length;i+=2)inputs.push({sourceBytes:await fs.readFile(pairs[i]),reportText:await fs.readFile(pairs[i+1],'utf8')});
+  const replay=await deliverReviewedFloors(projectText,decision,admissionSHA,inputs,previousMap);
+  require(replay.manifest.modelSHA256===m.modelSHA256,'Replay native model disagrees with receipt');
+  for(const field of ['mapping','omissions','floorCoverage','unassignedOtherModelObjectIds','drawingOmissions','sharedWallMode','revisionOfSourceMapSHA256'])
+    require(isDeepStrictEqual(replay.manifest[field],m[field]),'Replay source map disagrees: '+field);
+  const name='cad-boundary-source-evidence.json',entry=m.files.find(f=>f.name===name);
+  require(entry,'Replay requires room boundary source evidence');
+  const bytes=await fs.readFile(path.join(dir,name));
+  require(await sha256(bytes)===entry.sha256,'Replay evidence changed after receipt verification');
+  const rebuilt=replay.files.find(f=>f.name===name);
+  require(rebuilt&&bytes.equals(Buffer.from(rebuilt.content,'utf8')),'Replay room boundary evidence disagrees with original inputs');
+  return {...actual.summary,sourceReplayVerified:true,sourcePairs:inputs.length,
+    roomEvidenceCount:JSON.parse(rebuilt.content).rooms.length,sourceEvidenceSHA256:entry.sha256,
+    originalCADInterpretationRevalidated:false,engineeringApproved:false};
+}
+
 // Optional independently pinned starting model, not approval of its objects.
 async function verifyInitialBase(file,expected){
   require(digest(expected),'Expected initial base SHA256 required');
@@ -323,6 +350,16 @@ if(args[0]==='--verify-chain-from-base'){
 }else if(args[0]==='--verify-revision'){
   require(args.length===5,'Usage: --verify-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA');
   console.log(JSON.stringify(await verifyRevision(...args.slice(1))));
+}else if(args[0]==='--verify-source-replay'){
+  require(args.length>=8&&args.length%2===0,'Usage: --verify-source-replay OUT MAP_SHA BASE ADMISSION ADMISSION_SHA SOURCE REPORT [SOURCE REPORT ...]');
+  console.log(JSON.stringify(await verifySourceReplay(...args.slice(1,6),args.slice(6))));
+}else if(args[0]==='--verify-source-revision-replay'){
+  require(args.length>=9&&args.length%2===1,'Usage: --verify-source-revision-replay OLD_DIR OLD_SHA NEW_DIR NEW_SHA ADMISSION ADMISSION_SHA SOURCE REPORT [SOURCE REPORT ...]');
+  const [oldDir,oldSHA,newDir,newSHA,admission,admissionSHA]=args.slice(1,7);
+  await verifyRevision(oldDir,oldSHA,newDir,newSHA);
+  const previousMap=await fs.readFile(path.join(oldDir,'source-map.json'),'utf8');
+  require(await sha256(previousMap)===oldSHA,'Replay previous source map changed');
+  console.log(JSON.stringify(await verifySourceReplay(newDir,newSHA,path.join(oldDir,'model.json'),admission,admissionSHA,args.slice(7),previousMap)));
 }else if(args[0]==='--verify'){
   require(args.length===3,'Usage: node reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA');
   console.log(JSON.stringify(await verifyReceipt(args[1],args[2])));
