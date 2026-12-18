@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-18",
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-024", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "classification": "new independent regression for an existing port-fit implementation; not recovered historical source and not engineering acceptance",
+  "base": "58582cf74c56c8e06647159387d50cf29f804da1",
+  "branch": "agent/mep/equipment-port-fit-regression-20261218",
+  "scope": ["tests/hvac/equipment-port-fit.test.mjs"],
+  "existingImplementation": {
+    "path": "dist/core/hvac/equipment-port-fit.js",
+    "baseBlob": "41c92969a39eb31089ff2ca25a0e6e6fd1f0f5f1",
+    "bytes": 7953
+  },
+  "change": "Add a dedicated node:test regression around the existing pure inspectPortFace geometry function: rectangular and circular clear-opening area, face-edge clearance, normal reversal, endpoint gap, rectangle roll, clear-section mismatch and invalid vector/dimension rejection.",
+  "independentReferences": [
+    "rectangle aperture area = width * height",
+    "circular aperture area = pi * diameter^2 / 4",
+    "net rectangular duct area = (width - 2*wall)^2 dimensional product",
+    "net circular duct area = pi * (diameter - 2*wall)^2 / 4",
+    "face-edge clearance is independently evaluated from the synthetic centered aperture geometry"
+  ],
+  "verification": [
+    "node --test tests/hvac/equipment-port-fit.test.mjs",
+    "exact PR CI required; no local execution is claimed in this handoff"
+  ],
+  "limitations": [
+    "This tests inspectPortFace only; it does not validate buildSharedTreePortFit six-interface object/context mapping or schedule receipt invalidation.",
+    "It does not test all 12 ports, actual BIM port records, manufacturer flange/envelope, fittings, leakage, installation, clash-free routing or statutory clearance.",
+    "The existing root MEP wrapper is shared integration scope and is intentionally not changed; root registration must be performed by the integration owner.",
+    "Synthetic geometry is not a real project input or professional approval."
+  ],
+  "originalFailuresPreserved": true,
+  "privateDataIncluded": false,
+  "mergeAuthorized": false,
+  "deploymentAuthorized": false
+}
