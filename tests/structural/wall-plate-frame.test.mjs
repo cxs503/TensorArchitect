@@ -461,6 +461,54 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,stale,sources,members),/Stale engineering conditions/);
  const wrong=structuredClone(members);wrong[0].section.widthMm+=1;
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,wrong),/gross rectangular geometry/);
+ // Reuse the same actual BIM and RC replay rather than re-creating a solver fixture.
+ const {runReviewedFloorCoupledHoopsFromConditions}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
+ const hoopReview={expectedReplaySHA256:out.replaySHA256,members:replay.members.map(m=>({
+  memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,
+  geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:24,geometrySource:src,densitySource:src},
+  steel:{yieldMPa:400,effectiveStressMPa:300,source:src},
+  truss:{leverArmXmm:150,leverArmYmm:280,cotTheta:1,source:src},
+  stations:{endCoverUm:20000,minimumClearGapUm:10000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},
+  candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P200',maximumPitchUm:200000,source:src}]
+ }))};
+ const h=await runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,sources,members,hoopReview);
+ assert.equal(h.receipt.replaySHA256,out.replaySHA256);
+ assert.equal(h.receiptSHA256,await hashJSON(h.receipt));
+ assert.equal(h.receipt.hoopResultSHA256,await hashJSON(h.hoops));
+ assert.equal(h.receipt.actionsCSVSHA256,await hashJSON(h.actionsCSV));
+ assert.equal(h.receipt.hoopsCSVSHA256,await hashJSON(h.hoopsCSV));
+ assert.equal(h.receipt.quantitySHA256,await hashJSON(h.quantity));
+ assert.equal(h.quantity.hostCount,16);
+ assert.equal(h.allHostCandidatesDemonstrated,true);
+ assert.deepEqual(h.quantity.blockedObjectIds,[]);
+ assert.equal(h.actionsCSV.trimEnd().split('\r\n').length,65);
+ assert.equal(h.hoopsCSV.trimEnd().split('\r\n').length,h.quantity.nominalRingCount+1);
+ let ringCount=0;
+ // Independent continuous rounded centreline and circular cross-section mass.
+ const lengthMm=2*(352+202-4*16)+2*Math.PI*16;
+ const ringMassKg=Math.PI*4**2*lengthMm*7850/1e9;
+ for(const m of h.hoops.members){
+  assert.ok(m.rings.length>0);
+  near(m.ring.centerlineLengthMm,lengthMm,1e-8);
+  near(m.ring.nominalMassKg,ringMassKg,1e-8);
+  near(m.totalNominalMassKg,m.rings.length*ringMassKg,1e-8);
+  assert.equal(m.rings[0].stationUm,30000);
+  const mapped=replay.members.find(v=>v.memberId===m.memberId);
+  assert.equal(m.rings.at(-1).stationUm,Math.round(mapped.lengthM*1e6)-30000);
+  ringCount+=m.rings.length;
+ }
+ assert.equal(h.quantity.nominalRingCount,ringCount);
+ near(h.quantity.nominalMassKg,ringCount*ringMassKg,1e-8);
+ for(const flag of ['engineeringApproved','wholeBuildingVerified','readyForConstruction'])assert.equal(h[flag],false);
+ const staleHoop=structuredClone(hoopReview);staleHoop.members[0].sectionSHA256='0'.repeat(64);
+ await assert.rejects(()=>runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,sources,members,staleHoop),/Stale hoop host\/section/);
+ // Same BIM but changed combination conditions: former review must not authorize new tables.
+ const changed=structuredClone(conditions);
+ changed.combinations[1].factors[0].factor=.75;
+ changed.combinations[1].factors[1].factor=.25;
+ await assert.rejects(()=>runReviewedFloorCoupledHoopsFromConditions(workspace,review,changed,sources,members,hoopReview),/Stale reviewed RC replay/);
+ console.log('Reviewed BIM nominal hoop receiving',{ringCount,nominalMassKg:h.quantity.nominalMassKg,receiptSHA256:h.receiptSHA256});
+
 });
 
 test('four-storey frame/plate/wall/footing combinations: independent axial series and revision replay',async()=>{
