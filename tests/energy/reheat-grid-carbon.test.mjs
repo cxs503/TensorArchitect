@@ -58,3 +58,36 @@ fanCarbonTest('exclusive boundary, exact hour, mutation and receiving replay',as
  const q=await buildTerminalFanCarbonPackage(x);fanAssert.equal((await verifyTerminalFanCarbonPackage({input:x,files:q.files})).fileCount,3);fanAssert.equal(JSON.parse(q.files[1].content).annualTotals,null);
  t.diagnostic(JSON.stringify({files:p.files.length,bytes:p.files.reduce((sum,f)=>sum+Buffer.byteLength(f.content),0),inputSHA256:p.manifest.inputSHA256,revisedSHA256:q.manifest.inputSHA256}));
 });
+
+import {accountTerminalFanFleetGridCarbon,buildTerminalFanFleetCarbonPackage,verifyTerminalFanFleetCarbonPackage} from '../../dist/core/energy/terminal-fan-grid-carbon.js';
+function fleetFixture(year=2024){
+ const x=fanCarbonFixture(year),b=structuredClone(x.fanInput);b.fanId='fan-b';b.off.electricPowerW=20;
+ return {basis:'base-ledger-excludes-all-target-fans-all-energy-uses',boundarySource:fanSource,accounting:x.accounting,fans:[{equipmentId:'level-1-fan',bindingSource:fanSource,selection:'optimized',fanInput:x.fanInput},{equipmentId:'level-2-fan',bindingSource:fanSource,selection:'scheduled',fanInput:b}]};
+}
+fanCarbonTest('independent two-level fan duties share a single PV and grid allocation',async t=>{
+ const x=fleetFixture(),k=85/9,kw=p=>{const q=2*p/(p/6+Math.sqrt((p/6)**2+4*k*p));return k*q**3/400;};
+ let fan=0,grid=0,carbon=0;
+ for(let i=0;i<x.accounting.steps.length;i++){const s=x.accounting.steps[i],p=[.01,kw(30),kw(100)][i%3]+kw(100),g=Math.max(13+p-s.pvGenerationKW,0);fan+=p;grid+=g;carbon+=g*s.gridCarbonKgCO2ePerKWh;}
+ const r=await accountTerminalFanFleetGridCarbon(x),a=r.summary.annualTotals;
+ fanAssert.equal(r.summary.accountedHours,8784);fanAssert.equal(r.summary.annualServiceQualified,true);fanAssert.equal(r.summary.annualBuildingEnergyVerified,false);
+ fanNear(a.fansElectricityKWh,fan);fanNear(a.gridImportKWh,grid);fanNear(a.operationalKgCO2e,carbon);fanNear(r.ledger.results.balances.electricityResidualKWh,0);fanNear(r.ledger.results.balances.photovoltaicResidualKWh,0);
+ fanNear(r.summary.members[0].knownKWh+r.summary.members[1].knownKWh,fan);
+ const p=await buildTerminalFanFleetCarbonPackage(x);fanAssert.equal((await verifyTerminalFanFleetCarbonPackage({input:x,files:p.files})).fileCount,4);
+ for(const f of p.manifest.files){const data=p.files.find(v=>v.name===f.name).content;fanAssert.equal(f.bytes,Buffer.byteLength(data));fanAssert.equal(f.sha256,fanHash('sha256').update(data).digest('hex'));}
+ t.diagnostic(JSON.stringify({fan,grid,carbon,files:p.files.length,bytes:p.files.reduce((s,f)=>s+Buffer.byteLength(f.content),0)}));
+});
+fanCarbonTest('fleet revision preserves unaffected member duty, excludes unknown building intervals and rejects stale packages',async t=>{
+ const x=fleetFixture(2025),original=structuredClone(x),pending=buildTerminalFanFleetCarbonPackage(x);
+ x.fans[0].fanInput.ducts[0].lossK=8;x.accounting.steps.splice(0,1);
+ const p=await pending,r=await accountTerminalFanFleetGridCarbon(x);
+ fanAssert.equal(r.summary.accountedHours,5839);fanAssert.equal(r.summary.unknownFanHours,2920);fanAssert.equal(r.summary.missingBaseHours,1);fanAssert.equal(r.summary.annualTotals,null);
+ fanAssert.equal(r.summary.members[1].knownHours,8760);fanAssert.equal(r.rows[2].fanKWh,null);fanAssert.ok(r.rows[2].knownFanKWh>0);fanAssert.deepEqual(r.rows[2].unknownEquipmentIds,['level-1-fan']);
+ fanAssert.equal((await verifyTerminalFanFleetCarbonPackage({input:original,files:p.files})).fileCount,4);
+ await fanAssert.rejects(verifyTerminalFanFleetCarbonPackage({input:x,files:p.files}),/differs/);
+ const edited=structuredClone(p.files);edited[0].content+='edited';await fanAssert.rejects(verifyTerminalFanFleetCarbonPackage({input:original,files:edited}),/differs/);
+ x.fans[0].selection='scheduled';const q=await accountTerminalFanFleetGridCarbon(x);fanAssert.equal(q.summary.accountedHours,8759);fanAssert.equal(q.summary.serviceComplete,false);fanAssert.ok(q.rows[2].accounted);
+ const dup=structuredClone(x);dup.fans[1].equipmentId=dup.fans[0].equipmentId;await fanAssert.rejects(accountTerminalFanFleetGridCarbon(dup),/duplicate equipment ID/);
+ dup.fans[1].equipmentId='another';dup.fans[1].fanInput.fanId=dup.fans[0].fanInput.fanId;await fanAssert.rejects(accountTerminalFanFleetGridCarbon(dup),/duplicate fan ID/);
+ x.accounting.steps[0].electricLoadsKW.fans=.1;await fanAssert.rejects(accountTerminalFanFleetGridCarbon(x),/slot must be zero/);
+ t.diagnostic(JSON.stringify({accounted:r.summary.accountedHours,unaffectedMemberHours:r.summary.members[1].knownHours,scheduledAccounted:q.summary.accountedHours}));
+});
