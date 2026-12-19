@@ -719,11 +719,31 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   const model={frame,plates,walls,footings};
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
+ const {buildFootingPressureHandoff}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
+ let priorExpected;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
   const r=await solveMultiSurfaceLoadCombinations(request);
   assert.equal(r.results.length,2);
+  const binding={sourceRevision:revision,sourceModelSHA256:r.sourceModelSHA256,combinationSHA256:await hashJSON(r)};
+  const assignments=G.model.footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,supportMemberId:'C1_'+i,faceOffsetsM:[-.1,.1,-.1,.1],source:'Explicit synthetic centered 200 mm footprint, pressure component only',combinationSHA256:binding.combinationSHA256}));
+  const handoff=await buildFootingPressureHandoff(r,binding,assignments);
+  assert.equal(handoff.records.length,32);
+  assert.ok(handoff.coverage.every(x=>x.status==='pressure-component-only'));
+  assert.equal(handoff.readyForConstruction,false);
+  for(const row of handoff.records){
+   const scale=row.caseId==='Mixed'?1.5:1;
+   // Uniform symmetric pressure 6 kPa per 1 m² support; 0.4 m cantilever.
+   near(row.forceN,2400*scale,1e-4);near(row.momentNm,480*scale,1e-4);
+   near(row.forceN,row.gaussForceN,1e-8);near(row.momentNm,row.gaussMomentNm,1e-8);
+  }
+  const partial=await buildFootingPressureHandoff(r,binding,assignments.slice(0,3));
+  assert.equal(partial.records.length,24);assert.equal(partial.coverage[3].status,'missing-reviewed-column-faces');
+  await assert.rejects(()=>buildFootingPressureHandoff(r,binding,[{...assignments[0],supportMemberId:'C1_1'}]),/Explicit connected vertical support/);
+  if(priorExpected)await assert.rejects(()=>buildFootingPressureHandoff(r,priorExpected,assignments),/Stale or mismatched/);
+  priorExpected=binding;
+  console.log('Four-floor pressure face handoff',JSON.stringify({revision,faces:handoff.records.length,partialFaces:partial.records.length,combinationSHA256:binding.combinationSHA256,first:handoff.records[0]}));
   for(let i=0;i<r.results.length;i++){
    const x=r.results[i].result,scale=i?1.5:1;
    // Per storey: 2 x 1 kN nodal + 1 kPa x 4 m² plate.
