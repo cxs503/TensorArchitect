@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-016",
+  "requirements": [
+    "REQ-027",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenario": "SCN-006",
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "scope": "Synthetic-only local modelspace DXF vector PDF plot; not native CAD acceptance. Fixed A2 media box and scale, explicit registered TrueType substitution with coverage and exact local font bytes, overlap candidates, no source edit.",
+  "command": "python tests/project-acceptance/test_local_review_plot.py -v",
+  "environment": {
+    "ezdxf": "1.4.4",
+    "PyMuPDF": "1.26.7",
+    "fontTools": "4.63.0",
+    "font": "Explicit locally installed AR PL SungtiL GB (gbsn00lp.ttf); never redistribute fonts."
+  },
+  "result": {
+    "tests": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "priorFailure": {
+    "tests": 5,
+    "passed": 4,
+    "failed": 1,
+    "reason": "Backend's rounded integer-point media box measured 593.725 mm instead of 594 mm, outside 0.1 mm; set exact A2 media box without scaling geometry."
+  },
+  "limitations": [
+    "Opt-in local regression, not registered in CI: current CI lacks the required local PDF/font environment.",
+    "No actual commercial CAD receiving, font equivalence, plot style or physical printer acceptance.",
+    "Text box intersection is a diagnostic only; 2.5 mm hint is not a statutory requirement.",
+    "No change to native CAD engine or existing release gates."
+  ],
+  "engineeringApproved": false,
+  "receivingCadAccepted": false
+}
