@@ -721,6 +721,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
+ let priorBearingReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -827,6 +828,38 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
    near(q.punchingOutside.forceN,.84*p,1e-8);
    assert.ok(Math.abs(q.punchingOutside.firstXNm)<1e-5&&Math.abs(q.punchingOutside.firstYNm)<1e-5);
   }
+
+  // Separate synthetic characteristic load interpretation, not an assertion
+  // that these strength-test loads are service loads in a real project.
+  const {buildFootingBearingReference,verifyFootingBearingReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const bearingConditions=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256:gb.combinationSHA256,correctedBearingPa:30000,loadBasis:'reviewed-characteristic-combination',grossGravityComplete:true,source:'Explicit public synthetic characteristic load and corrected bearing reference value'}));
+  const bearing=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions);
+  const bearingReceipt={bearingSHA256:bearing.bearingSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal((await verifyFootingBearingReference(bearing,bearingReceipt)).fileCount,1);
+  assert.equal(bearing.report.rows.length,8);
+  assert.ok(bearing.report.rows.every(q=>q.status==='within-two-bearing-limits'));
+  assert.equal(bearing.report.engineeringApproved,false);
+  assert.equal(bearing.report.quantityRelease,false);
+  for(const q of bearing.report.rows){
+   const n=['F0','F1'].includes(q.footingId)?8000:4000,p=n*(q.caseId==='Mixed'?1.5:1)+n;
+   near(q.meanPa,p,1e-8);near(q.maxPa,p,1e-8);near(q.minPa,p,1e-8);
+   near(q.grossReactionN,p,1e-8);near(q.meanRatio,p/30000,1e-10);
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const bearingPartial=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions.slice(0,-1));
+  assert.equal(bearingPartial.report.rows.filter(q=>q.status==='missing-reviewed-bearing-conditions').length,1);
+  assert.equal(bearingPartial.report.rows.filter(q=>q.status==='within-two-bearing-limits').length,7);
+  const bearingOver=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions.map((c,i)=>i?c:{...c,correctedBearingPa:100}));
+  assert.equal(bearingOver.report.rows.filter(q=>q.status==='exceeds-bearing-limit').length,1);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],loadBasis:'reviewed-basic-combination'}]),/characteristic combination/);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],grossGravityComplete:false}]),/complete gross gravity/);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],combinationSHA256:'0'.repeat(64)}]),/Stale or unknown bearing/);
+  const bearingTampered=structuredClone(bearing);bearingTampered.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingBearingReference(bearingTampered,bearingReceipt),/Stale or mismatched/);
+  if(priorBearingReceipt)await assert.rejects(()=>verifyFootingBearingReference(bearing,priorBearingReceipt),/Stale or mismatched/);
+  priorBearingReceipt=bearingReceipt;
+  console.log('Four-floor gross bearing reference',JSON.stringify({revision,rows:bearing.report.rows.length,bearingSHA256:bearing.bearingSHA256}));
+
   const missing=await buildFootingNetCutHandoff(gross,gb,ga,ledgers.slice(0,-1));
   assert.equal(missing.records.length,7);assert.equal(missing.coverage.filter(v=>v.status==='missing-reviewed-gravity-and-cut-ledger').length,1);
   await assert.rejects(()=>buildFootingNetCutHandoff(gross,gb,ga,[{...ledgers[0],selfWeightFactor:2}]),/not represented exactly/);
@@ -990,4 +1023,19 @@ test('fully internal punching cone side areas and affine resultants',async()=>{
  assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,[-.4,.45,-.55,.55],corners),/Centred/);
  assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,1,1,2]),/Affine/);
  assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,0,1,1]),/Invalid/);
+});
+
+test('characteristic gross bearing pressures: independent force/moment and invalid inputs',async()=>{
+ const {evaluateFootingBearingPressure}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const q=evaluateFootingBearingPressure(2,3,[70000,100000,100000,130000],600000,110000);
+ near(q.meanPa,600000/6,1e-10);
+ near(q.maxPa,600000/6+30000/(3*2**2/6)+45000/(2*3**2/6),1e-10);
+ assert.equal(q.status,'within-two-bearing-limits');
+ const peak=evaluateFootingBearingPressure(2,3,[70000,100000,100000,130000],600000,105000);
+ assert.equal(peak.meanWithinLimit,true);assert.equal(peak.maxWithinLimit,false);
+ assert.equal(peak.status,'exceeds-bearing-limit');
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[0,1,1,2],6,100),/full-contact/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[1,2,3,5],16.5,100),/Affine/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],500,100),/resultant mismatch/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],600,0),/positive|Positive/);
 });
