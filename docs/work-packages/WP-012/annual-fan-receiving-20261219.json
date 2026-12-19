@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-009"
+  ],
+  "baseline": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "scope": "Public synthetic fixed radial fan tree, two terminals; minimum requested flow only, not equivalent actual delivery, whole building energy/carbon or site approval",
+  "sourceArchive": {
+    "workbenchArtifactId": 17286027724,
+    "sha256": "a1d752af4be86d99f1fde81e15c69ac69625810fde8efb18365738f1c22bdef7",
+    "outerAndNestedZipCRC": "pass",
+    "note": "Recovered native source from #482 CI source zip. Changed files' original blobs checked against fixed main, no #482 electrical code submitted here."
+  },
+  "files": [
+    {
+      "path": "dist/core/energy/terminal-fan-comparison-evidence.js",
+      "before": "ef07e7c66d384882eec39013f2d476e9b6773323",
+      "after": "fbea0032fefdb63a18d56004e2e885801ed2747d",
+      "beforeBytes": 3917,
+      "afterBytes": 5616
+    },
+    {
+      "path": "tests/energy/terminal-fan-mode-optimization.test.mjs",
+      "before": "5a3e5640b9b8c9b3ae032e36f6ef830d8247f9d4",
+      "after": "8dc87cc68f6cc5aed3c875b29beea38603381f78",
+      "beforeBytes": 7188,
+      "afterBytes": 10742
+    }
+  ],
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/energy/terminal-fan-mode-optimization.test.mjs",
+    "originalFailure": {
+      "command": "node --test --test-name-pattern='freezes the exact' tests/energy/terminal-fan-mode-optimization.test.mjs",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "reason": "Demand SHA-256 observed caller changes after initial computation",
+      "expected": "2cd5d7fbaf6eb629cb8a13a3d61c4295772a9c27392785c5c1d4fbee5781c9d5",
+      "actual": "3605cf7488fc83f1360244f9f2cc7ec3a55bf6d18a0ff3e803f27ecb4d2bae2d"
+    },
+    "final": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    "planning": "npm run plan:check and npm run plan:render -- --check passed on restored archive; PR-specific exact baseline CI not yet executed"
+  },
+  "reference": {
+    "yearUTC": 2024,
+    "hours": 8784,
+    "terminals": 2,
+    "baselineKWh": 3198.471944725709,
+    "candidateKWh": 1346.5115688900617,
+    "formula": "q=2*p/(s+sqrt(s*s+4*k*p)), k=85/9; P=k*q^3/(fanEfficiency*driveEfficiency), baseline all high and candidate equal thirds off/low/high",
+    "relativeOrAbsoluteTolerance": 1e-10,
+    "files": 4,
+    "bytes": 2412357,
+    "terminalDataRows": 17568,
+    "fanDataRows": 8784,
+    "manifestMembers": 3,
+    "hashIndependent": "Node crypto createHash sha256 checks all three payload files"
+  },
+  "revision": {
+    "trunkLossKBefore": 5,
+    "trunkLossKAfter": 8,
+    "candidateUnmetOrUnverifiedHours": 2928,
+    "modeledDifferenceKWh": null,
+    "oldPackageRejected": true,
+    "revisedPackageVerified": true
+  },
+  "negativeCases": [
+    "caller changes schedule/demand/duct after call: original frozen evidence preserved",
+    "received files changed after verify invocation: original snapshot checked; modified files rejected on new call",
+    "missing file",
+    "duplicate file",
+    "tampered content",
+    "stale duct input"
+  ],
+  "interfaces": [
+    "buildTerminalFanReviewPackage(input)",
+    "verifyTerminalFanReviewPackage({input,files})"
+  ],
+  "limitations": [
+    "No whole-building annual energy/carbon, HVAC thermal or outdoor-air equivalence, project geometry/field schedule evidence",
+    "16 MiB production JSON boundary; text-byte equality receiver, not semantic spreadsheet edit/resave approval",
+    "No private project, root registration change, merge, deployment or formal acceptance"
+  ],
+  "engineeringApproved": false
+}
