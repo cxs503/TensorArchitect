@@ -73,5 +73,12 @@
     },
     "newNativeRegression": "Existing raw ASCII/metre and rotated binary/mm original DXF replay fixture, retain cached profile/holes, append a synthetic closed wall ring, derive real BIM effective 23.04 m² outer / separate hole via existing engine, rehash model and map, require each unsupported field rejected. No synthetic data in production claims.",
     "integration": "Only #511 branch amended in response to integrator review; #513 left intact at verified head. Overlapping review-projected-cad-room-batch.py must be reconciled and #511 refreshed after #513 integration; exact CI mandatory. No merge/deploy/private source/acceptance."
+  },
+  "planarWallOpeningCrosscheck20261220": {
+    "scope": "Current admitted paired native wall faces and jambs checked independently against editable model and effective type width; no height, sill, DWG receiving or engineering approval.",
+    "local": "Python py_compile passed; local actual ezdxf ASCII/metre and rotated binary/mm fixture, 2 positive subcases and 10 deliberate geometry/type failures pass. First run failed due to test harness Vec3 slicing, corrected to tuple conversion. Full original production CLI fixture not executed locally: git DNS resolution failed. Local actual native fixture used a separate explicit model dictionary and direct DXF LINE reader, not repository source intake or production authoring.",
+    "nativeRegression": "Extended existing two-room actual shared-wall delivery fixture on both coordinate variants, 7 walls + 1 door; rehashed wall thickness and opening offset negatives. Exact CI required.",
+    "localProductionBlob": "6ee58c77a938c6feef982e6eda33cd286caf33fa",
+    "engineeringApproved": false
   }
 }
