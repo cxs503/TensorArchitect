@@ -58,3 +58,80 @@ export async function replayRcMultiSurfaceFrame(raw){
 export function rcMultiSurfaceActionsCSV(r){
  return csv([['sourceRevision','sourceModelSHA256','combinationResultSHA256','memberId','objectId','sectionId','materialId','sectionSHA256','caseId','caseModelSHA256','station','xM','N_N','Vy_N','Vz_N','T_Nm','My_Nm','Mz_Nm','RcN_kN','RcMx_kNm','RcMy_kNm','equilibriumWitness','maxScaledResidual'],...r.members.flatMap(m=>m.actions.map(a=>[r.sourceRevision,r.sourceModelSHA256,r.combinationResultSHA256,m.memberId,m.objectId,m.sectionId,m.materialId,m.sectionSHA256,a.caseId,a.caseModelSHA256,a.station,a.xM,...['N','Vy','Vz','T','My','Mz'].map(k=>a.frameActionsSI[k]),a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm,a.sectionalCheck.converged,a.sectionalCheck.maxScaledResidual]))]);
 }
+
+/** Same-revision settlement sensitivity -> discrete RC equilibrium witnesses.
+ * This is deliberately NOT an input adapter for ultimate-limit-state design. */
+export async function buildRcSettlementMotionReference(motion,expected,condition){
+ for(const x of [motion,expected,condition])checkJSON(x);
+ [motion,expected,condition]=[motion,expected,condition].map(x=>structuredClone(x));
+ const {verifyFootingSettlementMotionReference}=await import('./footing-net-cut.js');
+ const {solveMultiSurfaceFramePrescribedMotion}=await import('../structural/multi-surface-frame.js');
+ await verifyFootingSettlementMotionReference(motion,expected);
+ plain(condition,['basis','source','motionSHA256','members'],'Settlement RC reference');
+ if(condition.basis!=='reviewed-quasi-permanent-settlement-sensitivity-only'||condition.motionSHA256!==expected.motionSHA256)fail('Settlement sensitivity only; stale or unsupported design combination');
+ const source=text(condition.source,'Sensitivity source',4000),mapping=rows(condition.members,'Explicit RC mappings',256);
+ if(!mapping.length)fail('Explicit section mappings required');
+ unique(mapping.map(m=>id(m.memberId)),'Settlement member mapping IDs');
+ const byId=new Map(mapping.map(m=>[m.memberId,m])),conditionSHA256=await hashJSON(condition);
+ const cases=[],records=[],coverage=[];
+ unique(motion.report.cases.map(c=>id(c.caseId)),'Settlement case IDs');
+ if(4*mapping.length*motion.report.cases.length>512)fail('Settlement station budget exceeded');
+ for(const c of motion.report.cases){
+  if(await hashJSON(c.binding)!==c.bindingSHA256||c.binding.sourceRevision!==motion.report.sourceRevision||c.binding.sourceModelSHA256!==motion.report.sourceModelSHA256||c.binding.combinationSHA256!==expected.combinationSHA256||c.binding.settlementSHA256!==expected.settlementSHA256)fail('Stale settlement case binding');
+  if(c.status==='incomplete-settlement-motion-input'){
+   cases.push({caseId:c.caseId,status:c.status,bindingSHA256:c.bindingSHA256});
+   for(const m of mapping)coverage.push({caseId:c.caseId,memberId:m.memberId,objectId:m.objectId,status:'missing-settlement-motion',actionCount:0});
+   continue;
+  }
+  if(c.status!=='fixed-base-motion-sensitivity-only')fail('Unknown settlement motion status');
+  const [baseline,shifted]=await Promise.all([solveMultiSurfaceFramePrescribedMotion(c.zeroRequest),solveMultiSurfaceFramePrescribedMotion(c.motionRequest)]);
+  if(await hashJSON(baseline)!==await hashJSON(c.baseline)||await hashJSON(shifted)!==await hashJSON(c.shifted))fail('Stale or mismatched fresh settlement replay');
+  const f=c.zeroRequest.model.frame,actual=new Map(f.members.map(m=>[m.id,m]));
+  if(mapping.some(m=>!actual.has(m.memberId)))fail('Unknown settlement member mapping');
+  const baseMap=new Map(baseline.frameMembers.map(m=>[m.id,m])),shiftMap=new Map(shifted.frameMembers.map(m=>[m.id,m]));
+  const baseSHA256=await hashJSON(baseline),shiftSHA256=await hashJSON(shifted);
+  for(const member of f.members){
+   const m=byId.get(member.id);
+   const base={caseId:c.caseId,memberId:member.id,objectId:member.objectId};
+   if(!m){coverage.push({...base,status:'missing-explicit-section-mapping',actionCount:0});continue;}
+   plain(m,['memberId','objectId','sectionId','materialId','sectionAxes','basis','section'],'Settlement section mapping');
+   if(member.objectId!==id(m.objectId)||member.sectionId!==id(m.sectionId)||member.materialId!==id(m.materialId))fail('Settlement member/object/section/material identity mismatch');
+   const sec=f.sections.find(v=>v.id===member.sectionId),map=plain(m.sectionAxes,['x','y'],'section axes'),x=choice(map.x,axes,'x axis'),y=choice(map.y,axes,'y axis');
+   if(x[1]===y[1])fail('Orthogonal signed transverse axes required');
+   const b=finite(m.section.widthMm,'section width',50,10000)/1000,h=finite(m.section.depthMm,'section depth',50,10000)/1000,ix=b*h**3/12,iy=h*b**3/12;
+   if(!sec||!near(sec.A,b*h)||!near(sec.Iy,x[1]==='y'?ix:iy)||!near(sec.Iz,x[1]==='z'?ix:iy))fail('Explicit gross rectangular geometry does not match analysis section');
+   const basis=text(m.basis,'Section mapping basis',4000),a=f.nodes.find(v=>v.id===member.from),z=f.nodes.find(v=>v.id===member.to),L=Math.hypot(...a.position.map((v,i)=>z.position[i]-v));
+   if(!(L>0))fail('Invalid settlement member length');
+   const sectionSHA256=await hashJSON(m.section);
+   const binding={...base,sourceRevision:motion.report.sourceRevision,sourceModelSHA256:motion.report.sourceModelSHA256,motionSHA256:expected.motionSHA256,conditionSHA256,caseBindingSHA256:c.bindingSHA256,sectionId:m.sectionId,materialId:m.materialId,sectionSHA256,sectionAxes:{x,y},basis,baseSHA256,shiftSHA256};
+   const bindingSHA256=await hashJSON(binding),before=baseMap.get(member.id),after=shiftMap.get(member.id);
+   if(!before||!after||[before,after].some(v=>v.objectId!==member.objectId||v.from!==member.from||v.to!==member.to)||await hashJSON(before.localAxes)!==await hashJSON(after.localAxes))fail('Settlement result member identity mismatch');
+   const start=records.length;
+   for(const [state,v,resultSHA256] of [['zero-motion',before,baseSHA256],['settled-motion',after,shiftSHA256]]){
+    for(const s of stations(v.localEndForces,L)){
+     const a=s.frameActionsSI,demand={axialKN:-a.N/1000,momentXKNm:weight(y,a),momentYKNm:weight(x,a),source:('Quasi-permanent sensitivity '+c.caseId+' '+state+' '+s.station+'; '+source).slice(0,4000)};
+     const sectionalCheck=await solveRcBiaxialDemand({format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:member.id,objectId:member.objectId,sourceResultSHA256:resultSHA256,section:m.section,demand});
+     records.push({...base,...s,state,resultSHA256,sectionSHA256,bindingSHA256,demand,sectionalCheck});
+    }
+   }
+   const actionCount=records.length-start,unproven=records.slice(start).filter(v=>!v.sectionalCheck.converged).length;
+   coverage.push({...base,binding,bindingSHA256,actionCount,unproven,status:unproven?'section-equilibrium-not-demonstrated':'discrete-sensitivity-witnesses'});
+  }
+  cases.push({caseId:c.caseId,status:c.status,bindingSHA256:c.bindingSHA256,baseSHA256,shiftSHA256,negativeVerticalReactions:c.reactions.filter(v=>v.negativeVerticalReaction).length});
+ }
+ const report={format:'tensorarchitect-rc-settlement-motion-reference',schemaVersion:1,sourceRevision:motion.report.sourceRevision,sourceModelSHA256:motion.report.sourceModelSHA256,motionSHA256:expected.motionSHA256,condition,conditionSHA256,cases,coverage,records,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,quantityRelease:false,fullLengthVerified:false,limitations:['Fixed-base quasi-permanent sensitivity only. No basic, seismic or ultimate combination approval; no automatic addition to design actions.','Discrete rectangular N/Mx/My equilibrium witnesses, not capacity or reinforcement design. Shear/torsion recorded only; no cracked stiffness, soil contact iteration, anchorage, wall/plate RC or full-length checks. Missing/unproven records cannot release drawings or quantities.']};
+ const {sha256,utf8}=await import('../production-data.js');
+ const content=rcSettlementMotionCSV(report),file={name:'rc-settlement-motion-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)};
+ const payload={report,file};return {...payload,rcMotionSHA256:await hashJSON(payload)};
+}
+const rcMotionCSVKeys=['caseId','memberId','objectId','state','station','xM','N_N','Vy_N','Vz_N','T_Nm','My_Nm','Mz_Nm','RcN_kN','RcMx_kNm','RcMy_kNm','equilibriumWitness','maxScaledResidual','sectionSHA256','bindingSHA256','resultSHA256'];
+export function rcSettlementMotionCSV(report){
+ return csv([rcMotionCSVKeys,...report.records.map(a=>[a.caseId,a.memberId,a.objectId,a.state,a.station,a.xM,...['N','Vy','Vz','T','My','Mz'].map(k=>a.frameActionsSI[k]),a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm,a.sectionalCheck.converged,a.sectionalCheck.maxScaledResidual,a.sectionSHA256,a.bindingSHA256,a.resultSHA256])]);
+}
+export async function verifyRcSettlementMotionReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);[pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,rcMotionSHA256}=pkg,{sha256,utf8}=await import('../production-data.js');
+ if(report.format!=='tensorarchitect-rc-settlement-motion-reference'||report.sourceRevision!==expected.sourceRevision||report.sourceModelSHA256!==expected.sourceModelSHA256||report.motionSHA256!==expected.motionSHA256||rcMotionSHA256!==expected.rcMotionSHA256||await hashJSON({report,file})!==rcMotionSHA256)fail('Stale or mismatched RC settlement reference');
+ if(file.name!=='rc-settlement-motion-reference.csv'||file.content!==rcSettlementMotionCSV(report)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))fail('RC settlement CSV mismatch');
+ return {rcMotionSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
