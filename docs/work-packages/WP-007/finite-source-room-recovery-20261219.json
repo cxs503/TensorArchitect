@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-19",
+  "base": "7b401ad2636e9451dad7ac5791d1f450fbfcc35a",
+  "scope": "Normalized finite source face candidate recovery, no raw DXF parsing or engineering admission. Explicit seed and selected pool; no area fitting, no snapping; only actual exact endpoint subdivision. Existing witness review required. Conservative rejection of unclassified inner cycles and competing source edges.",
+  "independentExpected": {
+    "floors": 4,
+    "rooms": 8,
+    "totalNetAreaM2": 156,
+    "editedColumnRoomM2": 18.5,
+    "concaveRoomM2": 18
+  },
+  "validation": {
+    "runtime": "V8 isolated JS; node:test and assert replaced with synchronous assertion adapter, production source evaluated without ES export keyword; exact Node root CI pending",
+    "baseline": {
+      "total": 53,
+      "passed": 46,
+      "checks": 275,
+      "failed": [
+        {
+          "name": "source-only recovery of eight rooms, long wall, two doors, window and explicit column void",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "recovery does not fit area text and recomputes edited source column without changing other rooms",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "missing shared door and displaced window never get silently bridged",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "reject duplicate segments, wrong level, inner non-column cycle and boundary seed",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "non-rectangular source face is reconstructed without fabricated edge or area input",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "unwitnessed crossing and an isolated interior source edge are not accepted as a clean room",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        },
+        {
+          "name": "manual boundary and recovery request cannot both be used",
+          "pass": false,
+          "error": "RangeError: boundary object required"
+        }
+      ]
+    },
+    "after": {
+      "total": 53,
+      "passed": 53,
+      "checks": 307,
+      "failed": []
+    },
+    "firstAttempt": "52/53; crossing fixture at x=2 overlapped explicit column edge and correctly returned competing coverage; moved to x=2.75 to isolate actual crossing, no production relaxation."
+  },
+  "limits": [
+    "Exact endpoint connectivity; near endpoints and unwitnessed crossings rejected, no raw CAD or independent door/window symbol recognition, no model authoring or native edit/save/reopen in this run.",
+    "Current selected pool cap 512 segments, 2048 atomic edges; candidates only, professional approval unchanged.",
+    "Native git DNS failure; original historical missing paths not recovered."
+  ]
+}
