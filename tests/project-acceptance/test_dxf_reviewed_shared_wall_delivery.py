@@ -24,6 +24,37 @@ def sha(p):
 
 
 class SharedWallDelivery(unittest.TestCase):
+    def test_recovered_room_comparison_ring_geometry(self):
+        module_spec=importlib.util.spec_from_file_location('recovered_gate',CLI.with_name('review-projected-cad-room-batch.py'))
+        gate=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(gate)
+        outer=[[0,0],[4,0],[4,4],[2,4],[2,6],[0,6]]
+        hole=[[.5,.5],[.5,1.5],[1.5,1.5],[1.5,.5]]
+        boundary={'vertices':outer+[outer[0]],'holes':[hole+[hole[0]]]}
+        placed=lambda ring:[[x+3,y+3] for x,y in ring]
+        model={'profile':placed(outer),'holes':[placed(hole)]}
+        def compare(target):return gate.same_room_profile(boundary,target,[3,3])
+        self.assertTrue(compare(model))
+        rotated=copy.deepcopy(model)
+        rotated['profile']=list(reversed(model['profile'][2:]+model['profile'][:2]))
+        rotated['holes']=[model['holes'][0][1:]+model['holes'][0][:1]]
+        self.assertTrue(compare(rotated))
+        split=copy.deepcopy(model);split['profile'].insert(1,[5,3])
+        self.assertTrue(compare(split))
+        shifted=copy.deepcopy(model);shifted['profile']=[[x+.01,y] for x,y in shifted['profile']]
+        self.assertFalse(compare(shifted))
+        shifted=copy.deepcopy(model);shifted['holes'][0]=[[x+.01,y] for x,y in shifted['holes'][0]]
+        self.assertFalse(compare(shifted))
+        missing=copy.deepcopy(model);missing['holes']=[]
+        self.assertFalse(compare(missing))
+        duplicate=copy.deepcopy(model);duplicate['holes'].append(copy.deepcopy(duplicate['holes'][0]))
+        self.assertFalse(compare(duplicate))
+        near=copy.deepcopy(model);near['profile'][1][0]+=.0001
+        self.assertFalse(compare(near))
+        backtrack=copy.deepcopy(model);backtrack['profile'][:2]=[[3,3],[6,3],[4,3],[7,3]]
+        with self.assertRaisesRegex(ValueError,'Backtracking'):compare(backtrack)
+        crossed=copy.deepcopy(model);crossed['profile']=[model['profile'][i] for i in [0,2,1,3,4,5]]
+        with self.assertRaisesRegex(ValueError,'Self-intersecting'):compare(crossed)
+
     def test_actual_shared_wall_door_and_roundtrip(self):
         checks = 0
         max_error = 0.
