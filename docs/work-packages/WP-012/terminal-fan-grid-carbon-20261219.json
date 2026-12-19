@@ -89,5 +89,70 @@
     "The exclusion of fan power from other electric categories and thermal COP is declared, not independently established.",
     "No BIM object mapping, complete building energy or lifecycle carbon, commercial receiving or engineering approval.",
     "Native git DNS failure exit 128; restored via authorized CI workbench, no permissions bypass."
-  ]
+  ],
+  "fleetExtension": {
+    "baseSHA": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+    "priorVerifiedHead": "6f9802dd57d82f8e2d03849dadf81f1d9e6ea8bb",
+    "priorVerifiedRun": 50440742299,
+    "priorRequiredJobs": "5/5 success, publishing skipped",
+    "codeAndTestHead": "a5147754ca8bfaa8d22291921e14870f18256fe1",
+    "productionBlob": "bf7e69f463c5a56d9571c78cb5a4a40d9dee410d",
+    "registeredTestBlob": "b56699645346cccc25b138da6747c6aed5380a17",
+    "sourceRecovery": {
+      "artifactId": 17290208046,
+      "archiveSHA256": "f83b83f14107bae2859deece97d0d3584e25e1b25eb5a6490b0c143b4ce7bf31",
+      "zipCRC": "all entries passed",
+      "originalProductionBlob": "b03ba5cddca836b46b33b02f735d10bf8bf3d6b5",
+      "localUpdatedProductionBlob": "bf7e69f463c5a56d9571c78cb5a4a40d9dee410d",
+      "operationalEnergyBlob": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "productionDataBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    "execution": {
+      "node": "22.16.0",
+      "command": "node --test fleet-local.test.mjs",
+      "scope": "Local isolated copy of new two-test appendix and existing fixture with adjusted relative import, actual production bytes Git blob verified; not the entire registered suite.",
+      "passed": 2,
+      "failed": 0,
+      "durationMs": 6073.84857,
+      "fullCI": "await exact final head"
+    },
+    "independentReference": {
+      "yearUTC": 2024,
+      "hours": 8784,
+      "memberCount": 2,
+      "method": "Sum analytic optimized and scheduled fixed-tree fan power before applying one per-hour PV/grid allocation to 13 kW background. Same quadratic and tolerance as previous independent reference.",
+      "fanKWh": 4544.983513615516,
+      "gridKWh": 40927.94619870474,
+      "operationalKgCO2e": 32522.867488300428
+    },
+    "receiving": {
+      "files": 4,
+      "bytes": 2506421,
+      "fileHashAndSizeChecks": true,
+      "exactReplay": true,
+      "staleAndEditedRejected": true
+    },
+    "revision": {
+      "yearUTC": 2025,
+      "firstMemberDuctK": 8,
+      "missingBaseHours": 1,
+      "unknownFanHours": 2920,
+      "accountedHours": 5839,
+      "unaffectedSecondMemberKnownHours": 8760,
+      "annualTotals": null,
+      "knownScheduledHours": 8759,
+      "knownUnmetDutyRetained": true
+    },
+    "entryPoints": [
+      "accountTerminalFanFleetGridCarbon(raw)",
+      "buildTerminalFanFleetCarbonPackage(input)",
+      "verifyTerminalFanFleetCarbonPackage({input,files})"
+    ],
+    "limitations": [
+      "Explicit unique equipment IDs and fan IDs are supplied association declarations, not verified physical BIM bindings.",
+      "Independent fan trees, not shared coupled airflow. Thermal service and other loads supplied, not dynamically solved. Known member subtotal not whole-building total.",
+      "Whole-year input and receiving bounded by existing 16 MiB/JSON item limits; no commercial spreadsheet edit-resave or professional acceptance.",
+      "Native git DNS failed exit 128; local dist archive only, not full checkout. No shared root change, private data, merge or deployment."
+    ]
+  }
 }
