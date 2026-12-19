@@ -600,6 +600,48 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,sources,revisedMembers,hoopReview),/Stale reviewed RC replay/);
  await assert.rejects(()=>proposeReviewedCageSectionEdit(pkg,expected,proposal.member,assignment,{barId:first.id,editedSectionDxf:edited}),/Stale member/);
  await assert.rejects(()=>proposeReviewedCageSectionEdit(pkg,expected,member,assignment,{barId:first.id,editedSectionDxf:sec}),/single explicit bar/);
+
+ // Explicit fresh review inputs, not automatic engineering approval. Rebuild the
+ // SAME BIM candidate after the section edit and independently receive its bytes.
+ const freshHoopReview=structuredClone(hoopReview);
+ freshHoopReview.expectedReplaySHA256=rerun.replaySHA256;
+ freshHoopReview.members.find(m=>m.memberId===selected.memberId).sectionSHA256=proposal.newSectionSHA256;
+ const revisedHoops=await runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,sources,revisedMembers,freshHoopReview);
+ assert.notEqual(revisedHoops.receiptSHA256,h.receiptSHA256);
+ assert.equal(revisedHoops.receipt.combinationResultSHA256,h.receipt.combinationResultSHA256);
+ const freshCageReview={expectedReceiptSHA256:revisedHoops.receiptSHA256,assignments:[proposal.assignment]};
+ const {rebuildReviewedCageSectionEdit}=await import('../../dist/core/structural-detailing/rc-cage-package-receiving.js');
+ const edit={barId:first.id,editedSectionDxf:edited};
+ const rebuild=(hr,cr)=>rebuildReviewedCageSectionEdit(pkg,expected,workspace,review,conditions,sources,members,assignment,edit,hr,cr);
+ await assert.rejects(()=>rebuild(freshHoopReview,cageReview),/Fresh reviewed hoop receipt/);
+ await assert.rejects(()=>rebuild(freshHoopReview,{...freshCageReview,assignments:[assignment]}),/Fresh cage assignment/);
+ const rebuilt=await rebuild(freshHoopReview,freshCageReview);
+ assert.equal(rebuilt.status,'section-edit-rebuilt-reference');
+ assert.equal(rebuilt.modelRevisionUpdated,false);assert.equal(rebuilt.readyForConstruction,false);
+ assert.deepEqual(rebuilt.lostHostIds,[]);
+ assert.equal(rebuilt.received.received.length,1);assert.equal(rebuilt.received.unreceivedCount,15);
+ const next=rebuilt.package,nextExpected={manifestSHA256:next.manifestSHA256,hoopReceiptSHA256:revisedHoops.receiptSHA256};
+ assert.notEqual(next.manifestSHA256,pkg.manifestSHA256);
+ assert.equal(next.report.projectSHA256,pkg.report.projectSHA256);
+ assert.equal(next.report.combinationResultSHA256,pkg.report.combinationResultSHA256);
+ assert.equal(next.report.coverage[0].sectionSHA256,proposal.newSectionSHA256);
+ const nextGeo=JSON.parse(next.files.find(f=>f.name.endsWith('/geometry.json')).content);
+ const nextCalc=JSON.parse(next.files.find(f=>f.name.endsWith('/calculation.json')).content);
+ assert.deepEqual(nextGeo.longitudinal,proposal.trialLongitudinalGeometry);
+ assert.notEqual(nextCalc.bindingSHA256,calculation.bindingSHA256);
+ assert.equal(nextCalc.binding.sectionSHA256,proposal.newSectionSHA256);
+ assert.equal(nextCalc.binding.hoopReceiptSHA256,revisedHoops.receiptSHA256);
+ assert.equal(nextCalc.actions.length,4);
+ near(nextGeo.longitudinal.totalMassKg,expectedBarMass,1e-8);
+ near(next.report.nominalMassKg,expectedBarMass+reference.totalNominalMassKg,1e-8);
+ await assert.rejects(()=>verifyReviewedCagePackage(next,expected),/Stale or mismatched/);
+ await assert.rejects(()=>verifyReviewedCagePackage(pkg,nextExpected),/Stale or mismatched/);
+ assert.deepEqual(await verifyReviewedCagePackage(next,nextExpected),rebuilt.received);
+ assert.equal(await hashJSON({workspace,review,conditions,sources,members}),before);
+ console.log('Reviewed BIM section edit full rebuild',JSON.stringify({memberId:selected.memberId,
+  fromMm:proposal.delta.fromMm,toMm:proposal.delta.toMm,oldManifestSHA256:pkg.manifestSHA256,newManifestSHA256:next.manifestSHA256,
+  oldReceiptSHA256:h.receiptSHA256,newReceiptSHA256:revisedHoops.receiptSHA256,
+  nominalMassKg:next.report.nominalMassKg,received:rebuilt.received.received.length,unreceived:rebuilt.received.unreceivedCount}));
  console.log('Reviewed BIM cage independent byte receiving',receiving);
  console.log('Reviewed BIM cage reference',{member: selected.memberId,barMassKg:expectedBarMass,hoopCount:reference.rings.length,nominalMassKg:pkg.report.nominalMassKg,manifestSHA256:pkg.manifestSHA256});
 
