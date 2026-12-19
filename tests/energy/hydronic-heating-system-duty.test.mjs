@@ -35,3 +35,35 @@ test('all blocked, equipment blocked and complete coverage preserve no-inference
  const b=sample();b.intervals[0].ambientC=11;y=solve(b);assert.equal(y.ledger,null);assert.equal(y.rows[0].status,'equipment-blocked');assert.deepEqual(y.coverage,{knownIntervals:1,unknownIntervals:1,knownSeconds:1800,unknownSeconds:3600});close(y.knownElectricKWh,.0115);
  const c=sample();y=solve(c);assert.equal(y.serviceComplete,true);assert.deepEqual(y.coverage,{knownIntervals:2,unknownIntervals:0,knownSeconds:5400,unknownSeconds:0});close(y.knownElectricKWh,y.ledger.electricKWh);
 });
+
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {buildRoomHydronicHeatingHandoff,verifyRoomHydronicHeatingHandoff,buildRoomHydronicHeatingSchedules} from '../../dist/core/energy/room-hydronic-heating-handoff.js';
+async function roomHeatingFixture(){
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();const systemId='HEAT';p.bim.systems=[{id:systemId,name:'Synthetic heating',discipline:'mechanical',description:S}];
+ for(const [i,id] of ['coil','pump','heatpump'].entries())p.bim.elements.push({id,name:id,category:'equipment',levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'box',x:i+1,y:1,z:1,width:.4,depth:.4,height:.4,rotation:0}});
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);
+ const rooms=project.spaces.map(r=>({spaceId:r.id,temperatureC:20,relativeHumidity:.5,stateSource:S,boundaries:[{id:'outside',conductanceWK:10,temperatureC:0,source:S}],internalSensibleW:0,moistureKgS:0,loadSource:S}));
+ const batchInput={project,expectedProjectSHA256,conditions:[{conditionId:'winter',conditionSource:S,supply:null,rooms},{conditionId:'mild',conditionSource:S,supply:null,rooms:rooms.map(r=>({...structuredClone(r),boundaries:[{...r.boundaries[0],temperatureC:10}]}))}]};
+ const {intervals,...plant}=sample();
+ return {batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),binding:{systemId,coilId:'coil',pumpId:'pump',heatPumpId:'heatpump',source:S,airBoundary:'steady-recirculation-only-no-air-side-loss'},plant,conditions:['winter','mild'].map(conditionId=>({conditionId,durationS:3600,supplyWaterC:50,ambientC:0,netAdditionalHeatW:100,source:S,additionalHeatSource:S,roomFlows:rooms.map(r=>({spaceId:r.spaceId,massFlowKgS:.02,source:S}))}))};
+}
+test('four-level signed room loads drive coil water flow, source electricity and versioned tables',async()=>{
+ const x=await roomHeatingFixture(),y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions.length,2);assert.equal(y.engineeringApproved,false);
+ const n=x.batchInput.project.spaces.length;assert.equal(n,44);
+ for(const [i,c] of y.conditions.entries()){
+  assert.equal(c.status,'calculated',c.reason);assert.deepEqual(c.coverage,{expectedRooms:n,knownLoads:n,readyRooms:n});assert.equal(new Set(c.roomRows.map(r=>r.levelId)).size,4);
+  const heat=n*(i?100:200),mass=n*.02,target=20+heat/(1000*mass);close(c.knownHeatW,heat);close(c.airMassFlowKgS,mass);close(c.targetAirC,target);
+  const ref=reference(x.plant,{...stage(c.conditionId,0,3600),airMassFlowKgS:mass,airInletC:20,targetAirC:target,netAdditionalHeatW:100});close(c.duty.ledger.airHeatKWh,heat/1000);close(c.duty.rows[0].pump.massFlowKgS,ref.mass);close(c.duty.ledger.heatPumpElectricKWh,ref.hpElectric);close(c.duty.ledger.pumpElectricKWh,ref.pumpElectric);
+ }
+ const tables=await buildRoomHydronicHeatingSchedules(x,y);assert.equal(tables.roomCSV.trim().split('\r\n').length,89);assert.equal(tables.conditionCSV.trim().split('\r\n').length,3);await verifyRoomHydronicHeatingHandoff(x,y);
+ console.log('room heating',JSON.stringify(y.conditions.map(c=>({id:c.conditionId,heatW:c.knownHeatW,mass:c.airMassFlowKgS,target:c.targetAirC,waterMass:c.duty.rows[0].pump.massFlowKgS,ledger:c.duty.ledger}))));
+ x.batchInput.conditions[0].rooms.forEach(r=>r.boundaries[0].temperatureC=-5);await assert.rejects(()=>buildRoomHydronicHeatingHandoff(x),/stale/);x.batchReceipt=await buildRoomConditionBatch(x.batchInput);const revised=await buildRoomHydronicHeatingHandoff(x);assert.equal(revised.conditions[0].status,'calculated',revised.conditions[0].reason);close(revised.conditions[0].knownHeatW,11000);assert.ok(revised.conditions[0].duty.ledger.electricKWh>y.conditions[0].duty.ledger.electricKWh);await assert.rejects(()=>verifyRoomHydronicHeatingHandoff(x,y),/stale/);close(revised.conditions[1].duty.ledger.electricKWh,y.conditions[1].duty.ledger.electricKWh);console.log('room heating revision',JSON.stringify({heatW:revised.conditions[0].knownHeatW,electricKWh:revised.conditions[0].duty.ledger.electricKWh}));
+});
+test('missing room, incompatible common supply and wrong device do not invent heating duty',async()=>{
+ const x=await roomHeatingFixture();delete x.batchInput.conditions[0].rooms[0].boundaries;x.batchReceipt=await buildRoomConditionBatch(x.batchInput);let y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions[0].status,'blocked-room-input');assert.equal(y.conditions[0].coverage.knownLoads,43);assert.equal(y.conditions[0].duty,null);assert.equal(y.conditions[1].status,'calculated');
+ x.conditions[1].roomFlows[0].massFlowKgS=.01;y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions[1].status,'blocked-common-supply');assert.equal(y.conditions[1].duty,null);
+ x.binding.pumpId='absent';await assert.rejects(()=>buildRoomHydronicHeatingHandoff(x),/equipment binding/);
+});
