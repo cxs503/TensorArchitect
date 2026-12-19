@@ -106,3 +106,52 @@ test('cross-floor model revision recomputes route, demand, protection and editab
  assert.equal(b.readyForConstruction,false);assert.equal(b.engineeringApproved,false);
  console.log('radial snapshot revision',JSON.stringify({before:{lengthM:ar.routes[1].lengthM,currentA:ar.branchRows[1].lineCurrentA,voltageV:ar.loadRows[1].lineVoltageV,lossW:ar.sourceRow.realLossW},after:{lengthM:br.routes[1].lengthM,currentA:br.branchRows[1].lineCurrentA,voltageV:br.loadRows[1].lineVoltageV,lossW:br.sourceRow.realLossW},balanceW:br.sourceRow.realPowerW-14000-br.sourceRow.realLossW,protectionRows:br.duty.rows.length,dxfChanged:true,approved:b.engineeringApproved}));
 });
+
+import {fixture as pumpFixture,reference as pumpReference} from './fire-pump-power-handoff.test.mjs';
+import {buildFirePumpRadialReview as pumpReview,verifyFirePumpRadialReview as pumpReceive} from '../../dist/core/electrical/fire-pump-radial-review.js';
+async function pumpRadialFixture(){
+ const radialInput=await input(),pumpInput=pumpFixture();
+ radialInput.normalInput.nodes[1].realPowerW=0;
+ return {radialInput,pumpInput,bindings:pumpInput.scenes.map(s=>({sceneId:s.id,outputId:'PUMP',nodeId:'b',objectId:'eq-b',source:S}))};
+}
+test('pump running load, declared control and actual cross-level radial review use one model',async()=>{
+ const x=await pumpRadialFixture(),r=await pumpReview(x);
+ assert.equal(r.coverage.radialCalculated,4);assert.equal(r.projectSHA256,x.radialInput.routeInput.expectedProjectSHA256);
+ for(const [i,row] of r.rows.entries()){
+  const p=pumpReference(x.pumpInput.scenes[i]);assert.ok(Math.abs(row.peakRunningW-p.W)<1e-8);assert.ok(Math.abs(row.runningEnergyWh-p.Wh)<1e-8);
+  assert.ok(Math.abs(row.reactivePowerVar-.75*p.W)<1e-8);
+  assert.ok(Math.abs(row.branchCurrentA-Math.hypot(p.W,.75*p.W)/(Math.sqrt(3)*row.lineVoltageV))<1e-8);
+  assert.ok(r.files.some(f=>f.name.startsWith('scene-'+(i+1)+'/')&&f.name.endsWith('.dxf')));
+  assert.equal(row.objectId,'eq-b');assert.equal(row.commandStatus,'pass-given-inputs');
+ }
+ const v=await pumpReceive({input:x,files:r.files});assert.ok(v.byteIdentityVerified&&!v.engineeringApproved);assert.equal(v.fileCount,r.files.length);
+ console.log('pump-radial',JSON.stringify({rows:r.rows,files:v.fileCount,bytes:v.byteCount}));
+});
+test('missing mapping, wrong object and late command never masquerade as complete linkage',async()=>{
+ const x=await pumpRadialFixture();x.bindings.pop();x.bindings[0].objectId='eq-a';x.pumpInput.scenes[1].control.rules[0].actions[0].delaySeconds=2;
+ const r=await pumpReview(x);assert.equal(r.coverage.radialCalculated,2);assert.equal(r.rows[0].status,'blocked');assert.equal(r.rows[1].status,'fail');assert.ok(r.rows[1].branchCurrentA>0);assert.equal(r.rows[3].status,'blocked');assert.ok(r.rows[2].branchCurrentA>0);
+ assert.ok(!r.files.some(f=>f.name.startsWith('scene-1/')));assert.ok(r.files.some(f=>f.name.startsWith('scene-2/')));
+ const dup=await pumpRadialFixture();dup.bindings[1]=structuredClone(dup.bindings[0]);await assert.rejects(()=>pumpReview(dup),/duplicate/);
+});
+test('pump efficiency and actual upper equipment route revision invalidate old editable deliverables',async()=>{
+ const x=await pumpRadialFixture(),a=await pumpReview(x),r=structuredClone(x),ri=r.radialInput.routeInput;
+ r.pumpInput.scenes[3].duty.electric.motorEfficiency=.6;
+ ri.project.bim.elements.find(e=>e.id==='eq-b').geometry.x=9;ri.project.bim.elements.find(e=>e.id==='tray-b2').geometry.start[0]=9;
+ ri.routes[1].toPortM[0]=21;ri.routes[1].phaseLengthM=7;ri.routes[1].peLengthM=7;ri.protectionInput.network.branches[1].phaseLoop.resistanceMOhm=rng(50,55);r.radialInput.normalInput.branches[1].resistanceOhmPerPhase=.05;
+ await assert.rejects(()=>pumpReview(r),/stale project digest/);ri.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(ri.project));
+ const b=await pumpReview(r);assert.equal(b.coverage.radialCalculated,4);assert.notEqual(a.projectSHA256,b.projectSHA256);assert.ok(b.rows[3].peakRunningW>a.rows[3].peakRunningW);assert.ok(b.rows[3].branchCurrentA>a.rows[3].branchCurrentA);
+ for(let i=0;i<3;i++)assert.equal(a.rows[i].peakRunningW,b.rows[i].peakRunningW);
+ await assert.rejects(()=>pumpReceive({input:r,files:a.files}),/file mismatch/);
+ const tampered=structuredClone(b.files);tampered.find(f=>f.name.endsWith('.dxf')).content+=' ';await assert.rejects(()=>pumpReceive({input:r,files:tampered}),/file mismatch/);
+ const pending=pumpReview(r);r.pumpInput.scenes[3].duty.electric.motorEfficiency=.9;assert.equal((await pending).inputSHA256,b.inputSHA256);
+ console.log('pump-radial-revision',JSON.stringify({before:a.rows[3],after:b.rows[3],files:b.files.length}));
+});
+test('improved declared conductor screen and a nonzero pump slot remain distinct from approval',async()=>{
+ const x=await pumpRadialFixture(),a=await pumpReview(x);assert.ok(a.rows.every(r=>r.radialChecksPassed===false&&r.status==='fail'));
+ for(const d of x.radialInput.routeInput.thermalInput.conductors)for(const role of ['phase','pe'])d[role].sectionMilliMM2=35000;
+ for(const d of x.radialInput.ratings.branches)d.phaseSectionMM2=35;
+ const b=await pumpReview(x);assert.ok(b.rows.every(r=>r.radialChecksPassed===true&&r.status==='requires-review'));assert.equal(b.readyForConstruction,false);
+ await assert.rejects(()=>pumpReceive({input:x,files:b.files.slice(1)}),/file mismatch/);
+ await assert.rejects(()=>pumpReceive({input:x,files:[...b.files,b.files[0]]}));
+ x.radialInput.normalInput.nodes[1].realPowerW=1;const c=await pumpReview(x);assert.equal(c.coverage.radialCalculated,0);assert.ok(c.rows.every(r=>r.status==='blocked'&&r.reason.includes('zero PQ')));
+});
