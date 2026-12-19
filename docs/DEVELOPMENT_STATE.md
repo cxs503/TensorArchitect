@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Restore pinned native DWG receiving prerequisites (2026-12-19)
+
+WP-001/009, REQ-035/034, SCN-013/015; integration #496; fixed base 4a4f8d9bda3fb273f311fcbad24a80b549423d37. Main push run 50471025017 failed verify step 13 in two actual native receiving regressions: Node ERR_MODULE_NOT_FOUND for dist/vendor/native-dwg/native-dwg-engine.js. The pinned runtime restore was previously called by release.mjs after the receiving regressions. Add the existing npm run assets:restore:native command before the validator, not a replacement test or a change to the runtime pin, checksum checks, source, geometry tolerances, or publication policy. Retain the original failed log, require fresh exact-source CI; no local native replay or customer CAD acceptance claimed. No private project data or deployment. Next verify the exact PR and main CI, including both actual WASM readbacks and existing negative tests.
+
 ## Selected planar window inserts and jamb returns (2026-12-19)
 
 WP-007/016, REQ-003/004/006/028/029, SCN-002/003/006. Integration #474 on e9a2335b9dd060b1dfefda35b2d64b5dfd0b36aa. The optional dxf-window-return-review.py reader binds a selected rectangular six-segment block and two actual jambs to source, frame, level and model revision. It shares the jamb and unit readers. Output records identify the child handles and fit residual in metres. It makes no physical height, sill, quantity or room closure decision. Existing selections and project formats remain unchanged. Four local test modules passed 26 tests after fixing zero-spacing array rejection. Map rendering check passed. Local plan:check was incomplete due to absent historical files in the partial checkout. Require exact CI. Next verify independent continuous wall support, conflicts and receiving applications before accepting any placement.
