@@ -576,5 +576,46 @@
       "initialFailure": "Exactly 6 mm / 3 m / 0.002 computed ratio 1.0000000000000002 and was rejected; no write made. Corrected comparison by eight machine epsilons for representational equality only; explicit 1 nm additional settlement still rejected."
     },
     "pending": "Registered four-storey two-revision builder/CSV/missing pair/stale/tampering regression, exact native CI; no geotechnical approval or complete building tilt/interaction."
+  },
+  "settlementPlane20261220": {
+    "base": "f2f0814e54a77ceb2f61602fca614a078386a517",
+    "claim": 7872904601,
+    "method": "Equal weight plane through all explicitly reviewed same-elevation model footing centres, source-bound settlement rows; reference only, nonplanarity separated. GB50007 5.3.2–4: https://gf.cabr-fire.com/article-13214.htm ; GB55003-2021: https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html",
+    "actualIsolatedV8": {
+      "checks": 30,
+      "rejections": 6,
+      "maxAbsoluteError": 1.734723475976807e-18,
+      "results": [
+        {
+          "shift": 0,
+          "warp": 0,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 1.734723475976807e-18,
+          "status": "within-reviewed-plane-reference-limits"
+        },
+        {
+          "shift": 0,
+          "warp": 0.004,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 0.004000000000000002,
+          "status": "nonplanar-settlement-reference"
+        },
+        {
+          "shift": 1000000,
+          "warp": 0,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 1.734723475976807e-18,
+          "status": "within-reviewed-plane-reference-limits"
+        },
+        {
+          "shift": 1000000,
+          "warp": 0.004,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 0.004000000000000002,
+          "status": "nonplanar-settlement-reference"
+        }
+      ]
+    },
+    "pending": "Native complete four-storey two-revision replay, CSV, stale and tamper tests. Solver currently rejects prescribed motions, no settlement feedback implemented; fit is not code tilt or approved design."
   }
 }
