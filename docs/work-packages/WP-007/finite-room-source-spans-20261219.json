@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-19",
+  "claim": 7861240668,
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "oldBlobs": {
+    "dist/core/source-adapters/multilevel-cad-evidence-index.js": "f664b62ea8a99ec549ac800b41c3f641b3f7fa1a",
+    "tests/source-adapters/multilevel-cad-evidence-index.test.mjs": "64883bed501c80fa145e80332e4a8941f784dd5b"
+  },
+  "scope": "Explicit closed candidate profiles and actual normalized finite source face/opening segments only, opt-in derived mode. Eight synthetic rooms on four levels. No topology reconstruction, snapping, CAD parsing, engineering approval or quantity eligibility.",
+  "method": "Executed fetched exact baseline and edited source with complete specialist test module in isolated JavaScript V8 using synchronous node:test/assert subset adapter; not native Node or complete project CI.",
+  "before": {
+    "pass": 41,
+    "failures": [
+      {
+        "name": "finite original source spans support eight rooms across four levels without pre-cutting the facade",
+        "error": "Error: ok"
+      },
+      {
+        "name": "two shared door spans retain the original line references on both neighboring rooms",
+        "error": "TypeError: Cannot read properties of undefined (reading 'coveredLengthM')"
+      },
+      {
+        "name": "finite gap, competing face and near noncollinear line isolate only affected rooms",
+        "error": "Error: ok"
+      },
+      {
+        "name": "reopened explicit boundary revision invalidates stale source and recalculates after actual column edit",
+        "error": "Error: equal \"not-supplied\" != \"isolated-conflict\""
+      },
+      {
+        "name": "explicit and derived witness modes cannot be mixed and cross-floor source is rejected",
+        "error": "Error: ok"
+      }
+    ],
+    "assertions": 252,
+    "total": 46
+  },
+  "after": {
+    "pass": 46,
+    "failures": [],
+    "assertions": 275,
+    "total": 46
+  },
+  "limitations": [
+    "No raw DXF/IFC/DWG or production floor delivery execution in this run",
+    "Original source references must already be reviewed and selected",
+    "Full exact CI and integration by owner required",
+    "Positive overlapping coverage deliberately fails closed in derived mode"
+  ]
+}
