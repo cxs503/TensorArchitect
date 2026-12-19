@@ -13,6 +13,11 @@ function list(x){if(!Array.isArray(x)||Object.getPrototypeOf(x)!==Array.prototyp
 function num(x,lo,hi){if(typeof x!=='number'||!Number.isFinite(x)||x<lo||x>hi)throw new RangeError('outside supported domain');return x;}
 function source(x){if(typeof x!=='string'||!x.trim()||x.length>2000||/[\x00-\x1f]/.test(x))throw new TypeError('source required');}
 const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
+function summarizeKnown(rows){
+  const known=rows.filter(r=>r.status==='served'&&Number.isFinite(r.electricKWh));
+  const knownSeconds=known.reduce((a,r)=>a+r.interval.durationS,0),duration=rows.reduce((a,r)=>a+r.interval.durationS,0);
+  return {coverage:{knownIntervals:known.length,unknownIntervals:rows.length-known.length,knownSeconds,unknownSeconds:duration-knownSeconds},knownElectricKWh:known.length?known.reduce((a,r)=>a+r.electricKWh,0):null};
+}
 export function accountHydronicHeatingSystemDuty(raw){
   fields(raw,['basis','coil','fluid','pump','heatPump','boundary','intervals']);
   if(raw.basis!=='single-coil-regulated-loop-electric-heat-pump')throw new TypeError('unsupported basis');
@@ -57,7 +62,22 @@ export function accountHydronicHeatingSystemDuty(raw){
     const s=stages[0].interval;
     accountHydronicPumpDuty(pumpInput([{id:s.id,startS:0,durationS:1,massFlowKgS:0,source:s.source}]));
     accountHeatingPerformance(heatInput([{startS:0,durationS:1,ambientC:s.ambientC,waterC:s.supplyWaterC,demandKW:0,source:s.source}]));
-    return {...base,status:'requires-correction',serviceComplete:false,ledger:null,rows:stages.map(s=>({...s,pump:null,heatPump:null,status:s.heatDemandKW===null?'coil-blocked':'blocked-by-incomplete-coil-series',electricKWh:null}))};
+    // Independent steady intervals have no state transfer across a blocked interval.
+    // Reuse the complete solver for each valid contiguous segment; restore original
+    // times in every nested device record. Never sum segments into a complete ledger.
+    const partial=[];
+    for(let i=0;i<stages.length;){
+      if(stages[i].heatDemandKW===null){partial.push({...stages[i],pump:null,heatPump:null,status:'coil-blocked',electricKWh:null});i++;continue;}
+      let j=i+1;while(j<stages.length&&stages[j].heatDemandKW!==null)j++;
+      const offset=stages[i].interval.startS;
+      const segment=accountHydronicHeatingSystemDuty({...raw,intervals:stages.slice(i,j).map(({interval:s})=>({...s,startS:s.startS-offset}))});
+      const restore=r=>r?{...r,startS:r.startS+offset,endS:r.endS+offset}:null;
+      for(let k=0;k<segment.rows.length;k++){
+        const r=segment.rows[k];partial.push({...r,...stages[i+k],pump:restore(r.pump),heatPump:restore(r.heatPump)});
+      }
+      i=j;
+    }
+    return {...base,status:'requires-correction',serviceComplete:false,ledger:null,rows:partial,...summarizeKnown(partial)};
   }
   const pd=accountHydronicPumpDuty(pumpInput(stages.map(({interval:s,coil})=>({id:s.id,startS:s.startS,durationS:s.durationS,massFlowKgS:coil.solution.waterMassFlowKgS,source:s.source}))));
   const hp=accountHeatingPerformance(heatInput(stages.map(({interval:s,heatDemandKW})=>({startS:s.startS,durationS:s.durationS,ambientC:s.ambientC,waterC:s.supplyWaterC,demandKW:heatDemandKW,source:s.source}))));
@@ -73,5 +93,5 @@ export function accountHydronicHeatingSystemDuty(raw){
   let ledger=null;
   if(complete){const totals=Object.fromEntries(['airHeatKWh','additionalHeatKWh','heatPumpHeatKWh','pumpElectricKWh','heatPumpElectricKWh','electricKWh'].map(k=>[k,sum(k)]));const thermalResidualKWh=totals.heatPumpHeatKWh-totals.airHeatKWh-totals.additionalHeatKWh,electricResidualKWh=totals.electricKWh-totals.pumpElectricKWh-totals.heatPumpElectricKWh;
     if(Object.values(totals).every(Number.isFinite)&&close(totals.heatPumpHeatKWh,totals.airHeatKWh+totals.additionalHeatKWh)&&close(totals.electricKWh,totals.pumpElectricKWh+totals.heatPumpElectricKWh)&&close(totals.pumpElectricKWh,pd.ledger.electricWh/1000)&&close(totals.heatPumpElectricKWh,hp.electricKWh))ledger={...totals,thermalResidualKWh,electricResidualKWh};}
-  return {...base,status:ledger?'calculated':'requires-correction',serviceComplete:ledger!==null,rows,ledger};
+  return {...base,status:ledger?'calculated':'requires-correction',serviceComplete:ledger!==null,rows,ledger,...summarizeKnown(rows)};
 }

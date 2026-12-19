@@ -19,3 +19,51 @@ test('strictly positive but unrepresentable heating demand cannot be counted as 
 test('net additional loss cannot drive source return water outside single-phase temperature range',()=>{const x=sample();x.intervals=[stage('too-cold',0,3600,{netAdditionalHeatW:10000})];assert.ok(reference(x,x.intervals[0]).sourceReturn<1);const y=solve(x);assert.equal(y.serviceComplete,false);assert.equal(y.ledger,null);assert.equal(y.rows[0].coilStatus,'source-return-temperature-outside-supported-domain');assert.equal(y.rows[0].heatPumpReturnC,null);assert.ok(y.rows[0].diagnosticReturnC<1);});
 test('source return at the numerical liquid domain boundary requires review',()=>{const x=sample(),s=x.intervals[0],r=reference(x,s);x.intervals=[s];s.netAdditionalHeatW=r.mass*x.coil.waterCpJKgK*(s.supplyWaterC-1)-10000;const y=solve(x);assert.equal(y.serviceComplete,false);assert.equal(y.ledger,null);assert.equal(y.rows[0].coilStatus,'source-return-temperature-requires-review');close(y.rows[0].diagnosticReturnC,1);});
 test('8760 and 8784 contiguous hours retain separate electrical and thermal ledgers without claiming calendar coverage',()=>{for(const hours of [8760,8784]){const x=sample();x.intervals=Array.from({length:hours},(_,i)=>stage('h'+i,i*3600,3600,i%2?{targetAirC:15,netAdditionalHeatW:0}:{}));const y=solve(x),r=reference(x,x.intervals[0]),idle=reference(x,x.intervals[1]);assert.equal(y.serviceComplete,true);assert.equal(y.annualCoverageVerified,false);assert.equal(y.durationS,hours*3600);assert.equal(y.rows.length,hours);close(y.ledger.airHeatKWh,10*hours/2);close(y.ledger.heatPumpHeatKWh,11*hours/2);close(y.ledger.electricKWh,(r.pumpElectric+r.hpElectric+idle.pumpElectric+idle.hpElectric)*hours/2);console.log('long series',JSON.stringify({hours,electricKWh:y.ledger.electricKWh,airHeatKWh:y.ledger.airHeatKWh,heatPumpHeatKWh:y.ledger.heatPumpHeatKWh}));}});
+
+test('blocked coil interval preserves independent heating, standby and original timeline',()=>{
+ const x=sample();x.intervals=[stage('a',0,3600),stage('bad',3600,1800),stage('off',5400,900,{targetAirC:15,netAdditionalHeatW:0}),stage('b',6300,7200,{targetAirC:24,ambientC:5})];
+ const original=solve(x);assert.equal(original.serviceComplete,true);
+ x.intervals[1].netAdditionalHeatW=10000;
+ const y=solve(x);assert.equal(y.serviceComplete,false);assert.equal(y.ledger,null);assert.equal(y.rows[1].status,'coil-blocked');assert.equal(y.rows[1].electricKWh,null);
+ for(const i of [0,2,3]){const d=y.rows[i],s=x.intervals[i],r=reference(x,s);assert.equal(d.status,'served');assert.deepEqual(d.interval,s);assert.equal(d.pump.id,s.id);for(const part of [d.pump,d.heatPump]){assert.equal(part.startS,s.startS);assert.equal(part.endS,s.startS+s.durationS);}close(d.pump.massFlowKgS,r.mass);close(d.airHeatKWh,r.airHeat);close(d.heatPumpHeatKWh,r.hpHeat);close(d.pumpElectricKWh,r.pumpElectric);close(d.heatPumpElectricKWh,r.hpElectric);close(d.electricKWh,r.pumpElectric+r.hpElectric);close(d.electricKWh,original.rows[i].electricKWh);}
+ assert.deepEqual(y.coverage,{knownIntervals:3,unknownIntervals:1,knownSeconds:11700,unknownSeconds:1800});close(y.knownElectricKWh,[0,2,3].reduce((a,i)=>a+original.rows[i].electricKWh,0));
+ console.log('partial revision',JSON.stringify({coverage:y.coverage,knownElectricKWh:y.knownElectricKWh,originalElectricKWh:original.ledger.electricKWh,rows:y.rows.map(r=>({id:r.interval.id,status:r.status,coilStatus:r.coilStatus,electricKWh:r.electricKWh,pumpElectricKWh:r.pumpElectricKWh??null,heatPumpElectricKWh:r.heatPumpElectricKWh??null}))}));
+});
+test('all blocked, equipment blocked and complete coverage preserve no-inference boundary',()=>{
+ const x=sample();x.intervals=[stage('bad',0,3600,{netAdditionalHeatW:10000})];let y=solve(x);assert.deepEqual(y.coverage,{knownIntervals:0,unknownIntervals:1,knownSeconds:0,unknownSeconds:3600});assert.equal(y.knownElectricKWh,null);assert.equal(y.ledger,null);
+ x.pump.equipment.curveSource='';assert.throws(()=>solve(x));
+ const b=sample();b.intervals[0].ambientC=11;y=solve(b);assert.equal(y.ledger,null);assert.equal(y.rows[0].status,'equipment-blocked');assert.deepEqual(y.coverage,{knownIntervals:1,unknownIntervals:1,knownSeconds:1800,unknownSeconds:3600});close(y.knownElectricKWh,.0115);
+ const c=sample();y=solve(c);assert.equal(y.serviceComplete,true);assert.deepEqual(y.coverage,{knownIntervals:2,unknownIntervals:0,knownSeconds:5400,unknownSeconds:0});close(y.knownElectricKWh,y.ledger.electricKWh);
+});
+
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {buildRoomHydronicHeatingHandoff,verifyRoomHydronicHeatingHandoff,buildRoomHydronicHeatingSchedules} from '../../dist/core/energy/room-hydronic-heating-handoff.js';
+async function roomHeatingFixture(){
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();const systemId='HEAT';p.bim.systems=[{id:systemId,name:'Synthetic heating',discipline:'mechanical',description:S}];
+ for(const [i,id] of ['coil','pump','heatpump'].entries())p.bim.elements.push({id,name:id,category:'equipment',levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'box',x:i+1,y:1,z:1,width:.4,depth:.4,height:.4,rotation:0}});
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);
+ const rooms=project.spaces.map(r=>({spaceId:r.id,temperatureC:20,relativeHumidity:.5,stateSource:S,boundaries:[{id:'outside',conductanceWK:10,temperatureC:0,source:S}],internalSensibleW:0,moistureKgS:0,loadSource:S}));
+ const batchInput={project,expectedProjectSHA256,conditions:[{conditionId:'winter',conditionSource:S,supply:null,rooms},{conditionId:'mild',conditionSource:S,supply:null,rooms:rooms.map(r=>({...structuredClone(r),boundaries:[{...r.boundaries[0],temperatureC:10}]}))}]};
+ const {intervals,...plant}=sample();
+ return {batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),binding:{systemId,coilId:'coil',pumpId:'pump',heatPumpId:'heatpump',source:S,airBoundary:'steady-recirculation-only-no-air-side-loss'},plant,conditions:['winter','mild'].map(conditionId=>({conditionId,durationS:3600,supplyWaterC:50,ambientC:0,netAdditionalHeatW:100,source:S,additionalHeatSource:S,roomFlows:rooms.map(r=>({spaceId:r.spaceId,massFlowKgS:.02,source:S}))}))};
+}
+test('four-level signed room loads drive coil water flow, source electricity and versioned tables',async()=>{
+ const x=await roomHeatingFixture(),y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions.length,2);assert.equal(y.engineeringApproved,false);
+ const n=x.batchInput.project.spaces.length;assert.equal(n,44);
+ for(const [i,c] of y.conditions.entries()){
+  assert.equal(c.status,'calculated',c.reason);assert.deepEqual(c.coverage,{expectedRooms:n,knownLoads:n,readyRooms:n});assert.equal(new Set(c.roomRows.map(r=>r.levelId)).size,4);
+  const heat=n*(i?100:200),mass=n*.02,target=20+heat/(1000*mass);close(c.knownHeatW,heat);close(c.airMassFlowKgS,mass);close(c.targetAirC,target);
+  const ref=reference(x.plant,{...stage(c.conditionId,0,3600),airMassFlowKgS:mass,airInletC:20,targetAirC:target,netAdditionalHeatW:100});close(c.duty.ledger.airHeatKWh,heat/1000);close(c.duty.rows[0].pump.massFlowKgS,ref.mass);close(c.duty.ledger.heatPumpElectricKWh,ref.hpElectric);close(c.duty.ledger.pumpElectricKWh,ref.pumpElectric);
+ }
+ const tables=await buildRoomHydronicHeatingSchedules(x,y);assert.equal(tables.roomCSV.trim().split('\r\n').length,89);assert.equal(tables.conditionCSV.trim().split('\r\n').length,3);await verifyRoomHydronicHeatingHandoff(x,y);
+ console.log('room heating',JSON.stringify(y.conditions.map(c=>({id:c.conditionId,heatW:c.knownHeatW,mass:c.airMassFlowKgS,target:c.targetAirC,waterMass:c.duty.rows[0].pump.massFlowKgS,ledger:c.duty.ledger}))));
+ x.batchInput.conditions[0].rooms.forEach(r=>r.boundaries[0].temperatureC=-5);await assert.rejects(()=>buildRoomHydronicHeatingHandoff(x),/stale/);x.batchReceipt=await buildRoomConditionBatch(x.batchInput);const revised=await buildRoomHydronicHeatingHandoff(x);assert.equal(revised.conditions[0].status,'calculated',revised.conditions[0].reason);close(revised.conditions[0].knownHeatW,11000);assert.ok(revised.conditions[0].duty.ledger.electricKWh>y.conditions[0].duty.ledger.electricKWh);await assert.rejects(()=>verifyRoomHydronicHeatingHandoff(x,y),/stale/);close(revised.conditions[1].duty.ledger.electricKWh,y.conditions[1].duty.ledger.electricKWh);console.log('room heating revision',JSON.stringify({heatW:revised.conditions[0].knownHeatW,electricKWh:revised.conditions[0].duty.ledger.electricKWh}));
+});
+test('missing room, incompatible common supply and wrong device do not invent heating duty',async()=>{
+ const x=await roomHeatingFixture();delete x.batchInput.conditions[0].rooms[0].boundaries;x.batchReceipt=await buildRoomConditionBatch(x.batchInput);let y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions[0].status,'blocked-room-input');assert.equal(y.conditions[0].coverage.knownLoads,43);assert.equal(y.conditions[0].duty,null);assert.equal(y.conditions[1].status,'calculated');
+ x.conditions[1].roomFlows[0].massFlowKgS=.01;y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions[1].status,'blocked-common-supply');assert.equal(y.conditions[1].duty,null);
+ x.binding.pumpId='absent';await assert.rejects(()=>buildRoomHydronicHeatingHandoff(x),/equipment binding/);
+});

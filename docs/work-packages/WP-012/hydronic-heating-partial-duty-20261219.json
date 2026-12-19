@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenario": "SCN-009",
+  "claimIssue": 53,
+  "claimComment": 7863490169,
+  "base": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "scope": "Public synthetic single sensible heating coil, regulated water circuit and electric heat pump; independent interval means, not full building or dynamic system.",
+  "source": {
+    "archiveId": 17298056813,
+    "archiveSHA256": "3cd74ac35ab9312a69ce2e551fbb6aaba226c5a96fc9cd775bcb480f9918cc34",
+    "zipCRC": "pass",
+    "baseBlobs": {
+      "hydronic-heating-system-duty.js": "01ee82bd1920928420cdafb512012e4c959d1550",
+      "hydronic-heating-coil.js": "b7f1d3c9a990a5349327100956fe210d7d3401c0",
+      "heating-performance.js": "9ab3aeb332b6ab547a1f04f2febb614475ba505f",
+      "hydronic-pump-duty.js": "f7ed13b318730d456ffb8413b19c2b9987d7c36c"
+    },
+    "localPatchedBlob": "5d6c0aa4b5c5f9d4d95c0db9cb3d2fea4e29c4ae"
+  },
+  "acceptance": {
+    "method": "Existing independent LMTD inverse, mass-flow energy balance, quadratic pressure, wire-to-water power and interpolated COP reference; tolerance 1e-10 normalized. Same original interval identity, no full ledger with unknown rows.",
+    "reproduce": "node --test tests/energy/hydronic-heating-system-duty.test.mjs",
+    "localExecution": "Node 22.16.0; existing synthetic fixture/reference copied into isolated test file, two appended cases only; not full existing suite.",
+    "baseline": {
+      "passed": 0,
+      "failed": 2,
+      "firstFailure": "blocked-by-incomplete-coil-series instead of served; independent intervals discarded",
+      "secondFailure": "coverage undefined"
+    },
+    "fixed": {
+      "passed": 2,
+      "failed": 0,
+      "durationMs": 103.009557
+    }
+  },
+  "revision": {
+    "change": "middle interval net additional water heat 1000 to 10000 W; source return outside domain",
+    "originalElectricKWh": 11.560646360653758,
+    "knownElectricKWh": 9.809198577796796,
+    "coverage": {
+      "knownIntervals": 3,
+      "unknownIntervals": 1,
+      "knownSeconds": 11700,
+      "unknownSeconds": 1800
+    },
+    "ledger": null,
+    "rows": [
+      {
+        "id": "a",
+        "startS": 0,
+        "durationS": 3600,
+        "status": "served",
+        "electricKWh": 3.502895565713927,
+        "pumpElectricKWh": 0.0043373782782936245,
+        "heatPumpElectricKWh": 3.4985581874356333
+      },
+      {
+        "id": "bad",
+        "startS": 3600,
+        "durationS": 1800,
+        "status": "coil-blocked",
+        "electricKWh": null
+      },
+      {
+        "id": "off",
+        "startS": 5400,
+        "durationS": 900,
+        "status": "served",
+        "electricKWh": 0.00575,
+        "pumpElectricKWh": 0.00075,
+        "heatPumpElectricKWh": 0.005
+      },
+      {
+        "id": "b",
+        "startS": 6300,
+        "durationS": 7200,
+        "status": "served",
+        "electricKWh": 6.300553012082868,
+        "pumpElectricKWh": 0.008168492732056354,
+        "heatPumpElectricKWh": 6.2923845193508114
+      }
+    ]
+  },
+  "limitations": [
+    "No inferred failed duty or annualized subtotal; malformed input or equipment provenance still rejected.",
+    "No room/BIM or dynamic thermal connection, no plant sizing or commercial CAD edit/save.",
+    "Full root and planning tests not executed locally; exact PR CI required. Existing test suite registered in tests/mep-system-design.test.mjs.",
+    "Native git DNS exit 128; artifact source recovered. No shared edits or engineering acceptance."
+  ]
+}
