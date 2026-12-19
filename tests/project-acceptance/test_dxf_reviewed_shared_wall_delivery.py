@@ -483,8 +483,12 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                 return json.loads(result.stdout)
             project=root/'base.json'
             result=node('--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
-const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4,width:14.2,depth:12});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
+const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];p.walls=[];p.openings=[];p.program=[];Object.assign(p.buildings[0],{width:14.2,depth:12});p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
             self.assertEqual(result.returncode,0,result.stderr)
+            blank=json.loads(project.read_text())
+            self.assertEqual(len(blank['levels']),4)
+            self.assertEqual((blank['buildings'][0]['width'],blank['buildings'][0]['depth']),(14.2,12))
+            self.assertTrue(all(not blank[k] for k in ('spaces','walls','openings','program')))
             doc=ezdxf.new('R2013',units=6)
             m=doc.modelspace()
             room_a=m.add_lwpolyline([(0,0),(4,0),(4,4),(2,4),(2,6),(0,6)],close=True)
