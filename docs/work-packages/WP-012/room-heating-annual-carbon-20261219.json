@@ -1,0 +1,137 @@
+{
+  "schema": "tensorarchitect.synthetic-verification/1",
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimIssue": 53,
+  "claimComment": 7865031294,
+  "baseSHA": "4a4f8d9bda3fb273f311fcbad24a80b549423d37",
+  "sourceBlob": "2a40543d29e8f53c21467ca53bc77b2c0b018f2b",
+  "testAppendBlob": "1d63258773b6e3e0baf6693216a570b4f6b203bb",
+  "sourceArchive": {
+    "id": 17302707621,
+    "sha256": "fa3cae4639c04e8ee7f06424dc4d01d5b8a31f9531395ded6bee1c560990f1cb",
+    "zipCRC": "pass",
+    "verifiedDependencyBlobs": {
+      "room-hydronic-heating-handoff.js": "21fa07cc1fc692ac17152c8fb3da3274aadcdcd9",
+      "hydronic-heating-system-duty.js": "5d6c0aa4b5c5f9d4d95c0db9cb3d2fea4e29c4ae",
+      "operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    }
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/energy/heating-local.test.mjs",
+    "method": "Actual CI workbench core and vendor extracted; local ESM package, existing fixture/reference copied, exact two appended regression cases. Registered reproduction: node --test tests/energy/hydronic-heating-system-duty.test.mjs",
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 5247.214203,
+    "fullRootAndPlanningExecutedLocally": false
+  },
+  "fixture": {
+    "synthetic": true,
+    "levels": 4,
+    "rooms": 44,
+    "devices": 3,
+    "yearUTC": 2024,
+    "hours": 8784,
+    "conditionIds": [
+      "winter",
+      "mild",
+      "idle"
+    ],
+    "conditionSeconds": [
+      1800,
+      3600,
+      900
+    ],
+    "hourlyBaseElectricKW": 2.5,
+    "pvKW": [
+      1,
+      6,
+      3
+    ],
+    "carbonKgPerKWh": [
+      0.4,
+      0.6,
+      0.5
+    ],
+    "additionalHeatKW": [
+      0.1,
+      0.1,
+      0
+    ]
+  },
+  "reference": {
+    "method": "Independent existing LMTD inverse, water flow and pressure, interpolated capacity/COP and auxiliary draw; each hour grid=max(0,base+plant-pv), self-use=min(demand,pv), carbon=grid*factor.",
+    "relativeTolerance": 1e-10,
+    "externalAccountingReference": "https://bigladdersoftware.com/epx/docs/24-1/engineering-reference/whole-facility-electric-service.html",
+    "externalSolverExecuted": false
+  },
+  "result": {
+    "coverage": {
+      "expectedHours": 8784,
+      "knownPlantHours": 8784,
+      "unknownPlantHours": 0,
+      "accountedHours": 8784,
+      "missingBaseHours": 0
+    },
+    "airHeatKWh": 38649.6,
+    "sourceHeatKWh": 39235.2,
+    "pumpKWh": 31.008122245965357,
+    "heatPumpKWh": 12811.145728955793,
+    "heatPumpStandbyKWh": 58.56,
+    "electricDemandKWh": 34802.153851200266,
+    "pvSelfUseKWh": 22035.72550676613,
+    "pvExportKWh": 7244.274493233868,
+    "gridImportKWh": 12766.428344434136,
+    "operationalKgCO2e": 5106.571337773655,
+    "packageFiles": 3,
+    "packageBytes": 2711888
+  },
+  "revision": {
+    "yearUTC": 2025,
+    "winterBoundaryC": -5,
+    "winterPlantKWh": 3.5342865908352286,
+    "staleReceiptAndOldPackageRejected": true,
+    "missingRoomAndMissingScheduleAndMissingBaseHour": {
+      "expectedHours": 8760,
+      "knownPlantHours": 5839,
+      "unknownPlantHours": 2921,
+      "accountedHours": 5838,
+      "missingBaseHours": 1,
+      "annualTotals": null,
+      "annualPlantTotals": null,
+      "knownPlant": {
+        "airHeatKWh": 12843.599999999336,
+        "sourceHeatKWh": 13135.499999999998,
+        "pumpKWh": 18.023675508719833,
+        "heatPumpKWh": 4435.992068429318
+      }
+    }
+  },
+  "negativeChecks": [
+    "Nonzero base heating/pump slots rejected",
+    "Tampered CSV rejected",
+    "Explicit null hour unknown",
+    "Missing base hour retains known plant standby but is not included in ledger",
+    "Different condition durations normalized to interval mean"
+  ],
+  "limitations": [
+    "Only explicit recirculation steady sensible heating, not dynamic thermal, cooling, humidity, outside air or verified installation.",
+    "Fan and other loads declared, not computed by this adapter; no whole-building verification.",
+    "Zero useful heat standby mapped to other electricity with separate specialist columns. Exclusive heating and pump slots checked; external provenance and hidden overlapping loads still require review.",
+    "Original git DNS exit 128; source archive verified. Main push CI 50471025017 failed bounded native DWG validator; 50473005633 cancelled; replacement 50473492801 was running when checked. No shared edit, merge or deploy.",
+    "Exact new PR CI required; commercial CAD/spreadsheet edit-resave and engineering acceptance not performed."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
