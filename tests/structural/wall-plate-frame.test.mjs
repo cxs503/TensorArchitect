@@ -627,7 +627,7 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  assert.equal(next.report.coverage[0].sectionSHA256,proposal.newSectionSHA256);
  const nextGeo=JSON.parse(next.files.find(f=>f.name.endsWith('/geometry.json')).content);
  const nextCalc=JSON.parse(next.files.find(f=>f.name.endsWith('/calculation.json')).content);
- assert.deepEqual(nextGeo.longitudinal,proposal.trialLongitudinalGeometry);
+ assert.equal(await hashJSON(nextGeo.longitudinal),await hashJSON(proposal.trialLongitudinalGeometry));
  assert.notEqual(nextCalc.bindingSHA256,calculation.bindingSHA256);
  assert.equal(nextCalc.binding.sectionSHA256,proposal.newSectionSHA256);
  assert.equal(nextCalc.binding.hoopReceiptSHA256,revisedHoops.receiptSHA256);
