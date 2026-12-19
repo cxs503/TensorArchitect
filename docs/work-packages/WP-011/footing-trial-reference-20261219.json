@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-19",
+  "claim": 7864314612,
+  "base": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "priorHead": "8c3282772cf5e0a5d7bb310132219c5c0ece3813",
+  "priorCI": {
+    "run": 50462889193,
+    "conclusion": "success"
+  },
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "executed": {
+    "kind": "isolated actual new renderer and exact existing production DXF exporter extracted from source; finite validator adapted; explicit synthetic geometry, not new FE solve",
+    "exporterBlob": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "footing": {
+      "lengthM": 2,
+      "widthM": 3,
+      "centerM": [
+        10,
+        20,
+        1
+      ],
+      "thicknessMm": 400
+    },
+    "planBarLines": 20,
+    "planEntities": 31,
+    "sectionXEntities": 17,
+    "sectionYEntities": 19,
+    "sectionXCrossingCircles": 9,
+    "sectionYCrossingCircles": 11,
+    "allPlanEndpointsMatched": true,
+    "sectionRadiiElevationsMatched": true,
+    "unitsMm": true,
+    "rejectedNegatives": 4
+  },
+  "priorWriteFailure": "Normalized commit response did not expose parent tree SHA; no tree or ref mutation attempted; ordinary Contents API used for scoped branch files.",
+  "pending": [
+    "Native exact four-storey regression two revisions, 4 footings per revision, 30 files, 40 bars, 32 action records, partial coverage and stale/tamper rejection",
+    "Independent third-party CAD edit/save/reopen for these new footing sheets, IFC, net loads, shear, punching, bearing, capacity, anchorage, professional approval"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}
