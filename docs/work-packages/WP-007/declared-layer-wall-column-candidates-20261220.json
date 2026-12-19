@@ -246,5 +246,50 @@
     ],
     "native": "Two real DXF regressions added; not executed locally in this run; exact CI mandatory.",
     "nativeFixtureCheck": "Local ezdxf 1.4.4 independently generated and saved/reopened actual DXF, cloned/transformed four LINE/LWPOLYLINE/TEXT/INSERT objects to z+3.2m, distinct handles and shared block definition verified, audit clean. This checks fixture mechanics only, not full production chain. git ls-remote failed DNS exit 128."
+  },
+  "openingWallContinuity": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7875524311",
+    "priorHead": "778cec5d30822b804a0279eb687f18fbdeeed6f4",
+    "priorCI": {
+      "run": 50539053648,
+      "verifyJob": 155942877959,
+      "nativeTests": 218,
+      "nativeSeconds": 63.07,
+      "requiredJobsPassed": 5,
+      "conclusion": "success"
+    },
+    "scope": "For each opening endpoint use only actual outer-room covered wall spans and matching bound native segments in the same source/frame/level. Require each end to have a unique outward collinear wall continuation supported by all observed associated rooms. Deduplicate shared-room references to the same native wall segment; report missing, competing or incomplete support without moving or synthesizing geometry. 1e-9 m numerical comparison only; no new host, wall thickness, height, exterior or quantity approval.",
+    "isolatedV8": {
+      "command": "Evaluate exact proposed production module after removing ES export keywords in isolated V8; run reviewProjectedCADRoomBatch with synthetic projected LINE/TEXT records, no mocked geometry functions.",
+      "checks": [
+        {
+          "name": "two-ended actual wall support",
+          "passed": true
+        },
+        {
+          "name": "shared room support deduplicates one native wall per endpoint",
+          "passed": true
+        },
+        {
+          "name": "no host/quantity approval",
+          "passed": true
+        },
+        {
+          "name": "reversed source direction",
+          "passed": true
+        },
+        {
+          "name": "adjacent opening has no wall pier, no invented support",
+          "passed": true
+        },
+        {
+          "name": "bad area isolates opening support only on affected floor",
+          "passed": true
+        }
+      ]
+    },
+    "native": "Two four-floor raw DXF tests committed: selected native door/window wall continuity with shared witness identity, actual saved/reopened column/label revision; actual wall pier layer/role changed to adjacent opening, eight rooms remain closed, three affected openings unresolved, other floors identical. Not executed locally, Git DNS exit 128; exact CI mandatory.",
+    "integration": "No modification of overlapping replay script; #511/#513 reconciliation and exact main CI remain integration owner responsibility. No real project input, formal approval, shared registration, merge or deployment."
   }
 }
