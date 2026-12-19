@@ -719,11 +719,99 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   const model={frame,plates,walls,footings};
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
+ const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
+ let priorExpected,priorReference;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
   const r=await solveMultiSurfaceLoadCombinations(request);
   assert.equal(r.results.length,2);
+  const binding={sourceRevision:revision,sourceModelSHA256:r.sourceModelSHA256,combinationSHA256:await hashJSON(r)};
+  const assignments=G.model.footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,supportMemberId:'C1_'+i,faceOffsetsM:[-.1,.1,-.1,.1],source:'Explicit synthetic centered 200 mm footprint, pressure component only',combinationSHA256:binding.combinationSHA256}));
+  const handoff=await buildFootingPressureHandoff(r,binding,assignments);
+  assert.equal(handoff.records.length,32);
+  assert.ok(handoff.coverage.every(x=>x.status==='pressure-component-only'));
+  assert.equal(handoff.readyForConstruction,false);
+  for(const row of handoff.records){
+   const scale=row.caseId==='Mixed'?1.5:1;
+   // 4 storeys: 8 kN on the two loaded-column supports, 4 kN on the others.
+   // Each 1 m² footing has uniform pressure; 0.4 m cantilever.
+   const pressure=(['F0','F1'].includes(row.footingId)?8000:4000)*scale;
+   near(row.forceN,.4*pressure,1e-8);near(row.momentNm,.08*pressure,1e-8);
+   near(row.forceN,row.gaussForceN,1e-8);near(row.momentNm,row.gaussMomentNm,1e-8);
+  }
+  const trials=G.model.footings.map(f=>({footingId:f.id,objectId:f.objectId,combinationSHA256:binding.combinationSHA256,source:'Explicit public synthetic pressure-component bottom steel only',topElevationM:f.centerM[2],thicknessMm:300,coverMm:40,interlayerGapMm:10,densityKgM3:7850,axes:{X:{count:5,diameterMm:12},Y:{count:5,diameterMm:16}},concrete:{strengthMPa:25,peakStrain:.002,ultimateStrain:.0033,source:'Synthetic law'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic law'}}));
+  const strip=await buildFootingStripTrial(r,binding,assignments,trials);
+  assert.equal(strip.records.length,32);assert.equal(strip.geometry.length,40);
+  assert.ok(strip.coverage.every(v=>v.status==='pressure-component-equilibrium-witness'));
+  assert.ok(strip.records.every(v=>v.witness.converged&&v.witness.maxScaledResidual<=1e-8&&v.witness.engineeringApproved===false));
+  assert.equal(strip.quantityRelease,false);assert.equal(strip.readyForConstruction,false);
+  const mass=4*5*7850*Math.PI*((.012/2)**2*(1-.092)+(.016/2)**2*(1-.096));
+  near(strip.geometry.reduce((s,v)=>s+v.massKg,0),mass,1e-12);
+  for(const f of G.model.footings){
+   const bars=strip.geometry.filter(v=>v.footingId===f.id);assert.equal(bars.length,10);
+   const x=bars.find(v=>v.axis==='X'),y=bars.find(v=>v.axis==='Y');
+   near((y.startM[2]-x.startM[2])*1000-6-8,10,1e-10);
+   for(const b of bars)near(Math.hypot(...b.endM.map((v,i)=>v-b.startM[i])),b.lengthM,1e-12);
+  }
+
+  // Same-source reference drawings, quantities and byte receipt. Independent
+  // group-code readback: compare all plan bar endpoints with world geometry.
+  const {buildFootingTrialReference,verifyFootingTrialReference}=await import('../../dist/core/structural-detailing/footing-trial-reference.js');
+  const ref=await buildFootingTrialReference(r,binding,assignments,trials);
+  const receipt={manifestSHA256:ref.manifestSHA256,combinationSHA256:binding.combinationSHA256};
+  assert.equal(ref.report.coverage.length,4);assert.equal(ref.files.length,30);
+  assert.ok(ref.report.coverage.every(v=>v.status==='editable-pressure-component-reference'&&v.barCount===10));
+  near(ref.report.nominalMassKg,mass,1e-12);
+  assert.equal((await verifyFootingTrialReference(ref,receipt)).fileCount,30);
+  assert.equal(ref.report.quantityRelease,false);
+  const entities=s=>{
+   assert.ok(s.includes('$INSUNITS\n70\n4'));assert.ok(s.endsWith('0\nEOF\n'));
+   const q=s.trimEnd().split('\n'),out=[];let inside=false,cur;
+   for(let i=0;i<q.length;i+=2){
+    const k=Number(q[i]),v=q[i+1];if(k===2&&v==='ENTITIES'){inside=true;continue;}if(!inside)continue;
+    if(k===0){if(cur)out.push(cur);if(v==='ENDSEC')break;cur={kind:v};}else if(cur)cur[k]=v;
+   }return out;
+  };
+  for(const [i,f] of G.model.footings.entries()){
+   const row=ref.report.coverage[i],get=n=>ref.files.find(v=>row.fileNames.includes(v.name)&&v.name.endsWith('/'+n)).content;
+   const geo=JSON.parse(get('geometry.json')),calc=JSON.parse(get('calculation.json'));
+   assert.deepEqual(geo,strip.geometry.filter(v=>v.footingId===f.id));assert.equal(calc.actions.length,8);
+   assert.equal(calc.binding.geometrySHA256,await hashJSON(geo));assert.equal(calc.bindingSHA256,row.bindingSHA256);
+   const plan=entities(get('plan.dxf')).filter(v=>v.kind==='LINE'&&['TA_GEOMETRY','TA_SYSTEM'].includes(v[8]));
+   assert.equal(plan.length,10);
+   for(const [k,b] of geo.entries()){
+    const q=plan[k];
+    near(+q[10],1000*(b.startM[0]-f.centerM[0]),1e-6);near(+q[20],1000*(b.startM[1]-f.centerM[1]),1e-6);
+    near(+q[11],1000*(b.endM[0]-f.centerM[0]),1e-6);near(+q[21],1000*(b.endM[1]-f.centerM[1]),1e-6);
+   }
+   for(const [file,radius] of [['section-x.dxf',8],['section-y.dxf',6]]){
+    const circles=entities(get(file)).filter(v=>v.kind==='CIRCLE');assert.equal(circles.length,5);
+    assert.ok(circles.every(v=>+v[40]===radius));
+   }
+   assert.equal(get('schedule.csv').trimEnd().split('\r\n').length,11);
+   assert.ok(get('calculation.html').includes(row.bindingSHA256));
+  }
+  const badRef=structuredClone(ref);badRef.files.find(v=>v.name.endsWith('/plan.dxf')).content+='tamper';
+  await assert.rejects(()=>verifyFootingTrialReference(badRef,receipt),/file bytes mismatch/);
+  const partialRef=await buildFootingTrialReference(r,binding,assignments,trials.slice(0,3));
+  assert.equal(partialRef.files.length,23);assert.equal(partialRef.report.coverage[3].nominalMassKg,null);
+  assert.equal(partialRef.report.coverage[3].fileNames.length,0);
+  if(priorReference){await assert.rejects(()=>verifyFootingTrialReference(ref,priorReference),/Stale or mismatched/);}
+  priorReference=receipt;
+  console.log('Four-floor footing editable reference',JSON.stringify({revision,files:ref.files.length,hosts:ref.report.coverage.length,mass:ref.report.nominalMassKg,manifestSHA256:ref.manifestSHA256}));
+
+  const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
+  assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
+  assert.equal(trialPartial.coverage[3].status,'missing-explicit-strip-trial');
+  if(priorExpected)await assert.rejects(()=>buildFootingStripTrial(r,binding,assignments,[{...trials[0],combinationSHA256:priorExpected.combinationSHA256}]),/Stale or unknown footing trial/);
+  console.log('Four-floor footing bottom steel trial',JSON.stringify({revision,records:strip.records.length,bars:strip.geometry.length,mass,maxResidual:Math.max(...strip.records.map(v=>v.witness.maxScaledResidual)),pressureSHA256:strip.pressureSHA256,trialSHA256:strip.trialSHA256}));
+  const partial=await buildFootingPressureHandoff(r,binding,assignments.slice(0,3));
+  assert.equal(partial.records.length,24);assert.equal(partial.coverage[3].status,'missing-reviewed-column-faces');
+  await assert.rejects(()=>buildFootingPressureHandoff(r,binding,[{...assignments[0],supportMemberId:'C1_1'}]),/Explicit connected vertical support/);
+  if(priorExpected)await assert.rejects(()=>buildFootingPressureHandoff(r,priorExpected,assignments),/Stale or mismatched/);
+  priorExpected=binding;
+  console.log('Four-floor pressure face handoff',JSON.stringify({revision,faces:handoff.records.length,partialFaces:partial.records.length,combinationSHA256:binding.combinationSHA256,first:handoff.records[0]}));
   for(let i=0;i<r.results.length;i++){
    const x=r.results[i].result,scale=i?1.5:1;
    // Per storey: 2 x 1 kN nodal + 1 kPa x 4 m² plate.
