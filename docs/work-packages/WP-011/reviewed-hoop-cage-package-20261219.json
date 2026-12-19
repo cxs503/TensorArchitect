@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "base": "b6ef5eb52e793e882a7578f6ae10ed5c4ecf8a17",
+  "claim": 7856907250,
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015",
+    "REQ-023",
+    "REQ-027",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008",
+    "SCN-016",
+    "SCN-018"
+  ],
+  "scope": "Fresh BIM-reviewed coupled RC/hoop receipt -> explicit equal-area circular trial bars, exact previously screened hoop stations, world meshes, local editable reference DXFs and same-source candidate schedule/calculation; missing hosts explicit. No adoption, IFC, normative design or physical receiving.",
+  "executed": {
+    "kind": "Isolated actual existing geometry kernel (not new integrated entry)",
+    "sourceBlobs": [
+      "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b",
+      "3e45805d5274c9e2f78e42d4a2c7b7b40fcf6c",
+      "de1d18d682193f4c15262560ff68457e48b751df",
+      "6d78bf9735019a1f4da454c62025cd051837e201",
+      "82e71b5d6ccb4c1166f61f5c5bd1e9763804419b"
+    ],
+    "hostLengthMm": 3000,
+    "straightBarCount": 4,
+    "ringCount": 16,
+    "straightMassKg": 13.383936,
+    "independentStraightMassKg": 13.383936,
+    "hoopMassKg": 6.8217643288627,
+    "independentHoopMassKg": 6.8217643288627015,
+    "minimumNominalEnclosureGapMm": 0.2297249974269242,
+    "limitations": "Adapter substituted basic validation in isolated invocation, not original native module harness. No full integration execution."
+  },
+  "nativeGit": {
+    "exit": 128,
+    "error": "Could not resolve host: github.com"
+  },
+  "pending": [
+    "Native existing suite with 16 hosts, one explicit candidate, 15 missing, mass/mesh/station/receipt/CSV and DXF text checks, stale receipt and patch rejection",
+    "plan:check, plan:render -- --check, exact CI",
+    "External CAD edit/save/reopen, IFC receiving, full code/coordination/real acceptance"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}
