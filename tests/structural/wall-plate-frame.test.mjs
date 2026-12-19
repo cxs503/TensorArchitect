@@ -721,7 +721,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
- let priorBearingReceipt,priorSettlementReceipt;
+ let priorBearingReceipt,priorSettlementReceipt,priorDifferentialReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -880,6 +880,35 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>verifyFootingSettlementReference(settlementBroken,settlementReceipt),/Stale or mismatched/);
   if(priorSettlementReceipt)await assert.rejects(()=>verifyFootingSettlementReference(settlement,priorSettlementReceipt),/Stale or mismatched/);
   priorSettlementReceipt=settlementReceipt;
+
+  // Explicit reviewed adjacency; model distance is checked, never used to infer connections.
+  const {buildFootingDifferentialSettlementReference,verifyFootingDifferentialSettlementReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const pairs=[[0,3,.0005],[1,2,.001]].map(([a,b,limitRatio],i)=>({pairId:'PAIR'+i,footingAId:'F'+a,objectAId:'OF'+a,footingBId:'F'+b,objectBId:'OF'+b,combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,basis:'reviewed-adjacent-column-bases',source:'Explicit synthetic pair assignment; not inferred from plan',limitRatio,limitSource:'Synthetic reviewed comparison limit only'}));
+  const differential=await buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,pairs);
+  const differentialReceipt={...settlementReceipt,differentialSHA256:differential.differentialSHA256};
+  assert.equal((await verifyFootingDifferentialSettlementReference(differential,differentialReceipt)).fileCount,1);
+  assert.equal(differential.report.rows.length,4);
+  for(const q of differential.report.rows){
+   const ds=1.1*4000*(q.caseId==='Mixed'?2.5:2)*(.8/1e7+.4/2e7);
+   near(q.distanceM,2,1e-12);near(q.deltaM,ds,1e-8);near(q.relativeSlope,ds/2,1e-8);
+   assert.equal(q.status,q.pairId==='PAIR0'&&q.caseId==='Mixed'?'exceeds-reviewed-differential-limit':'within-reviewed-differential-limit');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+   assert.equal(q.endpointAStatus,'within-reviewed-settlement-limit');
+   assert.equal(q.endpointBStatus,'within-reviewed-settlement-limit');
+  }
+  assert.equal(differential.report.engineeringApproved,false);
+  const partialDifferential=await buildFootingDifferentialSettlementReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},pairs.map(p=>({...p,settlementSHA256:settlementPartial.settlementSHA256})));
+  assert.equal(partialDifferential.report.rows.filter(q=>q.status==='missing-or-unsupported-endpoint-settlement').length,1);
+  assert.ok(partialDifferential.report.rows.filter(q=>q.status==='missing-or-unsupported-endpoint-settlement').every(q=>q.deltaM===undefined));
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[{...pairs[0],objectAId:'wrong'}]),/mismatched differential endpoint/);
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[pairs[0],{...pairs[0],pairId:'reverse',footingAId:pairs[0].footingBId,objectAId:pairs[0].objectBId,footingBId:pairs[0].footingAId,objectBId:pairs[0].objectAId}]),/重复/);
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[{...pairs[0],settlementSHA256:'0'.repeat(64)}]),/Stale differential condition/);
+  const diffBroken=structuredClone(differential);diffBroken.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingDifferentialSettlementReference(diffBroken,differentialReceipt),/Stale or mismatched/);
+  if(priorDifferentialReceipt)await assert.rejects(()=>verifyFootingDifferentialSettlementReference(differential,priorDifferentialReceipt),/Stale or mismatched/);
+  priorDifferentialReceipt=differentialReceipt;
+  console.log('Four-floor reviewed differential settlement reference',JSON.stringify({revision,rows:differential.report.rows.map(q=>({pairId:q.pairId,caseId:q.caseId,deltaM:q.deltaM,relativeSlope:q.relativeSlope,status:q.status})),differentialSHA256:differential.differentialSHA256}));
+
 
   console.log('Four-floor gross bearing reference',JSON.stringify({revision,rows:bearing.report.rows.length,bearingSHA256:bearing.bearingSHA256}));
 
@@ -1075,4 +1104,15 @@ test('layered settlement reference independent exponential stress quadrature and
  assert.throws(()=>evaluateFootingLayerSettlement(2,3,[70000,100000,100000,130000],600000,20000,layers,1.1,5,.02),/Uniform gross/);
  assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,100000,layers,1.1,5,.02),/unloading/);
  assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,20000,layers,1.1,6,.02),/depth/);
+});
+
+test('explicit adjacent foundation differential settlement: independent millimetre reference and invalid inputs',async()=>{
+ const {evaluateFootingDifferentialSettlement}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ for(const [a,b,d,l] of [[.011,.017,3,.002],[.011,.017,3,.001],[.017,.011,3,.002],[.011,.011,2,.001],[.004,.014,5,.0021],[.011,.017000001,3,.002]]){
+  const q=evaluateFootingDifferentialSettlement(a,b,d,l),mm=Math.abs(b*1000-a*1000);
+  if(mm===0)assert.equal(q.ratio,0);else near(q.ratio,mm/(l*d*1000),1e-12);
+  assert.equal(q.status,mm<=l*d*1000?'within-reviewed-differential-limit':'exceeds-reviewed-differential-limit');
+  assert.equal(q.engineeringApproved,false);
+ }
+ for(const x of [[-1,0,2,.002],[0,0,0,.002],[0,0,2,0],[NaN,0,2,.002],[0,1,1e-320,.002],[0,0,Infinity,.002]])assert.throws(()=>evaluateFootingDifferentialSettlement(...x),/Invalid|Nonfinite/);
 });
