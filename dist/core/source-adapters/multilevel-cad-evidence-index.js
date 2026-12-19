@@ -429,7 +429,39 @@ function expandWallColumnLayerCandidates(s,report,visible,key){
   rooms:rooms.map(r=>({...r,sourceEntityIds:[...list(r.sourceEntityIds,'selected room source IDs',8192),...ids]}))}};
 }
 
-/** Opt-in finite opening boundary roles, not recognition of door swing geometry.
+/** Bind a real finite threshold to an actual open leaf and circular swing.
+ * Only the original threshold LINE becomes a room boundary. A declared
+ * definition layer distinguishes closed threshold from the open leaf.
+ */
+function matchThresholdSwing(root,rows,validLine,thresholdLayer){
+ const lines=rows.filter(validLine),arcs=rows.filter(q=>q.type==='ARC');
+ const scale=root.scale;
+ if(rows.length!==3||lines.length!==2||arcs.length!==1||!Array.isArray(scale)||scale.length!==3||
+   !scale.every(x=>Number.isFinite(x)&&Math.abs(x)>=1e-9)||
+   Math.abs(Math.abs(scale[0])-Math.abs(scale[1]))>1e-12*Math.abs(scale[0]))return null;
+ const arc=arcs[0],p=arc.projection?.pointsMetres;
+ if(!Number.isFinite(arc.arcSweepDegrees)||arc.arcSweepDegrees<=0||arc.arcSweepDegrees>180||
+   !Array.isArray(p)||p.length!==4||!p.every(v=>v&&point(v.uvMetres)&&Number.isFinite(v.signedDistanceMetres)&&Math.abs(v.signedDistanceMetres)<=1e-9))return null;
+ const [c,a,m,b]=p.map(v=>v.uvMetres);
+ const distance=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);
+ const radius=distance(c,a),tol=1e-8;
+ if(radius<=tol||distance(a,b)<=tol||Math.abs(distance(c,m)-radius)>tol||Math.abs(distance(c,b)-radius)>tol)return null;
+ const same=(l,u,v)=>{
+  const [x,y]=l.projection.pointsMetres.map(q=>q.uvMetres);
+  return Math.min(Math.max(distance(x,u),distance(y,v)),Math.max(distance(y,u),distance(x,v)))<=tol;
+ };
+ const matches=[];
+ for(const [threshold,leaf] of [lines,[lines[1],lines[0]]]){
+  for(const [closed,opened] of [[a,b],[b,a]]){
+   if(typeof threshold.sourceLayer==='string'&&threshold.sourceLayer.toLowerCase()===thresholdLayer&&
+      typeof leaf.sourceLayer==='string'&&leaf.sourceLayer.toLowerCase()!==thresholdLayer&&
+      same(threshold,c,closed)&&same(leaf,c,opened))matches.push({threshold,leaf,arc,hingeM:c,closedEndpointM:closed,openEndpointM:opened,sweepDegrees:arc.arcSweepDegrees});
+  }
+ }
+ return matches.length===1?matches[0]:null;
+}
+
+/** Opt-in finite opening boundary roles, including explicitly distinguished swing symbols.
  * A declared plain layer admits only top-level LINE spans. A named block rule
  * admits only a visible top-level INSERT with exactly one direct LINE child.
  * Mixed, hidden, incomplete and competing geometry never repairs a wall gap.
@@ -449,8 +481,9 @@ function expandOpeningBoundaryCandidates(s,report,visible,key){
  for(const q of omissions)collect(q,omittedChildren);
  for(const r of rules){
   obj(r,'opening boundary layer rule');
-  const layer=text(r.layer,'opening layer'),fold=layer.toLowerCase(),named=Object.hasOwn(r,'blockName');
-  if(Object.keys(r).length!==(named?3:2)||layer!==layer.trim()||['0','defpoints'].includes(fold)||
+  const layer=text(r.layer,'opening layer'),fold=layer.toLowerCase(),named=Object.hasOwn(r,'blockName'),swing=Object.hasOwn(r,'thresholdChildLayer');
+  if(swing&&(!named||r.kind!=='door'||typeof r.thresholdChildLayer!=='string'||!r.thresholdChildLayer.trim()||r.thresholdChildLayer!==r.thresholdChildLayer.trim()||['0','defpoints'].includes(r.thresholdChildLayer.toLowerCase())))bad('invalid swing threshold child layer');
+  if(Object.keys(r).length!==(named?(swing?4:3):2)||layer!==layer.trim()||['0','defpoints'].includes(fold)||
     roles.has(fold)||reserved.has(fold)||!['door','window'].includes(r.kind))bad('invalid or competing opening boundary rule');
   if(named){const n=text(r.blockName,'declared opening block');if(n!==n.trim())bad('invalid declared opening block')}
   roles.set(fold,r);
@@ -469,18 +502,30 @@ function expandOpeningBoundaryCandidates(s,report,visible,key){
   seen.add(rule.layer.toLowerCase());
   const root=key(q.handlePath);accounted.add(root);
   if(!visible(root)){problem(q,'opening-boundary-hidden');continue}
-  let line=q;
+  let line=q,swingWitness=null;
   if(rule.blockName!==undefined){
    const descendants=children.get(root)||[];
    if(q.type!=='INSERT'||typeof q.blockName!=='string'||q.blockName.toLowerCase()!==rule.blockName.toLowerCase()||
-      descendants.length!==1||(omittedChildren.get(root)||[]).length!==0){
+      descendants.length!==(rule.thresholdChildLayer!==undefined?3:1)||(omittedChildren.get(root)||[]).length!==0){
     problem(q,'opening-block-identity-or-contents-ambiguous');continue;
    }
-   line=descendants[0];
-   if(line.handlePath.length!==2||role(line)!==rule||!visible(key(line.handlePath))){
-    problem(q,'opening-block-child-hidden-or-competing-layer');continue;
+   if(rule.thresholdChildLayer!==undefined){
+    if(descendants.some(d=>d.handlePath.length!==2||!visible(key(d.handlePath))||
+      (role(d)&&role(d)!==rule)||reserved.has(String(d.effectiveLayer).toLowerCase())||
+      explicitPaths.has(key(d.handlePath)))){
+     problem(q,'swing-block-child-hidden-or-competing');continue;
+    }
+    swingWitness=matchThresholdSwing(q,descendants,validLine,rule.thresholdChildLayer.toLowerCase());
+    if(!swingWitness){problem(q,'swing-threshold-leaf-arc-not-unique');continue}
+    line=swingWitness.threshold;
+    for(const d of descendants)accounted.add(key(d.handlePath));
+   }else{
+    line=descendants[0];
+    if(line.handlePath.length!==2||role(line)!==rule||!visible(key(line.handlePath))){
+     problem(q,'opening-block-child-hidden-or-competing-layer');continue;
+    }
+    accounted.add(key(line.handlePath));
    }
-   accounted.add(key(line.handlePath));
   }
   const k=key(line.handlePath);
   if(!validLine(line)||(!rule.blockName&&q.type!=='LINE')){
@@ -494,7 +539,7 @@ function expandOpeningBoundaryCandidates(s,report,visible,key){
   if(entities.length>=512){problem(q,'opening-boundary-segment-budget');break}
   entities.push({id,kind:rule.kind,handlePath:[...line.handlePath],segmentIndices:[0]});
   witnesses.push({entityId:id,instancePath:[...q.handlePath],boundaryPath:[...line.handlePath],
-   ...(rule.blockName!==undefined?{blockName:q.blockName}:{}),layer:rule.layer,kind:rule.kind});
+   ...(rule.blockName!==undefined?{blockName:q.blockName}:{}),...(swingWitness?{swingWitness:{leafPath:[...swingWitness.leaf.handlePath],arcPath:[...swingWitness.arc.handlePath],hingeM:swingWitness.hingeM,closedEndpointM:swingWitness.closedEndpointM,openEndpointM:swingWitness.openEndpointM,sweepDegrees:swingWitness.sweepDegrees,thresholdChildLayer:rule.thresholdChildLayer}}:{}),layer:rule.layer,kind:rule.kind});
  }
  for(const q of rows)if(role(q)&&!accounted.has(key(q.handlePath)))
   problem(q,'opening-boundary-unclaimed-nested-or-unsupported');
