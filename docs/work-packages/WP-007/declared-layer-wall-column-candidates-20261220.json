@@ -199,5 +199,47 @@
     ],
     "native": "Two native four-floor tests added; not executed locally. Native git DNS exit 128. Exact CI mandatory.",
     "integration": "Both #511 and #513 modify scripts/project-acceptance/review-projected-cad-room-batch.py. This delta does not touch it; integration owner must reconcile both before exact-main CI."
+  },
+  "crossLevelNativeReuse": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7874587898",
+    "priorHead": "58d655df278c1f58850efffd352e9242b21ab151",
+    "priorCI": {
+      "run": 50526814352,
+      "conclusion": "success"
+    },
+    "correctedCrosscheckCI": {
+      "run": 50533615638,
+      "conclusion": "success",
+      "nativeTests": 208,
+      "nativeSeconds": 67.747
+    },
+    "scope": "Same raw digest + native handle path + segment index (labels null) on more than one selected level; isolate affected levels with candidate geometry retained, allow disjoint handles in same file. No inference from identical geometry across distinct bytes, no authorized standard floor reuse contract, no authoring or approval.",
+    "isolatedV8": [
+      {
+        "name": "prior bug: all three labels reviewable despite same native handles on two levels",
+        "passed": true
+      },
+      {
+        "name": "same raw digest and native witness across two frames isolates both levels",
+        "passed": true
+      },
+      {
+        "name": "preserves candidate geometry and unrelated room evidence",
+        "passed": true
+      },
+      {
+        "name": "opening association rejects reused source",
+        "passed": true
+      },
+      {
+        "name": "shared CAD bytes, disjoint handles allowed",
+        "passed": true
+      },
+      {
+        "name": "same handle in distinct files allowed",
+        "passed": true
+      }
+    ],
+    "native": "Two real DXF regressions added; not executed locally in this run; exact CI mandatory."
   }
 }
