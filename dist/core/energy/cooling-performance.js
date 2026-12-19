@@ -87,3 +87,9 @@ export function accountCoolingPerformance({equipment, accounting, conditions, ..
       'Interval means, not substep control, humidity/comfort, equipment sizing, startup, defrost or actual manufacturer acceptance.',
       'Unserved or uncovered steps block the entire equal-service ledger; partial time coverage remains governed by the existing ledger.']};
 }
+
+/** Reuse exactly the same bounded interpolation without creating a second energy ledger. */
+export function evaluateCoolingPerformancePoint({equipment, demandKW, ambientC, ...extra} = {}) {
+  if(Object.keys(extra).length) fail('input','unknown fields');
+  return performance(normalizeEquipment(equipment),num(demandKW,'demandKW',0,1e9),num(ambientC,'ambientC',-100,100));
+}

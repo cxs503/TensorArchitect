@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claim": 7868457176,
+  "baseSHA": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "priorCandidate": "5472b18c405bc24a40ce8fa868488dd468c0e93d",
+  "testedCandidate": "7231148c674c87f0e16024a2e01488367bcb1844",
+  "scope": "Extend existing annual heating/fan ledger to verified electric cooling, resistance reheat and cooling auxiliaries. One final electricity/PV/carbon allocation. Same current BIM, exact fan handoff input and per-hour cooling/fan conditions. Public synthetic steady repetitions only; no thermal coupling or actual project approval.",
+  "archive": {
+    "artifactId": 17311163956,
+    "sha256": "3dc376c58def60058e6d94eee38e033a91ead7904eeca22d84b094c77a6d0d84",
+    "zipCRC": "pass",
+    "extractedCoreAndVendorJS": 371
+  },
+  "execution": {
+    "runtime": "Node 22.16.0",
+    "command": "node --test tests/hvac/room-condition-air-handoff.test.mjs",
+    "localScope": "Recovered actual production modules from prior candidate CI workbench; local test uses reproduced existing fixture prefix and cooling fixture plus exact appended two tests; prior tests preserved remotely, not rerun locally. No full root or plan check locally.",
+    "firstRun": {
+      "passed": 0,
+      "failed": 1,
+      "reason": "Local partial extraction omitted dist/vendor/earcut.js; restored vendor JS from same verified ZIP, not a repository defect."
+    },
+    "finalRun": {
+      "passed": 2,
+      "failed": 0,
+      "durationMs": 16185.123236,
+      "caseDurationMs": [
+        6770.244219,
+        9313.930906
+      ]
+    },
+    "productionBlob": "742f309a051006c22f6df171839c6c8945917f23",
+    "priorProductionBlob": "7101ed8491f21259760b4f455d29a88b88fa3243",
+    "testAppendBlob": "7103637fc1b6b5fa049638b83ea7214001bd7a4c",
+    "fullRemoteTestBlob": "13393a6782232141609503c56cc7ab9167457e06",
+    "priorRemoteTestBlob": "ecd87970590d2ca99bb0aef10aea4d13f03ad333",
+    "dependencyBlobs": {
+      "room-air-cooling-duty.js": "02bbb134dd4d09811b244ffa201c1ee888840303",
+      "room-condition-fan-handoff.js": "706acb4cdd5db4f522ef0b5820a2862c5aaadf67",
+      "room-hydronic-heating-handoff.js": "21fa07cc1fc692ac17152c8fb3da3274aadcdcd9",
+      "operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    "remoteReadback": "Independently recomputed Git blob from full UTF-8 remote content and append; matches native executed production and test append."
+  },
+  "independentReference": {
+    "rooms": 44,
+    "floors": 4,
+    "yearUTC": 2028,
+    "expectedHours": 8784,
+    "accountedHours": 8784,
+    "coolingMetHours": 8784,
+    "relativeOrAbsoluteTolerance": 1e-8,
+    "method": "Compare coil cooling / independent COP polynomial and resistance reheat / 0.95, heat pump 8.9/3+0.1 or 0.02 kWh standby; reuse individually computed fan and pump values as inputs to independent joint electric/PV/carbon sum. PV alternating 10/80 kW, grid factor 0.4, other explicit loads 2 kW.",
+    "totals": {
+      "electricDemandKWh": 652089.3300825072,
+      "gridImportKWh": 288818.2559546172,
+      "pvSelfUseKWh": 363271.07412783883,
+      "operationalKgCO2e": 115527.3023818617,
+      "coolingElectricityKWh": 337341.2606734869
+    },
+    "package": {
+      "files": 3,
+      "dataRows": 8784,
+      "manifestListedFileBytes": 5343669,
+      "exactReplayVerified": true
+    },
+    "negative": {
+      "yearUTC": 2027,
+      "expectedHours": 8760,
+      "capacityKW": 170,
+      "metCoolingHours": 4380,
+      "unmetCoolingHours": 4380,
+      "accountedHours": 4378,
+      "missingBaseHours": 1,
+      "oneMismatchedFanCondition": true,
+      "knownCompressorHours": 8760,
+      "compressorCandidateSubtotalKWh": 321432.3770566758,
+      "completeCoolingHours": 4380,
+      "annualTotals": null,
+      "staleReceiptRejected": true,
+      "oldPackageRejected": true,
+      "duplicateBaseCoolingRejected": true
+    }
+  },
+  "rootRegistration": "Existing tests/mep-system-design.test.mjs imports both room-condition-air-handoff and hydronic-heating-system-duty; no root change.",
+  "reference": "EnergyPlus engineering reference v26.2 Electric Load Center Distribution Manager, whole-building loads aggregated before onsite generation allocation. https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/20.2-electric-load-center-distribution-manager.html ; not an EnergyPlus run.",
+  "limitations": [
+    "Cooling thermal ledger quantity is coil cooling, not useful room cooling; reheat and auxiliary electricity remain separate in hourly rows and are counted in other load slot.",
+    "Same fan and cooling condition verified; heating schedule independent, simultaneous room thermal/humidity feasibility not established. No inferred off states, heat recovery or dynamic annual weather response.",
+    "Base other-load exclusion is an explicit declared boundary, not independently metered building coverage. Manufacturer verification, installation coordination, commercial CAD/BIM edit/save and professional receiving remain open.",
+    "Prior candidate #507 five required CI jobs passed; new source requires new exact CI and integration-owner merge. Specialist did not merge, deploy or modify shared configuration."
+  ]
+}
