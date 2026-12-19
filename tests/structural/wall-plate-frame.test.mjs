@@ -722,6 +722,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
  let priorBearingReceipt,priorSettlementReceipt,priorDifferentialReceipt;
+ let priorPlaneReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -907,6 +908,29 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>verifyFootingDifferentialSettlementReference(diffBroken,differentialReceipt),/Stale or mismatched/);
   if(priorDifferentialReceipt)await assert.rejects(()=>verifyFootingDifferentialSettlementReference(differential,priorDifferentialReceipt),/Stale or mismatched/);
   priorDifferentialReceipt=differentialReceipt;
+
+  const {buildFootingSettlementPlaneReference,verifyFootingSettlementPlaneReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const planeCondition={footings:gross.results[0].request.model.footings.map(f=>({footingId:f.id,objectId:f.objectId})),combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,basis:'reviewed-all-model-footing-centres',source:src,limitSlope:.0005,limitResidualM:.00001,limitSource:src};
+  const plane=await buildFootingSettlementPlaneReference(gross,settlement,settlementReceipt,planeCondition);
+  const planeReceipt={...settlementReceipt,planeSHA256:plane.planeSHA256};
+  assert.equal((await verifyFootingSettlementPlaneReference(plane,planeReceipt)).fileCount,1);
+  assert.equal(plane.report.rows.length,2);
+  for(const q of plane.report.rows){
+   const ds=1.1*4000*(q.caseId==='Mixed'?2.5:2)*(.8/1e7+.4/2e7);
+   assert.equal(q.footingCount,4);assert.equal(q.computedCount,4);
+   near(q.slope,ds/2,1e-8);assert.ok(q.maxResidualM<1e-10);
+   assert.equal(q.status,q.caseId==='Mixed'?'exceeds-reviewed-plane-slope-limit':'within-reviewed-plane-reference-limits');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const planePartial=await buildFootingSettlementPlaneReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},{...planeCondition,settlementSHA256:settlementPartial.settlementSHA256});
+  assert.equal(planePartial.report.rows.filter(q=>q.status==='incomplete-settlement-plane-input').length,1);
+  assert.ok(planePartial.report.rows.filter(q=>q.status==='incomplete-settlement-plane-input').every(q=>q.slope===undefined));
+  await assert.rejects(()=>buildFootingSettlementPlaneReference(gross,settlement,settlementReceipt,{...planeCondition,footings:planeCondition.footings.slice(0,3)}),/Incomplete reviewed/);
+  const brokenPlane=structuredClone(plane);brokenPlane.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementPlaneReference(brokenPlane,planeReceipt),/Stale or mismatched/);
+  if(priorPlaneReceipt)await assert.rejects(()=>verifyFootingSettlementPlaneReference(plane,priorPlaneReceipt),/Stale or mismatched/);
+  priorPlaneReceipt=planeReceipt;
+
   console.log('Four-floor reviewed differential settlement reference',JSON.stringify({revision,rows:differential.report.rows.map(q=>({pairId:q.pairId,caseId:q.caseId,deltaM:q.deltaM,relativeSlope:q.relativeSlope,status:q.status})),differentialSHA256:differential.differentialSHA256}));
 
 
@@ -1115,4 +1139,19 @@ test('explicit adjacent foundation differential settlement: independent millimet
   assert.equal(q.engineeringApproved,false);
  }
  for(const x of [[-1,0,2,.002],[0,0,0,.002],[0,0,2,0],[NaN,0,2,.002],[0,1,1e-320,.002],[0,0,Infinity,.002]])assert.throws(()=>evaluateFootingDifferentialSettlement(...x),/Invalid|Nonfinite/);
+});
+
+test('whole-model settlement plane: analytic affine and orthogonal warp references',async()=>{
+ const {evaluateFootingSettlementPlane}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const xy=[[-2,-3],[2,-3],[2,3],[-2,3]], make=(warp=0,shift=0)=>xy.map(([x,y])=>({xM:x+shift,yM:y-shift,settlementM:.02+.001*x-.002*y+warp*Math.sign(x*y)}));
+ for(const shift of [0,1e6])for(const warp of [0,.004]){
+  const q=evaluateFootingSettlementPlane(make(warp,shift),.003,.002);
+  near(q.slopeX,.001,1e-10);near(q.slopeY,-.002,1e-10);near(q.slope,Math.sqrt(5)*.001,1e-10);
+  assert.ok(Math.abs(q.maxResidualM-warp)<1e-12);assert.ok(Math.abs(q.rmsResidualM-warp)<1e-12);
+  assert.equal(q.status,warp?'nonplanar-settlement-reference':'within-reviewed-plane-reference-limits');
+  assert.equal(q.engineeringApproved,false);
+ }
+ assert.equal(evaluateFootingSettlementPlane(make(),.001,.002).status,'exceeds-reviewed-plane-slope-limit');
+ for(const p of [[],make().slice(0,2),[...make().slice(0,3),make()[0]],make().map(p=>({...p,yM:0})),make().map(p=>({...p,settlementM:-1}))])assert.throws(()=>evaluateFootingSettlementPlane(p,.003,.002),/required|Duplicate|Degenerate|Invalid/);
+ assert.throws(()=>evaluateFootingSettlementPlane(make(),0,.002),/positive limits/);
 });
