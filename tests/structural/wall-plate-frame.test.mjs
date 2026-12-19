@@ -554,6 +554,23 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>verifyReviewedCagePackage(pkg,{...expected,hoopReceiptSHA256:'0'.repeat(64)}),/Stale or mismatched/);
  const tampered=structuredClone(pkg);tampered.files.find(f=>f.name.endsWith('/schedule.csv')).content+='x';
  await assert.rejects(()=>verifyReviewedCagePackage(tampered,expected),/bytes\/digest mismatch/);
+ // A caller editing the project during asynchronous SHA checks must not change
+ // the evidence received by a verification that has already started.
+ const raceBad=structuredClone(pkg),badFile=raceBad.files.find(f=>f.name==='actions.csv');
+ const originalContent=badFile.content;badFile.content+='changed before receiving';
+ const badPending=verifyReviewedCagePackage(raceBad,expected);
+ badFile.content=originalContent;
+ await assert.rejects(badPending,/bytes\/digest mismatch/);
+ const raceGood=structuredClone(pkg),raceExpected=structuredClone(expected);
+ const goodPending=verifyReviewedCagePackage(raceGood,raceExpected);
+ raceGood.files.find(f=>f.name==='actions.csv').content+='changed after receiving';
+ raceGood.report.coverage[0].nominalMassKg=999;
+ raceExpected.hoopReceiptSHA256='0'.repeat(64);
+ const isolated=await goodPending;
+ assert.deepEqual(isolated,receiving);
+ await assert.rejects(()=>verifyReviewedCagePackage(raceGood,expected),/Stale or mismatched/);
+ // A separately submitted valid revision is still received normally.
+ assert.deepEqual(await verifyReviewedCagePackage(pkg,expected),receiving);
  const sec=get('/section.dxf').content,ele=get('/elevation.dxf').content;
  const moved=sec.replace(/(\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n)[^\n]+/,(_,p)=>p+'999');
  assert.notEqual(moved,sec);

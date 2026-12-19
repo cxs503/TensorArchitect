@@ -150,11 +150,19 @@ function verifyTable(content,expected,label){
 }
 export async function verifyReviewedCagePackage(pkg,expected){
  if(!digest(expected?.manifestSHA256)||!digest(expected?.hoopReceiptSHA256))fail('Trusted current manifest and hoop receipt required');
- const {manifest,report,files}=pkg??{};
+ // Snapshot the trusted digests and the same input revision before any await.
+ // File records contain primitive metadata and immutable text: copy the records
+ // without duplicating their potentially large strings or changing the byte budget.
+ expected={manifestSHA256:expected.manifestSHA256,hoopReceiptSHA256:expected.hoopReceiptSHA256};
+ const {manifest:incomingManifest,report:incomingReport,files:incomingFiles}=pkg??{};
+ if(!Array.isArray(incomingFiles)||incomingFiles.length>1284)fail('Cage file coverage mismatch');
+ checkJSON(incomingManifest);checkJSON(incomingReport);
+ const manifest=structuredClone(incomingManifest),report=structuredClone(incomingReport);
+ const files=incomingFiles.map(f=>({name:f?.name,content:f?.content,bytes:f?.bytes,sha256:f?.sha256}));
+ const manifestSHA256=pkg.manifestSHA256;
  if(!noApproval(manifest)||!noApproval(report)||manifest.quantityRelease!==false||report.quantityRelease!==false||
     report.reviewOnly!==true||report.wholeBuildingVerified!==false)fail('Reference-only flags required');
- checkJSON(manifest);checkJSON(report);
- if(pkg.manifestSHA256!==expected.manifestSHA256||await hashJSON(manifest)!==expected.manifestSHA256||
+ if(manifestSHA256!==expected.manifestSHA256||await hashJSON(manifest)!==expected.manifestSHA256||
     manifest.hoopReceiptSHA256!==expected.hoopReceiptSHA256||report.hoopReceiptSHA256!==expected.hoopReceiptSHA256||
     await hashJSON(report)!==manifest.reportSHA256)fail('Stale or mismatched cage manifest/receipt');
  if(!Array.isArray(files)||!Array.isArray(manifest.files)||files.length!==manifest.files.length||files.length>1284)fail('Cage file coverage mismatch');

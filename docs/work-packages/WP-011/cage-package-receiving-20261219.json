@@ -105,5 +105,56 @@
   ],
   "engineeringApproved": false,
   "readyForConstruction": false,
-  "quantityRelease": false
+  "quantityRelease": false,
+  "snapshotRegression": {
+    "date": "2026-12-19",
+    "claim": 7858838100,
+    "originalHead": "a9d4a690fa9b09e7b55d3698cdd1c5a3c658b3b9",
+    "originalCI": {
+      "run": 50423038433,
+      "conclusion": "success",
+      "requiredJobs": 5
+    },
+    "before": [
+      {
+        "label": "valid initial",
+        "status": "accepted"
+      },
+      {
+        "label": "invalid at invocation, repaired during SHA",
+        "status": "accepted"
+      },
+      {
+        "label": "valid at invocation, edited during SHA",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      },
+      {
+        "label": "explicit next invocation of edited revision",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      }
+    ],
+    "after": [
+      {
+        "label": "valid initial",
+        "status": "accepted"
+      },
+      {
+        "label": "invalid at invocation, repaired during SHA",
+        "status": "rejected",
+        "error": "Cage file bytes/digest mismatch actions.csv"
+      },
+      {
+        "label": "valid at invocation, edited during SHA",
+        "status": "accepted"
+      },
+      {
+        "label": "explicit next invocation of edited revision",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      }
+    ],
+    "scope": "Actual remote receiver and shared JSON/hash implementation executed on a minimal synthetic empty-host package; V8 adapters for structuredClone, UTF-8 and SHA-256 (abc known vector passed). This demonstrates async version isolation only, not a new whole-building calculation. Full existing 16-host native regression extended, pending new-head CI."
+  }
 }
