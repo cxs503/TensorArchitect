@@ -345,4 +345,30 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   const dry=structuredClone(x);for(const h of dry.jointInput.dynamicInput.thermalInput.steps)for(const f of h.airflowConditions)f.volumeFlowM3S=0;for(const w of dry.weather)w.relativeHumidity=null;const d=await run(dry);assert.equal(d.coverage.knownRoomHours,16);near(d.hourly[0].endHumidityRatio,w(.6));near(d.summary.completeSelectedCondensateKg,4*(.8+100*(.008-w(.6))));
   const bad=structuredClone(x);bad.rooms[0].objectId=bad.jointInput.coolingTerminals[0].equipment.id;await assert.rejects(run(bad),/unique same-level/);const tampered=structuredClone(r);tampered.hourly[0].condensateKg=0;await assert.rejects(verify(x,tampered),/stale or altered/);console.log('moisture gap',JSON.stringify({coverage:g.coverage,blocked:g.blocked,summary:g.summary,condensation:s.blocked,zeroAir:d.summary}));
  });
+ // Same-source condensate drainage using the existing four-floor moisture fixture.
+ const {buildRoomCondensateDrainageHandoff:drain,buildRoomCondensateDrainageSchedule:drainSchedule}=await import('../../dist/core/hvac/room-condensate-drainage-handoff.js');
+ async function drainFixture(){
+  const moistureInput=await fixture(),d=moistureInput.jointInput.dynamicInput,p=d.project,b=p.buildings[0],template=p.bim.elements.find(e=>e.category==='pipe');
+  const positions={A0:[b.x+2,b.y+2,2.5],A1:[b.x+2,b.y+4,6.1],A2:[b.x+2,b.y+8,9.7],A3:[b.x+2,b.y+10,13.3],J0:[b.x+12,b.y+3,1.5],O0:[b.x+22,b.y+3,1.4],J1:[b.x+12,b.y+9,8.7],O1:[b.x+22,b.y+9,8.6]};
+  const mk=(objectId,from,to,i)=>{const l=p.levels[i],local=k=>positions[k].map((v,j)=>v-[b.x,b.y,l.elevation][j]);p.bim.elements.push({...structuredClone(template),id:objectId,levelId:l.id,geometry:{kind:'segment',section:'circle',start:local(from),end:local(to),diameter:.06,wallThickness:.005}});return {objectId,from,to,direction:'start-to-end',geometrySource:source,serviceSource:source};};
+  const pipes=[mk('CD0','A0','J0',0),mk('CD1','A1','J0',0),mk('CD2','A2','J1',2),mk('CD3','A3','J1',2),mk('CT0','J0','O0',0),mk('CT1','J1','O1',2)];
+  d.project=normalizeBuildingProject(p);d.expectedProjectSHA256=await hashJSON(d.project);
+  const topology={source,endpointToleranceM:1e-6,nodes:Object.entries(positions).map(([nodeId,positionM])=>({nodeId,positionM,buildingId:b.id,kind:nodeId.startsWith('O')?'outlet':'junction',source})),pipes};
+  const bindings=moistureInput.rooms.map((r,i)=>({objectId:r.objectId,nodeId:'A'+i,source}));
+  const conditions=moistureInput.weather.map((v,i)=>({conditionId:'C'+i,hourUTC:v.hourUTC,conditionSource:source,backgroundInflows:Object.keys(positions).map(nodeId=>({nodeId,flowM3s:nodeId==='J0'?.0001:0,source})),hydraulics:pipes.map(({objectId})=>({objectId,manningN:.013,roughnessSource:source,maxFillRatio:.5,fillLimitSource:source}))}));
+  return {moistureInput,basis:'hour-mean-condensate-direct-gravity-demand-no-storage',densityKgM3:1000,densitySource:source,topology,bindings,conditions};
+ }
+ test('source-hour condensate drives actual BIM gravity capacity and edited diameter',async()=>{
+  const x=await drainFixture(),r=await drain(x),a=Math.exp(-1),target=w(.6),out=w(.8),q1=100*(out+.002+(.008-out-.002)*a-target)/(1-a),q2=100*(out+.002-target),cap=Math.PI*.05**2/8*(.05/4)**(2/3)*Math.sqrt(.01)/.013;
+  const pipe=(v,i,k)=>v.drainage.batch.conditions[i].rows.find(t=>t.objectId===k);
+  assert.equal(r.coverage.knownDeviceHours,16);near(r.summary.completeSelectedCondensateKg,4*(q1+3*q2));near(pipe(r,0,'CT0').demandM3s,.0001+2*q1/3600000,1e-12);near(pipe(r,1,'CT1').demandM3s,2*q2/3600000,1e-12);near(pipe(r,0,'CT0').capacityM3s,cap,1e-12);assert.equal(pipe(r,0,'CT0').status,'solved');near(r.drainage.ledgers[0].globalDemandResidualM3s,0,1e-12);
+  const changed=structuredClone(x),d=changed.moistureInput.jointInput.dynamicInput;d.project.bim.elements.find(e=>e.id==='CT0').geometry.diameter=.02;d.project=normalizeBuildingProject(d.project);d.expectedProjectSHA256=await hashJSON(d.project);const g=await drain(changed);
+  assert.equal(pipe(g,0,'CT0').status,'capacity-exceeded');near(pipe(g,0,'CT0').capacityM3s,cap*(.01/.05)**(8/3),1e-12);assert.equal(pipe(g,0,'CT0').depthM,null);assert.equal(pipe(g,0,'CT1').status,'solved');await assert.rejects(drainSchedule(changed,r),/stale or altered/);
+  const files=await drainSchedule(changed,g);assert.equal(files.sourceCSV.trim().split('\n').length,17);assert.equal(files.nodeCSV.trim().split('\n').length,33);console.log('condensate drainage',JSON.stringify({coverage:r.coverage,condensate:r.summary,firstTrunk:pipe(r,0,'CT0'),revisedTrunk:pipe(g,0,'CT0'),outlets:r.drainage.ledgers[0].outlets,referenceCap:cap,sourceBytes:Buffer.byteLength(files.sourceCSV),nodeBytes:Buffer.byteLength(files.nodeCSV)}));
+ });
+ test('missing moisture stops only dependent drainage; invalid connection and stale receipt rejected',async()=>{
+  const x=await drainFixture(),r=await drain(x),gap=structuredClone(x);gap.moistureInput.rooms[0].schedule[1].generationKgH=null;const g=await drain(gap);
+  assert.equal(g.coverage.knownDeviceHours,13);assert.equal(g.summary.completeSelectedCondensateKg,null);const row=(v,i,k)=>v.drainage.ledgers[i].pipes.find(t=>t.objectId===k);assert.equal(row(g,1,'CT0').designDemandM3s,null);assert.equal(row(g,1,'CD0').designDemandM3s,null);near(row(g,1,'CT1').designDemandM3s,row(r,1,'CT1').designDemandM3s,1e-12);assert.equal(g.drainage.ledgers[1].totalOutletM3s,null);
+  const bad=structuredClone(x);bad.bindings[0].nodeId='A3';await assert.rejects(drain(bad),/same-level/);const missing=structuredClone(x);missing.conditions[0].backgroundInflows=missing.conditions[0].backgroundInflows.filter(n=>n.nodeId!=='J0');const v=await drain(missing);assert.equal(row(v,0,'CT0').designDemandM3s,null);assert.equal(v.coverage.knownDeviceHours,16);const tampered=structuredClone(r);tampered.sources[0].condensateKg=0;await assert.rejects(drainSchedule(x,tampered),/stale or altered/);console.log('drainage gap',JSON.stringify({coverage:g.coverage,summary:g.summary,dependent:row(g,1,'CT0'),independent:row(g,1,'CT1'),total:g.drainage.ledgers[1].totalOutletM3s}));
+ });
 }
