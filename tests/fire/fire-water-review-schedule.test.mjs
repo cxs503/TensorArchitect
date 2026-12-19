@@ -188,3 +188,51 @@ export async function snapshotChecks(buildRoutes,buildDrawings,check){
  return outcomes;
 }
 test('async fire BIM builders bind the same snapshot across awaits, reject stale digests and replay fresh revisions',()=>snapshotChecks(buildFireWaterBimRoutes,buildFireWaterBimDrawings,(ok,label)=>assert.ok(ok,label)));
+
+import {buildFireWaterReviewPackage,verifyFireWaterReviewPackage} from '../../dist/core/fire/fire-water-review-package.js';
+import {createHash as fireFileHash} from 'node:crypto';
+const reviewPackageInput=async()=>{const f=snapshotFixture();return {...f,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(f.project)),projections:['xy','xz','yz']};};
+const fireMember=(r,n)=>r.files.find(f=>f.name===n).content;
+const fireTable=(r,n)=>{const [header,...rows]=fireMember(r,n).trim().split('\r\n').map(l=>l.slice(1,-1).split('\",\"'));return rows.map(row=>Object.fromEntries(header.map((k,i)=>[k,row[i]])));};
+const fireTop=r=>Number(fireTable(r,'fire-outlets.csv').find(v=>v.scenarioId==='normal-all'&&v.outletId==='O4').flowM3S);
+const fireRef=d=>{const b=128*.02*Math.hypot(3,11)/(1000*9.81*Math.PI*d**4);return 54/(b+Math.sqrt(b*b+108/(.000005**2)));};
+
+test('fire review package: four floors, two scenarios, three projections, independent file digests and receiving replay',async()=>{
+ const input=await reviewPackageInput(),a=await buildFireWaterReviewPackage(input);
+ assert.equal(a.coverage.mappedPipeCount,4);assert.equal(a.coverage.modelScenarioCount,2);assert.equal(a.drawings.length,6);
+ assert.equal(a.files.length,15);assert.equal(a.fileIndex.length,14);assert.equal(new Set(a.files.map(f=>f.name)).size,15);
+ assert.equal(a.association.inputSHA256,await hashJSON(input));
+ for(const f of a.fileIndex){const bytes=Buffer.from(fireMember(a,f.name));assert.equal(f.bytes,bytes.length);assert.equal(f.sha256,fireFileHash('sha256').update(bytes).digest('hex'));}
+ for(const d of a.drawings){assert.ok(fireMember(a,d.fileName).includes('$INSUNITS\n70\n4\n'));assert.ok(fireMember(a,d.registerFile).includes(d.fileName));}
+ assert.ok(Math.abs(fireTop(a)-fireRef(.02))<1e-9);
+ const v=await verifyFireWaterReviewPackage({input,files:[...a.files].reverse()});assert.equal(v.fileCount,15);assert.equal(v.byteCount,a.files.reduce((sum,f)=>sum+Buffer.byteLength(f.content),0));assert.ok(v.byteIdentityVerified&&!v.engineeringApproved&&!v.readyForConstruction);
+ console.log('fire review baseline',JSON.stringify({files:v.fileCount,bytes:v.byteCount,flow:fireTop(a),reference:fireRef(.02)}));
+});
+
+test('fire review package: revision replay, stale/altered/missing files and partial geometry isolation',async()=>{
+ const input=await reviewPackageInput(),a=await buildFireWaterReviewPackage(input),revised=structuredClone(input);
+ revised.project.bim.elements[3].geometry.diameter=.026;
+ await assert.rejects(buildFireWaterReviewPackage(revised),/stale project/);
+ revised.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(revised.project));
+ const b=await buildFireWaterReviewPackage(revised);
+ assert.ok(fireTop(b)<fireTop(a)&&Math.abs(fireTop(b)-fireRef(.016))<1e-9);assert.notEqual(a.association.projectSHA256,b.association.projectSHA256);
+ await assert.rejects(verifyFireWaterReviewPackage({input:revised,files:a.files}),/file mismatch/);
+ const changed=structuredClone(b.files);changed.find(f=>f.name==='fire-bim-xz-1.dxf').content+='\n';
+ await assert.rejects(verifyFireWaterReviewPackage({input:revised,files:changed}),/file mismatch/);
+ await assert.rejects(verifyFireWaterReviewPackage({input:revised,files:b.files.slice(1)}),/file mismatch/);
+ await assert.rejects(verifyFireWaterReviewPackage({input:revised,files:[...b.files,b.files[0]]}),/重复/);
+ const partial=structuredClone(revised);partial.routes.links.pop();const c=await buildFireWaterReviewPackage(partial);
+ assert.equal(c.coverage.mappedPipeCount,3);assert.equal(c.coverage.modelScenarioCount,0);assert.equal(c.status,'requires-review');assert.equal(c.files.length,11);
+ assert.ok(!c.files.some(f=>f.name==='fire-outlets.csv'));assert.ok(c.drawings.every(d=>d.hydraulicState==='model-replay-blocked'&&d.blockedRouteCount===1));
+ assert.ok(fireMember(c,'fire-bim-xz-1.dxf').includes('UNKNOWN'));
+ assert.ok((await verifyFireWaterReviewPackage({input:partial,files:c.files})).byteIdentityVerified);
+ console.log('fire review revision',JSON.stringify({flow:fireTop(b),reference:fireRef(.016),partialFiles:c.files.length}));
+});
+
+test('fire review package: validated snapshot and explicit projection selection',async()=>{
+ const input=await reviewPackageInput(),a=await buildFireWaterReviewPackage(input),pending=buildFireWaterReviewPackage(input);
+ input.project.bim.elements[3].geometry.diameter=.026;input.projections.pop();input.routes.reviewInput.fireInput.network.nodes[0].headM=35;
+ assert.deepEqual(await pending,a);
+ const fresh=await reviewPackageInput();fresh.projections=['xy','xy'];await assert.rejects(buildFireWaterReviewPackage(fresh),/unique fire projections/);
+ fresh.projections=['auto'];await assert.rejects(buildFireWaterReviewPackage(fresh),/unique fire projections/);
+});
