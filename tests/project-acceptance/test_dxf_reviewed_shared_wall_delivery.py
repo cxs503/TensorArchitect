@@ -366,9 +366,9 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                     def rh(e):return [rt.dxf.handle,e.dxf.handle]
                     rwp=[[rh(a),rh(z)] for a,z in rw];rjp=list(map(rh,rj))
                     md.saveas(mixed_source)
-                    def mixed_admit(prior=None, all_levels=False):
-                        h=sha(mixed_source);paths=[];selected=copy.deepcopy(admission['floors'])
-                        if prior is None or all_levels:
+                    def mixed_admit(prior=None, all_levels=False, retained_only=False):
+                        h=sha(mixed_source);paths=[];selected=[] if retained_only else copy.deepcopy(admission['floors'])
+                        if prior is None or all_levels or retained_only:
                             lv=mixed_base['levels'][1]
                             selected.append({'sourceSHA256':h,'reportSHA256':'','levelId':lv['id'],'elevation':lv['elevation'],'translation':[7,5],'reference':'Synthetic second level','room':{'id':'R2','name':'R2','kind':'office','reference':'Synthetic independent room'},'walls':[{'id':f'R2-W{j}','name':f'R2-W{j}','linePaths':p,'kind':'external','height':3.1,'reference':'Synthetic independent wall'} for j,p in enumerate(rwp)],'openings':[{'id':'R2-D','name':'R2 door','jambLinePaths':rjp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Synthetic independent door'}]})
                         for f in selected:
@@ -476,6 +476,32 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                         elif e.dxftype()=='TEXT':e.dxf.text='20.00 m²'
                     m.saveas(mixed_source)
                     self.assertFalse(ezdxf.readfile(mixed_source).audit().errors)
+                    # Revise only the previously retained floor, using the immediate
+                    # receipt from the first partial revision, not the original receipt.
+                    a2,pairs2=mixed_admit(mixed_new,retained_only=True)
+                    successive=root/'mixed-successive'
+                    r=subprocess.run(['node',str(CLI),'--revise',str(mixed_new),sha(mixed_new/'source-map.json'),str(a2),sha(a2),str(successive),*map(str,pairs2)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(r.returncode,0,r.stderr)
+                    impact=json.loads(r.stdout)['revisionImpact']
+                    self.assertEqual(impact['levelIds'],[mixed_base['levels'][1]['id']])
+                    close(next(o for o in impact['objects'] if o['id']=='R2')['quantities']['area']['delta'],4)
+                    m1=json.loads((mixed_new/'source-map.json').read_text());m2=json.loads((successive/'source-map.json').read_text())
+                    self.assertEqual(m2['retainedSourceMapping'],m1['mapping'])
+                    self.assertEqual({x['objectId'] for x in m2['mapping']},{x['objectId'] for x in m1['retainedSourceMapping']})
+                    replay=subprocess.run(['node',str(CLI),'--verify-source-revision-replay',str(mixed_new),sha(mixed_new/'source-map.json'),str(successive),sha(successive/'source-map.json'),str(a2),sha(a2),*map(str,pairs2)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(replay.returncode,0,replay.stderr);self.assertTrue(json.loads(replay.stdout)['drawingReplayVerified'])
+                    for sheet in json.loads((successive/'BIM-drawings-index.json').read_text())['sheets']:
+                        self.assertFalse(ezdxf.readfile(successive/sheet['dxf']).audit().errors)
+                    # A re-pinned manifest with edited retained evidence must fail
+                    # against the independently pinned immediate predecessor.
+                    sm=successive/'source-map.json';saved=sm.read_bytes()
+                    tampered=copy.deepcopy(m2);tampered['retainedSourceMapping'][0]['reference']='tampered retained reference'
+                    try:
+                        sm.write_text(json.dumps(tampered),encoding='utf-8')
+                        failure=subprocess.run(['node',str(CLI),'--verify-revision',str(mixed_new),sha(mixed_new/'source-map.json'),str(successive),sha(sm)],cwd=ROOT,capture_output=True,text=True)
+                        self.assertNotEqual(failure.returncode,0);self.assertIn('Revision retained source mapping mismatch',failure.stderr)
+                    finally:sm.write_bytes(saved)
+                    print('Successive actual CAD revision: formerly retained floor +4 m2, retained-source tamper rejected')
                     a,pairs=mixed_admit(mixed_old,all_levels=True)
                     both=root/'mixed-both-levels'
                     cmd=['node',str(CLI),'--revise',str(mixed_old),sha(mixed_old/'source-map.json'),str(a),sha(a),str(both),*map(str,pairs)]

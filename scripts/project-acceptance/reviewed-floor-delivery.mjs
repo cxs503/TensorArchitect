@@ -15,6 +15,8 @@ const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
 const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
 
+const sourceBindings=m=>[...m.mapping,...(m.retainedSourceMapping??[])];
+
 // The external source-map digest is mandatory. This checks receipt integrity,
 // not the original admission decision, CAD source interpretation or approval.
 async function verifyReceipt(dir,expected,details=false){
@@ -45,7 +47,9 @@ async function verifyReceipt(dir,expected,details=false){
   const model=parsed.get('model.json'),objects=listBimObjects(model),by=new Map(objects.map(o=>[o.id,o]));
   require(model.id===m.projectId&&model.revision===m.projectRevision,'Receipt model identity/revision mismatch');
   const ids=m.mapping.map(v=>v.objectId);
-  require(new Set(ids).size===ids.length&&ids.length>0&&m.mapping.every(v=>{
+  require(m.retainedSourceMapping===undefined||(digest(m.revisionOfSourceMapSHA256)&&Array.isArray(m.retainedSourceMapping)),'Invalid retained source mapping');
+  const bindings=sourceBindings(m);
+  require(new Set(bindings.map(v=>v.objectId)).size===bindings.length&&ids.length>0&&bindings.every(v=>{
     const o=by.get(v.objectId);
     return o?.source==='authoring'&&o.levelId===v.levelId&&o.category===v.category&&
       (['door','window'].includes(o.category)?o.hostId===v.hostId&&by.get(o.hostId)?.category==='wall':v.hostId===undefined);
@@ -89,7 +93,7 @@ async function verifySourceReplay(dir,expected,project,admission,admissionSHA,pa
   for(let i=0;i<pairs.length;i+=2)inputs.push({sourceBytes:await fs.readFile(pairs[i]),reportText:await fs.readFile(pairs[i+1],'utf8')});
   const replay=await deliverReviewedFloors(projectText,decision,admissionSHA,inputs,previousMap);
   require(replay.manifest.modelSHA256===m.modelSHA256,'Replay native model disagrees with receipt');
-  for(const field of ['mapping','omissions','floorCoverage','unassignedOtherModelObjectIds','drawingOmissions','sharedWallMode','revisionOfSourceMapSHA256'])
+  for(const field of ['mapping','omissions','floorCoverage','unassignedOtherModelObjectIds','drawingOmissions','sharedWallMode','revisionOfSourceMapSHA256','retainedSourceMapping'])
     require(isDeepStrictEqual(replay.manifest[field],m[field]),'Replay source map disagrees: '+field);
   const name='cad-boundary-source-evidence.json',entry=m.files.find(f=>f.name===name);
   require(entry,'Replay requires room boundary source evidence');
@@ -171,10 +175,13 @@ async function verifyChain(pairs,initial=null){
 async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=false){
   const before=await verifyReceipt(beforeDir,beforeSHA,true),after=await verifyReceipt(afterDir,afterSHA,true),m=after.manifest;
   require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis)&&m.sharedWallMode===before.manifest.sharedWallMode,'Revision receipt base mismatch');
-  const levelIds=[...new Set(m.mapping.map(v=>v.levelId))],revisedLevels=new Set(levelIds),old=before.manifest.mapping.filter(v=>revisedLevels.has(v.levelId)),ids=m.mapping.map(v=>v.objectId);
+  const levelIds=[...new Set(m.mapping.map(v=>v.levelId))],revisedLevels=new Set(levelIds),old=sourceBindings(before.manifest).filter(v=>revisedLevels.has(v.levelId)),ids=m.mapping.map(v=>v.objectId);
   require(m.mapping.every(v=>old.some(p=>p.objectId===v.objectId&&p.levelId===v.levelId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)&&isDeepStrictEqual(p.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]),v.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]))))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
   require([...before.by.values()].filter(o=>revisedLevels.has(o.levelId)).every(o=>ids.includes(o.id)),'Revision floor contains unbound geometry');
   require(before.by.size===after.by.size&&[...before.by].every(([id,o])=>after.by.has(id)&&(ids.includes(id)||isDeepStrictEqual(o,after.by.get(id)))),'Revision retained object changed');
+  // The previous receipt digest pins the inherited records. Never promote
+  // retained geometry to current admission or regenerate prior evidence.
+  require(isDeepStrictEqual(m.retainedSourceMapping??[],sourceBindings(before.manifest).filter(v=>!ids.includes(v.objectId))),'Revision retained source mapping mismatch');
   // Report only the actual verified pair. Stable IDs are not evidence of
   // unchanged professional calculations. Unknown values must stay unknown.
   const oldRows=new Map(bimQuantities(before.model,{objectIds:ids}).rows.map(r=>[r.id,r]));
@@ -218,11 +225,11 @@ function validateFinishPairScope({receipt,before,after},a,b,allowRetained=false,
   const {expectedProjectSHA256:bh,expectedRevision:br,...scopeB}=b;
   require(isDeepStrictEqual(scopeA,scopeB),'Finish measurement scope or prices changed; separate review required');
   const ids=new Set([a.spaceId,...a.selections.flatMap(s=>[s.wallId,...(s.revealDetails??[]).map(r=>r.openingId)])]);
-  const level=before.manifest.mapping.find(m=>m.objectId===a.spaceId)?.levelId;
+  const level=sourceBindings(before.manifest).find(m=>m.objectId===a.spaceId)?.levelId;
   const retained=!receipt.revisionImpact.levelIds.includes(level);
   require(!retained||allowRetained,'Finish room is outside revised source scope');
   for(const stage of [before,after]){
-    const mapped=new Map((retained?before:stage).manifest.mapping.map(m=>[m.objectId,m]));
+    const mapped=new Map(sourceBindings((retained?before:stage).manifest).map(m=>[m.objectId,m]));
     require(level&&mapped.get(a.spaceId)?.levelId===level&&mapped.get(a.spaceId)?.category==='space','Finish room is outside revised source scope');
     for(const selection of a.selections){
       const wall=mapped.get(selection.wallId);
@@ -243,7 +250,7 @@ function validateFinishPairScope({receipt,before,after},a,b,allowRetained=false,
 // Apply the same source closure at the measurement boundary for every CLI entry.
 function validateClosedFinishScope(verified,a,b,roomIds,allowRetained=false){
   const scope=validateFinishPairScope(verified,a,b,allowRetained,true);
-  assertGroupedSourceClosure(verified.before.manifest.mapping,roomIds,scope.ids);
+  assertGroupedSourceClosure(sourceBindings(verified.before.manifest),roomIds,scope.ids);
   if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,roomIds,scope.ids);
   return scope;
 }
@@ -305,10 +312,10 @@ async function measureJointFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA,a
   const {receipt,before,after}=verified;
   require(a&&b&&Array.isArray(a.rooms)&&Array.isArray(b.rooms)&&a.rooms.length===2&&b.rooms.length===2&&a.rooms[0].spaceId!==a.rooms[1].spaceId&&a.openingId===b.openingId,'Same shared door and two distinct rooms required');
   require(before.manifest.sharedWallMode==='opposite-source-pairs-v1'&&after.manifest.sharedWallMode===before.manifest.sharedWallMode,'Shared source receipt required');
-  const ids=a.rooms.map(r=>r.spaceId),level=before.manifest.mapping.find(m=>m.objectId===ids[0])?.levelId,retained=!receipt.revisionImpact.levelIds.includes(level);
+  const ids=a.rooms.map(r=>r.spaceId),level=sourceBindings(before.manifest).find(m=>m.objectId===ids[0])?.levelId,retained=!receipt.revisionImpact.levelIds.includes(level);
   require(level&&(!retained||allowRetained),'Joint finish room is outside revised source scope');
   for(const stage of [before,after]){
-    const map=new Map((retained?before:stage).manifest.mapping.map(m=>[m.objectId,m])),door=map.get(a.openingId),wall=map.get(door?.hostId);
+    const map=new Map(sourceBindings((retained?before:stage).manifest).map(m=>[m.objectId,m])),door=map.get(a.openingId),wall=map.get(door?.hostId);
     require(door?.category==='door'&&wall?.category==='wall'&&door.levelId===level&&wall.levelId===level,'Shared door and host outside revised source scope');
     for(const object of [door,wall])require(sameIds(object.reviewBindings?.map(w=>w.roomId),ids),'Shared object lacks both room witnesses');
   }
