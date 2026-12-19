@@ -76,3 +76,32 @@ test('air receipt cannot be repaired by asynchronous caller mutation',async()=>{
  const pending=verify(x,bad);bad.association.airHandoffInputSHA256=valid.association.airHandoffInputSHA256;
  await assert.rejects(()=>pending,/stale/);const accepted=await verify(x,valid);assert.equal(await hashJSON(accepted),await hashJSON(valid));
 });
+
+// WP-012: same current air-service replay drives a bounded cooling unit and resistance reheat.
+import {buildRoomAirAnnualCoolingAccount as annualCool,verifyRoomAirAnnualCoolingAccount as verifyCool,buildRoomAirAnnualCoolingSchedules as coolSchedules} from '../../dist/core/energy/room-air-cooling-duty.js';
+const coolingCOP=(t,p)=>4-.03*(t-20)+.8*p+.01*(t-20)*p;
+async function coolingFixture(year=2028){
+ const airHandoffInput=await fixture(),f=airHandoffInput.fanHandoffInput,p=structuredClone(f.batchInput.project),plantSystemId='SYS-COOLING';
+ p.bim.systems.push({id:plantSystemId,name:plantSystemId,discipline:'mechanical',description:S});
+ for(const [i,id] of ['cooler','reheater'].entries())p.bim.elements.push({id,name:id,category:'equipment',levelId:p.levels[0].id,typeId:null,materialId:null,systemId:plantSystemId,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'box',x:3+i,y:2,z:2,width:.4,depth:.4,height:.4,rotation:0}});
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);Object.assign(f.batchInput,{project,expectedProjectSHA256});f.batchReceipt=await buildRoomConditionBatch(f.batchInput);
+ for(const c of f.fanConditions)Object.assign(c.fanInput,{project,expectedProjectSHA256});
+ airHandoffInput.airConditions[1].airInput.outdoorFraction=.3;
+ const airHandoffReceipt=await solve(airHandoffInput);assert.ok(airHandoffReceipt.conditions.every(c=>c.status==='calculated'),JSON.stringify(airHandoffReceipt.conditions.map(c=>[c.status,c.reason,c.airDelivery?.issues])));
+ const n=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/3600000,partLoadFractions=[.1,.5,1];
+ return {airHandoffInput,airHandoffReceipt,binding:{airSystemId:'SYS-AIR',fanObjectId:'fan',plantSystemId,coolingObjectId:'cooler',reheatObjectId:'reheater',boundary:'air-cooled-unit-running-input-plus-explicit-auxiliary-and-resistance-reheat-excludes-air-system-fans-and-space-heating',source:S},equipment:{id:'cooler',source:S,powerBoundary:'unit-running-electric-input',partLoadFractions,temperatureRows:[20,40].map(ambientC=>({ambientC,availableCoolingKW:220-(ambientC-20),cop:partLoadFractions.map(q=>coolingCOP(ambientC,q))}))},reheat:{objectId:'reheater',maximumUsefulKW:50,efficiency:.95,source:S},conditions:[{conditionId:'base',auxiliaryKW:.2,source:S},{conditionId:'peak',auxiliaryKW:.3,source:S}],yearUTC:year,scheduleSource:S,conditionIdsByHour:Array.from({length:n},(_,i)=>i<n/2?'base':'peak')};
+}
+test('four-floor coil loads drive 8784 UTC hours of compressor, reheat and explicit auxiliary electricity',async()=>{
+ const x=await coolingFixture(),r=await annualCool(x),h=r.coverage.expectedHours/2;assert.equal(r.coverage.metHours,8784);assert.equal(r.association.projectSHA256,x.airHandoffReceipt.association.projectSHA256);assert.equal(r.association.coolingObjectId,'cooler');let total=0,comp=0,reheat=0;
+ for(const [i,c] of r.conditions.entries()){
+  const d=x.airHandoffReceipt.conditions[i].airDelivery.results.coilDuty,m=d.m,f=i?.3:.2;
+  const q=d.coil.coolingW/1000,rh=d.coil.reheatW/1000,refCOP=coolingCOP(32,q/208);near(c.coolingDemandKW,q);near(c.reheatDemandKW,rh);near(c.condensateKgS,m*(f*o.w+(1-f)*b.w-a.w));near(c.performance.capacityKW,208);near(c.performance.effectiveCOP,refCOP);near(c.coolingElectricKW,q/refCOP);near(c.reheatElectricKW,rh/.95);near(c.totalElectricKW,q/refCOP+rh/.95+x.conditions[i].auxiliaryKW);comp+=h*q/refCOP;reheat+=h*rh/.95;total+=h*(q/refCOP+rh/.95+x.conditions[i].auxiliaryKW);
+  console.log('cooling condition',JSON.stringify({condition:c.conditionId,rooms:c.coverage.expectedRooms,coolingKW:q,reheatKW:rh,condensateKgS:c.condensateKgS,cop:refCOP,compressorKW:c.coolingElectricKW,reheatElectricKW:c.reheatElectricKW,totalKW:c.totalElectricKW}));
+ }
+ near(r.totals.coolingElectricKWh.annualKWh,comp);near(r.totals.reheatElectricKWh.annualKWh,reheat);near(r.totals.totalElectricKWh.annualKWh,total);near(r.serviceQualifiedAnnualKWh,total);assert.equal(r.hourly.at(-1).hourUTC,'2028-12-31T23:00:00.000Z');const tables=await coolSchedules(x,r);assert.equal(tables.hourlyCSV.trim().split('\r\n').length,8785);assert.equal(tables.engineeringApproved,false);console.log('cooling annual reference',JSON.stringify({coverage:r.coverage,totals:r.totals,csvBytes:new TextEncoder().encode(tables.hourlyCSV).length}));
+});
+test('capacity-limited candidate keeps compressor electricity, unknown reheat, missing hour and stale replay',async()=>{
+ const x=await coolingFixture(2027),r=await annualCool(x);for(const v of x.equipment.temperatureRows)v.availableCoolingKW=182-(v.ambientC-20);const z=await annualCool(x);assert.equal(z.coverage.metHours,4380);assert.equal(z.coverage.unmetHours,4380);near(z.conditions[1].performance.capacityKW,170);near(z.conditions[1].performance.unmetCoolingKW,z.conditions[1].coolingDemandKW-170);near(z.conditions[1].coolingElectricKW,170/coolingCOP(32,1));assert.equal(z.conditions[1].reheatElectricKW,null);assert.equal(z.totals.coolingElectricKWh.knownHours,8760);assert.equal(z.totals.totalElectricKWh.knownHours,4380);assert.equal(z.totals.totalElectricKWh.annualKWh,null);assert.equal(z.serviceQualifiedAnnualKWh,null);await assert.rejects(()=>verifyCool(x,r),/stale/);
+ x.conditionIdsByHour[0]=null;x.conditions.shift();const m=await annualCool(x);assert.equal(m.totals.coolingElectricKWh.knownHours,8759);assert.equal(m.totals.totalElectricKWh.knownHours,0);assert.equal(m.totals.totalElectricKWh.knownSubtotalKWh,null);assert.equal(m.hourly[0].coolingElectricKWh,null);assert.equal(m.conditions[0].reason,'missing-auxiliary-duty');console.log('cooling negative reference',JSON.stringify({capacityLimited:z.coverage,totals:z.totals,missing:m.coverage,missingTotals:m.totals}));
+ const bad=structuredClone(x);bad.binding.coolingObjectId='fan';await assert.rejects(()=>annualCool(bad),/distinct/);const wrong=structuredClone(x);wrong.airHandoffInput.airConditions[0].airInput.outdoorFraction=.3;await assert.rejects(()=>annualCool(wrong),/stale/);
+});
