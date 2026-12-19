@@ -1,0 +1,109 @@
+{
+  "schema": "tensorarchitect.synthetic-verification/1",
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseSHA": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "priorHeadSHA": "b0603fdbeb2b60868a29720a8d8fcaaf8d5daf65",
+  "sourceBlob": "21fa07cc1fc692ac17152c8fb3da3274aadcdcd9",
+  "testAppendBlob": "8e6ef8fdc0b8ac22b6a894205303a22d0c948a06",
+  "sourceArchive": {
+    "id": 17300007135,
+    "sha256": "813092d52cb463a644f821911b8216cfcfc13031915dd01a4abdf609384cdc89",
+    "crcVerified": true,
+    "verifiedDependencyBlobs": [
+      "5d6c0aa4b5c5f9d4d95c0db9cb3d2fea4e29c4ae",
+      "f7ed13b318730d456ffb8413b19c2b9987d7c36c",
+      "9ab3aeb332b6ab547a1f04f2febb614475ba505f",
+      "b7f1d3c9a990a5349327100956fe210d7d3401c0",
+      "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+      "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    ]
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/energy/room-heating-local.test.mjs",
+    "method": "Extract actual CI workbench core and vendor into dist; create local ESM package; copy the existing sample, stage and independent LMTD reference helpers from registered hydronic suite, append exact two new tests. Registered reproduction: node --test tests/energy/hydronic-heating-system-duty.test.mjs. Full registered suite and planning checks not executed locally.",
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 489.48845
+  },
+  "fixture": {
+    "synthetic": true,
+    "levels": 4,
+    "rooms": 44,
+    "distinctEquipmentIds": 3,
+    "airBoundary": "steady recirculation only",
+    "durationSPerCondition": 3600,
+    "roomTemperatureC": 20,
+    "roomAirMassFlowKgS": 0.02,
+    "roomUAWK": 10,
+    "waterSupplyC": 50,
+    "additionalHeatW": 100,
+    "roomCSVDataRows": 88,
+    "conditionCSVDataRows": 2
+  },
+  "reference": {
+    "method": "Q=-sum of signed room load; supply temperature from individual cp*m*dT; independent LMTD inverse water flow, pump q*dp/efficiency, interpolated heat-pump capacity and COP plus auxiliary draw",
+    "relativeTolerance": 1e-10
+  },
+  "results": [
+    {
+      "condition": "winter",
+      "boundaryTemperatureC": 0,
+      "heatW": 8800,
+      "airMassFlowKgS": 0.8800000000000004,
+      "targetAirC": 29.999999999999986,
+      "waterMassFlowKgS": 0.071979395436513,
+      "pumpElectricKWh": 0.0044166272305854615,
+      "heatPumpElectricKWh": 2.85570234286304,
+      "electricKWh": 2.860118970093626,
+      "thermalResidualKWh": -3.608224830031759e-16,
+      "electricResidualKWh": 0
+    },
+    {
+      "condition": "mild",
+      "boundaryTemperatureC": 10,
+      "heatW": 4400,
+      "airMassFlowKgS": 0.8800000000000004,
+      "targetAirC": 24.99999999999999,
+      "waterMassFlowKgS": 0.03509354582869326,
+      "pumpElectricKWh": 0.003173578454512152,
+      "heatPumpElectricKWh": 1.4996889580093309,
+      "electricKWh": 1.502862536463843,
+      "thermalResidualKWh": -3.608224830031759e-16,
+      "electricResidualKWh": 0
+    }
+  ],
+  "revision": {
+    "winterBoundaryTemperatureC": -5,
+    "heatW": 11000,
+    "electricKWh": 3.5342865908352286,
+    "oldBatchAndHandoffRejected": true,
+    "independentMildUnchanged": true
+  },
+  "negatives": {
+    "missingBoundaryKnownRooms": 43,
+    "expectedRooms": 44,
+    "missingConditionDuty": null,
+    "independentConditionCalculated": true,
+    "unequalCommonSupplyBlocked": true,
+    "absentBIMEquipmentRejected": true
+  },
+  "limitations": [
+    "Git DNS exit 128; normal authorized GitHub connector used.",
+    "Explicit synthetic recirculation flows, equipment identity binding only; no validated physical port routing, outside air, humidity, cooling, plant sizing, dynamic thermal or annual ledger.",
+    "CSV regenerated and row counts checked; no commercial spreadsheet/CAD edit-resave or engineering acceptance. No private data, shared modifications, merge or deployment."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
