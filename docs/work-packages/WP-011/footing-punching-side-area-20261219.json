@@ -364,5 +364,65 @@
       ]
     },
     "pending": "Full asynchronous builder, registered four-storey two-revision regression, exact native CI; no private input or geotechnical approval."
+  },
+  "layerSettlement20261220": {
+    "base": "b8263f8491f90c2a4f95a336b1c81784d9630983",
+    "claim": 7871045625,
+    "method": "GB50007-2011 5.3.5 supplied influence coefficients and explicit quasi-permanent gross pressure minus reviewed initial overburden. SI. No geotechnical approval.",
+    "source": "https://gf.cabr-fire.com/article-13214.htm",
+    "execution": {
+      "mode": "Isolated JavaScript exact pure function (same function.toString exported to module)",
+      "cases": [
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.02,
+          "result": 0.011126449732833225,
+          "witness": 0.011126449732808541,
+          "error": 2.2184417251165167e-12,
+          "status": "within-reviewed-settlement-limit"
+        },
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.005,
+          "result": 0.011126449732833225,
+          "witness": 0.011126449732808541,
+          "error": 2.2184417251165167e-12,
+          "status": "exceeds-reviewed-settlement-limit"
+        },
+        {
+          "p": 140000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.02,
+          "result": 0.01668967459924984,
+          "witness": 0.016689674599212855,
+          "error": 2.215999136949611e-12,
+          "status": "within-reviewed-settlement-limit"
+        },
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 0.9,
+          "mod": 20000000,
+          "limit": 0.02,
+          "result": 0.004551729436159046,
+          "witness": 0.004551729436148949,
+          "error": 2.2184590484368497e-12,
+          "status": "within-reviewed-settlement-limit"
+        }
+      ],
+      "assertions": 18,
+      "rejections": 6,
+      "quadratureIntervals": 1200000,
+      "maxRelativeError": 2.2184590484368497e-12
+    },
+    "pending": "Full asynchronous builder and four-storey two-revision regression, exact native CI. No inferred depth, coefficient, groundwater, differential settlement or real acceptance."
   }
 }
