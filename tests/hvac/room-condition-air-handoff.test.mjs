@@ -430,7 +430,7 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   const gap=structuredClone(x);gap.coilInput.devices[0].maximumReheatKW=null;const g=await actualDrain(gap);
   assert.equal(g.coverage.knownDeviceHours,12);assert.equal(g.summary.completeSelectedCondensateKg,null);assert.equal(p(g,0,'CT0').designDemandM3s,null);near(p(g,0,'CT1').designDemandM3s,p(r,0,'CT1').designDemandM3s,1e-12);
   const electric=structuredClone(x);electric.coilInput.devices[0].reheatEfficiency=null;const e=await actualDrain(electric);assert.deepEqual(e.sources,r.sources);near(e.summary.completeSelectedCondensateKg,r.summary.completeSelectedCondensateKg);
-  const ideal=await drainFixture(),idealReceipt=await drain(ideal);await assert.rejects(actualDrainSchedule(x,idealReceipt),/stale or altered/);await assert.rejects(actualDrain(ideal),/missing fields|unknown|unexpected|not allowed/);
+  const ideal=await drainFixture(),idealReceipt=await drain(ideal);await assert.rejects(actualDrainSchedule(x,idealReceipt),/stale or altered/);await assert.rejects(actualDrain(ideal),/missing fields|未知字段/);
   const tampered=structuredClone(r);tampered.sources[0].condensateKg=0;await assert.rejects(actualDrainSchedule(x,tampered),/stale or altered/);
   console.log('actual coil drainage gaps',JSON.stringify({physical:g.coverage,electric:e.coverage,dependent:p(g,0,'CT0'),independent:p(g,0,'CT1')}));
  });
