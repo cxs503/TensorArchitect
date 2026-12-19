@@ -2,6 +2,8 @@
  * Generalizes the affine integration in continuous-footing-strip.py (#331).
  * No column connection is inferred from plan projection. No footing design approval. */
 import {checkJSON,hashJSON,sha256,utf8,csv,plain,text,unique} from '../production-data.js';
+import {prepareRcBiaxialCircularBars} from './rc-biaxial-circular-bars.js';
+import {solveRcBiaxialDemand} from './rc-biaxial-demand.js';
 const fail=m=>{throw new RangeError(m);};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -98,4 +100,73 @@ export async function buildFootingPressureHandoff(combination,expected,assignmen
  file:{name:'footing-pressure-faces.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},
  engineeringApproved:false,readyForConstruction:false,quantityRelease:false,
  limitations:['Upward affine full-contact soil pressure component only; not net design load. No footing self-weight, punching, shear, flexural capacity, bearing or settlement approval, reinforcement or construction acceptance. Explicit face bounds are supplied review conditions, not extracted or inferred column geometry.']};
+}
+
+/** Explicit two-layer straight bottom-bar trial; support plane must be the
+ * reviewed footing top. Pressure component only, no minimum code steel,
+ * anchorage, cover compliance, self-weight, shear or punching approval. */
+export function prepareFootingStripTrial(footing,trial){
+ const {lengthM:L,widthM:B,centerM:center}=footing;
+ const {thicknessMm:h,coverMm:cover,interlayerGapMm:gap,densityKgM3:density,axes}=trial;
+ if(![L,B,h,cover,gap,density].every(x=>finite(x)&&x>0)||!vector(center,3)||
+ !finite(trial.topElevationM)||!near(trial.topElevationM,center[2]))fail('Explicit trial thickness, cover, layer gap, density and top support plane required');
+ plain(axes,['X','Y'],'Bottom steel axes');
+ const source=text(trial.source,'Trial source',4000),geometry=[],sections={};
+ let lowerTop=cover;
+ for(const [axis,long,wide,j] of [['X',L,B,0],['Y',B,L,1]]){
+  const a=plain(axes[axis],['count','diameterMm'],'Explicit bottom bars'),d=a.diameterMm,n=a.count;
+  if(!finite(d)||d<1||d>100||!Number.isInteger(n)||n<2||n>64)fail('Explicit bar diameter/count outside supported range');
+  const bottom=lowerTop+d/2,edge=wide*500-cover-d/2,end=long/2-(cover+d/2)/1000;
+  if(!(edge>0&&end>0&&bottom+d/2+cover<=h&&2*edge/(n-1)>d))fail('Bar trial does not fit with declared cover and separation');
+  const circularBars=[];
+  for(let i=0;i<n;i++){
+   const t=edge*(2*i/(n-1)-1),id=axis+i;
+   const start=center.slice(),finish=center.slice();start[j]-=end;finish[j]+=end;start[1-j]+=t/1000;finish[1-j]+=t/1000;
+   start[2]=finish[2]=trial.topElevationM-(h-bottom)/1000;
+   const lengthM=Math.hypot(...finish.map((v,k)=>v-start[k])),massKg=lengthM*Math.PI*(d/2000)**2*density;
+   circularBars.push({id,xMm:t,depthMm:h-bottom,diameterMm:d});
+   geometry.push({id:footing.id+':'+id,sectionBarId:id,footingId:footing.id,objectId:footing.objectId,axis,diameterMm:d,startM:start,endM:finish,lengthM,massKg,status:'straight-bottom-trial'});
+  }
+  const prepared=prepareRcBiaxialCircularBars(wide*1000,h,circularBars,source);
+  sections[axis]={section:{widthMm:wide*1000,depthMm:h,source,concrete:trial.concrete,steel:trial.steel,patches:prepared.patches},circularBars};
+  lowerTop=bottom+d/2+gap;
+ }
+ return {geometry,sections};
+}
+/** Same-revision pressure-component trial, using the current coupling output.
+ * Never substitutes a synthetic parameter or marks a design approved. */
+export async function buildFootingStripTrial(combination,expected,assignments,trials){
+ checkJSON(combination);checkJSON(expected);checkJSON(assignments);checkJSON(trials);
+ combination=structuredClone(combination);expected=structuredClone(expected);assignments=structuredClone(assignments);trials=structuredClone(trials);
+ const pressure=await buildFootingPressureHandoff(combination,expected,assignments);
+ if(!Array.isArray(trials))fail('Explicit footing trial array required');
+ unique(trials.map(t=>t.footingId),'Footing trials');
+ const feet=combination.results[0].request.model.footings??[],byId=new Map(feet.map(f=>[f.id,f]));
+ for(const t of trials){
+  plain(t,['footingId','objectId','combinationSHA256','source','topElevationM','thicknessMm','coverMm','interlayerGapMm','densityKgM3','axes','concrete','steel'],'Footing trial');
+  if(!byId.has(t.footingId)||byId.get(t.footingId).objectId!==t.objectId||t.combinationSHA256!==expected.combinationSHA256)fail('Stale or unknown footing trial');
+ }
+ const records=[],geometry=[],coverage=[],pressureSHA256=await hashJSON(pressure),trialSHA256=await hashJSON(trials);
+ for(const f of feet){
+  const t=trials.find(v=>v.footingId===f.id),faces=pressure.records.filter(v=>v.footingId===f.id);
+  if(!faces.length||!t){coverage.push({footingId:f.id,objectId:f.objectId,status:!faces.length?'missing-pressure-faces':'missing-explicit-strip-trial'});continue;}
+  const prepared=prepareFootingStripTrial(f,t);geometry.push(...prepared.geometry);
+  let all=true;
+  for(const face of faces){
+   const sec=prepared.sections[face.face[0]],sourceResultSHA256=await hashJSON({pressureSHA256,trialSHA256,face});
+   const demand={axialKN:0,momentXKNm:face.momentNm/1000,momentYKNm:0,source:'Upward soil pressure component only; bottom tension in local strip'};
+   const request={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:f.id,objectId:f.objectId,sourceResultSHA256,...sec,demand};
+   const witness=await solveRcBiaxialDemand(request);
+   all=all&&witness.converged;
+   records.push({...face,sectionAxis:face.face[0],sourceResultSHA256,request,witness});
+  }
+  coverage.push({footingId:f.id,objectId:f.objectId,status:all?'pressure-component-equilibrium-witness':'equilibrium-not-demonstrated'});
+ }
+ const keys=['id','footingId','objectId','axis','diameterMm','lengthM','massKg','status'];
+ const content=csv([keys,...geometry.map(v=>keys.map(k=>v[k]))]);
+ return {format:'tensorarchitect-footing-strip-trial',schemaVersion:1,sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,
+ combinationSHA256:expected.combinationSHA256,pressureSHA256,trialSHA256,coverage,records,geometry,
+ quantity:{name:'footing-trial-bars.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},
+ engineeringApproved:false,readyForConstruction:false,quantityRelease:false,
+ limitations:['Explicit straight two-layer bottom steel candidate only, no net demand, self-weight, shear, punching, torsion, capacity, bearing, settlement, anchorage, code minimum steel or drawing/IFC approval. Missing or nonconverged witnesses are not construction acceptance.']};
 }
