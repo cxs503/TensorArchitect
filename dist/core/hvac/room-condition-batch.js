@@ -7,7 +7,7 @@ const fields=['spaceId','terminalId','temperatureC','relativeHumidity','stateSou
 const exact=(v,keys,label)=>{plain(v,keys,label);if(keys.some(k=>!Object.hasOwn(v,k)))throw new TypeError(label+' missing fields');return v;};
 const sum=(xs,k)=>xs.reduce((s,x)=>s+x[k],0);
 export async function buildRoomConditionBatch(raw){
- checkJSON(raw);exact(raw,['project','expectedProjectSHA256','conditions'],'room batch');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['project','expectedProjectSHA256','conditions'],'room batch');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project digest');
  const active=r=>(project.bim?.assignments?.find(a=>a.objectId===r.id)?.phase??r.phase??'new')!=='demolished';
@@ -61,7 +61,7 @@ export async function buildRoomConditionBatch(raw){
  return {schema:'tensorarchitect.room-condition-batch/1',association:{projectSHA256,inputSHA256:await hashJSON(raw)},conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Steady explicit UA and internal sensible gains; no inferred envelope, solar, ventilation, infiltration or dynamic storage. Include applicable gains explicitly in input; no heating or humidification airflow sizing.','Known subtotals are not whole-building totals. Candidate room rows require actual terminal geometry, network and capacity validation by existing production adapters. No equipment or construction approval.']};
 }
 export async function verifyRoomConditionBatch(raw,receipt){
- checkJSON(receipt);const current=await buildRoomConditionBatch(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionBatch(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered room batch receipt');return current;
 }
 /** Editable, version-bound schedules. Recompute before export, never accept a forged or stale receipt. */

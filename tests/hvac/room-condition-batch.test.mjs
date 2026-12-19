@@ -48,3 +48,18 @@ test('editable room and floor schedules keep unknown values blank and invalidate
  if(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR){const {writeFile}=await import('node:fs/promises'),{join}=await import('node:path');await writeFile(join(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR,'rooms.csv'),s.roomCSV);await writeFile(join(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR,'levels.csv'),s.levelCSV);}
  console.log(JSON.stringify({roomRows:r.length-1,levelAndBuildingRows:l.length-1,blockedSupplyLoads:y.conditions[0].coverage.loadCalculated,blockedSupplyAirflow:y.conditions[0].coverage.airflowCalculated,independentPeakReady:y.conditions[1].coverage.handoffReady}));
 });
+
+test('room batch and receipt are frozen before asynchronous digest: caller edits cannot relabel results',async()=>{
+ const x=await fixture(),original=structuredClone(x),expected=await solve(original),pending=solve(x);
+ x.conditions[0].rooms[0].internalSensibleW+=500;
+ x.conditions[1].rooms.pop();
+ x.project.name+=' changed during calculation';
+ const actual=await pending;assert.deepEqual(actual,expected);
+ assert.equal(actual.association.inputSHA256,await hashJSON(original));
+ await assert.rejects(verify(x,actual),/stale/);
+ const receipt=structuredClone(expected),checking=verify(original,receipt);
+ receipt.conditions[0].roomRows[0].sensibleW+=500;assert.deepEqual(await checking,expected);
+ const forged=structuredClone(receipt),rejecting=verify(original,forged);
+ forged.conditions[0].roomRows[0].sensibleW=expected.conditions[0].roomRows[0].sensibleW;
+ await assert.rejects(rejecting,/stale or altered/);
+});

@@ -1,6 +1,6 @@
 /** WP-012: same-revision room demand to existing BIM fan network. No inferred inputs. */
 import {normalizeBuildingProject} from '../building-project.js';
-import {checkJSON,clone,plain,id,rows,hashJSON} from '../production-data.js';
+import {checkJSON,clone,plain,id,rows,hashJSON,text,finite,csv} from '../production-data.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {buildRoomFanServiceDelivery} from './room-fan-service-delivery.js';
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
@@ -56,6 +56,68 @@ export async function buildRoomConditionFanHandoff(raw){
  return {schema:'tensorarchitect.room-condition-fan-handoff/1',association,conditions,engineeringApproved:false,readyForConstruction:false,limitations:['One declared complete single-fan supply system per condition, all current active rooms mapped; no inferred equipment, supply data or resistance review. Existing service, port and duct evidence gates apply.','Optional condition-specific fixed-speed curves use affinity scaling only from an explicitly sourced baseline curve and bounded ratio; they are not automatic controls or manufacturer speed-specific performance data.','Tables and diagrams are supplied by existing network adapter, reference only. No return, water, electrical, thermal equilibrium, installation, regulatory or engineering acceptance.']};
 }
 export async function verifyRoomConditionFanHandoff(raw,receipt){
- checkJSON(receipt);const current=await buildRoomConditionFanHandoff(raw);
+ checkJSON(receipt);receipt=clone(receipt);const current=await buildRoomConditionFanHandoff(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered room fan handoff');return current;
+}
+
+/** A declared UTC annual schedule of already supported steady room/fan conditions.
+ * One current BIM fan/system only. Reuse the room-load and geometry-bound fan
+ * calculation, never substitute a supplied flow or assume a missing hour is off.
+ * A service failure with a valid operating point still consumes electricity. */
+export async function buildRoomConditionAnnualFanAccount(raw){
+ checkJSON(raw);const input=clone(raw);
+ exact(input,['handoffInput','yearUTC','systemId','fanObjectId','scheduleSource','conditionIdsByHour','driveConditions'],'annual room fan account');
+ const yearUTC=finite(input.yearUTC,'UTC year',1900,9998);
+ if(!Number.isInteger(yearUTC))throw new RangeError('integer UTC year required');
+ const start=Date.UTC(yearUTC,0,1),hours=(Date.UTC(yearUTC+1,0,1)-start)/3600000;
+ const systemId=id(input.systemId),fanObjectId=id(input.fanObjectId),scheduleSource=text(input.scheduleSource,'hourly schedule source');
+ if(!Array.isArray(input.conditionIdsByHour)||input.conditionIdsByHour.length!==hours)throw new RangeError('complete UTC calendar slots required; use null for unknown condition');
+ const handoff=await buildRoomConditionFanHandoff(input.handoffInput);
+ const conditions=new Map(handoff.conditions.map(c=>[c.conditionId,c])),drives=new Map();
+ for(const d of rows(input.driveConditions,'drive conditions',50)){
+  exact(d,['conditionId','efficiency','source'],'drive condition');
+  const key=id(d.conditionId);
+  if(!conditions.has(key)||drives.has(key))throw new RangeError('unknown or duplicate drive condition');
+  drives.set(key,{efficiency:finite(d.efficiency,'drive efficiency',.001,1),source:text(d.source,'drive efficiency source')});
+ }
+ const profiles=new Map();
+ for(const c of handoff.conditions){
+  const f=c.delivery?.results?.fan,a=f?.analysis,p=a?.fan?.operatingPoint,drive=drives.get(c.conditionId);
+  // Do not allow a condition to substitute another physical fan or system.
+  if(f&&(f.association.systemId!==systemId||f.association.fan.objectId!==fanObjectId))throw new RangeError('annual condition belongs to a different BIM fan/system');
+  const validOperatingPoint=!!p&&['pass-given-inputs','service-failure'].includes(a.status)&&Number.isFinite(p.shaftPowerW)&&p.shaftPowerW>=0;
+  const reason=!f?c.status:!validOperatingPoint?a.status:!drive?'missing-drive-efficiency':null;
+  const electricPowerW=reason===null?p.shaftPowerW/drive.efficiency:null;
+  const status=reason!==null?'unknown':c.delivery.status==='calculated'&&a.serviceComplete?'met':'unmet';
+  profiles.set(c.conditionId,{conditionId:c.conditionId,coverage:c.coverage,handoffStatus:c.status,networkStatus:a?.status??null,
+   status,reason,serviceInputSHA256:c.serviceInputSHA256,shaftPowerW:validOperatingPoint?p.shaftPowerW:null,
+   flowM3S:validOperatingPoint?p.flowM3S:null,drive:drive??null,electricPowerW,assignedHours:0});
+ }
+ const hourly=input.conditionIdsByHour.map((key,i)=>{
+  if(key!==null&&(!profiles.has(key)||typeof key!=='string'))throw new RangeError('unknown scheduled condition at UTC hour '+i);
+  const p=key===null?null:profiles.get(key);if(p)p.assignedHours++;
+  return {hourIndex:i,startUTC:new Date(start+i*3600000).toISOString(),conditionId:key,status:p?.status??'unknown',
+   reason:p?.reason??(p?null:'missing-hour-condition'),fanKWh:p?.electricPowerW==null?null:p.electricPowerW/1000};
+ });
+ const known=hourly.filter(h=>h.fanKWh!==null),knownKWh=known.length?known.reduce((s,h)=>s+h.fanKWh,0):null;
+ const unmetHours=hourly.filter(h=>h.status==='unmet').length,unknownHours=hours-known.length;
+ return {schema:'tensorarchitect.room-condition-annual-fan-account/1',
+  association:{...handoff.association,annualInputSHA256:await hashJSON(input),systemId,fanObjectId},
+  yearUTC,scheduleSource,conditions:[...profiles.values()],hourly,
+  coverage:{expectedHours:hours,knownHours:known.length,unknownHours,unmetHours,metHours:known.length-unmetHours},
+  knownKWh,annualKWh:unknownHours===0?knownKWh:null,serviceQualifiedAnnualKWh:unknownHours===0&&unmetHours===0?knownKWh:null,
+  engineeringApproved:false,readyForConstruction:false,
+  limitations:['Explicit hourly assignments of steady cooling/drying states, no weather interpolation, dynamic thermal equilibrium, unmodeled off duty, or inferred efficiency.','One current BIM fan and system; validated centerline and coefficient receipts are not physical installation certification. Valid unmet service still consumes energy; unsupported, missing and out-of-range hours are unknown, never zero.','Fan electricity only; not whole-building energy, carbon or verified savings.']};
+}
+export async function verifyRoomConditionAnnualFanAccount(raw,receipt){
+ checkJSON(receipt);const expected=clone(receipt),current=await buildRoomConditionAnnualFanAccount(raw);
+ if(await hashJSON(current)!==await hashJSON(expected))throw new RangeError('stale or altered annual room fan account');
+ return current;
+}
+export async function buildRoomConditionAnnualFanSchedules(raw,receipt){
+ const a=await verifyRoomConditionAnnualFanAccount(raw,receipt),v=a.association;
+ return {schema:'tensorarchitect.room-condition-annual-fan-schedules/1',association:v,
+  hourlyCSV:csv([['projectSHA256','annualInputSHA256','fanObjectId','hourUTC','conditionId','status','reason','fanKWh'],...a.hourly.map(h=>[v.projectSHA256,v.annualInputSHA256,v.fanObjectId,h.startUTC,h.conditionId,h.status,h.reason,h.fanKWh])]),
+  conditionCSV:csv([['projectSHA256','annualInputSHA256','conditionId','serviceInputSHA256','assignedHours','expectedRooms','readyRooms','status','reason','flowM3S','shaftPowerW','driveEfficiency','driveSource','electricPowerW'],...a.conditions.map(c=>[v.projectSHA256,v.annualInputSHA256,c.conditionId,c.serviceInputSHA256,c.assignedHours,c.coverage.expectedRooms,c.coverage.handoffReady,c.status,c.reason,c.flowM3S,c.shaftPowerW,c.drive?.efficiency,c.drive?.source,c.electricPowerW])]),
+  engineeringApproved:false,readyForConstruction:false};
 }
