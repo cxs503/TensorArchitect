@@ -44,5 +44,65 @@
     "No geometry repair or professional approval. Nominated mixed/unsupported/hidden layers isolate their entire selected floor; floor pool <=512 native segments; explicit door/window and label selections remain required. No automatic arbitrary raw drawing semantics.",
     "Native git ls-remote DNS failure exit 128, full local checkout unavailable. Existing native test_dxf*.py discovery; exact current CI and integration review required."
   ],
-  "publicReference": "https://ezdxf.readthedocs.io/en/stable/concepts/layers.html"
+  "publicReference": "https://ezdxf.readthedocs.io/en/stable/concepts/layers.html",
+  "continuation": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7871013936",
+    "priorHead": "749d804205fd53faba781d3def6b8b56bf354cbc",
+    "priorCI": {
+      "run": 50508808753,
+      "verifyJob": 155848525169,
+      "nativeTests": 210,
+      "nativeSeconds": 65.048,
+      "conclusion": "success"
+    },
+    "scope": "Opt-in finite door threshold layers and exact named one-line opening block instances; no swing inference or geometry repair. Existing raw replay unchanged.",
+    "productionBlob": "a397b9184e71423b9f71cee25bd0e9a3f67f2a41",
+    "testBlob": "48dd59cb09c8d1daa346fd6527654349e4adedda",
+    "isolatedV8": {
+      "passed": 9,
+      "failed": 0,
+      "outcomes": [
+        {
+          "name": "two floors actual finite spans recover 20 m2 each and preserve block child witness",
+          "passed": true
+        },
+        {
+          "name": "hidden door isolates only affected floor",
+          "passed": true
+        },
+        {
+          "name": "multiple direct block children rejected",
+          "passed": true
+        },
+        {
+          "name": "omitted child on different layer still rejects entire named block",
+          "passed": true
+        },
+        {
+          "name": "wrong block name rejected",
+          "passed": true
+        },
+        {
+          "name": "explicit door selection competes instead of being silently duplicated",
+          "passed": true
+        },
+        {
+          "name": "conflicting wall and opening role rejected",
+          "passed": true
+        },
+        {
+          "name": "wrong area annotation cannot change recovered boundary",
+          "passed": true
+        },
+        {
+          "name": "shifted window boundary not automatically repaired",
+          "passed": true
+        }
+      ]
+    },
+    "native": "Two new native tests added; not yet executed; exact CI required. Four floors, eight rooms, twelve declared openings; edit 156 to 155.5 m²; hidden and ambiguous floors isolated.",
+    "reference": "https://ezdxf.readthedocs.io/en/stable/blocks/insert.html",
+    "limitations": "Explicit confirmed boundary layer roles; only top-level LINE or named top-level INSERT with exactly one direct LINE child; no arbitrary arcs, mixed block contents, automated geometry authoring, quantity or approval. No private data."
+  }
 }
