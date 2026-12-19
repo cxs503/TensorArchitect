@@ -1288,3 +1288,27 @@ async function checkFourStoreySettlementRc(build,height,revision,prior){
  const stats={revision,height,witnesses,shiftedWitnesses,unproven:256-witnesses,maxIndependent,maxResidual,maxDeltaKNm,rows:pkg.report.records.length,rcMotionSHA256:pkg.rcMotionSHA256,csvBytes:pkg.file.bytes};
  console.log('Four-storey RC settlement sensitivity',JSON.stringify(stats));return {receipt,stats};
 }
+
+test('RC near-origin inverse: manufactured biaxial fields, preserved physical gates and independent witness integration',async()=>{
+ const {solveRcBiaxialDemand}=await import('../../dist/core/structural-detailing/rc-biaxial-demand.js');
+ const {evaluateRcBiaxialStrain}=await import('../../dist/core/structural-detailing/rc-biaxial-strain.js');
+ const source='Public synthetic near-origin inverse',section={widthMm:400,depthMm:250,source,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:20,depthMm:20,source}))};
+ function make(z){
+  const strain={center:.001*z[0],gradientXPerMm:.001*z[1]/200,gradientYPerMm:.001*z[2]/125,source};
+  const v=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain});
+  return {format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'B',objectId:'OB',sourceResultSHA256:'a'.repeat(64),section,demand:{axialKN:v.axialKN,momentXKNm:v.momentXKNm,momentYKNm:v.momentYKNm,source}};
+ }
+ let witnesses=0,unproven=0,maxIndependent=0;
+ for(const mag of [1e-8,3e-8,1e-7,3e-7,1e-6,1e-5,.001,.1,1])for(const a of [-.5,0,.5])for(const b of [-1,1])for(const c of [-.7,.7]){
+  const z=[mag*a,mag*b,mag*c],q=make(z),r=await solveRcBiaxialDemand(q);
+  assert.equal(r.tolerance,1e-8);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+  if(!r.converged){unproven++;assert.equal(r.witness,null);assert.equal(r.status,'equilibrium-not-demonstrated');continue;}
+  witnesses++;assert.ok(r.maxScaledResidual<=1e-8);
+  const target=[q.demand.axialKN,q.demand.momentXKNm,q.demand.momentYKNm],ind=rcIndependent(section,r.witness.strain,320);
+  maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-target[i])/Math.max(1,Math.abs(target[i]))));
+ }
+ assert.ok(witnesses>=100);assert.equal(witnesses+unproven,108);assert.ok(maxIndependent<.003);
+ for(const z of [[-5e-9,-1e-8,-7e-9],[-5e-9,-1e-8,7e-9],[-5e-9,1e-8,-7e-9],[-5e-9,1e-8,7e-9],[0,-1e-8,-7e-9]])assert.ok((await solveRcBiaxialDemand(make(z))).converged);
+ const q=make([0,0,0]);q.demand.axialKN=1e9;const negative=await solveRcBiaxialDemand(q);assert.equal(negative.converged,false);assert.equal(negative.witness,null);
+ console.log('near-origin RC independent witness checks',{witnesses,unproven,maxIndependent});
+});
