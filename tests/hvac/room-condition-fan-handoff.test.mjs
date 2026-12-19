@@ -231,3 +231,41 @@ test('annual room-fan revision isolates incomplete rooms and missing schedule; v
  const z=await annualRoomFanFixture();z.fanObjectId='wrong';await assert.rejects(buildRoomConditionAnnualFanAccount(z),/different BIM fan/);
  t.diagnostic(JSON.stringify({partial:partial.coverage,unmet:unmet.coverage,knownUnmetKWh:unmet.annualKWh}));
 });
+
+import {accountRoomFanGridCarbon,buildRoomFanCarbonPackage,verifyRoomFanCarbonPackage} from '../../dist/core/energy/room-fan-carbon-handoff.js';
+async function roomFanCarbonFixture(year=2024){
+ const annualInput=await annualRoomFanFixture(year),annualReceipt=await buildRoomConditionAnnualFanAccount(annualInput);
+ const start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ const stamp=i=>new Date(start+i*3600000).toISOString();
+ const accounting={format:'tensorarchitect-operational-energy',schemaVersion:1,id:'synthetic-four-floor',name:'Synthetic ledger',basis:{source:S},
+ boundary:{floorAreaM2:1000,areaSource:S,weatherKey:'synthetic',weatherSource:S,useProfileKey:'synthetic',useProfileSource:S,thermalServiceKey:'synthetic',thermalServiceSource:S},
+ period:{start:stamp(0),end:new Date(end).toISOString()},systems:{heating:{carrier:'none',source:S},cooling:{carrier:'electricity',source:S},photovoltaic:{maximumExportKW:2,source:S}},
+ steps:annualReceipt.hourly.map((h,i)=>({id:'h'+i,start:stamp(i),end:stamp(i+1),source:S,heatingDemandKW:0,coolingDemandKW:6,heatingPerformanceRatio:null,coolingPerformanceRatio:3,performanceSource:S,electricLoadsKW:{fans:0,pumps:.5,lighting:1,equipment:.5,other:0},pvGenerationKW:i%2?5:1,gridCarbonKgCO2ePerKWh:.5,districtHeatCarbonKgCO2ePerKWh:0,carbonFactorSource:S}))};
+ return {basis:'base-ledger-excludes-current-room-fan-all-energy-uses',boundarySource:S,expectedProjectSHA256:annualReceipt.association.projectSHA256,annualInput,annualReceipt,accounting};
+}
+test('four-floor room fan to annual grid and carbon, independent power and PV calculation',async t=>{
+ const x=await roomFanCarbonFixture(),a=await accountRoomFanGridCarbon(x);
+ let k=2000/121;for(let i=0;i<3;i++)k=parallel([2000/121,3+k]);k+=5;
+ const base=100*Math.sqrt(100/k)/(.6*.8)/1000,peak=64*Math.sqrt(64/k)/(.6*.9)/1000;
+ const expectedGrid=(4+base-1)*4392,expectedFan=(base+peak)*4392;
+ near(a.summary.annualFanKWh,expectedFan);near(a.summary.annualTotals.gridImportKWh,expectedGrid);
+ near(a.summary.annualTotals.operationalKgCO2e,expectedGrid*.5);
+ assert.equal(a.summary.accountedHours,8784);assert.equal(a.summary.annualFanServiceQualified,true);assert.equal(a.summary.annualBuildingEnergyVerified,false);
+ const p=await buildRoomFanCarbonPackage(x);assert.equal(p.files.length,3);assert.equal((await verifyRoomFanCarbonPackage({input:x,files:p.files})).fileCount,3);
+ const altered=structuredClone(p.files);altered[0].content+='x';await assert.rejects(verifyRoomFanCarbonPackage({input:x,files:altered}),/exact replay/);
+ t.diagnostic(JSON.stringify({fanKWh:a.summary.annualFanKWh,gridKWh:a.summary.annualTotals.gridImportKWh,carbon:a.summary.annualTotals.operationalKgCO2e,files:p.files.length,bytes:p.files.reduce((s,f)=>s+Buffer.byteLength(f.content),0)}));
+});
+test('room fan ledger isolates missing and unmet hours, rejects stale and duplicate energy',async t=>{
+ const x=await roomFanCarbonFixture(2025),old=await buildRoomFanCarbonPackage(x);
+ x.annualInput.conditionIdsByHour[0]=null;delete x.annualInput.handoffInput.batchInput.conditions[1].rooms[0].boundaries;await refresh(x.annualInput.handoffInput);
+ await assert.rejects(accountRoomFanGridCarbon(x),/stale or altered/);
+ x.annualReceipt=await buildRoomConditionAnnualFanAccount(x.annualInput);x.accounting.steps.splice(2,1);
+ const partial=await accountRoomFanGridCarbon(x);assert.equal(partial.summary.accountedHours,4378);assert.equal(partial.summary.annualTotals,null);assert.equal(partial.summary.annualFanKWh,null);
+ assert.equal(partial.rows[2].ledgerReason,'missing-base-hour');assert.ok(partial.rows[4].fanKWh>0);await assert.rejects(verifyRoomFanCarbonPackage({input:x,files:old.files}),/exact replay/);
+ const y=await roomFanCarbonFixture(2025);y.annualInput.handoffInput.batchInput.conditions[1].rooms[0].internalSensibleW+=30000;await refresh(y.annualInput.handoffInput);
+ y.annualReceipt=await buildRoomConditionAnnualFanAccount(y.annualInput);const unmet=await accountRoomFanGridCarbon(y);
+ assert.equal(unmet.summary.accountedHours,8760);assert.equal(unmet.summary.fanCoverage.unmetHours,4380);assert.equal(unmet.summary.annualFanServiceQualified,false);assert.ok(unmet.summary.annualTotals.gridImportKWh>0);
+ y.accounting.steps[0].electricLoadsKW.fans=1;await assert.rejects(accountRoomFanGridCarbon(y),/double counting/);
+ y.accounting.steps[0].electricLoadsKW.fans=0;y.expectedProjectSHA256='wrong';await assert.rejects(accountRoomFanGridCarbon(y),/revision differs/);
+ t.diagnostic(JSON.stringify({partial:partial.summary.accountedHours,unmet:unmet.summary.fanCoverage.unmetHours,knownUnmetFanKWh:unmet.summary.annualFanKWh}));
+});
