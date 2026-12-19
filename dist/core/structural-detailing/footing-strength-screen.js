@@ -12,6 +12,34 @@ const pos=x=>Number.isFinite(x)&&x>0;
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
 const faces=['X-','X+','Y-','Y+'];
 
+/** GB50007-2011 Fig. 8.2.8a: 45-degree extension, centred fully internal rectangular cone.
+ * The four side polygons partition the outside area. Conservative maximum net
+ * pressure remains the normative-reference choice; affine integral is a
+ * separate numerical witness, never a substitute for the existing screen. */
+export function evaluateInternalPunchingSideAreas(L,B,cone,corners){
+ const reject=m=>{throw new RangeError(m);};
+ if(![L,B].every(v=>Number.isFinite(v)&&v>0)||!Array.isArray(cone)||cone.length!==4||!cone.every(Number.isFinite)||!Array.isArray(corners)||corners.length!==4||!corners.every(v=>Number.isFinite(v)&&v>0))reject('Invalid internal punching side inputs');
+ const [x0,x1,y0,y1]=cone;
+ const tol=1e-10*Math.max(L,B);
+ if(!(x0>-L/2&&x0<0&&x1>0&&x1<L/2&&y0>-B/2&&y0<0&&y1>0&&y1<B/2)||Math.abs(x0+x1)>tol||Math.abs(y0+y1)>tol)reject('Centred fully internal punching cone required');
+ const q0=corners.reduce((s,v)=>s+v,0)/4,ax=(corners[2]+corners[3]-corners[0]-corners[1])/(2*L),ay=(corners[1]+corners[3]-corners[0]-corners[2])/(2*B),qmax=Math.max(...corners);
+ if(Math.abs(corners[0]+corners[3]-corners[1]-corners[2])>1e-10*qmax)reject('Affine net pressure corners required');
+ const rows=['X-','X+','Y-','Y+'].map((face,i)=>{
+  const half=i<2?L/2:B/2,wide=i<2?B:L,edge=i<2?(x1-x0)/2:(y1-y0)/2,transverse=i<2?y1-y0:x1-x0;
+  const run=half-edge,s=Math.min(run,(wide-transverse)/2),sign=i%2?1:-1;
+  // The 45-degree extensions from the cone corners expand the tributary width by 2t until the footing edge clips it.
+  const areaM2=transverse*s+s*s+wide*(run-s);
+  const firstOutwardM3=edge*areaM2+transverse*s*s/2+2*s*s*s/3+wide*(run-s)*(run+s)/2;
+  const firstXM3=i<2?sign*firstOutwardM3:0,firstYM3=i<2?0:sign*firstOutwardM3;
+  const integratedNetForceN=q0*areaM2+ax*firstXM3+ay*firstYM3,maximumPressureDemandN=qmax*areaM2;
+  if(![areaM2,integratedNetForceN,maximumPressureDemandN].every(v=>Number.isFinite(v)&&v>0)||integratedNetForceN>maximumPressureDemandN*(1+1e-10))reject('Invalid punching side resultant');
+  return {face,areaM2,firstXM3,firstYM3,integratedNetForceN,maximumPressureDemandN};
+ });
+ const totalArea=L*B-(x1-x0)*(y1-y0),totalForce=q0*totalArea;
+ if(Math.abs(rows.reduce((s,r)=>s+r.areaM2,0)-totalArea)>1e-9*L*B||Math.abs(rows.reduce((s,r)=>s+r.integratedNetForceN,0)-totalForce)>1e-9*qmax*L*B)reject('Punching side partition mismatch');
+ return rows;
+}
+
 /** Reference ratios, with deliberately conservative full face-strip area
  * for each punching side instead of inferring the normative polygon A_l.
  * Only a centred prismatic footing, positive net pressure, aspect <2
@@ -54,6 +82,7 @@ export function evaluateFootingStrengthScreen(f,net,bars,c){
  if(!Array.isArray(net.punchingBoundsM)||net.punchingBoundsM.length!==4||
     !net.punchingBoundsM.every((v,i)=>near(v,cone[i])))fail('Reviewed punching bounds disagree with actual steel effective depth');
  const betaHp=1-.1*Math.min(1,Math.max(0,(h-.8)/1.2));
+ const sideAreas=evaluateInternalPunchingSideAreas(L,B,cone,net.netCornersPa);
  const records=net.actions.map((a,i)=>{
   const axis=a.face[0],sec=by[axis],d=sec.depthM,wide=axis==='X'?B:L;
   const l=axis==='X'?L:B,span=i%2?l/2-offsets[i]:l/2+offsets[i];
@@ -63,6 +92,8 @@ export function evaluateFootingStrengthScreen(f,net,bars,c){
   const flexureDemandNm=a.netFaceMomentNm,shearDemandN=a.netFaceForceN;
   // Full rectangular strip at column face is an upper bound, not exact A_l.
   const punchingAreaUpperM2=wide*span,punchingDemandUpperN=qmax*punchingAreaUpperM2;
+  const punchingSide=sideAreas[i];
+  if(punchingSide.maximumPressureDemandN>punchingDemandUpperN*(1+1e-10))fail('Punching side demand exceeds existing strip bound');
   const flexureResistanceNm=.9*c.fyDesignPa*d*sec.steelAreaM2;
   const shearResistanceN=.7*betaHs*c.ftDesignPa*shearWidth*d;
   const punchingResistanceN=.7*betaHp*c.ftDesignPa*am*dPunch;
@@ -72,6 +103,8 @@ export function evaluateFootingStrengthScreen(f,net,bars,c){
   return {face:a.face,depthM:d,steelAreaM2:sec.steelAreaM2,steelCount:sec.count,shearWidthM:shearWidth,
     punchingDepthM:dPunch,punchingMeanSideM:am,betaHp,betaHs,punchingAreaUpperM2,qmaxPa:qmax,
     flexureDemandNm,flexureResistanceNm,shearDemandN,shearResistanceN,punchingDemandUpperN,punchingResistanceN,ratios,
+    punchingSideAreaM2:punchingSide.areaM2,punchingSideIntegratedN:punchingSide.integratedNetForceN,
+    punchingSideMaxPressureN:punchingSide.maximumPressureDemandN,punchingSideReferenceRatio:punchingSide.maximumPressureDemandN/punchingResistanceN,
     status:Object.values(ratios).every(v=>v<=1)?'within-reference-limits':'exceeds-reference-limit'};
  });
  return {records,coneBoundsM:cone,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
@@ -123,13 +156,13 @@ export async function buildFootingStrengthScreen(combination,expected,assignment
   state.status=result.records.every(v=>v.status==='within-reference-limits')?'within-reference-limits':'exceeds-reference-limit';
   records.push({binding,bindingSHA256,condition:c,...result});
  }
- const keys=['footingId','objectId','caseId','face','flexureDemandNm','flexureResistanceNm','shearDemandN','shearResistanceN','punchingDemandUpperN','punchingResistanceN','status','bindingSHA256'];
+ const keys=['footingId','objectId','caseId','face','flexureDemandNm','flexureResistanceNm','shearDemandN','shearResistanceN','punchingDemandUpperN','punchingSideAreaM2','punchingSideIntegratedN','punchingSideMaxPressureN','punchingSideReferenceRatio','punchingResistanceN','status','bindingSHA256'];
  const content=csv([keys,...records.flatMap(v=>v.records.map(a=>keys.map(k=>a[k]??v.binding[k]??v[k])))]);
  return {format:'tensorarchitect-footing-strength-screen',schemaVersion:1,sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,
     combinationSHA256:expected.combinationSHA256,netSHA256,conditionsSHA256,trialsSHA256,coverage,records,
     file:{name:'footing-strength-screen.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},
     engineeringApproved:false,readyForConstruction:false,quantityRelease:false,
-    limitations:['Reference resistance equations based on GB50007-2011 8.2.8, 8.2.9 and 8.2.12; full face-strip resultants and conservative punching area bound are not the normative critical sections or exact code load calculation. No automatic applicability decision, minimum steel, local bearing, geotechnical capacity, settlement, anchorage, overturning, eccentric punching stress, drawing/IFC or construction approval. Explicit review conditions required.']};
+    limitations:['Reference resistance equations based on GB50007-2011 8.2.8, 8.2.9 and 8.2.12; full face-strip resultants and conservative punching area bound are not the normative critical sections or exact code load calculation. Additional fully internal centred cone side areas follow the 45-degree construction in Fig. 8.2.8a; maximum-pressure side demand and affine integration are separate witnesses, and the original conservative gate remains unchanged. No automatic applicability decision, minimum steel, local bearing, geotechnical capacity, settlement, anchorage, overturning, eccentric punching stress, drawing/IFC or construction approval. Explicit review conditions required.']};
 }
 
 /** Keep reference drawing coverage distinct from resistance screening. */
@@ -201,8 +234,8 @@ export async function buildFootingScreenedReference(combination,expected,assignm
  const tr=v=>'<tr>'+v.map(x=>'<td>'+escapeHTML(x)+'</td>').join('')+'</tr>';
  const hostRows=coverage.flatMap(h=>h.cases.map(c=>tr([h.footingId,h.objectId,h.referenceStatus,c.caseId,c.status,c.reason??'',h.referenceBindingSHA256??'']))).join('');
  const faceRows=strength.records.flatMap(s=>s.records.map(a=>tr([s.binding.footingId,s.binding.caseId,a.face,
-  a.flexureDemandNm,a.flexureResistanceNm,a.shearDemandN,a.shearResistanceN,a.punchingDemandUpperN,a.punchingResistanceN,a.status,s.bindingSHA256]))).join('');
- const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Footing strength reference</title><h1>Footing candidate strength reference</h1><p>REFERENCE ONLY - NOT FOR CONSTRUCTION. Separate net resistance screen; original drawings are pressure-component references.</p><p>Revision '+escapeHTML(expected.sourceRevision)+'; combination '+expected.combinationSHA256+'; original drawing manifest '+reference.manifestSHA256+'; strength '+strengthSHA256+'</p><h2>All required cases and missing conditions</h2><table border="1"><thead>'+tr(['Footing','Object','Drawing status','Case','Strength status','Reason','Drawing binding'])+'</thead><tbody>'+hostRows+'</tbody></table><h2>Reference demands / resistances</h2><table border="1"><thead>'+tr(['Footing','Case','Face','M Nm','M resistance Nm','V N','V resistance N','Punching upper N','Punching resistance N','Status','Strength binding'])+'</thead><tbody>'+faceRows+'</tbody></table><p>'+escapeHTML(report.limitations.join(' '))+'</p></html>\n';
+  a.flexureDemandNm,a.flexureResistanceNm,a.shearDemandN,a.shearResistanceN,a.punchingDemandUpperN,a.punchingSideAreaM2,a.punchingSideIntegratedN,a.punchingSideMaxPressureN,a.punchingSideReferenceRatio,a.punchingResistanceN,a.status,s.bindingSHA256]))).join('');
+ const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Footing strength reference</title><h1>Footing candidate strength reference</h1><p>REFERENCE ONLY - NOT FOR CONSTRUCTION. Separate net resistance screen; original drawings are pressure-component references.</p><p>Revision '+escapeHTML(expected.sourceRevision)+'; combination '+expected.combinationSHA256+'; original drawing manifest '+reference.manifestSHA256+'; strength '+strengthSHA256+'</p><h2>All required cases and missing conditions</h2><table border="1"><thead>'+tr(['Footing','Object','Drawing status','Case','Strength status','Reason','Drawing binding'])+'</thead><tbody>'+hostRows+'</tbody></table><h2>Reference demands / resistances</h2><table border="1"><thead>'+tr(['Footing','Case','Face','M Nm','M resistance Nm','V N','V resistance N','Punching upper N','Side area m2','Side integrated N (witness)','Side max pressure N','Side reference ratio','Punching resistance N','Status','Strength binding'])+'</thead><tbody>'+faceRows+'</tbody></table><p>'+escapeHTML(report.limitations.join(' '))+'</p></html>\n';
  await add('footing-strength/calculation.json',JSON.stringify({report,strength},null,2)+'\n');
  await add('footing-strength/calculation.html',html);
  await add('footing-strength/screen.csv',strength.file.content);

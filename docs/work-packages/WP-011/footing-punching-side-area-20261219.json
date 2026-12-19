@@ -1,0 +1,812 @@
+{
+  "date": "2026-12-19",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "claim": 7869212680,
+  "standard": {
+    "reference": "GB 50007-2011 8.2.8 Fig. 8.2.8a",
+    "clause": "https://gf.cabr-fire.com/article-13311.htm",
+    "mandatoryPriority": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+  },
+  "method": "Exact production JS function executed in isolated V8; independent midpoint quadrature of expanding clipped width with 200000 intervals per side; square closed form; partition closure and upper bound; existing screening gate untouched.",
+  "actual": {
+    "checks": 60,
+    "negativeRejections": 4,
+    "maxAreaRel": 2.93835552306815e-12,
+    "maxForceRel": 3.3629418195696575e-12,
+    "fixtures": [
+      {
+        "L": 2,
+        "B": 3,
+        "cone": [
+          -0.45,
+          0.45,
+          -0.55,
+          0.55
+        ],
+        "q0": 10000,
+        "ax": 1100,
+        "ay": -1300,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.9075000000000002,
+            "firstXM3": -0.6856666666666668,
+            "firstYM3": 0,
+            "integratedNetForceN": 8320.766666666668,
+            "maximumPressureDemandN": 11842.875000000002
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.9075000000000002,
+            "firstXM3": 0.6856666666666668,
+            "firstYM3": 0,
+            "integratedNetForceN": 9829.233333333335,
+            "maximumPressureDemandN": 11842.875000000002
+          },
+          {
+            "face": "Y-",
+            "areaM2": 1.5975,
+            "firstXM3": 0,
+            "firstYM3": -1.7256666666666667,
+            "integratedNetForceN": 18218.36666666667,
+            "maximumPressureDemandN": 20847.375
+          },
+          {
+            "face": "Y+",
+            "areaM2": 1.5975,
+            "firstXM3": 0,
+            "firstYM3": 1.7256666666666667,
+            "integratedNetForceN": 13731.633333333333,
+            "maximumPressureDemandN": 20847.375
+          }
+        ]
+      },
+      {
+        "L": 3,
+        "B": 2,
+        "cone": [
+          -0.4,
+          0.4,
+          -0.5,
+          0.5
+        ],
+        "q0": 8000,
+        "ax": -900,
+        "ay": 1200,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 1.9500000000000002,
+            "firstXM3": -1.9483333333333337,
+            "firstYM3": 0,
+            "integratedNetForceN": 17353.500000000004,
+            "maximumPressureDemandN": 20572.500000000004
+          },
+          {
+            "face": "X+",
+            "areaM2": 1.9500000000000002,
+            "firstXM3": 1.9483333333333337,
+            "firstYM3": 0,
+            "integratedNetForceN": 13846.500000000002,
+            "maximumPressureDemandN": 20572.500000000004
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.65,
+            "firstXM3": 0,
+            "firstYM3": -0.5083333333333334,
+            "integratedNetForceN": 4590,
+            "maximumPressureDemandN": 6857.5
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.65,
+            "firstXM3": 0,
+            "firstYM3": 0.5083333333333334,
+            "integratedNetForceN": 5810,
+            "maximumPressureDemandN": 6857.5
+          }
+        ]
+      },
+      {
+        "L": 1,
+        "B": 1,
+        "cone": [
+          -0.43,
+          0.43,
+          -0.43,
+          0.43
+        ],
+        "q0": 8000,
+        "ax": 0,
+        "ay": 0,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.0651,
+            "firstXM3": -0.030328666666666667,
+            "firstYM3": 0,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.0651,
+            "firstXM3": 0.030328666666666667,
+            "firstYM3": 0,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.0651,
+            "firstXM3": 0,
+            "firstYM3": -0.030328666666666667,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.0651,
+            "firstXM3": 0,
+            "firstYM3": 0.030328666666666667,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          }
+        ]
+      },
+      {
+        "L": 1,
+        "B": 1,
+        "cone": [
+          -0.23,
+          0.23,
+          -0.23,
+          0.23
+        ],
+        "q0": 4000,
+        "ax": 0,
+        "ay": 0,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": -0.07522200000000001,
+            "firstYM3": 0,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0.07522200000000001,
+            "firstYM3": 0,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0,
+            "firstYM3": -0.07522200000000001,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0,
+            "firstYM3": 0.07522200000000001,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          }
+        ]
+      }
+    ]
+  },
+  "pending": "Full async reference, exact native FE two-revision and planning CI, professional review. Existing 36-file detailed package remains candidate.",
+  "limitations": "Fully internal centred prismatic rectangular geometry, positive affine net pressure only. Uses conservative maximum pressure for side ratio; affine integral separate witness. No eccentric punching stress, edge cone, steps, anchorage, local bearing, geotechnical or engineering approval; no old upper-bound gate relaxation.",
+  "followupBearing": {
+    "date": "2026-12-19",
+    "claim": 7870163396,
+    "previousExactHead": "b5903d6ef87b29eebe22c93b5ef857ced41b413a",
+    "previousCI": {
+      "run": 50501957397,
+      "requiredPassed": 5,
+      "publisher": "skipped"
+    },
+    "standard": {
+      "reference": "GB 50007-2011 5.2.1/5.2.2",
+      "url": "https://gf.cabr-fire.com/article-13192.htm",
+      "mandatoryPriority": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+    },
+    "actual": {
+      "method": "Executed exact new pure function in isolated V8; independent N/A and M/W plus 400x400 midpoint integration per fixture",
+      "checks": 33,
+      "rejected": 4,
+      "fixtures": [
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 30000,
+          "My": 45000,
+          "fa": 110000,
+          "status": "within-two-bearing-limits",
+          "corners": [
+            70000,
+            100000,
+            100000,
+            130000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 130000,
+            "minPa": 70000,
+            "correctedBearingPa": 110000,
+            "maxLimitPa": 132000,
+            "meanRatio": 0.9090909090909091,
+            "maxRatio": 0.9848484848484849,
+            "meanWithinLimit": true,
+            "maxWithinLimit": true,
+            "status": "within-two-bearing-limits",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000.0000000001
+        },
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 30000,
+          "My": 45000,
+          "fa": 105000,
+          "status": "exceeds-bearing-limit",
+          "corners": [
+            70000,
+            100000,
+            100000,
+            130000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 130000,
+            "minPa": 70000,
+            "correctedBearingPa": 105000,
+            "maxLimitPa": 126000,
+            "meanRatio": 0.9523809523809523,
+            "maxRatio": 1.0317460317460319,
+            "meanWithinLimit": true,
+            "maxWithinLimit": false,
+            "status": "exceeds-bearing-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000.0000000001
+        },
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 0,
+          "My": 0,
+          "fa": 90000,
+          "status": "exceeds-bearing-limit",
+          "corners": [
+            100000,
+            100000,
+            100000,
+            100000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 100000,
+            "minPa": 100000,
+            "correctedBearingPa": 90000,
+            "maxLimitPa": 108000,
+            "meanRatio": 1.1111111111111112,
+            "maxRatio": 0.9259259259259259,
+            "meanWithinLimit": false,
+            "maxWithinLimit": true,
+            "status": "exceeds-bearing-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000
+        },
+        {
+          "L": 3,
+          "B": 2,
+          "N": 480000,
+          "Mx": -36000,
+          "My": 18000,
+          "fa": 85000,
+          "status": "within-two-bearing-limits",
+          "corners": [
+            83000,
+            101000,
+            59000,
+            77000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 480000,
+            "recoveredReactionN": 480000,
+            "meanPa": 80000,
+            "maxPa": 101000,
+            "minPa": 59000,
+            "correctedBearingPa": 85000,
+            "maxLimitPa": 102000,
+            "meanRatio": 0.9411764705882353,
+            "maxRatio": 0.9901960784313726,
+            "meanWithinLimit": true,
+            "maxWithinLimit": true,
+            "status": "within-two-bearing-limits",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 480000.0000000003
+        }
+      ]
+    },
+    "pending": "Full asynchronous builder, registered four-storey two-revision regression, exact native CI; no private input or geotechnical approval."
+  },
+  "layerSettlement20261220": {
+    "base": "b8263f8491f90c2a4f95a336b1c81784d9630983",
+    "claim": 7871045625,
+    "method": "GB50007-2011 5.3.5 supplied influence coefficients and explicit quasi-permanent gross pressure minus reviewed initial overburden. SI. No geotechnical approval.",
+    "source": "https://gf.cabr-fire.com/article-13214.htm",
+    "execution": {
+      "mode": "Isolated JavaScript exact pure function (same function.toString exported to module)",
+      "cases": [
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.02,
+          "result": 0.011126449732833225,
+          "witness": 0.011126449732808541,
+          "error": 2.2184417251165167e-12,
+          "status": "within-reviewed-settlement-limit"
+        },
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.005,
+          "result": 0.011126449732833225,
+          "witness": 0.011126449732808541,
+          "error": 2.2184417251165167e-12,
+          "status": "exceeds-reviewed-settlement-limit"
+        },
+        {
+          "p": 140000,
+          "p0": 20000,
+          "psi": 1.1,
+          "mod": 10000000,
+          "limit": 0.02,
+          "result": 0.01668967459924984,
+          "witness": 0.016689674599212855,
+          "error": 2.215999136949611e-12,
+          "status": "within-reviewed-settlement-limit"
+        },
+        {
+          "p": 100000,
+          "p0": 20000,
+          "psi": 0.9,
+          "mod": 20000000,
+          "limit": 0.02,
+          "result": 0.004551729436159046,
+          "witness": 0.004551729436148949,
+          "error": 2.2184590484368497e-12,
+          "status": "within-reviewed-settlement-limit"
+        }
+      ],
+      "assertions": 18,
+      "rejections": 6,
+      "quadratureIntervals": 1200000,
+      "maxRelativeError": 2.2184590484368497e-12
+    },
+    "pending": "Full asynchronous builder and four-storey two-revision regression, exact native CI. No inferred depth, coefficient, groundwater, differential settlement or real acceptance."
+  },
+  "differentialSettlement20261220": {
+    "base": "392bc240529d0864245f2ac3fcf122d058e74555",
+    "claim": 7871991009,
+    "method": "Explicit reviewed adjacent column-base pairs; same solved combination and verified settlement package, horizontal model centre distance; GB50007-2011 5.3.2–4 and GB55003-2021 4.2.6; explicit limits and sources, no inferred adjacency or connectivity.",
+    "sources": [
+      "https://gf.cabr-fire.com/article-13214.htm",
+      "https://gf.cabr-fire.com/m/article-39173.htm",
+      "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+    ],
+    "execution": {
+      "mode": "Isolated V8 exact pure production function; independent millimetre arithmetic",
+      "cases": [
+        {
+          "a": 0.011,
+          "b": 0.017,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000000000000002,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1
+        },
+        {
+          "a": 0.011,
+          "b": 0.017,
+          "d": 3,
+          "l": 0.001,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.001,
+            "limitDeltaM": 0.003,
+            "ratio": 2.0000000000000004,
+            "status": "exceeds-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 2
+        },
+        {
+          "a": 0.017,
+          "b": 0.011,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.017,
+            "settlementBM": 0.011,
+            "distanceM": 3,
+            "signedDeltaM": -0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000000000000002,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1
+        },
+        {
+          "a": 0.011,
+          "b": 0.011,
+          "d": 2,
+          "l": 0.001,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.011,
+            "distanceM": 2,
+            "signedDeltaM": 0,
+            "deltaM": 0,
+            "relativeSlope": 0,
+            "limitRatio": 0.001,
+            "limitDeltaM": 0.002,
+            "ratio": 0,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 0
+        },
+        {
+          "a": 0.004,
+          "b": 0.014,
+          "d": 5,
+          "l": 0.0021,
+          "result": {
+            "settlementAM": 0.004,
+            "settlementBM": 0.014,
+            "distanceM": 5,
+            "signedDeltaM": 0.01,
+            "deltaM": 0.01,
+            "relativeSlope": 0.002,
+            "limitRatio": 0.0021,
+            "limitDeltaM": 0.010499999999999999,
+            "ratio": 0.9523809523809524,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 0.9523809523809526
+        },
+        {
+          "a": 0.011,
+          "b": 0.017000001,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017000001,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000001000000001,
+            "deltaM": 0.006000001000000001,
+            "relativeSlope": 0.0020000003333333336,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000001666666667,
+            "status": "exceeds-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1.000000166666667
+        }
+      ],
+      "assertions": 24,
+      "rejections": 6,
+      "maxAbsoluteRatioDifference": 4.440892098500626e-16,
+      "initialFailure": "Exactly 6 mm / 3 m / 0.002 computed ratio 1.0000000000000002 and was rejected; no write made. Corrected comparison by eight machine epsilons for representational equality only; explicit 1 nm additional settlement still rejected."
+    },
+    "pending": "Registered four-storey two-revision builder/CSV/missing pair/stale/tampering regression, exact native CI; no geotechnical approval or complete building tilt/interaction."
+  },
+  "settlementPlane20261220": {
+    "base": "f2f0814e54a77ceb2f61602fca614a078386a517",
+    "claim": 7872904601,
+    "method": "Equal weight plane through all explicitly reviewed same-elevation model footing centres, source-bound settlement rows; reference only, nonplanarity separated. GB50007 5.3.2–4: https://gf.cabr-fire.com/article-13214.htm ; GB55003-2021: https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html",
+    "actualIsolatedV8": {
+      "checks": 30,
+      "rejections": 6,
+      "maxAbsoluteError": 1.734723475976807e-18,
+      "results": [
+        {
+          "shift": 0,
+          "warp": 0,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 1.734723475976807e-18,
+          "status": "within-reviewed-plane-reference-limits"
+        },
+        {
+          "shift": 0,
+          "warp": 0.004,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 0.004000000000000002,
+          "status": "nonplanar-settlement-reference"
+        },
+        {
+          "shift": 1000000,
+          "warp": 0,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 1.734723475976807e-18,
+          "status": "within-reviewed-plane-reference-limits"
+        },
+        {
+          "shift": 1000000,
+          "warp": 0.004,
+          "slope": 0.002236067977499789,
+          "maxResidualM": 0.004000000000000002,
+          "status": "nonplanar-settlement-reference"
+        }
+      ]
+    },
+    "pending": "Native complete four-storey two-revision replay, CSV, stale and tamper tests. Solver currently rejects prescribed motions, no settlement feedback implemented; fit is not code tilt or approved design."
+  },
+  "prescribedMotion20261220": {
+    "base": "a79cfdd0583ab19be777bf8faf1423e603d27aae",
+    "main": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+    "claim": 7873792977,
+    "method": "Fixed-base explicit nonzero prescribed frame DOFs; reduced equilibrium Kff uf = Ff - Kfc uc, reactions from complete residual, support work included. Existing default assembly/solve and load combinations retain previous rejection. No simultaneous Winkler foundations; no inference from geotechnical settlement. Reference: https://ceadpx.github.io/finite-element-methods/chapters/05-finite-element-review.html",
+    "actualIsolatedV8": {
+      "checks": 202,
+      "rigidDisplacementErrorM": 5.121012869861858e-18,
+      "rigidEndForceError": 1.8619630282046273e-9,
+      "rigidUnloadedForce": 1.3969838619232178e-9,
+      "differentialCases": [
+        {
+          "loaded": true,
+          "maxDispM": 5.4643789493269423e-17,
+          "maxReactionDifference": 2.3981556296348572e-8,
+          "maxRelativeReactionError": 6.27512169503278e-14,
+          "forceResidual": 3.866980196075278e-15,
+          "momentResidual": 2.5059553795772662e-14,
+          "energyResidual": 8.534681968162515e-15,
+          "structuralEnergyJ": 416.2678459552906,
+          "appliedLoadWorkJ": 21.030000000000012,
+          "prescribedSupportWorkJ": 811.5056919105955,
+          "baseReactionsN": [
+            -359621.429312728,
+            382168.7843174897,
+            -305740.390063663,
+            295193.03505890653
+          ]
+        },
+        {
+          "loaded": false,
+          "maxDispM": 5.5077470362263625e-17,
+          "maxReactionDifference": 2.0721927285194397e-8,
+          "maxRelativeReactionError": 5.479544622540402e-14,
+          "forceResidual": 4.68184755017329e-15,
+          "momentResidual": 2.316492881158181e-14,
+          "energyResidual": 2.0483974853199976e-16,
+          "structuralEnergyJ": 416.2528459552959,
+          "appliedLoadWorkJ": 0,
+          "prescribedSupportWorkJ": 832.5056919105915,
+          "baseReactionsN": [
+            -363621.4293127251,
+            378168.7843174881,
+            -307740.390063663,
+            293193.0350589063
+          ]
+        }
+      ],
+      "environment": "Actual source modules from exact GitHub blobs; ESM imports/exports adapted in isolated V8, JSON clone, UTF-8 and independently self-tested SHA-256 compatibility implementations. Full-row Gaussian elimination shares assembled stiffness, independent solver algorithm not independently generated mesh. No native Node/root CI executed here.",
+      "gitDNS": "Could not resolve host: github.com"
+    },
+    "deliveryFailure": "Initial atomic Git tree preparation stopped because normalized commit response did not expose tree SHA after blobs were created; no branch ref changed. Existing authorized Contents API used with exact per-path old blob and head checks. PR metadata lagged after first write; branch commit and blob readback independently confirmed new head before continuing.",
+    "pending": "Exact native CI including registered wall-plate-frame regression. Two-storey synthetic fixed-base candidate only; no four-storey settlement mapping, soil interaction, engineering acceptance or private project data."
+  },
+  "settlementMotion20261220": {
+    "baseline": "cb417984f0c08e917a28293c74bc904d4f9ffa93",
+    "main": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+    "claim": 7874688175,
+    "method": "Actual isolated V8 execution of remote blob-verified production modules and exact existing four-storey fixture builder. Independent full-row Gaussian solver shares the assembly; no independent geometric FE model. SHA256 and SHA1 self-test abc. Two revisions, two load combinations per revision; compare zero fixed support to explicit vertical settlement, not original Winkler. Missing row isolation, bad mapping, stale receipt and tamper tests executed. No native Node root run; Git DNS failed. No project or professional approval.",
+    "assertions": 1033,
+    "measurements": [
+      {
+        "revision": 1,
+        "caseId": "Base",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0015400000000000606,
+          0.0015400000000000587,
+          0.0006599999999999845,
+          0.000659999999999985
+        ],
+        "maxDisplacementErrorM": 4.3368086899420177e-16,
+        "maxReactionRelativeError": 2.08406918824289e-12,
+        "maxResidual": 3.332541484630027e-13,
+        "maxMomentDeltaNm": 8534.448786621815,
+        "verticalReactionsN": [
+          7465.55121337675,
+          7465.551213372499,
+          16534.4487866289,
+          16534.44878662878
+        ],
+        "motionSHA256": "0649df7b4b5a4313bc4b3bc805e6e564e390435629f18418d227f41ade6eff05"
+      },
+      {
+        "revision": 1,
+        "caseId": "Mixed",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0019800000000001166,
+          0.0019800000000000633,
+          0.0008799999999999766,
+          0.0008800000000000024
+        ],
+        "maxDisplacementErrorM": 4.570996359198887e-16,
+        "maxReactionRelativeError": 1.7123163060158645e-12,
+        "maxResidual": 5.231289635493337e-13,
+        "maxMomentDeltaNm": 10668.060983277705,
+        "verticalReactionsN": [
+          9331.939016711302,
+          9331.939016729128,
+          20668.060983280186,
+          20668.06098328659
+        ],
+        "motionSHA256": "0649df7b4b5a4313bc4b3bc805e6e564e390435629f18418d227f41ade6eff05"
+      },
+      {
+        "revision": 2,
+        "caseId": "Base",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0015400000000001387,
+          0.0015400000000000802,
+          0.0006600000000000024,
+          0.0006600000000000327
+        ],
+        "maxDisplacementErrorM": 7.528699885739343e-16,
+        "maxReactionRelativeError": 2.2979451025133745e-12,
+        "maxResidual": 1.4198821443456132e-13,
+        "maxMomentDeltaNm": 8008.755673549504,
+        "verticalReactionsN": [
+          7991.2443264538115,
+          7991.244326467626,
+          16008.755673540407,
+          16008.755673547625
+        ],
+        "motionSHA256": "c976513d67b3951526c97473dcce14d3e38b03ca3511dec35946cb7a313ad0da"
+      },
+      {
+        "revision": 2,
+        "caseId": "Mixed",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0019800000000002285,
+          0.0019800000000001687,
+          0.0008800000000000593,
+          0.0008800000000000892
+        ],
+        "maxDisplacementErrorM": 9.003214840319629e-16,
+        "maxReactionRelativeError": 2.35030334535554e-12,
+        "maxResidual": 2.016351013305679e-13,
+        "maxMomentDeltaNm": 10010.94459193691,
+        "verticalReactionsN": [
+          9989.05540806706,
+          9989.055408082437,
+          20010.944591925712,
+          20010.94459193386
+        ],
+        "motionSHA256": "c976513d67b3951526c97473dcce14d3e38b03ca3511dec35946cb7a313ad0da"
+      }
+    ],
+    "limitations": "Centred support only, no other vertical restraints, explicit all-support replacement, no coupled soil convergence/contact, no RC update, no private data. Negative vertical reactions remain warnings.",
+    "executionRecovery": "Initial isolated execution passed, but the tool call limit interrupted the script before write. Rechecked unchanged PR and used sequential authorized Contents API writes, not a permission bypass."
+  },
+  "rcSettlementMotionReference20261220": {
+    "method": "Exact remote source modules loaded in isolated V8; actual four-storey frame/wall/plate/footing, two revisions, explicit gross rectangular 400x250 mm section, exact fixed-base motion replays and section inversion; independent composite midpoint strain integration. Original axial-patch equivalent I fixture preserved. Quasi-permanent sensitivity only; no capacity, strength-combination approval, or drawing release.",
+    "baselineHead": "86dfac6df6e8f64a5525cb1bc5dd5ba3bfb85a02",
+    "results": [
+      {
+        "revision": 1,
+        "height": 3,
+        "witnesses": 248,
+        "shiftedWitnesses": 120,
+        "unproven": 8,
+        "maxIndependent": 0.00030948496873933886,
+        "maxResidual": 9.766337827746657e-9,
+        "maxDeltaKNm": 2.8408060592341298,
+        "rows": 256,
+        "rcMotionSHA256": "509a2ecb51188738aec13f1cb69c560d33c82cc44fdb1fb0c7bae2f6b5bdc33b",
+        "csvBytes": 127426
+      },
+      {
+        "revision": 2,
+        "height": 3.2,
+        "witnesses": 248,
+        "shiftedWitnesses": 120,
+        "unproven": 8,
+        "maxIndependent": 0.000129000799231131,
+        "maxResidual": 9.535964041684775e-9,
+        "maxDeltaKNm": 2.6639896603883253,
+        "rows": 256,
+        "rcMotionSHA256": "fc19d44d95fafa2bd07fb8d8cb85b2df57ec4bef7f01d96da7f4680c8b6f6249",
+        "csvBytes": 127800
+      }
+    ],
+    "assertions": 1583,
+    "verifiedModuleCount": 16,
+    "nativeCI": "Not run locally; exact PR CI required.",
+    "nativeGit": "git ls-remote failed DNS for github.com",
+    "executionRecovery": "Actual isolated execution passed its assertions, but tool call limit interrupted before writes. Branch confirmed unchanged and tested source reconstructed from identical addition and test text; sequential authorized Contents API writes with independent blob checks.",
+    "limitations": "Eight shifted end-station demands per revision did not establish equilibrium; not proof of failure or capacity. Only discrete N/Mx/My witnesses. Independent sectional integration shares material law. No full length, shear/torsion capacity, soil contact iteration, design reinforcement, IFC or actual project acceptance."
+  }
+}

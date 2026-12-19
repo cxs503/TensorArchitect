@@ -721,6 +721,8 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
+ let priorBearingReceipt,priorSettlementReceipt,priorDifferentialReceipt;
+ let priorPlaneReceipt,priorMotionReceipt,priorRcMotionReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -827,6 +829,147 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
    near(q.punchingOutside.forceN,.84*p,1e-8);
    assert.ok(Math.abs(q.punchingOutside.firstXNm)<1e-5&&Math.abs(q.punchingOutside.firstYNm)<1e-5);
   }
+
+  // Separate synthetic characteristic load interpretation, not an assertion
+  // that these strength-test loads are service loads in a real project.
+  const {buildFootingBearingReference,verifyFootingBearingReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const bearingConditions=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256:gb.combinationSHA256,correctedBearingPa:30000,loadBasis:'reviewed-characteristic-combination',grossGravityComplete:true,source:'Explicit public synthetic characteristic load and corrected bearing reference value'}));
+  const bearing=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions);
+  const bearingReceipt={bearingSHA256:bearing.bearingSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal((await verifyFootingBearingReference(bearing,bearingReceipt)).fileCount,1);
+  assert.equal(bearing.report.rows.length,8);
+  assert.ok(bearing.report.rows.every(q=>q.status==='within-two-bearing-limits'));
+  assert.equal(bearing.report.engineeringApproved,false);
+  assert.equal(bearing.report.quantityRelease,false);
+  for(const q of bearing.report.rows){
+   const n=['F0','F1'].includes(q.footingId)?8000:4000,p=n*(q.caseId==='Mixed'?1.5:1)+n;
+   near(q.meanPa,p,1e-8);near(q.maxPa,p,1e-8);near(q.minPa,p,1e-8);
+   near(q.grossReactionN,p,1e-8);near(q.meanRatio,p/30000,1e-10);
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const bearingPartial=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions.slice(0,-1));
+  assert.equal(bearingPartial.report.rows.filter(q=>q.status==='missing-reviewed-bearing-conditions').length,1);
+  assert.equal(bearingPartial.report.rows.filter(q=>q.status==='within-two-bearing-limits').length,7);
+  const bearingOver=await buildFootingBearingReference(gross,gb,ga,ledgers,bearingConditions.map((c,i)=>i?c:{...c,correctedBearingPa:100}));
+  assert.equal(bearingOver.report.rows.filter(q=>q.status==='exceeds-bearing-limit').length,1);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],loadBasis:'reviewed-basic-combination'}]),/characteristic combination/);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],grossGravityComplete:false}]),/complete gross gravity/);
+  await assert.rejects(()=>buildFootingBearingReference(gross,gb,ga,ledgers,[{...bearingConditions[0],combinationSHA256:'0'.repeat(64)}]),/Stale or unknown bearing/);
+  const bearingTampered=structuredClone(bearing);bearingTampered.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingBearingReference(bearingTampered,bearingReceipt),/Stale or mismatched/);
+  if(priorBearingReceipt)await assert.rejects(()=>verifyFootingBearingReference(bearing,priorBearingReceipt),/Stale or mismatched/);
+  priorBearingReceipt=bearingReceipt;
+  // Separate synthetic quasi-permanent interpretation; no real load classification inferred.
+  const {buildFootingSettlementReference,verifyFootingSettlementReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const settlementConditions=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256:gb.combinationSHA256,loadBasis:'reviewed-quasi-permanent-combination',grossGravityComplete:true,initialOverburdenPa:2000,layers:[{bottomDepthM:1,compressionModulusPa:1e7,meanInfluence:.8,source:src},{bottomDepthM:3,compressionModulusPa:2e7,meanInfluence:.4,source:src}],psi:1.1,depthM:3,limitM:.01,source:'Explicit synthetic quasi-permanent load and soil profile, no project design'}));
+  const settlement=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions);
+  const settlementReceipt={settlementSHA256:settlement.settlementSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal((await verifyFootingSettlementReference(settlement,settlementReceipt)).fileCount,1);
+  assert.equal(settlement.report.rows.length,8);
+  for(const q of settlement.report.rows){
+   const n=['F0','F1'].includes(q.footingId)?8000:4000,p=n*(q.caseId==='Mixed'?1.5:1)+n;
+   near(q.settlementM,1.1*(p-2000)*(.8/1e7+.4/2e7),1e-8);
+   assert.equal(q.status,'within-reviewed-settlement-limit');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const settlementPartial=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions.slice(0,-1));
+  assert.equal(settlementPartial.report.rows.filter(q=>q.status==='missing-reviewed-settlement-conditions').length,1);
+  const settlementOver=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions.map((c,i)=>i?c:{...c,limitM:1e-8}));
+  assert.equal(settlementOver.report.rows.filter(q=>q.status==='exceeds-reviewed-settlement-limit').length,1);
+  await assert.rejects(()=>buildFootingSettlementReference(gross,gb,ga,ledgers,[{...settlementConditions[0],loadBasis:'reviewed-characteristic-combination'}]),/quasi-permanent/);
+  const settlementBroken=structuredClone(settlement);settlementBroken.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementReference(settlementBroken,settlementReceipt),/Stale or mismatched/);
+  if(priorSettlementReceipt)await assert.rejects(()=>verifyFootingSettlementReference(settlement,priorSettlementReceipt),/Stale or mismatched/);
+  priorSettlementReceipt=settlementReceipt;
+
+  // Explicit reviewed adjacency; model distance is checked, never used to infer connections.
+  const {buildFootingDifferentialSettlementReference,verifyFootingDifferentialSettlementReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const pairs=[[0,3,.0005],[1,2,.001]].map(([a,b,limitRatio],i)=>({pairId:'PAIR'+i,footingAId:'F'+a,objectAId:'OF'+a,footingBId:'F'+b,objectBId:'OF'+b,combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,basis:'reviewed-adjacent-column-bases',source:'Explicit synthetic pair assignment; not inferred from plan',limitRatio,limitSource:'Synthetic reviewed comparison limit only'}));
+  const differential=await buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,pairs);
+  const differentialReceipt={...settlementReceipt,differentialSHA256:differential.differentialSHA256};
+  assert.equal((await verifyFootingDifferentialSettlementReference(differential,differentialReceipt)).fileCount,1);
+  assert.equal(differential.report.rows.length,4);
+  for(const q of differential.report.rows){
+   const ds=1.1*4000*(q.caseId==='Mixed'?2.5:2)*(.8/1e7+.4/2e7);
+   near(q.distanceM,2,1e-12);near(q.deltaM,ds,1e-8);near(q.relativeSlope,ds/2,1e-8);
+   assert.equal(q.status,q.pairId==='PAIR0'&&q.caseId==='Mixed'?'exceeds-reviewed-differential-limit':'within-reviewed-differential-limit');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+   assert.equal(q.endpointAStatus,'within-reviewed-settlement-limit');
+   assert.equal(q.endpointBStatus,'within-reviewed-settlement-limit');
+  }
+  assert.equal(differential.report.engineeringApproved,false);
+  const partialDifferential=await buildFootingDifferentialSettlementReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},pairs.map(p=>({...p,settlementSHA256:settlementPartial.settlementSHA256})));
+  assert.equal(partialDifferential.report.rows.filter(q=>q.status==='missing-or-unsupported-endpoint-settlement').length,1);
+  assert.ok(partialDifferential.report.rows.filter(q=>q.status==='missing-or-unsupported-endpoint-settlement').every(q=>q.deltaM===undefined));
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[{...pairs[0],objectAId:'wrong'}]),/mismatched differential endpoint/);
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[pairs[0],{...pairs[0],pairId:'reverse',footingAId:pairs[0].footingBId,objectAId:pairs[0].objectBId,footingBId:pairs[0].footingAId,objectBId:pairs[0].objectAId}]),/重复/);
+  await assert.rejects(()=>buildFootingDifferentialSettlementReference(gross,settlement,settlementReceipt,[{...pairs[0],settlementSHA256:'0'.repeat(64)}]),/Stale differential condition/);
+  const diffBroken=structuredClone(differential);diffBroken.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingDifferentialSettlementReference(diffBroken,differentialReceipt),/Stale or mismatched/);
+  if(priorDifferentialReceipt)await assert.rejects(()=>verifyFootingDifferentialSettlementReference(differential,priorDifferentialReceipt),/Stale or mismatched/);
+  priorDifferentialReceipt=differentialReceipt;
+
+  const {buildFootingSettlementPlaneReference,verifyFootingSettlementPlaneReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const planeCondition={footings:gross.results[0].request.model.footings.map(f=>({footingId:f.id,objectId:f.objectId})),combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,basis:'reviewed-all-model-footing-centres',source:src,limitSlope:.0005,limitResidualM:.00001,limitSource:src};
+  const plane=await buildFootingSettlementPlaneReference(gross,settlement,settlementReceipt,planeCondition);
+  const planeReceipt={...settlementReceipt,planeSHA256:plane.planeSHA256};
+  assert.equal((await verifyFootingSettlementPlaneReference(plane,planeReceipt)).fileCount,1);
+  assert.equal(plane.report.rows.length,2);
+  for(const q of plane.report.rows){
+   const ds=1.1*4000*(q.caseId==='Mixed'?2.5:2)*(.8/1e7+.4/2e7);
+   assert.equal(q.footingCount,4);assert.equal(q.computedCount,4);
+   near(q.slope,ds/2,1e-8);assert.ok(q.maxResidualM<1e-10);
+   assert.equal(q.status,q.caseId==='Mixed'?'exceeds-reviewed-plane-slope-limit':'within-reviewed-plane-reference-limits');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const planePartial=await buildFootingSettlementPlaneReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},{...planeCondition,settlementSHA256:settlementPartial.settlementSHA256});
+  assert.equal(planePartial.report.rows.filter(q=>q.status==='incomplete-settlement-plane-input').length,1);
+  assert.ok(planePartial.report.rows.filter(q=>q.status==='incomplete-settlement-plane-input').every(q=>q.slope===undefined));
+  await assert.rejects(()=>buildFootingSettlementPlaneReference(gross,settlement,settlementReceipt,{...planeCondition,footings:planeCondition.footings.slice(0,3)}),/Incomplete reviewed/);
+  const brokenPlane=structuredClone(plane);brokenPlane.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementPlaneReference(brokenPlane,planeReceipt),/Stale or mismatched/);
+  if(priorPlaneReceipt)await assert.rejects(()=>verifyFootingSettlementPlaneReference(plane,priorPlaneReceipt),/Stale or mismatched/);
+  priorPlaneReceipt=planeReceipt;
+
+  // Explicitly replace the reviewed centred spring bases for a separate
+  // fixed-base sensitivity analysis; preserve loads, compare to zero motion.
+  const {buildFootingSettlementMotionReference,verifyFootingSettlementMotionReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const motionCondition={basis:'reviewed-fixed-base-vertical-motion-replacement',source:src,combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,supports:gross.results[0].request.model.footings.map(f=>({footingId:f.id,objectId:f.objectId,nodeId:f.nodeId,source:src}))};
+  const motion=await buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,motionCondition);
+  const motionReceipt={...settlementReceipt,motionSHA256:motion.motionSHA256};
+  assert.equal((await verifyFootingSettlementMotionReference(motion,motionReceipt)).fileCount,1);
+  assert.equal(motion.report.cases.length,2);
+  assert.equal(motion.report.rows.length,2*32*12);
+  for(const c of motion.report.cases){
+   assert.equal(c.status,'fixed-base-motion-sensitivity-only');assert.equal(c.members.length,32);assert.equal(c.reactions.length,4);
+   assert.equal(c.zeroRequest.model.footings.length,0);assert.equal(c.motionRequest.model.footings.length,0);
+   assert.deepEqual(c.zeroRequest.model.frame.loadCases,c.motionRequest.model.frame.loadCases);
+   assert.ok(c.members.some(m=>m.delta.some(x=>Math.abs(x)>100)));
+   const a=await assembleMultiSurfaceFrameSystem(c.zeroRequest),ref=motionRowReference(a,c.motionRequest);
+   const u=c.shifted.frameNodes.flatMap(n=>n.displacement),reactions=c.shifted.frameNodes.flatMap(n=>n.reaction);
+   assert.ok(Math.max(...u.map((v,i)=>Math.abs(v-ref.u[i])))<1e-10);
+   assert.ok(Math.max(...reactions.map((v,i)=>Math.abs(v-ref.reaction[i])))/Math.max(1,...ref.reaction.map(Math.abs))<1e-8);
+   for(const q of c.binding.endpoints)near(c.shifted.frameNodes.find(n=>n.id===q.nodeId).displacement[2],-q.settlementM,1e-12);
+   assert.ok(Math.max(c.shifted.execution.freeBackwardError,c.shifted.execution.forceResidual,c.shifted.execution.momentResidual,c.shifted.execution.energyResidual)<=1e-8);
+  }
+  const motionPartial=await buildFootingSettlementMotionReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},{...motionCondition,settlementSHA256:settlementPartial.settlementSHA256});
+  assert.equal(motionPartial.report.cases.filter(c=>c.status==='incomplete-settlement-motion-input').length,1);
+  assert.equal(motionPartial.report.rows.length,32*12);
+  await assert.rejects(()=>buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,{...motionCondition,supports:motionCondition.supports.slice(0,3)}),/Incomplete reviewed/);
+  await assert.rejects(()=>buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,{...motionCondition,supports:motionCondition.supports.map((q,i)=>i?q:{...q,nodeId:'unknown'})}),/mismatched/);
+  const brokenMotion=structuredClone(motion);brokenMotion.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementMotionReference(brokenMotion,motionReceipt),/Stale or mismatched/);
+  if(priorMotionReceipt)await assert.rejects(()=>verifyFootingSettlementMotionReference(motion,priorMotionReceipt),/Stale or mismatched/);
+  priorMotionReceipt=motionReceipt;
+  priorRcMotionReceipt=(await checkFourStoreySettlementRc(build,height,revision,priorRcMotionReceipt)).receipt;
+  console.log('Four-floor settlement motion reference',JSON.stringify({revision,motionSHA256:motion.motionSHA256,rows:motion.report.rows.length,cases:motion.report.cases.map(c=>({caseId:c.caseId,execution:c.shifted.execution,negativeVerticalReactions:c.reactions.filter(v=>v.negativeVerticalReaction).length}))}));
+
+
+  console.log('Four-floor reviewed differential settlement reference',JSON.stringify({revision,rows:differential.report.rows.map(q=>({pairId:q.pairId,caseId:q.caseId,deltaM:q.deltaM,relativeSlope:q.relativeSlope,status:q.status})),differentialSHA256:differential.differentialSHA256}));
+
+
+  console.log('Four-floor gross bearing reference',JSON.stringify({revision,rows:bearing.report.rows.length,bearingSHA256:bearing.bearingSHA256}));
+
   const missing=await buildFootingNetCutHandoff(gross,gb,ga,ledgers.slice(0,-1));
   assert.equal(missing.records.length,7);assert.equal(missing.coverage.filter(v=>v.status==='missing-reviewed-gravity-and-cut-ledger').length,1);
   await assert.rejects(()=>buildFootingNetCutHandoff(gross,gb,ga,[{...ledgers[0],selfWeightFactor:2}]),/not represented exactly/);
@@ -859,6 +1002,11 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
     near(a.flexureResistanceNm,.9*360e6*d*As,1e-10);
     near(a.shearResistanceN,.7*1.4e6*d,1e-10);
     near(a.punchingDemandUpperN,.4*p,1e-8);near(a.punchingResistanceN,.7*1.4e6*(.2+dp)*dp,1e-10);
+    const sideArea=(1-(.2+2*dp)**2)/4;
+    near(a.punchingSideAreaM2,sideArea,1e-10);near(a.punchingSideIntegratedN,sideArea*p,1e-8);
+    near(a.punchingSideMaxPressureN,sideArea*p,1e-8);
+    near(a.punchingSideReferenceRatio,sideArea*p/a.punchingResistanceN,1e-10);
+    assert.ok(a.punchingSideMaxPressureN<=a.punchingDemandUpperN);
    }
   }
   const partialStrength=await buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.slice(0,-1));
@@ -881,6 +1029,8 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   assert.ok(screened.report.coverage.every(h=>h.screenedCases===2&&h.requiredCases===2&&h.strengthStatus==='within-reference-limits'&&h.referenceStatus==='editable-pressure-component-reference'));
   const screenedCalc=JSON.parse(screened.files.find(f=>f.name==='footing-strength/calculation.json').content);
   assert.deepEqual(screenedCalc.strength,strength);
+  assert.ok(screened.files.find(f=>f.name==='footing-strength/screen.csv').content.includes('punchingSideAreaM2'));
+  assert.ok(screened.files.find(f=>f.name==='footing-strength/calculation.html').content.includes('Side integrated N (witness)'));
   assert.equal(screened.report.strengthSHA256,await hashJSON(strength));
   for(const h of screened.report.coverage){
    const geometry=JSON.parse(screened.files.find(f=>h.fileNames.includes(f.name)&&f.name.endsWith('/geometry.json')).content);
@@ -960,3 +1110,181 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   }
  }
 });
+
+// Independent non-square pressure partition and invalid geometry regression.
+test('fully internal punching cone side areas and affine resultants',async()=>{
+ const {evaluateInternalPunchingSideAreas}=await import('../../dist/core/structural-detailing/footing-strength-screen.js');
+ const L=2,B=3,cone=[-.45,.45,-.55,.55],q0=10000,ax=1100,ay=-1300;
+ const corners=[-1,1].flatMap(x=>[-1,1].map(y=>q0+ax*x*L/2+ay*y*B/2));
+ const rows=evaluateInternalPunchingSideAreas(L,B,cone,corners);
+ for(let i=0;i<4;i++){
+  const end=i<2?L/2:B/2,start=i<2?cone[1]:cone[3],n=100000,ds=(end-start)/n,sign=i%2?1:-1;
+  let area=0,force=0;
+  for(let j=0;j<n;j++){
+   const u=start+(j+.5)*ds,w=2*Math.min(i<2?B/2:L/2,(i<2?cone[3]:cone[1])+u-start);
+   area+=w*ds;force+=w*ds*(q0+sign*u*(i<2?ax:ay));
+  }
+  near(rows[i].areaM2,area,1e-8);near(rows[i].integratedNetForceN,force,1e-8);
+  assert.ok(rows[i].integratedNetForceN<=rows[i].maximumPressureDemandN);
+ }
+ near(rows.reduce((s,r)=>s+r.areaM2,0),L*B-.9*1.1,1e-10);
+ near(rows.reduce((s,r)=>s+r.integratedNetForceN,0),q0*(L*B-.9*1.1),1e-8);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,[-1,.45,-.55,.55],corners),/internal/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,[-.4,.45,-.55,.55],corners),/Centred/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,1,1,2]),/Affine/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,0,1,1]),/Invalid/);
+});
+
+test('characteristic gross bearing pressures: independent force/moment and invalid inputs',async()=>{
+ const {evaluateFootingBearingPressure}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const q=evaluateFootingBearingPressure(2,3,[70000,100000,100000,130000],600000,110000);
+ near(q.meanPa,600000/6,1e-10);
+ near(q.maxPa,600000/6+30000/(3*2**2/6)+45000/(2*3**2/6),1e-10);
+ assert.equal(q.status,'within-two-bearing-limits');
+ const peak=evaluateFootingBearingPressure(2,3,[70000,100000,100000,130000],600000,105000);
+ assert.equal(peak.meanWithinLimit,true);assert.equal(peak.maxWithinLimit,false);
+ assert.equal(peak.status,'exceeds-bearing-limit');
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[0,1,1,2],6,100),/full-contact/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[1,2,3,5],16.5,100),/Affine/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],500,100),/resultant mismatch/);
+ assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],600,0),/positive|Positive/);
+});
+
+test('layered settlement reference independent exponential stress quadrature and rejection',async()=>{
+ const {evaluateFootingLayerSettlement}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const z=[1,3,5],mods=[1e7,2e7,3e7],layers=z.map((d,i)=>({bottomDepthM:d,compressionModulusPa:mods[i],meanInfluence:2*(1-Math.exp(-d/2))/d,source:src}));
+ const q=evaluateFootingLayerSettlement(2,3,[100000,100000,100000,100000],600000,20000,layers,1.1,5,.02);
+ let ref=0,prev=0;
+ for(let i=0;i<z.length;i++){const dz=(z[i]-prev)/100000;for(let j=0;j<100000;j++)ref+=80000*Math.exp(-(prev+(j+.5)*dz)/2)/mods[i]*dz;prev=z[i];}
+ near(q.settlementM,1.1*ref,1e-8);
+ assert.equal(q.status,'within-reviewed-settlement-limit');
+ assert.equal(evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,20000,layers,1.1,5,.005).status,'exceeds-reviewed-settlement-limit');
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,[70000,100000,100000,130000],600000,20000,layers,1.1,5,.02),/Uniform gross/);
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,100000,layers,1.1,5,.02),/unloading/);
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,20000,layers,1.1,6,.02),/depth/);
+});
+
+test('explicit adjacent foundation differential settlement: independent millimetre reference and invalid inputs',async()=>{
+ const {evaluateFootingDifferentialSettlement}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ for(const [a,b,d,l] of [[.011,.017,3,.002],[.011,.017,3,.001],[.017,.011,3,.002],[.011,.011,2,.001],[.004,.014,5,.0021],[.011,.017000001,3,.002]]){
+  const q=evaluateFootingDifferentialSettlement(a,b,d,l),mm=Math.abs(b*1000-a*1000);
+  if(mm===0)assert.equal(q.ratio,0);else near(q.ratio,mm/(l*d*1000),1e-12);
+  assert.equal(q.status,mm<=l*d*1000?'within-reviewed-differential-limit':'exceeds-reviewed-differential-limit');
+  assert.equal(q.engineeringApproved,false);
+ }
+ for(const x of [[-1,0,2,.002],[0,0,0,.002],[0,0,2,0],[NaN,0,2,.002],[0,1,1e-320,.002],[0,0,Infinity,.002]])assert.throws(()=>evaluateFootingDifferentialSettlement(...x),/Invalid|Nonfinite/);
+});
+
+test('whole-model settlement plane: analytic affine and orthogonal warp references',async()=>{
+ const {evaluateFootingSettlementPlane}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const xy=[[-2,-3],[2,-3],[2,3],[-2,3]], make=(warp=0,shift=0)=>xy.map(([x,y])=>({xM:x+shift,yM:y-shift,settlementM:.02+.001*x-.002*y+warp*Math.sign(x*y)}));
+ for(const shift of [0,1e6])for(const warp of [0,.004]){
+  const q=evaluateFootingSettlementPlane(make(warp,shift),.003,.002);
+  near(q.slopeX,.001,1e-10);near(q.slopeY,-.002,1e-10);near(q.slope,Math.sqrt(5)*.001,1e-10);
+  assert.ok(Math.abs(q.maxResidualM-warp)<1e-12);assert.ok(Math.abs(q.rmsResidualM-warp)<1e-12);
+  assert.equal(q.status,warp?'nonplanar-settlement-reference':'within-reviewed-plane-reference-limits');
+  assert.equal(q.engineeringApproved,false);
+ }
+ assert.equal(evaluateFootingSettlementPlane(make(),.001,.002).status,'exceeds-reviewed-plane-slope-limit');
+ for(const p of [[],make().slice(0,2),[...make().slice(0,3),make()[0]],make().map(p=>({...p,yM:0})),make().map(p=>({...p,settlementM:-1}))])assert.throws(()=>evaluateFootingSettlementPlane(p,.003,.002),/required|Duplicate|Degenerate|Invalid/);
+ assert.throws(()=>evaluateFootingSettlementPlane(make(),0,.002),/positive limits/);
+});
+
+import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFramePrescribedMotion} from '../../dist/core/structural/multi-surface-frame.js';
+async function motionReferenceFixture(shifts,loaded=true){
+ const p=multiFixture();p.model.footings=[];
+ p.model.frame.nodes.filter(n=>n.id.startsWith('B')).forEach((n,i)=>{n.prescribed=[0,0,shifts[i],0,0,0];});
+ if(!loaded){p.model.frame.loadCases[0].nodalLoads=[];p.model.plates.forEach(x=>x.model.elements.forEach(e=>e.pressurePa=0));}
+ p.expectedModelSHA256=await hashJSON(p.model);return p;
+}
+// Independent full-row constrained Gaussian elimination (not the production reduced SPD solve).
+function motionRowReference(a,p){
+ const n=a.nd,known=new Map();p.model.frame.nodes.forEach((node,i)=>node.restraints.forEach((v,j)=>{if(v)known.set(6*i+j,node.prescribed?.[j]??0);}));
+ for(let i=6*p.model.frame.nodes.length;i<n;i++)if(a.fixed[i])known.set(i,0);
+ const mat=a.S.map((row,i)=>{const v=known.has(i)?Array.from({length:n},(_,j)=>i===j?1:0):Array.from(row);const rhs=known.has(i)?known.get(i):a.F[i];const scale=Math.max(...v.map(Math.abs));return [...v.map(x=>x/scale),rhs/scale];});
+ for(let k=0;k<n;k++){let q=k;for(let i=k+1;i<n;i++)if(Math.abs(mat[i][k])>Math.abs(mat[q][k]))q=i;assert.ok(Math.abs(mat[q][k])>1e-14);[mat[k],mat[q]]=[mat[q],mat[k]];for(let i=k+1;i<n;i++){const f=mat[i][k]/mat[k][k];for(let j=k;j<=n;j++)mat[i][j]-=f*mat[k][j];}}
+ const u=Array(n).fill(0);for(let i=n-1;i>=0;i--)u[i]=(mat[i][n]-mat[i].slice(i+1,n).reduce((s,x,j)=>s+x*u[i+1+j],0))/mat[i][i];
+ const reaction=a.S.map((row,i)=>known.has(i)?row.reduce((s,x,j)=>s+x*u[j],-a.F[i]):0);return {u,reaction};
+}
+async function checkMultiSurfacePrescribedMotion(){
+ const zero=await motionReferenceFixture([0,0,0,0]),old=await solveMultiSurfaceFrame(zero),uniform=await motionReferenceFixture([-.003,-.003,-.003,-.003]),shifted=await solveMultiSurfaceFramePrescribedMotion(uniform);
+ let rigidDisplacementErrorM=0,rigidEndForceError=0;
+ for(let i=0;i<old.frameNodes.length;i++)for(let j=0;j<6;j++)rigidDisplacementErrorM=Math.max(rigidDisplacementErrorM,Math.abs(shifted.frameNodes[i].displacement[j]-old.frameNodes[i].displacement[j]-(j===2?-.003:0)));
+ for(let i=0;i<old.frameMembers.length;i++)for(let j=0;j<12;j++)rigidEndForceError=Math.max(rigidEndForceError,Math.abs(shifted.frameMembers[i].localEndForces[j]-old.frameMembers[i].localEndForces[j]));
+ assert.ok(rigidDisplacementErrorM<1e-10);assert.ok(rigidEndForceError<1e-4);assert.equal(shifted.status,'candidate-static-prescribed-support');
+ const cases=[];for(const loaded of [true,false]){
+  const p=await motionReferenceFixture([-.002,-.001,-.003,-.0015],loaded),z=structuredClone(p);z.model.frame.nodes.forEach(n=>{if(n.prescribed)n.prescribed=n.prescribed.map(()=>0);});z.expectedModelSHA256=await hashJSON(z.model);
+  const a=await assembleMultiSurfaceFrameSystem(z),ref=motionRowReference(a,p),res=await solveMultiSurfaceFramePrescribedMotion(p);
+  const disp=res.frameNodes.flatMap(n=>n.displacement),reactions=res.frameNodes.flatMap(n=>n.reaction),maxDisp=Math.max(...disp.map((v,i)=>Math.abs(v-ref.u[i]))),maxReaction=Math.max(...reactions.map((v,i)=>Math.abs(v-ref.reaction[i]))),scale=Math.max(1,...ref.reaction.map(Math.abs));
+  assert.ok(maxDisp<1e-10);assert.ok(maxReaction/scale<1e-8);assert.ok(Math.max(res.execution.freeBackwardError,res.execution.forceResidual,res.execution.momentResidual,res.execution.energyResidual)<=1e-8);
+  assert.ok(res.frameMembers.some((m,i)=>Math.max(...m.localEndForces.map((v,j)=>Math.abs(v-(loaded?old.frameMembers[i].localEndForces[j]:0))))>100));assert.equal(res.engineeringApproved,false);assert.equal(res.readyForConstruction,false);
+  assert.notEqual(res.modelSHA256,old.modelSHA256);assert.equal(res.prescribedSupports.length,4);
+  for(const s of res.surfaces)for(const n of s.nodes){const c=s.connections.find(x=>x.surfaceNodeId===n.id);if(c){const f=res.frameNodes.find(x=>x.id===c.frameNodeId);assert.ok(Math.abs(n.localDisplacement[s.type==='plate'?0:1]-(s.type==='plate'?-1:1)*f.displacement[2])<1e-12);}}
+  cases.push({loaded,maxDisp,maxReaction,maxRelativeReactionError:maxReaction/scale,execution:res.execution,baseReactionsN:res.frameNodes.filter(n=>n.id.startsWith('B')).map(n=>n.reaction[2]),maxMemberForce:Math.max(...res.frameMembers.flatMap(m=>m.localEndForces.map(Math.abs)))});
+  p.model.frame.nodes[0].prescribed[2]-=.001;await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(p),/binding/);
+ }
+ const noLoad=await motionReferenceFixture([-.003,-.003,-.003,-.003],false),rigid=await solveMultiSurfaceFramePrescribedMotion(noLoad),rigidUnloadedForce=Math.max(...rigid.frameMembers.flatMap(m=>m.localEndForces.map(Math.abs)));assert.ok(rigidUnloadedForce<1e-4);
+ await assert.rejects(()=>solveMultiSurfaceFrame(uniform),/prescribed motion/);await assert.rejects(()=>assembleMultiSurfaceFrameSystem(uniform),/prescribed motion/);
+ const soil=multiFixture();soil.model.frame.nodes[0].prescribed=[0,0,-.001,0,0,0];soil.expectedModelSHA256=await hashJSON(soil.model);await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(soil),/without Winkler/);
+ const invalid=await motionReferenceFixture([0,0,0,0]);invalid.model.frame.nodes.find(n=>n.id==='T0').prescribed=[0,0,-.001,0,0,0];invalid.expectedModelSHA256=await hashJSON(invalid.model);await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(invalid));
+ return {rigidDisplacementErrorM,rigidEndForceError,rigidUnloadedForce,cases};
+}
+test('explicit fixed-base support motion: rigid translations, differential motion independent full-row solve, shared compatibility, stale and Winkler rejection',async()=>{console.log('prescribed motion reference',await checkMultiSurfacePrescribedMotion());});
+
+async function checkFourStoreySettlementRc(build,height,revision,prior){
+ const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
+ const {buildFootingSettlementReference,buildFootingSettlementMotionReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const {buildRcSettlementMotionReference,verifyRcSettlementMotionReference}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
+ const G=await build(height,revision,1),Q=await build(height,revision,2);
+ // Separate fixture: existing axial patch uses non-rectangular equivalent I.
+ // Keep its original regression unchanged; explicitly bind a 400x250 section here.
+ for(const p of [G,Q]){
+  const s=p.model.frame.sections[0];s.A=.4*.25;s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;
+  for(const [i,f] of p.model.footings.entries())p.model.frame.loadCases[0].nodalLoads.push({nodeId:f.nodeId,forces:[0,0,i<2?-8000:-4000],moments:[0,0,0]});
+  p.expectedModelSHA256=await hashJSON(p.model);
+ }
+ const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:G},{id:'Q',source:src,request:Q}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:src,factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
+ const gross=await solveMultiSurfaceLoadCombinations(request),combinationSHA256=await hashJSON(gross),binding={sourceRevision:revision,sourceModelSHA256:gross.sourceModelSHA256,combinationSHA256};
+ const assignments=G.model.footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,supportMemberId:'C1_'+i,faceOffsetsM:[-.125,.125,-.2,.2],source:src,combinationSHA256}));
+ const ledgers=gross.results.flatMap(e=>G.model.footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,caseId:e.id,caseModelSHA256:e.result.modelSHA256,combinationSHA256,thicknessM:i<2?.4:.2,unitWeightNPerM3:20000,selfWeightFactor:1,otherUniformDownPa:0,shearOffsetsM:[-.25,.25,-.25,.25],punchingBoundsM:[-.2,.2,-.24,.24],source:src})));
+ const soil=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256,loadBasis:'reviewed-quasi-permanent-combination',grossGravityComplete:true,initialOverburdenPa:2000,layers:[{bottomDepthM:1,compressionModulusPa:1e7,meanInfluence:.8,source:src},{bottomDepthM:3,compressionModulusPa:2e7,meanInfluence:.4,source:src}],psi:1.1,depthM:3,limitM:.01,source:src}));
+ async function getMotion(conditions){
+  const settlement=await buildFootingSettlementReference(gross,binding,assignments,ledgers,conditions),receipt={combinationSHA256,settlementSHA256:settlement.settlementSHA256};
+  const motion=await buildFootingSettlementMotionReference(gross,settlement,receipt,{basis:'reviewed-fixed-base-vertical-motion-replacement',source:src,...receipt,supports:G.model.footings.map(f=>({footingId:f.id,objectId:f.objectId,nodeId:f.nodeId,source:src}))});
+  return {motion,expected:{...receipt,motionSHA256:motion.motionSHA256}};
+ }
+ const {motion,expected}=await getMotion(soil);
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:20,depthMm:20,source:src}))};
+ const members=G.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const condition={basis:'reviewed-quasi-permanent-settlement-sensitivity-only',source:src,motionSHA256:motion.motionSHA256,members};
+ const pkg=await buildRcSettlementMotionReference(motion,expected,condition),receipt={sourceRevision:revision,sourceModelSHA256:gross.sourceModelSHA256,motionSHA256:motion.motionSHA256,rcMotionSHA256:pkg.rcMotionSHA256};
+ assert.equal(pkg.report.records.length,256);assert.equal(pkg.report.coverage.length,64);
+ assert.equal((await verifyRcSettlementMotionReference(pkg,receipt)).fileCount,1);
+ assert.equal(pkg.report.readyForConstruction,false);assert.equal(pkg.report.quantityRelease,false);
+ let maxIndependent=0,maxResidual=0,witnesses=0,shiftedWitnesses=0,maxDeltaKNm=0;
+ for(const row of pkg.report.records){
+  const a=row.frameActionsSI;
+  assert.ok(Math.abs(row.demand.axialKN+a.N/1000)<1e-10);
+  assert.ok(Math.abs(row.demand.momentXKNm+a.My/1000)<1e-10);
+  assert.ok(Math.abs(row.demand.momentYKNm-a.Mz/1000)<1e-10);
+  if(row.state==='settled-motion'){
+   const zero=pkg.report.records.find(v=>v.caseId===row.caseId&&v.memberId===row.memberId&&v.station===row.station&&v.state==='zero-motion');
+   maxDeltaKNm=Math.max(maxDeltaKNm,Math.abs(row.demand.momentXKNm-zero.demand.momentXKNm),Math.abs(row.demand.momentYKNm-zero.demand.momentYKNm));
+  }
+  if(!row.sectionalCheck.converged){assert.equal(row.sectionalCheck.witness,null);continue;}
+  witnesses++;if(row.state==='settled-motion')shiftedWitnesses++;
+  const demand=[row.demand.axialKN,row.demand.momentXKNm,row.demand.momentYKNm],ind=rcIndependent(section,row.sectionalCheck.witness.strain,160);
+  maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-demand[i])/Math.max(1,Math.abs(demand[i]))));
+  maxResidual=Math.max(maxResidual,row.sectionalCheck.maxScaledResidual);
+ }
+ assert.ok(witnesses>0&&shiftedWitnesses>0&&maxDeltaKNm>.1);assert.ok(maxIndependent<.003);assert.ok(maxResidual<=1e-8);
+ assert.equal(pkg.file.content.trimEnd().split('\r\n').length,257);
+ const altered=structuredClone(pkg);altered.file.content+='tamper';await assert.rejects(()=>verifyRcSettlementMotionReference(altered,receipt),/Stale or mismatched/);
+ if(prior)await assert.rejects(()=>verifyRcSettlementMotionReference(pkg,prior),/Stale or mismatched/);
+ await assert.rejects(()=>buildRcSettlementMotionReference(motion,expected,{...condition,basis:'reviewed-basic-combination'}),/sensitivity only/);
+ await assert.rejects(()=>buildRcSettlementMotionReference(motion,expected,{...condition,members:[{...members[0],objectId:'wrong'}]}),/identity mismatch/);
+ const partial=await getMotion(soil.slice(0,-1)),p=await buildRcSettlementMotionReference(partial.motion,partial.expected,{...condition,motionSHA256:partial.motion.motionSHA256,members:members.slice(0,1)});
+ assert.equal(p.report.records.length,4);assert.equal(p.report.coverage.filter(x=>x.status==='missing-explicit-section-mapping').length,31);assert.equal(p.report.coverage.filter(x=>x.status==='missing-settlement-motion').length,1);
+ const stats={revision,height,witnesses,shiftedWitnesses,unproven:256-witnesses,maxIndependent,maxResidual,maxDeltaKNm,rows:pkg.report.records.length,rcMotionSHA256:pkg.rcMotionSHA256,csvBytes:pkg.file.bytes};
+ console.log('Four-storey RC settlement sensitivity',JSON.stringify(stats));return {receipt,stats};
+}
