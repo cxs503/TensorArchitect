@@ -349,3 +349,81 @@ test('explicit and derived witness modes cannot be mixed and cross-floor source 
  assert.ok(r.rooms[2].sourceEvidenceIssues.some(i=>i.code==='room-source-level-frame-mismatch'));
  assert.equal(r.rooms[3].sourceEvidenceStatus,'reviewable-source-evidence');
 });
+
+const recoverBatch=()=>{
+ const x=finiteBatchFixture();
+ for(const room of x.rooms){
+  room.recoverySeedM=[...x.labels.find(a=>a.id===room.id+'A').point];
+  room.sourceEntityIds=x.entities.filter(e=>e.levelId===room.levelId).map(e=>e.id);
+  delete room.boundary;
+ }
+ return x;
+};
+test('source-only recovery of eight rooms, long wall, two doors, window and explicit column void',()=>{
+ const x=recoverBatch(),before=JSON.stringify(x),r=run(x);
+ assert.equal(r.summary.reviewable,8);assert.equal(JSON.stringify(x),before);
+ assert.equal(r.rooms.reduce((n,q)=>n+q.boundaryAreaM2,0),156);
+ assert.ok(r.rooms.every(q=>q.boundaryRecovery.status==='candidate-only'&&q.boundaryWitness.status==='complete-reviewable-geometry'));
+ assert.equal(r.rooms[0].holeAreaM2,1);assert.equal(r.rooms[1].holeAreaM2,0);
+ assert.ok(r.rooms[0].boundaryRecovery.usedSourceEntityIds.includes('c1'));
+ assert.ok(!r.rooms[1].boundaryRecovery.usedSourceEntityIds.includes('c1'));
+ for(const q of r.rooms.slice(0,2))assert.equal(q.boundaryWitness.edges.flatMap(e=>e.spans).filter(s=>s.entityId==='d1').length,2);
+ assert.equal(r.quantityEligible,false);
+});
+test('recovery does not fit area text and recomputes edited source column without changing other rooms',()=>{
+ const x=recoverBatch(),before=run(x);
+ const h=rect(1,1,1.5,1);x.entities.find(e=>e.id==='c1').boundaryFaceSegmentsM=h.slice(0,-1).map((p,j)=>[p,h[j+1]]);
+ const changed=run(JSON.parse(JSON.stringify(x)));
+ assert.equal(changed.rooms[0].boundaryAreaM2,18.5);
+ assert.ok(changed.labels[0].conflicts.some(c=>c.code==='area-disagreement'));
+ assert.deepEqual(changed.rooms[1],before.rooms[1]);
+ x.labels[0].areaM2=18.5;x.labels[0].text='Room 0 18.5m2';
+ assert.equal(run(x).summary.reviewable,8);
+});
+test('missing shared door and displaced window never get silently bridged',()=>{
+ const x=recoverBatch();
+ x.entities.find(e=>e.id==='d1').boundaryFaceSegmentsM[0][1][1]=1.25;
+ x.entities.find(e=>e.id==='n2').boundaryFaceSegmentsM=[[[7,4.0001],[8,4.0001]]];
+ const a=run(x);
+ assert.equal(a.rooms[0].boundaryRecovery.status,'isolated-conflict');
+ assert.equal(a.rooms[1].boundaryRecovery.status,'isolated-conflict');
+ assert.equal(a.rooms[3].boundaryRecovery.status,'isolated-conflict');
+ assert.equal(a.rooms[2].boundaryRecovery.status,'candidate-only');
+ assert.ok(a.rooms.slice(4).every(q=>q.boundaryRecovery.status==='candidate-only'));
+});
+test('reject duplicate segments, wrong level, inner non-column cycle and boundary seed',()=>{
+ const x=recoverBatch();
+ x.entities.find(e=>e.id==='w1').boundaryFaceSegmentsM.push([[0,0],[5,0]]);
+ x.rooms[2].sourceEntityIds.push('w1');
+ x.entities.find(e=>e.id==='c3').kind='wall';
+ x.rooms[6].recoverySeedM=[5,1];
+ const a=run(x);
+ assert.equal(a.rooms[0].boundaryRecovery.issue.code,'recovery-competing-source-coverage');
+ assert.equal(a.rooms[2].boundaryRecovery.issue.code,'recovery-invalid-source-pool');
+ assert.equal(a.rooms[4].boundaryRecovery.issue.code,'recovery-unclassified-inner-cycle');
+ assert.equal(a.rooms[6].boundaryRecovery.issue.code,'recovery-seed-on-source');
+ assert.equal(a.rooms[7].boundaryRecovery.status,'candidate-only');
+});
+test('non-rectangular source face is reconstructed without fabricated edge or area input',()=>{
+ const x=recoverBatch(),room=x.rooms[0],levelId=room.levelId,frameId=room.frameId;
+ const ring=[[0,0],[6,0],[6,2],[3,2],[3,4],[0,4],[0,0]];
+ x.entities.push({id:'concave',kind:'wall',levelId,frameId,boundaryFaceSegmentsM:ring.slice(0,-1).map((p,i)=>[p,ring[i+1]])});
+ room.sourceEntityIds=['concave'];room.recoverySeedM=[1,1];x.rooms.splice(1,1);x.labels.splice(1,1);
+ x.labels[0].point=[1,1];x.labels[0].areaM2=18;x.labels[0].text='Room 0 18m2';
+ const a=run(x);assert.equal(a.rooms[0].boundaryAreaM2,18);assert.equal(a.rooms[0].boundaryRecovery.status,'candidate-only');assert.equal(a.rooms[0].boundaryWitness.edges.length,6);
+});
+test('unwitnessed crossing and an isolated interior source edge are not accepted as a clean room',()=>{
+ const x=recoverBatch();
+ x.entities.push({id:'inside',kind:'wall',levelId:'L1',frameId:'F1',boundaryFaceSegmentsM:[[[2.5,1],[4,1]]]});
+ x.rooms[0].sourceEntityIds.push('inside');
+ x.entities.push({id:'cross',kind:'wall',levelId:'L2',frameId:'F2',boundaryFaceSegmentsM:[[[2.75,-1],[2.75,5]]]});
+ x.rooms[2].sourceEntityIds.push('cross');
+ const a=run(x);
+ assert.equal(a.rooms[0].boundaryRecovery.issue.code,'recovery-unused-interior-edge');
+ assert.equal(a.rooms[2].boundaryRecovery.issue.code,'recovery-unwitnessed-crossing');
+ assert.equal(a.rooms[1].boundaryRecovery.status,'candidate-only');
+});
+test('manual boundary and recovery request cannot both be used',()=>{
+ const x=recoverBatch();x.rooms[0].boundary={closed:true,vertices:rect(0,0,5,4)};
+ assert.equal(run(x).rooms[0].boundaryRecovery.issue.code,'recovery-invalid-or-competing-input');
+});
