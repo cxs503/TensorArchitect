@@ -171,8 +171,9 @@ async function verifyChain(pairs,initial=null){
 async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=false){
   const before=await verifyReceipt(beforeDir,beforeSHA,true),after=await verifyReceipt(afterDir,afterSHA,true),m=after.manifest;
   require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis)&&m.sharedWallMode===before.manifest.sharedWallMode,'Revision receipt base mismatch');
-  const level=m.mapping[0].levelId,old=before.manifest.mapping.filter(v=>v.levelId===level),ids=m.mapping.map(v=>v.objectId);
-  require(m.mapping.every(v=>v.levelId===level&&old.some(p=>p.objectId===v.objectId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)&&isDeepStrictEqual(p.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]),v.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]))))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
+  const levelIds=[...new Set(m.mapping.map(v=>v.levelId))],revisedLevels=new Set(levelIds),old=before.manifest.mapping.filter(v=>revisedLevels.has(v.levelId)),ids=m.mapping.map(v=>v.objectId);
+  require(m.mapping.every(v=>old.some(p=>p.objectId===v.objectId&&p.levelId===v.levelId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)&&isDeepStrictEqual(p.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]),v.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]))))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
+  require([...before.by.values()].filter(o=>revisedLevels.has(o.levelId)).every(o=>ids.includes(o.id)),'Revision floor contains unbound geometry');
   require(before.by.size===after.by.size&&[...before.by].every(([id,o])=>after.by.has(id)&&(ids.includes(id)||isDeepStrictEqual(o,after.by.get(id)))),'Revision retained object changed');
   // Report only the actual verified pair. Stable IDs are not evidence of
   // unchanged professional calculations. Unknown values must stay unknown.
@@ -192,7 +193,7 @@ async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=fals
   // Conservative union of old and new sheet references, including removed views.
   const affectedDrawingFiles=[...new Set([before.index,after.index].flatMap(index=>index.sheets.filter(s=>s.objectIds.some(id=>changed.has(id))).map(s=>s.dxf)))].sort();
   const revisionImpact={baseModelSHA256:before.manifest.modelSHA256,modelSHA256:m.modelSHA256,
-    baseRevision:before.manifest.projectRevision,revision:m.projectRevision,levelId:level,
+    baseRevision:before.manifest.projectRevision,revision:m.projectRevision,levelId:levelIds.length===1?levelIds[0]:null,levelIds,
     reviewedObjectIds:ids,retainedObjectIds:[...after.by.keys()].filter(id=>!ids.includes(id)),objects,affectedDrawingFiles,
     currency:after.model.bim.settings.currency,professionalRecalculationRequired:changed.size>0,
     professionalRecalculationExecuted:false,engineeringApproved:false,
@@ -218,7 +219,7 @@ function validateFinishPairScope({receipt,before,after},a,b,allowRetained=false,
   require(isDeepStrictEqual(scopeA,scopeB),'Finish measurement scope or prices changed; separate review required');
   const ids=new Set([a.spaceId,...a.selections.flatMap(s=>[s.wallId,...(s.revealDetails??[]).map(r=>r.openingId)])]);
   const level=before.manifest.mapping.find(m=>m.objectId===a.spaceId)?.levelId;
-  const retained=level!==receipt.revisionImpact.levelId;
+  const retained=!receipt.revisionImpact.levelIds.includes(level);
   require(!retained||allowRetained,'Finish room is outside revised source scope');
   for(const stage of [before,after]){
     const mapped=new Map((retained?before:stage).manifest.mapping.map(m=>[m.objectId,m]));
@@ -304,7 +305,7 @@ async function measureJointFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA,a
   const {receipt,before,after}=verified;
   require(a&&b&&Array.isArray(a.rooms)&&Array.isArray(b.rooms)&&a.rooms.length===2&&b.rooms.length===2&&a.rooms[0].spaceId!==a.rooms[1].spaceId&&a.openingId===b.openingId,'Same shared door and two distinct rooms required');
   require(before.manifest.sharedWallMode==='opposite-source-pairs-v1'&&after.manifest.sharedWallMode===before.manifest.sharedWallMode,'Shared source receipt required');
-  const ids=a.rooms.map(r=>r.spaceId),level=before.manifest.mapping.find(m=>m.objectId===ids[0])?.levelId,retained=level!==receipt.revisionImpact.levelId;
+  const ids=a.rooms.map(r=>r.spaceId),level=before.manifest.mapping.find(m=>m.objectId===ids[0])?.levelId,retained=!receipt.revisionImpact.levelIds.includes(level);
   require(level&&(!retained||allowRetained),'Joint finish room is outside revised source scope');
   for(const stage of [before,after]){
     const map=new Map((retained?before:stage).manifest.mapping.map(m=>[m.objectId,m])),door=map.get(a.openingId),wall=map.get(door?.hostId);
