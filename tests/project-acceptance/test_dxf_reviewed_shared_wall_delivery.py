@@ -24,6 +24,37 @@ def sha(p):
 
 
 class SharedWallDelivery(unittest.TestCase):
+    def test_recovered_room_comparison_ring_geometry(self):
+        module_spec=importlib.util.spec_from_file_location('recovered_gate',CLI.with_name('review-projected-cad-room-batch.py'))
+        gate=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(gate)
+        outer=[[0,0],[4,0],[4,4],[2,4],[2,6],[0,6]]
+        hole=[[.5,.5],[.5,1.5],[1.5,1.5],[1.5,.5]]
+        boundary={'vertices':outer+[outer[0]],'holes':[hole+[hole[0]]]}
+        placed=lambda ring:[[x+3,y+3] for x,y in ring]
+        model={'profile':placed(outer),'holes':[placed(hole)]}
+        def compare(target):return gate.same_room_profile(boundary,target,[3,3])
+        self.assertTrue(compare(model))
+        rotated=copy.deepcopy(model)
+        rotated['profile']=list(reversed(model['profile'][2:]+model['profile'][:2]))
+        rotated['holes']=[model['holes'][0][1:]+model['holes'][0][:1]]
+        self.assertTrue(compare(rotated))
+        split=copy.deepcopy(model);split['profile'].insert(1,[5,3])
+        self.assertTrue(compare(split))
+        shifted=copy.deepcopy(model);shifted['profile']=[[x+.01,y] for x,y in shifted['profile']]
+        self.assertFalse(compare(shifted))
+        shifted=copy.deepcopy(model);shifted['holes'][0]=[[x+.01,y] for x,y in shifted['holes'][0]]
+        self.assertFalse(compare(shifted))
+        missing=copy.deepcopy(model);missing['holes']=[]
+        self.assertFalse(compare(missing))
+        duplicate=copy.deepcopy(model);duplicate['holes'].append(copy.deepcopy(duplicate['holes'][0]))
+        self.assertFalse(compare(duplicate))
+        near=copy.deepcopy(model);near['profile'][1][0]+=.0001
+        self.assertFalse(compare(near))
+        backtrack=copy.deepcopy(model);backtrack['profile'][:2]=[[3,3],[6,3],[4,3],[7,3]]
+        with self.assertRaisesRegex(ValueError,'Backtracking'):compare(backtrack)
+        crossed=copy.deepcopy(model);crossed['profile']=[model['profile'][i] for i in [0,2,1,3,4,5]]
+        with self.assertRaisesRegex(ValueError,'Self-intersecting'):compare(crossed)
+
     def test_actual_shared_wall_door_and_roundtrip(self):
         checks = 0
         max_error = 0.
@@ -48,7 +79,7 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 corners=[[(0,0),(4,0),(4,4),(0,4)],[(4.2,0),(8.2,0),(8.2,4),(4.2,4)]]
                 def line(a,c):return b.add_line(tuple(v/factor for v in a),tuple(v/factor for v in c))
                 polys=[b.add_lwpolyline([(x/factor,y/factor) for x,y in c],close=True) for c in corners]
-                labels=[[b.add_text(t,dxfattribs={"insert":(x/factor,y/factor)}) for t,x,y in [("16.00 m²",2+4.2*i,2),(f"Office {i}",2+4.2*i,3),(str(101+i),3+4.2*i,3)]] for i in range(2)]
+                labels=[[b.add_text(t,dxfattribs={"insert":(x/factor,y/factor)}) for t,x,y in [(("16.00 m²" if i==0 else "16.0 m²"),2+4.2*i,2),(f"Office {i}",2+4.2*i,3),(str(101+i),3+4.2*i,3)]] for i in range(2)]
                 faces=(line((4,0),(4,4)),line((4.2,4),(4.2,0)))
                 pairs=[]
                 for i,c in enumerate(corners):
@@ -82,6 +113,51 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 result=run(out);self.assertEqual(result.returncode,0,result.stderr)
                 model=json.loads((out/'model.json').read_text());manifest=json.loads((out/'source-map.json').read_text());q=json.loads((out/'admitted-quantities.json').read_text());rows={r['id']:r for r in q['rows']};auth=model['bim']['authoring']
                 self.assertEqual((len(auth['rooms']),len(auth['walls']),len(auth['openings'])),(2,7,1));self.assertEqual(len(rows),10);self.assertEqual(len(manifest['mapping']),10);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved'])
+
+                # Independent raw finite-face recovery on the SAME original native bytes.
+                # Use the actual interior wall-face LINEs, not the explicit room polylines.
+                entities=[];rooms=[]
+                for i, room_pairs in enumerate(pairs):
+                    refs=[]
+                    for j,(inner,outer) in enumerate(room_pairs):
+                        eid=f'R{i}-face-{j}';refs.append(eid)
+                        entities.append({'id':eid,'kind':'wall','handlePath':handle(inner),'segmentIndices':[0]})
+                    rooms.append({'id':f'R{i}','name':f'R{i}','labelId':f'R{i}-area',
+                                  'labelPath':handle(labels[i][0]),'sourceEntityIds':refs})
+                selection={'levelId':level['id'],'frameId':'synthetic','elevationM':level['elevation'],
+                           **bind,'selectionSource':'explicit synthetic native interior faces','entities':entities,'rooms':rooms}
+                batch=write('recovery-plan.json',{'schemaVersion':1,'floors':[{'source':source.name,
+                            'projection':plane.name,'unitEvidence':None,'selection':selection}]})
+                model_path,map_path=out/'model.json',out/'source-map.json'
+                def crosscheck(m=model_path,sm=map_path,mhash=None):
+                    return subprocess.run([sys.executable,str(CLI.with_name('review-projected-cad-room-batch.py')),
+                        str(batch),sha(batch),'--verify-delivery',str(m),mhash or sha(m),str(sm),sha(sm)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=140)
+                recovered=crosscheck()
+                self.assertEqual(recovered.returncode,2,recovered.stderr)
+                evidence=json.loads(recovered.stdout)['deliveredRoomCrosscheck']
+                self.assertEqual(evidence['modelSHA256'],sha(model_path))
+                self.assertEqual(evidence['sourceMapSHA256'],sha(map_path))
+                self.assertFalse(evidence['engineeringApproved'])
+                self.assertEqual({x['roomId'] for x in evidence['rooms']},{'R0','R1'})
+                for row in evidence['rooms']:close(row['netAreaM2'],16)
+                # Even a freshly hashed model/map pair with same area but shifted
+                # boundary must fail; rehashing is not geometric verification.
+                changed=copy.deepcopy(model)
+                first=changed['bim']['authoring']['rooms'][0]
+                first['profile']=[[x+.01,y] for x,y in first['profile']]
+                wrong_model=write('wrong-shape-model.json',changed)
+                changed_map=copy.deepcopy(manifest)
+                changed_map['modelSHA256']=sha(wrong_model)
+                wrong_map=write('wrong-shape-map.json',changed_map)
+                refused=crosscheck(wrong_model,wrong_map)
+                self.assertEqual(refused.returncode,1,refused.stderr)
+                self.assertIn('boundary differs',refused.stderr)
+                refused=crosscheck(mhash='0'*64)
+                self.assertEqual(refused.returncode,1,refused.stderr)
+                self.assertIn('SHA256 mismatch',refused.stderr)
+                # Original CAD was not changed by either reader.
+                self.assertEqual(sha(source),source_hash)
                 mapping={m['objectId']:m for m in manifest['mapping']}
                 for obj in ('SHARED','SHARED-D'):
                     witnesses=mapping[obj]['reviewBindings'];self.assertEqual({w['roomId'] for w in witnesses},{'R0','R1'});self.assertEqual(len({w['reportSHA256'] for w in witnesses}),2)
@@ -645,6 +721,9 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
             ah,bh,hh=[e.dxf.handle for e in (room_a,room_b,hole)]
             face_paths=[[e.dxf.handle] for e in faces]
             jamb_paths=[[[e.dxf.handle] for e in pair] for pair in jambs]
+            area_labels=[m.add_text('19 m2',dxfattribs={'insert':(3,2)}),
+                         m.add_text('16 m2',dxfattribs={'insert':(6,2)})]
+            area_handles=[e.dxf.handle for e in area_labels]
             source=root/'initial.dxf';doc.saveas(source)
             def admission(source,tag,base_path,previous_map=None):
                 current=json.loads(base_path.read_text())
@@ -726,11 +805,39 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
                     self.assertFalse(cad.audit().errors)
                     self.assertEqual(cad.header['$INSUNITS'],4)
                 self.assertTrue(success(node(CLI,'--verify',folder,sha(folder/'source-map.json')))['receiptVerified'])
+            def recovered_check(folder, native, tag, expected_area):
+                # Existing complex native room rings are finite source geometry;
+                # no fitted geometry or pre-populated recovered-room boundary.
+                current=json.loads((folder/'model.json').read_text())
+                chosen=current['levels'][0]
+                entities=[{'id':'A','kind':'wall','handlePath':[ah],'segmentIndices':list(range(6))},
+                          {'id':'B','kind':'wall','handlePath':[bh],'segmentIndices':list(range(4))},
+                          {'id':'H','kind':'column','handlePath':[hh],'segmentIndices':list(range(4))}]
+                selection={'levelId':chosen['id'],'frameId':'public-complex','elevationM':chosen['elevation'],
+                           'sourceSHA256':sha(native),'projectionEvidenceSHA256':sha(root/(tag+'-plane.json')),
+                           'unitEvidenceSHA256':None,'selectionSource':'explicit synthetic finite source rings',
+                           'entities':entities,'rooms':[{'id':f'R{i}','name':f'R{i}','labelId':f'R{i}area',
+                           'labelPath':[area_handles[i]],'sourceEntityIds':refs}
+                           for i,refs in enumerate((['A','H'],['B']))]}
+                plan=write(tag+'-recovered.json',{'schemaVersion':1,'floors':[{'source':native.name,
+                    'projection':tag+'-plane.json','unitEvidence':None,'selection':selection}]})
+                model_path,source_map=folder/'model.json',folder/'source-map.json'
+                p=subprocess.run([sys.executable,str(CLI.with_name('review-projected-cad-room-batch.py')),
+                    str(plan),sha(plan),'--verify-delivery',str(model_path),sha(model_path),
+                    str(source_map),sha(source_map)],cwd=ROOT,capture_output=True,text=True,timeout=140)
+                self.assertEqual(p.returncode,2,p.stderr)
+                rows={r['roomId']:r for r in json.loads(p.stdout)['deliveredRoomCrosscheck']['rooms']}
+                self.assertAlmostEqual(rows['R0']['netAreaM2'],expected_area,places=8)
+                self.assertEqual(rows['R0']['holeCount'],1)
+                self.assertAlmostEqual(rows['R1']['netAreaM2'],16,places=8)
+                self.assertEqual(rows['R1']['holeCount'],0)
+            recovered_check(out,source,'old',19)
             check(out,19)
             self.assertTrue(success(node(CLI,'--verify-source-replay',out,sha(out/'source-map.json'),project,ap,sha(ap),*pairs))['drawingReplayVerified'])
             # Actual native DXF change and save/reopen. Same ring handle, no fitted area.
             edited=ezdxf.readfile(source)
             edited.entitydb[hh].set_points([(.5,.5),(.5,1.5),(2,1.5),(2,.5)])
+            edited.entitydb[area_handles[0]].dxf.text='18.5 m2'
             revised_source=root/'revised.dxf';edited.saveas(revised_source)
             self.assertEqual(len(list(ezdxf.readfile(revised_source).entitydb[hh].get_points('xy'))),4)
             self.assertNotEqual(sha(source),sha(revised_source))
@@ -738,6 +845,7 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
             revised=root/'new'
             result=success(node(CLI,'--revise',out,sha(out/'source-map.json'),rp,sha(rp),revised,*rpairs))
             check(revised,18.5)
+            recovered_check(revised,revised_source,'new',18.5)
             delta=next(o for o in result['revisionImpact']['objects'] if o['id']=='R0')['quantities']['area']
             self.assertAlmostEqual(delta['delta'],-.5,places=8)
             self.assertTrue(success(node(CLI,'--verify-source-revision-replay',out,sha(out/'source-map.json'),revised,sha(revised/'source-map.json'),rp,sha(rp),*rpairs))['drawingReplayVerified'])

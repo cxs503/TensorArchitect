@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public synthetic current admitted room geometry crosscheck, not automatic admission or professional approval.",
+  "issue": 54,
+  "claimComment": 7869231765,
+  "baseSHA": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "priorVerified": {
+    "pr": 504,
+    "merge": "25a961f571c9db49ac34abe837aa66ada7329b43",
+    "mainRun": 50497591137,
+    "job": 155814160497,
+    "nativeTests": 207,
+    "seconds": 74.872,
+    "rawDXFTests": [
+      "actual_four_floor_dxf_to_existing_candidate_index",
+      "hidden_shared_door_conflict_does_not_erase_other_floors",
+      "native_edit_save_reopen_rebind_and_independent_area"
+    ],
+    "priorPRRun": 50496878700,
+    "priorPRFailure": "platform-plan failed; verify skipped; subsequent exact main run passed"
+  },
+  "implementation": {
+    "entry": "scripts/project-acceptance/review-projected-cad-room-batch.py PLAN PLAN_SHA --verify-delivery MODEL MODEL_SHA MAP MAP_SHA",
+    "method": "Replay original selected finite source geometry, then compare current authored outer and hole boundary segment coverage bidirectionally in the translated frame. Fixed 1e-9 m floating-point comparison tolerance; no area fitting, no coordinate changes. Require exact independently supplied byte digests, current model revision, explicit source/frame/elevation/room identity and one matched area label. Refuse unresolved current rooms. Diagnostic exit 2, not formal acceptance. Require simple rings; reject overlapping reversal and nonadjacent intersections.",
+    "limits": "Only current admitted rooms; no retained-history verification, wall/opening authoring, source report authenticity beyond existing source replay, DWG/IFC independent receiver, quantity or engineering approval."
+  },
+  "acceptanceTargets": [
+    "Existing real ASCII/metre and rotated binary/mm shared-wall fixtures: recover from selected native wall face LINEs, verify both delivered profiles and source mapping against the exact same original bytes.",
+    "Freshly hashed equal-area shifted model and stale digest refused.",
+    "Existing concave holed native fixture: recovered 19 and 16 m2; after actual hole edit/save/reopen, 18.5 and 16 m2; preserve existing shared opening and independent drawing tests."
+  ],
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_shared_wall_delivery.py -v",
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "actualNewExecution": {
+    "native": "Not executed locally: git ls-remote returned 128, Could not resolve host github.com; normal connector can submit/read source. Exact new CI required.",
+    "priorBaseline": "Actual current main 207/207, not evidence that new tests pass.",
+    "geometry": {
+      "scope": "Exact production comparison function extraction, executed with native Python 3.13; not full native DXF/BIM pipeline.",
+      "initialExtractSHA1": "0d48747247c61c1b5c73a71184388846626454a7",
+      "initialExecution": "8/8 regular geometry cases passed, but additional deliberately overlapping backtrack was incorrectly accepted.",
+      "correction": "Added simple-ring reversal and nonadjacent intersection checks. First post-fix test expected a generic self-intersection error instead of the more specific Backtracking rejection; corrected expected error, no gate relaxation.",
+      "finalExtractSHA1": "2ad4cbdfbdc4cc592f4d58ea5106ef51def8a895",
+      "finalExtractBytes": 3731,
+      "finalExecution": "10/10 passed (translated concave + hole, reversed/cyclic ring, straight subdivision, shifted equal-area outer, shifted equal-area hole, missing hole, duplicate hole, 0.1 mm deviation, backtrack and self-intersection). Same regression persisted in actual native test file."
+    }
+  },
+  "approval": false
+}
