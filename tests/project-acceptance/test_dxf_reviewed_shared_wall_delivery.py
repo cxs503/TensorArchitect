@@ -34,6 +34,17 @@ class SharedWallDelivery(unittest.TestCase):
         model={'profile':placed(outer),'holes':[placed(hole)]}
         def compare(target):return gate.same_room_profile(boundary,target,[3,3])
         self.assertTrue(compare(model))
+        explicit=copy.deepcopy(model)
+        explicit.update(boundary=[],holeBoundaries=[],extraHoles=[])
+        self.assertTrue(compare(explicit))
+        for field,value in (('boundary',[{'wallId':'W','reverse':False}]),
+                            ('holeBoundaries',[[{'wallId':'W','reverse':False}]]),
+                            ('extraHoles',[hole])):
+            for unsupported in (value,None,{},'',False,0):
+                with self.subTest(field=field,value=unsupported):
+                    stale=copy.deepcopy(model);stale[field]=unsupported
+                    with self.assertRaisesRegex(ValueError,'Unsupported derived room geometry field: '+field):
+                        compare(stale)
         rotated=copy.deepcopy(model)
         rotated['profile']=list(reversed(model['profile'][2:]+model['profile'][:2]))
         rotated['holes']=[model['holes'][0][1:]+model['holes'][0][:1]]
@@ -153,6 +164,56 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 refused=crosscheck(wrong_model,wrong_map)
                 self.assertEqual(refused.returncode,1,refused.stderr)
                 self.assertIn('boundary differs',refused.stderr)
+                # Preserve the exact native source and cached room coordinates, but
+                # inject a different actual closed wall ring into the rehashed model.
+                # The production BIM engine must see a different effective shape.
+                def stale_derived(field):
+                    changed=copy.deepcopy(model)
+                    a=changed['bim']['authoring'];room=a['rooms'][0]
+                    center=[sum(p[k] for p in room['profile'])/len(room['profile']) for k in (0,1)]
+                    half=2.5 if field=='boundary' else .5
+                    points=[(center[0]-half,center[1]-half),(center[0]+half,center[1]-half),
+                            (center[0]+half,center[1]+half),(center[0]-half,center[1]+half)]
+                    if field=='holeBoundaries':points.reverse()
+                    node_template=copy.deepcopy(a['nodes'][0]);wall_template=copy.deepcopy(a['walls'][0])
+                    edge_ids=[]
+                    for i,(x,y) in enumerate(points):
+                        a['nodes'].append(dict(node_template,id=f'STALE-N{i}',name=f'STALE-N{i}',x=x,y=y))
+                        wid=f'STALE-W{i}'
+                        a['walls'].append(dict(wall_template,id=wid,name=wid,levelId=room['levelId'],
+                                               startNodeId=f'STALE-N{i}',endNodeId=f'STALE-N{(i+1)%4}',
+                                               typeId=None,thickness=.2,heightMode='fixed',height=3.1))
+                        edge_ids.append({'wallId':wid,'reverse':False})
+                    if field=='boundary':room[field]=edge_ids
+                    elif field=='holeBoundaries':room[field]=[edge_ids]
+                    else:room[field]=[[list(p) for p in points]]
+                    self.assertEqual(room['profile'],model['bim']['authoring']['rooms'][0]['profile'])
+                    self.assertEqual(room['holes'],model['bim']['authoring']['rooms'][0]['holes'])
+                    return changed
+                for field in ('boundary','holeBoundaries','extraHoles'):
+                    with self.subTest(derived_field=field):
+                        changed=stale_derived(field)
+                        wrong_model=write('stale-derived-'+field+'.json',changed)
+                        if field!='extraHoles':
+                            effective=json.loads(node("""import fs from 'node:fs';
+import {deriveRoomProfile,deriveRoomHoles} from './dist/core/bim-authoring.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),r=p.bim.authoring.rooms[0];
+console.log(JSON.stringify({profile:deriveRoomProfile(r,p),holes:deriveRoomHoles(r,p)}));""",wrong_model))
+                            cached=changed['bim']['authoring']['rooms'][0]
+                            if field=='boundary':
+                                ring=effective['profile']
+                                area=abs(sum(p[0]*q[1]-p[1]*q[0] for p,q in zip(ring,ring[1:]+ring[:1])))/2
+                                close(area,4.8**2)
+                                self.assertNotEqual(effective['profile'],cached['profile'])
+                            else:
+                                self.assertEqual(len(effective['holes']),1)
+                                self.assertNotEqual(effective['holes'],cached['holes'])
+                        changed_map=copy.deepcopy(manifest)
+                        changed_map['modelSHA256']=sha(wrong_model)
+                        wrong_map=write('stale-derived-'+field+'-map.json',changed_map)
+                        refused=crosscheck(wrong_model,wrong_map)
+                        self.assertEqual(refused.returncode,1,refused.stderr)
+                        self.assertIn('Unsupported derived room geometry field: '+field,refused.stderr)
                 refused=crosscheck(mhash='0'*64)
                 self.assertEqual(refused.returncode,1,refused.stderr)
                 self.assertIn('SHA256 mismatch',refused.stderr)
