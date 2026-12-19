@@ -734,8 +734,10 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   assert.equal(handoff.readyForConstruction,false);
   for(const row of handoff.records){
    const scale=row.caseId==='Mixed'?1.5:1;
-   // Uniform symmetric pressure 6 kPa per 1 m² support; 0.4 m cantilever.
-   near(row.forceN,2400*scale,1e-4);near(row.momentNm,480*scale,1e-4);
+   // 4 storeys: 8 kN on the two loaded-column supports, 4 kN on the others.
+   // Each 1 m² footing has uniform pressure; 0.4 m cantilever.
+   const pressure=(['F0','F1'].includes(row.footingId)?8000:4000)*scale;
+   near(row.forceN,.4*pressure,1e-8);near(row.momentNm,.08*pressure,1e-8);
    near(row.forceN,row.gaussForceN,1e-8);near(row.momentNm,row.gaussMomentNm,1e-8);
   }
   const partial=await buildFootingPressureHandoff(r,binding,assignments.slice(0,3));
