@@ -541,6 +541,27 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  const wrongBar=structuredClone(assignment.bars);wrongBar[0].diameterMm+=1;
  assert.throws(()=>matchReviewedCircularPatches(section,wrongBar),/equal-area analyzed patch/);
  await assert.rejects(()=>buildReviewedFloorCoupledCagePackage(workspace,review,conditions,sources,members,hoopReview,{...cageReview,expectedReceiptSHA256:'0'.repeat(64)}),/Stale reviewed hoop receipt/);
+ // Independently read the emitted bytes, not just the binding text in the drawings.
+ const {verifyReviewedCagePackage,verifyCageReferenceDrawings}=await import('../../dist/core/structural-detailing/rc-cage-package-receiving.js');
+ const expected={manifestSHA256:pkg.manifestSHA256,hoopReceiptSHA256:h.receiptSHA256};
+ const receiving=await verifyReviewedCagePackage(pkg,expected);
+ assert.equal(receiving.received.length,1);assert.equal(receiving.unreceivedCount,15);
+ assert.equal(receiving.received[0].barCount,4);
+ assert.equal(receiving.received[0].hoopCount,reference.rings.length);
+ near(receiving.nominalMassKg,pkg.report.nominalMassKg,1e-8);
+ assert.equal(receiving.externalCadEditSaveVerified,false);
+ assert.equal(receiving.quantityRelease,false);
+ await assert.rejects(()=>verifyReviewedCagePackage(pkg,{...expected,hoopReceiptSHA256:'0'.repeat(64)}),/Stale or mismatched/);
+ const tampered=structuredClone(pkg);tampered.files.find(f=>f.name.endsWith('/schedule.csv')).content+='x';
+ await assert.rejects(()=>verifyReviewedCagePackage(tampered,expected),/bytes\/digest mismatch/);
+ const sec=get('/section.dxf').content,ele=get('/elevation.dxf').content;
+ const moved=sec.replace(/(\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n)[^\n]+/,(_,p)=>p+'999');
+ assert.notEqual(moved,sec);
+ assert.throws(()=>verifyCageReferenceDrawings(geo,moved,ele,calculation.bindingSHA256),/geometry\/note mismatch/);
+ const wrongUnits=sec.replace('\n$INSUNITS\n70\n4\n','\n$INSUNITS\n70\n6\n');
+ assert.notEqual(wrongUnits,sec);
+ assert.throws(()=>verifyCageReferenceDrawings(geo,wrongUnits,ele,calculation.bindingSHA256),/units must be mm/);
+ console.log('Reviewed BIM cage independent byte receiving',receiving);
  console.log('Reviewed BIM cage reference',{member: selected.memberId,barMassKg:expectedBarMass,hoopCount:reference.rings.length,nominalMassKg:pkg.report.nominalMassKg,manifestSHA256:pkg.manifestSHA256});
 
 
