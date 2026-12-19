@@ -305,3 +305,44 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   console.log('joint gap',JSON.stringify({coverage:g.thermalCoverage,blocks:g.capacityBlocks,summary:g.summary,low:l.summary}));
  });
 }
+
+// WP-012 dynamic moisture on actual common sensible state, explicit isolated latent boundary.
+{
+ const {createBimDemoProject}=await import('../../dist/core/bim-model.js');
+ const {normalizeBuildingProject}=await import('../../dist/core/building-project.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildDynamicRoomMoistureService:run,verifyDynamicRoomMoistureService:verify,buildDynamicRoomMoistureSchedule:schedule}=await import('../../dist/core/hvac/room-dynamic-moisture-service.js');
+ const source='synthetic dry-air mass, outdoor exchange and separate latent removal';
+ async function fixture(){
+  let project=createBimDemoProject({id:'synthetic-dynamic-moisture',floorCount:4});
+  for(const e of project.bim.elements.filter(e=>e.category==='equipment'))for(const [suffix,offset] of [['-heat',2],['-latent',4]])project.bim.elements.push({...structuredClone(e),id:e.id+suffix,geometry:{...e.geometry,x:e.geometry.x+offset}});
+  project=normalizeBuildingProject(project);
+  const selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const airflows=nodes.map(n=>({id:'vent-'+n.id,zoneId:n.id,boundaryId:'outside',source}));
+  const steps=Array.from({length:4},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:airflows.map(a=>({airflowId:a.id,volumeFlowM3S:100/3600/1.2,sensibleRecoveryEffectiveness:0,source})),solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:{setpointC:null,capacityW:0},cooling:{setpointC:null,capacityW:0},source}))}));
+  const dynamicInput={project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-moisture-rc',name:'Four-level moisture subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(4)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:30,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:3,temperatureToleranceC:0.04,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows,solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map(s=>({hourUTC:s.start,temperatureC:20}))}};
+  const equip=(s,suffix)=>project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId&&(suffix?v.id.endsWith(suffix):!v.id.endsWith('-heat')&&!v.id.endsWith('-latent')));
+  const heatingTerminals=selected.map((s,i)=>{const e=equip(s,'-heat');return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,objectId:e.id,boundary:'dedicated-room-net-sensible-heat-pump-all-auxiliary-input',source,waterC:40,equipment:{source,powerBoundary:'running-unit-electric-excludes-external-auxiliary',ambientC:[0,10],waterC:[35,45],fractions:[0.1,1],grid:Array.from({length:2},()=>Array.from({length:2},()=>({capacityKW:3,cop:[3,3]}))),offKW:0.01,auxiliaryKW:0.02,auxiliarySource:source}};});
+  const coolingTerminals=selected.map((s,i)=>{const e=equip(s,'');return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,boundary:'dedicated-room-sensible-only-running-input-no-latent-no-shared-plant',source,offKW:0.01,runningAuxiliaryKW:0.02,equipment:{id:e.id,source,powerBoundary:'unit-running-electric-input',partLoadFractions:[0.1,1],temperatureRows:[{ambientC:30,availableCoolingKW:3,cop:[4,4]},{ambientC:40,availableCoolingKW:3,cop:[4,4]}]}};});
+  const weather=steps.map(s=>({hourUTC:s.start,pressurePa:101325,relativeHumidity:.8,source}));
+  const rooms=selected.map((s,i)=>({zoneId:nodes[i].id,spaceId:s.id,objectId:equip(s,'-latent').id,dryAirMassKg:100,initialHumidityRatio:.008,source,schedule:steps.map(t=>({hourUTC:t.start,generationKgH:.2,maxRemovalKgH:1,maxRH:.6,source}))}));
+  return {jointInput:{dynamicInput,heatingTerminals,coolingTerminals},basis:'independent-latent-removal-zero-net-sensible-no-latent-recovery',source,dryAirDensityKgM3:1.2,weather,rooms};
+ }
+ const near=(a,b,tol=1e-9)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+ const w=rh=>{const pv=rh*610.94*Math.exp(17.625*20/(243.04+20));return .621945*pv/(101325-pv);};
+ test('dynamic moisture capacity, exact independent mass balance and edited receipt',async()=>{
+  const x=await fixture(),r=await run(x),a=Math.exp(-1),target=w(.6),out=w(.8),q1=100*(out+.002+(.008-out-.002)*a-target)/(1-a),q2=100*(out+.002-target);
+  assert.equal(r.coverage.expectedBuildingRooms,44);assert.equal(r.coverage.knownRoomHours,16);assert.equal(r.summary.allSelectedEndpointsMet,true);near(r.summary.completeSelectedCondensateKg,4*(q1+3*q2));assert.ok(r.summary.maxAbsResidualKg<1e-10);assert.equal(r.summary.combinedElectricKWh,null);
+  const changed=structuredClone(x);for(const b of changed.rooms)for(const s of b.schedule)s.maxRemovalKgH=.1;
+  const g=await run(changed),eq=out+.001;near(g.hourly[0].endHumidityRatio,eq+(.008-eq)*a);near(g.hourly[12].endHumidityRatio,eq+(.008-eq)*a**4);near(g.summary.completeSelectedCondensateKg,1.6);assert.equal(g.summary.allSelectedEndpointsMet,false);assert.equal(g.summary.knownUnmetEndpoints,16);await assert.rejects(verify(changed,r),/stale or altered/);
+  const p=await schedule(changed,g);assert.equal(p.hourlyCSV.trim().split('\n').length,17);console.log('dynamic moisture',JSON.stringify({base:r.summary,revised:g.summary,first:g.hourly[0],last:g.hourly[12],reference:q1+3*q2,csvBytes:Buffer.byteLength(p.hourlyCSV)}));
+ });
+ test('moisture gap isolates room state; reject duplicate device and condensation',async()=>{
+  const x=await fixture(),r=await run(x),changed=structuredClone(x);changed.rooms[0].schedule[1].generationKgH=null;const g=await run(changed);assert.equal(g.coverage.knownRoomHours,13);assert.equal(g.summary.completeSelectedCondensateKg,null);assert.equal(g.blocked[0].zoneId,x.rooms[0].zoneId);assert.deepEqual(g.hourly,r.hourly.filter(h=>h.zoneId!==x.rooms[0].zoneId||h.hourUTC===x.weather[0].hourUTC));
+  const wet=structuredClone(x);wet.rooms[0].schedule[0].generationKgH=10;wet.rooms[0].schedule[0].maxRemovalKgH=0;const s=await run(wet);assert.equal(s.blocked[0].reason,'endpoint-condensation-not-modelled');assert.equal(s.coverage.knownRoomHours,12);
+  const dry=structuredClone(x);for(const h of dry.jointInput.dynamicInput.thermalInput.steps)for(const f of h.airflowConditions)f.volumeFlowM3S=0;for(const w of dry.weather)w.relativeHumidity=null;const d=await run(dry);assert.equal(d.coverage.knownRoomHours,16);near(d.hourly[0].endHumidityRatio,w(.6));near(d.summary.completeSelectedCondensateKg,4*(.8+100*(.008-w(.6))));
+  const bad=structuredClone(x);bad.rooms[0].objectId=bad.jointInput.coolingTerminals[0].equipment.id;await assert.rejects(run(bad),/unique same-level/);const tampered=structuredClone(r);tampered.hourly[0].condensateKg=0;await assert.rejects(verify(x,tampered),/stale or altered/);console.log('moisture gap',JSON.stringify({coverage:g.coverage,blocked:g.blocked,summary:g.summary,condensation:s.blocked,zeroAir:d.summary}));
+ });
+}
