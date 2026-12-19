@@ -73,5 +73,67 @@
     "One physical fan/system and sourced steady cooling/drying conditions; no off assumption, interpolation or inferred efficiencies.",
     "Declared calendar schedules, not real-year weather or actual measured duty. Known valid unmet hours retain electricity, unsupported conditions unknown.",
     "No shared root edits, actual project data, DWG receiving, professional acceptance, merge or deploy."
-  ]
+  ],
+  "actualExecution": {
+    "sourceRecovery": {
+      "artifactId": 17293930719,
+      "runId": 50446953852,
+      "archiveSHA256": "72b7574869e973c93cff348d809ea40817dcab67ed113e323179dd69007824e9",
+      "zipCRC": "all entries passed",
+      "extractedJSModules": 352,
+      "originalProductionBlobs": [
+        "72edfa58b343eb0994a3b5e2f13b57997d86d648",
+        "adaabc54eb44a20608cb9eef329d7d897a45ce5b"
+      ],
+      "updatedProductionBlobs": [
+        "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+        "706acb4cdd5db4f522ef0b5820a2862c5aaadf67"
+      ],
+      "nineCriticalDependencyBlobsMatchFixedBase": true,
+      "localAppendBlobsMatchRemote": [
+        "e20b2e0c38e3610e3be77999930b89d2d13473bd",
+        "3a8b8e580aba092a82c88f6bc0c027cece068765"
+      ]
+    },
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/batch-local.test.mjs tests/hvac/annual-local.test.mjs (isolated identical new appended tests with existing fixture, actual two production blobs verified; not full registered test suites)",
+    "baseline": {
+      "command": "node --test tests/hvac/batch-local.test.mjs with original exact room-condition-batch.js",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "observed": "Asynchronous caller mutation mixed original project hash with revised first room sensible load 1200 W instead of 700 W, revised subtotal 38868 W instead of 38368 W, and changed input digest."
+    },
+    "fixed": {
+      "passed": 3,
+      "failed": 0,
+      "durationMs": 2299.218596,
+      "annualKWh": 4942.734569921097,
+      "baseW": 773.4082503481727,
+      "peakW": 351.98668815845724,
+      "hours": 8784,
+      "rooms": 44,
+      "absoluteAnnualReferenceErrorKWh": 2.091837814077735e-11,
+      "editableHourlyRows": 8784,
+      "conditionRows": 2,
+      "partial": {
+        "expectedHours": 8760,
+        "knownHours": 4379,
+        "unknownHours": 4381,
+        "unmetHours": 0,
+        "metHours": 4379
+      },
+      "knownUnmet": {
+        "expectedHours": 8760,
+        "knownHours": 8760,
+        "unknownHours": 0,
+        "unmetHours": 4380,
+        "metHours": 4380,
+        "annualKWh": 4929.22983065901,
+        "serviceQualifiedAnnualKWh": null
+      }
+    },
+    "rootRegistration": "Both existing nested tests statically imported by tests/mep-system-design.test.mjs; unchanged.",
+    "limits": "Recovered dist archive is not full fixed-base checkout; nine critical modules and both modified source blobs verified, exact full CI and plan gate required; no commercial application edit/resave, actual project or whole building carbon."
+  }
 }
