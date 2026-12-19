@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-19",
+  "scope": "Public synthetic coverage logic and same-version reference package implementation. No actual commission or engineering approval.",
+  "base": "7b401ad2636e9451dad7ac5791d1f450fbfcc35a",
+  "parentHead": "0147952cd507765e9bb97045a702b3c140b4af8c",
+  "parentCI": {
+    "run": 50479869606,
+    "requiredJobs": {
+      "release-staging-policy": "success",
+      "blender-bridge": "success",
+      "independent-engineering": "success",
+      "platform-plan": "success",
+      "verify": "success"
+    },
+    "publish": "skipped"
+  },
+  "sourceBlob": "2c9fbec05422cc77639325bcc2d1fac6bdf41cfe",
+  "testBlob": "7017606d0a6d018335c854ed225f161c3b78ca91",
+  "newEntrypoints": [
+    "buildFootingScreenedReference",
+    "verifyFootingScreenedReference"
+  ],
+  "method": "Recompute pressure-component candidate and net resistance screening with identical combination, assignments and trial geometry; validate per-host geometry digest and per-case record coverage. Preserve original reference drawings and append structured calculation JSON, printable HTML and screen CSV with one byte manifest.",
+  "local": {
+    "runtime": "Isolated V8; actual new pure summarizeFootingScreenCoverage body, equivalent unique/fail adapters. New whole source parsed after removing imports and export declarations; asynchronous package builder and FE replay not executed locally.",
+    "cases": 4,
+    "hosts": 2,
+    "results": [
+      "F1 exceeds-reference-limit (2/2 screened)",
+      "F2 incomplete-strength-screen (0/2 screened), missing mass null"
+    ],
+    "negativeRejected": [
+      "missing row",
+      "duplicate host/case",
+      "foreign object",
+      "unknown combination"
+    ],
+    "negativeCount": 4
+  },
+  "nativeRegression": "Existing four-storey two-revision test extended: expected 33 files per revision, 8 strength cases / 32 faces, same geometry digest, separate missing/overload coverage, unchanged DXF reference warning, old receipt rejection and tampered HTML rejection. Pending exact final-head CI.",
+  "limitations": [
+    "Original reference drawings are not net-load code design drawings.",
+    "No new exact normative punching region, minimum reinforcement, anchorage, local bearing, geotechnical check, IFC or professional approval.",
+    "Native git DNS resolution failed (exit 128); connector file writes used normal authorized branch.",
+    "No shared registration; integration owner performs merge and deployment."
+  ],
+  "engineeringApproved": false,
+  "quantityRelease": false,
+  "readyForConstruction": false
+}
