@@ -720,7 +720,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
- let priorExpected,priorReference;
+ let priorExpected,priorReference,priorScreenedReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -871,6 +871,32 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,[{...strengthTrials[0],thicknessMm:300}],strengthConditions),/thickness mismatch/);
   if(priorExpected)await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,[{...strengthConditions[0],combinationSHA256:priorExpected.combinationSHA256}]),/Stale or unknown strength conditions/);
   console.log('Four-floor footing strength screen',JSON.stringify({revision,cases:strength.records.length,faces:strength.records.flatMap(x=>x.records).length,partial:partialStrength.records.length,netSHA256:strength.netSHA256,conditionsSHA256:strength.conditionsSHA256}));
+
+
+  const {buildFootingScreenedReference,verifyFootingScreenedReference}=await import('../../dist/core/structural-detailing/footing-strength-screen.js');
+  const screened=await buildFootingScreenedReference(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions);
+  const screenedReceipt={manifestSHA256:screened.manifestSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal(screened.files.length,33);
+  assert.equal((await verifyFootingScreenedReference(screened,screenedReceipt)).fileCount,33);
+  assert.ok(screened.report.coverage.every(h=>h.screenedCases===2&&h.requiredCases===2&&h.strengthStatus==='within-reference-limits'&&h.referenceStatus==='editable-pressure-component-reference'));
+  const screenedCalc=JSON.parse(screened.files.find(f=>f.name==='footing-strength/calculation.json').content);
+  assert.deepEqual(screenedCalc.strength,strength);
+  assert.equal(screened.report.strengthSHA256,await hashJSON(strength));
+  for(const h of screened.report.coverage){
+   const geometry=JSON.parse(screened.files.find(f=>h.fileNames.includes(f.name)&&f.name.endsWith('/geometry.json')).content);
+   for(const c of strength.records.filter(q=>q.binding.footingId===h.footingId))assert.equal(c.binding.geometrySHA256,await hashJSON(geometry));
+   assert.ok(screened.files.find(f=>h.fileNames.includes(f.name)&&f.name.endsWith('/plan.dxf')).content.includes('REFERENCE ONLY - NOT FOR CONSTRUCTION'));
+  }
+  const partialScreened=await buildFootingScreenedReference(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.slice(0,-1));
+  assert.equal(partialScreened.report.coverage.filter(h=>h.strengthStatus==='incomplete-strength-screen').length,1);
+  assert.equal(partialScreened.report.coverage.reduce((n,h)=>n+h.screenedCases,0),7);
+  assert.equal(partialScreened.report.quantityRelease,false);
+  const overloadedScreened=await buildFootingScreenedReference(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.map((c,i)=>i?c:{...c,ftDesignPa:100,fyDesignPa:100}));
+  assert.equal(overloadedScreened.report.coverage.filter(h=>h.strengthStatus==='exceeds-reference-limit').length,1);
+  const broken=structuredClone(screened);broken.files.find(f=>f.name==='footing-strength/calculation.html').content+='tamper';
+  await assert.rejects(()=>verifyFootingScreenedReference(broken,screenedReceipt),/file bytes mismatch/);
+  if(priorScreenedReceipt)await assert.rejects(()=>verifyFootingScreenedReference(screened,priorScreenedReceipt),/Stale or mismatched/);
+  priorScreenedReceipt=screenedReceipt;
 
   const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
   assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
