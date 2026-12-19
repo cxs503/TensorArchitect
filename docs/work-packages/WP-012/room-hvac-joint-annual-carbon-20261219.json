@@ -1,0 +1,183 @@
+{
+  "schema": "tensorarchitect.wp012-joint-annual-carbon-evidence/1",
+  "date": "2026-12-19",
+  "basis": "Public synthetic independent steady heating and fan schedules on one BIM revision; electricity accounting only, not coupled thermal service or project acceptance.",
+  "previousDraftHead": "a8fbfb9f8660d9264eda9e46cb34098164101487",
+  "observedMain": "7b401ad2636e9451dad7ac5791d1f450fbfcc35a",
+  "priorCI": {
+    "run": 50474074723,
+    "failure": "Verify bounded native DWG delivery validator",
+    "mainRun": 50474190498,
+    "mainConclusion": "success"
+  },
+  "sourceArchive": {
+    "artifactId": 17303799544,
+    "sha256": "4393f0b0ff3ae0ad97c7ac539d5ebbec2e84a8d03a79085cb369db030d45a533",
+    "zipCRC": "pass",
+    "scope": "Core and vendor JS, partial checkout; not root test registration."
+  },
+  "verifiedDependencyBlobs": {
+    "dist/core/energy/room-hydronic-heating-handoff.js": "21fa07cc1fc692ac17152c8fb3da3274aadcdcd9",
+    "dist/core/hvac/room-condition-fan-handoff.js": "706acb4cdd5db4f522ef0b5820a2862c5aaadf67",
+    "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "previousProductionBlob": "2a40543d29e8f53c21467ca53bc77b2c0b018f2b",
+  "newProductionBlob": "7101ed8491f21259760b4f455d29a88b88fa3243",
+  "test": {
+    "runtime": "Node 22.16.0",
+    "command": "node --test tests/energy/local-joint-fixture.mjs",
+    "scope": "Two appended tests and copied existing fixture/reference helpers; exact production code, not full registered suite",
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 7530.198314,
+    "localAppendBlob": "0c81cd7f8630e818931993dcfd0a50d4e0d74e68",
+    "registeredSuite": "tests/energy/hydronic-heating-system-duty.test.mjs",
+    "registeredSuiteBlob": "6a192e638814fa7387d75c4145e6c3660eea4920",
+    "independentReference": "LMTD inversion, hydraulic power and COP, equivalent quadratic duct resistance and fan shaft power, one hourly PV and grid balance; tolerance 1e-10 relative to max(1, abs(reference)).",
+    "localTAPSHA256": "1adb4fcd5aa6b572e4ff6d6f866b43807dbe9144d73e2428feeba2085b020a72"
+  },
+  "baseline": {
+    "fan": 6216.382548680776,
+    "plant": {
+      "airHeatKWh": 38649.60000000216,
+      "sourceHeatKWh": 39235.200000002165,
+      "pumpKWh": 31.008122245965357,
+      "heatPumpKWh": 12811.145728955793
+    },
+    "totals": {
+      "deliveredHeatingKWh": 38649.6,
+      "deliveredCoolingKWh": 0,
+      "heatingElectricityKWh": 12752.585728954302,
+      "coolingElectricityKWh": 0,
+      "fansElectricityKWh": 6216.382548680843,
+      "pumpsElectricityKWh": 31.008122245965815,
+      "lightingElectricityKWh": 8784,
+      "equipmentElectricityKWh": 6588,
+      "otherElectricityKWh": 2254.56,
+      "electricDemandKWh": 36626.53639988111,
+      "districtHeatImportKWh": 0,
+      "districtHeatLossKWh": 0,
+      "pvAvailableKWh": 29280,
+      "pvSelfUseKWh": 23251.98053922003,
+      "pvExportKWh": 6028.019460779971,
+      "pvCurtailedKWh": 0,
+      "gridImportKWh": 13374.555860661083,
+      "grossPurchasedFinalEnergyKWh": 13374.555860661083,
+      "gridElectricityKgCO2e": 5349.822344264433,
+      "districtHeatKgCO2e": 0,
+      "operationalKgCO2e": 5349.822344264433
+    },
+    "coverage": {
+      "expectedHours": 8784,
+      "knownPlantHours": 8784,
+      "unknownPlantHours": 0,
+      "accountedHours": 8784,
+      "missingBaseHours": 0
+    },
+    "fanCoverage": {
+      "expectedHours": 8784,
+      "knownHours": 8784,
+      "unknownHours": 0,
+      "unmetHours": 0,
+      "metHours": 8784
+    },
+    "bytes": 3704008,
+    "refs": [
+      {
+        "fan": 0.6874740003094869,
+        "demand": 5.547592970403113,
+        "grid": 4.547592970403113,
+        "pvSelf": 1,
+        "carbon": 1.8190371881612455,
+        "pump": 0.004416627230585463,
+        "heatPump": 2.8557023428630406
+      },
+      {
+        "fan": 0.7279136473865155,
+        "demand": 4.2307761838503595,
+        "grid": 0,
+        "pvSelf": 4.2307761838503595,
+        "carbon": 0,
+        "pump": 0.0031735784545121526,
+        "heatPump": 1.499688958009331
+      },
+      {
+        "fan": 0.6874740003094869,
+        "demand": 2.710474000309487,
+        "grid": 0,
+        "pvSelf": 2.710474000309487,
+        "carbon": 0,
+        "pump": 0.003,
+        "heatPump": 0.02
+      },
+      {
+        "fan": 0.7279136473865155,
+        "demand": 5.588032617480142,
+        "grid": 4.588032617480142,
+        "pvSelf": 1,
+        "carbon": 1.835213046992057,
+        "pump": 0.004416627230585463,
+        "heatPump": 2.8557023428630406
+      },
+      {
+        "fan": 0.6874740003094869,
+        "demand": 4.19033653677333,
+        "grid": 0,
+        "pvSelf": 4.19033653677333,
+        "carbon": 0,
+        "pump": 0.0031735784545121526,
+        "heatPump": 1.499688958009331
+      },
+      {
+        "fan": 0.7279136473865155,
+        "demand": 2.7509136473865157,
+        "grid": 0,
+        "pvSelf": 2.7509136473865157,
+        "carbon": 0,
+        "pump": 0.003,
+        "heatPump": 0.02
+      }
+    ]
+  },
+  "revisionAndMissing": {
+    "coverage": {
+      "expectedHours": 8760,
+      "knownPlantHours": 8759,
+      "unknownPlantHours": 1,
+      "accountedHours": 8757,
+      "missingBaseHours": 1
+    },
+    "fan": {
+      "expectedHours": 8760,
+      "knownHours": 8759,
+      "unknownHours": 1,
+      "unmetHours": 4380,
+      "metHours": 4379
+    },
+    "knownPlant": {
+      "airHeatKWh": 38539.60000000212,
+      "sourceHeatKWh": 39123.500000002154,
+      "pumpKWh": 30.920227022030062,
+      "heatPumpKWh": 12774.642909590797
+    },
+    "knownFanKWh": 6198.710422908117,
+    "annualTotals": null,
+    "unmet": 4380,
+    "unmetElectric": 0.7279136473865155
+  },
+  "negativeTests": [
+    "stale fan receipt after room-load edit",
+    "old package after service failure",
+    "unknown fan hour and independent unknown heating hour retained",
+    "missing base hour",
+    "nonzero base fan slot",
+    "different BIM revision",
+    "different UTC year"
+  ],
+  "limitations": [
+    "Not simultaneous thermal-service or airflow/heat coupling; synthetic fan and heating schedules independently declared.",
+    "No physical installation, cooling plant, dynamic thermal balance, commercial CAD edit/resave or real approval.",
+    "Full root tests and planning gate not executed locally; draft exact CI required."
+  ]
+}
