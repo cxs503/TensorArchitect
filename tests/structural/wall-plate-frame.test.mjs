@@ -719,7 +719,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   const model={frame,plates,walls,footings};
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
- const {buildFootingPressureHandoff}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
+ const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
@@ -740,6 +740,25 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
    near(row.forceN,.4*pressure,1e-8);near(row.momentNm,.08*pressure,1e-8);
    near(row.forceN,row.gaussForceN,1e-8);near(row.momentNm,row.gaussMomentNm,1e-8);
   }
+  const trials=G.model.footings.map(f=>({footingId:f.id,objectId:f.objectId,combinationSHA256:binding.combinationSHA256,source:'Explicit public synthetic pressure-component bottom steel only',topElevationM:f.centerM[2],thicknessMm:300,coverMm:40,interlayerGapMm:10,densityKgM3:7850,axes:{X:{count:5,diameterMm:12},Y:{count:5,diameterMm:16}},concrete:{strengthMPa:25,peakStrain:.002,ultimateStrain:.0033,source:'Synthetic law'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic law'}}));
+  const strip=await buildFootingStripTrial(r,binding,assignments,trials);
+  assert.equal(strip.records.length,32);assert.equal(strip.geometry.length,40);
+  assert.ok(strip.coverage.every(v=>v.status==='pressure-component-equilibrium-witness'));
+  assert.ok(strip.records.every(v=>v.witness.converged&&v.witness.maxScaledResidual<=1e-8&&v.witness.engineeringApproved===false));
+  assert.equal(strip.quantityRelease,false);assert.equal(strip.readyForConstruction,false);
+  const mass=4*5*7850*Math.PI*((.012/2)**2*(1-.092)+(.016/2)**2*(1-.096));
+  near(strip.geometry.reduce((s,v)=>s+v.massKg,0),mass,1e-12);
+  for(const f of G.model.footings){
+   const bars=strip.geometry.filter(v=>v.footingId===f.id);assert.equal(bars.length,10);
+   const x=bars.find(v=>v.axis==='X'),y=bars.find(v=>v.axis==='Y');
+   near((y.startM[2]-x.startM[2])*1000-6-8,10,1e-10);
+   for(const b of bars)near(Math.hypot(...b.endM.map((v,i)=>v-b.startM[i])),b.lengthM,1e-12);
+  }
+  const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
+  assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
+  assert.equal(trialPartial.coverage[3].status,'missing-explicit-strip-trial');
+  if(priorExpected)await assert.rejects(()=>buildFootingStripTrial(r,binding,assignments,[{...trials[0],combinationSHA256:priorExpected.combinationSHA256}]),/Stale or unknown footing trial/);
+  console.log('Four-floor footing bottom steel trial',JSON.stringify({revision,records:strip.records.length,bars:strip.geometry.length,mass,maxResidual:Math.max(...strip.records.map(v=>v.witness.maxScaledResidual)),pressureSHA256:strip.pressureSHA256,trialSHA256:strip.trialSHA256}));
   const partial=await buildFootingPressureHandoff(r,binding,assignments.slice(0,3));
   assert.equal(partial.records.length,24);assert.equal(partial.coverage[3].status,'missing-reviewed-column-faces');
   await assert.rejects(()=>buildFootingPressureHandoff(r,binding,[{...assignments[0],supportMemberId:'C1_1'}]),/Explicit connected vertical support/);
