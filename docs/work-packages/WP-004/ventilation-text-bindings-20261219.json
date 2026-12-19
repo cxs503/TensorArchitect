@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-19",
+  "workPackages": [
+    "WP-004",
+    "WP-012"
+  ],
+  "requirements": [
+    "REQ-008",
+    "REQ-016"
+  ],
+  "scenario": "SCN-003",
+  "priorHead": "c672a0b550972e199f192da98a4facb3d6c34c85",
+  "claimComment": 7861934365,
+  "scope": "Three explicit text parameter paths; no solver or default input change",
+  "localExecution": {
+    "runtime": "Node 22.16.0",
+    "artifact": 17281207113,
+    "sourceBase": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+    "priorProductionBlob": "75800eab69d4b8b06ecbae2ffdfa893e63b6da62",
+    "testedProductionBlob": "07a1a88889f97e911a84e687e77016a73cada336",
+    "isolatedSyntheticTest": "1 pass, 0 fail; sum 20 L/s, maximum 10 L/s; missing three fields, invalid rule and wrong unit rejected",
+    "retainedFailures": [
+      "Baseline missing text mapping",
+      "First after-change test used an incorrect result path; corrected assertion to existing nested result contract",
+      "Root test import ERR_MODULE_NOT_FOUND fake-indexeddb; no full local CI claimed"
+    ]
+  },
+  "limitations": [
+    "Synthetic arithmetic only",
+    "No approved ventilation rates or whole-building design",
+    "Exact current-base full CI required",
+    "No deployment or professional receiving"
+  ]
+}

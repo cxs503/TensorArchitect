@@ -1,0 +1,75 @@
+{
+  "schema": "tensorarchitect.wp004.horizontal-finish-parameter-units/1",
+  "date": "2026-12-19",
+  "scope": "Public synthetic single-room finish production; no engineering approval",
+  "baseSHA": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "claim": "#54 comment 7860401001",
+  "workPackages": [
+    "WP-004",
+    "WP-015"
+  ],
+  "requirements": [
+    "REQ-007",
+    "REQ-008",
+    "REQ-009",
+    "REQ-031"
+  ],
+  "scenarios": [
+    "SCN-003"
+  ],
+  "originalBlobs": {
+    "dist/core/production-tools.js": "abf836ac5609223e9dbdafd8367ec29cbb30565c",
+    "tests/interiors/room-horizontal-finishes.test.mjs": "a16ee1364d71f90e23c53ce72e890e45532d4c42"
+  },
+  "testedBlobs": {
+    "dist/core/production-tools.js": "75800eab69d4b8b06ecbae2ffdfa893e63b6da62",
+    "tests/interiors/room-horizontal-finishes.test.mjs": "1084bff4a6e7ecb22a396adfbbe9eb0cfaf20e19"
+  },
+  "sourceArtifact": {
+    "id": 17281207113,
+    "sha256": "f87187f23d905ed891e6a9dbd2fdf93c717d9c45e19d4f76dea27bf3fc6d932d",
+    "outerAndInnerCRC": true
+  },
+  "environment": "Node 22.16.0; exact original tested blobs checked against GitHub; recovered workbench source/vendor snapshot",
+  "commands": [
+    {
+      "command": "node --test --test-name-pattern='horizontal finish conditions bind' tests/interiors/room-horizontal-finishes.test.mjs",
+      "before": {
+        "passed": 0,
+        "failed": 1,
+        "error": "目标输入的实际单位没有映射或与绑定单位不一致 horizontalFinish.selections.0.floor.offsetM"
+      }
+    },
+    {
+      "command": "node --test tests/interiors/room-horizontal-finishes.test.mjs",
+      "after": {
+        "passed": 12,
+        "failed": 0
+      }
+    },
+    {
+      "command": "npm run plan:check",
+      "status": "passed; no PR scope check"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "status": "passed"
+    }
+  ],
+  "synthetic": {
+    "boundParameters": 12,
+    "baselineCost": 4060,
+    "revisedCost": 4780,
+    "expectedDifference": 720,
+    "missingParameterRejected": true,
+    "wrongUnitRejected": true,
+    "unmappedPathRejected": true,
+    "staleProjectRejected": true
+  },
+  "limitations": [
+    "Existing geometry and eligibility restrictions unchanged",
+    "No direct rates, project identity or arbitrary selection-index binding added",
+    "No client receiving or deployment",
+    "Full exact GitHub CI still required"
+  ]
+}

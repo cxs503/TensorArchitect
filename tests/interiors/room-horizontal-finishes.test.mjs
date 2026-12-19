@@ -123,3 +123,23 @@ test('authored rectangular room quantity follows its exact profile and refuses u
   room.profile=box;p.bim.authoring.rooms.push({id:'T',levelId:room.levelId,profile:[[2,1],[3,1],[2,2]]});
   await assert.rejects(execute(),/boundary review/);
 });
+
+test('horizontal finish conditions bind explicitly typed parameters, fail closed and reprice after revision', async () => {
+  const {createBuildingProject, normalizeBuildingProject, buildingProjectKey} = await import('../../dist/core/building-project.js');
+  const {createDesignProduction,createProductionTask,runDesignProduction} = await import('../../dist/core/design-production.js');
+  const {emptyHorizontalFinishInput} = await import('../../dist/core/interiors/horizontal-finish-production.js');
+  const {productionInputUnit} = await import('../../dist/core/production-tools.js');
+  const raw=createBuildingProject({floorCount:1});raw.spaces=[{...raw.spaces[0],id:'R',x:2,y:3,width:6,depth:4}];
+  const p=normalizeBuildingProject(raw),w=createDesignProduction({project:p}),t=createProductionTask('interiors.finishes',{taskId:'bound-finish',project:p});
+  t.spaceIds=['R'];t.input=emptyHorizontalFinishInput(p,await hashJSON(p),'R');t.input.horizontalFinish.currency='CNY';
+  const s=selection(),prefix=['horizontalFinish','selections','0'];
+  const add=(tail,value,kind,unit)=>{const id=tail.join('-');w.parameters.push({id,label:id,discipline:'interiors',kind,unit,value,status:'confirmed',source,confirmedBy:'synthetic fixture'});t.bindings.push({targetPath:[...prefix,...tail],source:{kind:'parameter',id},targetUnit:unit});};
+  for(const side of ['floor','ceiling']){add([side,'offsetM'],s[side].offsetM,'number','m');for(const k of ['elevationSource','measurementSource','finishSource'])add([side,k],source,'string','text');add([side,'exclusions'],s[side].exclusions,'json','json');t.input.horizontalFinish.selections[0][side].rate=s[side].rate;}
+  add(['requiredClearHeightM'],s.requiredClearHeightM,'number','m');add(['clearHeightSource'],source,'string','text');w.tasks.push(t);
+  const missing=structuredClone(w);missing.parameters[0].status='missing';missing.parameters[0].value=null;
+  assert.match((await runDesignProduction(missing)).tasks[0].error.message,/缺少参数/);
+  const good=(await runDesignProduction(w)).tasks[0];assert.equal(good.status,'calculated');close(good.result.results.selectedScopeTotal,4060);assert.equal(good.usedParameters.length,12);assert.equal(good.result.engineeringApproved,false);
+  const wrong=structuredClone(w);wrong.parameters[0].unit='mm';wrong.tasks[0].bindings[1].targetUnit='mm';assert.match((await runDesignProduction(wrong)).tasks[0].error.message,/实际单位/);
+  assert.equal(productionInputUnit(t.toolId,[...prefix,'floor','rate']),null);assert.equal(productionInputUnit(t.toolId,['horizontalFinish','selections','1','floor','offsetM']),null);assert.equal(productionInputUnit(t.toolId,[...prefix,'spaceId']),null);
+  w.project.spaces[0].width=7;assert.equal((await runDesignProduction(w)).tasks[0].status,'stale');t.projectKey=buildingProjectKey(w.project);t.input.horizontalFinish.expectedProjectSHA256=await hashJSON(w.project);const next=(await runDesignProduction(w)).tasks[0];assert.equal(next.status,'calculated');close(next.result.results.selectedScopeTotal,4780);assert.notEqual(next.resultSHA256,good.resultSHA256);
+});
