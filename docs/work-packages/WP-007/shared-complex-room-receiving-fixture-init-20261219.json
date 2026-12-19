@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-19",
+  "scope": "public synthetic fixture initialization correction only",
+  "claim": 7859698723,
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "failedHead": "e93dc525f1f87bd8d7088f5c15c5547a9cbd9b47",
+  "priorTestBlob": "7bfb3694b7bad65c3523954d8fe27ebc0313a80c",
+  "correctedTestBlob": "ee5790c0f40124e1bfc5b0bb7ec0744ed49638f1",
+  "priorEvidence": [
+    "docs/work-packages/WP-007/shared-complex-room-receiving-20261219.json",
+    "docs/work-packages/WP-007/shared-complex-room-receiving-ci-correction-20261219.json"
+  ],
+  "actualCI": {
+    "cancelledRun": 50429394443,
+    "failedRun": 50429419282,
+    "verifyJob": 155599163049,
+    "step": "Verify bounded native DWG delivery validator",
+    "nativeTests": 197,
+    "passed": 196,
+    "failed": 1,
+    "otherSupportingJobs": 4,
+    "trace": "createBimProject -> createBuildingProject -> makeLayout -> solveOrthogonalLayout; layout-infeasible / floor-capacity before CAD admission",
+    "requiredDepthM": 28.269230769230774,
+    "availableDepthM": 8.6,
+    "failedTest": "test_actual_concave_holed_room_two_shared_doors_and_revision"
+  },
+  "sourceReview": "Default constructor performs layout before return. Normalize explicit blank source-intake project only after removal of generated default program and geometry and setting synthetic 14.2 x 12 m envelope. No area fit or production solver change.",
+  "acceptance": "Assert four levels, exact synthetic envelope and empty base collections; retain 28 x 18 m empty-section refusal and all original geometry, same-handle edit, revision, quantity, receipt and drawing checks. Exact full CI required.",
+  "actualLocal": {
+    "git": "git ls-remote exit 128: Could not resolve host github.com",
+    "fullNativeExecution": false
+  },
+  "engineeringApproved": false,
+  "limits": "No new full pass, no private geometry, no shared paths, no merge/deploy."
+}
