@@ -12,6 +12,8 @@ const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
 const table=(id,title,columns,rows)=>({id,title,columns,rows});
 export async function buildRadialRouteDelivery(raw){
  checkJSON(raw);exact(raw,['project','expectedProjectSHA256','systemId','geometrySource','topologySource','protectionInput','thermalInput','nodes','routes'],'route delivery');
+ // Own the validated inputs before the first asynchronous digest or route calculation.
+ raw=structuredClone(raw);
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(raw.expectedProjectSHA256!==projectSHA256)throw new RangeError('stale project digest');
  const systemId=id(raw.systemId),system=project.bim.systems.find(s=>s.id===systemId);

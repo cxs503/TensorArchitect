@@ -1,0 +1,108 @@
+{
+  "schema": "tensorarchitect.wp014.radial-load-snapshot-revision/1",
+  "date": "2026-12-19",
+  "scope": "Public synthetic two-floor fixture; running balanced normal load, prospective fault/backup/thermal screening and reference carrier route, not installed cable or professional approval.",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-019",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSHA": "b6ef5eb52e793e882a7578f6ae10ed5c4ecf8a17",
+  "testedSourceSHA": "e9a2335b9dd060b1dfefda35b2d64b5dfd0b36aa",
+  "mainCompare": "Only four CAD/docs paths changed; electrical target blobs and root registration unchanged. Native git checkout DNS exit 128. Downloaded exact-base public CI workbench 17277411947, 127647056 bytes, SHA256 7a7aad99e5945a764837331deddd30a35089ef9ea45f3b946cfbe910940fc016, ZIP CRC clean. Extracted core and vendor (not whole git tree). Reconstructed original test text from connector, verified original Git blob. Node v22.16.0.",
+  "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs",
+  "originalSuite": {
+    "tests": 4,
+    "pass": 4
+  },
+  "beforeFix": {
+    "tests": 7,
+    "pass": 5,
+    "fail": 2,
+    "failures": [
+      "radial route owns one model and route snapshot across async digest: inputSHA256 differs from original",
+      "normal and fault calculation own one input snapshot across async route validation: inputSHA256 differs from original"
+    ]
+  },
+  "afterFix": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "independent32Case": {
+    "maxVoltageErrorV": 3.410605131648481e-13,
+    "maxCurrentErrorA": 1.0658141036401503e-14,
+    "maxLossErrorW": 1.5987211554602254e-14
+  },
+  "revision": {
+    "changes": "Synthetic L02 equipment and carrier end +1 m; declared phase and PE lengths 6 to 7 m, phase resistance 40 to 50 mOhm, load 7 to 9 kW. No assumed actual project data.",
+    "before": {
+      "lengthM": 5.6,
+      "currentA": 10.136670680214298,
+      "voltageV": 398.6961806124238,
+      "lossW": 30.421632414675457
+    },
+    "after": {
+      "lengthM": 6.6,
+      "currentA": 13.050173793889668,
+      "voltageV": 398.1672968324428,
+      "lossW": 50.22214973676199
+    },
+    "balanceW": -2.8990143619012088e-12,
+    "protectionRows": 6,
+    "dxfChanged": true,
+    "staleModelRejected": true
+  },
+  "files": [
+    {
+      "path": "dist/core/electrical/radial-route-delivery.js",
+      "oldBlob": "fc03375bd60430901182dfaa49819337a70e96c5",
+      "newBlob": "f7769fe817406447e1159cf1fe6ee6dcbac3be4f",
+      "oldBytes": 11055,
+      "newBytes": 11170
+    },
+    {
+      "path": "dist/core/electrical/radial-load-route-delivery.js",
+      "oldBlob": "408f6b8e76d7fb8aa3d357f33a5fac327f1cd81c",
+      "newBlob": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+      "oldBytes": 7976,
+      "newBytes": 8091
+    },
+    {
+      "path": "tests/electrical/radial-load-route-delivery.test.mjs",
+      "oldBlob": "c1c2c9c22189c0c53cdb3e28d646e7de46815803",
+      "newBlob": "e6e3158a05027fce91c8e1f1b3484219472ce99f",
+      "oldBytes": 8683,
+      "newBytes": 12351
+    }
+  ],
+  "previousDrainage": {
+    "pr": 472,
+    "merged": true,
+    "prRun": 50407720406,
+    "prFailure": "PR declaration scope gate missing five exact fields; verify skipped",
+    "mainRun": 50409352186,
+    "mainTests": 2824,
+    "mainPass": 2824,
+    "drainageReceiving": {
+      "files": 11,
+      "bytes": 39033,
+      "rows": 8,
+      "manifestFiles": 10,
+      "approved": false
+    }
+  },
+  "limitations": [
+    "Native focused tests ran from CI artifact, not complete latest checkout; planning checks and exact current-base full CI still required.",
+    "Reference DXF changed and computed table values correspond; no commercial CAD edit/resave or actual installation acceptance.",
+    "Separate normal and fault scenarios; actual motor starting, manufacturer values, cable geometry, protection coordination and professional confirmation remain out of scope."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

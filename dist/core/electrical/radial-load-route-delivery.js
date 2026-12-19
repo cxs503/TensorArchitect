@@ -10,6 +10,8 @@ const currentCheck=(a,l)=>a==null?'unresolved':a>l?'fail':Math.abs(a-l)<=1e-10*M
 // phase impedance envelope must contain normal series impedance.
 export async function buildRadialLoadRouteDelivery(raw){
  checkJSON(raw);exact(raw,['routeInput','normalInput','ratings'],'load route');
+ // Own the validated inputs before the first asynchronous digest or route calculation.
+ raw=structuredClone(raw);
  const route=await buildRadialRouteDelivery(raw.routeInput),rd=route.results,pq=raw.normalInput,n=raw.routeInput.protectionInput.network,normal=solveRadialPQNetwork(pq);
  const nodes=new Map(rd.association.nodes.map(v=>[v.nodeId,v])),edges=new Map(n.branches.map(b=>[b.id,b]));
  if(pq.sending.id!==n.sending.id||pq.nodes.length!==nodes.size-1||pq.branches.length!==edges.size)throw new RangeError('normal/fault topology mismatch');

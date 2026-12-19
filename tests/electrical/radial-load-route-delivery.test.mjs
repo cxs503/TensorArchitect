@@ -55,3 +55,54 @@ test('rating, voltage and capacity failures and candidate thermal change retaine
  const z=await input();z.normalInput.nodes[0].minimumLineVoltageV=400;const c=await solve(z);assert.equal(c.results.loadRows[0].voltageStatus,'fail');assert.equal(c.readyForConstruction,false);
  const w=await input();for(const d of w.routeInput.thermalInput.conductors)for(const role of ['phase','pe'])d[role].sectionMilliMM2=35000;for(const d of w.ratings.branches)d.phaseSectionMM2=35;const q=await solve(w);assert.equal(q.results.allDeclaredChecksPassed,true);assert.equal(q.status,'requires-correction');
 });
+
+import {buildRadialRouteDelivery as solveRoute} from '../../dist/core/electrical/radial-route-delivery.js';
+test('radial route owns one model and route snapshot across async digest',async()=>{
+ const x=await sample(),original=structuredClone(x),expected=await solveRoute(original);
+ const pending=solveRoute(x);
+ x.project.bim.elements.find(e=>e.id==='eq-b').geometry.x=9;
+ x.routes[1].phaseLengthM=9;
+ const r=await pending;
+ assert.equal(r.results.association.inputSHA256,await hashJSON(original));
+ assert.equal(r.results.routes[1].phaseLengthM,6);
+ assert.deepEqual(r,expected);
+ await assert.rejects(()=>solveRoute(x),/stale project digest/);
+});
+test('normal and fault calculation own one input snapshot across async route validation',async()=>{
+ const x=await input(),original=structuredClone(x),expected=await solve(original);
+ const pending=solve(x);
+ x.normalInput.nodes[1].realPowerW=9000;
+ x.ratings.source.maximumContinuousA=1;
+ x.routeInput.routes[1].phaseLengthM=9;
+ const y=await pending;
+ assert.equal(y.results.association.inputSHA256,await hashJSON(original));
+ assert.equal(y.results.association.routeInputSHA256,await hashJSON(original.routeInput));
+ assert.equal(y.results.loadRows[1].realPowerW,7000);
+ assert.deepEqual(y,expected);
+});
+test('cross-floor model revision recomputes route, demand, protection and editable sheet from current inputs',async()=>{
+ const x=await input(),a=await solve(x),r=structuredClone(x),ri=r.routeInput;
+ ri.project.bim.elements.find(e=>e.id==='eq-b').geometry.x=9;
+ ri.project.bim.elements.find(e=>e.id==='tray-b2').geometry.start[0]=9;
+ ri.routes[1].toPortM[0]=21;ri.routes[1].phaseLengthM=7;ri.routes[1].peLengthM=7;
+ ri.protectionInput.network.branches[1].phaseLoop.resistanceMOhm=rng(50,55);
+ r.normalInput.branches[1].resistanceOhmPerPhase=.05;
+ r.normalInput.nodes[1].realPowerW=9000;
+ await assert.rejects(()=>solve(r),/stale project digest/);
+ ri.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(ri.project));
+ const b=await solve(r),ar=a.results,br=b.results;
+ assert.notEqual(br.association.projectSHA256,ar.association.projectSHA256);
+ assert.notEqual(br.association.inputSHA256,ar.association.inputSHA256);
+ assert.equal(br.association.inputSHA256,await hashJSON(r));
+ assert.ok(Math.abs(br.routes[1].lengthM-6.6)<1e-9);
+ assert.equal(br.branchRows[1].phaseLengthM,7);
+ assert.equal(br.loadRows[1].realPowerW,9000);
+ assert.ok(br.branchRows[1].lineCurrentA>ar.branchRows[1].lineCurrentA);
+ assert.ok(br.loadRows[1].lineVoltageV<ar.loadRows[1].lineVoltageV);
+ assert.ok(Math.abs(br.sourceRow.realPowerW-14000-br.sourceRow.realLossW)<1e-7);
+ assert.equal(b.tables.find(t=>t.id==='radial-load-branches').rows[1].lineCurrentA,br.branchRows[1].lineCurrentA);
+ const dxf=y=>exportProductionSheetDXF(createProductionSheets(y,{projectName:ri.project.name,discipline:'electrical',taskId:'synthetic-load-route',revision:1,inputSHA256:y.results.association.inputSHA256}).find(s=>s.sourceReferences.some(v=>v.diagramId==='radial-route-xz')));
+ assert.notEqual(dxf(a),dxf(b));assert.ok(dxf(b).includes('TA_GEOMETRY'));
+ assert.equal(b.readyForConstruction,false);assert.equal(b.engineeringApproved,false);
+ console.log('radial snapshot revision',JSON.stringify({before:{lengthM:ar.routes[1].lengthM,currentA:ar.branchRows[1].lineCurrentA,voltageV:ar.loadRows[1].lineVoltageV,lossW:ar.sourceRow.realLossW},after:{lengthM:br.routes[1].lengthM,currentA:br.branchRows[1].lineCurrentA,voltageV:br.loadRows[1].lineVoltageV,lossW:br.sourceRow.realLossW},balanceW:br.sourceRow.realPowerW-14000-br.sourceRow.realLossW,protectionRows:br.duty.rows.length,dxfChanged:true,approved:b.engineeringApproved}));
+});
