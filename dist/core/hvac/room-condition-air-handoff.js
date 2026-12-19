@@ -5,7 +5,7 @@ import {ROOM_AIR_SYSTEM_TOOL,runRoomAirSystemProductionTool} from '../project-ta
 const fields=['returnRoute','outdoor','outdoorFraction','outdoorFractionSource','roomOutdoorLimits','minimumCoilTemperatureC','minimumCoilTemperatureSource','capacityCandidates'];
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
 export async function buildRoomConditionAirHandoff(raw){
- checkJSON(raw);exact(raw,['fanHandoffInput','airConditions'],'room air handoff');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['fanHandoffInput','airConditions'],'room air handoff');
  const x=raw.fanHandoffInput,fan=await buildRoomConditionFanHandoff(x),extensions=new Map();
  for(const e of rows(raw.airConditions,'air conditions',50)){
   exact(e,['conditionId','airInput'],'air condition');const k=id(e.conditionId);
@@ -30,6 +30,6 @@ export async function buildRoomConditionAirHandoff(raw){
  return {schema:'tensorarchitect.room-condition-air-handoff/1',association:{...fan.association,airHandoffInputSHA256:await hashJSON(raw)},conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Prescribed balanced dry-air return and outdoor fraction; return geometry and velocity checks only, ideal coil and supplied capacity envelope. No return pressure, outdoor/exhaust geometry, equipment connector pressure, equilibrium, manufacturer selection or construction approval.']};
 }
 export async function verifyRoomConditionAirHandoff(raw,receipt){
- checkJSON(receipt);const current=await buildRoomConditionAirHandoff(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionAirHandoff(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered room air handoff');return current;
 }

@@ -60,3 +60,19 @@ test('pressure revision, insufficient suction and missing conditions stay isolat
  const x=await pressureFixture(),y=await pressure(x);x.pressureConditions[0].pressureInput.availablePressurePa=0;const z=await pressure(x);assert.equal(z.conditions[0].status,'requires-correction');assert.equal(z.conditions[1].status,'calculated');assert.ok(z.conditions[0].pressureDelivery.results.pressurePaths.every(t=>t.status==='not-demonstrated'));await assert.rejects(()=>verifyPressure(x,y),/stale/);
  x.pressureConditions[0].pressureInput.returnInputSHA256='stale';let w=await pressure(x);assert.equal(w.conditions[0].status,'blocked-pressure-input');assert.ok(w.conditions[0].airDelivery);assert.equal(w.conditions[1].status,'calculated');x.pressureConditions.shift();w=await pressure(x);assert.equal(w.conditions[0].status,'blocked-pressure-input');const tables=await pressureSchedules(x,w);assert.equal(tables.pathsCSV.trim().split('\r\n').length,89);assert.equal(tables.ductsCSV.trim().split('\r\n').length,49);assert.equal((tables.pathsCSV.match(/not-calculated/g)??[]).length,44);
 });
+
+test('air handoff snapshots the whole input before asynchronous calculation',async()=>{
+ const x=await fixture(),original=structuredClone(x),expected=await solve(original);
+ const pending=solve(x);x.airConditions[0].airInput.outdoorFraction=.3;
+ const y=await pending;
+ assert.equal(y.association.airHandoffInputSHA256,await hashJSON(original));
+ assert.equal(await hashJSON(y),await hashJSON(expected));
+ const z=await solve(x);assert.notEqual(z.association.airHandoffInputSHA256,y.association.airHandoffInputSHA256);
+ for(const [r,fraction] of [[y,.2],[z,.3]]){const c=r.conditions[0],d=c.airDelivery.results.coilDuty;assert.equal(c.status,'calculated');assert.equal(c.airDelivery.results.returnRooms.length,44);assert.equal(c.airDelivery.results.returnSegments.length,48);near(d.outdoorDryAirKgS,fraction*d.m);near(d.mixedAir.humidityRatio,fraction*o.w+(1-fraction)*b.w);near(d.coil.condensateKgS,d.m*(d.mixedAir.humidityRatio-a.w));near(d.coil.coolingW-d.coil.reheatW+d.coil.condensateKgS*4180*d.coil.coilTemperatureC,d.m*(d.mixedAir.enthalpyJPerKgDryAir-a.h));console.log('air snapshot physical reference',JSON.stringify({fraction,dryAirKgS:d.m,outdoorDryAirKgS:d.outdoorDryAirKgS,coolingW:d.coil.coolingW,reheatW:d.coil.reheatW,condensateKgS:d.coil.condensateKgS}));}
+ assert.equal(await hashJSON(y.conditions[1]),await hashJSON(z.conditions[1]));await assert.rejects(()=>verify(x,y),/stale/);
+});
+test('air receipt cannot be repaired by asynchronous caller mutation',async()=>{
+ const x=await fixture(),valid=await solve(x),bad=structuredClone(valid);bad.association.airHandoffInputSHA256='tampered';
+ const pending=verify(x,bad);bad.association.airHandoffInputSHA256=valid.association.airHandoffInputSHA256;
+ await assert.rejects(()=>pending,/stale/);const accepted=await verify(x,valid);assert.equal(await hashJSON(accepted),await hashJSON(valid));
+});
