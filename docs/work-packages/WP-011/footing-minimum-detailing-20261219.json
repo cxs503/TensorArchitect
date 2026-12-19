@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-19",
+  "base": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "claim": 7867426829,
+  "standard": {
+    "id": "GB 55003-2021 6.2.4",
+    "announcement": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html",
+    "clause": "https://gf.cabr-fire.com/m/article-39194.htm"
+  },
+  "method": "Actual isolated JS execution of exact evaluateFootingMinimumDetailing function, public synthetic straight bars; closed-form arithmetic independent of FE; gross directional section area and bottom cover; concrete grade and blinding explicit.",
+  "actual": {
+    "assertions": 9,
+    "negativeRejections": 4,
+    "fixture": {
+      "lengthM": 2,
+      "widthM": 3,
+      "thicknessMm": 400,
+      "barCountEach": 12,
+      "diameterMm": 16,
+      "gradeMPa": 25,
+      "blinding": true
+    },
+    "areaMm2": 2412.743157956961,
+    "ratios": [
+      0.0020106192982974674,
+      0.0030159289474462015
+    ],
+    "bottomCoverMm": [
+      39.999999999999986,
+      66.00000000000001
+    ],
+    "checks": [
+      "C25 minimum",
+      "40 mm with blinding",
+      "70 mm without blinding",
+      "C20 rejected by screen",
+      "insufficient ratio recognized",
+      "missing bar, foreign host, null blinding, zero length rejected"
+    ]
+  },
+  "pending": "Full async candidate wrapper, exact four-storey two-revision regression, native plan/CI, actual project integration. New test uses 4 hosts including missing and below-minimum; 36 file receipt target.",
+  "limitations": "No full code acceptance, anchorage, durability, exact punching, geotechnical checks, formal receiving or quantity release. Explicit grades are not inferred from stress law; synthetic only.",
+  "ciErratum": {
+    "date": "2026-12-19",
+    "originalHead": "2174054e8f944763948ee3f13bc206234c9bb9ef",
+    "runId": 50490293543,
+    "failedJob": 155791264306,
+    "observed": {
+      "platformPlan": "failure",
+      "independentEngineering": "success",
+      "blenderBridge": "success",
+      "releaseStagingPolicy": "success",
+      "verify": "skipped",
+      "publish": "skipped"
+    },
+    "errors": [
+      "PR requirement REQ-025 does not belong to the declared work packages",
+      "PR requirement REQ-029 does not belong to the declared work packages",
+      "changed file tests/structural/wall-plate-frame.test.mjs is outside the declared work-package changeScopes"
+    ],
+    "correctionClaim": 7868363363,
+    "correctedDeclaration": {
+      "workPackages": [
+        "WP-010",
+        "WP-011"
+      ],
+      "requirements": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-027"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-008"
+      ]
+    },
+    "boundary": "PR declaration corrected to match actual owned files and manifest. No engineering source or assertion changed, no shared planning change, no completion of REQ-025/029 claimed. Exact full CI still required."
+  }
+}

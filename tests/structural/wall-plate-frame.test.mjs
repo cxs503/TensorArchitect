@@ -720,7 +720,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
- let priorExpected,priorReference,priorScreenedReceipt;
+ let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -897,6 +897,38 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>verifyFootingScreenedReference(broken,screenedReceipt),/file bytes mismatch/);
   if(priorScreenedReceipt)await assert.rejects(()=>verifyFootingScreenedReference(screened,priorScreenedReceipt),/Stale or mismatched/);
   priorScreenedReceipt=screenedReceipt;
+
+  // Three mandatory minimum detailing screens using the actual drawn bars.
+  // Synthetic inputs only: grade and blinding are explicit, not inferred.
+  const {buildFootingDetailedReference,verifyFootingDetailedReference,evaluateFootingMinimumDetailing}=await import('../../dist/core/structural-detailing/footing-strength-screen.js');
+  const detailing=strengthTrials.slice(0,3).map((t,i)=>({footingId:t.footingId,objectId:t.objectId,combinationSHA256:gb.combinationSHA256,concreteGradeMPa:i===1?20:25,hasConcreteBlinding:true,source:'Explicit synthetic grade and blinding condition, not real design'}));
+  const detailed=await buildFootingDetailedReference(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions,detailing);
+  const detailReceipt={manifestSHA256:detailed.manifestSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal(detailed.files.length,36);
+  assert.equal((await verifyFootingDetailedReference(detailed,detailReceipt)).fileCount,36);
+  assert.deepEqual(detailed.report.detailing.map(v=>v.status),['below-detailing-minimum','below-detailing-minimum','within-three-minima','missing-reviewed-minimum-detailing']);
+  assert.equal(detailed.report.engineeringApproved,false);
+  assert.equal(detailed.report.quantityRelease,false);
+  for(const row of detailed.report.detailing.slice(0,3)){
+   const i=G.model.footings.findIndex(f=>f.id===row.footingId),h=i<2?400:200;
+   const host=detailed.report.coverage.find(v=>v.footingId===row.footingId);
+   const bars=JSON.parse(detailed.files.find(v=>host.fileNames.includes(v.name)&&v.name.endsWith('/geometry.json')).content);
+   assert.equal(row.binding.geometrySHA256,await hashJSON(bars));
+   assert.equal(row.bindingSHA256,await hashJSON(row.binding));
+   near(row.axes[0].ratio,5*Math.PI*6**2/(1000*h),1e-12);
+   near(row.axes[1].ratio,5*Math.PI*8**2/(1000*h),1e-12);
+   near(row.axes[0].bottomCoverMm,40,1e-10);near(row.axes[1].bottomCoverMm,62,1e-10);
+   const noBlinding=evaluateFootingMinimumDetailing(G.model.footings[i],strengthTrials[i],bars,{...detailing[i],hasConcreteBlinding:false});
+   assert.equal(noBlinding.status,'below-detailing-minimum');
+   assert.ok(noBlinding.axes.every(a=>!a.coverMeetsMinimum));
+  }
+  const detailBroken=structuredClone(detailed);detailBroken.files.find(f=>f.name==='footing-detailing/minimum.csv').content+='tamper';
+  await assert.rejects(()=>verifyFootingDetailedReference(detailBroken,detailReceipt),/file bytes mismatch/);
+  if(priorDetailedReceipt)await assert.rejects(()=>verifyFootingDetailedReference(detailed,priorDetailedReceipt),/Stale or mismatched/);
+  priorDetailedReceipt=detailReceipt;
+  await assert.rejects(()=>buildFootingDetailedReference(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions,[{...detailing[0],combinationSHA256:'0'.repeat(64)}]),/Stale or unknown minimum detailing/);
+  console.log('Four-floor minimum footing detailing',JSON.stringify({revision,manifestSHA256:detailed.manifestSHA256,rows:detailed.report.detailing.map(v=>({footingId:v.footingId,status:v.status,axes:v.axes??null}))}));
+
 
   const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
   assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
