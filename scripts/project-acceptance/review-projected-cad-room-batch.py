@@ -232,6 +232,12 @@ def same_ring(a, b):
 
 
 def same_room_profile(boundary, authored, translation):
+    # This reader compares explicit profiles only. A wall-derived room may
+    # override its stored profile/holes during production normalization.
+    for field in ("boundary", "holeBoundaries", "extraHoles"):
+        if field in authored and (not isinstance(authored[field], list) or authored[field]):
+            raise ValueError("Unsupported derived room geometry field: " + field)
+
     def placed(ring):
         return [(x + translation[0], y + translation[1]) for x, y in ring_points(ring)]
 
@@ -320,7 +326,7 @@ def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
             "selectionPlanSHA256": result["selectionPlanSHA256"], "rooms": checked,
             "comparisonToleranceM": COMPARE_M, "engineeringApproved": False,
             "quantityEligible": False,
-            "scope": "Current admitted room geometry only; no retained-history, wall, opening or professional approval."}
+            "scope": "Current admitted explicit-profile room geometry only; derived boundary/hole inputs, retained history, walls, openings and professional approval are outside scope."}
 
 
 def main():
