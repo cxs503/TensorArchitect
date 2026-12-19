@@ -1,4 +1,5 @@
 /** Admitted DXF review -> existing native BIM; no inference of engineering approval. */
+import {elementGeometry,geometryClashes} from '../bim-geometry.js';
 import {reviewAdmittedCADRoomFaces} from './multilevel-cad-evidence-index.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {applyAuthoringCommands} from '../bim-authoring-commands.js';
@@ -24,22 +25,39 @@ const unitAxis=(a,b)=>sub(b,a).map(v=>v/distance(a,b));
 const segmentEqual=(a,b)=>a.length===2&&b.length===2&&(
   (distance(a[0],b[0])<=tol&&distance(a[1],b[1])<=tol)||
   (distance(a[0],b[1])<=tol&&distance(a[1],b[0])<=tol));
-function convexAxes(profile,holes){
-  require(Array.isArray(profile)&&profile.length>=3&&profile.length<=512&&Array.isArray(holes)&&!holes.length,
-    'Shared-wall mode requires a bounded convex room without holes');
+// Preserve the existing convex fast path; complex explicitly reviewed profiles
+// use the very same bounded native profile triangulation and collision engine
+// as BIM. The unit extrusion is a computational XY check, never a model height.
+function sharedRoomCandidate(profile,holes,roomId){
+  require(Array.isArray(profile)&&profile.length>=3&&profile.length<=512&&Array.isArray(holes),
+    'Shared-wall mode requires a bounded room profile');
+  let convex=holes.length===0;
   const axes=profile.map((a,i)=>{
     const b=profile[(i+1)%profile.length];require(point(a)&&point(b)&&distance(a,b)>tol,'Degenerate room edge');
     const u=unitAxis(a,b),n=[-u[1],u[0]],sides=profile.map(p=>dot(sub(p,a),n));
-    require((Math.min(...sides)>=-tol&&Math.max(...sides)>tol)||(Math.max(...sides)<=tol&&Math.min(...sides)<-tol),'Nonconvex or degenerate room in shared-wall mode');
+    if(!((Math.min(...sides)>=-tol&&Math.max(...sides)>tol)||(Math.max(...sides)<=tol&&Math.min(...sides)<-tol)))convex=false;
     return n;
   });
-  return axes;
+  const mesh=elementGeometry({levelId:'review-plane',geometry:{kind:'extrusion',profile,holes,z:0,height:1}},
+    {levels:[{id:'review-plane',buildingId:'review-plane',elevation:0}],buildings:[{id:'review-plane',x:0,y:0}]});
+  require(mesh.parts.length>0,'Shared-room native profile mesh missing');
+  // Fail closed on omitted cells; do not permit the display mesh area tolerance
+  // to silently remove a portion of an admitted room from its overlap review.
+  const area=mesh.parts.reduce((s,part)=>{
+    const [a,b,c]=part.vertices;return s+Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+  },0);
+  require(Number.isFinite(area)&&Math.abs(area-mesh.quantities.area)<=Math.max(1e-9,Math.abs(mesh.quantities.area)*1e-12),
+    'Shared-room native profile mesh area incomplete');
+  return {profile,axes:convex?axes:null,mesh:{id:roomId,parts:mesh.parts,bounds:mesh.bounds}};
 }
 function positiveRoomOverlap(a,b){
-  return [...a.axes,...b.axes].every(n=>{
+  if(a.axes&&b.axes)return [...a.axes,...b.axes].every(n=>{
     const p=a.profile.map(v=>dot(v,n)),q=b.profile.map(v=>dot(v,n));
     return Math.min(Math.max(...p),Math.max(...q))-Math.max(Math.min(...p),Math.min(...q))>tol;
   });
+  const result=geometryClashes([a.mesh,b.mesh],{tolerance:0,clearance:0,maxResults:1});
+  require(!result.truncated,'Shared-room native overlap review truncated');
+  return result.clashes.length>0;
 }
 function overlappingAxes(a,b){
   const u=unitAxis(a.start,a.end),n=[-u[1],u[0]],s=[b.start,b.end].map(p=>sub(p,a.start));
@@ -117,7 +135,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     fields(f.room,'id name kind reference');require(text(f.room.name)&&text(f.room.reference)&&text(f.room.kind),'Room decision missing');
     const profile=room.profile.map(place),holes=room.holes.map(h=>h.map(place));
     if(shared){
-      const candidate={profile,axes:convexAxes(profile,holes)};
+      const candidate=sharedRoomCandidate(profile,holes,f.room.id);
       require(!group.rooms.some(other=>positiveRoomOverlap(candidate,other)),'Overlapping admitted rooms on same level');group.rooms.push(candidate);
     }
     add('rooms',{id:f.room.id,name:f.room.name,levelId:level.id,kind:f.room.kind,profile,holes});
@@ -244,7 +262,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
   const files=[{name:'model.json',content:modelText},{name:'model.ifc',content:exportBIMIFC(model)},{name:'objects.csv',content:exportBimScheduleCSV(model)},{name:'quantities.csv',content:exportBimQuantitiesCSV(model)},{name:'admitted-quantities.json',content:JSON.stringify(report,null,2)+'\n'},...drawings.files];
   files.push({name:'cad-boundary-source-evidence.json',content:JSON.stringify({schemaVersion:1,projectId:model.id,projectRevision:model.revision,modelSHA256:await sha256(modelText),admissionSHA256,rooms:boundarySourceEvidence,engineeringApproved:false,quantityEligible:false,scope:'Review-only per admitted room; no label, opening, column, cross-room or professional acceptance inference.'},null,2)+'\n'});
   validateFileNames(files);
-  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(revising?{revisionOfSourceMapSHA256:admission.revisionOfSourceMapSHA256}:{}),...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(revising?['Controlled same-identity floor revision; no approval or cross-discipline acceptance inherited.']:['Admission requires previously unmodeled architectural target floors.']),...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
+  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(revising?{revisionOfSourceMapSHA256:admission.revisionOfSourceMapSHA256}:{}),...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(revising?['Controlled same-identity floor revision; no approval or cross-discipline acceptance inherited.']:['Admission requires previously unmodeled architectural target floors.']),...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; non-overlapping explicit native room profiles (including concave outlines and holes), no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'source-map.json',content:JSON.stringify(manifest,null,2)+'\n'});
   return {model,files,manifest};
 }
