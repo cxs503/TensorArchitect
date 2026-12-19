@@ -671,5 +671,104 @@
     },
     "deliveryFailure": "Initial atomic Git tree preparation stopped because normalized commit response did not expose tree SHA after blobs were created; no branch ref changed. Existing authorized Contents API used with exact per-path old blob and head checks. PR metadata lagged after first write; branch commit and blob readback independently confirmed new head before continuing.",
     "pending": "Exact native CI including registered wall-plate-frame regression. Two-storey synthetic fixed-base candidate only; no four-storey settlement mapping, soil interaction, engineering acceptance or private project data."
+  },
+  "settlementMotion20261220": {
+    "baseline": "cb417984f0c08e917a28293c74bc904d4f9ffa93",
+    "main": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+    "claim": 7874688175,
+    "method": "Actual isolated V8 execution of remote blob-verified production modules and exact existing four-storey fixture builder. Independent full-row Gaussian solver shares the assembly; no independent geometric FE model. SHA256 and SHA1 self-test abc. Two revisions, two load combinations per revision; compare zero fixed support to explicit vertical settlement, not original Winkler. Missing row isolation, bad mapping, stale receipt and tamper tests executed. No native Node root run; Git DNS failed. No project or professional approval.",
+    "assertions": 1033,
+    "measurements": [
+      {
+        "revision": 1,
+        "caseId": "Base",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0015400000000000606,
+          0.0015400000000000587,
+          0.0006599999999999845,
+          0.000659999999999985
+        ],
+        "maxDisplacementErrorM": 4.3368086899420177e-16,
+        "maxReactionRelativeError": 2.08406918824289e-12,
+        "maxResidual": 3.332541484630027e-13,
+        "maxMomentDeltaNm": 8534.448786621815,
+        "verticalReactionsN": [
+          7465.55121337675,
+          7465.551213372499,
+          16534.4487866289,
+          16534.44878662878
+        ],
+        "motionSHA256": "0649df7b4b5a4313bc4b3bc805e6e564e390435629f18418d227f41ade6eff05"
+      },
+      {
+        "revision": 1,
+        "caseId": "Mixed",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0019800000000001166,
+          0.0019800000000000633,
+          0.0008799999999999766,
+          0.0008800000000000024
+        ],
+        "maxDisplacementErrorM": 4.570996359198887e-16,
+        "maxReactionRelativeError": 1.7123163060158645e-12,
+        "maxResidual": 5.231289635493337e-13,
+        "maxMomentDeltaNm": 10668.060983277705,
+        "verticalReactionsN": [
+          9331.939016711302,
+          9331.939016729128,
+          20668.060983280186,
+          20668.06098328659
+        ],
+        "motionSHA256": "0649df7b4b5a4313bc4b3bc805e6e564e390435629f18418d227f41ade6eff05"
+      },
+      {
+        "revision": 2,
+        "caseId": "Base",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0015400000000001387,
+          0.0015400000000000802,
+          0.0006600000000000024,
+          0.0006600000000000327
+        ],
+        "maxDisplacementErrorM": 7.528699885739343e-16,
+        "maxReactionRelativeError": 2.2979451025133745e-12,
+        "maxResidual": 1.4198821443456132e-13,
+        "maxMomentDeltaNm": 8008.755673549504,
+        "verticalReactionsN": [
+          7991.2443264538115,
+          7991.244326467626,
+          16008.755673540407,
+          16008.755673547625
+        ],
+        "motionSHA256": "c976513d67b3951526c97473dcce14d3e38b03ca3511dec35946cb7a313ad0da"
+      },
+      {
+        "revision": 2,
+        "caseId": "Mixed",
+        "freeDofs": 96,
+        "settlementsM": [
+          0.0019800000000002285,
+          0.0019800000000001687,
+          0.0008800000000000593,
+          0.0008800000000000892
+        ],
+        "maxDisplacementErrorM": 9.003214840319629e-16,
+        "maxReactionRelativeError": 2.35030334535554e-12,
+        "maxResidual": 2.016351013305679e-13,
+        "maxMomentDeltaNm": 10010.94459193691,
+        "verticalReactionsN": [
+          9989.05540806706,
+          9989.055408082437,
+          20010.944591925712,
+          20010.94459193386
+        ],
+        "motionSHA256": "c976513d67b3951526c97473dcce14d3e38b03ca3511dec35946cb7a313ad0da"
+      }
+    ],
+    "limitations": "Centred support only, no other vertical restraints, explicit all-support replacement, no coupled soil convergence/contact, no RC update, no private data. Negative vertical reactions remain warnings.",
+    "executionRecovery": "Initial isolated execution passed, but the tool call limit interrupted the script before write. Rechecked unchanged PR and used sequential authorized Contents API writes, not a permission bypass."
   }
 }
