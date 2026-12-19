@@ -99,7 +99,11 @@ def replay(plan_path, expected_sha):
             digest(unit_sha)
         # The existing reader freezes and hashes exact source bytes, audits DXF,
         # verifies unit/projection sidecars, and expands native block paths.
-        report = spatial.inspect(source, unit, unit_sha, projection, expected_projection)
+        rules = selected.get('openingBoundaryLayers', [])
+        include_swing_arcs = isinstance(rules, list) and any(
+            isinstance(rule, dict) and 'thresholdChildLayer' in rule for rule in rules)
+        report = spatial.inspect(source, unit, unit_sha, projection, expected_projection,
+                                 include_swing_arcs=include_swing_arcs)
         if (report["sourceSHA256"] != expected_source or
                 report["projectionEvidenceSHA256"] != expected_projection or
                 report["unitEvidenceSHA256"] != unit_sha):
