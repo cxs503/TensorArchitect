@@ -375,5 +375,59 @@ class ProjectedRoomBatch(unittest.TestCase):
         self.assertFalse(result["engineeringApproved"])
 
 
+    def test_opening_room_association_native_and_revision(self):
+        self.use_swing_blocks()
+        first = self.run_plan()
+        rows = first["openingRoomAssociations"]
+        self.assertEqual(len(rows), 12)
+        doors = [r for r in rows if r["kind"] == "door"]
+        self.assertEqual(len(doors), 8)
+        for door in doors:
+            self.assertEqual(door["status"], "two-sided-candidate")
+            self.assertAlmostEqual(door["finiteSourceLengthM"], 1)
+            self.assertEqual({r["roomId"] for r in door["roomAssociations"]},
+                             {door["levelId"]+"R0", door["levelId"]+"R1"})
+            self.assertEqual({r["interiorSide"] for r in door["roomAssociations"]}, {-1, 1})
+            self.assertTrue(all(r["completeFiniteSpan"] for r in door["roomAssociations"]))
+            self.assertEqual(len(door["handlePath"]), 2)
+        windows = [r for r in rows if r["kind"] == "window"]
+        self.assertEqual(len(windows), 4)
+        for window in windows:
+            self.assertEqual(window["status"], "single-side-observed")
+            self.assertEqual([r["roomId"] for r in window["roomAssociations"]],
+                             [window["levelId"]+"R1"])
+        self.assertTrue(all(not r["quantityEligible"] and not r["hostWallConfirmed"]
+                            and not r["exteriorConfirmed"] for r in rows))
+        column, label = self.edit_handles[1]
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+        self.edit(1, "opening-association-revised.dxf", mutate)
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        new = revised["openingRoomAssociations"]
+        self.assertEqual([r for r in new if r["levelId"] != "L1"],
+                         [r for r in rows if r["levelId"] != "L1"])
+        self.assertEqual([r["status"] for r in new], [r["status"] for r in rows])
+        self.assertNotEqual(new[0]["sourceSHA256"], rows[0]["sourceSHA256"])
+
+    def test_opening_room_association_isolates_false_area(self):
+        self.use_swing_blocks()
+        _, label = self.edit_handles[1]
+        self.edit(1, "opening-false-area.dxf", lambda doc:
+                  setattr(doc.entitydb[label].dxf, "text", "Room 0 999m2"))
+        self.rebind(1)
+        result = self.run_plan()
+        self.assertEqual(result["rooms"][0]["boundaryAreaM2"], 19)
+        rows = result["openingRoomAssociations"]
+        self.assertEqual(len(rows), 12)
+        self.assertTrue(all(r["status"] == "isolated-conflict" and
+                            "selected-floor-room-evidence-incomplete" in r["reasons"]
+                            for r in rows if r["levelId"] == "L1"))
+        self.assertEqual(len([r for r in rows if r["status"] == "two-sided-candidate"]), 6)
+        self.assertFalse(result["quantityEligible"])
+
+
 if __name__ == "__main__":
     unittest.main()
