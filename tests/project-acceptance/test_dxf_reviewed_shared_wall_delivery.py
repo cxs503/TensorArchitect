@@ -490,6 +490,19 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     self.assertEqual(replay.returncode,0,replay.stderr);self.assertTrue(json.loads(replay.stdout)['drawingReplayVerified'])
                     for sheet in json.loads((both/'BIM-drawings-index.json').read_text())['sheets']:
                         self.assertFalse(ezdxf.readfile(both/sheet['dxf']).audit().errors)
+                    # Rebind identical finish scope to the actual new model, not to the
+                    # intermediate single-level revision. No new prices/decisions.
+                    both_options=write('mixed-both-groups.json',json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),g=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),h=await hashJSON(p);for(const group of g)for(const opt of group.kind==='joint'?group.options.rooms:[group.options]){opt.expectedProjectSHA256=h;opt.expectedRevision=p.revision;}console.log(JSON.stringify(g));""",both/'model.json',group_paths[0])))
+                    result=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(both),sha(both/'source-map.json'),str(group_paths[0]),sha(group_paths[0]),str(both_options),sha(both_options)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    group=json.loads(result.stdout)['groupedFinishRevision']
+                    self.assertEqual(group['selectedRoomCount'],3);self.assertEqual(len(group['levels']),2)
+                    self.assertTrue(all(not g['retainedSourceScope'] for g in group['groups']))
+                    floor=next(q for q in group['quantities'] if q['role']=='floor')
+                    close(floor['before'],56);close(floor['after'],68)
+                    self.assertTrue(all(l['selectedScopePriceDelta']>0 for l in group['levels']))
+                    close(group['selectedScopePriceDelta'],sum(l['selectedScopePriceDelta'] for l in group['levels']))
+                    self.assertIsNone(group['wholeProjectBudget']);self.assertFalse(group['engineeringApproved'])
                     # Omit just one of the shared rooms but still select both levels.
                     # Full identity coverage must reject, not silently retain part of a selected floor.
                     partial=json.loads(a.read_text());partial['floors'].pop(1)
