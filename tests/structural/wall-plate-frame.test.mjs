@@ -637,6 +637,50 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>verifyReviewedCagePackage(next,expected),/Stale or mismatched/);
  await assert.rejects(()=>verifyReviewedCagePackage(pkg,nextExpected),/Stale or mismatched/);
  assert.deepEqual(await verifyReviewedCagePackage(next,nextExpected),rebuilt.received);
+
+ // A printable candidate calculation record includes all analyzed hosts, even
+ // when only one host has explicit cage geometry. Compare the source bytes.
+ const {buildReviewedCageCalculationBook}=await import('../../dist/core/structural-detailing/rc-cage-calculation-book.js');
+ const {sha256,utf8}=await import('../../dist/core/production-data.js');
+ const book=await buildReviewedCageCalculationBook(pkg,expected);
+ assert.equal(book.memberCount,16);assert.equal(book.combinationCount,2);assert.equal(book.actionCount,64);
+ assert.equal(book.receivedCageCount,1);assert.equal(book.unreceivedCageCount,15);
+ assert.equal(book.file.bytes,utf8.encode(book.file.content).length);
+ assert.equal(book.file.sha256,await sha256(book.file.content));
+ assert.ok(book.file.content.includes('未交付钢筋候选 15'));
+ assert.ok(book.file.content.includes('非施工依据'));
+ assert.ok(book.file.content.includes(pkg.manifestSHA256));
+ assert.equal(book.readyForConstruction,false);assert.equal(book.quantityRelease,false);
+ const editedBook=await buildReviewedCageCalculationBook(next,nextExpected);
+ assert.equal(editedBook.actionCount,64);assert.equal(editedBook.sourceManifestSHA256,next.manifestSHA256);
+ assert.notEqual(editedBook.file.sha256,book.file.sha256);
+ await assert.rejects(()=>buildReviewedCageCalculationBook(next,expected),/Stale or mismatched/);
+ // Deliberately reissue a malformed synthetic manifest to exercise the semantic
+ // ledger gate independently of the existing byte-digest gate.
+ const incomplete=structuredClone(pkg),ledgerFile=incomplete.files.find(f=>f.name==='actions.csv');
+ ledgerFile.content=ledgerFile.content.trimEnd().split('\r\n').slice(0,-1).join('\r\n')+'\r\n';
+ ledgerFile.bytes=utf8.encode(ledgerFile.content).length;ledgerFile.sha256=await sha256(ledgerFile.content);
+ Object.assign(incomplete.manifest.files.find(f=>f.name==='actions.csv'),{bytes:ledgerFile.bytes,sha256:ledgerFile.sha256});
+ incomplete.manifestSHA256=await hashJSON(incomplete.manifest);
+ await assert.rejects(()=>buildReviewedCageCalculationBook(incomplete,{...expected,manifestSHA256:incomplete.manifestSHA256}),/Incomplete paired action stations/);
+
+ // All 16 synthetic beam/column hosts now have EXPLICIT candidate conditions;
+ // retain the partial case above to prove missing inputs are never auto-filled.
+ const allAssignments=replay.members.map(m=>({...structuredClone(assignment),memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256}));
+ const allPkg=await buildReviewedFloorCoupledCagePackage(workspace,review,conditions,sources,members,hoopReview,{expectedReceiptSHA256:h.receiptSHA256,assignments:allAssignments});
+ const allExpected={manifestSHA256:allPkg.manifestSHA256,hoopReceiptSHA256:h.receiptSHA256};
+ assert.equal(allPkg.report.coverage.length,16);
+ assert.ok(allPkg.report.coverage.every(r=>r.status==='nominal-cage-reference'&&r.barCount===4&&r.hoopCount>0));
+ const allBook=await buildReviewedCageCalculationBook(allPkg,allExpected);
+ assert.equal(allBook.memberCount,16);assert.equal(allBook.actionCount,64);
+ assert.equal(allBook.receivedCageCount,16);assert.equal(allBook.unreceivedCageCount,0);
+ const allBarMass=replay.members.reduce((n,m)=>n+4*144*(m.lengthM*1000-40)*7850/1e9,0);
+ near(allPkg.report.nominalMassKg,allBarMass+ringCount*ringMassKg,1e-8);
+ assert.equal(allPkg.report.wholeBuildingVerified,false);
+ assert.equal(allBook.wholeBuildingVerified,false);assert.equal(allBook.quantityRelease,false);
+ console.log('Reviewed BIM all-frame cage calculation record',JSON.stringify({hosts:allBook.memberCount,actions:allBook.actionCount,
+  receivedCages:allBook.receivedCageCount,unreceivedCages:allBook.unreceivedCageCount,nominalMassKg:allPkg.report.nominalMassKg,
+  independentMassKg:allBarMass+ringCount*ringMassKg,bookBytes:allBook.file.bytes,bookSHA256:allBook.file.sha256}));
  assert.equal(await hashJSON({workspace,review,conditions,sources,members}),before);
  console.log('Reviewed BIM section edit full rebuild',JSON.stringify({memberId:selected.memberId,
   fromMm:proposal.delta.fromMm,toMm:proposal.delta.toMm,oldManifestSHA256:pkg.manifestSHA256,newManifestSHA256:next.manifestSHA256,
