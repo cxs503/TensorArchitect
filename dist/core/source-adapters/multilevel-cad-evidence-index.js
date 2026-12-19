@@ -96,12 +96,55 @@ function isolateRoomOverlaps(prepared){
 // entity.boundaryFaceSegmentsM: array of [startXY,endXY] in its existing metre frame.
 // room.boundaryWitnesses: references to source segment, outer ring (0) or hole (1..n), and edge.
 // Missing witness data is not a geometric validation; a declared but incomplete set fails closed.
+// Intersect only already collinear finite source geometry with the candidate edge.
+// No endpoint snapping, gap bridging, area fitting or inferred door/window geometry.
+function finiteSourceSpan(seg,a,b){
+ if(!Array.isArray(seg)||seg.length!==2||!seg.every(point))return null;
+ const [s,t]=seg,dx=t[0]-s[0],dy=t[1]-s[1];
+ if(!Number.isFinite(Math.hypot(dx,dy))||Math.hypot(dx,dy)<=1e-9)return null;
+ if(![s,t].every(q=>Math.abs(cross(a,b,q))<=1e-9))return null;
+ const k=Math.abs(dx)>=Math.abs(dy)?0:1,d=t[k]-s[k];
+ const u=(a[k]-s[k])/d,v=(b[k]-s[k])/d;
+ const lo=Math.max(0,Math.min(u,v)),hi=Math.min(1,Math.max(u,v));
+ if(!Number.isFinite(lo)||!Number.isFinite(hi)||!(hi>lo))return null;
+ const at=f=>f===0?[...s]:f===1?[...t]:[s[0]+f*dx,s[1]+f*dy];
+ const clipped=[at(lo),at(hi)];
+ if(!clipped.every(q=>point(q)&&onSegment(q,a,b))||Math.hypot(clipped[1][0]-clipped[0][0],clipped[1][1]-clipped[0][1])<=1e-9)return null;
+ return {sourceSpan:[lo,hi],segment:clipped};
+}
+function deriveFiniteWitnesses(r,boundary,entities,sourceIds,fail){
+ const rings=[boundary.poly,...boundary.holes],sources=[];
+ for(const id of sourceIds){
+  const e=entities.get(id);
+  if(!e||e.levelId!==r.levelId||e.frameId!==r.frameId||!['wall','column','door','window'].includes(e.kind))continue;
+  const segs=e.boundaryFaceSegmentsM;
+  if(!Array.isArray(segs)||segs.length>512){fail('derived-boundary-source-segments-unavailable',{entityId:id});continue}
+  for(const [segmentIndex,seg] of segs.entries()){
+   if(!Array.isArray(seg)||seg.length!==2||!seg.every(point)||!Number.isFinite(Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1]))||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9){fail('invalid-derived-boundary-source-segment',{entityId:id,segmentIndex});continue}
+   sources.push({entityId:id,segmentIndex,seg});
+   if(sources.length>8192){fail('derived-boundary-source-budget-exceeded');return []}
+  }
+ }
+ if(sources.length*rings.reduce((n,ring)=>n+ring.length,0)>100000){fail('derived-boundary-comparison-budget-exceeded');return []}
+ const witnesses=[];
+ for(const [ringIndex,ring] of rings.entries())for(const [edgeIndex,a] of ring.entries()){
+  const b=ring[(edgeIndex+1)%ring.length];
+  for(const {entityId,segmentIndex,seg} of sources){
+   const hit=finiteSourceSpan(seg,a,b);
+   if(hit)witnesses.push({entityId,segmentIndex,ringIndex,edgeIndex,sourceSpan:hit.sourceSpan});
+   if(witnesses.length>8192){fail('derived-boundary-witness-budget-exceeded');return []}
+  }
+ }
+ return witnesses;
+}
 function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
- if(r.boundaryWitnesses===undefined)return {status:'not-supplied',edges:[]};
+ const derive=r.deriveBoundaryWitnesses===true;
+ if(r.boundaryWitnesses===undefined&&!derive)return {status:'not-supplied',edges:[]};
  const fail=(code,detail={})=>issues.push({code,...detail});
  const start=issues.length;
  if(!boundary.valid){fail('boundary-witness-invalid-room');return {status:'isolated-conflict',edges:[]}}
- const raw=r.boundaryWitnesses;
+ if(derive&&r.boundaryWitnesses!==undefined){fail('conflicting-boundary-witness-modes');return {status:'isolated-conflict',edges:[]}}
+ const raw=derive?deriveFiniteWitnesses(r,boundary,entities,sourceIds,fail):r.boundaryWitnesses;
  if(!Array.isArray(raw)||raw.length>8192){fail('invalid-boundary-witness-list');return {status:'isolated-conflict',edges:[]}}
  const rings=[boundary.poly,...boundary.holes],edges=rings.map(ring=>ring.map(()=>[])),seen=new Set();
  for(const [witnessIndex,w] of raw.entries()){
@@ -122,13 +165,15 @@ function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
    fail('invalid-boundary-witness-segment',detail);continue;
   }
   const a=ring[edgeIndex],b=ring[(edgeIndex+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
-  if(!Number.isFinite(length)||!seg.every(q=>onSegment(q,a,b))){
+  const derived=derive?finiteSourceSpan(seg,a,b):null;
+  const active=derive?derived?.segment:seg;
+  if(!Number.isFinite(length)||!active||!active.every(q=>onSegment(q,a,b))){
    fail('boundary-witness-segment-off-edge',detail);continue;
   }
   const k=Math.abs(dx)>=Math.abs(dy)?0:1,project=q=>Math.max(0,Math.min(length,(q[k]-a[k])/(b[k]-a[k])*length));
-  const u=project(seg[0]),v=project(seg[1]);
+  const u=project(active[0]),v=project(active[1]);
   if(!Number.isFinite(u)||!Number.isFinite(v)||Math.abs(v-u)<=1e-9){fail('invalid-boundary-witness-span',detail);continue}
-  edges[ringIndex][edgeIndex].push({entityId,segmentIndex,fromM:Math.min(u,v),toM:Math.max(u,v)});
+  edges[ringIndex][edgeIndex].push({entityId,segmentIndex,fromM:Math.min(u,v),toM:Math.max(u,v),...(derive?{sourceSpan:derived.sourceSpan,sourceSegmentM:seg.map(q=>[...q]),coveredSegmentM:active.map(q=>[...q])}:{})});
  }
  const rows=[];
  for(const [ringIndex,ring] of rings.entries())for(const [edgeIndex,a] of ring.entries()){
@@ -136,6 +181,7 @@ function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
   if(!Number.isFinite(length)){fail('boundary-witness-nonfinite-edge',{ringIndex,edgeIndex});continue}
   let end=0,covered=0;const gaps=[];
   for(const span of spans){
+   if(derive&&span.fromM<end-1e-9)fail('derived-boundary-competing-coverage',{ringIndex,edgeIndex,entityId:span.entityId,segmentIndex:span.segmentIndex,fromM:span.fromM,toM:Math.min(end,span.toM)});
    if(span.fromM>end+1e-9)gaps.push({fromM:end,toM:span.fromM});
    covered+=Math.max(0,span.toM-Math.max(end,span.fromM));end=Math.max(end,span.toM);
   }

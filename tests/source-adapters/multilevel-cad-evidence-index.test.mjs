@@ -282,3 +282,70 @@ test('reopened revised room report detects stale actual wall face instead of fit
  report.roomWallReview.wallRecords.forEach((w,i)=>w.sourceLines[0].projection.pointsMetres=[p[i],p[(i+1)%4]].map(uvMetres=>({uvMetres})));
  assert.equal(reviewAdmittedCADRoomFaces(floor,report).evidence.boundaryWitness.status,'complete-reviewable-geometry');
 });
+
+const finiteBatchFixture=()=>{
+ const x={levels:[],entities:[],rooms:[],labels:[]};
+ for(let i=1;i<=4;i++){
+  const levelId='L'+i,frameId='F'+i,w='w'+i,d='d'+i,c='c'+i,n='n'+i;
+  x.levels.push({id:levelId,frameId,elevationM:(i-1)*3.2});
+  // One actual facade face spans both rooms. Two finite door gaps and a window are explicit.
+  x.entities.push({id:w,kind:'wall',levelId,frameId,boundaryFaceSegmentsM:[[[10,0],[0,0]],[[0,0],[0,4]],[[10,0],[10,4]],[[0,4],[10,4]],[[5,0],[5,0.5]],[[5,1.5],[5,2]],[[5,3],[5,4]]]},
+   {id:d,kind:'door',levelId,frameId,boundaryFaceSegmentsM:[[[5,0.5],[5,1.5]],[[5,3],[5,2]]]},
+   {id:c,kind:'column',levelId,frameId,boundaryFaceSegmentsM:rect(1,1,1,1).slice(0,-1).map((a,j)=>[a,rect(1,1,1,1)[j+1]])},
+   {id:n,kind:'window',levelId,frameId,boundaryFaceSegmentsM:[[[7,4],[8,4]]]});
+  // Window replaces its wall face portion, not an overlay competing for it.
+  x.entities.at(-4).boundaryFaceSegmentsM.splice(3,1,[[0,4],[7,4]],[[8,4],[10,4]]);
+  for(const [j,left] of [true,false].entries()){
+   const id=levelId+'R'+j,name='Room '+j,areaM2=left?19:20;
+   x.rooms.push({id,name,levelId,frameId,boundary:{closed:true,vertices:rect(left?0:5,0,5,4),holes:left?[rect(1,1,1,1)]:[]},sourceEntityIds:left?[w,d,c]:[w,d,n],deriveBoundaryWitnesses:true});
+   x.labels.push({id:id+'A',text:name+' '+areaM2+'m2',areaM2,levelId,frameId,point:[left?3:7,2],sourceEntityIds:[w]});
+  }
+ }
+ return x;
+};
+test('finite original source spans support eight rooms across four levels without pre-cutting the facade',()=>{
+ const x=finiteBatchFixture(),before=JSON.stringify(x),r=run(x);
+ assert.equal(r.summary.reviewable,8);assert.equal(JSON.stringify(x),before);
+ assert.ok(r.rooms.every(y=>y.boundaryWitness.status==='complete-reviewable-geometry'));
+ assert.equal(r.rooms.reduce((a,b)=>a+b.boundaryAreaM2,0),156);
+ const span=r.rooms[0].boundaryWitness.edges[0].spans[0];
+ assert.deepEqual(span.sourceSegmentM,[[10,0],[0,0]]);
+ assert.deepEqual(span.sourceSpan,[0.5,1]);assert.deepEqual(span.coveredSegmentM,[[5,0],[0,0]]);
+ assert.equal(span.toM-span.fromM,5);assert.equal(r.quantityEligible,false);
+});
+test('two shared door spans retain the original line references on both neighboring rooms',()=>{
+ const x=finiteBatchFixture(),r=run(x);
+ for(const [i,j] of [[0,1],[1,3]]){
+  const edge=r.rooms[i].boundaryWitness.edges[j];
+  assert.equal(edge.coveredLengthM,4);assert.equal(edge.spans.filter(s=>s.entityId==='d1').length,2);
+ }
+ assert.ok(r.rooms[1].boundaryWitness.edges[2].spans.some(s=>s.entityId==='n1'));
+});
+test('finite gap, competing face and near noncollinear line isolate only affected rooms',()=>{
+ const x=finiteBatchFixture();
+ x.entities.find(e=>e.id==='d1').boundaryFaceSegmentsM[0][1][1]=1.25;
+ x.entities.find(e=>e.id==='w2').boundaryFaceSegmentsM.push([[0,0],[5,0]]);
+ x.entities.find(e=>e.id==='n3').boundaryFaceSegmentsM=[[[7,4.0001],[8,4.0001]]];
+ const r=run(x);
+ assert.ok(r.rooms[0].sourceEvidenceIssues.some(i=>i.code==='boundary-witness-uncovered-edge'));
+ assert.ok(r.rooms[1].sourceEvidenceIssues.some(i=>i.code==='boundary-witness-uncovered-edge'));
+ assert.ok(r.rooms[2].sourceEvidenceIssues.some(i=>i.code==='derived-boundary-competing-coverage'));
+ assert.ok(r.rooms[5].sourceEvidenceIssues.some(i=>i.code==='boundary-witness-uncovered-edge'));
+ assert.equal(r.rooms[6].boundaryWitness.status,'complete-reviewable-geometry');assert.equal(r.rooms[7].boundaryWitness.status,'complete-reviewable-geometry');
+ assert.equal(r.rooms[4].boundaryWitness.status,'complete-reviewable-geometry');
+});
+test('reopened explicit boundary revision invalidates stale source and recalculates after actual column edit',()=>{
+ const x=JSON.parse(JSON.stringify(finiteBatchFixture()));x.rooms[0].boundary.holes=[rect(1,1,1.5,1)];
+ x.labels[0].areaM2=18.5;x.labels[0].text='Room 0 18.5m2';
+ const a=run(x);assert.equal(a.rooms[0].boundaryAreaM2,18.5);assert.equal(a.rooms[0].boundaryWitness.status,'isolated-conflict');
+ const ring=x.rooms[0].boundary.holes[0];
+ x.entities.find(e=>e.id==='c1').boundaryFaceSegmentsM=ring.slice(0,-1).map((p,j)=>[p,ring[j+1]]);
+ const b=run(JSON.parse(JSON.stringify(x)));assert.equal(b.summary.reviewable,8);assert.equal(b.rooms[0].boundaryWitness.status,'complete-reviewable-geometry');
+ assert.deepEqual(a.rooms[1],b.rooms[1]);assert.equal(b.engineeringApproved,false);
+});
+test('explicit and derived witness modes cannot be mixed and cross-floor source is rejected',()=>{
+ const x=finiteBatchFixture();x.rooms[0].boundaryWitnesses=[];x.rooms[2].sourceEntityIds.push('w1');
+ const r=run(x);assert.ok(r.rooms[0].sourceEvidenceIssues.some(i=>i.code==='conflicting-boundary-witness-modes'));
+ assert.ok(r.rooms[2].sourceEvidenceIssues.some(i=>i.code==='room-source-level-frame-mismatch'));
+ assert.equal(r.rooms[3].sourceEvidenceStatus,'reviewable-source-evidence');
+});
