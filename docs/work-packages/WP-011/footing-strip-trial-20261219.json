@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-19",
+  "baseSHA": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "claimIssue": 52,
+  "claimComment": 7863508869,
+  "priorHead": "852868d3457896470bad1b591d691a5120b969db",
+  "priorCI": {
+    "run": 50458052709,
+    "necessaryJobs": 5,
+    "conclusion": "success"
+  },
+  "scope": "Explicit two-layer straight bottom-bar pressure-component strip trial, reusing actual RC circular section demand kernel, not net design or capacity",
+  "actual": {
+    "environment": "Isolated V8 loaded actual pinned production-data, circular bar preparation, strain integration, demand inversion and new wrapper sources; module syntax stripped, JSON clone and actual SHA-256 adapter (empty/abc vectors verified). Not a native FE solve.",
+    "syntheticFixture": {
+      "footings": 4,
+      "sizeM": [
+        1,
+        1
+      ],
+      "centersM": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          9,
+          0,
+          0
+        ]
+      ],
+      "subgradeModulusNPerM3": 1000000,
+      "faceOffsetsM": [
+        -0.1,
+        0.1,
+        -0.1,
+        0.1
+      ],
+      "columnHeightM": [
+        3,
+        3.2
+      ],
+      "pressurePaBase": [
+        8000,
+        8000,
+        4000,
+        4000
+      ],
+      "caseFactors": [
+        1,
+        1.5
+      ],
+      "revisionPressureFactors": [
+        1,
+        1.2
+      ],
+      "thicknessMm": 300,
+      "coverMm": 40,
+      "interlayerGapMm": 10,
+      "densityKgM3": 7850,
+      "axes": {
+        "X": {
+          "count": 5,
+          "diameterMm": 12
+        },
+        "Y": {
+          "count": 5,
+          "diameterMm": 16
+        }
+      },
+      "material": {
+        "fcMPa": 25,
+        "peakStrain": 0.002,
+        "ultimateStrain": 0.0033,
+        "fyMPa": 400,
+        "EMPa": 200000,
+        "steelUltimateStrain": 0.02
+      }
+    },
+    "revisions": [
+      {
+        "revision": 1,
+        "records": 32,
+        "bars": 40,
+        "maxResidual": 4.494040695135482e-11,
+        "maxMomentErrorNm": 0,
+        "massKg": 44.65902134058156,
+        "referenceMassKg": 44.659021340581575,
+        "partialRecords": 24,
+        "partialBars": 30
+      },
+      {
+        "revision": 2,
+        "records": 32,
+        "bars": 40,
+        "maxResidual": 5.270408109936397e-11,
+        "maxMomentErrorNm": 0,
+        "massKg": 44.65902134058156,
+        "referenceMassKg": 44.659021340581575,
+        "partialRecords": 24,
+        "partialBars": 30
+      }
+    ],
+    "staleTrialRejected": true,
+    "rectangularGeometry": {
+      "sizeM": [
+        2,
+        3
+      ],
+      "countX": 11,
+      "countY": 9,
+      "diameterMm": [
+        12,
+        16
+      ],
+      "thicknessMm": 400,
+      "coverMm": 50,
+      "gapMm": 10,
+      "bars": 20,
+      "massKg": 59.40541598221627,
+      "referenceMassKg": 59.40541598221627,
+      "actualLayerClearanceMm": 9.999999999999964,
+      "negativePassed": 4,
+      "negativeCases": [
+        "mismatched top elevation",
+        "insufficient thickness",
+        "zero gap",
+        "overlapping bar trial"
+      ]
+    },
+    "reference": "Analytic uniform pressure face moment p*w*h^2/2 and nominal straight-cylinder mass density*pi*r^2*length; independent pressure and mass reference, no independent RC stress integration in this run."
+  },
+  "nativeRegression": {
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "status": "pending exact new CI",
+    "assertions": "Existing actual four-floor coupled two-revision model, each revision 4 foundations/2 combinations/32 witnesses/40 bars, analytic mass and layer clearance, missing condition isolation and stale trial rejection."
+  },
+  "limitations": [
+    "Actual coupled FE results still require exact new native CI; this run's local wrapper replay used explicitly constructed synthetic analysis-shaped pressure records.",
+    "Straight bar coordinates, no IFC or CAD receiving, net load/self-weight, shear/punching, bearing, settlement, anchorage, design capacity or approval.",
+    "Native git DNS exit 128; no real project data or formal receiving."
+  ]
+}
