@@ -508,6 +508,41 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  changed.combinations[1].factors[1].factor=.25;
  await assert.rejects(()=>runReviewedFloorCoupledHoopsFromConditions(workspace,review,changed,sources,members,hoopReview),/Stale reviewed RC replay/);
  console.log('Reviewed BIM nominal hoop receiving',{ringCount,nominalMassKg:h.quantity.nominalMassKg,receiptSHA256:h.receiptSHA256});
+ // Complete one explicitly selected host, preserve every unassigned host as missing.
+ // Same square patch area and centroid, circular bars explicitly supplied.
+ const {buildReviewedFloorCoupledCagePackage,matchReviewedCircularPatches}=await import('../../dist/core/structural-detailing/rc-reviewed-hoop-cage-package.js');
+ const selected=replay.members[0],assignment={memberId:selected.memberId,objectId:selected.objectId,sectionSHA256:selected.sectionSHA256,
+  bars:section.patches.map(p=>({id:p.id,xMm:p.xMm,yMm:p.yMm,diameterMm:24/Math.sqrt(Math.PI)})),
+  geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:24,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:0};
+ const cageReview={expectedReceiptSHA256:h.receiptSHA256,assignments:[assignment]};
+ const pkg=await buildReviewedFloorCoupledCagePackage(workspace,review,conditions,sources,members,hoopReview,cageReview);
+ assert.equal(pkg.manifestSHA256,await hashJSON(pkg.manifest));
+ assert.equal(pkg.report.hoopReceiptSHA256,h.receiptSHA256);
+ assert.equal(pkg.report.coverage.length,16);assert.equal(pkg.report.coverage[0].status,'nominal-cage-reference');
+ assert.equal(pkg.report.coverage.filter(v=>v.status==='missing-explicit-cage-assignment').length,15);
+ assert.equal(pkg.report.coverage[0].barCount,4);
+ const get=name=>pkg.files.find(f=>f.name.endsWith(name));
+ const geo=JSON.parse(get('/geometry.json').content),calculation=JSON.parse(get('/calculation.json').content);
+ const reference=h.hoops.members.find(v=>v.memberId===selected.memberId);
+ const expectedBarMass=4*144*(selected.lengthM*1000-40)*7850/1e9;
+ near(geo.longitudinal.totalMassKg,expectedBarMass,1e-8);
+ near(geo.transverse.hoopMassKg,reference.totalNominalMassKg,1e-8);
+ near(pkg.report.nominalMassKg,expectedBarMass+reference.totalNominalMassKg,1e-8);
+ assert.deepEqual(geo.transverse.layout.stationsUm,reference.rings.map(v=>v.stationUm));
+ assert.equal(calculation.binding.geometrySHA256,await hashJSON(geo));
+ assert.equal(calculation.bindingSHA256,await hashJSON(calculation.binding));
+ assert.equal(calculation.actions.length,4);
+ assert.ok(geo.longitudinal.solids.every(b=>b.mesh.triangles.length>0));
+ assert.ok(geo.transverse.rings.every(b=>b.mesh.triangles.length>0));
+ assert.equal(get('/schedule.csv').content.trimEnd().split('\r\n').length,1+4+reference.rings.length);
+ for(const suffix of ['/section.dxf','/elevation.dxf'])assert.ok(get(suffix).content.includes(calculation.bindingSHA256));
+ for(const f of pkg.files)assert.equal(f.sha256,(await import('../../dist/core/production-data.js')).sha256?await (await import('../../dist/core/production-data.js')).sha256(f.content):null);
+ assert.equal(pkg.report.quantityRelease,false);assert.equal(pkg.report.readyForConstruction,false);
+ const wrongBar=structuredClone(assignment.bars);wrongBar[0].diameterMm+=1;
+ assert.throws(()=>matchReviewedCircularPatches(section,wrongBar),/equal-area analyzed patch/);
+ await assert.rejects(()=>buildReviewedFloorCoupledCagePackage(workspace,review,conditions,sources,members,hoopReview,{...cageReview,expectedReceiptSHA256:'0'.repeat(64)}),/Stale reviewed hoop receipt/);
+ console.log('Reviewed BIM cage reference',{member: selected.memberId,barMassKg:expectedBarMass,hoopCount:reference.rings.length,nominalMassKg:pkg.report.nominalMassKg,manifestSHA256:pkg.manifestSHA256});
+
 
 });
 
