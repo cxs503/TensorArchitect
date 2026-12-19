@@ -6,7 +6,8 @@ import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-da
 const exact=(v,k,l)=>{plain(v,k,l);if(k.some(s=>!Object.hasOwn(v,s)))throw new TypeError(l+' missing fields');};
 const boundary='dedicated-room-net-sensible-heat-pump-all-auxiliary-input';
 const point=(b,ambientC,demandKW)=>accountHeatingPerformance({basis:'electric-heat-pump-explicit-interval-duty',equipment:b.equipment,intervals:[{startS:0,durationS:3600,ambientC,waterC:b.waterC,demandKW,source:b.source}]}).rows[0];
-export async function buildDynamicRoomHeatingService(raw){
+// Internal composition helpers: only the build/verify entry points establish a checked receipt.
+export async function prepareDynamicRoomHeatingService(raw){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['dynamicInput','terminals'],'dynamic heating input');
  const inputSHA256=await hashJSON(x),d=x.dynamicInput,project=normalizeBuildingProject(d.project),projectSHA256=await hashJSON(project);
  if(projectSHA256!==d.expectedProjectSHA256)throw new RangeError('stale project digest');
@@ -38,7 +39,10 @@ export async function buildDynamicRoomHeatingService(raw){
   }
   if(unavailable.length)capacityBlock={hourUTC:w.hourUTC,zoneIds:unavailable,reason:'enabled-heating-temperature-not-covered'};
  }
- const thermal=await buildRoomDynamicWeatherHandoff(d,capacityBlock?.hourUTC??null),hourly=[];
+ return {d,terminals,inputSHA256,projectSHA256,capacityBlock};
+}
+export async function accountPreparedDynamicRoomHeatingService(prepared,thermal){
+ const {terminals,inputSHA256,projectSHA256,capacityBlock}=prepared,hourly=[];
  for(const h of thermal.hourly){
   const b=terminals.get(h.zoneId),base={spaceId:h.spaceId,levelId:h.levelId,zoneId:h.zoneId,objectId:b.objectId,hourUTC:h.hourUTC,ambientC:h.weatherTemperatureC,waterC:b.waterC,endTemperatureC:h.endTemperatureC,deliveredHeatingKWh:h.heatingKWh,heatingUnmetHours:h.heatingUnmetHours};
   if(!h.numericallyUsable){hourly.push({...base,status:'thermal-not-converged',effectiveCOP:null,electricKWh:null});continue;}
@@ -50,6 +54,11 @@ export async function buildDynamicRoomHeatingService(raw){
  }
  const known=hourly.filter(h=>h.electricKWh!==null),knownElectricKWh=known.reduce((s,h)=>s+h.electricKWh,0),expectedSelectedRoomHours=thermal.coverage.boundRooms*thermal.coverage.expectedHours;
  return {schema:'tensorarchitect.dynamic-room-heating-service/1',association:{projectSHA256,inputSHA256,capacityLimitedThermalSHA256:await hashJSON(thermal)},period:thermal.period,thermalCoverage:thermal.coverage,...(capacityBlock?{capacityBlock}:{}),rooms:thermal.rooms,hourly,summary:{expectedSelectedRoomHours,knownElectricRoomHours:known.length,unknownElectricRoomHours:expectedSelectedRoomHours-known.length,knownElectricKWh:known.length?knownElectricKWh:null,completeSelectedElectricKWh:known.length===expectedSelectedRoomHours?knownElectricKWh:null,heatingUnmetRoomHours:thermal.numerical?.converged?hourly.reduce((s,h)=>s+h.heatingUnmetHours,0):null,allSelectedHeatingServiceMet:thermal.coverage.completeSelectedPeriod&&hourly.every(h=>h.heatingUnmetHours===0)},engineeringApproved:false,buildingEnergyVerified:false,limitations:['Explicit dedicated net room sensible heating capacity at supplied fixed water temperature; no shared plant, distribution losses, latent or cooling electricity. All separately supplied auxiliary input must cover the dedicated system boundary.','Mean-duty COP, no cycling or defrost inference. Unknown part load retains known thermal service. No extrapolation or restart after missing weather or unavailable enabled capacity.','Binding does not verify installation or port geometry; unmet service is not equal-service savings.']};
+}
+export async function buildDynamicRoomHeatingService(raw){
+ const p=await prepareDynamicRoomHeatingService(raw);
+ const thermal=await buildRoomDynamicWeatherHandoff(p.d,p.capacityBlock?.hourUTC??null);
+ return accountPreparedDynamicRoomHeatingService(p,thermal);
 }
 export async function verifyDynamicRoomHeatingService(raw,receipt){
  checkJSON(receipt);const expected=structuredClone(receipt),r=await buildDynamicRoomHeatingService(raw);if(await hashJSON(r)!==await hashJSON(expected))throw new RangeError('stale or altered dynamic heating receipt');return r;

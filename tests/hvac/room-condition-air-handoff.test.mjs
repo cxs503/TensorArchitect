@@ -265,3 +265,43 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   console.log('dynamic heating gap',JSON.stringify({coverage:r.thermalCoverage,block:r.capacityBlock,summary:r.summary,off:o.summary,low:l.summary}));
  });
 }
+
+// WP-012 one dynamic sensible state, distinct dedicated heating and cooling devices.
+{
+ const {createBimDemoProject}=await import('../../dist/core/bim-model.js');
+ const {normalizeBuildingProject}=await import('../../dist/core/building-project.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildDynamicRoomJointService:run,verifyDynamicRoomJointService:verify,buildDynamicRoomJointSchedule:schedule}=await import('../../dist/core/energy/room-dynamic-joint-service.js');
+ const {buildDynamicRoomHeatingService:heat}=await import('../../dist/core/energy/room-dynamic-heating-service.js');
+ const {buildDynamicRoomCoolingService:cool}=await import('../../dist/core/energy/room-dynamic-cooling-service.js');
+ const source='synthetic distinct sensible terminal boundaries and RC inputs';
+ async function fixture(){
+  let project=createBimDemoProject({id:'synthetic-joint-sensible',floorCount:4});
+  for(const e of project.bim.elements.filter(e=>e.category==='equipment'))project.bim.elements.push({...structuredClone(e),id:e.id+'-heat',geometry:{...e.geometry,x:e.geometry.x+2}});
+  project=normalizeBuildingProject(project);
+  const selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const steps=Array.from({length:4},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:[],solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:i%2?{setpointC:null,capacityW:0}:{setpointC:20,capacityW:null},cooling:i%2?{setpointC:20,capacityW:null}:{setpointC:null,capacityW:0},source}))}));
+  const dynamicInput={project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-joint-rc',name:'Four-level joint sensible subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(4)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:30,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:3,temperatureToleranceC:0.04,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows:[],solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map((s,i)=>({hourUTC:s.start,temperatureC:i%2?40:0}))}};
+  const heatingTerminals=selected.map((s,i)=>{const e=project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId&&v.id.endsWith('-heat'));return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,objectId:e.id,boundary:'dedicated-room-net-sensible-heat-pump-all-auxiliary-input',source,waterC:40,equipment:{source,powerBoundary:'running-unit-electric-excludes-external-auxiliary',ambientC:[0,10],waterC:[35,45],fractions:[0.1,1],grid:Array.from({length:2},()=>Array.from({length:2},()=>({capacityKW:3,cop:[3,3]}))),offKW:0.01,auxiliaryKW:0.02,auxiliarySource:source}};});
+  const coolingTerminals=selected.map((s,i)=>{const e=project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId&&!v.id.endsWith('-heat'));return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,boundary:'dedicated-room-sensible-only-running-input-no-latent-no-shared-plant',source,offKW:0.01,runningAuxiliaryKW:0.02,equipment:{id:e.id,source,powerBoundary:'unit-running-electric-input',partLoadFractions:[0.1,1],temperatureRows:[{ambientC:30,availableCoolingKW:3,cop:[4,4]},{ambientC:40,availableCoolingKW:3,cop:[4,4]}]}};});
+  return {dynamicInput,heatingTerminals,coolingTerminals};
+ }
+ const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+ test('one dynamic sensible history uses both capacities and distinct electricity boundaries',async()=>{
+  const x=await fixture(),r=await run(x);assert.equal(r.thermalCoverage.boundRooms,4);assert.equal(r.thermalCoverage.expectedRooms,44);assert.equal(r.summary.allSelectedSensibleServiceMet,true);near(r.summary.completeSelectedElectricKWh,8*(2/3+.03)+8*(2/4+.03));assert.ok(r.hourly.every(v=>Math.abs(v.endTemperatureC-20)<1e-6));
+  const h=await heat({dynamicInput:x.dynamicInput,terminals:x.heatingTerminals}),c=await cool({dynamicInput:x.dynamicInput,terminals:x.coolingTerminals});near(h.summary.completeSelectedElectricKWh,r.summary.heating.completeSelectedElectricKWh);near(c.summary.completeSelectedElectricKWh,r.summary.cooling.completeSelectedElectricKWh);
+  const changed=structuredClone(x);for(const t of changed.heatingTerminals)for(const row of t.equipment.grid)for(const p of row)p.capacityKW=1;for(const t of changed.coolingTerminals)for(const p of t.equipment.temperatureRows)p.availableCoolingKW=1;
+  const g=await run(changed),t1=10+10*Math.exp(-1),cross=Math.log((40-t1)/20),t2=30-10*Math.exp(-(1-cross));near(g.hourly[0].endTemperatureC,t1,.04);near(g.hourly[4].endTemperatureC,t2,.04);assert.equal(g.summary.allSelectedSensibleServiceMet,false);assert.ok(g.hourly[0].heatingUnmetHours>0&&g.hourly[4].coolingUnmetHours>0);
+  await assert.rejects(verify(changed,r),/stale or altered/);const p=await schedule(changed,g);assert.equal(p.hourlyCSV.trim().split('\n').length,17);assert.ok(p.hourlyCSV.includes('jointElectricKWh'));assert.equal(g.engineeringApproved,false);
+  console.log('joint sensible',JSON.stringify({base:r.summary,revised:g.summary,firstTwo:[g.hourly[0].endTemperatureC,g.hourly[4].endTemperatureC],analytic:[t1,t2],csvBytes:new TextEncoder().encode(p.hourlyCSV).length}));
+ });
+ test('joint state blocks at earliest enabled capacity gap; unknown power and duplicate equipment remain distinct',async()=>{
+  const x=await fixture(),base=await run(x);x.dynamicInput.weather.records[1].temperatureC=41;const g=await run(x);assert.equal(g.thermalCoverage.weatherKnownHours,4);assert.equal(g.thermalCoverage.usableHours,1);assert.equal(g.summary.knownJointElectricRoomHours,4);near(g.summary.knownJointElectricKWh,4*(2/3+.03));assert.equal(g.summary.completeSelectedElectricKWh,null);assert.deepEqual(g.hourly,base.hourly.slice(0,4));
+  const low=await fixture();for(const t of low.coolingTerminals)t.equipment.partLoadFractions=[.9,1];const l=await run(low);assert.equal(l.thermalCoverage.usableHours,4);assert.equal(l.summary.knownJointElectricRoomHours,8);assert.equal(l.summary.heating.knownElectricRoomHours,16);assert.equal(l.summary.completeSelectedElectricKWh,null);assert.equal(l.summary.allSelectedSensibleServiceMet,true);
+  const bad=await fixture();bad.heatingTerminals[0].objectId=bad.coolingTerminals[0].equipment.id;await assert.rejects(run(bad),/distinct heating and cooling equipment/);
+  const tampered=structuredClone(base);tampered.hourly[0].jointElectricKWh=0;await assert.rejects(verify(await fixture(),tampered),/stale or altered/);
+  console.log('joint gap',JSON.stringify({coverage:g.thermalCoverage,blocks:g.capacityBlocks,summary:g.summary,low:l.summary}));
+ });
+}
