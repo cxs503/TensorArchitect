@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {indexMultilevelCADEvidence as run,reviewAdmittedCADRoomFaces} from '../../dist/core/source-adapters/multilevel-cad-evidence-index.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {indexMultilevelCADEvidence as run,reviewAdmittedCADRoomFaces,reviewProjectedCADRoomBatch} from '../../dist/core/source-adapters/multilevel-cad-evidence-index.js';
 const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
 const fixture=()=>({levels:[{id:'L1',frameId:'F1',elevationM:0},{id:'L2',frameId:'F2',elevationM:3.2}],entities:[{id:'w1',kind:'wall',levelId:'L1',frameId:'F1'},{id:'c1',kind:'column',levelId:'L1',frameId:'F1'},{id:'d1',kind:'door',levelId:'L1',frameId:'F1'},{id:'w2',kind:'wall',levelId:'L2',frameId:'F2'}],rooms:[{id:'r1',name:'Office 01',levelId:'L1',frameId:'F1',boundary:{closed:true,vertices:rect(0,0,5,4)},sourceEntityIds:['w1','c1','d1']},{id:'r2',name:'Office 02',levelId:'L2',frameId:'F2',boundary:{closed:true,vertices:rect(0,0,5,4)},sourceEntityIds:['w2']}],labels:[{id:'a1',text:'Office 01 20m2',areaM2:20,levelId:'L1',frameId:'F1',point:[2,2],sourceEntityIds:['w1']}]});
 test('two-level provenance includes wall, column and hosted door source IDs',()=>{const r=run(fixture());assert.equal(r.summary.reviewable,1);assert.deepEqual(r.labels[0].roomSourceEntityIds,['c1','d1','w1']);assert.equal(r.quantityEligible,false)});
@@ -426,4 +426,70 @@ test('unwitnessed crossing and an isolated interior source edge are not accepted
 test('manual boundary and recovery request cannot both be used',()=>{
  const x=recoverBatch();x.rooms[0].boundary={closed:true,vertices:rect(0,0,5,4)};
  assert.equal(run(x).rooms[0].boundaryRecovery.issue.code,'recovery-invalid-or-competing-input');
+});
+
+const projectedFixture=()=>{
+ const input=recoverBatch();
+ return input.levels.map((l,j)=>{
+  const sourceSHA256=(j+1).toString().repeat(64),projectionEvidenceSHA256=(j+5).toString().repeat(64),unitEvidenceSHA256=null;
+  let next=1;const path=()=>[(next++).toString(16).toUpperCase()];
+  const proj=p=>({uvMetres:[...p],signedDistanceMetres:0});
+  const records=[],entities=[],map=new Map();
+  for(const e of input.entities.filter(e=>e.levelId===l.id)){
+   const ids=[];
+   e.boundaryFaceSegmentsM.forEach((seg,i)=>{
+    const handlePath=path(),id=e.id+'-'+i;
+    records.push({handlePath,type:'LINE',projection:{pointsMetres:seg.map(proj)}});
+    entities.push({id,kind:e.kind,handlePath,segmentIndices:[0]});ids.push(id);
+   });map.set(e.id,ids);
+  }
+  const rooms=input.rooms.filter(r=>r.levelId===l.id).map(r=>{
+   const a=input.labels.find(a=>a.id===r.id+'A'),labelPath=path();
+   records.push({handlePath:labelPath,type:'TEXT',text:a.text,projection:{anchorMetres:proj(a.point)}});
+   return {id:r.id,name:r.name,labelId:a.id,labelPath,sourceEntityIds:r.sourceEntityIds.flatMap(id=>map.get(id))};
+  });
+  return {report:{sourceSHA256,projectionEvidenceSHA256,unitEvidenceSHA256,candidateOnly:true,engineeringApproved:false,
+    projectionEvidence:{frameId:l.frameId,sourceSHA256,unitEvidenceSHA256},records,omissions:[]},
+    selection:{levelId:l.id,frameId:l.frameId,elevationM:l.elevationM,sourceSHA256,projectionEvidenceSHA256,unitEvidenceSHA256,
+     selectionSource:'synthetic explicit source selection',entities,rooms}};
+ });
+};
+test('projected spatial record bridge recovers four floors from native LINEs and actual text anchors',()=>{
+ const x=projectedFixture(),before=JSON.stringify(x),a=reviewProjectedCADRoomBatch(x);
+ assert.equal(a.summary.reviewable,8);assert.equal(a.selectedRoomCount,8);
+ assert.equal(a.rooms.reduce((n,r)=>n+r.boundaryAreaM2,0),156);
+ assert.equal(a.excluded.length,0);assert.equal(a.sourceReplayVerified,false);
+ assert.equal(a.engineeringApproved,false);assert.equal(a.quantityEligible,false);assert.equal(JSON.stringify(x),before);
+ assert.ok(a.sourceBindings.some(b=>b.kind==='door'&&b.segments[0].nativeSegmentIndex===0));
+});
+test('source bridge rejects stale digest, wrong frame and duplicate physical source selection',()=>{
+ const x=projectedFixture();x[0].selection.sourceSHA256='0'.repeat(64);
+ assert.throws(()=>reviewProjectedCADRoomBatch(x),/source\/frame binding mismatch/);
+ const y=projectedFixture();y[0].selection.frameId='wrong';
+ assert.throws(()=>reviewProjectedCADRoomBatch(y),/source\/frame binding mismatch/);
+ const z=projectedFixture();z[0].selection.entities.push({...z[0].selection.entities[0],id:'duplicate-native'});
+ assert.throws(()=>reviewProjectedCADRoomBatch(z),/duplicate selected native segment/);
+});
+test('hidden, omitted or shifted native spans cannot be silently used; other floors continue',()=>{
+ const x=projectedFixture(),f=x[0],door=f.selection.entities.find(e=>e.kind==='door');
+ const rec=f.report.records.find(q=>JSON.stringify(q.handlePath)===JSON.stringify(door.handlePath));rec.hiddenOrUnresolvedDisplay=true;
+ const a=reviewProjectedCADRoomBatch(x);assert.equal(a.excluded.length,1);
+ assert.equal(a.rooms[0].sourceEvidenceStatus,'isolated-conflict');assert.equal(a.rooms[1].sourceEvidenceStatus,'isolated-conflict');
+ assert.ok(a.rooms.slice(2).every(q=>q.boundaryRecovery.status==='candidate-only'));
+ const y=projectedFixture(),g=y[0],w=g.selection.entities.find(e=>e.kind==='window');
+ g.report.omissions.push({handlePath:w.handlePath,reason:'synthetic omission'});
+ assert.equal(reviewProjectedCADRoomBatch(y).excluded.length,1);
+ const z=projectedFixture(),h=z[0],v=h.selection.entities.find(e=>e.kind==='window');
+ h.report.records.find(q=>JSON.stringify(q.handlePath)===JSON.stringify(v.handlePath)).projection.pointsMetres[0].uvMetres[1]+=0.0001;
+ assert.equal(reviewProjectedCADRoomBatch(z).rooms[1].boundaryRecovery.status,'isolated-conflict');
+});
+test('projected text anchor and area are actual report values, not supplied candidate geometry',()=>{
+ const x=projectedFixture(),f=x[0],room=f.selection.rooms[0];
+ const q=f.report.records.find(v=>JSON.stringify(v.handlePath)===JSON.stringify(room.labelPath));
+ q.text='Room 0 999m2';
+ const a=reviewProjectedCADRoomBatch(x);assert.equal(a.rooms[0].boundaryAreaM2,19);
+ assert.ok(a.labels[0].conflicts.some(c=>c.code==='area-disagreement'));
+ q.text='Room 0 19m2';q.projection.anchorMetres.signedDistanceMetres=.01;
+ const b=reviewProjectedCADRoomBatch(x);assert.equal(b.excluded[0].roomId,room.id);
+ assert.equal(b.selectedRoomCount,8);assert.equal(b.rooms.length,7);
 });
