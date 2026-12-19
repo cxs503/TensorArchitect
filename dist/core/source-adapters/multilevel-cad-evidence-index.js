@@ -373,13 +373,70 @@ export function reviewAdmittedCADRoomFaces(floor,report){
  * Matching report fields here is not cryptographic verification of the report itself.
  * Native straight segments only; no synthesized opening or projected-gap bridges.
  */
+/** Opt-in, user-declared layer roles. These are finite boundary candidates,
+ * not wall solids or automatically recognized CAD symbols. One incomplete
+ * nominated floor pool is isolated rather than silently closing partial faces.
+ */
+function expandWallColumnLayerCandidates(s,report,visible,key){
+ const rules=list(s.wallColumnLayers,'wall/column layer rules',16);
+ if(!rules.length)bad('empty wall/column layer rules');
+ const roles=new Map(),seen=new Set(),problems=[],entities=[],explicit=list(s.entities,'selected native entities',8192);
+ const rooms=list(s.rooms,'selected rooms',4096);
+ for(const rule of rules){
+  obj(rule,'wall/column layer rule');
+  const layer=text(rule.layer,'declared layer'),folded=layer.toLowerCase();
+  if(Object.keys(rule).length!==2||layer!==layer.trim()||['0','defpoints'].includes(folded)||
+     roles.has(folded)||!['wall','column'].includes(rule.kind))bad('invalid or competing wall/column layer rule');
+  roles.set(folded,rule.kind);
+ }
+ const explicitPaths=new Set(explicit.map(e=>key(e.handlePath)));
+ const explicitIds=new Set(explicit.map(e=>e.id));
+ const role=q=>typeof q.effectiveLayer==='string'?roles.get(q.effectiveLayer.toLowerCase()):undefined;
+ let segments=0;
+ for(const q of list(report.records,'spatial records',100000)){
+  const kind=role(q);if(!kind)continue;
+  seen.add(q.effectiveLayer.toLowerCase());
+  const k=key(q.handlePath),pts=q.projection?.pointsMetres;
+  const n=Array.isArray(pts)?(q.closed===true?pts.length:pts.length-1):0;
+  const validPoint=p=>p&&point(p.uvMetres)&&Number.isFinite(p.signedDistanceMetres)&&Math.abs(p.signedDistanceMetres)<=1e-9;
+  if(!k||q.handlePath.length!==1||!visible(k)||!['LINE','LWPOLYLINE','POLYLINE'].includes(q.type)||
+     (q.type==='LINE'&&(n!==1||q.closed===true))||n<1||n>512||!pts.every(validPoint)){
+   problems.push({layer:q.effectiveLayer,handlePath:q.handlePath,reason:'nominated-layer-hidden-nonplanar-nested-or-unsupported'});continue;
+  }
+  if(explicitPaths.has(k)){
+   problems.push({layer:q.effectiveLayer,handlePath:q.handlePath,reason:'nominated-layer-competes-with-explicit-selection'});continue;
+  }
+  const id='layer:'+s.levelId+':'+k;
+  if(id.length>160||explicitIds.has(id))bad('layer candidate identity collision');
+  segments+=n;
+  if(segments>512){
+   problems.push({layer:q.effectiveLayer,handlePath:q.handlePath,reason:'nominated-layer-segment-budget'});break;
+  }
+  entities.push({id,kind,handlePath:[...q.handlePath],segmentIndices:Array.from({length:n},(_,i)=>i)});
+ }
+ for(const q of list(report.omissions,'spatial omissions',100000)){
+  if(role(q)){
+   seen.add(q.effectiveLayer.toLowerCase());
+   problems.push({layer:q.effectiveLayer,handlePath:q.handlePath,reason:'nominated-layer-omitted-entity'});
+  }
+ }
+ for(const layer of roles.keys())if(!seen.has(layer))problems.push({layer,reason:'nominated-layer-no-source-record'});
+ const receipt={levelId:s.levelId,rules:rules.map(r=>({...r})),candidateOnly:true,
+  status:problems.length?'isolated-conflict':'candidate-pool',candidates:entities,problems};
+ if(problems.length)return {receipt,selection:null};
+ const ids=entities.map(e=>e.id);
+ return {receipt,selection:{...s,entities:[...explicit,...entities],
+  rooms:rooms.map(r=>({...r,sourceEntityIds:[...list(r.sourceEntityIds,'selected room source IDs',8192),...ids]}))}};
+}
+
 export function reviewProjectedCADRoomBatch(floors,options={}){
  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
  const key=p=>Array.isArray(p)&&p.length>=1&&p.length<=33&&p.every(x=>typeof x==='string'&&/^[0-9A-F]{1,32}$/.test(x))?p.join('/'):null;
  const uv=p=>p&&point(p.uvMetres)&&Number.isFinite(p.signedDistanceMetres)&&Math.abs(p.signedDistanceMetres)<=1e-9?[...p.uvMetres]:null;
- const input={levels:[],entities:[],rooms:[],labels:[]},bindings=[],excluded=[],floorIds=new Set();
+ const input={levels:[],entities:[],rooms:[],labels:[]},bindings=[],excluded=[],layerSelections=[],floorIds=new Set();
  const items=list(floors,'projected floors',128);
- for(const {report,selection:s} of items){
+ for(const {report,selection:original} of items){
+  let s=original;
   obj(s,'projected selection');obj(report,'spatial report');
   const levelId=text(s.levelId,'selected level'),frameId=text(s.frameId,'selected frame');
   if(floorIds.has(levelId))bad('duplicate projected level '+levelId);
@@ -407,6 +464,16 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
    return q&&!q.hiddenOrUnresolvedDisplay&&!q.invisible&&!(q.flags&1)&&
     ![...omitted].some(o=>k===o||k.startsWith(o+'/'))?q:null;
   };
+  if(s.wallColumnLayers!==undefined){
+   const expanded=expandWallColumnLayerCandidates(s,report,visible,key);
+   layerSelections.push(expanded.receipt);
+   if(!expanded.selection){
+    for(const room of list(s.rooms,'selected rooms',4096))
+     excluded.push({levelId,roomId:text(room.id,'selected room id'),reason:'nominated-layer-pool-isolated'});
+    continue;
+   }
+   s=expanded.selection;
+  }
   const local=new Map(),nativeSelected=new Set();
   for(const e of list(s.entities,'selected native entities',8192)){
    const id=text(e.id,'selected entity id'),k=key(e.handlePath);
@@ -444,6 +511,6 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
   }
  }
  const result=indexMultilevelCADEvidence(input,options);
- return {...result,sourceBindings:bindings,excluded,selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
+ return {...result,sourceBindings:bindings,excluded,...(layerSelections.length?{wallColumnLayerSelections:layerSelections}:{}),selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
   sourceReplayVerified:false,scope:'Explicit selected native projected spans and text anchors; review only, no raw-source replay or semantic/engineering approval.'};
 }
