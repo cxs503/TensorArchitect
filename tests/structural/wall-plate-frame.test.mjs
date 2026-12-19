@@ -1155,3 +1155,44 @@ test('whole-model settlement plane: analytic affine and orthogonal warp referenc
  for(const p of [[],make().slice(0,2),[...make().slice(0,3),make()[0]],make().map(p=>({...p,yM:0})),make().map(p=>({...p,settlementM:-1}))])assert.throws(()=>evaluateFootingSettlementPlane(p,.003,.002),/required|Duplicate|Degenerate|Invalid/);
  assert.throws(()=>evaluateFootingSettlementPlane(make(),0,.002),/positive limits/);
 });
+
+import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFramePrescribedMotion} from '../../dist/core/structural/multi-surface-frame.js';
+async function motionReferenceFixture(shifts,loaded=true){
+ const p=multiFixture();p.model.footings=[];
+ p.model.frame.nodes.filter(n=>n.id.startsWith('B')).forEach((n,i)=>{n.prescribed=[0,0,shifts[i],0,0,0];});
+ if(!loaded){p.model.frame.loadCases[0].nodalLoads=[];p.model.plates.forEach(x=>x.model.elements.forEach(e=>e.pressurePa=0));}
+ p.expectedModelSHA256=await hashJSON(p.model);return p;
+}
+// Independent full-row constrained Gaussian elimination (not the production reduced SPD solve).
+function motionRowReference(a,p){
+ const n=a.nd,known=new Map();p.model.frame.nodes.forEach((node,i)=>node.restraints.forEach((v,j)=>{if(v)known.set(6*i+j,node.prescribed?.[j]??0);}));
+ for(let i=6*p.model.frame.nodes.length;i<n;i++)if(a.fixed[i])known.set(i,0);
+ const mat=a.S.map((row,i)=>{const v=known.has(i)?Array.from({length:n},(_,j)=>i===j?1:0):Array.from(row);const rhs=known.has(i)?known.get(i):a.F[i];const scale=Math.max(...v.map(Math.abs));return [...v.map(x=>x/scale),rhs/scale];});
+ for(let k=0;k<n;k++){let q=k;for(let i=k+1;i<n;i++)if(Math.abs(mat[i][k])>Math.abs(mat[q][k]))q=i;assert.ok(Math.abs(mat[q][k])>1e-14);[mat[k],mat[q]]=[mat[q],mat[k]];for(let i=k+1;i<n;i++){const f=mat[i][k]/mat[k][k];for(let j=k;j<=n;j++)mat[i][j]-=f*mat[k][j];}}
+ const u=Array(n).fill(0);for(let i=n-1;i>=0;i--)u[i]=(mat[i][n]-mat[i].slice(i+1,n).reduce((s,x,j)=>s+x*u[i+1+j],0))/mat[i][i];
+ const reaction=a.S.map((row,i)=>known.has(i)?row.reduce((s,x,j)=>s+x*u[j],-a.F[i]):0);return {u,reaction};
+}
+async function checkMultiSurfacePrescribedMotion(){
+ const zero=await motionReferenceFixture([0,0,0,0]),old=await solveMultiSurfaceFrame(zero),uniform=await motionReferenceFixture([-.003,-.003,-.003,-.003]),shifted=await solveMultiSurfaceFramePrescribedMotion(uniform);
+ let rigidDisplacementErrorM=0,rigidEndForceError=0;
+ for(let i=0;i<old.frameNodes.length;i++)for(let j=0;j<6;j++)rigidDisplacementErrorM=Math.max(rigidDisplacementErrorM,Math.abs(shifted.frameNodes[i].displacement[j]-old.frameNodes[i].displacement[j]-(j===2?-.003:0)));
+ for(let i=0;i<old.frameMembers.length;i++)for(let j=0;j<12;j++)rigidEndForceError=Math.max(rigidEndForceError,Math.abs(shifted.frameMembers[i].localEndForces[j]-old.frameMembers[i].localEndForces[j]));
+ assert.ok(rigidDisplacementErrorM<1e-10);assert.ok(rigidEndForceError<1e-4);assert.equal(shifted.status,'candidate-static-prescribed-support');
+ const cases=[];for(const loaded of [true,false]){
+  const p=await motionReferenceFixture([-.002,-.001,-.003,-.0015],loaded),z=structuredClone(p);z.model.frame.nodes.forEach(n=>{if(n.prescribed)n.prescribed=n.prescribed.map(()=>0);});z.expectedModelSHA256=await hashJSON(z.model);
+  const a=await assembleMultiSurfaceFrameSystem(z),ref=motionRowReference(a,p),res=await solveMultiSurfaceFramePrescribedMotion(p);
+  const disp=res.frameNodes.flatMap(n=>n.displacement),reactions=res.frameNodes.flatMap(n=>n.reaction),maxDisp=Math.max(...disp.map((v,i)=>Math.abs(v-ref.u[i]))),maxReaction=Math.max(...reactions.map((v,i)=>Math.abs(v-ref.reaction[i]))),scale=Math.max(1,...ref.reaction.map(Math.abs));
+  assert.ok(maxDisp<1e-10);assert.ok(maxReaction/scale<1e-8);assert.ok(Math.max(res.execution.freeBackwardError,res.execution.forceResidual,res.execution.momentResidual,res.execution.energyResidual)<=1e-8);
+  assert.ok(res.frameMembers.some((m,i)=>Math.max(...m.localEndForces.map((v,j)=>Math.abs(v-(loaded?old.frameMembers[i].localEndForces[j]:0))))>100));assert.equal(res.engineeringApproved,false);assert.equal(res.readyForConstruction,false);
+  assert.notEqual(res.modelSHA256,old.modelSHA256);assert.equal(res.prescribedSupports.length,4);
+  for(const s of res.surfaces)for(const n of s.nodes){const c=s.connections.find(x=>x.surfaceNodeId===n.id);if(c){const f=res.frameNodes.find(x=>x.id===c.frameNodeId);assert.ok(Math.abs(n.localDisplacement[s.type==='plate'?0:1]-(s.type==='plate'?-1:1)*f.displacement[2])<1e-12);}}
+  cases.push({loaded,maxDisp,maxReaction,maxRelativeReactionError:maxReaction/scale,execution:res.execution,baseReactionsN:res.frameNodes.filter(n=>n.id.startsWith('B')).map(n=>n.reaction[2]),maxMemberForce:Math.max(...res.frameMembers.flatMap(m=>m.localEndForces.map(Math.abs)))});
+  p.model.frame.nodes[0].prescribed[2]-=.001;await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(p),/binding/);
+ }
+ const noLoad=await motionReferenceFixture([-.003,-.003,-.003,-.003],false),rigid=await solveMultiSurfaceFramePrescribedMotion(noLoad),rigidUnloadedForce=Math.max(...rigid.frameMembers.flatMap(m=>m.localEndForces.map(Math.abs)));assert.ok(rigidUnloadedForce<1e-4);
+ await assert.rejects(()=>solveMultiSurfaceFrame(uniform),/prescribed motion/);await assert.rejects(()=>assembleMultiSurfaceFrameSystem(uniform),/prescribed motion/);
+ const soil=multiFixture();soil.model.frame.nodes[0].prescribed=[0,0,-.001,0,0,0];soil.expectedModelSHA256=await hashJSON(soil.model);await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(soil),/without Winkler/);
+ const invalid=await motionReferenceFixture([0,0,0,0]);invalid.model.frame.nodes.find(n=>n.id==='T0').prescribed=[0,0,-.001,0,0,0];invalid.expectedModelSHA256=await hashJSON(invalid.model);await assert.rejects(()=>solveMultiSurfaceFramePrescribedMotion(invalid));
+ return {rigidDisplacementErrorM,rigidEndForceError,rigidUnloadedForce,cases};
+}
+test('explicit fixed-base support motion: rigid translations, differential motion independent full-row solve, shared compatibility, stale and Winkler rejection',async()=>{console.log('prescribed motion reference',await checkMultiSurfacePrescribedMotion());});
