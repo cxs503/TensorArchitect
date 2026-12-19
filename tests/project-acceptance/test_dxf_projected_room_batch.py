@@ -429,5 +429,73 @@ class ProjectedRoomBatch(unittest.TestCase):
         self.assertFalse(result["quantityEligible"])
 
 
+    def shared_native_file(self, copy_distinct):
+        # Two declared levels using one real original DXF; only actual distinct
+        # native handles may be independent source evidence. Level elevations
+        # and projection origin are deliberately separate (local CAD frames).
+        first, second = self.plan["floors"][:2]
+        source = self.root / first["source"]
+        old_selection = json.loads(json.dumps(first["selection"]))
+        mapping = {}
+        if copy_distinct:
+            doc = ezdxf.readfile(source)
+            m = doc.modelspace()
+            roots = {e["handlePath"][0] for e in old_selection["entities"]}
+            roots.update(r["labelPath"][0] for r in old_selection["rooms"])
+            for handle in sorted(roots):
+                entity = doc.entitydb[handle].copy()
+                entity.translate(0, 0, 3.2)
+                m.add_entity(entity)
+                mapping[handle] = entity.dxf.handle
+            doc.saveas(source)
+            self.rebind(1)
+        def path(p):
+            return [mapping.get(p[0], p[0]), *p[1:]]
+        for e in old_selection["entities"]:
+            e["id"] = e["id"].replace("L1", "L2", 1)
+            e["handlePath"] = path(e["handlePath"])
+        for room in old_selection["rooms"]:
+            for key in ("id", "labelId"):
+                room[key] = room[key].replace("L1", "L2", 1)
+            room["labelPath"] = path(room["labelPath"])
+            room["sourceEntityIds"] = [v.replace("L1", "L2", 1) for v in room["sourceEntityIds"]]
+        old_selection.update(levelId="L2", frameId="F2", elevationM=3.2)
+        second["source"] = first["source"]
+        second["selection"] = old_selection
+        self.rebind(2)
+        if not copy_distinct:
+            plane_path = self.root / second["projection"]
+            plane = json.loads(plane_path.read_text(encoding="utf-8"))
+            plane["originMetres"] = [0, 0, 0]
+            old_selection["projectionEvidenceSHA256"] = self.write_json(plane_path, plane)
+
+    def test_native_cross_level_reused_handles_isolate_only_affected_levels(self):
+        self.shared_native_file(False)
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 4)
+        self.assertEqual(result["summary"]["isolated"], 4)
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]], [19, 20]*4)
+        self.assertTrue(result["crossLevelSourceConflicts"])
+        self.assertTrue(all(c["levelIds"] == ["L1", "L2"] for c in result["crossLevelSourceConflicts"]))
+        self.assertTrue(any(c["nativeSegmentIndex"] is None for c in result["crossLevelSourceConflicts"]))
+        for row in result["rooms"]:
+            self.assertEqual(row["sourceEvidenceStatus"], "isolated-conflict" if
+                             row["levelId"] in ("L1", "L2") else "reviewable-source-evidence")
+        for row in result["openingRoomAssociations"]:
+            self.assertEqual(row["status"] == "isolated-conflict", row["levelId"] in ("L1", "L2"))
+        self.assertFalse(result["engineeringApproved"])
+
+    def test_native_shared_file_distinct_handles_allowed(self):
+        self.shared_native_file(True)
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 8)
+        self.assertEqual(result["crossLevelSourceConflicts"], [])
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]], [19, 20]*4)
+        self.assertEqual(result["excluded"], [])
+        self.assertEqual(result["sourceReplayReceipts"][0]["sourceSHA256"],
+                         result["sourceReplayReceipts"][1]["sourceSHA256"])
+        self.assertFalse(result["quantityEligible"])
+
+
 if __name__ == "__main__":
     unittest.main()
