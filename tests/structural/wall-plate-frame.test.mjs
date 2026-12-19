@@ -801,6 +801,40 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   priorReference=receipt;
   console.log('Four-floor footing editable reference',JSON.stringify({revision,files:ref.files.length,hosts:ref.report.coverage.length,mass:ref.report.nominalMassKg,manifestSHA256:ref.manifestSHA256}));
 
+
+  // Separate actual coupled solve with explicit uniform footing gravity at
+  // each centred base node. Weight is proportional to the spring stiffness,
+  // producing a common extra settlement without redistributing this patch.
+  const grossRequest=structuredClone(request);
+  for(const primitive of grossRequest.cases){
+   const model=primitive.request.model;
+   for(const [i,f] of model.footings.entries())model.frame.loadCases[0].nodalLoads.push({nodeId:f.nodeId,forces:[0,0,i<2?-8000:-4000],moments:[0,0,0]});
+   primitive.request.expectedModelSHA256=await hashJSON(model);
+  }
+  const gross=await solveMultiSurfaceLoadCombinations(grossRequest);
+  const gb={sourceRevision:revision,sourceModelSHA256:gross.sourceModelSHA256,combinationSHA256:await hashJSON(gross)};
+  const ga=assignments.map(a=>({...a,combinationSHA256:gb.combinationSHA256}));
+  const ledgers=gross.results.flatMap(e=>G.model.footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,caseId:e.id,caseModelSHA256:e.result.modelSHA256,combinationSHA256:gb.combinationSHA256,thicknessM:i<2?.4:.2,unitWeightNPerM3:20000,selfWeightFactor:1,otherUniformDownPa:0,shearOffsetsM:[-.25,.25,-.25,.25],punchingBoundsM:[-.2,.2,-.2,.2],source:'Explicit synthetic weight ledger; cuts selected for integration verification, not normative sections'})));
+  const {buildFootingNetCutHandoff}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const net=await buildFootingNetCutHandoff(gross,gb,ga,ledgers);
+  assert.equal(net.records.length,8);assert.equal(net.coverage.length,8);
+  assert.ok(net.coverage.every(v=>v.status==='net-cut-resultants-only'));
+  assert.equal(net.engineeringApproved,false);assert.equal(net.readyForConstruction,false);assert.equal(net.quantityRelease,false);
+  for(const q of net.records){
+   const n=['F0','F1'].includes(q.footingId)?8000:4000,p=n*(q.caseId==='Mixed'?1.5:1);
+   near(q.uniformDownN,n,1e-12);near(q.grossReactionN,p+n,1e-8);near(q.totalNet.forceN,p,1e-8);
+   for(const a of q.actions){near(a.netFaceForceN,.4*p,1e-8);near(a.netFaceMomentNm,.08*p,1e-8);near(a.netShearCutForceN,.25*p,1e-8);}
+   near(q.punchingOutside.forceN,.84*p,1e-8);
+   assert.ok(Math.abs(q.punchingOutside.firstXNm)<1e-5&&Math.abs(q.punchingOutside.firstYNm)<1e-5);
+  }
+  const missing=await buildFootingNetCutHandoff(gross,gb,ga,ledgers.slice(0,-1));
+  assert.equal(missing.records.length,7);assert.equal(missing.coverage.filter(v=>v.status==='missing-reviewed-gravity-and-cut-ledger').length,1);
+  await assert.rejects(()=>buildFootingNetCutHandoff(gross,gb,ga,[{...ledgers[0],selfWeightFactor:2}]),/not represented exactly/);
+  await assert.rejects(()=>buildFootingNetCutHandoff(gross,gb,ga,[{...ledgers[0],caseModelSHA256:'0'.repeat(64)}]),/Stale or unknown/);
+  await assert.rejects(()=>buildFootingNetCutHandoff(gross,gb,ga,[{...ledgers[0],punchingBoundsM:[-.5,.2,-.2,.2]}]),/Explicit internal cuts/);
+  await assert.rejects(()=>buildFootingNetCutHandoff(gross,binding,ga,ledgers),/Stale or mismatched/);
+  console.log('Four-floor net footing cut handoff',JSON.stringify({revision,records:net.records.length,partialRecords:missing.records.length,ledgerSHA256:net.ledgerSHA256,first:net.records[0]}));
+
   const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
   assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
   assert.equal(trialPartial.coverage[3].status,'missing-explicit-strip-trial');
