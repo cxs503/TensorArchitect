@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-20",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7870195439",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "scope": "Opt-in explicit floor wall/column face layer role mapping, existing selected doors/windows/labels, exact native path and finite span indices, candidate-only. Case-insensitive layer identity; no auto area fitting, snapping, wall solid, door/window semantics, approval or private input.",
+  "priorPR": {
+    "number": 511,
+    "head": "55dca975ac152657c8ec28915990b7f6f0de4ce2",
+    "run": 50502555957,
+    "verifyJob": 155829180369,
+    "nativeTests": 208,
+    "nativeSeconds": 64.813,
+    "conclusion": "success",
+    "merge": "not merged at lookup"
+  },
+  "implementation": {
+    "path": "dist/core/source-adapters/multilevel-cad-evidence-index.js",
+    "blob": "637401f1cd9059b8a57babfec64e995d914795ed",
+    "commit": "a0188fa186ca41237488c7c40e24d2884e35ae08"
+  },
+  "localExecution": {
+    "runtime": "V8 isolated evaluation of exact proposed source with export declarations removed only; synthetic projected record input, not raw DXF",
+    "outcomes": [
+      "two floors net 19 m² each",
+      "five exact native paths per floor",
+      "hidden floor isolated",
+      "omitted source isolated",
+      "nested source isolated",
+      "explicit overlap isolated",
+      "case-insensitive conflicting rule rejected",
+      "999 m² text does not fit geometry"
+    ],
+    "passed": 8,
+    "failed": 0
+  },
+  "nativeRegression": {
+    "path": "tests/project-acceptance/test_dxf_projected_room_batch.py",
+    "blob": "cc2463d138dc2ed40eaf1021633377a3313d24a8",
+    "commit": "eb72a8c257ed629f541dd27236a86e8c40a9b332",
+    "status": "committed, not executed locally",
+    "expected": "4 floors/8 rooms, 36 native wall/column paths (8 wall+1 column per floor), 156 m²; saved edit 155.5 m², seven rooms unchanged; hidden floor and unsupported ARC floor isolated, other four rooms preserved; conflicting case-insensitive role refused"
+  },
+  "constraints": [
+    "No geometry repair or professional approval. Nominated mixed/unsupported/hidden layers isolate their entire selected floor; floor pool <=512 native segments; explicit door/window and label selections remain required. No automatic arbitrary raw drawing semantics.",
+    "Native git ls-remote DNS failure exit 128, full local checkout unavailable. Existing native test_dxf*.py discovery; exact current CI and integration review required."
+  ],
+  "publicReference": "https://ezdxf.readthedocs.io/en/stable/concepts/layers.html"
+}

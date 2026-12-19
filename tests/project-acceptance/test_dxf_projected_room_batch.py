@@ -36,6 +36,8 @@ class ProjectedRoomBatch(unittest.TestCase):
         doc = ezdxf.new("R2018")
         doc.header["$INSUNITS"] = 6  # metres, no external unit override
         doc.layers.new("DOORS")
+        doc.layers.new("WALL-FACE")
+        doc.layers.new("COLUMN-FACE")
         m = doc.modelspace()
         entities = []
 
@@ -44,7 +46,7 @@ class ProjectedRoomBatch(unittest.TestCase):
             entities.append({"id": entity_id, "kind": kind, "handlePath": path,
                              "segmentIndices": indices})
 
-        def line(kind, a, b, layer="0"):
+        def line(kind, a, b, layer="WALL-FACE"):
             e = m.add_line((*a, z), (*b, z), dxfattribs={"layer": layer})
             bind(kind, [e.dxf.handle], [0])
 
@@ -59,7 +61,7 @@ class ProjectedRoomBatch(unittest.TestCase):
         line("door", (5, .5), (5, 1.5), "DOORS")
         line("door", (5, 3), (5, 2), "DOORS")
         column = m.add_lwpolyline([(1, 1), (2, 1), (2, 2), (1, 2)],
-                                  close=True, dxfattribs={"elevation": z})
+                                  close=True, dxfattribs={"elevation": z, "layer": "COLUMN-FACE"})
         bind("column", [column.dxf.handle], [0, 1, 2, 3])
 
         # Real INSERT child path, not a synthetic report record.
@@ -179,6 +181,75 @@ class ProjectedRoomBatch(unittest.TestCase):
         self.assertTrue(all(r["boundaryRecovery"]["status"] == "candidate-only"
                             for r in result["rooms"][2:]))
         self.assertFalse(result["quantityEligible"])
+
+
+    def use_declared_layers(self):
+        for floor in self.plan["floors"]:
+            s = floor["selection"]
+            # Only existing native opening selections and label anchors remain.
+            s["entities"] = [e for e in s["entities"] if e["kind"] in ("door", "window")]
+            keep = {e["id"] for e in s["entities"]}
+            for room in s["rooms"]:
+                room["sourceEntityIds"] = [i for i in room["sourceEntityIds"] if i in keep]
+            s["wallColumnLayers"] = [{"layer": "wall-face", "kind": "wall"},
+                                     {"layer": "COLUMN-FACE", "kind": "column"}]
+
+    def test_declared_layers_native_batch_and_edit(self):
+        explicit = self.run_plan()
+        self.use_declared_layers()
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 8)
+        self.assertEqual(result["excluded"], [])
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]],
+                         [r["boundaryAreaM2"] for r in explicit["rooms"]])
+        self.assertEqual([len(f["candidates"]) for f in result["wallColumnLayerSelections"]], [9]*4)
+        self.assertTrue(all(f["status"] == "candidate-pool" and f["candidateOnly"]
+                            for f in result["wallColumnLayerSelections"]))
+        self.assertEqual(len([b for b in result["sourceBindings"]
+                              if b.get("kind") == "wall"]), 32)
+        self.assertEqual(len([b for b in result["sourceBindings"]
+                              if b.get("kind") == "column"]), 4)
+        self.assertFalse(result["engineeringApproved"])
+        self.assertFalse(result["quantityEligible"])
+        column, label = self.edit_handles[1]
+
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+
+        self.edit(1, "layer-edited.dxf", mutate)
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(revised["summary"]["reviewable"], 8)
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        self.assertEqual(revised["rooms"][1:], result["rooms"][1:])
+
+    def test_declared_layers_hidden_and_unsupported_isolate_floors(self):
+        self.use_declared_layers()
+        self.edit(1, "layer-hidden.dxf", lambda doc: doc.layers.get("WALL-FACE").off())
+        self.rebind(1)
+        # An ARC on a nominated layer is not silently discarded or used to
+        # construct an invented straight boundary.
+        self.edit(2, "layer-arc.dxf", lambda doc: doc.modelspace().add_arc(
+            (2, 2, 3.2), 0.25, 0, 90, dxfattribs={"layer": "WALL-FACE"}))
+        self.rebind(2)
+        result = self.run_plan()
+        self.assertEqual(result["selectedRoomCount"], 8)
+        self.assertEqual(result["summary"]["reviewable"], 4)
+        self.assertEqual(len(result["excluded"]), 4)
+        self.assertEqual({r["levelId"] for r in result["rooms"]}, {"L3", "L4"})
+        self.assertEqual([f["status"] for f in result["wallColumnLayerSelections"]],
+                         ["isolated-conflict"]*2 + ["candidate-pool"]*2)
+        self.assertTrue(any(p["reason"] == "nominated-layer-omitted-entity"
+                            for p in result["wallColumnLayerSelections"][1]["problems"]))
+        self.assertFalse(result["quantityEligible"])
+
+    def test_declared_layers_conflicting_role_refused(self):
+        self.use_declared_layers()
+        self.plan["floors"][0]["selection"]["wallColumnLayers"].append(
+            {"layer": "WALL-FACE", "kind": "column"})
+        self.assertIn("DXF room replay rejected",
+                      self.cli(self.write_json(self.plan_path, self.plan), 1))
 
 
 if __name__ == "__main__":
