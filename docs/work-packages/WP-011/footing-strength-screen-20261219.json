@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-19",
+  "scope": "Public synthetic local arithmetic and real steel preparation; no FE solve, no project data or approval",
+  "base": "7b401ad2636e9451dad7ac5791d1f450fbfcc35a",
+  "sourceBlob": "dcac57dae17016fa6b18ea2d7129e10413b24405",
+  "method": "Exact fetched modules executed synchronously in isolated V8, TextEncoder UTF8 adapter (no async wrapper or cryptographic runtime executed). Independent closed-form uniform rectangular cantilever forces and moments, resistance arithmetic; 3 loads x 4 faces x 6 comparisons. Full face rectangle is punching demand upper-bound screen, not exact normative A_l; flexural formula approximate, not section design; actual code applicability pending review.",
+  "fixture": {
+    "lengthM": 2,
+    "widthM": 3,
+    "thicknessM": 0.4,
+    "columnWidthM": 0.7,
+    "bars": 10,
+    "massKg": 31.387187246302872,
+    "depthXM": 0.354,
+    "depthYM": 0.33,
+    "ftDesignPa": 1400000,
+    "fyDesignPa": 360000000
+  },
+  "samples": [
+    {
+      "netPa": 8000,
+      "maxRatios": {
+        "flexure": 0.0984298598199736,
+        "shear": 0.028447742733457015,
+        "punchingUpper": 0.055238335404770904
+      },
+      "status": "within-reference-limits"
+    },
+    {
+      "netPa": 16000,
+      "maxRatios": {
+        "flexure": 0.1968597196399472,
+        "shear": 0.05689548546691403,
+        "punchingUpper": 0.11047667080954181
+      },
+      "status": "within-reference-limits"
+    },
+    {
+      "netPa": 2000000,
+      "maxRatios": {
+        "flexure": 24.607464954993397,
+        "shear": 7.111935683364252,
+        "punchingUpper": 13.809583851192723
+      },
+      "status": "exceeds-reference-limit"
+    }
+  ],
+  "maxRelativeArithmeticError": 2.7076426768247423e-16,
+  "negative": [
+    {
+      "name": "zero tensile strength",
+      "error": "Explicit positive material strengths and effective shear widths required"
+    },
+    {
+      "name": "wrong cone",
+      "error": "Reviewed punching bounds disagree with actual steel effective depth"
+    },
+    {
+      "name": "foreign bar",
+      "error": "Invalid same-host straight bottom bars"
+    },
+    {
+      "name": "negative net pressure",
+      "error": "Positive net pressure required"
+    },
+    {
+      "name": "service combination",
+      "error": "Reviewed basic combination required"
+    },
+    {
+      "name": "bar direction",
+      "error": "Bar axis or host bounds mismatch"
+    }
+  ],
+  "initialTrialLimitation": "Initial local pure arithmetic fixture had coincident placeholder bars and incorrect Y orientation; no geometry claim made from it. Added explicit axis, extent and overlap checks and reran using actual prepareFootingStripTrial and prepareRcBiaxialCircularBars. First replay had duplicated finite identifier in V8 adapter, corrected adapter.",
+  "normativeReferences": [
+    "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html",
+    "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_778180.html",
+    "https://gf.cabr-fire.com/article-13311.htm"
+  ],
+  "nativeRegression": "Two revisions x 4 foundations x 2 combinations x 4 faces in existing wall-plate-frame.test.mjs; not executed locally; exact CI required.",
+  "engineeringApproved": false
+}
