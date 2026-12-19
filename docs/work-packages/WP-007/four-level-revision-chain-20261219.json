@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "base": "4a4f8d9bda3fb273f311fcbad24a80b549423d37",
+  "scope": "WP-007/016 REQ-003/004/006/028/029 SCN-003/006",
+  "previous": {
+    "pr": 492,
+    "head": "ad29e880456f15af0984b050baca2d5482e568fc",
+    "ci": 50468322347,
+    "nativeTests": 197,
+    "seconds": 85.276,
+    "successiveRoomDeltaM2": 4,
+    "retainedTamperRejected": true
+  },
+  "currentMainCI": {
+    "run": 50471025017,
+    "status": "failed",
+    "step": "Verify bounded native DWG delivery validator",
+    "errors": 2,
+    "separateRuntimeRestoration": true
+  },
+  "newImplementation": {
+    "cli": "--verify-revision-chain-from-base",
+    "scope": "exactly one initial admission pinned to original model, then controlled revisions, no reconstruction of missing historical maps or source replay",
+    "preserveExistingAdditiveCommand": true
+  },
+  "regressionTargets": {
+    "levels": 4,
+    "rooms": 5,
+    "changedLevels": [
+      1,
+      3
+    ],
+    "unchangedLevels": [
+      2,
+      4
+    ],
+    "selectedFinishScopeRooms": 3,
+    "selectedFinishAreaBeforeM2": 56,
+    "selectedFinishAreaAfterM2": 68,
+    "negative": [
+      "skipped predecessor",
+      "repinned tampered retained binding",
+      "partial selected floor"
+    ],
+    "originalSourcesRevalidated": false,
+    "fullNativeExecution": "pending CI; expected assertions only"
+  },
+  "checks": {
+    "syntax": "V8 parse of CLI body (imports removed, no execution): passed",
+    "gitDNS": "exit 128; normal authorized connector used",
+    "nativeTestsExecuted": false,
+    "planningExecuted": false
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
