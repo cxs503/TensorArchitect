@@ -720,7 +720,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
- let priorExpected;
+ let priorExpected,priorReference;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -754,6 +754,53 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
    near((y.startM[2]-x.startM[2])*1000-6-8,10,1e-10);
    for(const b of bars)near(Math.hypot(...b.endM.map((v,i)=>v-b.startM[i])),b.lengthM,1e-12);
   }
+
+  // Same-source reference drawings, quantities and byte receipt. Independent
+  // group-code readback: compare all plan bar endpoints with world geometry.
+  const {buildFootingTrialReference,verifyFootingTrialReference}=await import('../../dist/core/structural-detailing/footing-trial-reference.js');
+  const ref=await buildFootingTrialReference(r,binding,assignments,trials);
+  const receipt={manifestSHA256:ref.manifestSHA256,combinationSHA256:binding.combinationSHA256};
+  assert.equal(ref.report.coverage.length,4);assert.equal(ref.files.length,30);
+  assert.ok(ref.report.coverage.every(v=>v.status==='editable-pressure-component-reference'&&v.barCount===10));
+  near(ref.report.nominalMassKg,mass,1e-12);
+  assert.equal((await verifyFootingTrialReference(ref,receipt)).fileCount,30);
+  assert.equal(ref.report.quantityRelease,false);
+  const entities=s=>{
+   assert.ok(s.includes('$INSUNITS\n70\n4'));assert.ok(s.endsWith('0\nEOF\n'));
+   const q=s.trimEnd().split('\n'),out=[];let inside=false,cur;
+   for(let i=0;i<q.length;i+=2){
+    const k=Number(q[i]),v=q[i+1];if(k===2&&v==='ENTITIES'){inside=true;continue;}if(!inside)continue;
+    if(k===0){if(cur)out.push(cur);if(v==='ENDSEC')break;cur={kind:v};}else if(cur)cur[k]=v;
+   }return out;
+  };
+  for(const [i,f] of G.model.footings.entries()){
+   const row=ref.report.coverage[i],get=n=>ref.files.find(v=>row.fileNames.includes(v.name)&&v.name.endsWith('/'+n)).content;
+   const geo=JSON.parse(get('geometry.json')),calc=JSON.parse(get('calculation.json'));
+   assert.deepEqual(geo,strip.geometry.filter(v=>v.footingId===f.id));assert.equal(calc.actions.length,8);
+   assert.equal(calc.binding.geometrySHA256,await hashJSON(geo));assert.equal(calc.bindingSHA256,row.bindingSHA256);
+   const plan=entities(get('plan.dxf')).filter(v=>v.kind==='LINE'&&['TA_GEOMETRY','TA_SYSTEM'].includes(v[8]));
+   assert.equal(plan.length,10);
+   for(const [k,b] of geo.entries()){
+    const q=plan[k];
+    near(+q[10],1000*(b.startM[0]-f.centerM[0]),1e-6);near(+q[20],1000*(b.startM[1]-f.centerM[1]),1e-6);
+    near(+q[11],1000*(b.endM[0]-f.centerM[0]),1e-6);near(+q[21],1000*(b.endM[1]-f.centerM[1]),1e-6);
+   }
+   for(const [file,radius] of [['section-x.dxf',8],['section-y.dxf',6]]){
+    const circles=entities(get(file)).filter(v=>v.kind==='CIRCLE');assert.equal(circles.length,5);
+    assert.ok(circles.every(v=>+v[40]===radius));
+   }
+   assert.equal(get('schedule.csv').trimEnd().split('\r\n').length,11);
+   assert.ok(get('calculation.html').includes(row.bindingSHA256));
+  }
+  const badRef=structuredClone(ref);badRef.files.find(v=>v.name.endsWith('/plan.dxf')).content+='tamper';
+  await assert.rejects(()=>verifyFootingTrialReference(badRef,receipt),/file bytes mismatch/);
+  const partialRef=await buildFootingTrialReference(r,binding,assignments,trials.slice(0,3));
+  assert.equal(partialRef.files.length,23);assert.equal(partialRef.report.coverage[3].nominalMassKg,null);
+  assert.equal(partialRef.report.coverage[3].fileNames.length,0);
+  if(priorReference){await assert.rejects(()=>verifyFootingTrialReference(ref,priorReference),/Stale or mismatched/);}
+  priorReference=receipt;
+  console.log('Four-floor footing editable reference',JSON.stringify({revision,files:ref.files.length,hosts:ref.report.coverage.length,mass:ref.report.nominalMassKg,manifestSHA256:ref.manifestSHA256}));
+
   const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
   assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
   assert.equal(trialPartial.coverage[3].status,'missing-explicit-strip-trial');
