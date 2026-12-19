@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseSHA": "7e1681b400263eda0b73336dd99722dfb8a5523f",
+  "codeAndTestHead": "ad263e5ff52b352036c06bc275212a0c341201ed",
+  "scope": "Public synthetic four-level current BIM room/fan conditions, one same fan and system, explicit UTC hour assignments and drive efficiency. No dynamic building simulation, whole building carbon, or professional approval.",
+  "files": [
+    {
+      "path": "dist/core/hvac/room-condition-batch.js",
+      "originalBlob": "72edfa58b343eb0994a3b5e2f13b57997d86d648",
+      "updatedBlob": "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+      "originalBytes": 9190,
+      "updatedBytes": 9248
+    },
+    {
+      "path": "dist/core/hvac/room-condition-fan-handoff.js",
+      "originalBlob": "adaabc54eb44a20608cb9eef329d7d897a45ce5b",
+      "updatedBlob": "706acb4cdd5db4f522ef0b5820a2862c5aaadf67",
+      "originalBytes": 6410,
+      "updatedBytes": 12382
+    },
+    {
+      "path": "tests/hvac/room-condition-batch.test.mjs",
+      "originalBlob": "ac47e8bfb6c3112d919b8a317a5c44f74c66a273",
+      "updatedBlob": "edde447d788bc5be7799391cd3f01946789d46b1",
+      "originalBytes": 7329,
+      "updatedBytes": 8250
+    },
+    {
+      "path": "tests/hvac/room-condition-fan-handoff.test.mjs",
+      "originalBlob": "2f20c465b48852b0733dfca948c20414885b61cb",
+      "updatedBlob": "b463f16175b035c9aaf6f35071f114ac81a7e24d",
+      "originalBytes": 22146,
+      "updatedBytes": 26139
+    }
+  ],
+  "reference": {
+    "status": "analytic expectations, not execution results",
+    "rooms": 44,
+    "yearUTC": 2024,
+    "hours": 8784,
+    "equivalentLossK": 7.256044274876768,
+    "baseW": 773.4082503481727,
+    "peakW": 351.9866881584572,
+    "annualKWh": 4942.734569921118,
+    "method": "Existing independent equivalent resistance for the synthetic four-level fixture: K0=2000/121, Ki=(1/sqrt(K0)+1/sqrt(3+Ki-1))^-2, total K=5+K3. Q=sqrt(P/K), electrical W=P*Q/(fan efficiency 0.6 * explicit drive efficiency)."
+  },
+  "regressionScope": [
+    "Caller mutates raw room conditions and receipt during asynchronous digest; immutable original result must replay, a forged receipt cannot be corrected during verification.",
+    "8784 hour two-condition complete schedule, 44 rooms, same physical fan and system, independent formula, editable hourly and condition CSV.",
+    "8760 hour missing room and missing hour: expected 4379 known and 4381 unknown, annual total withheld; known unmet but valid operating point retained; missing drive or mismatched identity rejected or isolated."
+  ],
+  "execution": {
+    "local": "git ls-remote DNS exit 128; local complete checkout unavailable. Actual native regression and plan gate not yet executed on this change.",
+    "required": "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs; exact PR CI"
+  },
+  "entryPoints": [
+    "buildRoomConditionAnnualFanAccount(raw)",
+    "verifyRoomConditionAnnualFanAccount(raw,receipt)",
+    "buildRoomConditionAnnualFanSchedules(raw,receipt)"
+  ],
+  "limitations": [
+    "One physical fan/system and sourced steady cooling/drying conditions; no off assumption, interpolation or inferred efficiencies.",
+    "Declared calendar schedules, not real-year weather or actual measured duty. Known valid unmet hours retain electricity, unsupported conditions unknown.",
+    "No shared root edits, actual project data, DWG receiving, professional acceptance, merge or deploy."
+  ]
+}
