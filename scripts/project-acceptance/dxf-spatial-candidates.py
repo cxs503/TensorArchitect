@@ -69,7 +69,7 @@ def read_projection(path, expected_sha, source_sha, unit_sha):
     return value
 
 
-def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, projection_sha256=None):
+def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, projection_sha256=None, *, include_swing_arcs=False):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES + 1)
     if not raw or len(raw) > MAX_BYTES:
@@ -218,6 +218,17 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
                     children = (block, matrix)
                 elif kind == 'LINE':
                     emit(base, {'pointsMetres': [point(d.start, transforms), point(d.end, transforms)]})
+                elif kind == 'ARC' and include_swing_arcs:
+                    # Original center and angular samples through existing
+                    # instance transforms and projection; never straight edges.
+                    radius = d.radius
+                    sweep = (d.end_angle - d.start_angle) % 360
+                    if not 0 < radius or not 0 < sweep <= 180:
+                        raise Rejected('unsupported swing arc')
+                    samples = [e.ocs().to_wcs(d.center), e.start_point,
+                               next(e.vertices([d.start_angle + sweep / 2])), e.end_point]
+                    emit(base, {'pointsMetres': [point(p, transforms) for p in samples],
+                                'arcSweepDegrees': sweep})
                 elif kind == 'LWPOLYLINE':
                     if len(e) < 2:
                         raise Rejected('polyline has fewer than two vertices')

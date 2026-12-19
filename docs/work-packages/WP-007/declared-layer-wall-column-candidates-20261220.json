@@ -1,0 +1,295 @@
+{
+  "date": "2026-12-20",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7870195439",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "scope": "Opt-in explicit floor wall/column face layer role mapping, existing selected doors/windows/labels, exact native path and finite span indices, candidate-only. Case-insensitive layer identity; no auto area fitting, snapping, wall solid, door/window semantics, approval or private input.",
+  "priorPR": {
+    "number": 511,
+    "head": "55dca975ac152657c8ec28915990b7f6f0de4ce2",
+    "run": 50502555957,
+    "verifyJob": 155829180369,
+    "nativeTests": 208,
+    "nativeSeconds": 64.813,
+    "conclusion": "success",
+    "merge": "not merged at lookup"
+  },
+  "implementation": {
+    "path": "dist/core/source-adapters/multilevel-cad-evidence-index.js",
+    "blob": "637401f1cd9059b8a57babfec64e995d914795ed",
+    "commit": "a0188fa186ca41237488c7c40e24d2884e35ae08"
+  },
+  "localExecution": {
+    "runtime": "V8 isolated evaluation of exact proposed source with export declarations removed only; synthetic projected record input, not raw DXF",
+    "outcomes": [
+      "two floors net 19 m² each",
+      "five exact native paths per floor",
+      "hidden floor isolated",
+      "omitted source isolated",
+      "nested source isolated",
+      "explicit overlap isolated",
+      "case-insensitive conflicting rule rejected",
+      "999 m² text does not fit geometry"
+    ],
+    "passed": 8,
+    "failed": 0
+  },
+  "nativeRegression": {
+    "path": "tests/project-acceptance/test_dxf_projected_room_batch.py",
+    "blob": "cc2463d138dc2ed40eaf1021633377a3313d24a8",
+    "commit": "eb72a8c257ed629f541dd27236a86e8c40a9b332",
+    "status": "committed, not executed locally",
+    "expected": "4 floors/8 rooms, 36 native wall/column paths (8 wall+1 column per floor), 156 m²; saved edit 155.5 m², seven rooms unchanged; hidden floor and unsupported ARC floor isolated, other four rooms preserved; conflicting case-insensitive role refused"
+  },
+  "constraints": [
+    "No geometry repair or professional approval. Nominated mixed/unsupported/hidden layers isolate their entire selected floor; floor pool <=512 native segments; explicit door/window and label selections remain required. No automatic arbitrary raw drawing semantics.",
+    "Native git ls-remote DNS failure exit 128, full local checkout unavailable. Existing native test_dxf*.py discovery; exact current CI and integration review required."
+  ],
+  "publicReference": "https://ezdxf.readthedocs.io/en/stable/concepts/layers.html",
+  "continuation": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7871013936",
+    "priorHead": "749d804205fd53faba781d3def6b8b56bf354cbc",
+    "priorCI": {
+      "run": 50508808753,
+      "verifyJob": 155848525169,
+      "nativeTests": 210,
+      "nativeSeconds": 65.048,
+      "conclusion": "success"
+    },
+    "scope": "Opt-in finite door threshold layers and exact named one-line opening block instances; no swing inference or geometry repair. Existing raw replay unchanged.",
+    "productionBlob": "a397b9184e71423b9f71cee25bd0e9a3f67f2a41",
+    "testBlob": "48dd59cb09c8d1daa346fd6527654349e4adedda",
+    "isolatedV8": {
+      "passed": 9,
+      "failed": 0,
+      "outcomes": [
+        {
+          "name": "two floors actual finite spans recover 20 m2 each and preserve block child witness",
+          "passed": true
+        },
+        {
+          "name": "hidden door isolates only affected floor",
+          "passed": true
+        },
+        {
+          "name": "multiple direct block children rejected",
+          "passed": true
+        },
+        {
+          "name": "omitted child on different layer still rejects entire named block",
+          "passed": true
+        },
+        {
+          "name": "wrong block name rejected",
+          "passed": true
+        },
+        {
+          "name": "explicit door selection competes instead of being silently duplicated",
+          "passed": true
+        },
+        {
+          "name": "conflicting wall and opening role rejected",
+          "passed": true
+        },
+        {
+          "name": "wrong area annotation cannot change recovered boundary",
+          "passed": true
+        },
+        {
+          "name": "shifted window boundary not automatically repaired",
+          "passed": true
+        }
+      ]
+    },
+    "native": "Two new native tests added; not yet executed; exact CI required. Four floors, eight rooms, twelve declared openings; edit 156 to 155.5 m²; hidden and ambiguous floors isolated.",
+    "reference": "https://ezdxf.readthedocs.io/en/stable/blocks/insert.html",
+    "limitations": "Explicit confirmed boundary layer roles; only top-level LINE or named top-level INSERT with exactly one direct LINE child; no arbitrary arcs, mixed block contents, automated geometry authoring, quantity or approval. No private data."
+  },
+  "swingContinuation": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7872076941",
+    "priorHead": "0dec4c267ba01c5950e92d7a5696e483ca9f22ca",
+    "priorCI": {
+      "run": 50514432922,
+      "nativeTests": 212,
+      "nativeSeconds": 74.679,
+      "conclusion": "success"
+    },
+    "scope": "Opt-in single-swing block with explicitly distinct threshold child layer; original threshold LINE, open leaf LINE and ARC witness. No generated edge. Default spatial parser ARC omissions unchanged.",
+    "isolatedV8": [
+      {
+        "name": "real threshold + leaf + arc",
+        "passed": true
+      },
+      {
+        "name": "reverse original threshold line",
+        "passed": true
+      },
+      {
+        "name": "hidden threshold",
+        "passed": true
+      },
+      {
+        "name": "wrong radius",
+        "passed": true
+      },
+      {
+        "name": "nonuniform block",
+        "passed": true
+      },
+      {
+        "name": "ambiguous threshold role",
+        "passed": true
+      },
+      {
+        "name": "missing ARC",
+        "passed": true
+      },
+      {
+        "name": "wrong area not fit",
+        "passed": true
+      }
+    ],
+    "native": "Two native four-floor tests added, not executed locally; full exact-source CI required.",
+    "limitations": "Only explicit named block with exactly 3 direct children, one threshold LINE on dedicated layer, one leaf LINE on another layer and one ARC with <=180-degree sweep; no gap inference, actual door solids, quantities or approval. Native git DNS failure exit 128.",
+    "reference": "https://ezdxf.readthedocs.io/en/stable/dxfentities/arc.html"
+  },
+  "openingAssociationContinuation": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7872883749",
+    "priorHead": "6d3e5ac8d415e34074bc944bb3e2e8f4ef1ef71d",
+    "priorCI": {
+      "run": 50521630387,
+      "verifyJob": 155888401725,
+      "nativeTests": 214,
+      "nativeSeconds": 97.555,
+      "requiredJobsPassed": 5,
+      "conclusion": "success"
+    },
+    "scope": "Unique native opening candidate, actual outer-boundary witness spans, complete interval and opposing interior-side test; partial, unreferenced, incomplete level isolated; single side not exterior proof. No wall host, height, IFC/DWG authoring, engineering or quantity approval.",
+    "isolatedV8": [
+      {
+        "name": "two shared door thresholds each count once; both room sides opposite",
+        "passed": true
+      },
+      {
+        "name": "single-sided window never exterior or host confirmation",
+        "passed": true
+      },
+      {
+        "name": "reverse threshold orientation preserves association and length",
+        "passed": true
+      },
+      {
+        "name": "area conflict isolates selected floor only",
+        "passed": true
+      },
+      {
+        "name": "hidden label cannot turn shared opening into approved single side",
+        "passed": true
+      },
+      {
+        "name": "selection-only unreferenced opening does not become a room association",
+        "passed": true
+      },
+      {
+        "name": "partial source opening divided between two adjacent rooms cannot count as whole span",
+        "passed": true
+      }
+    ],
+    "native": "Two native four-floor tests added; not executed locally. Native git DNS exit 128. Exact CI mandatory.",
+    "integration": "Both #511 and #513 modify scripts/project-acceptance/review-projected-cad-room-batch.py. This delta does not touch it; integration owner must reconcile both before exact-main CI."
+  },
+  "crossLevelNativeReuse": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7874587898",
+    "priorHead": "58d655df278c1f58850efffd352e9242b21ab151",
+    "priorCI": {
+      "run": 50526814352,
+      "conclusion": "success"
+    },
+    "correctedCrosscheckCI": {
+      "run": 50533615638,
+      "conclusion": "success",
+      "nativeTests": 208,
+      "nativeSeconds": 67.747
+    },
+    "scope": "Same raw digest + native handle path + segment index (labels null) on more than one selected level; isolate affected levels with candidate geometry retained, allow disjoint handles in same file. No inference from identical geometry across distinct bytes, no authorized standard floor reuse contract, no authoring or approval.",
+    "isolatedV8": [
+      {
+        "name": "prior bug: all three labels reviewable despite same native handles on two levels",
+        "passed": true
+      },
+      {
+        "name": "same raw digest and native witness across two frames isolates both levels",
+        "passed": true
+      },
+      {
+        "name": "preserves candidate geometry and unrelated room evidence",
+        "passed": true
+      },
+      {
+        "name": "opening association rejects reused source",
+        "passed": true
+      },
+      {
+        "name": "shared CAD bytes, disjoint handles allowed",
+        "passed": true
+      },
+      {
+        "name": "same handle in distinct files allowed",
+        "passed": true
+      },
+      {
+        "name": "1000 repeated native spans, one compact issue per affected room/label, 1000 detailed conflicts and 2000 excluded binding records",
+        "passed": true
+      }
+    ],
+    "native": "Two real DXF regressions added; not executed locally in this run; exact CI mandatory.",
+    "nativeFixtureCheck": "Local ezdxf 1.4.4 independently generated and saved/reopened actual DXF, cloned/transformed four LINE/LWPOLYLINE/TEXT/INSERT objects to z+3.2m, distinct handles and shared block definition verified, audit clean. This checks fixture mechanics only, not full production chain. git ls-remote failed DNS exit 128."
+  },
+  "openingWallContinuity": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7875524311",
+    "priorHead": "778cec5d30822b804a0279eb687f18fbdeeed6f4",
+    "priorCI": {
+      "run": 50539053648,
+      "verifyJob": 155942877959,
+      "nativeTests": 218,
+      "nativeSeconds": 63.07,
+      "requiredJobsPassed": 5,
+      "conclusion": "success"
+    },
+    "scope": "For each opening endpoint use only actual outer-room covered wall spans and matching bound native segments in the same source/frame/level. Require each end to have a unique outward collinear wall continuation supported by all observed associated rooms. Deduplicate shared-room references to the same native wall segment; report missing, competing or incomplete support without moving or synthesizing geometry. 1e-9 m numerical comparison only; no new host, wall thickness, height, exterior or quantity approval.",
+    "isolatedV8": {
+      "command": "Evaluate exact proposed production module after removing ES export keywords in isolated V8; run reviewProjectedCADRoomBatch with synthetic projected LINE/TEXT records, no mocked geometry functions.",
+      "checks": [
+        {
+          "name": "two-ended actual wall support",
+          "passed": true
+        },
+        {
+          "name": "shared room support deduplicates one native wall per endpoint",
+          "passed": true
+        },
+        {
+          "name": "no host/quantity approval",
+          "passed": true
+        },
+        {
+          "name": "reversed source direction",
+          "passed": true
+        },
+        {
+          "name": "adjacent opening has no wall pier, no invented support",
+          "passed": true
+        },
+        {
+          "name": "bad area isolates opening support only on affected floor",
+          "passed": true
+        }
+      ]
+    },
+    "native": "Two four-floor raw DXF tests committed: selected native door/window wall continuity with shared witness identity, actual saved/reopened column/label revision; actual wall pier layer/role changed to adjacent opening, eight rooms remain closed, three affected openings unresolved, other floors identical. Not executed locally, Git DNS exit 128; exact CI mandatory.",
+    "integration": "No modification of overlapping replay script; #511/#513 reconciliation and exact main CI remain integration owner responsibility. No real project input, formal approval, shared registration, merge or deployment."
+  }
+}
