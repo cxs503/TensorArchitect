@@ -721,7 +721,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  }
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
- let priorBearingReceipt;
+ let priorBearingReceipt,priorSettlementReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -858,6 +858,29 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>verifyFootingBearingReference(bearingTampered,bearingReceipt),/Stale or mismatched/);
   if(priorBearingReceipt)await assert.rejects(()=>verifyFootingBearingReference(bearing,priorBearingReceipt),/Stale or mismatched/);
   priorBearingReceipt=bearingReceipt;
+  // Separate synthetic quasi-permanent interpretation; no real load classification inferred.
+  const {buildFootingSettlementReference,verifyFootingSettlementReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const settlementConditions=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256:gb.combinationSHA256,loadBasis:'reviewed-quasi-permanent-combination',grossGravityComplete:true,initialOverburdenPa:2000,layers:[{bottomDepthM:1,compressionModulusPa:1e7,meanInfluence:.8,source:src},{bottomDepthM:3,compressionModulusPa:2e7,meanInfluence:.4,source:src}],psi:1.1,depthM:3,limitM:.01,source:'Explicit synthetic quasi-permanent load and soil profile, no project design'}));
+  const settlement=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions);
+  const settlementReceipt={settlementSHA256:settlement.settlementSHA256,combinationSHA256:gb.combinationSHA256};
+  assert.equal((await verifyFootingSettlementReference(settlement,settlementReceipt)).fileCount,1);
+  assert.equal(settlement.report.rows.length,8);
+  for(const q of settlement.report.rows){
+   const n=['F0','F1'].includes(q.footingId)?8000:4000,p=n*(q.caseId==='Mixed'?1.5:1)+n;
+   near(q.settlementM,1.1*(p-2000)*(.8/1e7+.4/2e7),1e-8);
+   assert.equal(q.status,'within-reviewed-settlement-limit');
+   assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+  }
+  const settlementPartial=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions.slice(0,-1));
+  assert.equal(settlementPartial.report.rows.filter(q=>q.status==='missing-reviewed-settlement-conditions').length,1);
+  const settlementOver=await buildFootingSettlementReference(gross,gb,ga,ledgers,settlementConditions.map((c,i)=>i?c:{...c,limitM:1e-8}));
+  assert.equal(settlementOver.report.rows.filter(q=>q.status==='exceeds-reviewed-settlement-limit').length,1);
+  await assert.rejects(()=>buildFootingSettlementReference(gross,gb,ga,ledgers,[{...settlementConditions[0],loadBasis:'reviewed-characteristic-combination'}]),/quasi-permanent/);
+  const settlementBroken=structuredClone(settlement);settlementBroken.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementReference(settlementBroken,settlementReceipt),/Stale or mismatched/);
+  if(priorSettlementReceipt)await assert.rejects(()=>verifyFootingSettlementReference(settlement,priorSettlementReceipt),/Stale or mismatched/);
+  priorSettlementReceipt=settlementReceipt;
+
   console.log('Four-floor gross bearing reference',JSON.stringify({revision,rows:bearing.report.rows.length,bearingSHA256:bearing.bearingSHA256}));
 
   const missing=await buildFootingNetCutHandoff(gross,gb,ga,ledgers.slice(0,-1));
@@ -1038,4 +1061,18 @@ test('characteristic gross bearing pressures: independent force/moment and inval
  assert.throws(()=>evaluateFootingBearingPressure(2,3,[1,2,3,5],16.5,100),/Affine/);
  assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],500,100),/resultant mismatch/);
  assert.throws(()=>evaluateFootingBearingPressure(2,3,[100,100,100,100],600,0),/positive|Positive/);
+});
+
+test('layered settlement reference independent exponential stress quadrature and rejection',async()=>{
+ const {evaluateFootingLayerSettlement}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+ const z=[1,3,5],mods=[1e7,2e7,3e7],layers=z.map((d,i)=>({bottomDepthM:d,compressionModulusPa:mods[i],meanInfluence:2*(1-Math.exp(-d/2))/d,source:src}));
+ const q=evaluateFootingLayerSettlement(2,3,[100000,100000,100000,100000],600000,20000,layers,1.1,5,.02);
+ let ref=0,prev=0;
+ for(let i=0;i<z.length;i++){const dz=(z[i]-prev)/100000;for(let j=0;j<100000;j++)ref+=80000*Math.exp(-(prev+(j+.5)*dz)/2)/mods[i]*dz;prev=z[i];}
+ near(q.settlementM,1.1*ref,1e-8);
+ assert.equal(q.status,'within-reviewed-settlement-limit');
+ assert.equal(evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,20000,layers,1.1,5,.005).status,'exceeds-reviewed-settlement-limit');
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,[70000,100000,100000,130000],600000,20000,layers,1.1,5,.02),/Uniform gross/);
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,100000,layers,1.1,5,.02),/unloading/);
+ assert.throws(()=>evaluateFootingLayerSettlement(2,3,Array(4).fill(100000),600000,20000,layers,1.1,6,.02),/depth/);
 });
