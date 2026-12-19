@@ -424,5 +424,157 @@
       "maxRelativeError": 2.2184590484368497e-12
     },
     "pending": "Full asynchronous builder and four-storey two-revision regression, exact native CI. No inferred depth, coefficient, groundwater, differential settlement or real acceptance."
+  },
+  "differentialSettlement20261220": {
+    "base": "392bc240529d0864245f2ac3fcf122d058e74555",
+    "claim": 7871991009,
+    "method": "Explicit reviewed adjacent column-base pairs; same solved combination and verified settlement package, horizontal model centre distance; GB50007-2011 5.3.2–4 and GB55003-2021 4.2.6; explicit limits and sources, no inferred adjacency or connectivity.",
+    "sources": [
+      "https://gf.cabr-fire.com/article-13214.htm",
+      "https://gf.cabr-fire.com/m/article-39173.htm",
+      "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+    ],
+    "execution": {
+      "mode": "Isolated V8 exact pure production function; independent millimetre arithmetic",
+      "cases": [
+        {
+          "a": 0.011,
+          "b": 0.017,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000000000000002,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1
+        },
+        {
+          "a": 0.011,
+          "b": 0.017,
+          "d": 3,
+          "l": 0.001,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.001,
+            "limitDeltaM": 0.003,
+            "ratio": 2.0000000000000004,
+            "status": "exceeds-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 2
+        },
+        {
+          "a": 0.017,
+          "b": 0.011,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.017,
+            "settlementBM": 0.011,
+            "distanceM": 3,
+            "signedDeltaM": -0.006000000000000002,
+            "deltaM": 0.006000000000000002,
+            "relativeSlope": 0.0020000000000000005,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000000000000002,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1
+        },
+        {
+          "a": 0.011,
+          "b": 0.011,
+          "d": 2,
+          "l": 0.001,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.011,
+            "distanceM": 2,
+            "signedDeltaM": 0,
+            "deltaM": 0,
+            "relativeSlope": 0,
+            "limitRatio": 0.001,
+            "limitDeltaM": 0.002,
+            "ratio": 0,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 0
+        },
+        {
+          "a": 0.004,
+          "b": 0.014,
+          "d": 5,
+          "l": 0.0021,
+          "result": {
+            "settlementAM": 0.004,
+            "settlementBM": 0.014,
+            "distanceM": 5,
+            "signedDeltaM": 0.01,
+            "deltaM": 0.01,
+            "relativeSlope": 0.002,
+            "limitRatio": 0.0021,
+            "limitDeltaM": 0.010499999999999999,
+            "ratio": 0.9523809523809524,
+            "status": "within-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 0.9523809523809526
+        },
+        {
+          "a": 0.011,
+          "b": 0.017000001,
+          "d": 3,
+          "l": 0.002,
+          "result": {
+            "settlementAM": 0.011,
+            "settlementBM": 0.017000001,
+            "distanceM": 3,
+            "signedDeltaM": 0.006000001000000001,
+            "deltaM": 0.006000001000000001,
+            "relativeSlope": 0.0020000003333333336,
+            "limitRatio": 0.002,
+            "limitDeltaM": 0.006,
+            "ratio": 1.0000001666666667,
+            "status": "exceeds-reviewed-differential-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "refRatio": 1.000000166666667
+        }
+      ],
+      "assertions": 24,
+      "rejections": 6,
+      "maxAbsoluteRatioDifference": 4.440892098500626e-16,
+      "initialFailure": "Exactly 6 mm / 3 m / 0.002 computed ratio 1.0000000000000002 and was rejected; no write made. Corrected comparison by eight machine epsilons for representational equality only; explicit 1 nm additional settlement still rejected."
+    },
+    "pending": "Registered four-storey two-revision builder/CSV/missing pair/stale/tampering regression, exact native CI; no geotechnical approval or complete building tilt/interaction."
   }
 }
