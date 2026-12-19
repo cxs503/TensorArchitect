@@ -104,5 +104,54 @@
     "native": "Two new native tests added; not yet executed; exact CI required. Four floors, eight rooms, twelve declared openings; edit 156 to 155.5 m²; hidden and ambiguous floors isolated.",
     "reference": "https://ezdxf.readthedocs.io/en/stable/blocks/insert.html",
     "limitations": "Explicit confirmed boundary layer roles; only top-level LINE or named top-level INSERT with exactly one direct LINE child; no arbitrary arcs, mixed block contents, automated geometry authoring, quantity or approval. No private data."
+  },
+  "swingContinuation": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7872076941",
+    "priorHead": "0dec4c267ba01c5950e92d7a5696e483ca9f22ca",
+    "priorCI": {
+      "run": 50514432922,
+      "nativeTests": 212,
+      "nativeSeconds": 74.679,
+      "conclusion": "success"
+    },
+    "scope": "Opt-in single-swing block with explicitly distinct threshold child layer; original threshold LINE, open leaf LINE and ARC witness. No generated edge. Default spatial parser ARC omissions unchanged.",
+    "isolatedV8": [
+      {
+        "name": "real threshold + leaf + arc",
+        "passed": true
+      },
+      {
+        "name": "reverse original threshold line",
+        "passed": true
+      },
+      {
+        "name": "hidden threshold",
+        "passed": true
+      },
+      {
+        "name": "wrong radius",
+        "passed": true
+      },
+      {
+        "name": "nonuniform block",
+        "passed": true
+      },
+      {
+        "name": "ambiguous threshold role",
+        "passed": true
+      },
+      {
+        "name": "missing ARC",
+        "passed": true
+      },
+      {
+        "name": "wrong area not fit",
+        "passed": true
+      }
+    ],
+    "native": "Two native four-floor tests added, not executed locally; full exact-source CI required.",
+    "limitations": "Only explicit named block with exactly 3 direct children, one threshold LINE on dedicated layer, one leaf LINE on another layer and one ARC with <=180-degree sweep; no gap inference, actual door solids, quantities or approval. Native git DNS failure exit 128.",
+    "reference": "https://ezdxf.readthedocs.io/en/stable/dxfentities/arc.html"
   }
 }
