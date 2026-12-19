@@ -497,5 +497,70 @@ class ProjectedRoomBatch(unittest.TestCase):
         self.assertFalse(result["quantityEligible"])
 
 
+
+    def test_native_opening_wall_continuity_and_revision(self):
+        self.use_swing_blocks()
+        first = self.run_plan()
+        rows = first["openingWallContinuity"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual({r["entityId"] for r in rows},
+                         {r["entityId"] for r in first["openingRoomAssociations"]})
+        for row in rows:
+            self.assertEqual(row["status"], "two-ended-planar-wall-support")
+            self.assertFalse(row["hostWallConfirmed"])
+            self.assertFalse(row["engineeringApproved"])
+            self.assertFalse(row["quantityEligible"])
+            self.assertEqual(len(row["endpoints"]), 2)
+            bindings = {b.get("entityId"): b for b in first["sourceBindings"]}
+            for endpoint in row["endpoints"]:
+                self.assertEqual(endpoint["status"], "unique-observed-continuation")
+                self.assertEqual(len(endpoint["wallCandidates"]), 1)
+                wall = endpoint["wallCandidates"][0]
+                self.assertEqual(bindings[wall["entityId"]]["kind"], "wall")
+                self.assertEqual(wall["handlePath"], bindings[wall["entityId"]]["handlePath"])
+                self.assertIn(endpoint["pointM"], wall["segmentM"])
+                self.assertEqual(len(wall["roomIds"]),
+                                 2 if bindings[row["entityId"]]["kind"] == "door" else 1)
+        column, label = self.edit_handles[1]
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+        self.edit(1, "wall-support-revised.dxf", mutate)
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        new = revised["openingWallContinuity"]
+        self.assertEqual([r for r in new if r["levelId"] != "L1"],
+                         [r for r in rows if r["levelId"] != "L1"])
+        self.assertEqual([r["status"] for r in new], [r["status"] for r in rows])
+        self.assertNotEqual(new[0]["sourceSHA256"], rows[0]["sourceSHA256"])
+
+    def test_native_adjacent_openings_do_not_invent_wall_pier(self):
+        first = self.run_plan()
+        selection = self.plan["floors"][0]["selection"]
+        # Real finite shared-wall pier from y=1.5 to y=2 is converted into
+        # another explicitly selected opening. All room boundaries stay closed.
+        pier = selection["entities"][6]
+        self.assertEqual(pier["kind"], "wall")
+        self.edit(1, "adjacent-openings.dxf", lambda doc:
+                  setattr(doc.entitydb[pier["handlePath"][0]].dxf, "layer", "DOORS"))
+        pier["kind"] = "door"
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(revised["summary"]["reviewable"], 8)
+        self.assertEqual([r["boundaryAreaM2"] for r in revised["rooms"]], [19, 20]*4)
+        rows = revised["openingWallContinuity"]
+        self.assertEqual(len(rows), 13)
+        affected = [r for r in rows if r["levelId"] == "L1" and
+                    r["status"] == "unresolved-wall-support"]
+        self.assertEqual(len(affected), 3)
+        self.assertTrue(all(any(e["status"] == "missing-wall-continuation"
+                                for e in r["endpoints"]) for r in affected))
+        self.assertTrue(all(not r["hostWallConfirmed"] and not r["quantityEligible"]
+                            for r in rows))
+        self.assertEqual([r for r in rows if r["levelId"] != "L1"],
+                         [r for r in first["openingWallContinuity"] if r["levelId"] != "L1"])
+
+
 if __name__ == "__main__":
     unittest.main()
