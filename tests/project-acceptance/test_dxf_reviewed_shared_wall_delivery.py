@@ -483,7 +483,7 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                 return json.loads(result.stdout)
             project=root/'base.json'
             result=node('--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
-const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
+const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4,width:14.2,depth:12});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
             self.assertEqual(result.returncode,0,result.stderr)
             doc=ezdxf.new('R2013',units=6)
             m=doc.modelspace()
@@ -523,6 +523,21 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
                 if previous_map is not None:
                     data['revisionOfSourceMapSHA256']=sha(previous_map)
                 return write(tag+'-admission.json',data),pairs
+            # Preserve the exact prior CI failure as a negative case: the
+            # default 28 x 18 m envelope puts the positive-y section at 9 m,
+            # beyond the only selected solid (local y=3..7 m).
+            wide=json.loads(project.read_text())
+            wide['buildings'][0].update(width=28,depth=18)
+            wide_path=write('wide-empty-section-base.json',wide)
+            wp,wpairs=admission(source,'wide',wide_path)
+            wide_out=root/'wide-refused'
+            missing_section=node(CLI,wide_path,wp,sha(wp),wide_out,*wpairs)
+            self.assertNotEqual(missing_section.returncode,0)
+            self.assertIn('Empty drawing view is not an unadmitted floor plan',missing_section.stderr)
+            self.assertFalse(wide_out.exists())
+            # The explicitly bounded synthetic 14.2 x 12 m envelope has
+            # section positions x=7.1 and y=6, both through the actual wall.
+            # No source geometry, translation, or production gate is changed.
             ap,pairs=admission(source,'old',project)
             out=root/'old'
             success(node(CLI,project,ap,sha(ap),out,*pairs))
@@ -548,7 +563,16 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
                 self.assertEqual(sum(r['admissionState']=='selected-source-objects' for r in manifest['floorCoverage']),1)
                 self.assertFalse(any(r['completeFloorCoverageClaimed'] for r in manifest['floorCoverage']))
                 self.assertFalse(manifest['engineeringApproved'])
-                for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
+                index=json.loads((folder/'BIM-drawings-index.json').read_text())
+                omitted=index['omittedViews']
+                self.assertEqual(len(omitted),3)
+                self.assertTrue(all(v['kind']=='plan' and v['reason']=='empty-view' for v in omitted))
+                self.assertEqual({v['levelId'] for v in omitted},
+                                 {r['levelId'] for r in manifest['floorCoverage'] if r['admissionState']=='not-admitted-this-run'})
+                self.assertEqual(omitted,manifest['drawingOmissions'])
+                self.assertEqual({s['view']['axis'] for s in index['sheets'] if s['view']['kind']=='section'},{'x','y'})
+                self.assertEqual({s['view']['axis'] for s in index['sheets'] if s['view']['kind']=='elevation'},{'x','y'})
+                for sheet in index['sheets']:
                     cad=ezdxf.readfile(folder/sheet['dxf'])
                     self.assertFalse(cad.audit().errors)
                     self.assertEqual(cad.header['$INSUNITS'],4)
