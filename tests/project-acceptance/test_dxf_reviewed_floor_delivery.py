@@ -127,6 +127,35 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
             self.assertIn('Replay room boundary evidence disagrees with original inputs',replay(repin_sha).stderr)
             evidence_path.write_bytes(evidence_bytes);(out/'source-map.json').write_bytes(original_map)
             self.assertEqual(replay().returncode,0)
+            # Native drawing changes with a re-pinned receipt must not masquerade
+            # as the original model's delivered drawings. Preserve the actual edit.
+            self.assertTrue(replay_info['drawingReplayVerified'])
+            sheet_index=json.loads((out/'BIM-drawings-index.json').read_text())
+            self.assertEqual(replay_info['drawingReplayFiles'],2*len(sheet_index['sheets'])+2)
+            sheet=next(s for s in sheet_index['sheets'] if s['view']['kind']=='plan')
+            drawing=out/sheet['dxf'];drawing_bytes=drawing.read_bytes()
+            d=ezdxf.readfile(drawing)
+            line=next(e for e in d.modelspace().query('LINE') if e.has_xdata('TA_BIM'))
+            handle=line.dxf.handle;x,y,z=line.dxf.start
+            line.dxf.start=(x+10,y,z);d.saveas(drawing)
+            self.assertAlmostEqual(ezdxf.readfile(drawing).entitydb[handle].dxf.start.x,x+10)
+            self.assertFalse(ezdxf.readfile(drawing).audit().errors)
+            repinned=json.loads(original_map)
+            next(f for f in repinned['files'] if f['name']==drawing.name)['sha256']=sha(drawing)
+            (out/'source-map.json').write_text(json.dumps(repinned))
+            self.assertEqual(verify(sha(out/'source-map.json')).returncode,0)
+            self.assertIn('Replay drawing disagrees with original inputs: '+drawing.name,replay(sha(out/'source-map.json')).stderr)
+            drawing.write_bytes(drawing_bytes);(out/'source-map.json').write_bytes(original_map)
+            # Remove a native drawing while re-pinning the manifest. Legacy
+            # receiving checks the declared files, not the regenerated set.
+            drawing.unlink()
+            repinned=json.loads(original_map)
+            repinned['files']=[f for f in repinned['files'] if f['name']!=drawing.name]
+            (out/'source-map.json').write_text(json.dumps(repinned))
+            self.assertEqual(verify(sha(out/'source-map.json')).returncode,0)
+            self.assertIn('Replay delivery file set disagrees with original inputs',replay(sha(out/'source-map.json')).stderr)
+            drawing.write_bytes(drawing_bytes);(out/'source-map.json').write_bytes(original_map)
+            self.assertEqual(replay().returncode,0)
             # A producer can repin inconsistent quantities or source semantics;
             # hash agreement and the correct ID set alone cannot detect this.
             quantity_path=out/'admitted-quantities.json';quantity_bytes=quantity_path.read_bytes()
@@ -302,6 +331,24 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertAlmostEqual(revised_evidence['rooms'][0]['evidence']['boundaryAreaM2'],28)
             self.assertEqual(revised_evidence['modelSHA256'],sha(updated/'model.json'))
             self.assertNotEqual(replay_revision(source=pairs[0],report=pairs[1]).returncode,0)
+            self.assertTrue(info['drawingReplayVerified'])
+            # The old native drawing is valid DXF, but is not the revised
+            # geometry. Re-pinning its hash cannot promote it to the new revision.
+            new_index=json.loads((updated/'BIM-drawings-index.json').read_text())
+            changed_name=next(s['dxf'] for s in new_index['sheets']
+                if s['view']['kind']=='plan' and (out/s['dxf']).is_file()
+                and sha(out/s['dxf'])!=sha(updated/s['dxf']))
+            target=updated/changed_name;fresh=target.read_bytes()
+            current_map=(updated/'source-map.json').read_bytes()
+            target.write_bytes((out/changed_name).read_bytes())
+            self.assertFalse(ezdxf.readfile(target).audit().errors)
+            repinned=json.loads(current_map)
+            next(f for f in repinned['files'] if f['name']==changed_name)['sha256']=sha(target)
+            (updated/'source-map.json').write_text(json.dumps(repinned))
+            self.assertIn('Replay drawing disagrees with original inputs: '+changed_name,replay_revision().stderr)
+            target.write_bytes(fresh);(updated/'source-map.json').write_bytes(current_map)
+            self.assertEqual(replay_revision().returncode,0)
+            print('Drawing source replay: original and revised native drawing sets, re-pinned edited DXF, missing DXF and stale prior-revision DXF rejected')
             print('Source replay: original 2-floor and controlled 1-floor revision, analytic face coordinates, repinned altered evidence and stale CAD rejected')
             print('Controlled CAD revision: room 24 -> 28 m2, stable 6 target IDs, 6 other-floor objects retained, IFC/CSV/DXF receipt verified')
             # Same explicitly selected finish scope, independently pinned to each actual CAD receipt.
