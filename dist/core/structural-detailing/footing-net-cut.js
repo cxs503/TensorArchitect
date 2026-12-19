@@ -134,3 +134,83 @@ export async function verifyFootingBearingReference(pkg,expected){
  if(file.name!=='footing-bearing-reference.csv'||file.content!==bearingCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Bearing CSV mismatch');
  return {bearingSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+/** GB50007-2011 5.3.5 reference only. Uniform gross quasi-permanent
+ * pressure less reviewed pre-excavation overburden on the same stress basis.
+ * Explicit mean influence coefficients, compression moduli, depth and
+ * empirical multiplier; no inference from Winkler displacement. */
+export function evaluateFootingLayerSettlement(L,B,corners,grossReactionN,initialOverburdenPa,layers,psi,depthM,limitM){
+ const fail=m=>{throw new RangeError(m);};
+ const pos=v=>Number.isFinite(v)&&v>0, nonneg=v=>Number.isFinite(v)&&v>=0;
+ if(![L,B,grossReactionN,psi,depthM,limitM].every(pos)||!nonneg(initialOverburdenPa)||!Array.isArray(corners)||corners.length!==4||!corners.every(pos))fail('Explicit positive settlement inputs required');
+ const meanPa=corners.reduce((a,b)=>a+b,0)/4, recoveredReactionN=meanPa*L*B;
+ if(!pos(recoveredReactionN)||Math.abs(recoveredReactionN-grossReactionN)>1e-8*Math.max(1,grossReactionN))fail('Settlement gross resultant mismatch');
+ if(corners.some(p=>Math.abs(p-meanPa)>1e-8*meanPa))fail('Uniform gross pressure required for settlement reference');
+ const additionalPa=meanPa-initialOverburdenPa;
+ if(!pos(additionalPa))fail('Positive additional pressure required; unloading unsupported');
+ if(!Array.isArray(layers)||!layers.length)fail('Explicit compression layers required');
+ let prevZ=0,prevAlpha=1,prevIntegral=0,sumM=0;
+ const rows=layers.map((l,i)=>{
+  if(!l||![l.bottomDepthM,l.compressionModulusPa].every(pos)||!nonneg(l.meanInfluence)||l.meanInfluence>1||typeof l.source!=='string'||!l.source.trim()||l.bottomDepthM<=prevZ||l.meanInfluence>prevAlpha+1e-12)fail('Invalid reviewed layer depth, modulus, influence or source');
+  const integratedInfluenceM=l.bottomDepthM*l.meanInfluence,incrementM=integratedInfluenceM-prevIntegral;
+  if(!pos(incrementM)||incrementM>(l.bottomDepthM-prevZ)*(1+1e-10))fail('Invalid integrated influence increment');
+  const layerSettlementM=additionalPa/l.compressionModulusPa*incrementM;
+  if(!pos(layerSettlementM))fail('Invalid layer settlement');
+  const row={index:i,topDepthM:prevZ,bottomDepthM:l.bottomDepthM,compressionModulusPa:l.compressionModulusPa,meanInfluence:l.meanInfluence,integratedInfluenceM,incrementM,layerSettlementM,source:l.source};
+  prevZ=l.bottomDepthM;prevAlpha=l.meanInfluence;prevIntegral=integratedInfluenceM;sumM+=layerSettlementM;
+  return row;
+ });
+ if(Math.abs(prevZ-depthM)>1e-10*depthM)fail('Reviewed calculation depth does not match final layer');
+ const settlementM=psi*sumM,ratio=settlementM/limitM;
+ if(![sumM,settlementM,ratio].every(pos))fail('Nonfinite settlement result');
+ return {meanPa,grossReactionN,recoveredReactionN,initialOverburdenPa,additionalPa,depthM,psi,rows,unadjustedSettlementM:sumM,settlementM,limitM,ratio,status:ratio<=1?'within-reviewed-settlement-limit':'exceeds-reviewed-settlement-limit',engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+const settlementKeys=['footingId','objectId','caseId','status','meanPa','initialOverburdenPa','additionalPa','depthM','psi','unadjustedSettlementM','settlementM','limitM','ratio','bindingSHA256'];
+const settlementCSV=rows=>csv([settlementKeys,...rows.map(r=>settlementKeys.map(k=>r[k]??''))]);
+
+export async function buildFootingSettlementReference(combination,expected,assignments,ledgers,conditions){
+ for(const v of [combination,expected,assignments,ledgers,conditions])checkJSON(v);
+ [combination,expected,assignments,ledgers,conditions]=[combination,expected,assignments,ledgers,conditions].map(v=>structuredClone(v));
+ if(!Array.isArray(conditions))throw new RangeError('Explicit settlement conditions array required');
+ const feet=combination.results[0].request.model.footings??[],byId=new Map(feet.map(f=>[f.id,f])),byCase=new Map(combination.results.map(e=>[e.id,e]));
+ unique(conditions.map(c=>JSON.stringify([c.footingId,c.caseId])),'Settlement condition identity');
+ for(const c of conditions){
+  plain(c,['footingId','objectId','caseId','caseModelSHA256','combinationSHA256','loadBasis','grossGravityComplete','initialOverburdenPa','layers','psi','depthM','limitM','source'],'Settlement condition');
+  text(c.source,'Reviewed quasi-permanent load, overburden, stress basis, calculation depth, multiplier and limit source',4000);
+  if(!byId.has(c.footingId)||byId.get(c.footingId).objectId!==c.objectId||!byCase.has(c.caseId)||c.caseModelSHA256!==byCase.get(c.caseId).result.modelSHA256||c.combinationSHA256!==expected.combinationSHA256)throw new RangeError('Stale or unknown settlement conditions');
+  if(c.loadBasis!=='reviewed-quasi-permanent-combination'||c.grossGravityComplete!==true)throw new RangeError('Reviewed quasi-permanent combination and complete gross gravity required');
+ }
+ const net=await buildFootingNetCutHandoff(combination,expected,assignments,ledgers),netSHA256=await hashJSON(net),rows=[];
+ for(const item of net.coverage){
+  const row={footingId:item.footingId,objectId:item.objectId,caseId:item.caseId,status:item.status};
+  const q=net.records.find(v=>v.footingId===item.footingId&&v.caseId===item.caseId),c=conditions.find(v=>v.footingId===item.footingId&&v.caseId===item.caseId);
+  if(q&&!c)row.status='missing-reviewed-settlement-conditions';
+  if(q&&c){
+   const f=byId.get(item.footingId);
+   // Nonuniform pressure or unloading is an explicit unsupported object/case,
+   // never silently converted into a uniform pressure estimate.
+   const mean=q.grossCornersPa.reduce((s,p)=>s+p,0)/4;
+   if(q.grossCornersPa.some(p=>Math.abs(p-mean)>1e-8*mean))row.status='unsupported-nonuniform-settlement-pressure';
+   else if(Number.isFinite(c.initialOverburdenPa)&&c.initialOverburdenPa>=mean)row.status='unsupported-settlement-unloading';
+   else {
+    const result=evaluateFootingLayerSettlement(f.lengthM,f.widthM,q.grossCornersPa,q.grossReactionN,c.initialOverburdenPa,c.layers,c.psi,c.depthM,c.limitM);
+    const binding={sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,caseModelSHA256:c.caseModelSHA256,footingId:f.id,objectId:f.objectId,caseId:c.caseId,netSHA256,conditionSHA256:await hashJSON(c)};
+    Object.assign(row,result,{condition:c,grossCornersPa:q.grossCornersPa,binding,bindingSHA256:await hashJSON(binding)});
+   }
+  }
+  rows.push(row);
+ }
+ const report={format:'tensorarchitect-footing-settlement-reference',schemaVersion:1,sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,netSHA256,conditionsSHA256:await hashJSON(conditions),rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['GB50007-2011 5.3.5 supplied coefficient layered reference only. Explicit quasi-permanent uniform gross pressure and same-basis initial overburden; no automatic coefficient, compression depth, empirical correction or limit determination. No neighboring footing superposition, differential settlement, groundwater, consolidation time, geotechnical or construction approval.']};
+ const content=settlementCSV(rows),file={name:'footing-settlement-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)};
+ const payload={report,file};
+ return {...payload,settlementSHA256:await hashJSON(payload)};
+}
+export async function verifyFootingSettlementReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ [pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,settlementSHA256}=pkg;
+ if(report.format!=='tensorarchitect-footing-settlement-reference'||report.combinationSHA256!==expected.combinationSHA256||settlementSHA256!==expected.settlementSHA256||await hashJSON({report,file})!==settlementSHA256)throw new RangeError('Stale or mismatched settlement reference');
+ if(file.name!=='footing-settlement-reference.csv'||file.content!==settlementCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Settlement CSV mismatch');
+ return {settlementSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
