@@ -1,0 +1,142 @@
+{
+  "schema": "tensorarchitect.wp014.fire-pump-radial-review.evidence/1",
+  "date": "2026-12-19",
+  "scope": "Public synthetic only; no project inputs or professional approval.",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-019",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "main": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "artifact": {
+    "id": 17282644311,
+    "run": 50422991736,
+    "head": "ece6725a23eb68719af65708481b3d1af618ba54",
+    "sha256": "8b75caa7d40f45ec6bd6c31cd7ac4a165706f7a3e118db1dea0470f7840637af",
+    "zipCRC": "pass",
+    "nestedSourceCRC": "pass",
+    "note": "Artifact from independent fire-water draft; relevant seven original electrical source/test blobs match fixed main. Not a full current-main checkout."
+  },
+  "baselineBlobs": {
+    "fire-pump-power-handoff.js": "dbbc986b48e8e4e53059465acb82f56da0bb04a3",
+    "fire-pump-system-drawings.js": "fd70c6b03f8e60c3afec7e572c3b5602a2fd0429",
+    "radial-load-route-delivery.js": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+    "radial-route-delivery.js": "f7769fe817406447e1159cf1fe6ee6dcbac3be4f",
+    "radial-load-route-delivery.test.mjs": "e6e3158a05027fce91c8e1f1b3484219472ce99f",
+    "fire-pump-power-handoff.test.mjs": "8b26f03edefb737778f46e6da3a90c5ee8fbc2ee",
+    "fire-pump-system-drawings.test.mjs": "8a9323e9d96f74b5ee502cb73cc711dce18762a3"
+  },
+  "newBlobs": {
+    "dist/core/electrical/fire-pump-radial-review.js": "99b5e79f0ee21d57ba0c31c518dffd366bc645a4",
+    "tests/electrical/radial-load-route-delivery.test.mjs": "8606220e10f243807d93b210ea0ca3d17537f212"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs tests/electrical/fire-pump-system-drawings.test.mjs",
+    "baseline": {
+      "pass": 19,
+      "fail": 0
+    },
+    "final": {
+      "pass": 29,
+      "fail": 0,
+      "distinctAdded": 4,
+      "note": "TAP includes imported existing fixture tests in separate test workers."
+    },
+    "planning": {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "prChecked": false,
+      "changedFilesChecked": null
+    },
+    "map": {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    },
+    "failure": "Native git ls-remote failed exit 128: Could not resolve host: github.com; verified authorized CI archive used instead."
+  },
+  "entry": {
+    "build": "buildFirePumpRadialReview({pumpInput,radialInput,bindings})",
+    "receive": "verifyFirePumpRadialReview({input,files})",
+    "bindings": "Explicit sceneId/outputId/nodeId/objectId/source; pump slot P=Q=0; actual normalized project digest; existing declared PF/source; radial device and carrier associations; no inferred conditions."
+  },
+  "results": {
+    "floors": 2,
+    "alternativeScenes": 4,
+    "computed": 4,
+    "files": 54,
+    "receivedBytes": 100752,
+    "pumpW": [
+      7241.442754374462,
+      9367.2609740814,
+      10981.91960445254,
+      12008.310514709921
+    ],
+    "receivingVoltageV": [
+      398.6043981251154,
+      398.26661661466505,
+      398.0095898126112,
+      397.84599546538476
+    ],
+    "branchCurrentA": [
+      13.110896866744625,
+      16.974152550513544,
+      19.912881505049484,
+      21.782930415293084
+    ],
+    "independentReference": "Closed-form cubic peak, Simpson integration of running energy, reactive demand at PF 0.8, terminal current from complex power and computed voltage; absolute tolerance 1e-8 in SI quantities. Existing 32 resistive quadratic voltage cases maximum error 3.410605131648481e-13 V.",
+    "initialRadialChecksPassed": 0,
+    "adjustedDeclaredConductorMM2": 35,
+    "adjustedChecksPassed": 4,
+    "adjustedStatus": "requires-review; not equipment selection or approval",
+    "revision": {
+      "equipmentShiftM": 1,
+      "phaseLengthM": [
+        6,
+        7
+      ],
+      "motorEfficiency": [
+        0.9,
+        0.6
+      ],
+      "scene": "F4",
+      "pumpW": [
+        12008.310514709921,
+        17987.465772064883
+      ],
+      "branchCurrentA": [
+        21.782930415293084,
+        32.74551476507145
+      ],
+      "lineVoltageV": [
+        397.84599546538476,
+        396.4309417658876
+      ],
+      "feederLossW": [
+        103.69810579892803,
+        251.14616517984746
+      ]
+    },
+    "negative": [
+      "Wrong object and missing scene binding yield 2/4 computed; late command remains fail even with required running current.",
+      "Duplicate scene binding rejected.",
+      "Stale project digest and stale package rejected.",
+      "Tampered DXF and missing/duplicate received file rejected.",
+      "Asynchronous input mutation isolated.",
+      "Nonzero pump slot blocks all mapped scenes; no duplicate load."
+    ]
+  },
+  "limitations": [
+    "No hydraulic pump geometry mapping, no verified fire strategy or actual field feedback, motor start or power-limited hydraulic response.",
+    "Declared distribution/control drawings segregated from BIM radial reference sheets.",
+    "Byte replay is not commercial CAD edit/resave, installed wiring or acceptance.",
+    "Full exact proposed/current base CI and shared integration by integration owner. No merge/deploy by specialist."
+  ],
+  "engineeringApproved": false
+}
