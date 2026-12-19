@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -148,14 +149,159 @@ process.stdout.write(JSON.stringify(reviewProjectedCADRoomBatch(JSON.parse(input
     return result
 
 
+
+# Comparison tolerance is for floating-point readback only, not geometric repair.
+COMPARE_M = 1e-9
+
+
+def ring_points(value):
+    if not isinstance(value, list) or not 3 <= len(value) <= 513:
+        raise ValueError("Invalid room comparison ring")
+    out = []
+    for p in value:
+        if (not isinstance(p, list) or len(p) != 2 or
+                any(type(x) not in (int, float) or not math.isfinite(x) for x in p)):
+            raise ValueError("Invalid room comparison coordinate")
+        out.append(tuple(p))
+    if out[0] == out[-1]:
+        out.pop()
+    if len(out) < 3 or len(set(out)) != len(out):
+        raise ValueError("Invalid room comparison ring identity")
+    if any(math.dist(a, b) <= COMPARE_M for a, b in zip(out, out[1:] + out[:1])):
+        raise ValueError("Degenerate room comparison edge")
+    return out
+
+
+def covers_ring(a, b):
+    """Each finite segment is covered by actual collinear segments of the other ring."""
+    for p, q in zip(a, a[1:] + a[:1]):
+        length = math.dist(p, q)
+        ux, uy = (q[0] - p[0]) / length, (q[1] - p[1]) / length
+        spans = []
+        for c, d in zip(b, b[1:] + b[:1]):
+            xy = [(v[0] - p[0], v[1] - p[1]) for v in (c, d)]
+            if any(abs(x * uy - y * ux) > COMPARE_M for x, y in xy):
+                continue
+            lo, hi = sorted(x * ux + y * uy for x, y in xy)
+            lo, hi = max(0., lo), min(length, hi)
+            if hi > lo:
+                spans.append((lo, hi))
+        end = 0.
+        for lo, hi in sorted(spans):
+            if lo > end + COMPARE_M:
+                break
+            end = max(end, hi)
+        if end < length - COMPARE_M:
+            return False
+    return True
+
+
+def same_ring(a, b):
+    return covers_ring(a, b) and covers_ring(b, a)
+
+
+def same_room_profile(boundary, authored, translation):
+    def placed(ring):
+        return [(x + translation[0], y + translation[1]) for x, y in ring_points(ring)]
+
+    outer = placed(boundary["vertices"])
+    if not same_ring(outer, ring_points(authored["profile"])):
+        return False
+    holes = [placed(h) for h in boundary["holes"]]
+    actual = [ring_points(h) for h in authored["holes"]]
+    if len(holes) != len(actual):
+        return False
+    for hole in holes:
+        matches = [i for i, other in enumerate(actual) if same_ring(hole, other)]
+        if len(matches) != 1:
+            return False
+        actual.pop(matches[0])
+    return not actual
+
+
+def pinned_json(path, expected):
+    with Path(path).open("rb") as stream:
+        raw = stream.read(MAX_BATCH_BYTES + 1)
+    if len(raw) > MAX_BATCH_BYTES or sha(raw) != digest(expected):
+        raise ValueError("Delivery file SHA256 mismatch or size outside supported range")
+    data = json.loads(raw.decode("utf-8", errors="strict"), object_pairs_hook=unique,
+                      parse_constant=invalid_constant)
+    if not isinstance(data, dict):
+        raise ValueError("Expected delivery JSON object")
+    return data
+
+
+def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
+    """Check current admitted rooms against independently replayed raw source faces.
+
+    This does not replace the existing delivery/source replay verifier, nor approve
+    walls, openings, quantities, retained historical rooms or the engineering model.
+    """
+    model, source_map = pinned_json(model_path, model_sha), pinned_json(map_path, map_sha)
+    if (result.get("sourceReplayVerified") is not True or
+            result.get("candidateOnly") is not True or result.get("engineeringApproved") is not False or
+            source_map.get("engineeringApproved") is not False or
+            source_map["modelSHA256"] != model_sha or
+            source_map["projectId"] != model["id"] or
+            source_map["projectRevision"] != model["revision"]):
+        raise ValueError("Current source replay/model revision binding mismatch")
+    rooms = result["rooms"]
+    if not rooms or result["excluded"] or result["summary"]["reviewable"] != len(rooms):
+        raise ValueError("Unresolved recovered room or area evidence")
+    authored = model["bim"]["authoring"]["rooms"]
+    mapping = [m for m in source_map["mapping"] if m["category"] == "space"]
+    by_room = {r["id"]: r for r in authored}
+    by_mapping = {m["objectId"]: m for m in mapping}
+    by_level = {r["levelId"]: r for r in result["sourceReplayReceipts"]}
+    levels = {l["id"]: l for l in model["levels"]}
+    ids = {r["roomId"] for r in rooms}
+    if (len(by_room) != len(authored) or len(by_mapping) != len(mapping) or
+            len(ids) != len(rooms) or ids != set(by_mapping)):
+        raise ValueError("Current admitted room identity/scope mismatch")
+    checked = []
+    for room in rooms:
+        rid, level = room["roomId"], room["levelId"]
+        target, binding, receipt = by_room.get(rid), by_mapping[rid], by_level.get(level)
+        recovery = room.get("boundaryRecovery", {})
+        labels = [l for l in result["labels"] if l["candidateRoomId"] == rid]
+        if (not target or not receipt or level not in levels or
+                target["levelId"] != level or binding["levelId"] != level or
+                room["sourceEvidenceStatus"] != "reviewable-source-evidence" or
+                recovery.get("status") != "candidate-only" or
+                len(labels) != 1 or labels[0]["status"] != "reviewable-source-match" or
+                any(binding[k] != receipt[k] for k in
+                    ("sourceSHA256", "projectionEvidenceSHA256", "unitEvidenceSHA256"))):
+            raise ValueError("Recovered room source/level/label mismatch: " + rid)
+        translation = binding["translation"]
+        if (not isinstance(translation, list) or len(translation) != 2 or
+                any(type(x) not in (int, float) or not math.isfinite(x) for x in translation)):
+            raise ValueError("Invalid admitted room translation")
+        if not same_room_profile(recovery["boundary"], target, translation):
+            raise ValueError("Recovered room boundary differs from delivered profile: " + rid)
+        checked.append({"roomId": rid, "levelId": level, "sourceSHA256": receipt["sourceSHA256"],
+                        "projectionEvidenceSHA256": receipt["projectionEvidenceSHA256"],
+                        "netAreaM2": room["boundaryAreaM2"], "holeCount": room["holeCount"],
+                        "translationM": translation})
+    return {"modelSHA256": model_sha, "sourceMapSHA256": map_sha,
+            "projectId": model["id"], "projectRevision": model["revision"],
+            "selectionPlanSHA256": result["selectionPlanSHA256"], "rooms": checked,
+            "comparisonToleranceM": COMPARE_M, "engineeringApproved": False,
+            "quantityEligible": False,
+            "scope": "Current admitted room geometry only; no retained-history, wall, opening or professional approval."}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("plan_sha256")
+    parser.add_argument("--verify-delivery", nargs=4, metavar=("MODEL", "MODEL_SHA", "MAP", "MAP_SHA"))
     args = parser.parse_args()
     try:
-        print(json.dumps(replay(args.plan, args.plan_sha256), ensure_ascii=True, allow_nan=False))
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        result = replay(args.plan, args.plan_sha256)
+        if args.verify_delivery:
+            result["deliveredRoomCrosscheck"] = verify_delivered_rooms(result, *args.verify_delivery)
+        print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         print("DXF room replay rejected: " + str(exc), file=sys.stderr)
         return 1
     return 2  # Candidate-only result is never formal intake success.
