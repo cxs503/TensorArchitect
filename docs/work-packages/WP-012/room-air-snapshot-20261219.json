@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenario": "SCN-008",
+  "claim": 7866830458,
+  "baseSHA": "e4cc4309bc2944f2448da540d41b9f0a54183de6",
+  "scope": "Public synthetic four-floor prescribed steady air-service replay; snapshot input and receiving receipt before async work. No changes to physical equations, shared contract or project acceptance.",
+  "archive": {
+    "artifactId": 17303799544,
+    "sha256": "4393f0b0ff3ae0ad97c7ac539d5ebbec2e84a8d03a79085cb369db030d45a533",
+    "zipCRC": "pass",
+    "recoveredModules": 360
+  },
+  "original": {
+    "sourceBlob": "54032f67aa588037e6f89959cc7ed6865a14a451",
+    "testBlob": "160c551cdf006aeda0437f67356b4a10fbb11e89"
+  },
+  "executed": {
+    "sourceBlob": "811cc129091604d9069fbab4510cfb8d45a273db",
+    "testBlob": "ba8a2a9e810e3678ed92937d7405c89d5986e6ec",
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-condition-air-handoff.test.mjs",
+    "before": {
+      "newTests": 2,
+      "pass": 0,
+      "fail": 2,
+      "failures": [
+        "Input digest returned from mutated request differs from start snapshot",
+        "Missing expected rejection: tampered receipt repaired during async replay"
+      ]
+    },
+    "after": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "durationMs": 11176.66391
+    },
+    "fixtureRestoration": [
+      "Initial local copy typo spaceId:r.id corrected to upstream spaceId:r.spaceId; original test blob independently verified before append",
+      "Initial local extraction omitted vendor/earcut.js; extracted archive vendor modules and reran. Neither is an upstream failure."
+    ]
+  },
+  "independentChecks": {
+    "relativeOrAbsoluteTolerance": 1e-8,
+    "rooms": 44,
+    "returnDucts": 48,
+    "returnPaths": 44,
+    "conditions": 2,
+    "knownCriticalPressurePa": 15.434371936155586,
+    "availablePressurePa": 1000,
+    "airCases": [
+      {
+        "outdoorFraction": 0.2,
+        "dryAirKgS": 4.516735312396663,
+        "outdoorDryAirKgS": 0.9033470624793326,
+        "coolingW": 163340.73692293337,
+        "reheatW": 29780.086494233856,
+        "condensateKgS": 0.028893847079972668
+      },
+      {
+        "outdoorFraction": 0.3,
+        "dryAirKgS": 4.516735312396663,
+        "outdoorDryAirKgS": 1.3550205937189987,
+        "coolingW": 173501.4386492755,
+        "reheatW": 29780.086494233856,
+        "condensateKgS": 0.031810426753193136
+      }
+    ],
+    "checks": [
+      "dry-air and mixed humidity",
+      "condensate conservation",
+      "moist air enthalpy with condensate sensible enthalpy",
+      "return path pressure",
+      "unchanged independent condition digest",
+      "stale receipt rejection",
+      "editable pressure schedules: 88 paths and 96 duct rows"
+    ]
+  },
+  "rootRegistration": "Existing tests/mep-system-design.test.mjs imports specialist suite; no registration change needed.",
+  "limitations": [
+    "Full root suite and planning checks not locally run; exact PR CI required.",
+    "Four-floor synthetic steady state only; ideal full-contact cooling/sensible reheat, prescribed room return conditions; not cooling electric equipment sizing, physical installation, dynamic building heat balance or real project acceptance.",
+    "No merge, deployment or shared changes by specialist."
+  ]
+}
