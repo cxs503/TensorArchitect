@@ -1,0 +1,116 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "date": "2026-12-20",
+  "claimIssue": 53,
+  "claimComment": 7871945881,
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "previousHead": "12866f92f533b0207bc1762d93e4cd145aed7505",
+  "testedCodeHead": "c47c10130de8d26f55108f1e3f476af53fffce5c",
+  "priorExactCI": {
+    "run": 50515052262,
+    "requiredJobs": 5,
+    "success": 5,
+    "publish": "skipped",
+    "cancelledRun": 50515009305
+  },
+  "sourceRecovery": {
+    "artifact": 17321151792,
+    "sha256": "5cbafb784ca98ac5ec74ef8681330c2c128e85ad9a7701106038f26d1cc7fd39",
+    "outerAndInnerCRC": "pass",
+    "restoredCoreAndVendorFiles": 583,
+    "gitFailure": "Could not resolve host: github.com",
+    "verifiedDependencyBlobs": {
+      "heating-performance.js": "9ab3aeb332b6ab547a1f04f2febb614475ba505f",
+      "room-dynamic-weather-handoff.js": "b4df8561176585250eba5c718edf0d3e34423002",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd"
+    }
+  },
+  "nativeRun": {
+    "command": "node --test tests/hvac/heating-local.test.mjs (exact appended block extracted to isolated local file with node:test and node:assert/strict imports; registered remote suite is tests/hvac/room-condition-air-handoff.test.mjs)",
+    "node": "v22.16.0",
+    "passed": 2,
+    "failed": 0,
+    "durationMS": 909.029473,
+    "productionBlob": "b0ecfc02d9cbd0cf8ea46f8a7044836cea800863",
+    "testBlockBlob": "72c02eabac8770b48606516ede59c1ac4b7fea55",
+    "remoteSuiteBlob": "85b5440c23ce50d6764513a4981397921387b6b0",
+    "testBlockBytes": 5952,
+    "productionBytes": 7146,
+    "fullRootLocallyExecuted": false,
+    "planGateLocallyExecuted": false
+  },
+  "syntheticCase": {
+    "floors": 4,
+    "inventoryRooms": 44,
+    "boundRooms": 4,
+    "hours": 4,
+    "expectedSelectedRoomHours": 16,
+    "outdoorC": 0,
+    "setpointC": 20,
+    "initialC": 20,
+    "heatCapacityJPerK": 360000,
+    "conductanceWPerK": 100,
+    "explicitWaterC": 40,
+    "capacityBeforeKW": 3,
+    "capacityAfterKW": 1,
+    "COP": 3,
+    "auxiliaryKW": 0.02,
+    "offKW": 0.01,
+    "independentUnconstrainedHeatKW": 2,
+    "independentElectricBeforeKWh": 10.986666666666666,
+    "actualElectricBeforeKWh": 10.98666666666613,
+    "independentElectricAfterKWh": 5.653333333333333,
+    "actualElectricAfterKWh": 5.653333333333321,
+    "independentFirstHourTemperatureC": 13.678794411714424,
+    "actualFirstHourTemperatureC": 13.686445288570484,
+    "temperatureToleranceC": 0.04,
+    "absoluteTemperatureErrorC": 0.00765087685606,
+    "unmetRoomHoursBefore": 0,
+    "unmetRoomHoursAfter": 15.999999999999966,
+    "electricReductionIsNotEqualServiceSaving": true,
+    "csvRows": 16,
+    "csvBytes": 5594,
+    "recomputedReceipt": true
+  },
+  "negativeCases": {
+    "changedAmbientThirdHourC": -1,
+    "weatherKnownHours": 4,
+    "usableThermalHours": 2,
+    "knownSelectedRoomHours": 8,
+    "knownElectricKWh": 5.493333333333063,
+    "completeElectricKWh": null,
+    "disabledAtGapThermalHours": 4,
+    "disabledAtGapElectricKWh": 0.04,
+    "uncoveredPartLoadKnownElectricRoomHours": 0,
+    "uncoveredPartLoadCompleteElectricKWh": null,
+    "uncoveredPartLoadThermalServiceMet": true,
+    "duplicateEquipmentRejected": true,
+    "tamperedReceiptRejected": true,
+    "staleReceiptRejected": true
+  },
+  "acceptance": {
+    "engineeringApproved": false,
+    "buildingEnergyVerified": false,
+    "wholeBuildingCoverage": false,
+    "commercialReceivingVerified": false,
+    "sharedRegistrationChanged": false,
+    "limitations": [
+      "Synthetic four-room four-hour only. Explicit dedicated net sensible capacity at fixed declared water temperature, not shared plant or distribution, no humidity, cycling/defrost, cooling or ventilation electricity.",
+      "No actual equipment curve, room terminal placement, installation or physical port verification. Mean-duty COP only; cannot claim equal-service savings from undercapacity.",
+      "Editable CSV recomputed and row count checked; no commercial editor edit/save.",
+      "No merge/deploy or actual project approval. Exact new CI required."
+    ]
+  },
+  "methodReference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/zone-equipment-and-zone-forced-air-units.html (conceptual capacity feedback reference only; no EnergyPlus execution or equivalence claim)"
+}
