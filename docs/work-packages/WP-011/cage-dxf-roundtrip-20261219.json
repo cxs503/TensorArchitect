@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-19",
+  "claim": 7859712917,
+  "workPackage": "WP-011",
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "priorHead": "f0f4c1ffcfc71d9c8c71a7d86db550dc59f4070c",
+  "priorCI": {
+    "run": 50428608646,
+    "conclusion": "success",
+    "requiredJobs": 5
+  },
+  "script": {
+    "path": "scripts/structural-detailing/verify-cage-dxf-roundtrip.py",
+    "blob": "07c047c0355553433122c2dc486d7e785f34a147",
+    "bytes": 4579
+  },
+  "fixture": {
+    "scope": "Public synthetic one host, explicit trial straight bars and ideal rings; binding is deliberately synthetic, not a current BIM manifest. No project approval.",
+    "longitudinal": {
+      "hostId": "S1",
+      "originMm": [
+        100,
+        200,
+        0
+      ],
+      "endMm": [
+        100,
+        200,
+        3000
+      ],
+      "sectionX": [
+        1,
+        0,
+        0
+      ],
+      "widthMm": 400,
+      "heightMm": 250,
+      "sideCoverMm": 20,
+      "startCoverMm": 20,
+      "endCoverMm": 20,
+      "minimumGapMm": 10,
+      "densityKgM3": 7850,
+      "sides": 24,
+      "geometrySource": "Public synthetic",
+      "densitySource": "Public synthetic",
+      "clearanceSource": "Public synthetic",
+      "bars": [
+        {
+          "id": "b0",
+          "xMm": -145,
+          "yMm": -70,
+          "diameterMm": 12
+        },
+        {
+          "id": "b1",
+          "xMm": 145,
+          "yMm": -70,
+          "diameterMm": 12
+        },
+        {
+          "id": "b2",
+          "xMm": 145,
+          "yMm": 70,
+          "diameterMm": 12
+        },
+        {
+          "id": "b3",
+          "xMm": -145,
+          "yMm": 70,
+          "diameterMm": 12
+        }
+      ]
+    },
+    "transverse": {
+      "diameterMm": 8,
+      "coverMm": 16,
+      "innerRadiusMm": 12,
+      "densityKgM3": 7850,
+      "surfaceChordToleranceMm": 0.2,
+      "radialSides": 24,
+      "geometrySource": "Public synthetic",
+      "densitySource": "Public synthetic",
+      "minimumBarGapMm": 0,
+      "clearanceSource": "Public synthetic",
+      "stations": {
+        "endCoverUm": 20000,
+        "minimumClearGapUm": 10000,
+        "firstCenterUm": 25000,
+        "lastCenterUm": 2975000,
+        "spacingSource": "Public synthetic",
+        "zones": [
+          {
+            "id": "full",
+            "startUm": 25000,
+            "endUm": 2975000,
+            "maxPitchUm": 200000,
+            "source": "Public synthetic"
+          }
+        ]
+      }
+    },
+    "bindingSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "barCount": 4,
+    "hoopCount": 16,
+    "nominalMassKg": 17.535510109384624,
+    "stationsMm": [
+      25,
+      221.666,
+      418.333,
+      615,
+      811.666,
+      1008.333,
+      1205,
+      1401.666,
+      1598.333,
+      1795,
+      1991.666,
+      2188.333,
+      2385,
+      2581.666,
+      2778.333,
+      2975
+    ]
+  },
+  "sourceBlobs": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/production-drawings.js": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "dist/core/structural-detailing/rc-longitudinal-bar-solids.js": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b",
+    "dist/core/structural-detailing/rc-closed-hoop-geometry.js": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c",
+    "dist/core/structural-detailing/rc-link-stations.js": "de1d18d682193f4c15262560ff68457e48b751df",
+    "dist/core/structural-detailing/rc-link-bar-clearance.js": "6d78bf9735019a1f4da454c62025cd051837e201",
+    "dist/core/structural-detailing/rc-reviewed-coupled-cage.js": "82e71b5d6ccb4c1166f61f5c5bd1e9763804419b",
+    "dist/core/structural-detailing/rc-reviewed-screened-cage-drawing.js": "207a47a6626848ed70f7f9c3ac79fe4625e64943"
+  },
+  "execution": {
+    "generation": "Executed actual fetched source bodies in isolated V8; imports wired to fetched functions, TextEncoder byte-length adapter for input validation. Transferred ASCII DXF text via group-pair reconstruction; remote/local lengths and FNV-1a 64 matched. Local SHA256 below (not independently computed remotely).",
+    "reader": "Actual native Python ezdxf 1.4.4 readfile, audit, saveas, reopen; 0 audit errors and 0 fixes on both original files, no GUI software.",
+    "initialNegative": "first/last stations 24/2976 mm rejected by existing unsupported-end numerical guard; explicit synthetic stations revised to 25/2975 mm, no gate changed.",
+    "separateNegative": "Reopen-and-save copy passed to probe with old source digest: exit 1, ValueError: Stale or mismatched original file digest."
+  },
+  "results": {
+    "section": {
+      "bytes": 3794,
+      "fnv64": "2e83028350eec279",
+      "originalSHA256": "2678badbccd151fb4453de2d3432ada341a22de691aa66adc0ce7dd9a3202846",
+      "entities": 39,
+      "types": {
+        "LINE": 32,
+        "CIRCLE": 4,
+        "TEXT": 3
+      },
+      "unchangedEntitiesPreserved": true,
+      "unchangedSHA256": "cb79d4fb13dc5723d6eab02010ac8653b587b6f5e7400a2e99f70b1f75189daa",
+      "editedSHA256": "a12d6c623bce2846c3d4e8ca99a5f8874ca15528efb69703f469be0e1d8c995f",
+      "edit": {
+        "kind": "CIRCLE",
+        "old": [
+          -145,
+          -70,
+          0
+        ],
+        "new": [
+          -144,
+          -70,
+          0
+        ],
+        "radius": 6
+      },
+      "originalUnchanged": true
+    },
+    "elevation": {
+      "bytes": 2648,
+      "fnv64": "afa2f2bfd991f9dd",
+      "originalSHA256": "4df212ebdfee1cd1c194eac9b9b19348c92633fc61b00800e4c0c498230a5a30",
+      "entities": 27,
+      "types": {
+        "LINE": 24,
+        "TEXT": 3
+      },
+      "unchangedEntitiesPreserved": true,
+      "unchangedSHA256": "881c7d821f0265d1d972ed1b8ee597cbd3b86f4eb927a64dbf9507b94514a16d",
+      "editedSHA256": "d8a30e81e72785b4e24e093a62c9007fa810a99721d85bbc1dfe33a1f32a4524",
+      "edit": {
+        "kind": "LINE",
+        "old": [
+          [
+            25,
+            -105,
+            0
+          ],
+          [
+            25,
+            105,
+            0
+          ]
+        ],
+        "new": [
+          [
+            26,
+            -105,
+            0
+          ],
+          [
+            26,
+            105,
+            0
+          ]
+        ]
+      },
+      "originalUnchanged": true
+    }
+  },
+  "reproduce": {
+    "workingDirectory": "repository root",
+    "node": "node --input-type=module -e \"import fs from 'node:fs'; import {createRcLongitudinalBarSolids} from './dist/core/structural-detailing/rc-longitudinal-bar-solids.js'; import {assembleReviewedClosedCage} from './dist/core/structural-detailing/rc-reviewed-coupled-cage.js'; import {renderScreenedCageReference} from './dist/core/structural-detailing/rc-reviewed-screened-cage-drawing.js'; const p=JSON.parse(fs.readFileSync('docs/work-packages/WP-011/cage-dxf-roundtrip-20261219.json','utf8')).fixture; const g=createRcLongitudinalBarSolids(p.longitudinal), c=assembleReviewedClosedCage(g,p.transverse); const d=renderScreenedCageReference(g,c,'BINDING SHA256 '+p.bindingSHA256); fs.writeFileSync('section.dxf',d.sectionDxf); fs.writeFileSync('elevation.dxf',d.elevationDxf);\"",
+    "python": "python scripts/structural-detailing/verify-cage-dxf-roundtrip.py --section section.dxf --section-sha256 2678badbccd151fb4453de2d3432ada341a22de691aa66adc0ce7dd9a3202846 --elevation elevation.dxf --elevation-sha256 4df212ebdfee1cd1c194eac9b9b19348c92633fc61b00800e4c0c498230a5a30 --binding-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "note": "Native Node generation on a complete checkout has not been run here; use the fixed inputs in the evidence. Saved copy hashes are observed per run, not deterministic across ezdxf timestamps."
+  },
+  "limitations": [
+    "One explicit synthetic host only. No new multi-storey analysis or current real BIM manifest; no adoption of edited entities.",
+    "Original emitter subset and ezdxf semantic roundtrip only; saved DXF bytes differ and must not pass the old issuing digest. GUI CAD, DWG, font/printing, IFC, design and formal reception remain unverified.",
+    "No root test registration or shared paths modified. Native git DNS failure 128; exact new CI pending."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "guiCadAccepted": false,
+  "modelRevisionUpdated": false,
+  "quantityRelease": false
+}
