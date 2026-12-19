@@ -468,4 +468,118 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
         print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 12 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
 
 
+    def test_actual_concave_holed_room_two_shared_doors_and_revision(self):
+        """Actual source rings, two shared openings and one selected level of four."""
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            def write(name,data):
+                p=root/name
+                p.write_text(json.dumps(data),encoding='utf-8')
+                return p
+            def node(*args):
+                return subprocess.run(['node',*map(str,args)],cwd=ROOT,capture_output=True,text=True)
+            def success(result):
+                self.assertEqual(result.returncode,0,result.stderr)
+                return json.loads(result.stdout)
+            project=root/'base.json'
+            result=node('--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
+const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
+            self.assertEqual(result.returncode,0,result.stderr)
+            doc=ezdxf.new('R2013',units=6)
+            m=doc.modelspace()
+            room_a=m.add_lwpolyline([(0,0),(4,0),(4,4),(2,4),(2,6),(0,6)],close=True)
+            room_b=m.add_lwpolyline([(4.2,0),(8.2,0),(8.2,4),(4.2,4)],close=True)
+            hole=m.add_lwpolyline([(.5,.5),(.5,1.5),(1.5,1.5),(1.5,.5)],close=True)
+            faces=[m.add_line((4,0),(4,4)),m.add_line((4.2,4),(4.2,0))]
+            jambs=[[m.add_line((4,lo),(4.2,lo)),m.add_line((4.2,hi),(4,hi))]
+                   for lo,hi in ((.5,1.7),(2.2,3.4))]
+            ah,bh,hh=[e.dxf.handle for e in (room_a,room_b,hole)]
+            face_paths=[[e.dxf.handle] for e in faces]
+            jamb_paths=[[[e.dxf.handle] for e in pair] for pair in jambs]
+            source=root/'initial.dxf';doc.saveas(source)
+            def admission(source,tag,base_path,previous_map=None):
+                current=json.loads(base_path.read_text())
+                level=current['levels'][0]
+                # Reopen original native bytes; no fabricated report or area fit.
+                reopened=ezdxf.readfile(source)
+                self.assertFalse(reopened.audit().errors)
+                bind={'sourceSHA256':sha(source),'unitEvidenceSHA256':None}
+                plane=write(tag+'-plane.json',{**bind,'frameId':'public-complex','source':'explicit synthetic frame','reviewState':'confirmed','reviewReference':'synthetic','originMetres':[0,0,0],'uAxis':[1,0,0],'vAxis':[0,1,0]})
+                bind['projectionEvidenceSHA256']=sha(plane)
+                floors=[];pairs=[]
+                for i,h in enumerate((ah,bh)):
+                    wp=face_paths if i==0 else face_paths[::-1]
+                    jp=[p if i==0 else p[::-1] for p in jamb_paths]
+                    sel=write(f'{tag}-room-{i}.json',{**bind,'selectionSource':'explicit synthetic closed ring','outer':[[h]],'holes':[[[hh]]] if i==0 else []})
+                    wb={**bind,'boundarySelectionSHA256':sha(sel)}
+                    wall=write(f'{tag}-wall-{i}.json',{**wb,'selectionSource':'selected shared wall only','pairs':[wp]})
+                    op=write(f'{tag}-op-{i}.json',{**wb,'wallSelectionSHA256':sha(wall),'selectionSource':'two distinct selected full-thickness jamb pairs','openings':[{'wallLinePaths':wp,'jambLinePaths':p,'declaredKind':'door'} for p in jp]})
+                    report=review.inspect(source,sel,sha(sel),plane,sha(plane),wall,sha(wall),op,sha(op))
+                    self.assertEqual(len(report['openingRecords']),2)
+                    self.assertTrue(all(o['status']=='full-local-outside-face-review' for o in report['openingRecords']))
+                    rp=write(f'{tag}-report-{i}.json',report);pairs.extend([source,rp])
+                    floors.append({'sourceSHA256':sha(source),'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[3,3],'reference':'explicit common level and frame','room':{'id':f'R{i}','name':f'R{i}','kind':'office','reference':'explicit selected room outline'},'walls':[{'id':'SHARED','name':'Shared wall','linePaths':wp,'kind':'internal','height':3.1,'reference':'explicit shared wall faces'}],'openings':[{'id':f'D{j}','name':f'D{j}','jambLinePaths':p,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'explicit type and full-thickness jamb pair'} for j,p in enumerate(jp)]})
+                data={'projectSHA256':sha(base_path),'projectId':current['id'],'projectRevision':current['revision'],'reference':'partial selected source scope only','sharedWallMode':'opposite-source-pairs-v1','floors':floors}
+                if previous_map is not None:
+                    data['revisionOfSourceMapSHA256']=sha(previous_map)
+                return write(tag+'-admission.json',data),pairs
+            ap,pairs=admission(source,'old',project)
+            out=root/'old'
+            success(node(CLI,project,ap,sha(ap),out,*pairs))
+            def check(folder,expected_area):
+                manifest=json.loads((folder/'source-map.json').read_text())
+                model=json.loads((folder/'model.json').read_text())
+                q=json.loads((folder/'admitted-quantities.json').read_text())
+                rows={r['id']:r for r in q['rows']}
+                self.assertEqual(set(rows),{'R0','R1','SHARED','D0','D1'})
+                auth=model['bim']['authoring']
+                self.assertEqual((len(auth['rooms']),len(auth['walls']),len(auth['openings'])),(2,1,2))
+                self.assertEqual(len(next(r for r in auth['rooms'] if r['id']=='R0')['holes']),1)
+                self.assertAlmostEqual(rows['R0']['area'],expected_area,places=8)
+                self.assertAlmostEqual(rows['R1']['area'],16,places=8)
+                self.assertAlmostEqual(rows['SHARED']['netVolume'],4*.2*3.1-2*1.2*2.1*.2,places=8)
+                for o in auth['openings']:
+                    self.assertEqual(o['wallId'],'SHARED')
+                    self.assertAlmostEqual(o['width'],1.2,places=8)
+                for oid in ('SHARED','D0','D1'):
+                    row=next(r for r in manifest['mapping'] if r['objectId']==oid)
+                    self.assertEqual({w['roomId'] for w in row['reviewBindings']},{'R0','R1'})
+                self.assertEqual(len(manifest['floorCoverage']),4)
+                self.assertEqual(sum(r['admissionState']=='selected-source-objects' for r in manifest['floorCoverage']),1)
+                self.assertFalse(any(r['completeFloorCoverageClaimed'] for r in manifest['floorCoverage']))
+                self.assertFalse(manifest['engineeringApproved'])
+                for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
+                    cad=ezdxf.readfile(folder/sheet['dxf'])
+                    self.assertFalse(cad.audit().errors)
+                    self.assertEqual(cad.header['$INSUNITS'],4)
+                self.assertTrue(success(node(CLI,'--verify',folder,sha(folder/'source-map.json')))['receiptVerified'])
+            check(out,19)
+            self.assertTrue(success(node(CLI,'--verify-source-replay',out,sha(out/'source-map.json'),project,ap,sha(ap),*pairs))['drawingReplayVerified'])
+            # Actual native DXF change and save/reopen. Same ring handle, no fitted area.
+            edited=ezdxf.readfile(source)
+            edited.entitydb[hh].set_points([(.5,.5),(.5,1.5),(2,1.5),(2,.5)])
+            revised_source=root/'revised.dxf';edited.saveas(revised_source)
+            self.assertEqual(len(list(ezdxf.readfile(revised_source).entitydb[hh].get_points('xy'))),4)
+            self.assertNotEqual(sha(source),sha(revised_source))
+            rp,rpairs=admission(revised_source,'new',out/'model.json',out/'source-map.json')
+            revised=root/'new'
+            result=success(node(CLI,'--revise',out,sha(out/'source-map.json'),rp,sha(rp),revised,*rpairs))
+            check(revised,18.5)
+            delta=next(o for o in result['revisionImpact']['objects'] if o['id']=='R0')['quantities']['area']
+            self.assertAlmostEqual(delta['delta'],-.5,places=8)
+            self.assertTrue(success(node(CLI,'--verify-source-revision-replay',out,sha(out/'source-map.json'),revised,sha(revised/'source-map.json'),rp,sha(rp),*rpairs))['drawingReplayVerified'])
+            # Individually valid explicit rooms, but new upper arm invades the L-shaped room.
+            # The original shared wall and both door jamb pairs are still unchanged.
+            conflict=ezdxf.readfile(source)
+            conflict.entitydb[bh].set_points([(4.2,0),(8.2,0),(8.2,5.5),(1.5,5.5),(1.5,4),(4.2,4)])
+            bad_source=root/'overlap.dxf';conflict.saveas(bad_source)
+            bad,bpairs=admission(bad_source,'overlap',project)
+            refused=root/'refused'
+            failure=node(CLI,project,bad,sha(bad),refused,*bpairs)
+            self.assertNotEqual(failure.returncode,0)
+            self.assertIn('Overlapping admitted rooms on same level',failure.stderr)
+            self.assertFalse(refused.exists())
+            print('Complex shared-room actual DXF: 19 -> 18.5 m2; two shared doors; three unadmitted levels; overlapping source rejected')
+
+
 if __name__=='__main__':unittest.main()
