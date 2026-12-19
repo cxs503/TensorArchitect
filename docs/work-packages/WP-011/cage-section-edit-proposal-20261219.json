@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-19",
+  "claim": 7860495278,
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "priorHead": "c78a9965368de17abcd1cd455e047d7ed40ed85f",
+  "priorCI": 50435373114,
+  "scope": "Public synthetic explicit single longitudinal centre edit in issuer's DXF subset. Not arbitrary third-party resaved DXF, BIM adoption, or IFC.",
+  "sourceBlobs": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/production-drawings.js": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "dist/core/structural-detailing/rc-longitudinal-bar-solids.js": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b",
+    "dist/core/structural-detailing/rc-closed-hoop-geometry.js": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c",
+    "dist/core/structural-detailing/rc-link-stations.js": "de1d18d682193f4c15262560ff68457e48b751df",
+    "dist/core/structural-detailing/rc-link-bar-clearance.js": "6d78bf9735019a1f4da454c62025cd051837e201",
+    "dist/core/structural-detailing/rc-reviewed-coupled-cage.js": "82e71b5d6ccb4c1166f61f5c5bd1e9763804419b",
+    "dist/core/structural-detailing/rc-reviewed-screened-cage-drawing.js": "207a47a6626848ed70f7f9c3ac79fe4625e64943"
+  },
+  "execution": {
+    "environment": "isolated ECMAScript using actual source functions, imports connected directly, UTF8 encoder adapter; no SHA/async full wrapper execution",
+    "fixture": "docs/work-packages/WP-011/cage-dxf-roundtrip-20261219.json",
+    "delta": {
+      "barId": "b0",
+      "fromMm": [
+        -145,
+        -70
+      ],
+      "toMm": [
+        -144,
+        -70
+      ],
+      "diameterMm": 12
+    },
+    "oldWorldStartMm": [
+      -45,
+      130,
+      20
+    ],
+    "newWorldStartMm": [
+      -44,
+      130,
+      20
+    ],
+    "oldMassKg": 10.51171875342899,
+    "newMassKg": 10.51171875342899,
+    "negativeChecks": [
+      {
+        "name": "no-change",
+        "error": "Only a single explicit bar centre move is supported"
+      },
+      {
+        "name": "wrong-id",
+        "error": "Edit changes another entity"
+      },
+      {
+        "name": "unknown-id",
+        "error": "Explicit unique bar identity required"
+      },
+      {
+        "name": "unit-change",
+        "error": "DXF units must be mm"
+      },
+      {
+        "name": "note-change",
+        "error": "Edit changes another entity"
+      },
+      {
+        "name": "entity-count",
+        "error": "Ambiguous bar or changed entity count"
+      }
+    ],
+    "fullRegisteredRegression": "added, not executed; native CI required"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false,
+  "modelRevisionUpdated": false
+}

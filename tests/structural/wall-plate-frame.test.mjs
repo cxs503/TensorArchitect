@@ -578,6 +578,28 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  const wrongUnits=sec.replace('\n$INSUNITS\n70\n4\n','\n$INSUNITS\n70\n6\n');
  assert.notEqual(wrongUnits,sec);
  assert.throws(()=>verifyCageReferenceDrawings(geo,wrongUnits,ele,calculation.bindingSHA256),/units must be mm/);
+
+ // Explicit centre edit is a proposal, not authorization to use old calculations.
+ const {proposeReviewedCageSectionEdit}=await import('../../dist/core/structural-detailing/rc-cage-package-receiving.js');
+ const first=assignment.bars[0],edited=sec.replace(/(\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n)([^\n]+)/,(_,p,x)=>p+String(Number(x)+(first.xMm<0?1:-1)));
+ const member=members.find(v=>v.memberId===selected.memberId);
+ const proposal=await proposeReviewedCageSectionEdit(pkg,expected,member,assignment,{barId:first.id,editedSectionDxf:edited});
+ assert.equal(proposal.status,'section-edit-proposal-reanalysis-required');
+ assert.equal(proposal.oldSectionSHA256,selected.sectionSHA256);
+ assert.notEqual(proposal.newSectionSHA256,selected.sectionSHA256);
+ assert.equal(proposal.requiresFreshRcReplay,true);assert.equal(proposal.requiresFreshHoopReview,true);
+ assert.equal(proposal.modelRevisionUpdated,false);assert.equal(proposal.readyForConstruction,false);
+ assert.equal(proposal.assignment.bars[0].xMm,first.xMm+(first.xMm<0?1:-1));
+ assert.equal(proposal.member.section.patches[0].xMm,proposal.assignment.bars[0].xMm);
+ assert.equal(await hashJSON(member.section),selected.sectionSHA256);
+ const revisedMembers=members.map(v=>v.memberId===selected.memberId?proposal.member:v);
+ const rerun=await runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,revisedMembers);
+ assert.notEqual(rerun.replaySHA256,out.replaySHA256);
+ assert.equal(rerun.replay.members.find(v=>v.memberId===selected.memberId).sectionSHA256,proposal.newSectionSHA256);
+ assert.ok(rerun.replay.members.find(v=>v.memberId===selected.memberId).actions.every(a=>a.sectionalCheck.maxScaledResidual<=1e-8));
+ await assert.rejects(()=>runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,sources,revisedMembers,hoopReview),/Stale reviewed RC replay/);
+ await assert.rejects(()=>proposeReviewedCageSectionEdit(pkg,expected,proposal.member,assignment,{barId:first.id,editedSectionDxf:edited}),/Stale member/);
+ await assert.rejects(()=>proposeReviewedCageSectionEdit(pkg,expected,member,assignment,{barId:first.id,editedSectionDxf:sec}),/single explicit bar/);
  console.log('Reviewed BIM cage independent byte receiving',receiving);
  console.log('Reviewed BIM cage reference',{member: selected.memberId,barMassKg:expectedBarMass,hoopCount:reference.rings.length,nominalMassKg:pkg.report.nominalMassKg,manifestSHA256:pkg.manifestSHA256});
 

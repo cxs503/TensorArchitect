@@ -1,6 +1,7 @@
 /** Independent readback of the #477 nominal cage reference subset.
  * The trusted current receipt and manifest digest must come from the issuing task.
  * This is neither a general DXF importer nor external CAD edit/save acceptance. */
+import {createRcLongitudinalBarSolids} from './rc-longitudinal-bar-solids.js';
 import {hashJSON,sha256,utf8,validateFileNames,checkJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
@@ -211,4 +212,66 @@ export async function verifyReviewedCagePackage(pkg,expected){
  return {status:'nominal-reference-readback',manifestSHA256:expected.manifestSHA256,hoopReceiptSHA256:expected.hoopReceiptSHA256,
   received,unreceivedCount:report.coverage.length-received.length,nominalMassKg,bytes,engineeringApproved:false,
   readyForConstruction:false,quantityRelease:false,externalCadEditSaveVerified:false};
+}
+
+/** Explicit one-bar centre edit in the original reference DXF subset. The
+ * returned intent is never an approved reinforcement or a new BIM revision. */
+export function deriveCageReferenceBarMove(geometry,sectionDxf,elevationDxf,editedSectionDxf,bindingSHA256,barId){
+ verifyCageReferenceDrawings(geometry,sectionDxf,elevationDxf,bindingSHA256);
+ const g=geometry.longitudinal,bar=g.solids.find(b=>b.id===barId);
+ if(!bar||g.solids.filter(b=>b.id===barId).length!==1)fail('Explicit unique bar identity required');
+ const original=readReferenceDXF(sectionDxf),edited=readReferenceDXF(editedSectionDxf);
+ const target=original.filter(e=>e.kind==='CIRCLE'&&point(e.p,[bar.xMm,bar.yMm])&&coord(e.radius,bar.diameterMm/2));
+ if(target.length!==1||original.length!==edited.length)fail('Ambiguous bar or changed entity count');
+ const matches=(a,b)=>a.kind===b.kind&&(a.kind==='LINE'?
+ ((point(a.p,b.p)&&point(a.q,b.q))||(point(a.p,b.q)&&point(a.q,b.p))):
+ point(a.p,b.p)&&(a.kind==='CIRCLE'?coord(a.radius,b.radius):coord(a.size,b.size)&&a.value===b.value));
+ const remainder=edited.slice();
+ for(const e of original){
+  if(e===target[0])continue;
+  const i=remainder.findIndex(v=>matches(v,e));
+  if(i<0)fail('Edit changes another entity');
+  remainder.splice(i,1);
+ }
+ const next=remainder[0];
+ if(remainder.length!==1||next.kind!=='CIRCLE'||!coord(next.radius,target[0].radius)||point(next.p,target[0].p))fail('Only a single explicit bar centre move is supported');
+ if(g.solids.some(b=>b.id!==barId&&point(next.p,[b.xMm,b.yMm])))fail('Overlapping bar identity');
+ return {barId,fromMm:[bar.xMm,bar.yMm],toMm:next.p,diameterMm:bar.diameterMm};
+}
+
+/** Consume current trusted cage receipt; return revised RC patch and matching
+ * explicit cage assignment. Reissue RC and hoop reviews before rebuilding. */
+export async function proposeReviewedCageSectionEdit(pkg,expected,member,assignment,edit){
+ for(const v of [member,assignment,edit])checkJSON(v);
+ if(typeof edit.editedSectionDxf!=='string'||edit.editedSectionDxf.length>8*1024*1024||
+    !Array.isArray(pkg?.files)||pkg.files.length>1284)fail('Invalid bounded edit input');
+ [member,assignment,edit]=[member,assignment,edit].map(v=>structuredClone(v));
+ expected={manifestSHA256:expected?.manifestSHA256,hoopReceiptSHA256:expected?.hoopReceiptSHA256};
+ // Capture the exact input revision before receiving awaits.
+ pkg={manifest:structuredClone(pkg.manifest),report:structuredClone(pkg.report),manifestSHA256:pkg.manifestSHA256,
+      files:pkg.files.map(f=>({name:f.name,content:f.content,bytes:f.bytes,sha256:f.sha256}))};
+ await verifyReviewedCagePackage(pkg,expected);
+ const row=pkg.report.coverage.find(r=>r.memberId===member.memberId);
+ if(!row||row.status!=='nominal-cage-reference'||row.objectId!==member.objectId||
+    assignment.memberId!==row.memberId||assignment.objectId!==row.objectId||
+    assignment.sectionSHA256!==row.sectionSHA256||await hashJSON(member.section)!==row.sectionSHA256)fail('Stale member or assignment identity');
+ const get=s=>pkg.files.find(f=>row.fileNames.includes(f.name)&&f.name.endsWith('/'+s)).content;
+ const geometry=JSON.parse(get('geometry.json')),calc=JSON.parse(get('calculation.json'));
+ if(await hashJSON(assignment)!==calc.binding.assignmentSHA256)fail('Stale cage assignment');
+ const delta=deriveCageReferenceBarMove(geometry,get('section.dxf'),get('elevation.dxf'),edit.editedSectionDxf,row.bindingSHA256,edit.barId);
+ const p=member.section.patches.filter(v=>v.id===delta.barId),b=assignment.bars.filter(v=>v.id===delta.barId);
+ if(p.length!==1||b.length!==1||!point([p[0].xMm,p[0].yMm],delta.fromMm)||
+    !point([b[0].xMm,b[0].yMm],delta.fromMm)||!coord(b[0].diameterMm,delta.diameterMm)||
+    !near(p[0].widthMm,p[0].depthMm)||!near(p[0].widthMm*p[0].depthMm,Math.PI*delta.diameterMm**2/4))fail('Bar differs from analyzed patch');
+ for(const v of [p[0],b[0]])[v.xMm,v.yMm]=delta.toMm;
+ const g=geometry.longitudinal;
+ const trial=createRcLongitudinalBarSolids({...assignment.geometry,hostId:row.objectId,originMm:g.originMm,endMm:g.endMm,
+ sectionX:g.axes.x,widthMm:member.section.widthMm,heightMm:member.section.depthMm,bars:assignment.bars});
+ assignment.sectionSHA256=await hashJSON(member.section);
+ if(assignment.sectionSHA256===row.sectionSHA256)fail('Section revision unchanged');
+ return {status:'section-edit-proposal-reanalysis-required',member,assignment,delta,
+  oldSectionSHA256:row.sectionSHA256,newSectionSHA256:assignment.sectionSHA256,oldManifestSHA256:expected.manifestSHA256,
+  oldHoopReceiptSHA256:expected.hoopReceiptSHA256,editedSectionSHA256:await sha256(edit.editedSectionDxf),
+  trialLongitudinalGeometry:trial,requiresFreshRcReplay:true,requiresFreshHoopReview:true,
+  requiresCageClearanceReview:true,modelRevisionUpdated:false,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
