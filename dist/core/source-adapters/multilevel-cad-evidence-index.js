@@ -366,3 +366,84 @@ export function reviewAdmittedCADRoomFaces(floor,report){
   areaLabelEvidence:'not-supplied',openingAndColumnEvidence:'not-evaluated-by-this-adapter',
   crossRoomEvidence:'not-evaluated-by-this-adapter',engineeringApproved:false,quantityEligible:false};
 }
+
+/** Bridge the existing dxf-spatial-candidates.py report into exact source recovery.
+ * Explicit specialist selection only; no semantic inference from layer names or text.
+ * The caller must replay the original DXF and independently pin its report/selection.
+ * Matching report fields here is not cryptographic verification of the report itself.
+ * Native straight segments only; no synthesized opening or projected-gap bridges.
+ */
+export function reviewProjectedCADRoomBatch(floors,options={}){
+ const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+ const key=p=>Array.isArray(p)&&p.length>=1&&p.length<=33&&p.every(x=>typeof x==='string'&&/^[0-9A-F]{1,32}$/.test(x))?p.join('/'):null;
+ const uv=p=>p&&point(p.uvMetres)&&Number.isFinite(p.signedDistanceMetres)&&Math.abs(p.signedDistanceMetres)<=1e-9?[...p.uvMetres]:null;
+ const input={levels:[],entities:[],rooms:[],labels:[]},bindings=[],excluded=[],floorIds=new Set();
+ const items=list(floors,'projected floors',128);
+ for(const {report,selection:s} of items){
+  obj(s,'projected selection');obj(report,'spatial report');
+  const levelId=text(s.levelId,'selected level'),frameId=text(s.frameId,'selected frame');
+  if(floorIds.has(levelId))bad('duplicate projected level '+levelId);
+  floorIds.add(levelId);
+  if(!digest(s.sourceSHA256)||!digest(s.projectionEvidenceSHA256)||
+     (s.unitEvidenceSHA256!==null&&!digest(s.unitEvidenceSHA256))||
+     ['sourceSHA256','unitEvidenceSHA256','projectionEvidenceSHA256'].some(k=>s[k]!==report[k])||
+     report.candidateOnly!==true||report.engineeringApproved!==false||
+     report.projectionEvidence?.frameId!==frameId||
+     report.projectionEvidence?.sourceSHA256!==s.sourceSHA256||
+     report.projectionEvidence?.unitEvidenceSHA256!==s.unitEvidenceSHA256)
+   bad('projected source/frame binding mismatch '+levelId);
+  input.levels.push({id:levelId,frameId,elevationM:num(s.elevationM,'elevation')});
+  text(s.selectionSource,'selection source');
+  const records=new Map(),omitted=new Set();
+  for(const record of list(report.records,'spatial records',100000)){
+   const k=key(record.handlePath);if(!k||records.has(k))bad('invalid/duplicate spatial record path');
+   records.set(k,record);
+  }
+  for(const record of list(report.omissions,'spatial omissions',100000)){
+   const k=key(record.handlePath);if(!k)bad('invalid spatial omission path');omitted.add(k);
+  }
+  const visible=k=>{
+   const q=records.get(k);
+   return q&&!q.hiddenOrUnresolvedDisplay&&!q.invisible&&!(q.flags&1)&&
+    ![...omitted].some(o=>k===o||k.startsWith(o+'/'))?q:null;
+  };
+  const local=new Map(),nativeSelected=new Set();
+  for(const e of list(s.entities,'selected native entities',8192)){
+   const id=text(e.id,'selected entity id'),k=key(e.handlePath);
+   if(local.has(id)||!k||!['wall','column','door','window'].includes(e.kind))bad('invalid/duplicate selected native entity');
+   local.set(id,e);
+   const q=visible(k),indices=list(e.segmentIndices,'selected segments',512);
+   if(!indices.length||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||i<0))bad('invalid native segment indices');
+   for(const i of indices){const token=k+'#'+i;if(nativeSelected.has(token))bad('duplicate selected native segment');nativeSelected.add(token);}
+   const pts=q?.projection?.pointsMetres;
+   const n=Array.isArray(pts)?(q.closed===true?pts.length:pts.length-1):0;
+   const allowed=q&&['LINE','LWPOLYLINE','POLYLINE'].includes(q.type)&&
+     (q.type!=='LINE'||(pts?.length===2&&q.closed!==true))&&n>0&&n<=10000;
+   const segments=allowed?indices.map(i=>i<n?[uv(pts[i]),uv(pts[(i+1)%pts.length])]:null):[];
+   if(!allowed||segments.length!==indices.length||segments.some(seg=>!seg||!seg.every(point)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9)){
+    excluded.push({levelId,entityId:id,handlePath:e.handlePath,reason:'native-segment-absent-hidden-or-nonplanar'});continue;
+   }
+   input.entities.push({id,kind:e.kind,levelId,frameId,boundaryFaceSegmentsM:segments});
+   bindings.push({entityId:id,levelId,frameId,kind:e.kind,sourceSHA256:s.sourceSHA256,
+    projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...e.handlePath],
+    segments:segments.map((segmentM,j)=>({segmentIndex:j,nativeSegmentIndex:indices[j],segmentM}))});
+  }
+  for(const room of list(s.rooms,'selected rooms',4096)){
+   const id=text(room.id,'selected room id'),labelId=text(room.labelId,'selected label id'),k=key(room.labelPath);
+   const refs=list(room.sourceEntityIds,'selected room source IDs',8192);
+   if(refs.some(v=>!local.has(v)))bad('room cites unselected native entity '+id);
+   const q=k?visible(k):null,anchor=uv(q?.projection?.anchorMetres),value=q?.text;
+   const area=typeof value==='string'?statedAreaFromText(value):{status:'missing'};
+   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||area.status!=='found'||!(area.value>0)){
+    excluded.push({levelId,roomId:id,labelId,handlePath:room.labelPath,reason:'native-area-label-absent-hidden-nonplanar-or-ambiguous'});continue;
+   }
+   input.rooms.push({id,name:text(room.name,'selected room name'),levelId,frameId,recoverySeedM:anchor,sourceEntityIds:[...refs]});
+   input.labels.push({id:labelId,text:value,areaM2:area.value,levelId,frameId,point:anchor,sourceEntityIds:[]});
+   bindings.push({roomId:id,labelId,levelId,frameId,sourceSHA256:s.sourceSHA256,
+    projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...room.labelPath],anchorM:anchor,text:value});
+  }
+ }
+ const result=indexMultilevelCADEvidence(input,options);
+ return {...result,sourceBindings:bindings,excluded,selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
+  sourceReplayVerified:false,scope:'Explicit selected native projected spans and text anchors; review only, no raw-source replay or semantic/engineering approval.'};
+}
