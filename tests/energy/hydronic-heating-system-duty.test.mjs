@@ -67,3 +67,38 @@ test('missing room, incompatible common supply and wrong device do not invent he
  x.conditions[1].roomFlows[0].massFlowKgS=.01;y=await buildRoomHydronicHeatingHandoff(x);assert.equal(y.conditions[1].status,'blocked-common-supply');assert.equal(y.conditions[1].duty,null);
  x.binding.pumpId='absent';await assert.rejects(()=>buildRoomHydronicHeatingHandoff(x),/equipment binding/);
 });
+
+import {accountRoomHeatingAnnualCarbon,buildRoomHeatingAnnualCarbonPackage,verifyRoomHeatingAnnualCarbonPackage} from '../../dist/core/energy/room-heating-annual-carbon.js';
+async function annualRoomHeatingFixture(year){
+ const h=await roomHeatingFixture(),idle=structuredClone(h.batchInput.conditions[0]);idle.conditionId='idle';idle.rooms.forEach(r=>r.boundaries[0].temperatureC=20);h.batchInput.conditions.push(idle);
+ h.conditions.push({...structuredClone(h.conditions[0]),conditionId:'idle',durationS:900,netAdditionalHeatW:0});h.conditions[0].durationS=1800;
+ h.batchReceipt=await buildRoomConditionBatch(h.batchInput);const receipt=await buildRoomHydronicHeatingHandoff(h);
+ const start=Date.UTC(year,0,1),n=(Date.UTC(year+1,0,1)-start)/3600000,stamp=i=>new Date(start+i*3600000).toISOString();
+ const conditionIdsByHour=Array.from({length:n},(_,i)=>['winter','mild','idle'][i%3]);
+ const accounting={format:'tensorarchitect-operational-energy',schemaVersion:1,id:'heating-carbon',name:S,basis:{source:S},boundary:{floorAreaM2:2000,areaSource:S,weatherKey:'synthetic',weatherSource:S,useProfileKey:'synthetic',useProfileSource:S,thermalServiceKey:'synthetic',thermalServiceSource:S},period:{start:stamp(0),end:stamp(n)},systems:{heating:{carrier:'electricity',source:S},cooling:{carrier:'none',source:S},photovoltaic:{maximumExportKW:2,source:S}},steps:conditionIdsByHour.map((_,i)=>({id:'h'+i,start:stamp(i),end:stamp(i+1),source:S,heatingDemandKW:0,coolingDemandKW:0,heatingPerformanceRatio:1,coolingPerformanceRatio:null,performanceSource:S,electricLoadsKW:{fans:.5,pumps:0,lighting:1,equipment:.75,other:.25},pvGenerationKW:[1,6,3][i%3],gridCarbonKgCO2ePerKWh:[.4,.6,.5][i%3],districtHeatCarbonKgCO2ePerKWh:0,carbonFactorSource:S}))};
+ return {basis:'base-excludes-all-current-heating-and-pump-electricity',boundarySource:S,expectedProjectSHA256:h.batchInput.expectedProjectSHA256,handoffInput:h,handoffReceipt:receipt,yearUTC:year,scheduleSource:S,conditionIdsByHour,accounting};
+}
+function independentAnnualHeating(x){
+ const n=x.handoffInput.batchInput.project.spaces.length,m=n*.02;
+ const refs=[200,100,0].map((w,i)=>reference(x.handoffInput.plant,stage('reference',0,3600,{airMassFlowKgS:m,airInletC:20,targetAirC:20+n*w/(1000*m),netAdditionalHeatW:i===2?0:100})));
+ return refs.map((r,i)=>{const demand=2.5+r.pumpElectric+r.hpElectric,pv=[1,6,3][i],grid=Math.max(0,demand-pv);return {...r,demand,grid,pvSelf:Math.min(demand,pv),carbon:grid*[.4,.6,.5][i]};});
+}
+test('room heating annual carbon replays independent plant and grid balance incl idle and variable interval duration',async()=>{
+ const x=await annualRoomHeatingFixture(2024),r=independentAnnualHeating(x),y=await accountRoomHeatingAnnualCarbon(x),n=8784,repeat=n/3;
+ assert.deepEqual(y.summary.coverage,{expectedHours:n,knownPlantHours:n,unknownPlantHours:0,accountedHours:n,missingBaseHours:0});assert.equal(y.summary.complete,true);assert.equal(y.summary.annualBuildingEnergyVerified,false);
+ for(const [i,h] of y.rows.entries()){const v=r[i%3];close(h.airHeatKWh,v.airHeat);close(h.sourceHeatKWh,v.hpHeat);close(h.pumpKWh,v.pumpElectric);close(h.heatPumpKWh,v.hpElectric);close(h.gridImportKWh,v.grid);close(h.operationalKgCO2e,v.carbon);}
+ const total=y.summary.annualTotals,sum=k=>r.reduce((a,v)=>a+v[k],0)*repeat;
+ close(total.deliveredHeatingKWh,sum('airHeat'));close(total.electricDemandKWh,sum('demand'));close(total.gridImportKWh,sum('grid'));close(total.pvSelfUseKWh,sum('pvSelf'));close(total.operationalKgCO2e,sum('carbon'));close(total.pumpsElectricityKWh,sum('pumpElectric'));close(total.heatingElectricityKWh,(r[0].hpElectric+r[1].hpElectric)*repeat);close(total.otherElectricityKWh,.25*n+r[2].hpElectric*repeat);
+ const p=await buildRoomHeatingAnnualCarbonPackage(x);assert.equal(p.files[0].content.trim().split('\r\n').length,n+1);assert.equal((await verifyRoomHeatingAnnualCarbonPackage({input:x,files:p.files})).fileCount,3);
+ console.log('annual heating carbon',JSON.stringify({coverage:y.summary.coverage,plant:y.summary.annualPlantTotals,energy:total,bytes:p.manifest.files.reduce((a,f)=>a+f.bytes,0)+Buffer.byteLength(p.files[2].content),profiles:r}));
+});
+test('heating revision, missing hour, exclusive slots and old package rejection',async()=>{
+ const x=await annualRoomHeatingFixture(2025),old=await buildRoomHeatingAnnualCarbonPackage(x),n=8760;
+ x.handoffInput.batchInput.conditions[0].rooms.forEach(r=>r.boundaries[0].temperatureC=-5);await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/stale/);
+ x.handoffInput.batchReceipt=await buildRoomConditionBatch(x.handoffInput.batchInput);x.handoffReceipt=await buildRoomHydronicHeatingHandoff(x.handoffInput);const revised=await accountRoomHeatingAnnualCarbon(x);close(revised.rows[0].airHeatKWh,11);const ref=reference(x.handoffInput.plant,stage('revised',0,3600,{airMassFlowKgS:.88,airInletC:20,targetAirC:32.5,netAdditionalHeatW:100}));close(revised.rows[0].heatPumpKWh+revised.rows[0].pumpKWh,ref.hpElectric+ref.pumpElectric);await assert.rejects(()=>verifyRoomHeatingAnnualCarbonPackage({input:x,files:old.files}),/exact replay/);
+ delete x.handoffInput.batchInput.conditions[0].rooms[0].boundaries;x.handoffInput.batchReceipt=await buildRoomConditionBatch(x.handoffInput.batchInput);x.handoffReceipt=await buildRoomHydronicHeatingHandoff(x.handoffInput);x.conditionIdsByHour[1]=null;x.accounting.steps.splice(2,1);
+ const y=await accountRoomHeatingAnnualCarbon(x);assert.deepEqual(y.summary.coverage,{expectedHours:n,knownPlantHours:5839,unknownPlantHours:2921,accountedHours:5838,missingBaseHours:1});assert.equal(y.summary.annualTotals,null);assert.equal(y.summary.annualPlantTotals,null);assert.equal(y.rows[0].heatPumpKWh,null);assert.equal(y.rows[2].accounted,false);close(y.rows[2].heatPumpKWh,.02);assert.equal(y.rows[4].accounted,true);assert.equal(y.rows[0].gridImportKWh,null);
+ const p=await buildRoomHeatingAnnualCarbonPackage(x);await verifyRoomHeatingAnnualCarbonPackage({input:x,files:p.files});const corrupt=structuredClone(p.files);corrupt[0].content+='altered';await assert.rejects(()=>verifyRoomHeatingAnnualCarbonPackage({input:x,files:corrupt}),/exact replay/);
+ x.accounting.steps[0].electricLoadsKW.pumps=.01;await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/no double counting/);x.accounting.steps[0].electricLoadsKW.pumps=0;x.accounting.steps[0].heatingDemandKW=1;await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/no double counting/);
+ console.log('annual heating revision',JSON.stringify({revisedWinterKWh:revised.rows[0].heatPumpKWh+revised.rows[0].pumpKWh,coverage:y.summary.coverage,knownPlant:y.summary.knownPlantTotals,coveredTotals:y.summary.coveredTotals,annualTotals:y.summary.annualTotals}));
+});
