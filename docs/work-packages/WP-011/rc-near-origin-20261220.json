@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-20",
+  "baseline": "601fbbc4cabcb61eb1ab1412db202be371c2d5f4",
+  "claim": 7877052847,
+  "scope": "New near-origin retry, not recovery of prior unpersisted candidate; synthetic only",
+  "execution": {
+    "environment": "Isolated V8: exact four source modules, imports/exports linked locally, JSON clone and SHA-256 implementation (abc vector self-test); not native Node or full four-storey regression",
+    "sourceBlobs": {
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "rc-biaxial-circular-bars.js": "f0a5164ac8a5a86ae7ac897404914368efdef0d6",
+      "rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+      "rc-biaxial-demand.js": "f847557bbc9f385b49ec847338dad0a319360678"
+    },
+    "candidateSHA256": "b2352502844528d598d4f8a4b91daa0d7aee84672114024055a3306cab8496da",
+    "candidateBytes": 6275,
+    "cases": 108,
+    "originalWitnesses": 72,
+    "candidateWitnesses": 100,
+    "recovered": 28,
+    "legacySuccessfulResultsChanged": 0,
+    "unproven": 8,
+    "maxScaledResidual": 8.957425905968942e-9,
+    "negativeAxialKN": 1000000000,
+    "negativeStatusUnchanged": true
+  },
+  "limits": [
+    "Original tolerance and strain limits unchanged; retain all eight unproven cases in test coverage.",
+    "Manufactured forward demands use production section law; independent integration in appended native regression not yet executed.",
+    "Original two-revision settlement cases not rerun in this session; no proof that prior sixteen failures are resolved.",
+    "Not capacity or code compliance, no approved reinforcement or construction."
+  ],
+  "acceptance": "node --test tests/structural/wall-plate-frame.test.mjs; full exact native CI and integration review pending"
+}
