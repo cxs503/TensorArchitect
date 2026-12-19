@@ -619,6 +619,58 @@ function openingRoomAssociations(result,bindings,excluded){
  return rows;
 }
 
+/** Actual outer-room wall continuations at the two ends of an opening.
+ * This is planar support evidence, not a wall host or a thickness inference.
+ * Never extend, snap, or synthesize geometry. The 1 nm comparison is solely
+ * for floating-point evaluation of already covered source spans.
+ */
+function openingWallContinuity(result,bindings,associations){
+ const byRoom=new Map(result.rooms.map(r=>[r.roomId,r]));
+ const byEntity=new Map(bindings.filter(b=>b.kind==='wall').map(b=>[b.entityId,b]));
+ return associations.map(opening=>{
+  const segment=opening.segments.length===1?opening.segments[0].segmentM:null;
+  const endpoints=segment?segment.map((p,i)=>{
+   const q=segment[1-i],length=Math.hypot(q[0]-p[0],q[1]-p[1]),dx=(q[0]-p[0])/length,dy=(q[1]-p[1])/length;
+   const candidates=new Map();
+   for(const {roomId} of opening.roomAssociations){
+    const room=byRoom.get(roomId);
+    for(const edge of room?.boundaryWitness.edges??[]){
+     if(edge.ringIndex!==0)continue;
+     for(const span of edge.spans){
+      const wall=byEntity.get(span.entityId),native=wall?.segments[span.segmentIndex];
+      if(!native||wall.levelId!==opening.levelId||wall.frameId!==opening.frameId||
+         wall.sourceSHA256!==opening.sourceSHA256||wall.projectionEvidenceSHA256!==opening.projectionEvidenceSHA256)continue;
+      const actual=native.segmentM,covered=span.coveredSegmentM;
+      if(!Array.isArray(covered)||covered.length!==2||!covered.every(point))continue;
+      // Both the original wall end and the actually covered room span must
+      // touch this opening endpoint and continue away from the opening.
+      const near=v=>Math.hypot(v[0]-p[0],v[1]-p[1])<=1e-9;
+      const away=v=>Math.abs(dx*(v[1]-p[1])-dy*(v[0]-p[0]))<=1e-9&&
+       dx*(v[0]-p[0])+dy*(v[1]-p[1])< -1e-9;
+      if(![actual,covered].every(pair=>near(pair[0])&&away(pair[1])||near(pair[1])&&away(pair[0])))continue;
+      const k=JSON.stringify([wall.entityId,native.nativeSegmentIndex]);
+      if(!candidates.has(k))candidates.set(k,{entityId:wall.entityId,handlePath:wall.handlePath,
+       nativeSegmentIndex:native.nativeSegmentIndex,segmentM:actual,roomIds:new Set()});
+      candidates.get(k).roomIds.add(roomId);
+     }
+    }
+   }
+   const rows=[...candidates.values()].map(c=>({...c,roomIds:[...c.roomIds].sort()}))
+    .sort((a,b)=>a.entityId.localeCompare(b.entityId)||a.nativeSegmentIndex-b.nativeSegmentIndex);
+   return {endpointIndex:i,pointM:p,wallCandidates:rows,status:rows.length===0?'missing-wall-continuation':
+    rows.length>1?'competing-wall-continuations':rows[0].roomIds.length!==opening.roomAssociations.length?
+    'incomplete-room-support':'unique-observed-continuation'};
+  }):[];
+  const status=opening.status==='isolated-conflict'?'isolated-opening-conflict':
+   endpoints.length===2&&endpoints.every(e=>e.status==='unique-observed-continuation')?
+   'two-ended-planar-wall-support':'unresolved-wall-support';
+  return {entityId:opening.entityId,levelId:opening.levelId,frameId:opening.frameId,
+   sourceSHA256:opening.sourceSHA256,projectionEvidenceSHA256:opening.projectionEvidenceSHA256,
+   handlePath:opening.handlePath,endpoints,status,candidateOnly:true,hostWallConfirmed:false,
+   engineeringApproved:false,quantityEligible:false};
+ });
+}
+
 /** A raw native span or text anchor cannot independently witness multiple
  * selected levels merely because its projection/frame was re-pinned.
  * Distinct handles in a shared CAD sheet remain supported. No coordinate inference.
@@ -754,6 +806,7 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
  }
  const result=indexMultilevelCADEvidence(input,options);
  const crossLevelSourceConflicts=isolateCrossLevelNativeReuse(result,bindings,excluded);
- return {...result,sourceBindings:bindings,excluded,crossLevelSourceConflicts,openingRoomAssociations:openingRoomAssociations(result,bindings,excluded),...(layerSelections.length?{wallColumnLayerSelections:layerSelections}:{}),...(openingSelections.length?{openingBoundaryLayerSelections:openingSelections}:{}),selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
+ const associations=openingRoomAssociations(result,bindings,excluded);
+ return {...result,sourceBindings:bindings,excluded,crossLevelSourceConflicts,openingRoomAssociations:associations,openingWallContinuity:openingWallContinuity(result,bindings,associations),...(layerSelections.length?{wallColumnLayerSelections:layerSelections}:{}),...(openingSelections.length?{openingBoundaryLayerSelections:openingSelections}:{}),selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
   sourceReplayVerified:false,scope:'Explicit selected native projected spans and text anchors; review only, no raw-source replay or semantic/engineering approval.'};
 }
