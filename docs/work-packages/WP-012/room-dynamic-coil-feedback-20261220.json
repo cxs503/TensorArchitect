@@ -1,0 +1,142 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7876290296",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "previousHead": "220cab03140a968e49b20597e090e2842cfcc1fa",
+  "codeAndTestsHead": "900599b0d4a408eb847224877c809ef03af36a7d",
+  "previousCI": {
+    "run": 50545700463,
+    "requiredJobs": 5,
+    "success": 5,
+    "publish": "skipped",
+    "cancelledRun": 50545662562
+  },
+  "restoration": {
+    "artifact": 17333058335,
+    "sha256": "913764545db1dd5feea30e934cc3c86ebc411e764998c00832fd77cc67689b8b",
+    "outerAndInnerCRC": "pass",
+    "recoveredCoreVendorFiles": 588,
+    "verifiedDirectDependencyBlobs": {
+      "psychrometrics": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "supplyAirDehumidificationReheat": "faa794819afd708f648b15cfc92a83e9ab6a8360",
+      "coolingPerformance": "7619af349f833fa152fc886a409b230d052a9302",
+      "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "roomDynamicJointService": "0931065c1ad8b97e3b59f5217b2d8abc28a39885"
+    }
+  },
+  "sourceBlobs": {
+    "dist/core/hvac/room-moisture-coil-feedback.js": "13b8331f3eefca0e7ec1c56585433ff5a114e0a2",
+    "dist/core/hvac/room-dynamic-moisture-service.js": "105fd554b30d10130f464856d699da80e9f980b2"
+  },
+  "registeredTest": {
+    "path": "tests/hvac/room-condition-air-handoff.test.mjs",
+    "previousBlob": "8b5e968d61034456dff450d338ffeb8336f9d08f",
+    "newBlob": "7906267e1992aa3c815a85a08587180f8e906c45",
+    "appendedBlockBlob": "eed3ed300ce9f78f1f36c5ca604a23e27c309613",
+    "appendedBlockBytes": 3826,
+    "previousTextPreserved": true
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/feedback-local.test.mjs",
+    "reproduce": "Use the two new cases in the already registered tests/hvac/room-condition-air-handoff.test.mjs. Native isolated file used the existing synthetic moisture and latent fixture definitions and exact appended test block, with actual restored dependencies; no full local root suite or planning gate run.",
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 1568.438901
+  },
+  "scope": {
+    "buildingRooms": 44,
+    "selectedRooms": 4,
+    "levels": 4,
+    "hours": 4,
+    "expectedSelectedRoomHours": 16,
+    "synthetic": true,
+    "temperatureC": 20,
+    "pressurePa": 101325,
+    "outdoorRH": 0.8,
+    "targetRH": 0.6,
+    "dryAirKg": 100,
+    "outdoorDryAirKgH": 100,
+    "generationKgH": 0.2,
+    "initialHumidityRatio": 0.008,
+    "circulationDryAirKgS": 0.1,
+    "declaredMaxRemovalKgH": 1,
+    "coilCOP": 3,
+    "reheatEfficiency": 0.95,
+    "runningAuxiliaryKW": 0.02,
+    "offKW": 0.01
+  },
+  "results": {
+    "baseline": {
+      "capacityKW": 4,
+      "knownRoomHours": 16,
+      "condensateKg": 7.76853667950507,
+      "latentElectricKWh": 26.18911832401774,
+      "combinedElectricKWh": 26.50911832401774,
+      "unmetEndpoints": 0
+    },
+    "revisedOneDevice": {
+      "capacityKW": 0.1,
+      "knownRoomHours": 16,
+      "condensateKg": 5.826402509628801,
+      "latentElectricKWh": 19.681838743013305,
+      "combinedElectricKWh": 20.001838743013305,
+      "unmetEndpoints": 4,
+      "affectedDeviceCondensateKg": 0,
+      "affectedFirstEndRH": 0.7941378481152558,
+      "affectedLastEndRH": 0.9271677602556462,
+      "maxRoomResidualKg": 1.6653345369377348e-16,
+      "unaffectedRowsIdentical": true,
+      "notEqualServiceSavings": true
+    },
+    "partialFirstHour": {
+      "capacityKW": 1.3,
+      "requestedKg": 0.4543611994112701,
+      "deliveredKg": 0.38990091022700313,
+      "endRH": 0.6276499319119991,
+      "coilTemperatureC": 9.906835284162417,
+      "coolingKW": 1.2999999999234289,
+      "reheatKW": 1.0295832024728553,
+      "electricKWh": 1.5371051253844994,
+      "roomResidualKg": -1.6653345369377348e-16,
+      "coilWaterResidualKg": -1.6653345369377348e-16,
+      "coilEnergyResidualW": 4.547473508864641e-13
+    },
+    "missingCapacity": {
+      "knownRoomHours": 12,
+      "knownElectricRoomHours": 12,
+      "completeCondensateKg": null
+    },
+    "missingReheatEfficiency": {
+      "knownRoomHours": 16,
+      "knownElectricRoomHours": 12,
+      "completeLatentElectricKWh": null
+    },
+    "missingSecondHourGeneration": {
+      "knownRoomHours": 13,
+      "knownElectricRoomHours": 13
+    },
+    "editableCSV": {
+      "rows": 16,
+      "bytes": 9847,
+      "recomputedReceiptVerified": true,
+      "staleAndTamperedRejected": true
+    }
+  },
+  "independentReference": "For constant one-hour outdoor exchange, w(t)=wo+G/m-q/m+(w0-wo-G/m+q/m)*exp(-mt/M); q in kg/h. Tested full demand, zero removal and partial capacity end humidity independently; mass residual, actual coil water/energy residual, COP/reheat energy and unaffected rows checked.",
+  "limits": [
+    "Hourly equivalent ideal full-contact recirculation with representative end-room temperature and exact neutral sensible reheat; not dynamic real coil/temperature feedback, cycling or optimal dispatch.",
+    "Actual condensate is model-delivered for this explicit boundary; previous isolated-moisture drainage adapter is NOT automatically switched to this receipt.",
+    "No actual installation, shared plant, whole-building/yearly or professional acceptance. No shared/root edits, merge or deployment."
+  ],
+  "historicalPackages": "No exact match in conversation/library title search for TensorArchitect-WP012-ten-room-paired-loop-receipt.zip or TensorArchitect-WP014-weak-current-system-receipt.zip; no original bytes recovered; no reconstruction claimed."
+}

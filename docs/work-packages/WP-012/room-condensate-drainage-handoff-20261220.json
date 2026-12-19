@@ -1,0 +1,101 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "date": "2026-12-20",
+  "claimIssueComment": 7874700303,
+  "mainSHA": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "priorHead": "933330c7f8b38b4e82bc80365af991ce248110af",
+  "priorExactCI": {
+    "run": 50533919440,
+    "requiredJobsPassed": 5,
+    "publish": "skipped",
+    "cancelledRun": 50533828245
+  },
+  "scope": "Public synthetic four-floor model, 4/44 selected rooms, 4 hourly conditions, 6 selected sloping gravity pipe segments, two independent outlets; declared direct condensate mean plus background. Not peak sizing, physical device port connection, vertical stacks, latent electricity or engineering acceptance.",
+  "native": {
+    "node": "v22.16.0",
+    "command": "node --test tests/hvac/condensate-isolated.test.mjs (existing registered moisture fixture and exact new test block isolated)",
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 1397.774654,
+    "rootTestsExecuted": false,
+    "localPlanExecuted": false
+  },
+  "archive": {
+    "id": 17328493192,
+    "sha256": "a9f005fcde0be42a103d14bd979e6c8430846e06be7f7d0fda97b9b494788fb0",
+    "outerAndInnerCRC": "pass",
+    "restoredCoreVendorFiles": 586,
+    "gitFailure": "Could not resolve host: github.com"
+  },
+  "dependencies": {
+    "moisture": "3b7b5d7acc31ff88bfbe62ef637923cdf1d9920e",
+    "continuity": "1756d158c47ae235f5196f37f33e7febfce482d5",
+    "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "gravityAdapter": "5b609f96adea24c73a45541be92ea7aff4071723"
+  },
+  "sourceBlob": "a415e0110e47b9187776dca88439d828c4e15fba",
+  "sourceBytes": 5702,
+  "previousTestBlob": "9bd7905738f7a08f2173ecf3a3db63dfffd20828",
+  "registeredTestBlob": "f90991640e35370fac8f84328bac74a7f41c01ea",
+  "testDeltaBlob": "1af5470b93aea2daf0bbca9c92482326444ac650",
+  "testDeltaBytes": 5224,
+  "reference": {
+    "method": "Independent constant moisture exchange analytic integral; hourly volume=condensate kg / (density kg/m3 * 3600 s). Half-full Manning capacity pi D²/8*(D/4)^(2/3)*sqrt(slope)/n.",
+    "massToleranceKg": 1e-9,
+    "flowToleranceM3s": 1e-12,
+    "capacityToleranceM3s": 1e-12,
+    "capacityM3s": 0.0004067521751708637
+  },
+  "actual": {
+    "knownDeviceHours": 16,
+    "expectedDeviceHours": 16,
+    "selectedCondensateKg": 7.76853667950507,
+    "firstTrunkDemandM3s": 0.00010025242288856182,
+    "firstTrunkCapacityM3s": 0.00040675217517086384,
+    "firstTrunkDepthM": 0.011852523470770392,
+    "firstTrunkFlowResidualM3s": -3.2733418840052986e-16,
+    "firstOutletsDemandM3s": [
+      0.00010025242288856182,
+      2.5242288856181676e-7
+    ],
+    "revisedInnerDiameterM": 0.01,
+    "revisedCapacityM3s": 0.000005564291486404831,
+    "revisedStatus": "capacity-exceeded",
+    "revisedDepthM": null,
+    "otherTrunkStatus": "solved",
+    "sourceCSVBytes": 5414,
+    "nodeCSVBytes": 10478,
+    "sourceRows": 16,
+    "nodeRows": 32
+  },
+  "negative": {
+    "missingRoomGeneration": {
+      "knownDeviceHours": 13,
+      "unknownDeviceHours": 3,
+      "knownCondensateKg": 6.280763709040072,
+      "completeCondensateKg": null,
+      "affectedTrunkDemandM3s": null,
+      "independentTrunkDemandM3s": 2.755135130490735e-7,
+      "completeOutletDemand": null
+    },
+    "wrongLevel": "rejected",
+    "missingBackground": "dependent demand unknown, all condensate retained",
+    "staleOrAlteredReceipt": "rejected"
+  },
+  "pending": [
+    "exact new required CI and plan",
+    "actual port placement and installation",
+    "peak discharge and vertical/vent/trap hydraulics",
+    "actual coil and latent energy",
+    "professional acceptance"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

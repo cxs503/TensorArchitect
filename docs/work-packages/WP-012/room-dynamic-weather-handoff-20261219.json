@@ -1,0 +1,108 @@
+{
+  "schema": "tensorarchitect.wp012.synthetic-validation/1",
+  "date": "2026-12-19",
+  "scope": "selected four-level current BIM room dynamic sensible weather handoff; no real project inputs or approvals",
+  "baseSHA": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "claimIssue53Comment": 7869348270,
+  "priorPR": {
+    "number": 507,
+    "mergedSHA": "61bf618ed330cbd92c946106b0bbcfbaa9f7ae89",
+    "allSixPathsByteEqual": true,
+    "successfulCandidateRun": 50497311762,
+    "successfulMainRun": 50497591137
+  },
+  "sourceRecovery": {
+    "artifactId": 17314116013,
+    "sha256": "ccace8a9b4a0524f92fd5c69b67d6bcea3099456f7e425a62b7d9a992262f006",
+    "zipCRC": "all entries passed",
+    "nativeGitFailure": "Could not resolve host: github.com",
+    "verifiedDependencies": {
+      "dist/core/building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/geometry.js": "b596d483fc65f4c63e4226a932b5bbe39751e867",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd"
+    }
+  },
+  "run": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/room-dynamic-local.test.mjs",
+    "reproduction": "The local test consisted of import test from node:test; import assert from node:assert/strict; then the exact appended test block in tests/hvac/room-condition-air-handoff.test.mjs. Existing full registered file not rerun locally; invoke node --test tests/hvac/room-condition-air-handoff.test.mjs on full checkout. No full plan or root rerun.",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 5376.48927,
+    "sourceBlob": "c595b99e5b15abd2f880ff7a5bf5f614f580c724",
+    "testedSuffixBlob": "9aebab8def1a1075910ec852dc3d987b4a3f69ce",
+    "fullRegisteredTestBlob": "fce4339f39347c997a5ce27ae93f910a99e61f95",
+    "sourceBytes": 8270,
+    "testSuffixBytes": 5964,
+    "remoteReadback": "source local Git hash matches remote; original test prefix preserved, independent SHA1 of remote full test and suffix matches remote/local blobs"
+  },
+  "annual": {
+    "calendarYearUTC": 2024,
+    "expectedRooms": 44,
+    "boundRooms": 4,
+    "unboundRooms": 40,
+    "expectedHours": 8784,
+    "usableHours": 8784,
+    "expectedRoomHours": 386496,
+    "usableRoomHours": 35136,
+    "conditions": "Each selected zone explicit UA 100 W/K, C 360000 J/K, 20 C equal heating/cooling setpoints, capacity 3000 W, zero stated gains and no airflow/solar; 4392 hours 0 C and 4392 hours 40 C; no omitted room coupling inferred.",
+    "independentHeatingKWh": 35136,
+    "independentCoolingKWh": 35136,
+    "computedHeatingKWh": 35136,
+    "computedCoolingKWh": 35136.00000000001,
+    "absoluteEnergyToleranceKWh": 0.000001,
+    "peakHeatingW": 8000,
+    "peakCoolingW": 8000.000000000002,
+    "periodBalanceResidualKWh": 4.238552517361111e-12,
+    "maxSubstepResidualJ": 3.725290298461914e-9,
+    "acceptedMaximumStepSeconds": 1800,
+    "editableHourlyRows": 35136,
+    "editableRoomRows": 44,
+    "exportedBytes": [
+      10611287,
+      9971
+    ],
+    "recomputedBeforeCSV": true
+  },
+  "revised": {
+    "expectedHours": 8,
+    "weatherKnownHours": 7,
+    "contiguousWeatherHours": 2,
+    "usableHours": 2,
+    "firstMissingWeatherHour": "2024-01-01T02:00:00.000Z",
+    "knownSelectedHeatingKWh": 18,
+    "completeSelectedTotals": null,
+    "freeRunningAnalyticalTemperatureC": 7.357588823428847,
+    "computedTemperatureC": 7.372890577140184,
+    "absoluteTemperatureToleranceC": 0.04,
+    "exportedBytes": [
+      9879,
+      9827
+    ],
+    "negativeCases": [
+      "old receipt after revised weather",
+      "area mismatch",
+      "stale project revision",
+      "duplicate weather boundary",
+      "tampered receipt",
+      "post-gap unknown state not restarted"
+    ]
+  },
+  "acceptance": {
+    "engineeringApproved": false,
+    "buildingEnergyVerified": false,
+    "wholeBuildingCoverage": false,
+    "sharedRegistrationChanged": false,
+    "commercialCADReceivingVerified": false,
+    "limitations": [
+      "Synthetic weather only, no real EPW conversion in this handoff. Explicit reduced sensible RC, no humidity, inferred envelope/gain data, heat/cool plant or physically linked fan operating state.",
+      "Annual core solver caps node×interval and zone×interval work, so this is four of 44 rooms; no building annual total and no arbitrary split of coupled thermal network.",
+      "Editable CSV generated in actual test and row count checked; no commercial editor edit/save receipt.",
+      "No merge, deploy or shared files modified; exact candidate CI required."
+    ]
+  },
+  "methodReference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/basis-for-the-zone-and-air-system-integration.html (general energy/moisture balance reference only; no EnergyPlus execution or equivalence claim)"
+}

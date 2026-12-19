@@ -1,0 +1,126 @@
+{
+  "schema": "tensorarchitect.wp012.dynamic-joint-sensible-evidence/1",
+  "date": "2026-12-20",
+  "scope": [
+    "WP-012",
+    "REQ-016",
+    "REQ-022",
+    "REQ-032",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseline": {
+    "main": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+    "priorHead": "a0f6ab6820240880bd86e689e3c1b4462fe70f20",
+    "priorCI": 50520973664,
+    "priorCIRequiredJobs": "5/5 success; publish skipped",
+    "cancelledRun": 50520930463,
+    "claimIssue": 53,
+    "claimComment": 7872899265
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/hvac/joint-isolated.test.mjs",
+    "isolatedDefinition": "import test from node:test and assert from node:assert/strict plus exact appended block from registered tests/hvac/room-condition-air-handoff.test.mjs",
+    "appendedBlockBlob": "1a44cc07b5a441b762c1e1f6781ae75ea69eb701",
+    "appendedBlockBytes": 7489,
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 942.05267,
+    "fullLocalRootAndPlan": "not run; require exact candidate CI",
+    "gitFailure": "fatal: unable to access https://github.com/cxs503/TensorArchitect.git/: Could not resolve host: github.com",
+    "restoredFiles": 584,
+    "artifact": 17323587464,
+    "artifactSHA256": "a7b6ec2fe48d0c0fdc60b3b94549b56c69ef37e1db47d3b7260c8315e3125e3c",
+    "outerInnerZIPCRC": "passed",
+    "originalSourceBlobs": {
+      "heating": "b0ecfc02d9cbd0cf8ea46f8a7044836cea800863",
+      "cooling": "2e08a991b60925e014aa34bcce9d636e5da22529",
+      "weather": "b4df8561176585250eba5c718edf0d3e34423002"
+    },
+    "candidateSourceBlobs": {
+      "heating": "e02d957f71c737db18f04b92ede414a891ffe85d",
+      "cooling": "5eee94043d755644115c6aa02f183862d7d3483f",
+      "joint": "0931065c1ad8b97e3b59f5217b2d8abc28a39885"
+    }
+  },
+  "input": {
+    "synthetic": true,
+    "rooms": 44,
+    "boundRooms": 4,
+    "hours": 4,
+    "roomHours": 16,
+    "distinctDevices": 8,
+    "outsideC": [
+      0,
+      40,
+      0,
+      40
+    ],
+    "initialAndSetpointC": 20,
+    "UA_W_K": 100,
+    "heatCapacity_J_K": 360000,
+    "heatingWaterC": 40,
+    "heatingCOP": 3,
+    "coolingCOP": 4,
+    "eachOffKW": 0.01,
+    "eachRunningAuxiliaryKW": 0.02,
+    "baselineCapacityKW": 3,
+    "revisedCapacityKW": 1
+  },
+  "baselineResult": {
+    "heatingElectricKWh": 5.5733333333330615,
+    "coolingElectricKWh": 4.240000000000173,
+    "jointElectricKWh": 9.813333333333238,
+    "independentJointElectricKWh": 9.813333333333333,
+    "allSelectedSensibleServiceMet": true,
+    "individualPublicWrappersMatchOnSufficientCapacityFixture": true
+  },
+  "revisedResult": {
+    "heatingElectricKWh": 2.601111111111104,
+    "coolingElectricKWh": 1.7279344068226572,
+    "jointElectricKWh": 4.329045517933762,
+    "heatingUnmetRoomHours": 7.0833333333333135,
+    "coolingUnmetRoomHours": 5.949999999999983,
+    "allSelectedSensibleServiceMet": false,
+    "firstTwoActualC": [
+      13.682623166231851,
+      25.15310034543446
+    ],
+    "firstTwoAnalyticC": [
+      13.678794411714424,
+      25.15848479861143
+    ],
+    "reference": "T1=10+10*exp(-1); crossing time ln((40-T1)/20) h; T2=30-10*exp(-(1-crossing time))",
+    "temperatureToleranceC": 0.04,
+    "knownJointRoomHours": 16,
+    "editableCSVRows": 16,
+    "editableCSVBytes": 8010,
+    "staleReceiptRejected": true
+  },
+  "negative": {
+    "outsideHour2C": 41,
+    "weatherKnownHours": 4,
+    "usableHours": 1,
+    "knownJointElectricRoomHours": 4,
+    "unknownJointElectricRoomHours": 12,
+    "knownJointElectricKWh": 2.7866666666665316,
+    "completeSelectedElectricKWh": null,
+    "lowPartLoadCoolingCurve": [
+      0.9,
+      1
+    ],
+    "lowPartLoadThermalUsableHours": 4,
+    "lowPartLoadKnownJointRoomHours": 8,
+    "lowPartLoadKnownHeatingRoomHours": 16,
+    "duplicateObjectRejected": true,
+    "tamperedReceiptRejected": true
+  },
+  "limitations": [
+    "One sensible RC history with distinct dedicated terminals and explicitly nonoverlapping electrical boundaries. No reversible/shared plant, latent, ventilation/distribution, cycling or defrost.",
+    "Four selected rooms of 44, four synthetic hours; no annual or whole-building verification. No real data, physical installation, professional or editable CAD/BIM acceptance.",
+    "Only isolated added native cases run; previous exact CI does not prove candidate. Existing test block retained; no root/shared registration edits, merge or deployment."
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
