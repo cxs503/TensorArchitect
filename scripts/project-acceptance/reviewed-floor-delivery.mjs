@@ -97,7 +97,27 @@ async function verifySourceReplay(dir,expected,project,admission,admissionSHA,pa
   require(await sha256(bytes)===entry.sha256,'Replay evidence changed after receipt verification');
   const rebuilt=replay.files.find(f=>f.name===name);
   require(rebuilt&&bytes.equals(Buffer.from(rebuilt.content,'utf8')),'Replay room boundary evidence disagrees with original inputs');
+  // Receipt integrity alone permits a producer to re-pin an edited or stale
+  // drawing. Reconstruct the complete drawing set from the pinned admission.
+  // IFC and tables have separate semantic checks in verifyReceipt.
+  require(sameIds(m.files.map(f=>f.name),replay.manifest.files.map(f=>f.name)),
+    'Replay delivery file set disagrees with original inputs');
+  const drawings=replay.files.filter(f=>/\.(?:dxf|svg)$/i.test(f.name)||
+    ['BIM-drawings-index.json','BIM-drawing-book.html'].includes(f.name));
+  require(drawings.some(f=>f.name.endsWith('.dxf'))&&
+    drawings.some(f=>f.name==='BIM-drawings-index.json')&&
+    drawings.some(f=>f.name==='BIM-drawing-book.html'),'Replay drawing set missing');
+  for(const f of drawings){
+    const file=path.join(dir,f.name);
+    require((await fs.lstat(file)).isFile(),'Replay drawing is not a regular file: '+f.name);
+    const actualBytes=await fs.readFile(file);
+    const entry=m.files.find(v=>v.name===f.name);
+    require(await sha256(actualBytes)===entry.sha256,'Replay drawing changed after receipt verification: '+f.name);
+    require(actualBytes.equals(Buffer.from(f.content,'utf8')),
+      'Replay drawing disagrees with original inputs: '+f.name);
+  }
   return {...actual.summary,sourceReplayVerified:true,sourcePairs:inputs.length,
+    drawingReplayVerified:true,drawingReplayFiles:drawings.length,
     roomEvidenceCount:JSON.parse(rebuilt.content).rooms.length,sourceEvidenceSHA256:entry.sha256,
     originalCADInterpretationRevalidated:false,engineeringApproved:false};
 }

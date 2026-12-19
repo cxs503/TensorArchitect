@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-19",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7856902011",
+  "base": "b6ef5eb52e793e882a7578f6ae10ed5c4ecf8a17",
+  "previousActual": {
+    "pr": 470,
+    "merge": "4e29f7420bf5bfa627346f9e0b0b282b36f0cac9",
+    "run": 50406588304,
+    "job": 155522714144,
+    "result": "success",
+    "log": "Source replay: original 2-floor and controlled 1-floor revision, analytic face coordinates, repinned altered evidence and stale CAD rejected",
+    "scope": "public synthetic native DXF/IFC receiving, not formal engineering acceptance"
+  },
+  "scope": "Regenerate complete drawing file set from existing source-admission replay; byte compare native DXF, SVG, drawing index and drawing book. Retain legacy receipt, native IFC semantic and quantity checks.",
+  "newCases": {
+    "status": "not-executed-locally",
+    "reason": "git ls-remote returned Could not resolve host: github.com; Node v22.16.0 available but no exact checkout",
+    "cases": [
+      "Actual native DXF LINE edited +10 mm, saved and reopened, receipt re-pinned",
+      "Remove DXF and re-pin declared set",
+      "Restore original files and replay",
+      "Replace revised native DXF with valid prior-revision DXF and re-pin",
+      "Restore revised file and replay"
+    ],
+    "commands": [
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py -v",
+      "npm run plan:check",
+      "npm run plan:render -- --check",
+      "Exact full PR CI"
+    ]
+  },
+  "limits": [
+    "New regression assertions are not execution results until CI.",
+    "Byte equality applies to unmodified deterministic generated deliverables, not arbitrary third-party CAD round-trip equivalence.",
+    "Source replay still does not independently reinterpret original CAD, approve geometry, verify DWG or claim complete building coverage.",
+    "No private data or shared contract changes."
+  ]
+}
