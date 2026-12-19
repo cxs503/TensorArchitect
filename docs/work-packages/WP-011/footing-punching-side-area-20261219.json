@@ -770,5 +770,43 @@
     ],
     "limitations": "Centred support only, no other vertical restraints, explicit all-support replacement, no coupled soil convergence/contact, no RC update, no private data. Negative vertical reactions remain warnings.",
     "executionRecovery": "Initial isolated execution passed, but the tool call limit interrupted the script before write. Rechecked unchanged PR and used sequential authorized Contents API writes, not a permission bypass."
+  },
+  "rcSettlementMotionReference20261220": {
+    "method": "Exact remote source modules loaded in isolated V8; actual four-storey frame/wall/plate/footing, two revisions, explicit gross rectangular 400x250 mm section, exact fixed-base motion replays and section inversion; independent composite midpoint strain integration. Original axial-patch equivalent I fixture preserved. Quasi-permanent sensitivity only; no capacity, strength-combination approval, or drawing release.",
+    "baselineHead": "86dfac6df6e8f64a5525cb1bc5dd5ba3bfb85a02",
+    "results": [
+      {
+        "revision": 1,
+        "height": 3,
+        "witnesses": 248,
+        "shiftedWitnesses": 120,
+        "unproven": 8,
+        "maxIndependent": 0.00030948496873933886,
+        "maxResidual": 9.766337827746657e-9,
+        "maxDeltaKNm": 2.8408060592341298,
+        "rows": 256,
+        "rcMotionSHA256": "509a2ecb51188738aec13f1cb69c560d33c82cc44fdb1fb0c7bae2f6b5bdc33b",
+        "csvBytes": 127426
+      },
+      {
+        "revision": 2,
+        "height": 3.2,
+        "witnesses": 248,
+        "shiftedWitnesses": 120,
+        "unproven": 8,
+        "maxIndependent": 0.000129000799231131,
+        "maxResidual": 9.535964041684775e-9,
+        "maxDeltaKNm": 2.6639896603883253,
+        "rows": 256,
+        "rcMotionSHA256": "fc19d44d95fafa2bd07fb8d8cb85b2df57ec4bef7f01d96da7f4680c8b6f6249",
+        "csvBytes": 127800
+      }
+    ],
+    "assertions": 1583,
+    "verifiedModuleCount": 16,
+    "nativeCI": "Not run locally; exact PR CI required.",
+    "nativeGit": "git ls-remote failed DNS for github.com",
+    "executionRecovery": "Actual isolated execution passed its assertions, but tool call limit interrupted before writes. Branch confirmed unchanged and tested source reconstructed from identical addition and test text; sequential authorized Contents API writes with independent blob checks.",
+    "limitations": "Eight shifted end-station demands per revision did not establish equilibrium; not proof of failure or capacity. Only discrete N/Mx/My witnesses. Independent sectional integration shares material law. No full length, shear/torsion capacity, soil contact iteration, design reinforcement, IFC or actual project acceptance."
   }
 }
