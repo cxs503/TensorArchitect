@@ -363,3 +363,79 @@ export async function verifyFootingSettlementPlaneReference(pkg,expected){
  if(file.name!=='footing-settlement-plane-reference.csv'||file.content!==planeCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Plane CSV mismatch');
  return {planeSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+
+/** WP-010/011: explicitly reviewed replacement of the centred Winkler base
+ * by fixed support motion. Compare identical loads at zero and prescribed
+ * vertical motion, never add the total settlement to a spring displacement.
+ * This is a kinematic sensitivity calculation, not coupled soil prediction. */
+export async function buildFootingSettlementMotionReference(combination,settlement,expected,condition){
+ for(const v of [combination,settlement,expected,condition])checkJSON(v);
+ [combination,settlement,expected,condition]=[combination,settlement,expected,condition].map(v=>structuredClone(v));
+ const fail=m=>{throw new RangeError(m);};
+ await verifyFootingSettlementReference(settlement,expected);
+ if(await hashJSON(combination)!==expected.combinationSHA256||!Array.isArray(combination.results)||!combination.results.length||
+    combination.sourceRevision!==settlement.report.sourceRevision||combination.sourceModelSHA256!==settlement.report.sourceModelSHA256)fail('Stale or mismatched motion combination');
+ plain(condition,['basis','source','combinationSHA256','settlementSHA256','supports'],'Reviewed fixed-base replacement');
+ text(condition.source,'Reviewed fixed-base replacement source',4000);
+ if(condition.basis!=='reviewed-fixed-base-vertical-motion-replacement'||condition.combinationSHA256!==expected.combinationSHA256||condition.settlementSHA256!==expected.settlementSHA256)fail('Stale or invalid fixed-base replacement');
+ if(!Array.isArray(condition.supports)||!condition.supports.length)fail('Explicit full footing support mapping required');
+ for(const q of condition.supports){plain(q,['footingId','objectId','nodeId','source'],'Reviewed footing node');for(const k of ['footingId','objectId','nodeId','source'])text(q[k],'Reviewed support '+k,4000);}
+ for(const k of ['footingId','objectId','nodeId'])unique(condition.supports.map(q=>q[k]),'Motion mapping '+k);
+ unique(combination.results.map(q=>q.id),'Motion case identity');
+ const key=(a,b)=>JSON.stringify([a,b]);
+ unique(settlement.report.rows.map(q=>key(q.footingId,q.caseId)),'Motion settlement row identity');
+ const byRow=new Map(settlement.report.rows.map(q=>[key(q.footingId,q.caseId),q]));
+ const {solveMultiSurfaceFramePrescribedMotion}=await import('../structural/multi-surface-frame.js');
+ const cases=[],rows=[];
+ const conditionSHA256=await hashJSON(condition);
+ for(const c of combination.results){
+  const r=c.request,m=r.model,feet=m.footings;
+  if(await hashJSON(m)!==r.expectedModelSHA256||r.expectedModelSHA256!==c.result.modelSHA256||r.expectedSourceRevision!==settlement.report.sourceRevision||r.expectedSourceModelSHA256!==settlement.report.sourceModelSHA256||c.result.caseId!==c.id)fail('Mismatched motion case model');
+  if(!Array.isArray(feet)||feet.length!==condition.supports.length)fail('Incomplete reviewed motion support coverage');
+  unique(feet.map(f=>f.id),'Motion footing identity');
+  const nodes=new Map(m.frame.nodes.map(n=>[n.id,n])),mapped=new Set(condition.supports.map(q=>q.nodeId)),endpoints=[];
+  for(const q of condition.supports){
+   const f=feet.find(v=>v.id===q.footingId),n=nodes.get(q.nodeId);
+   if(!f||f.objectId!==q.objectId||f.nodeId!==q.nodeId||!n||!n.restraints.every(Boolean)||!Array.isArray(f.centerM)||f.centerM.length!==3||Math.hypot(...f.centerM.map((v,i)=>v-n.position[i]))>1e-8)fail('Unknown, mismatched or eccentric motion support');
+   const s=byRow.get(key(f.id,c.id));
+   if(!s||s.objectId!==f.objectId)fail('Missing or mismatched motion settlement row');
+   const endpoint={footingId:f.id,objectId:f.objectId,nodeId:n.id,status:s.status,settlementRowSHA256:await hashJSON(s)};
+   if(['within-reviewed-settlement-limit','exceeds-reviewed-settlement-limit'].includes(s.status)){
+    const b=s.binding;
+    if(!b||b.footingId!==f.id||b.objectId!==f.objectId||b.caseId!==c.id||b.caseModelSHA256!==c.result.modelSHA256||b.combinationSHA256!==expected.combinationSHA256||b.sourceRevision!==settlement.report.sourceRevision||b.sourceModelSHA256!==settlement.report.sourceModelSHA256||await hashJSON(b)!==s.bindingSHA256||!Number.isFinite(s.settlementM)||s.settlementM<0)fail('Mismatched motion settlement binding');
+    endpoint.settlementM=s.settlementM;
+   }
+   endpoints.push(endpoint);
+  }
+  if(m.frame.nodes.some(n=>n.prescribed?.some(v=>v!==0)||(n.restraints[2]&&!mapped.has(n.id))))fail('Unreviewed vertical restraint or prescribed motion');
+  for(const [parts,axis] of [[m.plates,0],[m.walls,1]])for(const p of parts)for(const n of p.model.nodes)if(n.fixed[axis]&&!p.connections.some(l=>l.surfaceNodeId===n.id&&mapped.has(l.frameNodeId)))fail('Unreviewed surface vertical restraint');
+  const binding={sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,caseModelSHA256:c.result.modelSHA256,conditionSHA256,endpoints};
+  const record={caseId:c.id,status:'incomplete-settlement-motion-input',binding,bindingSHA256:await hashJSON(binding)};
+  if(endpoints.every(q=>q.settlementM!==undefined)){
+   const zero=structuredClone(r);zero.model.footings=[];
+   zero.expectedModelSHA256=await hashJSON(zero.model);
+   const motion=structuredClone(zero);for(const q of endpoints)motion.model.frame.nodes.find(n=>n.id===q.nodeId).prescribed=[0,0,-q.settlementM,0,0,0];
+   motion.expectedModelSHA256=await hashJSON(motion.model);
+   const baseline=await solveMultiSurfaceFramePrescribedMotion(zero),shifted=await solveMultiSurfaceFramePrescribedMotion(motion);
+   const byMember=new Map(baseline.frameMembers.map(x=>[x.id,x]));
+   const members=shifted.frameMembers.map(x=>{const a=byMember.get(x.id);if(!a||a.objectId!==x.objectId)fail('Motion member identity mismatch');return {memberId:x.id,objectId:x.objectId,baseline:a.localEndForces,shifted:x.localEndForces,delta:x.localEndForces.map((v,j)=>v-a.localEndForces[j])};});
+   const reactions=endpoints.map(q=>{const a=baseline.frameNodes.find(n=>n.id===q.nodeId),b=shifted.frameNodes.find(n=>n.id===q.nodeId);return {nodeId:q.nodeId,footingId:q.footingId,objectId:q.objectId,baseline:a.reaction,shifted:b.reaction,delta:b.reaction.map((v,j)=>v-a.reaction[j]),negativeVerticalReaction:b.reaction[2]<0};});
+   Object.assign(record,{status:'fixed-base-motion-sensitivity-only',zeroRequest:zero,motionRequest:motion,baseline,shifted,members,reactions});
+   for(const v of members)for(let i=0;i<12;i++)rows.push({caseId:c.id,memberId:v.memberId,objectId:v.objectId,component:i,unit:[0,1,2,6,7,8].includes(i)?'N':'Nm',baseline:v.baseline[i],shifted:v.shifted[i],delta:v.delta[i],bindingSHA256:record.bindingSHA256});
+  }
+  cases.push(record);
+ }
+ const report={format:'tensorarchitect-footing-settlement-motion-reference',schemaVersion:1,sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,condition,conditionSHA256,cases,rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['Explicit replacement of all centred Winkler supports by fixed vertical motion with identical applied loads. Baseline is fixed-base zero motion, not the original soil result. No spring settlement addition, no contact or geotechnical convergence, no automatic support mapping, no RC design or construction approval. Negative vertical reaction is a warning; never proof of soil tension capacity.']};
+ const content=settlementMotionCSV(rows),file={name:'footing-settlement-motion-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},payload={report,file};
+ return {...payload,motionSHA256:await hashJSON(payload)};
+}
+const settlementMotionKeys=['caseId','memberId','objectId','component','unit','baseline','shifted','delta','bindingSHA256'];
+const settlementMotionCSV=rows=>csv([settlementMotionKeys,...rows.map(r=>settlementMotionKeys.map(k=>r[k]))]);
+export async function verifyFootingSettlementMotionReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);[pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,motionSHA256}=pkg;
+ if(report.format!=='tensorarchitect-footing-settlement-motion-reference'||report.combinationSHA256!==expected.combinationSHA256||report.settlementSHA256!==expected.settlementSHA256||motionSHA256!==expected.motionSHA256||await hashJSON({report,file})!==motionSHA256)throw new RangeError('Stale or mismatched settlement motion reference');
+ if(file.name!=='footing-settlement-motion-reference.csv'||file.content!==settlementMotionCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Settlement motion CSV mismatch');
+ return {motionSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
