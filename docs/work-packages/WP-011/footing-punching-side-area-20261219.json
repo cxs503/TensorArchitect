@@ -617,5 +617,59 @@
       ]
     },
     "pending": "Native complete four-storey two-revision replay, CSV, stale and tamper tests. Solver currently rejects prescribed motions, no settlement feedback implemented; fit is not code tilt or approved design."
+  },
+  "prescribedMotion20261220": {
+    "base": "a79cfdd0583ab19be777bf8faf1423e603d27aae",
+    "main": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+    "claim": 7873792977,
+    "method": "Fixed-base explicit nonzero prescribed frame DOFs; reduced equilibrium Kff uf = Ff - Kfc uc, reactions from complete residual, support work included. Existing default assembly/solve and load combinations retain previous rejection. No simultaneous Winkler foundations; no inference from geotechnical settlement. Reference: https://ceadpx.github.io/finite-element-methods/chapters/05-finite-element-review.html",
+    "actualIsolatedV8": {
+      "checks": 202,
+      "rigidDisplacementErrorM": 5.121012869861858e-18,
+      "rigidEndForceError": 1.8619630282046273e-9,
+      "rigidUnloadedForce": 1.3969838619232178e-9,
+      "differentialCases": [
+        {
+          "loaded": true,
+          "maxDispM": 5.4643789493269423e-17,
+          "maxReactionDifference": 2.3981556296348572e-8,
+          "maxRelativeReactionError": 6.27512169503278e-14,
+          "forceResidual": 3.866980196075278e-15,
+          "momentResidual": 2.5059553795772662e-14,
+          "energyResidual": 8.534681968162515e-15,
+          "structuralEnergyJ": 416.2678459552906,
+          "appliedLoadWorkJ": 21.030000000000012,
+          "prescribedSupportWorkJ": 811.5056919105955,
+          "baseReactionsN": [
+            -359621.429312728,
+            382168.7843174897,
+            -305740.390063663,
+            295193.03505890653
+          ]
+        },
+        {
+          "loaded": false,
+          "maxDispM": 5.5077470362263625e-17,
+          "maxReactionDifference": 2.0721927285194397e-8,
+          "maxRelativeReactionError": 5.479544622540402e-14,
+          "forceResidual": 4.68184755017329e-15,
+          "momentResidual": 2.316492881158181e-14,
+          "energyResidual": 2.0483974853199976e-16,
+          "structuralEnergyJ": 416.2528459552959,
+          "appliedLoadWorkJ": 0,
+          "prescribedSupportWorkJ": 832.5056919105915,
+          "baseReactionsN": [
+            -363621.4293127251,
+            378168.7843174881,
+            -307740.390063663,
+            293193.0350589063
+          ]
+        }
+      ],
+      "environment": "Actual source modules from exact GitHub blobs; ESM imports/exports adapted in isolated V8, JSON clone, UTF-8 and independently self-tested SHA-256 compatibility implementations. Full-row Gaussian elimination shares assembled stiffness, independent solver algorithm not independently generated mesh. No native Node/root CI executed here.",
+      "gitDNS": "Could not resolve host: github.com"
+    },
+    "deliveryFailure": "Initial atomic Git tree preparation stopped because normalized commit response did not expose tree SHA after blobs were created; no branch ref changed. Existing authorized Contents API used with exact per-path old blob and head checks. PR metadata lagged after first write; branch commit and blob readback independently confirmed new head before continuing.",
+    "pending": "Exact native CI including registered wall-plate-frame regression. Two-storey synthetic fixed-base candidate only; no four-storey settlement mapping, soil interaction, engineering acceptance or private project data."
   }
 }
