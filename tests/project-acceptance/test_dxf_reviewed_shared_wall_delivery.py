@@ -366,9 +366,9 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                     def rh(e):return [rt.dxf.handle,e.dxf.handle]
                     rwp=[[rh(a),rh(z)] for a,z in rw];rjp=list(map(rh,rj))
                     md.saveas(mixed_source)
-                    def mixed_admit(prior=None):
-                        h=sha(mixed_source);paths=[];selected=copy.deepcopy(admission['floors'])
-                        if prior is None:
+                    def mixed_admit(prior=None, all_levels=False, retained_only=False):
+                        h=sha(mixed_source);paths=[];selected=[] if retained_only else copy.deepcopy(admission['floors'])
+                        if prior is None or all_levels or retained_only:
                             lv=mixed_base['levels'][1]
                             selected.append({'sourceSHA256':h,'reportSHA256':'','levelId':lv['id'],'elevation':lv['elevation'],'translation':[7,5],'reference':'Synthetic second level','room':{'id':'R2','name':'R2','kind':'office','reference':'Synthetic independent room'},'walls':[{'id':f'R2-W{j}','name':f'R2-W{j}','linePaths':p,'kind':'external','height':3.1,'reference':'Synthetic independent wall'} for j,p in enumerate(rwp)],'openings':[{'id':'R2-D','name':'R2 door','jambLinePaths':rjp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Synthetic independent door'}]})
                         for f in selected:
@@ -464,6 +464,78 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                         for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
                             self.assertFalse(ezdxf.readfile(folder/sheet['dxf']).audit().errors)
                     print('Mixed two-level actual DXF: 3 rooms; 56 -> 64 m2, selected delta 824 CNY, retained level 0')
+                    # Both levels in one controlled revision of the same original receipt.
+                    # The shared room edit remains on level 1; independently extend level 2.
+                    m=ezdxf.readfile(mixed_source)
+                    for e in m.blocks['RETAINED_ROOM']:
+                        if e.dxftype()=='LINE':
+                            for attr in ('start','end'):
+                                x,y,z=getattr(e.dxf,attr);setattr(e.dxf,attr,(x,y+1 if y>=3.99 else y,z))
+                        elif e.dxftype()=='LWPOLYLINE':
+                            e.set_points([(x,y+1 if y>=3.99 else y) for x,y in e.get_points('xy')],format='xy')
+                        elif e.dxftype()=='TEXT':e.dxf.text='20.00 m²'
+                    m.saveas(mixed_source)
+                    self.assertFalse(ezdxf.readfile(mixed_source).audit().errors)
+                    # Revise only the previously retained floor, using the immediate
+                    # receipt from the first partial revision, not the original receipt.
+                    a2,pairs2=mixed_admit(mixed_new,retained_only=True)
+                    successive=root/'mixed-successive'
+                    r=subprocess.run(['node',str(CLI),'--revise',str(mixed_new),sha(mixed_new/'source-map.json'),str(a2),sha(a2),str(successive),*map(str,pairs2)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(r.returncode,0,r.stderr)
+                    impact=json.loads(r.stdout)['revisionImpact']
+                    self.assertEqual(impact['levelIds'],[mixed_base['levels'][1]['id']])
+                    close(next(o for o in impact['objects'] if o['id']=='R2')['quantities']['area']['delta'],4)
+                    m1=json.loads((mixed_new/'source-map.json').read_text());m2=json.loads((successive/'source-map.json').read_text())
+                    self.assertEqual(m2['retainedSourceMapping'],m1['mapping'])
+                    self.assertEqual({x['objectId'] for x in m2['mapping']},{x['objectId'] for x in m1['retainedSourceMapping']})
+                    replay=subprocess.run(['node',str(CLI),'--verify-source-revision-replay',str(mixed_new),sha(mixed_new/'source-map.json'),str(successive),sha(successive/'source-map.json'),str(a2),sha(a2),*map(str,pairs2)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(replay.returncode,0,replay.stderr);self.assertTrue(json.loads(replay.stdout)['drawingReplayVerified'])
+                    for sheet in json.loads((successive/'BIM-drawings-index.json').read_text())['sheets']:
+                        self.assertFalse(ezdxf.readfile(successive/sheet['dxf']).audit().errors)
+                    # A re-pinned manifest with edited retained evidence must fail
+                    # against the independently pinned immediate predecessor.
+                    sm=successive/'source-map.json';saved=sm.read_bytes()
+                    tampered=copy.deepcopy(m2);tampered['retainedSourceMapping'][0]['reference']='tampered retained reference'
+                    try:
+                        sm.write_text(json.dumps(tampered),encoding='utf-8')
+                        failure=subprocess.run(['node',str(CLI),'--verify-revision',str(mixed_new),sha(mixed_new/'source-map.json'),str(successive),sha(sm)],cwd=ROOT,capture_output=True,text=True)
+                        self.assertNotEqual(failure.returncode,0);self.assertIn('Revision retained source mapping mismatch',failure.stderr)
+                    finally:sm.write_bytes(saved)
+                    print('Successive actual CAD revision: formerly retained floor +4 m2, retained-source tamper rejected')
+                    a,pairs=mixed_admit(mixed_old,all_levels=True)
+                    both=root/'mixed-both-levels'
+                    cmd=['node',str(CLI),'--revise',str(mixed_old),sha(mixed_old/'source-map.json'),str(a),sha(a),str(both),*map(str,pairs)]
+                    r=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(r.returncode,0,r.stderr)
+                    impact=json.loads(r.stdout)['revisionImpact']
+                    self.assertIsNone(impact['levelId']);self.assertEqual(set(impact['levelIds']),{l['id'] for l in mixed_base['levels']})
+                    rooms={o['id']:o['quantities']['area'] for o in impact['objects'] if o['category']=='space'}
+                    self.assertEqual(set(rooms),{'R0','R1','R2'})
+                    for room in rooms.values():close(room['delta'],4)
+                    replay=subprocess.run(['node',str(CLI),'--verify-source-revision-replay',str(mixed_old),sha(mixed_old/'source-map.json'),str(both),sha(both/'source-map.json'),str(a),sha(a),*map(str,pairs)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(replay.returncode,0,replay.stderr);self.assertTrue(json.loads(replay.stdout)['drawingReplayVerified'])
+                    for sheet in json.loads((both/'BIM-drawings-index.json').read_text())['sheets']:
+                        self.assertFalse(ezdxf.readfile(both/sheet['dxf']).audit().errors)
+                    # Rebind identical finish scope to the actual new model, not to the
+                    # intermediate single-level revision. No new prices/decisions.
+                    both_options=write('mixed-both-groups.json',json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),g=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),h=await hashJSON(p);for(const group of g)for(const opt of group.kind==='joint'?group.options.rooms:[group.options]){opt.expectedProjectSHA256=h;opt.expectedRevision=p.revision;}console.log(JSON.stringify(g));""",both/'model.json',group_paths[0])))
+                    result=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(both),sha(both/'source-map.json'),str(group_paths[0]),sha(group_paths[0]),str(both_options),sha(both_options)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    group=json.loads(result.stdout)['groupedFinishRevision']
+                    self.assertEqual(group['selectedRoomCount'],3);self.assertEqual(len(group['levels']),2)
+                    self.assertTrue(all(not g['retainedSourceScope'] for g in group['groups']))
+                    floor=next(q for q in group['quantities'] if q['role']=='floor')
+                    close(floor['before'],56);close(floor['after'],68)
+                    self.assertTrue(all(l['selectedScopePriceDelta']>0 for l in group['levels']))
+                    close(group['selectedScopePriceDelta'],sum(l['selectedScopePriceDelta'] for l in group['levels']))
+                    self.assertIsNone(group['wholeProjectBudget']);self.assertFalse(group['engineeringApproved'])
+                    # Omit just one of the shared rooms but still select both levels.
+                    # Full identity coverage must reject, not silently retain part of a selected floor.
+                    partial=json.loads(a.read_text());partial['floors'].pop(1)
+                    bad=write('mixed-partial-multi-revision.json',partial)
+                    r=subprocess.run(['node',str(CLI),'--revise',str(mixed_old),sha(mixed_old/'source-map.json'),str(bad),sha(bad),str(root/'mixed-partial-rejected'),*map(str,pairs[:2]+pairs[4:])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertNotEqual(r.returncode,0);self.assertIn('Revision requires identical reviewed floor identities',r.stderr)
+                    print('Simultaneous actual two-level CAD revision: three rooms each +4 m2; partial selected level rejected')
 
         print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 12 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
 

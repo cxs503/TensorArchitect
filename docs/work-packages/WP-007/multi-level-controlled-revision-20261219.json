@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-19",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7862819347",
+  "developedBase": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "sourceAndTestHead": "3902e37c3c28a5dc8a82c20a8dd701509e253904",
+  "scope": "Controlled simultaneous revision of distinct already admitted floor scopes. Existing single-floor compatibility; full identity and level membership, host, source path, placement, unchanged other objects and external dependency gates preserved. Independent receipt and finish comparison use the selected level set. No geometry inference or professional approval.",
+  "actualChecks": {
+    "fixedHeadGitBlobReadback": [
+      {
+        "path": "dist/core/source-adapters/reviewed-floor-delivery.js",
+        "bytes": 25596,
+        "reportedBlob": "e20b3899060abdacc5a9fcaedc937d36f57ea5a4",
+        "computedBlob": "e20b3899060abdacc5a9fcaedc937d36f57ea5a4",
+        "match": true
+      },
+      {
+        "path": "scripts/project-acceptance/reviewed-floor-delivery.mjs",
+        "bytes": 33822,
+        "reportedBlob": "7669039d82e29558affa360ee34b7c4daa1695ec",
+        "computedBlob": "7669039d82e29558affa360ee34b7c4daa1695ec",
+        "match": true
+      },
+      {
+        "path": "tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py",
+        "bytes": 65323,
+        "reportedBlob": "a298cc30a1025a4c6a4f27362c16b635f697ae69",
+        "computedBlob": "a298cc30a1025a4c6a4f27362c16b635f697ae69",
+        "match": true
+      }
+    ],
+    "editedJavaScriptSyntaxCompilation": "Passed using ECMAScript Function after stripping module imports and export declarations; not native module execution",
+    "nativeGit": "git ls-remote failed exit 128: Could not resolve host: github.com",
+    "nativeRegression": "Not executed in this session; exact CI required",
+    "rootPlanningChecks": "Not executed locally"
+  },
+  "newRegression": {
+    "fixture": "Existing native two-level synthetic DXF, initial 3 rooms; edit/save/reopen both source levels in one transaction",
+    "expectedRoomAreaDeltaM2": [
+      4,
+      4,
+      4
+    ],
+    "expectedSelectedFinishAreaM2": [
+      56,
+      68
+    ],
+    "expected": "Source/drawing replay; actual DXF audit; same-scope grouped finish cost deltas for both revised levels, no whole-project budget; partial selected-floor identity rejected. Existing one-level revision and retained-level zero-delta regression retained.",
+    "status": "Committed assertions, not measured results"
+  },
+  "remaining": "Four-level simultaneous revision with two retained levels, raw CAD topology recovery, full commission and native DWG receiving not claimed. Prior 37 paths/526885 bytes and two controlled replacement deltas remain historical unrecovered ledger; no private input accessed or committed.",
+  "engineeringApproved": false
+}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-19",
+  "scope": "WP-007/016, REQ-003/004/006/028/029, SCN-003/006, #54 #492",
+  "parent": "2cacf6de7db89ddaca9b347bf1290fd335746cbd",
+  "method": "Keep current mapping and quantities scoped to selected levels. Carry forward exact unselected source records from the pinned predecessor; verify object identity and exact inheritance, replay compares retained records. No old source or professional approval revalidated.",
+  "regression": "Existing actual two-level DXF fixture: partial first-level revision then formerly retained second floor +4 m2; independent pair and drawing replay; re-pinned retained-reference tamper must reject. Expectations only; native regression and full CI not yet executed.",
+  "limits": [
+    "Four-floor continuous revision and mixed additive-admission/revision history remain unverified.",
+    "Legacy partial receipts lacking retained bindings require reconstruction from original pinned inputs; never infer them.",
+    "No private input, shared contract, actual commission acceptance or deployment."
+  ]
+}
