@@ -36,6 +36,7 @@ class ProjectedRoomBatch(unittest.TestCase):
         doc = ezdxf.new("R2018")
         doc.header["$INSUNITS"] = 6  # metres, no external unit override
         doc.layers.new("DOORS")
+        doc.layers.new("WINDOWS")
         doc.layers.new("WALL-FACE")
         doc.layers.new("COLUMN-FACE")
         m = doc.modelspace()
@@ -67,7 +68,7 @@ class ProjectedRoomBatch(unittest.TestCase):
         # Real INSERT child path, not a synthetic report record.
         window = doc.blocks.new("WINDOW_FINITE_FACE")
         child = window.add_line((0, 0, 0), (1, 0, 0))
-        insert = m.add_blockref("WINDOW_FINITE_FACE", (7, 4, z))
+        insert = m.add_blockref("WINDOW_FINITE_FACE", (7, 4, z), dxfattribs={"layer": "WINDOWS"})
         bind("window", [insert.dxf.handle, child.dxf.handle], [0])
         rooms = []
         for j, (x, area) in enumerate([(3, 19), (7, 20)]):
@@ -250,6 +251,67 @@ class ProjectedRoomBatch(unittest.TestCase):
             {"layer": "WALL-FACE", "kind": "column"})
         self.assertIn("DXF room replay rejected",
                       self.cli(self.write_json(self.plan_path, self.plan), 1))
+
+
+    def use_declared_openings(self):
+        self.use_declared_layers()
+        for floor in self.plan["floors"]:
+            s = floor["selection"]
+            s["entities"] = []
+            for room in s["rooms"]:
+                room["sourceEntityIds"] = []
+            s["openingBoundaryLayers"] = [
+                {"layer": "doors", "kind": "door"},
+                {"layer": "WINDOWS", "kind": "window", "blockName": "window_finite_face"},
+            ]
+
+    def test_declared_opening_layers_native_batch_and_edit(self):
+        self.use_declared_openings()
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 8)
+        self.assertEqual(result["excluded"], [])
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]], [19, 20] * 4)
+        receipts = result["openingBoundaryLayerSelections"]
+        self.assertEqual([len(r["candidates"]) for r in receipts], [3] * 4)
+        self.assertEqual(len([b for b in result["sourceBindings"] if b.get("kind") == "door"]), 8)
+        windows = [w for r in receipts for w in r["witnesses"] if w["kind"] == "window"]
+        self.assertEqual(len(windows), 4)
+        self.assertTrue(all(len(w["boundaryPath"]) == 2 and len(w["instancePath"]) == 1
+                            for w in windows))
+        self.assertFalse(result["quantityEligible"])
+        self.assertFalse(result["engineeringApproved"])
+        column, label = self.edit_handles[1]
+
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+
+        self.edit(1, "opening-edited.dxf", mutate)
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(revised["summary"]["reviewable"], 8)
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        self.assertEqual(revised["rooms"][1:], result["rooms"][1:])
+
+    def test_declared_opening_layers_hidden_and_ambiguous_block_isolate(self):
+        self.use_declared_openings()
+        self.edit(1, "opening-hidden.dxf", lambda doc: doc.layers.get("DOORS").off())
+        self.rebind(1)
+        self.edit(2, "opening-ambiguous.dxf", lambda doc: doc.blocks.get(
+            "WINDOW_FINITE_FACE").add_line((0, 0, 0), (1, 0.1, 0)))
+        self.rebind(2)
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 4)
+        self.assertEqual(result["selectedRoomCount"], 8)
+        self.assertEqual(len(result["excluded"]), 4)
+        self.assertEqual({r["levelId"] for r in result["rooms"]}, {"L3", "L4"})
+        receipts = result["openingBoundaryLayerSelections"]
+        self.assertEqual([r["status"] for r in receipts],
+                         ["isolated-conflict"] * 2 + ["candidate-pool"] * 2)
+        self.assertTrue(any(p["reason"] == "opening-block-identity-or-contents-ambiguous"
+                            for p in receipts[1]["problems"]))
+        self.assertFalse(result["intakeReady"])
+        self.assertFalse(result["quantityEligible"])
 
 
 if __name__ == "__main__":
