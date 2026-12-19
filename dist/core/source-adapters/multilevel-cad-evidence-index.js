@@ -650,11 +650,11 @@ function isolateCrossLevelNativeReuse(result,bindings,excluded){
  }
  for(const room of result.rooms){
   const issues=affected.get(room.levelId);
-  if(issues){room.sourceEvidenceIssues.push(...issues);room.sourceEvidenceStatus='isolated-conflict'}
+  if(issues){room.sourceEvidenceIssues.push({code:'native-source-reused-across-levels',conflictCount:issues.size});room.sourceEvidenceStatus='isolated-conflict'}
  }
  for(const label of result.labels){
   const issues=affected.get(label.levelId);
-  if(issues){label.conflicts.push(...issues);label.status='isolated-conflict'}
+  if(issues){label.conflicts.push({code:'native-source-reused-across-levels',conflictCount:issues.size});label.status='isolated-conflict'}
  }
  result.summary.reviewable=result.labels.filter(l=>l.status==='reviewable-source-match').length;
  result.summary.isolated=result.labels.filter(l=>l.status==='isolated-conflict').length;
