@@ -1,0 +1,141 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimIssue": 53,
+  "claimComment": 7875475884,
+  "date": "2026-12-20",
+  "scope": "Public synthetic four selected rooms/44, four one-hour intervals, distinct dedicated latent devices. Equivalent mean humidity and representative end-hour temperature, ideal full-contact recirculation cooling with resistance reheat to inlet temperature. No actual coil feedback or installation acceptance.",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "priorHead": "1c1af8df20b9bc4000459a6eaf59bf6a01e03cb6",
+  "testedCandidate": "1d106a5cfff011aa75b3bf6648f1c3164171e5f4",
+  "previousCI": {
+    "runId": 50540070892,
+    "requiredJobs": [
+      "blender-bridge",
+      "platform-plan",
+      "release-staging-policy",
+      "independent-engineering",
+      "verify"
+    ],
+    "conclusion": "success",
+    "publish": "skipped",
+    "cancelledRunId": 50540036744
+  },
+  "recovery": {
+    "git": "git ls-remote failed: Could not resolve host: github.com",
+    "artifactId": 17330708031,
+    "outerSHA256": "288d0743ba8daab327f10179b7fe1c1d3000c6839637a76ad46b2d32331cd5a2",
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "restoredCoreVendorFiles": 587,
+    "matchingDependencyBlobs": {
+      "dist/core/hvac/room-dynamic-moisture-service.js": "3b7b5d7acc31ff88bfbe62ef637923cdf1d9920e",
+      "dist/core/hvac/psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "dist/core/hvac/supply-air-dehumidification-reheat.js": "faa794819afd708f648b15cfc92a83e9ab6a8360",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "dist/core/energy/cooling-performance.js": "7619af349f833fa152fc886a409b230d052a9302"
+    }
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/local-latent.test.mjs",
+    "reproduction": "Run registered tests/hvac/room-condition-air-handoff.test.mjs; native local replay isolated the two appended cases with the existing moisture fixture copied from the fixed prior test file. Root/plan/pr scope gates not run locally.",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 951.188624,
+    "sourceBytes": 8489,
+    "sourceBlob": "97b7ac70a5b0fdafb18a2aab988aea8da6b0a5a3",
+    "appendedTestBytes": 3971,
+    "appendedTestBlob": "a2053e84bfeb1a1bcbca5642f9c2ac7abfdc6b41",
+    "registeredTestBlob": "8b5e968d61034456dff450d338ffeb8336f9d08f",
+    "priorRegisteredTestPreserved": true,
+    "remoteReadback": "source and exact inserted block independently Git-blob hashed and matched local native execution bytes"
+  },
+  "reference": {
+    "method": "Analytic well-mixed humidity storage, interval mean ratio and independent Magnus inversion, dry-air enthalpy difference minus liquid condensate enthalpy, reheat sensible duty and COP accounting.",
+    "engineeringReference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/coils.html",
+    "note": "General context for sensible/latent cooling and reheat, not EnergyPlus execution or equivalence.",
+    "tolerances": "Water and power 1e-9 absolute in fixture; contact temperature 1e-7 C; energy residual 1e-7 W."
+  },
+  "input": {
+    "dryAirKgS": 0.1,
+    "minimumCoilTemperatureC": 0,
+    "maximumReheatKW": 4,
+    "reheatEfficiency": 0.95,
+    "runningAuxiliaryKW": 0.02,
+    "offKW": 0.01,
+    "availableCoolingKW": 4,
+    "cop": 3,
+    "ambientRowsC": [
+      10,
+      30
+    ]
+  },
+  "actual": {
+    "knownRoomHours": 16,
+    "knownElectricRoomHours": 16,
+    "condensateKg": 7.7685366795,
+    "firstHour": {
+      "meanHumidityRatio": 0.00841563124077062,
+      "condensateDemandKg": 0.4543611994112701,
+      "condensateCalculatedKg": 0.4543611994112695,
+      "coilTemperatureC": 9.074786612136675,
+      "coolingDemandKW": 1.429175413180341,
+      "reheatDemandKW": 1.1136130545524494,
+      "unitElectricKWh": 0.47639180439344697,
+      "reheatElectricKWh": 1.1722242679499468,
+      "auxiliaryElectricKWh": 0.02,
+      "totalElectricKWh": 1.6686160723433938,
+      "waterResidualKg": -6.106226635438361e-16,
+      "energyResidualW": 2.2737367544323206e-13
+    },
+    "independentFirstHour": {
+      "condensateKg": 0.45436119941126984,
+      "coilTemperatureC": 9.074786612136677,
+      "coolingKW": 1.4291754131803411,
+      "reheatKW": 1.1136130545524496
+    },
+    "latentElectricKWh": 26.18911832401774,
+    "combinedSelectedElectricKWh": 26.50911832401774,
+    "csvRows": 16,
+    "csvBytes": 9206
+  },
+  "negativeCases": {
+    "oneDeviceCoolingCapacity4ToPoint1KW": {
+      "unmetDutyRoomHours": 4,
+      "knownElectricRoomHours": 12,
+      "knownLatentElectricKWh": 19.641838743013306,
+      "completeLatent": null,
+      "combined": null,
+      "independentRowsUnchanged": true
+    },
+    "missingGenerationSecondHour": {
+      "knownElectricRoomHours": 13,
+      "combined": null
+    },
+    "missingReheatEfficiency": {
+      "knownElectricRoomHours": 12
+    },
+    "zeroReheatCapacity": {
+      "unmetDutyRoomHours": 4
+    },
+    "wrongEquipmentIdentity": "rejected",
+    "staleReceipt": "rejected"
+  },
+  "limitations": [
+    "Conditional equivalent-duty feasibility only; failed coil capacity does not feed back into the source isolated moisture state, and condensate calculated is requested duty not delivered operation.",
+    "No latent recovery, within-hour coil control, fan heat, shared plant, whole-building annual calculation, geometry/port coordination or manufacturer data.",
+    "No root test registration change, no merge or deployment, no real project approval. Historical missing ZIPs not recovered in this round."
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
