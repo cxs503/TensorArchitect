@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-19",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseSHA": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "claim": 7867520829,
+  "scope": "Public synthetic four-floor air service to bounded cooling unit and resistance reheat. Explicit hourly calendar, exclusive component boundaries; not dynamic simulation or whole-building carbon.",
+  "archive": {
+    "artifactId": 17308969563,
+    "sourcePR": 505,
+    "sha256": "b82766e8d333e1397bffa736d5278e6d303f29627032ddd4d92bc9b3cb4c6730",
+    "zipCRC": "pass",
+    "extractedCoreAndVendorFiles": 373
+  },
+  "execution": {
+    "runtime": "native Node 22.16.0",
+    "command": "node --test tests/hvac/room-condition-air-handoff.test.mjs",
+    "localScope": "Exact original fixture prefix plus two new appended cases; original seven test cases not rerun locally. Remote test preserves entire original file and appends exact new cases. Full root/plan not locally executed.",
+    "firstRun": {
+      "passed": 0,
+      "failed": 2,
+      "reason": "ReferenceError yearUTC is not defined in new result assembly; fixed to yearUTC:year before push."
+    },
+    "finalRun": {
+      "passed": 2,
+      "failed": 0,
+      "durationMs": 5900.952086
+    },
+    "fixturePrefixBlob": "14dc08ebad0c5d228df6975c785ed2b9c0e289aa",
+    "localTestBlob": "b7cf7097e8da632ac8069acc3cb7050f91935aa3",
+    "appendBlob": "0dad7cf270c692c4cb1cfbd38562795e3730c177",
+    "originalTestBlob": "ba8a2a9e810e3678ed92937d7405c89d5986e6ec",
+    "remoteTestBlob": "ecd87970590d2ca99bb0aef10aea4d13f03ad333",
+    "executedSourceBlobs": {
+      "dist/core/energy/cooling-performance.js": "7619af349f833fa152fc886a409b230d052a9302",
+      "dist/core/energy/room-air-cooling-duty.js": "02bbb134dd4d09811b244ffa201c1ee888840303"
+    },
+    "verifiedDependencyBlobs": {
+      "dist/core/hvac/room-condition-air-handoff.js": "811cc129091604d9069fbab4510cfb8d45a273db",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/hvac/room-condition-batch.js": "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+      "dist/core/project-tasks/room-air-system-production.js": "540b7b92cedeb8b2a2453d547e03fb16b84ff947",
+      "dist/core/hvac/room-fan-coil-delivery.js": "3388e8cba3f0af542a0025d10a95b2798900fa01",
+      "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    }
+  },
+  "independentReference": {
+    "rooms": 44,
+    "floors": 4,
+    "ambientC": 32,
+    "capacityKW": 208,
+    "capacityFormula": "220-(T-20)",
+    "copFormula": "4-.03*(T-20)+.8*p+.01*(T-20)*p",
+    "reheatEfficiency": 0.95,
+    "relativeOrAbsoluteTolerance": 1e-8,
+    "conditions": [
+      {
+        "condition": "base",
+        "outdoorFraction": 0.2,
+        "coolingKW": 163.34073692293336,
+        "reheatKW": 29.780086494233856,
+        "condensateKgS": 0.028893847079972668,
+        "cop": 4.362468644082205,
+        "coolingElectricKW": 37.44227185323361,
+        "reheatElectricKW": 31.347459467614588,
+        "auxiliaryKW": 0.2,
+        "totalKW": 68.98973132084821
+      },
+      {
+        "condition": "peak",
+        "outdoorFraction": 0.3,
+        "coolingKW": 173.50143864927549,
+        "reheatKW": 29.780086494233856,
+        "condensateKgS": 0.031810426753193136,
+        "cop": 4.407410209410258,
+        "coolingElectricKW": 39.3658476079292,
+        "reheatElectricKW": 31.347459467614588,
+        "auxiliaryKW": 0.3,
+        "totalKW": 71.01330707554378
+      }
+    ],
+    "calendar": {
+      "yearUTC": 2028,
+      "hours": 8784,
+      "hoursPerCondition": 4392,
+      "coolingElectricKWh": 337341.2606734869,
+      "reheatElectricKWh": 275356.0839635395,
+      "auxiliaryKWh": 2195.9999999999754,
+      "totalElectricKWh": 614893.3446369992,
+      "csvBytes": 3092258,
+      "csvDataRows": 8784
+    },
+    "negatives": {
+      "yearUTC": 2027,
+      "capacityKW": 170,
+      "metHours": 4380,
+      "unmetHours": 4380,
+      "knownCoolingHours": 8760,
+      "knownCoolingSubtotalKWh": 321432.3770566758,
+      "knownCompleteHours": 4380,
+      "knownCompleteSubtotalKWh": 296320.7758406662,
+      "completeAnnualTotal": null,
+      "missingHourAndAuxiliary": {
+        "knownCoolingHours": 8759,
+        "knownCompleteHours": 0,
+        "completeAnnualTotal": null
+      },
+      "staleReceiptRejected": true,
+      "wrongBIMDeviceRejected": true
+    }
+  },
+  "rootRegistration": "Existing tests/mep-system-design.test.mjs explicitly imports room-condition-air-handoff.test.mjs; no root change.",
+  "reference": "EnergyPlus Engineering Reference 26.2 coils section describes performance curves for temperature and part-load effects; existing TensorArchitect interpolation reused, not an EnergyPlus execution. https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/coils.html",
+  "limitations": [
+    "Steady-state summer duty repeated for synthetic calendar, not climate-specific annual demand. No assumed off state; no inferred reheat/condensate service after capacity failure.",
+    "Unit running electric input includes the explicit table boundary; declared auxiliary and resistance-reheat source not manufacturer verified. Separate BIM identities not physical installation or connections.",
+    "This produces a cooling component account and replayed editable CSV; joint heating/fan/photovoltaic/carbon ledger, dynamic loads, manufacturer selection, complete drawings, commercial software receiving and engineering acceptance remain outstanding.",
+    "No merge, deployment or shared changes by specialist; full exact-source CI required."
+  ]
+}
