@@ -115,7 +115,8 @@ def replay(plan_path, expected_sha):
         # presented as the SHA256 of the original CAD file or an external signature.
         report_bytes = json.dumps(report, ensure_ascii=True, allow_nan=False,
                                   sort_keys=True, separators=(",", ":")).encode("utf-8")
-        receipts.append({"levelId": level, "sourceSHA256": expected_source,
+        receipts.append({"levelId": level, "frameId": selected["frameId"],
+                         "elevationM": selected["elevationM"], "sourceSHA256": expected_source,
                          "sourceBytes": report["sourceBytes"],
                          "projectionEvidenceSHA256": expected_projection,
                          "unitEvidenceSHA256": unit_sha,
@@ -266,6 +267,8 @@ def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
         labels = [l for l in result["labels"] if l["candidateRoomId"] == rid]
         if (not target or not receipt or level not in levels or
                 target["levelId"] != level or binding["levelId"] != level or
+                room["frameId"] != receipt["frameId"] or
+                abs(levels[level]["elevation"] - receipt["elevationM"]) > COMPARE_M or
                 room["sourceEvidenceStatus"] != "reviewable-source-evidence" or
                 recovery.get("status") != "candidate-only" or
                 len(labels) != 1 or labels[0]["status"] != "reviewable-source-match" or
