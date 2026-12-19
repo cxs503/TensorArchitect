@@ -1,10 +1,10 @@
-import {checkJSON,plain,text,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,text,hashJSON,csv,sha256,utf8,json,validateFileNames} from '../production-data.js';
 import {optimizeHourlyTerminalFanModes} from './terminal-fan-mode-optimization.js';
 
 /** This records the actual comparator and delivered service; does not certify
  * supplied schedules, outdoor-air delivery, operating patterns or actual savings. */
 export async function compareTerminalFanSchedules(input){
- checkJSON(input);plain(input,['fanInput','baselineScheduleName','baselineScheduleSource','scenarioSource'],'风机时序比较');
+ checkJSON(input);input=structuredClone(input);plain(input,['fanInput','baselineScheduleName','baselineScheduleSource','scenarioSource'],'风机时序比较');
  const {fanInput}=input,baselineScheduleName=text(input.baselineScheduleName,'基准运行表名称',250),baselineScheduleSource=text(input.baselineScheduleSource,'基准运行表来源',1500),scenarioSource=text(input.scenarioSource,'公共场景范围',1500);
  const result=optimizeHourlyTerminalFanModes(fanInput),modeFlows=new Map(result.modeResults.map(m=>[m.modeId,m.flows]));
  const rows=result.rows.map(r=>({hourIndex:r.hourIndex,demandSource:r.demandSource,required:r.requiredFlowsM3S,
@@ -34,4 +34,23 @@ export async function compareTerminalFanSchedules(input){
   comparableOnMinimumRequestedSupply:result.comparable,identicalModeledTerminalDelivery,broaderServiceEquivalenceEstablished:false,
   modeledDifferenceKWh:result.savingsKWh,modeledDifferenceFraction:result.savingsFraction,readyForConstruction:false,engineeringApproved:false,
   rows,rowCSV,energyCSV};
+}
+
+/** Editable yearly reports with a replay receiver. Same bytes are a technical
+ * receiving check, not evidence of field operation or CAD acceptance. */
+export async function buildTerminalFanReviewPackage(input){
+ const report=await compareTerminalFanSchedules(input);
+ const {rows,rowCSV,energyCSV,...summary}=report;
+ const files=[{name:'terminal-hourly.csv',content:rowCSV},{name:'fan-hourly.csv',content:energyCSV},{name:'summary.json',content:json({...summary,hourCount:rows.length})}];
+ const manifest={format:'tensorarchitect-terminal-fan-review-package',schemaVersion:1,yearUTC:report.yearUTC,engineeringApproved:false,files:await Promise.all(files.map(async f=>({name:f.name,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})))};
+ files.push({name:'manifest.json',content:json(manifest)});
+ checkJSON(files);return {manifest,files};
+}
+export async function verifyTerminalFanReviewPackage({input,files}){
+ checkJSON(files);if(!Array.isArray(files))throw new TypeError('files array required');
+ for(const f of files){plain(f,['name','content'],'received file');if(typeof f.name!=='string'||typeof f.content!=='string')throw new TypeError('received text file required');}
+ validateFileNames(files);
+ const received=new Map(files.map(f=>[f.name,f.content])),expected=await buildTerminalFanReviewPackage(input);
+ if(received.size!==expected.files.length||expected.files.some(f=>received.get(f.name)!==f.content))throw new Error('annual fan review package differs from exact replay');
+ return {status:'verified-exact-replay',yearUTC:expected.manifest.yearUTC,fileCount:received.size,engineeringApproved:false};
 }
