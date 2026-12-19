@@ -232,3 +232,36 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   console.log('dynamic terminal capacity gap',JSON.stringify({capacityBlock:r.capacityBlock,coverage:r.thermalCoverage,summary:r.summary,disabledCoverage:o.thermalCoverage}));
  });
 }
+
+// WP-012 dedicated net sensible heat pump, using real room and dynamic solver interfaces.
+{
+ const {createBimDemoProject}=await import('../../dist/core/bim-model.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildDynamicRoomHeatingService:run,verifyDynamicRoomHeatingService:verify,buildDynamicRoomHeatingSchedule:schedule}=await import('../../dist/core/energy/room-dynamic-heating-service.js');
+ const source='synthetic explicit net heating capacity and RC boundary';
+ async function fixture(hours=4){
+  const project=createBimDemoProject({id:'synthetic-dynamic-heating',floorCount:4}),selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const steps=Array.from({length:hours},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:[],solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:{setpointC:20,capacityW:null},cooling:{setpointC:null,capacityW:0},source}))}));
+  const dynamicInput={project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-rc-heating',name:'Four-level sensible heat pump subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(hours)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:30,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:3,temperatureToleranceC:0.04,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows:[],solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map(s=>({hourUTC:s.start,temperatureC:0}))}};
+  const terminals=selected.map((s,i)=>{const e=project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId);return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,objectId:e.id,boundary:'dedicated-room-net-sensible-heat-pump-all-auxiliary-input',source,waterC:40,equipment:{source,powerBoundary:'running-unit-electric-excludes-external-auxiliary',ambientC:[0,10],waterC:[35,45],fractions:[0.1,1],grid:Array.from({length:2},()=>Array.from({length:2},()=>({capacityKW:3,cop:[3,3]}))),offKW:0.01,auxiliaryKW:0.02,auxiliarySource:source}};});
+  return {dynamicInput,terminals};
+ }
+ const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+ test('dynamic dedicated heating capacity affects room state and actual electricity',async()=>{
+  const x=await fixture(),r=await run(x);assert.equal(r.thermalCoverage.expectedRooms,44);assert.equal(r.thermalCoverage.boundRooms,4);assert.equal(r.summary.allSelectedHeatingServiceMet,true);near(r.summary.completeSelectedElectricKWh,16*(2/3+0.02));assert.ok(r.hourly.every(h=>Math.abs(h.endTemperatureC-20)<1e-6));
+  const changed=structuredClone(x);for(const b of changed.terminals)for(const row of b.equipment.grid)for(const cell of row)cell.capacityKW=1;
+  await assert.rejects(verify(changed,r),/stale or altered/);const g=await run(changed);assert.equal(g.summary.allSelectedHeatingServiceMet,false);near(g.summary.completeSelectedElectricKWh,16*(1/3+0.02));near(g.hourly[0].endTemperatureC,10+10*Math.exp(-1),0.04);assert.ok(g.hourly.every(h=>h.heatingUnmetHours>0));
+  const exported=await schedule(changed,g);assert.equal(exported.hourlyCSV.trim().split('\n').length,17);assert.equal(g.buildingEnergyVerified,false);assert.equal(g.engineeringApproved,false);
+  console.log('dynamic heating service',JSON.stringify({base:r.summary,revised:g.summary,firstTemperature:g.hourly[0].endTemperatureC,analytic:10+10*Math.exp(-1),csvBytes:new TextEncoder().encode(exported.hourlyCSV).length}));
+ });
+ test('dynamic heating gaps preserve state prefix and unknown electricity remains unknown',async()=>{
+  const x=await fixture(),base=await run(x);x.dynamicInput.weather.records[2].temperatureC=-1;const r=await run(x);assert.equal(r.thermalCoverage.weatherKnownHours,4);assert.equal(r.thermalCoverage.usableHours,2);assert.equal(r.summary.knownElectricRoomHours,8);assert.equal(r.summary.completeSelectedElectricKWh,null);near(r.summary.knownElectricKWh,8*(2/3+0.02));assert.deepEqual(r.hourly,base.hourly.slice(0,8));
+  const off=structuredClone(x);for(const c of off.dynamicInput.thermalInput.steps[2].zoneControls)c.heating={setpointC:null,capacityW:0};const o=await run(off);assert.equal(o.capacityBlock,undefined);assert.equal(o.thermalCoverage.usableHours,4);near(o.hourly.slice(8,12).reduce((s,h)=>s+h.electricKWh,0),0.04);
+  const low=await fixture(1);for(const b of low.terminals)b.equipment.fractions=[0.9,1];const l=await run(low);assert.equal(l.summary.knownElectricRoomHours,0);assert.equal(l.summary.completeSelectedElectricKWh,null);assert.ok(l.hourly.every(h=>h.status==='part-load-not-covered'&&Math.abs(h.endTemperatureC-20)<1e-6));
+  const bad=await fixture(1);bad.terminals[0].objectId=bad.terminals[1].objectId;await assert.rejects(run(bad),/same-level mechanical equipment|unique dedicated/);
+  const tampered=structuredClone(r);tampered.hourly[0].electricKWh=0;await assert.rejects(verify(x,tampered),/stale or altered/);
+  console.log('dynamic heating gap',JSON.stringify({coverage:r.thermalCoverage,block:r.capacityBlock,summary:r.summary,off:o.summary,low:l.summary}));
+ });
+}
