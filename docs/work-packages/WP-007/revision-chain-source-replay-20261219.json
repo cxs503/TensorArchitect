@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-19",
+  "base": "7b401ad2636e9451dad7ac5791d1f450fbfcc35a",
+  "scope": "WP-007/016 REQ-003/004/006/028/029 SCN-003/006",
+  "prior": {
+    "pr": 499,
+    "mainRun": 50474190498,
+    "mainJob": 155742370578,
+    "nativeTests": 204,
+    "seconds": 62.937,
+    "softwareTestsPassed": 2857,
+    "softwareTestsFailed": 0,
+    "nativeDwgValidator": "passed",
+    "fourLevelRevision": "three rooms each +4 m2; retained levels 2 and 4; skipped and tampered rejected"
+  },
+  "newCapability": {
+    "command": "--verify-source-revision-chain-from-base BASE BASE_SHA PLAN PLAN_SHA",
+    "method": "reuse receipt revision chain and original source replay for each separately pinned stage",
+    "planSchemaVersion": 1,
+    "negativeTests": [
+      "wrong plan SHA256",
+      "swapped stage admission",
+      "missing original source"
+    ],
+    "scope": "initial admission followed by controlled revisions; deterministic replay only"
+  },
+  "checks": {
+    "syntax": "passed V8 syntax only",
+    "nativeExecution": "pending exact CI",
+    "planning": "pending exact CI"
+  },
+  "originalCADInterpretationRevalidated": false,
+  "engineeringApproved": false
+}

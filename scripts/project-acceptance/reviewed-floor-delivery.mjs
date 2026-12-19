@@ -229,6 +229,34 @@ async function verifyRevisionChainFromBase(baseFile,baseSHA,pairs){
   }
   return {projectId:first.summary.projectId,revision:stages.at(-1).revision,initialBaseSHA256:baseSHA,revisionChainVerified:true,stages,sourceBoundObjects:latest.size,latestSourceMapByObject:[...latest].map(([objectId,sourceMapSHA256])=>({objectId,sourceMapSHA256})),originalSourcesRevalidated:false,professionalRecalculationExecuted:false,engineeringApproved:false};
 }
+// Reconstruct every stage from its separately pinned original bytes. This
+// verifies deterministic native admission and drawing replay, not independent
+// interpretation of the CAD or any professional approval.
+async function verifySourceRevisionChainFromBase(baseFile,baseSHA,planFile,planSHA){
+  require(digest(planSHA)&&(await fs.lstat(planFile)).isFile(),'Expected regular source replay plan and SHA256');
+  const bytes=await fs.readFile(planFile);
+  require(await sha256(bytes)===planSHA,'Source replay plan SHA256 mismatch');
+  const plan=JSON.parse(bytes.toString('utf8'));
+  const nonempty=v=>typeof v==='string'&&v.trim().length>0;
+  require(plan&&plan.schemaVersion===1&&Array.isArray(plan.stages)&&plan.stages.length>=2,'Source replay plan requires an admission and at least one revision');
+  for(const s of plan.stages){
+    require(s&&nonempty(s.dir)&&digest(s.sourceMapSHA256)&&nonempty(s.admission)&&digest(s.admissionSHA256)&&Array.isArray(s.inputs)&&s.inputs.length>0&&s.inputs.every(x=>x&&nonempty(x.source)&&nonempty(x.report)),'Invalid source replay stage');
+  }
+  const stages=plan.stages;
+  const chain=await verifyRevisionChainFromBase(baseFile,baseSHA,stages.flatMap(s=>[s.dir,s.sourceMapSHA256]));
+  const replayStages=[];
+  for(let i=0;i<stages.length;i++){
+    const s=stages[i],prior=i===0?null:stages[i-1];
+    let previousMap=null;
+    if(prior){
+      previousMap=await fs.readFile(path.join(prior.dir,'source-map.json'),'utf8');
+      require(await sha256(previousMap)===prior.sourceMapSHA256,'Replay previous source map changed');
+    }
+    const replay=await verifySourceReplay(s.dir,s.sourceMapSHA256,prior?path.join(prior.dir,'model.json'):baseFile,s.admission,s.admissionSHA256,s.inputs.flatMap(x=>[x.source,x.report]),previousMap);
+    replayStages.push({kind:chain.stages[i].kind,revision:chain.stages[i].revision,sourceMapSHA256:s.sourceMapSHA256,sourcePairs:replay.sourcePairs,drawingReplayFiles:replay.drawingReplayFiles,roomEvidenceCount:replay.roomEvidenceCount,sourceEvidenceSHA256:replay.sourceEvidenceSHA256});
+  }
+  return {...chain,sourceReplayPlanSHA256:planSHA,sourceRevisionChainReplayVerified:true,replayStages,originalCADInterpretationRevalidated:false,engineeringApproved:false};
+}
 // CAD revisions. Rebinding the options is a new decision, never inherited approval.
 async function verifyFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,oldOptionsSHA,newOptions,newOptionsSHA){
   const {receipt,before,after}=await verifyRevision(oldDir,oldSHA,newDir,newSHA,true);
@@ -378,7 +406,10 @@ async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOption
 }
 
 const args=process.argv.slice(2);
-if(args[0]==='--verify-revision-chain-from-base'){
+if(args[0]==='--verify-source-revision-chain-from-base'){
+  require(args.length===5,'Usage: --verify-source-revision-chain-from-base BASE BASE_SHA PLAN PLAN_SHA');
+  console.log(JSON.stringify(await verifySourceRevisionChainFromBase(...args.slice(1))));
+}else if(args[0]==='--verify-revision-chain-from-base'){
   require(args.length>=7&&args.length%2===1,'Usage: --verify-revision-chain-from-base BASE BASE_SHA ADMISSION_DIR SHA REVISION_DIR SHA [DIR SHA ...]');
   console.log(JSON.stringify(await verifyRevisionChainFromBase(args[1],args[2],args.slice(3))));
 }else if(args[0]==='--verify-chain-from-base'){
