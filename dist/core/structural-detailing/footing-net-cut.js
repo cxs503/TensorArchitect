@@ -74,3 +74,63 @@ export async function buildFootingNetCutHandoff(combination,expected,assignments
  const content=csv([keys,...records.flatMap(v=>v.actions.map(a=>keys.map(k=>Object.hasOwn(a,k)?a[k]:v[k])))]);
  return {format:'tensorarchitect-footing-net-cut-handoff',schemaVersion:1,sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,pressureSHA256:await hashJSON(pressure),ledgerSHA256:await hashJSON(ledgers),coverage,records,file:{name:'footing-net-cuts.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['Rectangular full-contact static resultants only. Uniform downward load represented by exact centred node force; no inferred self-weight, load factor, or cut position. Signed face, shear cut and outside-perimeter vertical resultant and first moments about footing centre; not an eccentric punching stress or code capacity check. No anchorage, bearing, settlement, overturning, construction or quantity approval.']};
 }
+
+/** GB50007-2011 5.2.1/5.2.2, rectangular fully compressed affine GROSS
+ * pressure only. Corrected bearing characteristic value is reviewed input,
+ * not inferred from spring stiffness. Not a geotechnical approval. */
+export function evaluateFootingBearingPressure(L,B,corners,grossReactionN,correctedBearingPa){
+ const reject=m=>{throw new RangeError(m);};
+ const positive=v=>Number.isFinite(v)&&v>0;
+ if(![L,B,grossReactionN,correctedBearingPa].every(positive)||!Array.isArray(corners)||corners.length!==4||!corners.every(positive))reject('Positive gross full-contact bearing inputs required');
+ const areaM2=L*B,meanPa=corners.reduce((a,b)=>a+b,0)/4,maxPa=Math.max(...corners),minPa=Math.min(...corners);
+ if(Math.abs(corners[0]+corners[3]-corners[1]-corners[2])>1e-10*maxPa)reject('Affine gross pressure required');
+ const recoveredReactionN=meanPa*areaM2;
+ if(!positive(recoveredReactionN)||Math.abs(recoveredReactionN-grossReactionN)>1e-8*Math.max(1,recoveredReactionN,grossReactionN))reject('Gross bearing resultant mismatch');
+ const maxLimitPa=1.2*correctedBearingPa,meanRatio=meanPa/correctedBearingPa,maxRatio=maxPa/maxLimitPa;
+ if(![maxLimitPa,meanRatio,maxRatio].every(positive))reject('Nonfinite bearing limit or ratio');
+ return {areaM2,grossReactionN,recoveredReactionN,meanPa,maxPa,minPa,correctedBearingPa,maxLimitPa,meanRatio,maxRatio,meanWithinLimit:meanRatio<=1,maxWithinLimit:maxRatio<=1,status:meanRatio<=1&&maxRatio<=1?'within-two-bearing-limits':'exceeds-bearing-limit',engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+const bearingKeys=['footingId','objectId','caseId','status','meanPa','maxPa','minPa','correctedBearingPa','maxLimitPa','meanRatio','maxRatio','bindingSHA256'];
+const bearingCSV=rows=>csv([bearingKeys,...rows.map(r=>bearingKeys.map(k=>r[k]??''))]);
+
+/** Separate characteristic-combination bearing reference; never substitute
+ * a factored strength combination or the net RC pressure for gross pressure. */
+export async function buildFootingBearingReference(combination,expected,assignments,ledgers,conditions){
+ for(const v of [combination,expected,assignments,ledgers,conditions])checkJSON(v);
+ [combination,expected,assignments,ledgers,conditions]=[combination,expected,assignments,ledgers,conditions].map(v=>structuredClone(v));
+ if(!Array.isArray(conditions))throw new RangeError('Explicit bearing conditions array required');
+ const feet=combination.results[0].request.model.footings??[],byId=new Map(feet.map(f=>[f.id,f])),byCase=new Map(combination.results.map(e=>[e.id,e]));
+ unique(conditions.map(c=>JSON.stringify([c.footingId,c.caseId])),'Bearing condition identity');
+ for(const c of conditions){
+  plain(c,['footingId','objectId','caseId','caseModelSHA256','combinationSHA256','correctedBearingPa','loadBasis','grossGravityComplete','source'],'Bearing condition');
+  text(c.source,'Reviewed geotechnical value and characteristic load source',4000);
+  if(!byId.has(c.footingId)||byId.get(c.footingId).objectId!==c.objectId||!byCase.has(c.caseId)||c.caseModelSHA256!==byCase.get(c.caseId).result.modelSHA256||c.combinationSHA256!==expected.combinationSHA256)throw new RangeError('Stale or unknown bearing conditions');
+  if(c.loadBasis!=='reviewed-characteristic-combination'||c.grossGravityComplete!==true||!Number.isFinite(c.correctedBearingPa)||c.correctedBearingPa<=0)throw new RangeError('Reviewed characteristic combination, complete gross gravity and corrected bearing value required');
+ }
+ const net=await buildFootingNetCutHandoff(combination,expected,assignments,ledgers),netSHA256=await hashJSON(net),rows=[];
+ for(const item of net.coverage){
+  const row={footingId:item.footingId,objectId:item.objectId,caseId:item.caseId,status:item.status};
+  const q=net.records.find(v=>v.footingId===item.footingId&&v.caseId===item.caseId),c=conditions.find(v=>v.footingId===item.footingId&&v.caseId===item.caseId);
+  if(q&&!c)row.status='missing-reviewed-bearing-conditions';
+  if(q&&c){
+   const f=byId.get(item.footingId),result=evaluateFootingBearingPressure(f.lengthM,f.widthM,q.grossCornersPa,q.grossReactionN,c.correctedBearingPa);
+   const binding={sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,caseModelSHA256:c.caseModelSHA256,footingId:f.id,objectId:f.objectId,caseId:c.caseId,netSHA256,conditionSHA256:await hashJSON(c)};
+   Object.assign(row,result,{condition:c,grossCornersPa:q.grossCornersPa,binding,bindingSHA256:await hashJSON(binding)});
+  }
+  rows.push(row);
+ }
+ const report={format:'tensorarchitect-footing-bearing-reference',schemaVersion:1,sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,netSHA256,conditionsSHA256:await hashJSON(conditions),rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['GB50007-2011 5.2.1/5.2.2 full-contact rectangular gross pressure reference only. Reviewed characteristic combination and complete gross gravity required; corrected bearing characteristic value is explicit, not a spring modulus. Depends on existing reviewed net-cut/column mapping. No correction calculation, weak underlying layer, partial contact, settlement, sliding, overturning, geotechnical or construction approval.']};
+ const content=bearingCSV(rows),file={name:'footing-bearing-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)};
+ const payload={report,file};
+ return {...payload,bearingSHA256:await hashJSON(payload)};
+}
+
+export async function verifyFootingBearingReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ [pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,bearingSHA256}=pkg;
+ if(report.format!=='tensorarchitect-footing-bearing-reference'||report.combinationSHA256!==expected.combinationSHA256||bearingSHA256!==expected.bearingSHA256||await hashJSON({report,file})!==bearingSHA256)throw new RangeError('Stale or mismatched bearing reference');
+ if(file.name!=='footing-bearing-reference.csv'||file.content!==bearingCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Bearing CSV mismatch');
+ return {bearingSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
