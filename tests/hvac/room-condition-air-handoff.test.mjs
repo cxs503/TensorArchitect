@@ -105,3 +105,49 @@ test('capacity-limited candidate keeps compressor electricity, unknown reheat, m
  x.conditionIdsByHour[0]=null;x.conditions.shift();const m=await annualCool(x);assert.equal(m.totals.coolingElectricKWh.knownHours,8759);assert.equal(m.totals.totalElectricKWh.knownHours,0);assert.equal(m.totals.totalElectricKWh.knownSubtotalKWh,null);assert.equal(m.hourly[0].coolingElectricKWh,null);assert.equal(m.conditions[0].reason,'missing-auxiliary-duty');console.log('cooling negative reference',JSON.stringify({capacityLimited:z.coverage,totals:z.totals,missing:m.coverage,missingTotals:m.totals}));
  const bad=structuredClone(x);bad.binding.coolingObjectId='fan';await assert.rejects(()=>annualCool(bad),/distinct/);const wrong=structuredClone(x);wrong.airHandoffInput.airConditions[0].airInput.outdoorFraction=.3;await assert.rejects(()=>annualCool(wrong),/stale/);
 });
+
+// WP-012: one current fan/air receipt, heating plant and cooling/reheat ledger.
+import {buildRoomHydronicHeatingHandoff} from '../../dist/core/energy/room-hydronic-heating-handoff.js';
+import {buildRoomConditionAnnualFanAccount} from '../../dist/core/hvac/room-condition-fan-handoff.js';
+import {accountRoomHeatingAnnualCarbon,buildRoomHeatingAnnualCarbonPackage,verifyRoomHeatingAnnualCarbonPackage} from '../../dist/core/energy/room-heating-annual-carbon.js';
+async function allHVACFixture(year){
+ const c=await coolingFixture(year),f=c.airHandoffInput.fanHandoffInput,p=structuredClone(f.batchInput.project),systemId='SYS-HEATING';
+ p.bim.systems.push({id:systemId,name:systemId,discipline:'mechanical',description:S});
+ for(const [i,id] of ['hcoil','hpump','hsource'].entries())p.bim.elements.push({id,name:id,category:'equipment',levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'box',x:5+i,y:2,z:1,width:.4,depth:.4,height:.4,rotation:0}});
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);
+ Object.assign(f.batchInput,{project,expectedProjectSHA256});f.batchReceipt=await buildRoomConditionBatch(f.batchInput);
+ for(const v of f.fanConditions)Object.assign(v.fanInput,{project,expectedProjectSHA256});
+ c.airHandoffReceipt=await solve(c.airHandoffInput);
+ const fan={handoffInput:f,yearUTC:year,systemId:'SYS-AIR',fanObjectId:'fan',scheduleSource:S,conditionIdsByHour:[...c.conditionIdsByHour],driveConditions:['base','peak'].map(conditionId=>({conditionId,efficiency:.9,source:S}))};
+ const rooms=project.spaces.map(r=>({spaceId:r.id,temperatureC:20,relativeHumidity:.5,stateSource:S,boundaries:[{id:'outside',conductanceWK:10,temperatureC:0,source:S}],internalSensibleW:0,moistureKgS:0,loadSource:S}));
+ const batchInput={project,expectedProjectSHA256,conditions:[{conditionId:'heat',conditionSource:S,supply:null,rooms},{conditionId:'idle',conditionSource:S,supply:null,rooms:rooms.map(r=>({...structuredClone(r),boundaries:[{...r.boundaries[0],temperatureC:20}]}))}]};
+ const plant={basis:'single-coil-regulated-loop-electric-heat-pump',coil:{airCpJKgK:1000,waterCpJKgK:4180,maxWaterMassFlowKgS:.8,uaWK:1500,airSource:S,waterSource:S,uaSource:S},fluid:{densityKgM3:998,source:S},pump:{network:{terminalDifferentialPa:20000,quadraticPaPerFlowSquared:2e10,source:S},equipment:{curve:[.000001,.002].map(flowM3S=>({flowM3S,maximumDifferentialPa:100000,wireToWaterEfficiencyAtRequiredDuty:.6})),curveSource:S,runningAuxiliaryW:2,offStandbyW:3,availableElectricW:500,electricSource:S}},heatPump:{source:S,powerBoundary:'running-unit-electric-excludes-external-auxiliary',ambientC:[-10,10],waterC:[40,60],fractions:[.05,1],grid:[-10,10].map(()=>[40,60].map(()=>({capacityKW:30,cop:[3,3]}))),offKW:.02,auxiliaryKW:.1,auxiliarySource:S},boundary:{basis:'net-additional-water-heat-after-pump-heat-disjoint-electric-boundaries',source:S}};
+ const h={batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),binding:{systemId,coilId:'hcoil',pumpId:'hpump',heatPumpId:'hsource',source:S,airBoundary:'steady-recirculation-only-no-air-side-loss'},plant,conditions:['heat','idle'].map(conditionId=>({conditionId,durationS:3600,supplyWaterC:50,ambientC:0,netAdditionalHeatW:conditionId==='heat'?100:0,source:S,additionalHeatSource:S,roomFlows:rooms.map(r=>({spaceId:r.spaceId,massFlowKgS:.02,source:S}))}))};
+ const n=c.conditionIdsByHour.length,start=Date.UTC(year,0,1),stamp=i=>new Date(start+i*3600000).toISOString();
+ const accounting={format:'tensorarchitect-operational-energy',schemaVersion:1,id:'joint-hvac',name:S,basis:{source:S},boundary:{floorAreaM2:2000,areaSource:S,weatherKey:'synthetic',weatherSource:S,useProfileKey:'synthetic',useProfileSource:S,thermalServiceKey:'synthetic',thermalServiceSource:S},period:{start:stamp(0),end:stamp(n)},systems:{heating:{carrier:'electricity',source:S},cooling:{carrier:'electricity',source:S},photovoltaic:{maximumExportKW:2,source:S}},steps:c.conditionIdsByHour.map((_,i)=>({id:'h'+i,start:stamp(i),end:stamp(i+1),source:S,heatingDemandKW:0,coolingDemandKW:0,heatingPerformanceRatio:1,coolingPerformanceRatio:1,performanceSource:S,electricLoadsKW:{fans:0,pumps:0,lighting:1,equipment:.75,other:.25},pvGenerationKW:i%2?80:10,gridCarbonKgCO2ePerKWh:.4,districtHeatCarbonKgCO2ePerKWh:0,carbonFactorSource:S}))};
+ return {basis:'base-excludes-all-current-heating-pump-fan-cooling-reheat-and-auxiliary-electricity',boundarySource:S,expectedProjectSHA256,handoffInput:h,handoffReceipt:await buildRoomHydronicHeatingHandoff(h),yearUTC:year,scheduleSource:S,conditionIdsByHour:Array.from({length:n},(_,i)=>i%2?'idle':'heat'),accounting,fanDuty:{annualInput:fan,annualReceipt:await buildRoomConditionAnnualFanAccount(fan)},coolingDuty:{annualInput:c,annualReceipt:await annualCool(c)}};
+}
+test('one same-revision full HVAC ledger: cooling, reheat, heating, pump, fan and one PV allocation',async()=>{
+ const x=await allHVACFixture(2028),r=await accountRoomHeatingAnnualCarbon(x),n=8784;assert.equal(r.summary.complete,true);assert.equal(r.summary.allAccountedCoolingServiceMet,true);assert.equal(r.summary.allAccountedFanCoolingConditionsAligned,true);assert.equal(r.summary.thermalServiceCouplingVerified,false);
+ const sums={electricDemandKWh:0,gridImportKWh:0,pvSelfUseKWh:0,operationalKgCO2e:0,coolingElectricityKWh:0};
+ for(const [i,v] of r.rows.entries()){
+  const c=x.coolingDuty.annualInput.airHandoffReceipt.conditions[i<n/2?0:1].airDelivery.results.coilDuty,q=c.coil.coolingW/1000,ce=q/coolingCOP(32,q/208),re=c.coil.reheatW/950,aux=i<n/2?.2:.3;
+  const hp=i%2?.02:8.9/3+.1,fan=x.fanDuty.annualReceipt.hourly[i].fanKWh,pump=x.handoffReceipt.conditions[i%2].duty.ledger.pumpElectricKWh;
+  const demand=2+hp+pump+fan+ce+re+aux,pv=i%2?80:10,grid=Math.max(0,demand-pv);
+  near(v.coolingElectricKWh,ce);near(v.reheatElectricKWh,re);near(v.coolingTotalKWh,ce+re+aux);near(v.heatPumpKWh,hp);near(v.fanKWh,fan);near(v.gridImportKWh,grid);near(v.operationalKgCO2e,grid*.4);
+  sums.electricDemandKWh+=demand;sums.gridImportKWh+=grid;sums.pvSelfUseKWh+=Math.min(pv,demand);sums.operationalKgCO2e+=grid*.4;sums.coolingElectricityKWh+=ce;
+ }
+ for(const [k,v] of Object.entries(sums))near(r.summary.annualTotals[k],v);
+ const p=await buildRoomHeatingAnnualCarbonPackage(x);assert.equal(p.files[0].content.trim().split('\r\n').length,n+1);assert.ok(p.files[0].content.includes('coolingAuxiliaryKWh'));assert.equal((await verifyRoomHeatingAnnualCarbonPackage({input:x,files:p.files})).fileCount,3);
+ console.log('joint all HVAC',JSON.stringify({coverage:r.summary.coverage,cooling:r.summary.coolingCoverage,totals:sums,bytes:p.manifest.files.reduce((a,f)=>a+f.bytes,0)}));
+});
+test('capacity failure, mismatched condition, stale receipt and duplicate cooling retain only valid joint hours',async()=>{
+ const x=await allHVACFixture(2027),c=x.coolingDuty.annualInput,n=8760;const original=await buildRoomHeatingAnnualCarbonPackage(x);
+ for(const v of c.equipment.temperatureRows)v.availableCoolingKW=182-(v.ambientC-20);
+ await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/stale/);x.coolingDuty.annualReceipt=await annualCool(c);
+ const f=x.fanDuty.annualInput;f.conditionIdsByHour[0]='peak';x.fanDuty.annualReceipt=await buildRoomConditionAnnualFanAccount(f);x.accounting.steps.splice(1,1);
+ const r=await accountRoomHeatingAnnualCarbon(x);assert.equal(r.summary.coverage.accountedHours,n/2-2);assert.equal(r.summary.annualTotals,null);assert.equal(r.rows[0].ledgerIssues.includes('cooling-fan-hour-condition-differs'),true);assert.equal(r.rows[1].accounted,false);assert.equal(r.rows[n/2].coolingStatus,'unmet');assert.ok(r.rows[n/2].coolingElectricKWh>0);assert.equal(r.rows[n/2].reheatElectricKWh,null);assert.equal(r.rows[n/2].gridImportKWh,null);assert.equal(r.rows[2].accounted,true);
+ await assert.rejects(()=>verifyRoomHeatingAnnualCarbonPackage({input:x,files:original.files}),/exact replay/);
+ x.accounting.steps[0].coolingDemandKW=1;await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/no double counting/);
+ console.log('joint all HVAC negative',JSON.stringify({coverage:r.summary.coverage,cooling:r.summary.coolingCoverage,knownCooling:r.summary.coolingComponentTotals,annualTotals:r.summary.annualTotals}));
+});
