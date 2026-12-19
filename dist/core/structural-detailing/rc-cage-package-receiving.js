@@ -275,3 +275,39 @@ export async function proposeReviewedCageSectionEdit(pkg,expected,member,assignm
   trialLongitudinalGeometry:trial,requiresFreshRcReplay:true,requiresFreshHoopReview:true,
   requiresCageClearanceReview:true,modelRevisionUpdated:false,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+/** Rebuild a single explicit section edit on the same BIM and load basis.
+ * The caller supplies freshly reviewed RC and hoop receipt digests; this
+ * function never creates an approval or adopts a model revision.
+ * A blocked candidate is returned with its actual coverage, not zero demand.
+ */
+export async function rebuildReviewedCageSectionEdit(pkg,expected,workspace,review,conditions,geometrySources,members,assignment,edit,freshHoopReview,freshCageReview){
+ for(const v of [workspace,review,conditions,geometrySources,members,assignment,edit,freshHoopReview,freshCageReview])checkJSON(v);
+ [workspace,review,conditions,geometrySources,members,assignment,edit,freshHoopReview,freshCageReview]=
+  [workspace,review,conditions,geometrySources,members,assignment,edit,freshHoopReview,freshCageReview].map(v=>structuredClone(v));
+ expected={manifestSHA256:expected?.manifestSHA256,hoopReceiptSHA256:expected?.hoopReceiptSHA256};
+ const old=structuredClone(pkg.report);
+ if(!Array.isArray(members)||members.length!==old.coverage.length||new Set(members.map(m=>m.memberId)).size!==members.length)fail('Complete original member mapping required');
+ const member=members.find(m=>m.memberId===assignment.memberId);
+ if(!member)fail('Missing original edited member');
+ const proposal=await proposeReviewedCageSectionEdit(pkg,expected,member,assignment,edit);
+ for(const m of members){
+  const row=old.coverage.find(r=>r.memberId===m.memberId);
+  if(!row||row.objectId!==m.objectId||await hashJSON(m.section)!==row.sectionSHA256)fail('Original member mapping differs from received package');
+ }
+ if(!digest(freshCageReview.expectedReceiptSHA256)||freshCageReview.expectedReceiptSHA256===expected.hoopReceiptSHA256)fail('Fresh reviewed hoop receipt required after edit');
+ const replacement=freshCageReview.assignments?.filter(a=>a.memberId===member.memberId)??[];
+ if(replacement.length!==1||await hashJSON(replacement[0])!==await hashJSON(proposal.assignment))fail('Fresh cage assignment must match explicit section edit');
+ const nextMembers=members.map(m=>m.memberId===member.memberId?proposal.member:m);
+ const {buildReviewedFloorCoupledCagePackage}=await import('./rc-reviewed-hoop-cage-package.js');
+ const next=await buildReviewedFloorCoupledCagePackage(workspace,review,conditions,geometrySources,nextMembers,freshHoopReview,freshCageReview);
+ if(next.report.projectId!==old.projectId||next.report.sourceRevision!==old.sourceRevision||
+    next.report.projectSHA256!==old.projectSHA256||next.report.combinationResultSHA256!==old.combinationResultSHA256)fail('Section edit rebuild requires the original BIM and combination basis');
+ if(next.manifestSHA256===expected.manifestSHA256||next.report.hoopReceiptSHA256===expected.hoopReceiptSHA256)fail('Old result cannot receive edited section');
+ const received=await verifyReviewedCagePackage(next,{manifestSHA256:next.manifestSHA256,hoopReceiptSHA256:freshCageReview.expectedReceiptSHA256});
+ const row=next.report.coverage.find(r=>r.memberId===member.memberId);
+ if(!row||row.sectionSHA256!==proposal.newSectionSHA256)fail('Edited section missing from rebuilt coverage');
+ const lostHostIds=old.coverage.filter(r=>r.status==='nominal-cage-reference'&&!received.received.some(v=>v.memberId===r.memberId)).map(r=>r.memberId);
+ return {status:row.status==='nominal-cage-reference'&&!lostHostIds.length?'section-edit-rebuilt-reference':'section-edit-rebuild-blocked',
+  proposal,package:next,received,lostHostIds,modelRevisionUpdated:false,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
