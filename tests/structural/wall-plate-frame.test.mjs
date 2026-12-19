@@ -859,6 +859,11 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
     near(a.flexureResistanceNm,.9*360e6*d*As,1e-10);
     near(a.shearResistanceN,.7*1.4e6*d,1e-10);
     near(a.punchingDemandUpperN,.4*p,1e-8);near(a.punchingResistanceN,.7*1.4e6*(.2+dp)*dp,1e-10);
+    const sideArea=(1-(.2+2*dp)**2)/4;
+    near(a.punchingSideAreaM2,sideArea,1e-10);near(a.punchingSideIntegratedN,sideArea*p,1e-8);
+    near(a.punchingSideMaxPressureN,sideArea*p,1e-8);
+    near(a.punchingSideReferenceRatio,sideArea*p/a.punchingResistanceN,1e-10);
+    assert.ok(a.punchingSideMaxPressureN<=a.punchingDemandUpperN);
    }
   }
   const partialStrength=await buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.slice(0,-1));
@@ -881,6 +886,8 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   assert.ok(screened.report.coverage.every(h=>h.screenedCases===2&&h.requiredCases===2&&h.strengthStatus==='within-reference-limits'&&h.referenceStatus==='editable-pressure-component-reference'));
   const screenedCalc=JSON.parse(screened.files.find(f=>f.name==='footing-strength/calculation.json').content);
   assert.deepEqual(screenedCalc.strength,strength);
+  assert.ok(screened.files.find(f=>f.name==='footing-strength/screen.csv').content.includes('punchingSideAreaM2'));
+  assert.ok(screened.files.find(f=>f.name==='footing-strength/calculation.html').content.includes('Side integrated N (witness)'));
   assert.equal(screened.report.strengthSHA256,await hashJSON(strength));
   for(const h of screened.report.coverage){
    const geometry=JSON.parse(screened.files.find(f=>h.fileNames.includes(f.name)&&f.name.endsWith('/geometry.json')).content);
@@ -959,4 +966,28 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
    console.log('Four-floor coupled replay',JSON.stringify({revision,height,case:i?'Mixed':'Base',scope:x.scope,reaction,expectedReaction,expectedTop,maxTopErrorM,execution:x.execution}));
   }
  }
+});
+
+// Independent non-square pressure partition and invalid geometry regression.
+test('fully internal punching cone side areas and affine resultants',async()=>{
+ const {evaluateInternalPunchingSideAreas}=await import('../../dist/core/structural-detailing/footing-strength-screen.js');
+ const L=2,B=3,cone=[-.45,.45,-.55,.55],q0=10000,ax=1100,ay=-1300;
+ const corners=[-1,1].flatMap(x=>[-1,1].map(y=>q0+ax*x*L/2+ay*y*B/2));
+ const rows=evaluateInternalPunchingSideAreas(L,B,cone,corners);
+ for(let i=0;i<4;i++){
+  const end=i<2?L/2:B/2,start=i<2?cone[1]:cone[3],n=100000,ds=(end-start)/n,sign=i%2?1:-1;
+  let area=0,force=0;
+  for(let j=0;j<n;j++){
+   const u=start+(j+.5)*ds,w=2*Math.min(i<2?B/2:L/2,(i<2?cone[3]:cone[1])+u-start);
+   area+=w*ds;force+=w*ds*(q0+sign*u*(i<2?ax:ay));
+  }
+  near(rows[i].areaM2,area,1e-8);near(rows[i].integratedNetForceN,force,1e-8);
+  assert.ok(rows[i].integratedNetForceN<=rows[i].maximumPressureDemandN);
+ }
+ near(rows.reduce((s,r)=>s+r.areaM2,0),L*B-.9*1.1,1e-10);
+ near(rows.reduce((s,r)=>s+r.integratedNetForceN,0),q0*(L*B-.9*1.1),1e-8);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,[-1,.45,-.55,.55],corners),/internal/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,[-.4,.45,-.55,.55],corners),/Centred/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,1,1,2]),/Affine/);
+ assert.throws(()=>evaluateInternalPunchingSideAreas(L,B,cone,[1,0,1,1]),/Invalid/);
 });
