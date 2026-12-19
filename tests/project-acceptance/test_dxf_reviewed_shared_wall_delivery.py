@@ -390,11 +390,27 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                         a={'projectSHA256':sha(p),'projectId':model['id'],'projectRevision':model['revision'],'reference':'Synthetic mixed floor admission','sharedWallMode':'opposite-source-pairs-v1','floors':selected}
                         if prior is not None:a['revisionOfSourceMapSHA256']=sha(prior/'source-map.json')
                         return write('mixed-admission.json',a),paths
+                    replay_stages={}
+                    def snapshot_replay(out,a,paths):
+                        # Preserve actual input bytes before later CAD edits overwrite files.
+                        snap=root/(out.name+'-replay-inputs')
+                        snap.mkdir()
+                        decision=snap/'admission.json'
+                        decision.write_bytes(a.read_bytes())
+                        saved=[]
+                        for i in range(0,len(paths),2):
+                            source=snap/f'source-{i//2}.dxf'
+                            report=snap/f'report-{i//2}.json'
+                            source.write_bytes(paths[i].read_bytes())
+                            report.write_bytes(paths[i+1].read_bytes())
+                            saved.append({'source':str(source),'report':str(report)})
+                        replay_stages[out.name]={'dir':str(out),'sourceMapSHA256':sha(out/'source-map.json'),'admission':str(decision),'admissionSHA256':sha(decision),'inputs':saved}
                     def mixed_run(out,prior=None):
                         a,paths=mixed_admit(prior)
                         head=[str(mixed_project)] if prior is None else ['--revise',str(prior),sha(prior/'source-map.json')]
                         r=subprocess.run(['node',str(CLI),*head,str(a),sha(a),str(out),*map(str,paths)],cwd=ROOT,capture_output=True,text=True)
                         self.assertEqual(r.returncode,0,r.stderr)
+                        snapshot_replay(out,a,paths)
                     mixed_old=root/'mixed-old';mixed_new=root/'mixed-new'
                     mixed_run(mixed_old)
                     initial_map=json.loads((mixed_old/'source-map.json').read_text())
@@ -491,6 +507,7 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     successive=root/'mixed-successive'
                     r=subprocess.run(['node',str(CLI),'--revise',str(mixed_new),sha(mixed_new/'source-map.json'),str(a2),sha(a2),str(successive),*map(str,pairs2)],cwd=ROOT,capture_output=True,text=True)
                     self.assertEqual(r.returncode,0,r.stderr)
+                    snapshot_replay(successive,a2,pairs2)
                     impact=json.loads(r.stdout)['revisionImpact']
                     self.assertEqual(impact['levelIds'],[mixed_base['levels'][2]['id']])
                     close(next(o for o in impact['objects'] if o['id']=='R2')['quantities']['area']['delta'],4)
@@ -503,6 +520,30 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     self.assertEqual(chain.returncode,0,chain.stderr)
                     c=json.loads(chain.stdout)
                     self.assertTrue(c['revisionChainVerified']);self.assertFalse(c['originalSourcesRevalidated']);self.assertFalse(c['engineeringApproved'])
+                    plan_data={'schemaVersion':1,'stages':[replay_stages[f.name] for f in (mixed_old,mixed_new,successive)]}
+                    plan=write('mixed-source-replay-plan.json',plan_data)
+                    def run_source_chain(p,digest=None):
+                        return subprocess.run(['node',str(CLI),'--verify-source-revision-chain-from-base',str(mixed_project),sha(mixed_project),str(p),digest or sha(p)],cwd=ROOT,capture_output=True,text=True)
+                    verified=run_source_chain(plan)
+                    self.assertEqual(verified.returncode,0,verified.stderr)
+                    rec=json.loads(verified.stdout)
+                    self.assertTrue(rec['sourceRevisionChainReplayVerified'])
+                    self.assertEqual(rec['sourceReplayPlanSHA256'],sha(plan))
+                    self.assertFalse(rec['originalCADInterpretationRevalidated']);self.assertFalse(rec['engineeringApproved'])
+                    self.assertEqual([s['kind'] for s in rec['replayStages']],['admission','revision','revision'])
+                    self.assertTrue(all(s['sourcePairs']>0 and s['drawingReplayFiles']>0 and s['roomEvidenceCount']>0 for s in rec['replayStages']))
+                    wrong_hash=run_source_chain(plan,'0'*64)
+                    self.assertNotEqual(wrong_hash.returncode,0);self.assertIn('Source replay plan SHA256 mismatch',wrong_hash.stderr)
+                    swapped=copy.deepcopy(plan_data)
+                    swapped['stages'][2]['admission']=swapped['stages'][1]['admission']
+                    swapped['stages'][2]['admissionSHA256']=swapped['stages'][1]['admissionSHA256']
+                    bad=run_source_chain(write('mixed-swapped-replay-plan.json',swapped))
+                    self.assertNotEqual(bad.returncode,0);self.assertIn('Replay admission SHA256 mismatch',bad.stderr)
+                    missing=copy.deepcopy(plan_data)
+                    missing['stages'][0]['inputs'][0]['source']=str(root/'missing-original.dxf')
+                    bad=run_source_chain(write('mixed-missing-replay-plan.json',missing))
+                    self.assertNotEqual(bad.returncode,0);self.assertIn('ENOENT',bad.stderr)
+                    print('Four-level original-source replay chain: three native stages, wrong plan hash, swapped admission and missing source rejected')
                     self.assertEqual(c['sourceBoundObjects'],len(initial_map['mapping']))
                     self.assertEqual([s['kind'] for s in c['stages']],['admission','revision','revision'])
                     latest={x['objectId']:x['sourceMapSHA256'] for x in c['latestSourceMapByObject']}
