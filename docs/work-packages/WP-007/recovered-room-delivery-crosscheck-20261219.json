@@ -48,5 +48,30 @@
       "finalExecution": "10/10 passed (translated concave + hole, reversed/cyclic ring, straight subdivision, shifted equal-area outer, shifted equal-area hole, missing hole, duplicate hole, 0.1 mm deviation, backtrack and self-intersection). Same regression persisted in actual native test file."
     }
   },
-  "approval": false
+  "approval": false,
+  "integrationReview20261220": {
+    "review": "https://github.com/cxs503/TensorArchitect/pull/511#issuecomment-7872890168",
+    "claimComment": 7873813690,
+    "priorOpeningAssociationCI": {
+      "run": 50526814352,
+      "verifyJob": 155904461394,
+      "nativeTests": 216,
+      "seconds": 101.726,
+      "requiredJobs": "5/5 successful",
+      "newTests": [
+        "test_opening_room_association_native_and_revision",
+        "test_opening_room_association_isolates_false_area"
+      ]
+    },
+    "problem": "Production deriveRoomProfile and deriveRoomHoles can override cached profile/holes from boundary and holeBoundaries; profile-only crosscheck previously ignored these fields.",
+    "correction": "Fail closed for any nonempty or non-array boundary, holeBoundaries or extraHoles; absent or empty lists accepted. No tolerance change or authoring approval. Compare derived profiles only in a future supported version.",
+    "localExecution": {
+      "scope": "Python focused comparison function with locally copied ring/coverage helpers (ring validation simplified for this focused guard test); not exact full-module or native DXF execution.",
+      "before": "Guard-removed comparison accepted all 3 stale override fields with unchanged cached 4x4 geometry.",
+      "after": "5 unittest methods passed, including 3 nonempty and 15 malformed variants, absent and empty arrays, 0.1 mm shifted profile. Actual new same_room_profile function local extract SHA1 7fb2e046ae546dbc91868c8c1ce9f17653970a07, 1055 bytes.",
+      "native": "git ls-remote failed: Could not resolve host github.com. Complete native tests not executed locally."
+    },
+    "newNativeRegression": "Existing raw ASCII/metre and rotated binary/mm original DXF replay fixture, retain cached profile/holes, append a synthetic closed wall ring, derive real BIM effective 23.04 m² outer / separate hole via existing engine, rehash model and map, require each unsupported field rejected. No synthetic data in production claims.",
+    "integration": "Only #511 branch amended in response to integrator review; #513 left intact at verified head. Overlapping review-projected-cad-room-batch.py must be reconciled and #511 refreshed after #513 integration; exact CI mandatory. No merge/deploy/private source/acceptance."
+  }
 }
