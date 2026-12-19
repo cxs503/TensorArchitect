@@ -217,6 +217,29 @@ console.log(JSON.stringify({profile:deriveRoomProfile(r,p),holes:deriveRoomHoles
                 refused=crosscheck(mhash='0'*64)
                 self.assertEqual(refused.returncode,1,refused.stderr)
                 self.assertIn('SHA256 mismatch',refused.stderr)
+                # Independently compare the actual wall faces and jambs in the original
+                # native DXF to the delivered editable wall nodes and opening stations.
+                def planar_check(m=model_path, sm=map_path):
+                    return subprocess.run([sys.executable,str(CLI.with_name('verify-native-wall-opening-delivery.py')),
+                        str(batch),sha(batch),str(m),sha(m),str(sm),sha(sm)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=140)
+                planar=planar_check()
+                self.assertEqual(planar.returncode,2,planar.stderr)
+                planar_evidence=json.loads(planar.stdout)
+                self.assertFalse(planar_evidence['engineeringApproved'])
+                self.assertEqual(len(planar_evidence['checkedObjects']),8)
+                door=next(x for x in planar_evidence['checkedObjects'] if x['category']=='door')
+                close(door['widthM'],1.2)
+                close(door['offsetM'],2 if reverse_rooms else .8)
+                for collection, field, delta in (('walls','thickness',.01),('openings','offset',.01)):
+                    changed=copy.deepcopy(model)
+                    changed['bim']['authoring'][collection][0][field]+=delta
+                    wrong_model=write('wrong-planar-'+field+'.json',changed)
+                    changed_map=copy.deepcopy(manifest);changed_map['modelSHA256']=sha(wrong_model)
+                    wrong_map=write('wrong-planar-'+field+'-map.json',changed_map)
+                    refused=planar_check(wrong_model,wrong_map)
+                    self.assertEqual(refused.returncode,1,refused.stderr)
+                    self.assertIn('geometry differs',refused.stderr)
                 # Original CAD was not changed by either reader.
                 self.assertEqual(sha(source),source_hash)
                 mapping={m['objectId']:m for m in manifest['mapping']}
