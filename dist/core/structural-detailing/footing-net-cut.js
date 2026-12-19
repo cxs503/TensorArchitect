@@ -214,3 +214,75 @@ export async function verifyFootingSettlementReference(pkg,expected){
  if(file.name!=='footing-settlement-reference.csv'||file.content!==settlementCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Settlement CSV mismatch');
  return {settlementSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+/** GB50007-2011 5.3.2–4 / GB55003-2021 4.2.6: reviewed pair only.
+ * Difference of two calculated centre settlements divided by horizontal
+ * model centre distance. Not building-wide tilt, connectivity or interaction.
+ * No automatic assignment of adjacency, soil category or allowable value. */
+export function evaluateFootingDifferentialSettlement(sA,sB,distanceM,limitRatio){
+ const valid=v=>Number.isFinite(v)&&v>=0;
+ if(!valid(sA)||!valid(sB)||!Number.isFinite(distanceM)||distanceM<=0||!Number.isFinite(limitRatio)||limitRatio<=0)throw new RangeError('Invalid differential settlement, distance or reviewed limit');
+ const signedDeltaM=sB-sA,deltaM=Math.abs(signedDeltaM),relativeSlope=deltaM/distanceM,limitDeltaM=limitRatio*distanceM,ratio=relativeSlope/limitRatio;
+ if(![signedDeltaM,deltaM,relativeSlope,limitDeltaM,ratio].every(Number.isFinite)||limitDeltaM<=0)throw new RangeError('Nonfinite differential settlement result');
+ // Eight machine epsilons only for floating-point equality; no design tolerance.
+ const within=ratio<=1+8*Number.EPSILON;
+ return {settlementAM:sA,settlementBM:sB,distanceM,signedDeltaM,deltaM,relativeSlope,limitRatio,limitDeltaM,ratio,status:within?'within-reviewed-differential-limit':'exceeds-reviewed-differential-limit',engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+const differentialKeys=['pairId','footingAId','objectAId','footingBId','objectBId','caseId','status','endpointAStatus','endpointBStatus','distanceM','settlementAM','settlementBM','signedDeltaM','deltaM','relativeSlope','limitRatio','limitDeltaM','ratio','bindingSHA256'];
+const differentialCSV=rows=>csv([differentialKeys,...rows.map(r=>differentialKeys.map(k=>r[k]??''))]);
+
+export async function buildFootingDifferentialSettlementReference(combination,settlement,expected,pairs){
+ for(const v of [combination,settlement,expected,pairs])checkJSON(v);
+ [combination,settlement,expected,pairs]=[combination,settlement,expected,pairs].map(v=>structuredClone(v));
+ await verifyFootingSettlementReference(settlement,expected);
+ if(await hashJSON(combination)!==expected.combinationSHA256||!Array.isArray(combination.results)||!combination.results.length)throw new RangeError('Stale or mismatched solved combination');
+ if(!Array.isArray(pairs)||!pairs.length)throw new RangeError('Explicit reviewed adjacent footing pairs required');
+ unique(pairs.map(p=>p.pairId),'Differential pair identity');
+ unique(pairs.map(p=>JSON.stringify([p.footingAId,p.footingBId].sort())),'Differential unordered pair');
+ unique(combination.results.map(c=>c.id),'Differential case identity');
+ const key=(footingId,caseId)=>JSON.stringify([footingId,caseId]);
+ unique(settlement.report.rows.map(r=>key(r.footingId,r.caseId)),'Settlement row identity');
+ const byRow=new Map(settlement.report.rows.map(r=>[key(r.footingId,r.caseId),r]));
+ const rows=[];
+ for(const p of pairs){
+  plain(p,['pairId','footingAId','objectAId','footingBId','objectBId','combinationSHA256','settlementSHA256','basis','source','limitRatio','limitSource'],'Differential condition');
+  for(const k of ['pairId','footingAId','objectAId','footingBId','objectBId','source','limitSource'])text(p[k],'Reviewed differential '+k,4000);
+  if(p.combinationSHA256!==expected.combinationSHA256||p.settlementSHA256!==expected.settlementSHA256)throw new RangeError('Stale differential condition');
+  if(p.basis!=='reviewed-adjacent-column-bases'||p.footingAId===p.footingBId||p.objectAId===p.objectBId||!Number.isFinite(p.limitRatio)||p.limitRatio<=0)throw new RangeError('Explicit distinct reviewed adjacent column bases and positive limit required');
+  for(const c of combination.results){
+   const feet=c.request.model.footings??[];
+   unique(feet.map(f=>f.id),'Differential footing identity');
+   const a=feet.find(f=>f.id===p.footingAId),b=feet.find(f=>f.id===p.footingBId);
+   if(!a||!b||a.objectId!==p.objectAId||b.objectId!==p.objectBId)throw new RangeError('Unknown or mismatched differential endpoint');
+   const validCenter=f=>Array.isArray(f.centerM)&&f.centerM.length===3&&f.centerM.every(Number.isFinite);
+   if(!validCenter(a)||!validCenter(b)||Math.abs(a.centerM[2]-b.centerM[2])>1e-8)throw new RangeError('Reviewed same-elevation centre coordinates required');
+   const distanceM=Math.hypot(a.centerM[0]-b.centerM[0],a.centerM[1]-b.centerM[1]);
+   if(!Number.isFinite(distanceM)||distanceM<=0)throw new RangeError('Distinct finite centre distance required');
+   const x=byRow.get(key(a.id,c.id)),y=byRow.get(key(b.id,c.id));
+   if(!x||!y||x.objectId!==a.objectId||y.objectId!==b.objectId)throw new RangeError('Missing or mismatched settlement coverage row');
+   const row={pairId:p.pairId,footingAId:a.id,objectAId:a.objectId,footingBId:b.id,objectBId:b.objectId,caseId:c.id,distanceM,limitRatio:p.limitRatio,endpointAStatus:x.status,endpointBStatus:y.status,status:'missing-or-unsupported-endpoint-settlement'};
+   const computed=q=>['within-reviewed-settlement-limit','exceeds-reviewed-settlement-limit'].includes(q.status);
+   for(const q of [x,y].filter(computed)){
+    if(!q.binding||q.binding.footingId!==q.footingId||q.binding.objectId!==q.objectId||q.binding.caseId!==c.id||q.binding.caseModelSHA256!==c.result.modelSHA256||q.binding.combinationSHA256!==expected.combinationSHA256||q.binding.sourceRevision!==settlement.report.sourceRevision||q.binding.sourceModelSHA256!==settlement.report.sourceModelSHA256||await hashJSON(q.binding)!==q.bindingSHA256)throw new RangeError('Mismatched endpoint settlement binding');
+   }
+   const binding={sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,caseModelSHA256:c.result.modelSHA256,pairSHA256:await hashJSON(p),endpointASHA256:await hashJSON(x),endpointBSHA256:await hashJSON(y),centerAM:a.centerM,centerBM:b.centerM};
+   if(computed(x)&&computed(y))Object.assign(row,evaluateFootingDifferentialSettlement(x.settlementM,y.settlementM,distanceM,p.limitRatio));
+   Object.assign(row,{binding,bindingSHA256:await hashJSON(binding)});
+   rows.push(row);
+  }
+ }
+ const report={format:'tensorarchitect-footing-differential-reference',schemaVersion:1,sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,pairsSHA256:await hashJSON(pairs),pairs,rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['Only explicitly reviewed adjacent column-base centre pairs at the same elevation. No inferred adjacency or connectivity; no automatic limit or soil classification; no full pair coverage assertion, foundation interaction, global tilt, redistribution or professional approval. Endpoint absolute-limit status remains separate.']};
+ const content=differentialCSV(rows),file={name:'footing-differential-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)};
+ const payload={report,file};
+ return {...payload,differentialSHA256:await hashJSON(payload)};
+}
+
+export async function verifyFootingDifferentialSettlementReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ [pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,differentialSHA256}=pkg;
+ if(report.format!=='tensorarchitect-footing-differential-reference'||report.combinationSHA256!==expected.combinationSHA256||report.settlementSHA256!==expected.settlementSHA256||differentialSHA256!==expected.differentialSHA256||await hashJSON({report,file})!==differentialSHA256)throw new RangeError('Stale or mismatched differential reference');
+ if(file.name!=='footing-differential-reference.csv'||file.content!==differentialCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Differential CSV mismatch');
+ return {differentialSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
