@@ -84,7 +84,8 @@
   "nativeRegression": {
     "command": "node --test tests/structural/wall-plate-frame.test.mjs",
     "status": "not yet executed",
-    "assertions": "Existing four-floor two-revision replay, four footings, two combinations, 32 faces per revision, partial coverage, explicit connected column, stale revision rejection and uniform pressure analytic reference"
+    "assertions": "Existing four-floor two-revision replay, four footings, two combinations, 32 faces per revision, partial coverage, explicit connected column, stale revision rejection and uniform pressure analytic reference",
+    "referenceCorrection": "Initial test assertion incorrectly used 6 kPa per footing (building-average pressure). Source fixture gives 8 kPa for F0/F1 and 4 kPa for F2/F3, before combination scaling. Corrected before native execution was confirmed; earlier head retained in PR history. No threshold relaxed."
   },
   "limitations": [
     "Native git DNS exit 128; no complete local checkout",
