@@ -151,3 +151,76 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
  x.accounting.steps[0].coolingDemandKW=1;await assert.rejects(()=>accountRoomHeatingAnnualCarbon(x),/no double counting/);
  console.log('joint all HVAC negative',JSON.stringify({coverage:r.summary.coverage,cooling:r.summary.coolingCoverage,knownCooling:r.summary.coolingComponentTotals,annualTotals:r.summary.annualTotals}));
 });
+
+
+// WP-012 dynamic room/weather bridge: synthetic only, existing RC kernel reused.
+{
+ const {createBimProject}=await import('../../dist/core/bim-model.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildRoomDynamicWeatherHandoff:run,verifyRoomDynamicWeatherHandoff:verify,buildRoomDynamicWeatherSchedules:schedules}=await import('../../dist/core/hvac/room-dynamic-weather-handoff.js');
+ const source='explicit synthetic boundary and RC parameters';
+ async function sample(hours=8784){
+  const project=createBimProject({id:'synthetic-dynamic-rooms',floorCount:4}),selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Synthetic zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const steps=Array.from({length:hours},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:[],solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:{setpointC:20,capacityW:3000},cooling:{setpointC:20,capacityW:3000},source}))}));
+  return {project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-rc',name:'Four-level bounded RC subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(hours)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:3600,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:2,temperatureToleranceC:0.02,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows:[],solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map((s,i)=>({hourUTC:s.start,temperatureC:i<hours/2?0:40}))}};
+ }
+ const near=(actual,expected,tol=1e-7)=>assert.ok(Math.abs(actual-expected)<=tol,`${actual} vs ${expected}`);
+ test('dynamic weather drives four-level selected RC service for a full leap year',async()=>{
+  const x=await sample(),r=await run(x);assert.equal(r.coverage.expectedRooms,44);assert.equal(r.coverage.boundRooms,4);assert.equal(r.coverage.usableHours,8784);assert.equal(r.coverage.usableRoomHours,35136);assert.equal(r.coverage.allRoomsCovered,false);assert.equal(r.coverage.completeSelectedPeriod,true);assert.equal(r.buildingEnergyVerified,false);assert.equal(r.hourly.length,35136);
+  // Exact clamp at 20 C, UA=100 W/K and outside 0/40 C: 2 kW per zone.
+  near(r.completeSelectedTotals.deliveredHeatingKWh,35136,1e-6);near(r.completeSelectedTotals.deliveredCoolingKWh,35136,1e-6);near(r.completeSelectedTotals.balanceResidualKWh,0,1e-6);assert.ok(r.hourly.every(z=>Math.abs(z.endTemperatureC-20)<1e-6));
+  assert.equal(r.rooms.filter(z=>z.reason==='room-not-bound').length,40);
+  const exported=await schedules(x,r);assert.equal(exported.hourlyCSV.trim().split('\n').length,35137);assert.equal(exported.roomCSV.trim().split('\n').length,45);
+  console.log('WP012 dynamic annual',JSON.stringify({coverage:r.coverage,totals:r.completeSelectedTotals,maxResidualJ:r.numerical.maxSubstepBalanceResidualJ,acceptedStep:r.numerical.acceptedMaximumStepSeconds,exportedBytes:[new TextEncoder().encode(exported.hourlyCSV).length,new TextEncoder().encode(exported.roomCSV).length]}));
+ });
+ test('dynamic weather gaps preserve prefix and edits invalidate room schedules',async()=>{
+  const x=await sample(8),r=await run(x);const exported=await schedules(x,r);assert.equal(exported.hourlyCSV.trim().split('\n').length,33);assert.equal(exported.roomCSV.trim().split('\n').length,45);
+  const revised=structuredClone(x);revised.weather.records[0].temperatureC=-5;revised.weather.records[2].temperatureC=null;
+  await assert.rejects(verify(revised,r),/stale or altered/);const g=await run(revised);assert.equal(g.coverage.weatherKnownHours,7);assert.equal(g.coverage.usableHours,2);assert.equal(g.completeSelectedTotals,null);near(g.knownSelectedTotals.deliveredHeatingKWh,18);assert.equal(g.hourly.length,8);
+  const bad=structuredClone(x);bad.thermalInput.nodes[0].floorAreaM2+=1;await assert.rejects(run(bad),/zone area differs/);
+  const stale=structuredClone(x);stale.project.revision++;await assert.rejects(run(stale),/stale project/);
+  const inconsistent=structuredClone(x);inconsistent.thermalInput.steps[0].boundaryTemperatures=[{boundaryId:'outside',temperatureC:0}];await assert.rejects(run(inconsistent),/only by weather/);
+  const tamper=structuredClone(r);tamper.hourly[0].heatingKWh=0;await assert.rejects(verify(x,tamper),/stale or altered/);
+  // Free-running independent exact RC: T(t)=T_out+(T_initial-T_out)e^(-Gt/C).
+  const free=await sample(1);free.weather.records[0].temperatureC=0;for(const c of free.thermalInput.steps[0].zoneControls){c.heating={setpointC:null,capacityW:0};c.cooling={setpointC:null,capacityW:0};}Object.assign(free.thermalInput.solver,{maximumStepSeconds:30,maxRefinements:3,temperatureToleranceC:0.04});
+  const f=await run(free),reference=20*Math.exp(-1);assert.equal(f.coverage.usableHours,1);near(f.hourly[0].endTemperatureC,reference,0.04);
+  console.log('WP012 dynamic negative',JSON.stringify({coverage:g.coverage,knownHeatingKWh:g.knownSelectedTotals.deliveredHeatingKWh,freeTemperature:f.hourly[0].endTemperatureC,reference,exportedBytes:[new TextEncoder().encode(exported.hourlyCSV).length,new TextEncoder().encode(exported.roomCSV).length]}));
+ });
+}
+
+
+// WP-012 dedicated sensible terminal capacity feedback; independent synthetic validation.
+{
+ const {createBimDemoProject}=await import('../../dist/core/bim-model.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildDynamicRoomCoolingService:run,verifyDynamicRoomCoolingService:verify,buildDynamicRoomCoolingSchedule:schedule}=await import('../../dist/core/energy/room-dynamic-cooling-service.js');
+ const source='synthetic explicit room sensible capacity and RC boundary';
+ async function fixture(hours=4){
+  const project=createBimDemoProject({id:'synthetic-dynamic-terminal',floorCount:4}),selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const steps=Array.from({length:hours},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:[],solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:{setpointC:null,capacityW:0},cooling:{setpointC:20,capacityW:null},source}))}));
+  const dynamicInput={project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-rc',name:'Four-level sensible terminal subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(hours)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:30,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:3,temperatureToleranceC:0.04,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows:[],solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map(s=>({hourUTC:s.start,temperatureC:40}))}};
+  const terminals=selected.map((s,i)=>{const e=project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId);return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,boundary:'dedicated-room-sensible-only-running-input-no-latent-no-shared-plant',source,offKW:0.01,runningAuxiliaryKW:0.02,equipment:{id:e.id,source,powerBoundary:'unit-running-electric-input',partLoadFractions:[0.1,1],temperatureRows:[{ambientC:30,availableCoolingKW:3,cop:[4,4]},{ambientC:40,availableCoolingKW:3,cop:[4,4]}]}};});
+  return {dynamicInput,terminals};
+ }
+ const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+ test('dynamic dedicated sensible terminal capacity affects actual RC temperature before power calculation',async()=>{
+  const x=await fixture(),r=await run(x);assert.equal(r.thermalCoverage.expectedRooms,44);assert.equal(r.thermalCoverage.boundRooms,4);assert.equal(r.summary.allSelectedCoolingServiceMet,true);near(r.summary.completeSelectedElectricKWh,16*(2/4+0.02));assert.ok(r.hourly.every(h=>Math.abs(h.endTemperatureC-20)<1e-6));
+  const changed=structuredClone(x);for(const b of changed.terminals)b.equipment.temperatureRows[1].availableCoolingKW=1;
+  await assert.rejects(verify(changed,r),/stale or altered/);const g=await run(changed);assert.equal(g.summary.allSelectedCoolingServiceMet,false);near(g.summary.completeSelectedElectricKWh,16*(1/4+0.02));near(g.hourly[0].endTemperatureC,30-10*Math.exp(-1),0.04);assert.ok(g.hourly.every(h=>h.coolingUnmetHours>0));
+  const exported=await schedule(changed,g);assert.equal(exported.hourlyCSV.trim().split('\n').length,17);assert.equal(g.buildingEnergyVerified,false);assert.equal(g.engineeringApproved,false);
+  console.log('dynamic terminal service',JSON.stringify({base:r.summary,revised:g.summary,firstTemperature:g.hourly[0].endTemperatureC,analytic:30-10*Math.exp(-1),csvBytes:new TextEncoder().encode(exported.hourlyCSV).length}));
+ });
+ test('dynamic terminal unknown and invalid input never becomes complete electric energy',async()=>{
+  const x=await fixture();x.dynamicInput.weather.records[2].temperatureC=null;const r=await run(x);assert.equal(r.summary.knownElectricRoomHours,8);assert.equal(r.summary.unknownElectricRoomHours,8);assert.equal(r.summary.completeSelectedElectricKWh,null);near(r.summary.knownElectricKWh,8*(2/4+0.02));
+  const low=await fixture(1);for(const b of low.terminals)b.equipment.partLoadFractions=[0.9,1];const g=await run(low);assert.equal(g.summary.knownElectricRoomHours,0);assert.equal(g.summary.completeSelectedElectricKWh,null);assert.ok(g.hourly.every(h=>h.status==='part-load-not-covered'&&Math.abs(h.endTemperatureC-20)<1e-6));
+  const uncovered=await fixture(1);uncovered.dynamicInput.weather.records[0].temperatureC=41;await assert.rejects(run(uncovered),/enabled terminal temperature not covered/);
+  const bad=await fixture(1);bad.terminals[0].equipment.id=bad.terminals[1].equipment.id;await assert.rejects(run(bad),/same-level mechanical equipment|unique dedicated/);
+  const off=await fixture(1);off.dynamicInput.weather.records[0].temperatureC=20;for(const c of off.dynamicInput.thermalInput.steps[0].zoneControls)c.cooling={setpointC:null,capacityW:0};const o=await run(off);near(o.summary.completeSelectedElectricKWh,0.04);
+  const tampered=structuredClone(r);tampered.hourly[0].electricKWh=0;await assert.rejects(verify(x,tampered),/stale or altered/);
+  console.log('dynamic terminal partial',JSON.stringify({gap:r.summary,low:g.summary,off:o.summary}));
+ });
+}

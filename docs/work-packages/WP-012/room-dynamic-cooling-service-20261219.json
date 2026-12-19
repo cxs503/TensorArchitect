@@ -1,0 +1,96 @@
+{
+  "schema": "tensorarchitect.wp012.synthetic-validation/1",
+  "date": "2026-12-19",
+  "scope": "Four selected synthetic BIM rooms, dedicated sensible-only terminal capacity feedback into existing RC solver; no real project data",
+  "baseSHA": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "priorHeadSHA": "373e7c01bafd62ef536a2723145454844da75ac1",
+  "claimIssue53Comment": 7870132920,
+  "priorCI": {
+    "run": 50503370328,
+    "conclusion": "success",
+    "validationArtifact": 17316815490,
+    "sha256": "dfe8a0ba476d7e652de329481c9a88644c667088e164532c6f6ea6c3ea800df7",
+    "tap": {
+      "tests": 2883,
+      "pass": 2883,
+      "fail": 0
+    },
+    "archiveCRC": "passed"
+  },
+  "sourceRecovery": {
+    "artifact": 17316441835,
+    "sha256": "bbcb0b560b11e8a15c037086d6d71b62ed3cd1b637754fd56c4a9869a343c5aa",
+    "archiveCRC": "passed",
+    "nativeGitFailure": "Could not resolve host: github.com",
+    "verifiedDependencies": {
+      "room-dynamic-weather-handoff.js": "c595b99e5b15abd2f880ff7a5bf5f614f580c724",
+      "cooling-performance.js": "7619af349f833fa152fc886a409b230d052a9302",
+      "building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd"
+    }
+  },
+  "run": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/dynamic-cooling-local.test.mjs",
+    "reproduction": "Local file contains node:test and node:assert/strict imports followed by exact appended registered test suffix; full repo command node --test tests/hvac/room-condition-air-handoff.test.mjs. No full local root rerun.",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 533.942919,
+    "sourceBlob": "83a9ee3c44122ca5a708689f2095d450491e530e",
+    "sourceBytes": 6937,
+    "testOriginalBlob": "fce4339f39347c997a5ce27ae93f910a99e61f95",
+    "testFullBlob": "562a50b4f2f8c32f571cb3817226a761d09cbc31",
+    "testSuffixBlob": "00d1761b6dbe59d0fdfd0c05ee941e5c23bdb9c5",
+    "testSuffixBytes": 5881,
+    "remoteIndependentGitSHA1": "source and full test matched remote SHA, appended suffix matched locally executed SHA; original prefix preserved"
+  },
+  "conditions": {
+    "expectedRooms": 44,
+    "boundRooms": 4,
+    "hours": 4,
+    "selectedRoomHours": 16,
+    "outdoorC": 40,
+    "setpointC": 20,
+    "initialC": 20,
+    "UA_WPerK": 100,
+    "C_JPerK": 360000,
+    "declaredSensibleCapacityKW": 3,
+    "revisedSensibleCapacityKW": 1,
+    "COP": 4,
+    "runningAuxiliaryKW": 0.02,
+    "offKW": 0.01,
+    "baselineElectricKWh": 8.320000000000348,
+    "revisedElectricKWh": 4.319999999999991,
+    "baselineCoolingUnmetRoomHours": 0,
+    "revisedCoolingUnmetRoomHours": 15.999999999999966,
+    "firstHourTemperatureC": 26.31355471143061,
+    "independentAnalyticTemperatureC": 26.321205588285576,
+    "absoluteTemperatureToleranceC": 0.04,
+    "editableRows": 16,
+    "csvBytes": 5501
+  },
+  "negative": {
+    "weatherGap": {
+      "knownRoomHours": 8,
+      "unknownRoomHours": 8,
+      "knownElectricKWh": 4.160000000000174,
+      "completeSelectedElectricKWh": null
+    },
+    "uncoveredPartLoad": {
+      "knownRoomHours": 0,
+      "unknownRoomHours": 4,
+      "completeSelectedElectricKWh": null,
+      "thermalSetpointMet": true
+    },
+    "offElectricKWh": 0.04,
+    "other": "Out-of-domain enabled temperature rejected; duplicate/wrong level equipment rejected; old receipt after capacity edit and tampered receipt rejected."
+  },
+  "limitations": [
+    "Interval-mean running COP, no dynamic substep electrical cycling. Dedicated sensible-only tables are explicit synthetic inputs, not total cooling ratings; no latent, heating electricity, distribution or shared plant. Missing weather preserves state prefix; out-of-domain enabled temperature rejects run rather than recovering prefix. Four selected rooms, four hours only, not annual or whole-building. Lower power with unmet service is not energy saving.",
+    "No professional receiving, no shared changes, no merge or deployment. New exact PR CI still required."
+  ],
+  "methodReference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/basis-for-the-zone-and-air-system-integration.html (general heat balance principle only; no EnergyPlus execution)"
+}
