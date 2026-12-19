@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-19",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "claim": 7869212680,
+  "standard": {
+    "reference": "GB 50007-2011 8.2.8 Fig. 8.2.8a",
+    "clause": "https://gf.cabr-fire.com/article-13311.htm",
+    "mandatoryPriority": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+  },
+  "method": "Exact production JS function executed in isolated V8; independent midpoint quadrature of expanding clipped width with 200000 intervals per side; square closed form; partition closure and upper bound; existing screening gate untouched.",
+  "actual": {
+    "checks": 60,
+    "negativeRejections": 4,
+    "maxAreaRel": 2.93835552306815e-12,
+    "maxForceRel": 3.3629418195696575e-12,
+    "fixtures": [
+      {
+        "L": 2,
+        "B": 3,
+        "cone": [
+          -0.45,
+          0.45,
+          -0.55,
+          0.55
+        ],
+        "q0": 10000,
+        "ax": 1100,
+        "ay": -1300,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.9075000000000002,
+            "firstXM3": -0.6856666666666668,
+            "firstYM3": 0,
+            "integratedNetForceN": 8320.766666666668,
+            "maximumPressureDemandN": 11842.875000000002
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.9075000000000002,
+            "firstXM3": 0.6856666666666668,
+            "firstYM3": 0,
+            "integratedNetForceN": 9829.233333333335,
+            "maximumPressureDemandN": 11842.875000000002
+          },
+          {
+            "face": "Y-",
+            "areaM2": 1.5975,
+            "firstXM3": 0,
+            "firstYM3": -1.7256666666666667,
+            "integratedNetForceN": 18218.36666666667,
+            "maximumPressureDemandN": 20847.375
+          },
+          {
+            "face": "Y+",
+            "areaM2": 1.5975,
+            "firstXM3": 0,
+            "firstYM3": 1.7256666666666667,
+            "integratedNetForceN": 13731.633333333333,
+            "maximumPressureDemandN": 20847.375
+          }
+        ]
+      },
+      {
+        "L": 3,
+        "B": 2,
+        "cone": [
+          -0.4,
+          0.4,
+          -0.5,
+          0.5
+        ],
+        "q0": 8000,
+        "ax": -900,
+        "ay": 1200,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 1.9500000000000002,
+            "firstXM3": -1.9483333333333337,
+            "firstYM3": 0,
+            "integratedNetForceN": 17353.500000000004,
+            "maximumPressureDemandN": 20572.500000000004
+          },
+          {
+            "face": "X+",
+            "areaM2": 1.9500000000000002,
+            "firstXM3": 1.9483333333333337,
+            "firstYM3": 0,
+            "integratedNetForceN": 13846.500000000002,
+            "maximumPressureDemandN": 20572.500000000004
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.65,
+            "firstXM3": 0,
+            "firstYM3": -0.5083333333333334,
+            "integratedNetForceN": 4590,
+            "maximumPressureDemandN": 6857.5
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.65,
+            "firstXM3": 0,
+            "firstYM3": 0.5083333333333334,
+            "integratedNetForceN": 5810,
+            "maximumPressureDemandN": 6857.5
+          }
+        ]
+      },
+      {
+        "L": 1,
+        "B": 1,
+        "cone": [
+          -0.43,
+          0.43,
+          -0.43,
+          0.43
+        ],
+        "q0": 8000,
+        "ax": 0,
+        "ay": 0,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.0651,
+            "firstXM3": -0.030328666666666667,
+            "firstYM3": 0,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.0651,
+            "firstXM3": 0.030328666666666667,
+            "firstYM3": 0,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.0651,
+            "firstXM3": 0,
+            "firstYM3": -0.030328666666666667,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.0651,
+            "firstXM3": 0,
+            "firstYM3": 0.030328666666666667,
+            "integratedNetForceN": 520.8000000000001,
+            "maximumPressureDemandN": 520.8000000000001
+          }
+        ]
+      },
+      {
+        "L": 1,
+        "B": 1,
+        "cone": [
+          -0.23,
+          0.23,
+          -0.23,
+          0.23
+        ],
+        "q0": 4000,
+        "ax": 0,
+        "ay": 0,
+        "rows": [
+          {
+            "face": "X-",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": -0.07522200000000001,
+            "firstYM3": 0,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "X+",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0.07522200000000001,
+            "firstYM3": 0,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "Y-",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0,
+            "firstYM3": -0.07522200000000001,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          },
+          {
+            "face": "Y+",
+            "areaM2": 0.19710000000000003,
+            "firstXM3": 0,
+            "firstYM3": 0.07522200000000001,
+            "integratedNetForceN": 788.4000000000001,
+            "maximumPressureDemandN": 788.4000000000001
+          }
+        ]
+      }
+    ]
+  },
+  "pending": "Full async reference, exact native FE two-revision and planning CI, professional review. Existing 36-file detailed package remains candidate.",
+  "limitations": "Fully internal centred prismatic rectangular geometry, positive affine net pressure only. Uses conservative maximum pressure for side ratio; affine integral separate witness. No eccentric punching stress, edge cone, steps, anchorage, local bearing, geotechnical or engineering approval; no old upper-bound gate relaxation."
+}
