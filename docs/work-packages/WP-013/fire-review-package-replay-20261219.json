@@ -1,0 +1,104 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7857995261",
+  "scope": "Public synthetic four-level fixed-head straight-pipe case; production packaging and exact-byte receiving replay only, not actual commission.",
+  "priorMain": {
+    "mergedPR": 478,
+    "workflowRun": 50419325745,
+    "requiredJobsPassed": 6,
+    "testsPassed": 2827,
+    "testsFailed": 0,
+    "validationArtifact": 17280528554,
+    "validationSHA256": "a5e069b474f4df16dbd6d94e12674a8955686fa8f492e5665ed52899596c5c25"
+  },
+  "nativeSource": {
+    "artifact": 17281207113,
+    "sha256": "f87187f23d905ed891e6a9dbd2fdf93c717d9c45e19d4f76dea27bf3fc6d932d",
+    "zipCRCVerified": true,
+    "coreModulesExtracted": 350,
+    "matchingBlobs": {
+      "dist/core/fire/fire-water-bim-routes.js": "992d102402a10d66583507c4a0902c4297178a38",
+      "dist/core/fire/fire-water-review-schedule.js": "a7c03e7ef3547003e2926f5dc46587bb545b7b03",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "dist/core/fire/fire-water-review-package.js": "1c854ab25d5a51e767abf16698234e13c89713fd"
+    },
+    "node": "22.16.0",
+    "localRun": "node --test tests/fire/local-package-fixture.mjs (new appended test bodies with copied existing synthetic fixture; no whole-tree test claim)",
+    "firstFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js in core-only extraction; restored vendor from same verified archive, reran unchanged tests",
+    "passed": 3,
+    "failed": 0,
+    "fullNewCI": false
+  },
+  "input": {
+    "levels": 4,
+    "links": 4,
+    "scenarios": 2,
+    "projections": [
+      "xy",
+      "xz",
+      "yz"
+    ],
+    "fluidDynamicViscosityPaS": 0.02,
+    "reservoirHeadM": 38,
+    "upperElevationM": 11,
+    "upperRouteLengthM": 11.40175425099138,
+    "emitterCoefficient": 0.000005,
+    "baselineInnerDiameterM": 0.02,
+    "revisedInnerDiameterM": 0.016,
+    "reference": "Laminar head loss b*q, b=128*mu*L/(rho*g*pi*D^4); emitter head (q/k)^2; solve b*q+(q/k)^2=38-11."
+  },
+  "actual": {
+    "baseline": {
+      "upperFlowM3S": 0.000025906875811679323,
+      "independentReferenceM3S": 0.00002590687581167932,
+      "files": 15,
+      "fileBytes": 27408,
+      "manifestMembers": 14,
+      "dxf": 6,
+      "csv": 8
+    },
+    "revised": {
+      "upperFlowM3S": 0.000025800746402082526,
+      "independentReferenceM3S": 0.00002580074640208253
+    },
+    "partial": {
+      "mappedPipes": 3,
+      "declaredLinks": 4,
+      "modelScenarios": 0,
+      "files": 11,
+      "allDrawingsModelReplayBlocked": true,
+      "declaredHydraulicCSVNotSubstituted": true
+    },
+    "negativeChecks": [
+      "stale project digest",
+      "old package after revision",
+      "altered DXF",
+      "missing and duplicate files",
+      "post-dispatch caller mutation",
+      "duplicate or invalid projections"
+    ],
+    "independentFileDigests": "Node createHash SHA256 matched all 14 nonmanifest members; regenerated full 15-file content verified even in reversed receiving order."
+  },
+  "reproduce": "node --test tests/fire/fire-water-review-schedule.test.mjs",
+  "rootRegistration": "Existing tests/mep-system-design.test.mjs imports the updated suite; no shared path change.",
+  "limitations": [
+    "Local artifact-based native focused run, not exact new full Git checkout or new integrated CI. Planning gates not locally executed.",
+    "Existing pipe-only fixed-head model with synthetic limits and laminar fluid; no inferred or real project conditions.",
+    "Centerline DXF and CSV byte identity, not CAD application edit/resave, installation, equipment/fitting selection, fire control linkage, or actual architect acceptance.",
+    "Receiving input uses shared 16 MiB limit."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}
