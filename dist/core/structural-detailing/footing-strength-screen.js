@@ -17,6 +17,7 @@ const faces=['X-','X+','Y-','Y+'];
  * and complete internal punching cone are supported. No approval. */
 export function evaluateFootingStrengthScreen(f,net,bars,c){
  const {lengthM:L,widthM:B,centerM:center}=f,h=net.ledger.thicknessM;
+ if(c.loadBasis!=='reviewed-basic-combination')fail('Reviewed basic combination required');
  if(![L,B,h,c.ftDesignPa,c.fyDesignPa,c.shearWidthXM,c.shearWidthYM].every(pos)||
     c.shearWidthXM>B||c.shearWidthYM>L)fail('Explicit positive material strengths and effective shear widths required');
  if(!Array.isArray(center)||center.length!==3||!center.every(Number.isFinite)||
@@ -36,8 +37,13 @@ export function evaluateFootingStrengthScreen(f,net,bars,c){
      !pos(v.diameterMm)||!Array.isArray(v.startM)||!Array.isArray(v.endM)||
      v.startM.length!==3||v.endM.length!==3||!v.startM.every(Number.isFinite)||
      !v.endM.every(Number.isFinite)||!near(v.startM[2],v.endM[2])))fail('Invalid same-host straight bottom bars');
+  const i=axis==='X'?0:1,j=1-i,half=[L/2,B/2];
+  if(list.some(v=>!(v.endM[i]>v.startM[i])||!near(v.startM[j],v.endM[j])||
+     [v.startM,v.endM].some(p=>Math.abs(p[0]-center[0])+v.diameterMm/2000>half[0]+1e-8||Math.abs(p[1]-center[1])+v.diameterMm/2000>half[1]+1e-8)))fail('Bar axis or host bounds mismatch');
+  const sorted=list.slice().sort((a,b)=>a.startM[j]-b.startM[j]);
+  if(sorted.some((v,k)=>k>0&&v.startM[j]-sorted[k-1].startM[j]<=(v.diameterMm+sorted[k-1].diameterMm)/2000))fail('Overlapping bar stations');
   const d=center[2]-list[0].startM[2];
-  if(!pos(d)||d>=h||list.some(v=>!near(center[2]-v.startM[2],d)))fail('Invalid effective depth from bar geometry');
+  if(!pos(d)||d>=h||list.some(v=>!near(center[2]-v.startM[2],d)||d+v.diameterMm/2000>h||d-v.diameterMm/2000<0))fail('Invalid effective depth from bar geometry');
   by[axis]={depthM:d,steelAreaM2:list.reduce((a,v)=>a+Math.PI*(v.diameterMm/2000)**2,0),count:list.length};
  }
  if(bars.length!==by.X.count+by.Y.count)fail('Unsupported bar axis');
@@ -82,14 +88,15 @@ export async function buildFootingStrengthScreen(combination,expected,assignment
  unique(trials.map(t=>t.footingId),'Footing strength trials');
  unique(conditions.map(c=>JSON.stringify([c.footingId,c.caseId])),'Footing strength conditions');
  for(const t of trials){
+  plain(t,['footingId','objectId','combinationSHA256','source','topElevationM','thicknessMm','coverMm','interlayerGapMm','densityKgM3','axes','concrete','steel'],'Strength trial');
   if(!byId.has(t.footingId)||byId.get(t.footingId).objectId!==t.objectId||t.combinationSHA256!==expected.combinationSHA256)fail('Stale or unknown strength trial');
  }
  for(const c of conditions){
-  plain(c,['footingId','objectId','caseId','caseModelSHA256','combinationSHA256','ftDesignPa','fyDesignPa','shearWidthXM','shearWidthYM','source'],'Strength conditions');
+  plain(c,['footingId','objectId','caseId','caseModelSHA256','combinationSHA256','ftDesignPa','fyDesignPa','shearWidthXM','shearWidthYM','loadBasis','source'],'Strength conditions');
   text(c.source,'Explicit strength and section review source',4000);
   if(!byId.has(c.footingId)||byId.get(c.footingId).objectId!==c.objectId||!cases.has(c.caseId)||
      c.caseModelSHA256!==cases.get(c.caseId).result.modelSHA256||c.combinationSHA256!==expected.combinationSHA256)fail('Stale or unknown strength conditions');
-  if(![c.ftDesignPa,c.fyDesignPa,c.shearWidthXM,c.shearWidthYM].every(pos))fail('Explicit positive strength conditions required');
+  if(c.loadBasis!=='reviewed-basic-combination'||![c.ftDesignPa,c.fyDesignPa,c.shearWidthXM,c.shearWidthYM].every(pos))fail('Explicit positive strength conditions and reviewed basic combination required');
  }
  const netSHA256=await hashJSON(net),conditionsSHA256=await hashJSON(conditions),trialsSHA256=await hashJSON(trials);
  const geometry=new Map(),coverage=[],records=[];
@@ -101,7 +108,13 @@ export async function buildFootingStrengthScreen(combination,expected,assignment
   if(!near(t.thicknessMm/1000,q.ledger.thicknessM))fail('Strength trial and gravity ledger thickness mismatch');
   const f=byId.get(row.footingId);
   if(!geometry.has(f.id))geometry.set(f.id,prepareFootingStripTrial(f,t).geometry);
-  const bars=geometry.get(f.id),result=evaluateFootingStrengthScreen(f,q,bars,c);
+  const bars=geometry.get(f.id);
+  let result;
+  try{result=evaluateFootingStrengthScreen(f,q,bars,c);}catch(e){
+   if(e instanceof RangeError&&['Unsupported noncentral or elongated footing','Positive net pressure required','Punching cone is not wholly inside footing'].includes(e.message)){
+    state.status='unsupported-strength-screen-geometry-or-pressure';state.reason=e.message;continue;
+   }throw e;
+  }
   const binding={sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,
     footingId:f.id,objectId:f.objectId,caseId:row.caseId,caseModelSHA256:c.caseModelSHA256,netSHA256,conditionsSHA256,trialsSHA256,
     geometrySHA256:await hashJSON(bars),cutSHA256:await hashJSON(q),conditionSHA256:await hashJSON(c)};
