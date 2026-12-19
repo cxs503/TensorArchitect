@@ -48,7 +48,7 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 corners=[[(0,0),(4,0),(4,4),(0,4)],[(4.2,0),(8.2,0),(8.2,4),(4.2,4)]]
                 def line(a,c):return b.add_line(tuple(v/factor for v in a),tuple(v/factor for v in c))
                 polys=[b.add_lwpolyline([(x/factor,y/factor) for x,y in c],close=True) for c in corners]
-                labels=[[b.add_text(t,dxfattribs={"insert":(x/factor,y/factor)}) for t,x,y in [("16.00 m²",2+4.2*i,2),(f"Office {i}",2+4.2*i,3),(str(101+i),3+4.2*i,3)]] for i in range(2)]
+                labels=[[b.add_text(t,dxfattribs={"insert":(x/factor,y/factor)}) for t,x,y in [(("16.00 m²" if i==0 else "16.0 m²"),2+4.2*i,2),(f"Office {i}",2+4.2*i,3),(str(101+i),3+4.2*i,3)]] for i in range(2)]
                 faces=(line((4,0),(4,4)),line((4.2,4),(4.2,0)))
                 pairs=[]
                 for i,c in enumerate(corners):
@@ -82,6 +82,51 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 result=run(out);self.assertEqual(result.returncode,0,result.stderr)
                 model=json.loads((out/'model.json').read_text());manifest=json.loads((out/'source-map.json').read_text());q=json.loads((out/'admitted-quantities.json').read_text());rows={r['id']:r for r in q['rows']};auth=model['bim']['authoring']
                 self.assertEqual((len(auth['rooms']),len(auth['walls']),len(auth['openings'])),(2,7,1));self.assertEqual(len(rows),10);self.assertEqual(len(manifest['mapping']),10);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved'])
+
+                # Independent raw finite-face recovery on the SAME original native bytes.
+                # Use the actual interior wall-face LINEs, not the explicit room polylines.
+                entities=[];rooms=[]
+                for i, room_pairs in enumerate(pairs):
+                    refs=[]
+                    for j,(inner,outer) in enumerate(room_pairs):
+                        eid=f'R{i}-face-{j}';refs.append(eid)
+                        entities.append({'id':eid,'kind':'wall','handlePath':handle(inner),'segmentIndices':[0]})
+                    rooms.append({'id':f'R{i}','name':f'R{i}','labelId':f'R{i}-area',
+                                  'labelPath':handle(labels[i][0]),'sourceEntityIds':refs})
+                selection={'levelId':level['id'],'frameId':'synthetic','elevationM':level['elevation'],
+                           **bind,'selectionSource':'explicit synthetic native interior faces','entities':entities,'rooms':rooms}
+                batch=write('recovery-plan.json',{'schemaVersion':1,'floors':[{'source':source.name,
+                            'projection':plane.name,'unitEvidence':None,'selection':selection}]})
+                model_path,map_path=out/'model.json',out/'source-map.json'
+                def crosscheck(m=model_path,sm=map_path,mhash=None):
+                    return subprocess.run([sys.executable,str(CLI.with_name('review-projected-cad-room-batch.py')),
+                        str(batch),sha(batch),'--verify-delivery',str(m),mhash or sha(m),str(sm),sha(sm)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=140)
+                recovered=crosscheck()
+                self.assertEqual(recovered.returncode,2,recovered.stderr)
+                evidence=json.loads(recovered.stdout)['deliveredRoomCrosscheck']
+                self.assertEqual(evidence['modelSHA256'],sha(model_path))
+                self.assertEqual(evidence['sourceMapSHA256'],sha(map_path))
+                self.assertFalse(evidence['engineeringApproved'])
+                self.assertEqual({x['roomId'] for x in evidence['rooms']},{'R0','R1'})
+                for row in evidence['rooms']:close(row['netAreaM2'],16)
+                # Even a freshly hashed model/map pair with same area but shifted
+                # boundary must fail; rehashing is not geometric verification.
+                changed=copy.deepcopy(model)
+                first=changed['bim']['authoring']['rooms'][0]
+                first['profile']=[[x+.01,y] for x,y in first['profile']]
+                wrong_model=write('wrong-shape-model.json',changed)
+                changed_map=copy.deepcopy(manifest)
+                changed_map['modelSHA256']=sha(wrong_model)
+                wrong_map=write('wrong-shape-map.json',changed_map)
+                refused=crosscheck(wrong_model,wrong_map)
+                self.assertEqual(refused.returncode,1,refused.stderr)
+                self.assertIn('boundary differs',refused.stderr)
+                refused=crosscheck(mhash='0'*64)
+                self.assertEqual(refused.returncode,1,refused.stderr)
+                self.assertIn('SHA256 mismatch',refused.stderr)
+                # Original CAD was not changed by either reader.
+                self.assertEqual(sha(source),source_hash)
                 mapping={m['objectId']:m for m in manifest['mapping']}
                 for obj in ('SHARED','SHARED-D'):
                     witnesses=mapping[obj]['reviewBindings'];self.assertEqual({w['roomId'] for w in witnesses},{'R0','R1'});self.assertEqual(len({w['reportSHA256'] for w in witnesses}),2)
