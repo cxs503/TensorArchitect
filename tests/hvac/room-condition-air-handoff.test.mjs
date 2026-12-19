@@ -189,3 +189,38 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   console.log('WP012 dynamic negative',JSON.stringify({coverage:g.coverage,knownHeatingKWh:g.knownSelectedTotals.deliveredHeatingKWh,freeTemperature:f.hourly[0].endTemperatureC,reference,exportedBytes:[new TextEncoder().encode(exported.hourlyCSV).length,new TextEncoder().encode(exported.roomCSV).length]}));
  });
 }
+
+
+// WP-012 dedicated sensible terminal capacity feedback; independent synthetic validation.
+{
+ const {createBimDemoProject}=await import('../../dist/core/bim-model.js');
+ const {hashJSON}=await import('../../dist/core/production-data.js');
+ const {buildDynamicRoomCoolingService:run,verifyDynamicRoomCoolingService:verify,buildDynamicRoomCoolingSchedule:schedule}=await import('../../dist/core/energy/room-dynamic-cooling-service.js');
+ const source='synthetic explicit room sensible capacity and RC boundary';
+ async function fixture(hours=4){
+  const project=createBimDemoProject({id:'synthetic-dynamic-terminal',floorCount:4}),selected=project.levels.map(l=>project.spaces.find(s=>s.levelId===l.id&&s.kind==='office'));
+  const nodes=selected.map((s,i)=>({id:'zone-'+i,name:'Zone '+i,kind:'zone',floorAreaM2:s.width*s.depth,heatCapacityJPerK:360000,initialTemperatureC:20,source}));
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString();
+  const steps=Array.from({length:hours},(_,i)=>({id:'hour-'+i,start:at(i),end:at(i+1),source,boundaryTemperatures:[],nodeGains:nodes.map(n=>({nodeId:n.id,internalSensibleW:0,absorbedSolarW:0,source})),airflowConditions:[],solarConditions:[],zoneControls:nodes.map(n=>({zoneId:n.id,heating:{setpointC:null,capacityW:0},cooling:{setpointC:20,capacityW:null},source}))}));
+  const dynamicInput={project,expectedProjectSHA256:await hashJSON(project),thermalInput:{format:'tensorarchitect-building-thermal',schemaVersion:1,id:'synthetic-rc',name:'Four-level sensible terminal subset',basis:{source,geometrySource:source,weatherSource:source,useProfileSource:source,envelopeSource:source,initialConditionsSource:source},period:{start:at(0),end:at(hours)},air:{densityKgM3:1.2,specificHeatJPerKgK:1006,source},solver:{maximumStepSeconds:30,controlTemperatureToleranceC:1e-6,controlPowerToleranceW:1e-5,maxControlIterations:100,maxRefinements:3,temperatureToleranceC:0.04,energyAbsoluteToleranceKWh:0.001,energyRelativeTolerance:0.001},nodes,boundaries:[{id:'outside',name:'Outside',source}],conductances:nodes.map((n,i)=>({id:'ua-'+i,fromNodeId:n.id,toNodeId:null,boundaryId:'outside',conductanceWPerK:100,source})),airflows:[],solarApertures:[],steps},roomBindings:selected.map((s,i)=>({spaceId:s.id,zoneId:nodes[i].id,source})),weather:{boundaryId:'outside',source,records:steps.map(s=>({hourUTC:s.start,temperatureC:40}))}};
+  const terminals=selected.map((s,i)=>{const e=project.bim.elements.find(v=>v.category==='equipment'&&v.levelId===s.levelId);return {zoneId:nodes[i].id,spaceId:s.id,systemId:e.systemId,boundary:'dedicated-room-sensible-only-running-input-no-latent-no-shared-plant',source,offKW:0.01,runningAuxiliaryKW:0.02,equipment:{id:e.id,source,powerBoundary:'unit-running-electric-input',partLoadFractions:[0.1,1],temperatureRows:[{ambientC:30,availableCoolingKW:3,cop:[4,4]},{ambientC:40,availableCoolingKW:3,cop:[4,4]}]}};});
+  return {dynamicInput,terminals};
+ }
+ const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+ test('dynamic dedicated sensible terminal capacity affects actual RC temperature before power calculation',async()=>{
+  const x=await fixture(),r=await run(x);assert.equal(r.thermalCoverage.expectedRooms,44);assert.equal(r.thermalCoverage.boundRooms,4);assert.equal(r.summary.allSelectedCoolingServiceMet,true);near(r.summary.completeSelectedElectricKWh,16*(2/4+0.02));assert.ok(r.hourly.every(h=>Math.abs(h.endTemperatureC-20)<1e-6));
+  const changed=structuredClone(x);for(const b of changed.terminals)b.equipment.temperatureRows[1].availableCoolingKW=1;
+  await assert.rejects(verify(changed,r),/stale or altered/);const g=await run(changed);assert.equal(g.summary.allSelectedCoolingServiceMet,false);near(g.summary.completeSelectedElectricKWh,16*(1/4+0.02));near(g.hourly[0].endTemperatureC,30-10*Math.exp(-1),0.04);assert.ok(g.hourly.every(h=>h.coolingUnmetHours>0));
+  const exported=await schedule(changed,g);assert.equal(exported.hourlyCSV.trim().split('\n').length,17);assert.equal(g.buildingEnergyVerified,false);assert.equal(g.engineeringApproved,false);
+  console.log('dynamic terminal service',JSON.stringify({base:r.summary,revised:g.summary,firstTemperature:g.hourly[0].endTemperatureC,analytic:30-10*Math.exp(-1),csvBytes:new TextEncoder().encode(exported.hourlyCSV).length}));
+ });
+ test('dynamic terminal unknown and invalid input never becomes complete electric energy',async()=>{
+  const x=await fixture();x.dynamicInput.weather.records[2].temperatureC=null;const r=await run(x);assert.equal(r.summary.knownElectricRoomHours,8);assert.equal(r.summary.unknownElectricRoomHours,8);assert.equal(r.summary.completeSelectedElectricKWh,null);near(r.summary.knownElectricKWh,8*(2/4+0.02));
+  const low=await fixture(1);for(const b of low.terminals)b.equipment.partLoadFractions=[0.9,1];const g=await run(low);assert.equal(g.summary.knownElectricRoomHours,0);assert.equal(g.summary.completeSelectedElectricKWh,null);assert.ok(g.hourly.every(h=>h.status==='part-load-not-covered'&&Math.abs(h.endTemperatureC-20)<1e-6));
+  const uncovered=await fixture(1);uncovered.dynamicInput.weather.records[0].temperatureC=41;await assert.rejects(run(uncovered),/enabled terminal temperature not covered/);
+  const bad=await fixture(1);bad.terminals[0].equipment.id=bad.terminals[1].equipment.id;await assert.rejects(run(bad),/same-level mechanical equipment|unique dedicated/);
+  const off=await fixture(1);off.dynamicInput.weather.records[0].temperatureC=20;for(const c of off.dynamicInput.thermalInput.steps[0].zoneControls)c.cooling={setpointC:null,capacityW:0};const o=await run(off);near(o.summary.completeSelectedElectricKWh,0.04);
+  const tampered=structuredClone(r);tampered.hourly[0].electricKWh=0;await assert.rejects(verify(x,tampered),/stale or altered/);
+  console.log('dynamic terminal partial',JSON.stringify({gap:r.summary,low:g.summary,off:o.summary}));
+ });
+}
