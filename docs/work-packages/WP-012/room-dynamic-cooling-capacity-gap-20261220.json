@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-20",
+  "scope": "WP-012 REQ-016/022/032 SCN-008/009",
+  "base": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "parent": "6a2751d5d23f8fbabb6285c4263dc9ab449ca52d",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7871056029",
+  "priorCI": {
+    "run": 50508637139,
+    "requiredJobs": "5/5 successful; publish skipped",
+    "cancelledRun": 50508612472
+  },
+  "defect": "Existing enabled temperature-not-covered path throws on any later hour and discards previously calculable coupled state; previous test explicitly expected rejection for first hour.",
+  "change": "Stop coupled state at first enabled capacity gap; weather remains independently known, no fabricated temperature, interpolation, or restart. Include exact hour and affected zones in receipt and CSV handoff metadata.",
+  "syntheticRegression": {
+    "expectedNotExecutedLocally": true,
+    "rooms": 4,
+    "hours": 4,
+    "ambientC": [
+      40,
+      40,
+      41,
+      40
+    ],
+    "knownRoomHours": 8,
+    "knownElectricKWh": 4.16,
+    "unknownRoomHours": 8,
+    "completeElectricKWh": null,
+    "reference": "2 kW per room at 40 C, COP 4, auxiliary 0.02 kW, 2 hours x 4 rooms; 0.01 kW explicit off per room"
+  },
+  "validation": {
+    "syntax": "V8 parse of changed modules after removing ESM imports/exports; no production execution",
+    "nativeGit": "Could not resolve host: github.com",
+    "nativeNodeRegression": "not executed locally; exact CI required"
+  },
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false,
+  "limitations": [
+    "Dedicated sensible-only terminal subset, not shared plant or dynamic humidity.",
+    "No root registration, shared files, merge or release changes."
+  ]
+}

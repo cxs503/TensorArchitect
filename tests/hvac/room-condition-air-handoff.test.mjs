@@ -217,10 +217,18 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
  test('dynamic terminal unknown and invalid input never becomes complete electric energy',async()=>{
   const x=await fixture();x.dynamicInput.weather.records[2].temperatureC=null;const r=await run(x);assert.equal(r.summary.knownElectricRoomHours,8);assert.equal(r.summary.unknownElectricRoomHours,8);assert.equal(r.summary.completeSelectedElectricKWh,null);near(r.summary.knownElectricKWh,8*(2/4+0.02));
   const low=await fixture(1);for(const b of low.terminals)b.equipment.partLoadFractions=[0.9,1];const g=await run(low);assert.equal(g.summary.knownElectricRoomHours,0);assert.equal(g.summary.completeSelectedElectricKWh,null);assert.ok(g.hourly.every(h=>h.status==='part-load-not-covered'&&Math.abs(h.endTemperatureC-20)<1e-6));
-  const uncovered=await fixture(1);uncovered.dynamicInput.weather.records[0].temperatureC=41;await assert.rejects(run(uncovered),/enabled terminal temperature not covered/);
+  const uncovered=await fixture(1);uncovered.dynamicInput.weather.records[0].temperatureC=41;const u=await run(uncovered);assert.equal(u.thermalCoverage.weatherKnownHours,1);assert.equal(u.thermalCoverage.contiguousWeatherHours,1);assert.equal(u.thermalCoverage.usableHours,0);assert.equal(u.capacityBlock.reason,'enabled-terminal-temperature-not-covered');assert.equal(u.summary.knownElectricRoomHours,0);assert.equal(u.summary.completeSelectedElectricKWh,null);
   const bad=await fixture(1);bad.terminals[0].equipment.id=bad.terminals[1].equipment.id;await assert.rejects(run(bad),/same-level mechanical equipment|unique dedicated/);
   const off=await fixture(1);off.dynamicInput.weather.records[0].temperatureC=20;for(const c of off.dynamicInput.thermalInput.steps[0].zoneControls)c.cooling={setpointC:null,capacityW:0};const o=await run(off);near(o.summary.completeSelectedElectricKWh,0.04);
   const tampered=structuredClone(r);tampered.hourly[0].electricKWh=0;await assert.rejects(verify(x,tampered),/stale or altered/);
   console.log('dynamic terminal partial',JSON.stringify({gap:r.summary,low:g.summary,off:o.summary}));
+ });
+
+ test('dynamic enabled terminal capacity gap preserves only coupled state prefix and actual weather coverage',async()=>{
+  const x=await fixture(),base=await run(x),changed=structuredClone(x);changed.dynamicInput.weather.records[2].temperatureC=41;
+  const r=await run(changed);assert.equal(r.thermalCoverage.weatherKnownHours,4);assert.equal(r.thermalCoverage.contiguousWeatherHours,4);assert.equal(r.thermalCoverage.firstMissingWeatherHour,null);assert.equal(r.thermalCoverage.firstUnavailableServiceHour,changed.dynamicInput.weather.records[2].hourUTC);assert.equal(r.thermalCoverage.usableHours,2);assert.deepEqual(r.capacityBlock.zoneIds,changed.terminals.map(b=>b.zoneId));assert.equal(r.summary.knownElectricRoomHours,8);assert.equal(r.summary.unknownElectricRoomHours,8);near(r.summary.knownElectricKWh,4.16);assert.equal(r.summary.completeSelectedElectricKWh,null);assert.equal(r.summary.allSelectedCoolingServiceMet,false);assert.deepEqual(r.hourly,base.hourly.slice(0,8));
+  await assert.rejects(verify(changed,base),/stale or altered/);const exported=await schedule(changed,r);assert.deepEqual(exported.capacityBlock,r.capacityBlock);assert.equal(exported.hourlyCSV.trim().split('\n').length,9);
+  const off=structuredClone(changed);for(const control of off.dynamicInput.thermalInput.steps[2].zoneControls)control.cooling={setpointC:null,capacityW:0};const o=await run(off);assert.equal(o.capacityBlock,undefined);assert.equal(o.thermalCoverage.usableHours,4);assert.ok(o.hourly.slice(8,12).every(v=>v.status==='off'));near(o.hourly.slice(8,12).reduce((s,v)=>s+v.electricKWh,0),0.04);
+  console.log('dynamic terminal capacity gap',JSON.stringify({capacityBlock:r.capacityBlock,coverage:r.thermalCoverage,summary:r.summary,disabledCoverage:o.thermalCoverage}));
  });
 }

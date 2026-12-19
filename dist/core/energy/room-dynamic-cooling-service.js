@@ -22,22 +22,26 @@ export async function buildDynamicRoomCoolingService(raw){
  }
  if(terminals.size!==zones.size)throw new RangeError('every selected zone needs a dedicated terminal');
  // Apply real available sensible capacity before solving the coupled thermal network, not after.
- // Uncovered enabled temperature cannot establish the thermal state; reject rather than assume capacity.
- let gap=false;
+ // Uncovered enabled temperature cannot establish the subsequent coupled state.
+ // Preserve only its valid prefix, without relabeling a known weather record as missing.
+ let gap=false,capacityBlock=null;
  for(let i=0;i<d.thermalInput.steps.length;i++){
   const w=d.weather.records[i];if(w?.temperatureC===null)gap=true;
-  if(gap)continue;
+  if(gap||capacityBlock)continue;
+  const unavailable=[];
   for(const c of d.thermalInput.steps[i].zoneControls){
    const b=terminals.get(c.zoneId);if(!b)throw new RangeError('unknown control zone');
    exact(c.cooling,['setpointC','capacityW'],'cooling control');
    const cap=c.cooling.capacityW===null?Infinity:finite(c.cooling.capacityW,'declared control capacity',0,1e10);
    if(c.cooling.setpointC===null||cap===0)continue;
-   const p=evaluateCoolingPerformancePoint({equipment:b.equipment,demandKW:0,ambientC:w?.temperatureC});
-   if(p.capacityKW===null)throw new RangeError('enabled terminal temperature not covered: '+c.zoneId+' '+w.hourUTC);
+   const ambientC=finite(w?.temperatureC,'outdoor temperature',-100,200);
+   const p=ambientC>100?null:evaluateCoolingPerformancePoint({equipment:b.equipment,demandKW:0,ambientC});
+   if(p?.capacityKW==null){unavailable.push(c.zoneId);continue;}
    c.cooling.capacityW=Math.min(cap,p.capacityKW*1000);
   }
+  if(unavailable.length)capacityBlock={hourUTC:w.hourUTC,zoneIds:unavailable,reason:'enabled-terminal-temperature-not-covered'};
  }
- const thermal=await buildRoomDynamicWeatherHandoff(d),hourly=[];
+ const thermal=await buildRoomDynamicWeatherHandoff(d,capacityBlock?.hourUTC??null),hourly=[];
  for(const h of thermal.hourly){
   const b=terminals.get(h.zoneId),base={spaceId:h.spaceId,levelId:h.levelId,zoneId:h.zoneId,objectId:b.equipment.id,hourUTC:h.hourUTC,ambientC:h.weatherTemperatureC,endTemperatureC:h.endTemperatureC,deliveredCoolingKWh:h.coolingKWh,coolingUnmetHours:h.coolingUnmetHours};
   if(!h.numericallyUsable){hourly.push({...base,status:'thermal-not-converged',effectiveCOP:null,electricKWh:null});continue;}
@@ -48,12 +52,12 @@ export async function buildDynamicRoomCoolingService(raw){
  }
  const known=hourly.filter(h=>h.electricKWh!==null),knownElectricKWh=known.reduce((s,h)=>s+h.electricKWh,0),expectedSelectedRoomHours=thermal.coverage.boundRooms*thermal.coverage.expectedHours;
  const completeSelectedElectric=known.length===expectedSelectedRoomHours;
- return {schema:'tensorarchitect.dynamic-room-cooling-service/1',association:{projectSHA256,inputSHA256,capacityLimitedThermalSHA256:await hashJSON(thermal)},period:thermal.period,thermalCoverage:thermal.coverage,rooms:thermal.rooms,hourly,summary:{expectedSelectedRoomHours,knownElectricRoomHours:known.length,unknownElectricRoomHours:expectedSelectedRoomHours-known.length,knownElectricKWh:known.length?knownElectricKWh:null,completeSelectedElectricKWh:completeSelectedElectric?knownElectricKWh:null,coolingUnmetRoomHours:thermal.numerical?.converged?hourly.reduce((s,h)=>s+h.coolingUnmetHours,0):null,allSelectedCoolingServiceMet:thermal.coverage.completeSelectedPeriod&&hourly.every(h=>h.coolingUnmetHours===0)},engineeringApproved:false,buildingEnergyVerified:false,limitations:['Dedicated sensible-only capacity tables; no latent, ventilation, heating electricity, distribution or shared plant performance. Binding is not port or placement acceptance.','Electricity is interval-mean COP with explicitly supplied off and running auxiliary input, not substep cycling or standby within active intervals. Unknown part load does not erase known thermal service.','Capacity feedback changes RC temperature before electricity accounting. Unmet service is not an equal-service saving. No extrapolation or restart after missing weather.']};
+ return {schema:'tensorarchitect.dynamic-room-cooling-service/1',association:{projectSHA256,inputSHA256,capacityLimitedThermalSHA256:await hashJSON(thermal)},period:thermal.period,thermalCoverage:thermal.coverage,...(capacityBlock?{capacityBlock}:{}),rooms:thermal.rooms,hourly,summary:{expectedSelectedRoomHours,knownElectricRoomHours:known.length,unknownElectricRoomHours:expectedSelectedRoomHours-known.length,knownElectricKWh:known.length?knownElectricKWh:null,completeSelectedElectricKWh:completeSelectedElectric?knownElectricKWh:null,coolingUnmetRoomHours:thermal.numerical?.converged?hourly.reduce((s,h)=>s+h.coolingUnmetHours,0):null,allSelectedCoolingServiceMet:thermal.coverage.completeSelectedPeriod&&hourly.every(h=>h.coolingUnmetHours===0)},engineeringApproved:false,buildingEnergyVerified:false,limitations:['Dedicated sensible-only capacity tables; no latent, ventilation, heating electricity, distribution or shared plant performance. Binding is not port or placement acceptance.','Electricity is interval-mean COP with explicitly supplied off and running auxiliary input, not substep cycling or standby within active intervals. Unknown part load does not erase known thermal service.','Capacity feedback changes RC temperature before electricity accounting. Unmet service is not an equal-service saving. No extrapolation or restart after missing weather or unavailable enabled terminal capacity.']};
 }
 export async function verifyDynamicRoomCoolingService(raw,receipt){
  checkJSON(receipt);const expected=structuredClone(receipt),r=await buildDynamicRoomCoolingService(raw);if(await hashJSON(r)!==await hashJSON(expected))throw new RangeError('stale or altered dynamic cooling receipt');return r;
 }
 export async function buildDynamicRoomCoolingSchedule(raw,receipt){
  const r=await verifyDynamicRoomCoolingService(raw,receipt),fields=['spaceId','levelId','zoneId','objectId','hourUTC','ambientC','endTemperatureC','deliveredCoolingKWh','coolingUnmetHours','status','effectiveCOP','electricKWh'];
- return {association:r.association,summary:r.summary,hourlyCSV:csv([['projectSHA256','inputSHA256',...fields],...r.hourly.map(h=>[r.association.projectSHA256,r.association.inputSHA256,...fields.map(k=>h[k])])]),engineeringApproved:false};
+ return {association:r.association,summary:r.summary,...(r.capacityBlock?{capacityBlock:r.capacityBlock,thermalCoverage:r.thermalCoverage}:{}),hourlyCSV:csv([['projectSHA256','inputSHA256',...fields],...r.hourly.map(h=>[r.association.projectSHA256,r.association.inputSHA256,...fields.map(k=>h[k])])]),engineeringApproved:false};
 }
