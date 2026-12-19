@@ -1,5 +1,6 @@
 /** WP-012: hourly well-mixed moisture storage on one verified sensible history. */
 import {buildDynamicRoomJointService} from '../energy/room-dynamic-joint-service.js';
+import {neutralCoilDevices,selectNeutralCoilRemoval} from './room-moisture-coil-feedback.js';
 import {psychrometricState,saturationPressurePa} from './psychrometrics.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
 const exact=(x,keys,label)=>{plain(x,keys,label);if(keys.some(k=>!Object.hasOwn(x,k)))throw new TypeError(label+' missing fields');};
@@ -7,7 +8,8 @@ const basis='independent-latent-removal-zero-net-sensible-no-latent-recovery';
 const ratio=(t,rh,p,source)=>psychrometricState({temperatureC:t,relativeHumidity:rh,pressurePa:p,sources:{temperatureC:source,relativeHumidity:source,pressurePa:source}}).humidityRatio;
 // Exact integral for constant outdoor exchange, generation and removal over one hour.
 function factors(m,M){const a=m/M;if(a<1e-5)return {gain:(1-a/2+a*a/6-a*a*a/24)/M};return {gain:-Math.expm1(-a)/m};}
-export async function buildDynamicRoomMoistureService(raw){
+export async function buildDynamicRoomMoistureService(raw){return build(raw,null);}
+async function build(raw,feedback){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['jointInput','basis','source','dryAirDensityKgM3','weather','rooms'],'moisture input');
  if(x.basis!==basis)throw new RangeError('explicit isolated latent boundary required');
  const source=text(x.source,'moisture basis source'),density=finite(x.dryAirDensityKgM3,'dry-air density',0.1,3),joint=await buildDynamicRoomJointService(x.jointInput),d=x.jointInput.dynamicInput,t=d.thermalInput,n=t.steps.length;
@@ -26,6 +28,7 @@ export async function buildDynamicRoomMoistureService(raw){
   moist.set(z,{b,w:b.initialHumidityRatio,temp:initial.get(z),stopped:false});devices.add(e);
  }
  if(!moist.size)throw new RangeError('at least one room moisture binding required');
+ const coilDevices=feedback?neutralCoilDevices(feedback.devices,x.rooms):null;
  const thermal=new Map(joint.hourly.map(v=>[v.hourUTC+'|'+v.zoneId,v]));
  for(let i=0;i<n;i++){
   const weather=x.weather[i],outT=d.weather.records[i].temperatureC,flows=new Map();
@@ -39,14 +42,17 @@ export async function buildDynamicRoomMoistureService(raw){
    if(temp<0||temp>60||h.endTemperatureC<0||h.endTemperatureC>60||(m>0&&(outT<0||outT>60))){stop('psychrometric-temperature-outside-domain');continue;}
    if(w>ratio(temp,1,p,source)+1e-12){stop('initial-state-supersaturated');continue;}
    const wo=m>0?ratio(outT,weather.relativeHumidity,p,weather.source):0,target=ratio(h.endTemperatureC,v.maxRH,p,v.source),sat=ratio(h.endTemperatureC,1,p,source),{gain}=factors(m,M);
-   const free=w+(m*(wo-w)+v.generationKgH)*gain,required=Math.max(0,(free-target)/gain),removed=Math.min(required,v.maxRemovalKgH),end=free-removed*gain;
+   const free=w+(m*(wo-w)+v.generationKgH)*gain,required=Math.max(0,(free-target)/gain);
+   const a=m/M,j=a<1e-5?(0.5-a/6+a*a/24)/M:(1-M*gain)/m;
+   let removed=Math.min(required,v.maxRemovalKgH),coil=null;
+   if(coilDevices){coil=selectNeutralCoilRemoval({device:coilDevices.get(b.objectId),requestedKg:removed,mean:q=>w+(m*(wo-w)+v.generationKgH-q)*j,temperatureC:h.endTemperatureC,pressurePa:p,ambientC:outT,source:feedback.source,weatherSource:weather.source});if(coil.blocked){stop(coil.blocked);continue;}removed=coil.removedKg;}
+   const end=free-removed*gain;
    if(end<0||end>sat+1e-12){stop('endpoint-condensation-not-modelled');continue;}
    // Integral of w(t): stable independent series for tiny exchange. Mass balance is checked, not assigned zero.
-   const a=m/M,j=a<1e-5?(0.5-a/6+a*a/24)/M:(1-M*gain)/m;
    const average=w+(m*(wo-w)+v.generationKgH-removed)*j,exchange=m*(wo-average),residual=M*(end-w)-exchange-v.generationKgH+removed;
    if(Math.abs(residual)>1e-8*Math.max(1,M*w,Math.abs(exchange),v.generationKgH,removed)){stop('moisture-balance-failed');continue;}
    const rh=p*end/(0.621945+end)/saturationPressurePa(h.endTemperatureC);
-   hourly.push({spaceId:b.spaceId,levelId:h.levelId,zoneId:z,objectId:b.objectId,hourUTC:weather.hourUTC,endTemperatureC:h.endTemperatureC,startHumidityRatio:w,endHumidityRatio:end,endRH:rh,targetRH:v.maxRH,outdoorDryAirKgH:m,generationKg:v.generationKgH,requiredRemovalKg:required,condensateKg:removed,exchangeKg:exchange,storedChangeKg:M*(end-w),balanceResidualKg:residual,endpointServiceMet:rh<=v.maxRH+1e-10});
+   hourly.push({spaceId:b.spaceId,levelId:h.levelId,zoneId:z,objectId:b.objectId,hourUTC:weather.hourUTC,endTemperatureC:h.endTemperatureC,startHumidityRatio:w,endHumidityRatio:end,endRH:rh,targetRH:v.maxRH,outdoorDryAirKgH:m,generationKg:v.generationKgH,requiredRemovalKg:required,condensateKg:removed,exchangeKg:exchange,storedChangeKg:M*(end-w),balanceResidualKg:residual,endpointServiceMet:rh<=v.maxRH+1e-10,...(coil?{coil}:{})});
    state.w=end;state.temp=h.endTemperatureC;
   }
  }
@@ -55,3 +61,17 @@ export async function buildDynamicRoomMoistureService(raw){
 }
 export async function verifyDynamicRoomMoistureService(raw,receipt){checkJSON(receipt);const expected=structuredClone(receipt),r=await buildDynamicRoomMoistureService(raw);if(await hashJSON(r)!==await hashJSON(expected))throw new RangeError('stale or altered dynamic moisture receipt');return r;}
 export async function buildDynamicRoomMoistureSchedule(raw,receipt){const r=await verifyDynamicRoomMoistureService(raw,receipt),fields=['spaceId','levelId','zoneId','objectId','hourUTC','endTemperatureC','startHumidityRatio','endHumidityRatio','endRH','targetRH','outdoorDryAirKgH','generationKg','requiredRemovalKg','condensateKg','exchangeKg','storedChangeKg','balanceResidualKg','endpointServiceMet'];return {association:r.association,coverage:r.coverage,blocked:r.blocked,summary:r.summary,hourlyCSV:csv([['projectSHA256','inputSHA256','jointSHA256',...fields],...r.hourly.map(h=>[r.association.projectSHA256,r.association.inputSHA256,r.association.jointSHA256,...fields.map(k=>h[k])])]),engineeringApproved:false};}
+
+// A separate explicit receipt; never reuse the ideal isolated-removal receipt as actual coil delivery.
+export async function buildDynamicRoomCoilFeedback(raw){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['moistureInput','basis','source','devices'],'coil feedback input');
+ if(x.basis!=='hour-mean-neutral-coil-capacity-feedback-no-cycling')throw new RangeError('explicit equivalent feedback basis required');text(x.source,'feedback source');
+ const r=await build(x.moistureInput,x),valid=r.hourly.filter(h=>h.coil.totalElectricKWh!==null),complete=valid.length===r.coverage.expectedSelectedRoomHours,known=valid.length?valid.reduce((s,h)=>s+h.coil.totalElectricKWh,0):null;
+ const latent=complete?known:null,sensible=r.summary.sensibleElectricKWh;
+ return {...r,schema:'tensorarchitect.dynamic-room-coil-feedback/1',association:{...r.association,moistureInputSHA256:r.association.inputSHA256,inputSHA256:await hashJSON(x)},coverage:{...r.coverage,knownLatentElectricRoomHours:valid.length,unknownLatentElectricRoomHours:r.coverage.expectedSelectedRoomHours-valid.length},summary:{...r.summary,knownLatentElectricKWh:known,latentElectricKWh:latent,combinedElectricKWh:latent!==null&&sensible!==null&&r.coverage.boundMoistureRooms===r.coverage.boundSensibleRooms?latent+sensible:null},limitations:['Equivalent interval-mean neutral recirculation at end-room temperature; actual removal constrained by full-hour ideal coil and reheat capacity before state propagation. No cycling, fan heat, shared plant, within-hour temperature/humidity control or surface condensation model.','Feasible bounded trial retained, not an optimal dispatch guarantee. Unknown capacity blocks dependent room state; unknown COP or auxiliary power does not invent electricity. No installation, full-building or professional acceptance.']};
+}
+export async function buildDynamicRoomCoilFeedbackSchedule(raw,receipt){
+ checkJSON(receipt);const saved=structuredClone(receipt),r=await buildDynamicRoomCoilFeedback(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered coil feedback receipt');
+ const fields=['spaceId','levelId','zoneId','objectId','hourUTC','endTemperatureC','startHumidityRatio','endHumidityRatio','endRH','targetRH','requiredRemovalKg','condensateKg','balanceResidualKg','endpointServiceMet'],coil=['status','coilTemperatureC','coolingKW','reheatKW','waterResidualKg','energyResidualW','unitElectricKWh','reheatElectricKWh','auxiliaryElectricKWh','totalElectricKWh'];
+ return {association:r.association,coverage:r.coverage,blocked:r.blocked,summary:r.summary,hourlyCSV:csv([['projectSHA256','inputSHA256','jointSHA256',...fields,...coil],...r.hourly.map(h=>[r.association.projectSHA256,r.association.inputSHA256,r.association.jointSHA256,...fields.map(k=>h[k]),...coil.map(k=>h.coil[k])])]),engineeringApproved:false};
+}
