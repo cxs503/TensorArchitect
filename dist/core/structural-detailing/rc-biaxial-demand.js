@@ -59,6 +59,34 @@ export async function solveRcBiaxialDemand(input){
   }
   if(maxAbs(best.r)<=tol)break;
  }
+
+ // A fixed difference step can straddle the concrete tension/compression
+ // transition when the best admissible trial is already close to zero strain.
+ // Keep every successful legacy result untouched; only retry a small-residual,
+ // near-origin failure. The final residual and physical limits remain identical.
+ if(maxAbs(best.r)>tol&&maxAbs(best.r)<=1e-5&&maxAbs(best.z)<=1e-5){
+  let s=best;
+  for(let it=0;it<40;it++){
+   iterations++;
+   const h=Math.max(1e-12,Math.min(step,.01*maxAbs(s.z)));
+   const J=[[],[],[]];let valid=true;
+   for(let j=0;j<3;j++){
+    const plus=s.z.slice(),minus=s.z.slice();plus[j]+=h;minus[j]-=h;
+    const a=sample(plus),b=sample(minus);if(!a&&!b){valid=false;break;}
+    for(let i=0;i<3;i++)J[i][j]=a&&b?(a.r[i]-b.r[i])/(2*h):a?(a.r[i]-s.r[i])/h:(s.r[i]-b.r[i])/h;
+   }
+   if(!valid)break;
+   const dx=linearSolve(J,s.r.map(v=>-v));if(!dx)break;
+   let next=null;
+   for(let k=0;k<32;k++){
+    const a=2**(-k),trial=sample(s.z.map((v,i)=>v+a*dx[i]));
+    if(trial&&norm(trial.r)<norm(s.r)){next=trial;break;}
+   }
+   if(!next)break;s=next;
+   if(norm(s.r)<norm(best.r))best=s;
+   if(maxAbs(s.r)<=tol){best=s;break;}
+  }
+ }
  const converged=maxAbs(best.r)<=tol;
  return {format:'tensorarchitect-rc-biaxial-demand-result',schemaVersion:1,status:converged?'admissible-equilibrium-witness':'equilibrium-not-demonstrated',memberId,objectId,sourceResultSHA256,inputSHA256:await hashJSON(p),demand:d,converged,tolerance:tol,residualScales:scales,scaledResidual:best.r,maxScaledResidual:maxAbs(best.r),iterations,evaluations,witness:converged?best.result:null,bestAdmissibleTrial:best.result,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Only equilibrium of an explicit rectangular section with bounded plane strains, using supplied material law and simultaneous centroid N/Mx/My in the section evaluator sign convention.','An admissible witness does not establish safety factors, ultimate interaction surface, stability, shear, torsion, detailing or code compliance. Failure to find a witness is not proof of infeasibility.','Caller supplies demand source digest; no independent BIM or frame-result replay in this section-level operation.']};
 }
