@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public synthetic regression only; no actual engineering inputs or approval",
+  "issue": 508,
+  "baseSHA": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "commands": [
+    "node --test tests/project-tasks/gravity-drainage-production.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "passed": 5,
+    "failed": 1,
+    "reason": "Direction target unit absent"
+  },
+  "after": {
+    "passed": 6,
+    "failed": 0,
+    "planCheck": "passed",
+    "renderCheck": "passed"
+  },
+  "assertions": [
+    "Exact direct/bound result equality",
+    "Six missing parameters independently blocked",
+    "Reverse slope blocked",
+    "No construction readiness"
+  ],
+  "limitations": [
+    "Per-segment binding; no automatic service, design demand or hydraulic-network approval",
+    "Full exact-source CI pending"
+  ]
+}
