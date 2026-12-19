@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-19",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "sourceBase": "a729281f5568a2545ef9e2a9cae5329dcd810e15",
+  "observedMain": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "codeHead": "44aeecc84a504d7087cbf2eaba0c81de8d097ed7",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7867515333",
+  "previousCI": {
+    "run": 50485510109,
+    "head": "a729281f5568a2545ef9e2a9cae5329dcd810e15",
+    "requiredJobsPassed": 5,
+    "nativeTestsPassed": 204,
+    "nativeSeconds": 72.809
+  },
+  "execution": {
+    "runtime": "V8 isolated execution of actual index module and registered test file using synchronous assertion adapter; not Node runner",
+    "testsPassed": 57,
+    "testsFailed": 0,
+    "assertions": 330,
+    "previousTests": 53,
+    "addedTests": 4,
+    "syntheticFloors": 4,
+    "syntheticRooms": 8,
+    "netAreaM2": 156,
+    "negativeCases": [
+      "stale source hash",
+      "wrong frame",
+      "duplicate native segment",
+      "hidden native door",
+      "omitted native window",
+      "displaced native span",
+      "wrong annotated area",
+      "non-planar text anchor"
+    ]
+  },
+  "scope": "Explicit selected native projected LINE/polyline segments and TEXT/MTEXT/ATTRIB anchors. Carries handle path/native segment index, source and projection binding, exact finite recovery; missing source excludes affected rooms, not unrelated floors.",
+  "limitations": [
+    "Schema-shaped synthetic spatial report, not native DXF replay. Caller must independently pin and replay the original report/selection. Matching digest fields does not authenticate bytes.",
+    "No inferred door/window geometry, no automatic classification, no quantity or engineering approval.",
+    "Native Node CI, IFC/DWG authoring/readback and private receiving remain pending.",
+    "Native git ls-remote exited 128, could not resolve host github.com; normal authorized GitHub connector used."
+  ],
+  "engineeringApproved": false,
+  "quantityEligible": false
+}

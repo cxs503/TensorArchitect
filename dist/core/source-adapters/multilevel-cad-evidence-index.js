@@ -192,6 +192,95 @@ function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
  return {status:issues.length===start?'complete-reviewable-geometry':'isolated-conflict',edges:rows};
 }
 
+
+/** Recover only a bounded face of explicitly selected, normalized source segments.
+ * Node at existing exact endpoints, never round or snap. An inner cycle is a
+ * void only when every edge is explicit column evidence. Area is not an input.
+ */
+function recoverFiniteBoundary(r,entities,sourceIds){
+ const seed=r.recoverySeedM;
+ const fail=(code,detail={})=>({status:'isolated-conflict',issue:{code,...detail}});
+ const bounded=p=>point(p)&&p.every(v=>Math.abs(v)<=1e6);
+ if(!bounded(seed)||r.boundary!==undefined||r.boundaryWitnesses!==undefined||r.deriveBoundaryWitnesses===false)
+  return fail('recovery-invalid-or-competing-input');
+ const raw=[],vertices=new Map(),key=p=>JSON.stringify(p);
+ for(const id of sourceIds){
+  const e=entities.get(id);
+  if(!e||e.levelId!==r.levelId||e.frameId!==r.frameId||!['wall','column','door','window'].includes(e.kind))
+   return fail('recovery-invalid-source',{entityId:id});
+  if(!Array.isArray(e.boundaryFaceSegmentsM)||!e.boundaryFaceSegmentsM.length)
+   return fail('recovery-missing-source-segments',{entityId:id});
+  for(const [segmentIndex,seg] of e.boundaryFaceSegmentsM.entries()){
+   if(!Array.isArray(seg)||seg.length!==2||!seg.every(bounded)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9)
+    return fail('recovery-invalid-segment',{entityId:id,segmentIndex});
+   raw.push({seg,id,segmentIndex,kind:e.kind});
+   if(raw.length>512)return fail('recovery-segment-budget');
+   for(const p of seg)vertices.set(key(p),p);
+  }
+ }
+ const exactOn=(p,a,b)=>cross(a,b,p)===0&&p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0])&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1]);
+ const nodes=new Map(),edges=new Map(),edgeKey=(a,b)=>JSON.stringify([a,b].sort());
+ for(const {seg:[a,b],id,segmentIndex,kind} of raw){
+  const k=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+  const split=[...vertices.values()].filter(p=>exactOn(p,a,b)).sort((u,v)=>u[k]-v[k]);
+  for(let j=1;j<split.length;j++){
+   const u=key(split[j-1]),v=key(split[j]),ek=edgeKey(u,v);
+   if(edges.has(ek))return fail('recovery-competing-source-coverage',{entityId:id,segmentIndex,otherEntityId:edges.get(ek).id});
+   if(Math.hypot(split[j][0]-split[j-1][0],split[j][1]-split[j-1][1])<=1e-9)return fail('recovery-subresolution-edge',{entityId:id,segmentIndex});
+   edges.set(ek,{u,v,id,segmentIndex,kind});
+   if(edges.size>2048)return fail('recovery-atomic-edge-budget');
+   for(const [p,q] of [[u,v],[v,u]]){if(!nodes.has(p))nodes.set(p,[]);nodes.get(p).push(q)}
+  }
+ }
+ const es=[...edges.values()],opposite=(x,y)=>(x>0&&y<0)||(x<0&&y>0);
+ for(let i=0;i<es.length;i++){
+  const e=es[i],a=vertices.get(e.u),b=vertices.get(e.v);
+  if(exactOn(seed,a,b))return fail('recovery-seed-on-source',{entityId:e.id,segmentIndex:e.segmentIndex});
+  for(let j=i+1;j<es.length;j++){
+   const f=es[j],c=vertices.get(f.u),d=vertices.get(f.v);
+   if(opposite(cross(a,b,c),cross(a,b,d))&&opposite(cross(c,d,a),cross(c,d,b)))
+    return fail('recovery-unwitnessed-crossing',{entityId:e.id,otherEntityId:f.id});
+  }
+ }
+ for(const [u,ns] of nodes){
+  const p=vertices.get(u);
+  ns.sort((a,b)=>{const q=vertices.get(a),s=vertices.get(b);return Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(s[1]-p[1],s[0]-p[0])});
+ }
+ const visited=new Set(),faces=[],directed=(u,v)=>JSON.stringify([u,v]);
+ for(const e of es)for(const [a,b] of [[e.u,e.v],[e.v,e.u]]){
+  if(visited.has(directed(a,b)))continue;
+  let u=a,v=b;const ring=[],usedEdges=[];
+  while(!visited.has(directed(u,v))){
+   visited.add(directed(u,v));ring.push(vertices.get(u));usedEdges.push(edgeKey(u,v));
+   const ns=nodes.get(v),next=ns[(ns.indexOf(u)+ns.length-1)%ns.length];u=v;v=next;
+   if(ring.length>2*es.length)return fail('recovery-traversal-budget');
+  }
+  if(u!==a||v!==b)return fail('recovery-inconsistent-topology');
+  if(ring.length<3||signedArea(ring)<=0)continue;
+  const closed=[...ring,ring[0]],check=validateRing({closed:true,vertices:closed});
+  if(check.valid)faces.push({ring,closed,usedEdges});
+ }
+ const containing=faces.filter(f=>strictlyInside(seed,f.ring));
+ if(containing.length!==1)return fail('recovery-no-unique-bounded-face',{candidateCount:containing.length});
+ const face=containing[0],holes=[],boundaryEdges=new Set(face.usedEdges);
+ for(const inner of faces){
+  if(inner===face||!inner.ring.some(p=>strictlyInside(p,face.ring)))continue;
+  if(!inner.ring.every(p=>strictlyInside(p,face.ring))||ringsTouch(inner.ring,face.ring))
+   return fail('recovery-ambiguous-inner-cycle');
+  if(!inner.usedEdges.every(k=>edges.get(k).kind==='column'))return fail('recovery-unclassified-inner-cycle');
+  holes.push(inner.closed);for(const k of inner.usedEdges)boundaryEdges.add(k);
+ }
+ for(const [k,e] of edges){
+  if(boundaryEdges.has(k))continue;
+  const a=vertices.get(e.u),b=vertices.get(e.v),mid=[a[0]+(b[0]-a[0])/2,a[1]+(b[1]-a[1])/2];
+  if(strictlyInside(mid,face.ring))return fail('recovery-unused-interior-edge',{entityId:e.id,segmentIndex:e.segmentIndex});
+ }
+ const boundary={closed:true,vertices:face.closed.map(p=>[...p]),holes:holes.map(h=>h.map(p=>[...p]))};
+ if(!validateBoundary(boundary).valid)return fail('recovery-invalid-face');
+ return {status:'candidate-only',seedM:[...seed],boundary,method:'exact-source-endpoint-faces/1',sourcePoolIds:[...sourceIds].sort(),
+  usedSourceEntityIds:[...new Set([...boundaryEdges].map(k=>edges.get(k).id))].sort(),engineeringApproved:false,quantityEligible:false};
+}
+
 const name=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 function statedAreaFromText(value){const matches=[...value.normalize('NFKC').matchAll(/(?<![\w.,+\-−])((?:[+\-−]\s*)?\d+(?:[.,]\d+)?)\s*m2(?![\w])/giu)];if(matches.length!==1)return {status:matches.length?'ambiguous':'missing',value:null};return {status:'found',value:Number(matches[0][1].replace(/\s/g,'').replace('−','-').replace(',','.'))}}
 export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
@@ -200,7 +289,32 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  for(const l of levels.values()){text(l.frameId,'frame');num(l.elevationM,'elevation')}
  for(const e of entities.values()){const l=levels.get(text(e.levelId,'entity level'));if(!l||l.frameId!==e.frameId)bad('entity level/frame mismatch '+e.id);if(!['wall','column','door','window','dimension','other'].includes(e.kind))bad('unsupported entity kind')}
  const prepared=[];
- for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});if(!boundary.valid)sourceIssues.push({code:'room-boundary-invalid',boundaryIssues:[...boundary.issues]});const boundaryWitness=reviewBoundaryWitnesses(r,boundary,entities,seen,sourceIssues);prepared.push({r,...boundary,boundaryWitness,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
+ for(const original of rooms.values()){
+  let r=original;
+  const l=levels.get(text(r.levelId,'room level'));
+  if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);
+  const refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0},seen=new Set();
+  for(const raw of refs){
+   const id=text(raw,'entity ref');
+   if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}
+   seen.add(id);const e=entities.get(id);
+   if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}
+   if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}
+   if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}
+   sourceCounts[e.kind]++;
+  }
+  if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});
+  let recovery;
+  if(r.recoverySeedM!==undefined){
+   recovery=sourceIssues.length?{status:'isolated-conflict',issue:{code:'recovery-invalid-source-pool'}}:recoverFiniteBoundary(r,entities,seen);
+   if(recovery.status==='candidate-only')r={...r,boundary:recovery.boundary,deriveBoundaryWitnesses:true};
+   else {sourceIssues.push(recovery.issue);r={...r,boundary:{closed:false,vertices:[]}}}
+  }
+  const boundary=validateBoundary(r.boundary);
+  if(!boundary.valid)sourceIssues.push({code:'room-boundary-invalid',boundaryIssues:[...boundary.issues]});
+  const boundaryWitness=reviewBoundaryWitnesses(r,boundary,entities,seen,sourceIssues);
+  prepared.push({r,...boundary,boundaryWitness,sourceIds:[...seen].sort(),sourceCounts,sourceIssues,recovery});
+ }
  isolateRoomOverlaps(prepared);
  const names=new Map();for(const r of rooms.values()){const k=r.levelId+'|'+name(text(r.name,'room name'));names.set(k,[...(names.get(k)||[]),r.id])}
  for(const x of prepared){const ids=names.get(x.r.levelId+'|'+name(x.r.name));if(ids.length>1)x.sourceIssues.push({code:'duplicate-room-name',roomIds:[...ids].sort()})}
@@ -222,8 +336,8 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
   const issue={code:'multiple-area-labels-for-room',labelIds:group.map(y=>y.labelId).sort()};
   x.sourceIssues.push(issue);for(const row of group){row.conflicts.push({...issue,roomId:x.r.id});row.status='isolated-conflict'}
  }}
- const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,boundaryWitness:x.boundaryWitness,sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
- return {schemaVersion:1,units:'m',areaToleranceM2,rooms:roomRows,labels:rows,summary:{roomCount:roomRows.length,labelCount:rows.length,reviewable:rows.filter(x=>x.status==='reviewable-source-match').length,isolated:rows.filter(x=>x.status==='isolated-conflict').length},engineeringApproved:false,quantityEligible:false,scope:'Source index only: no topology reconstruction, room authoring, boundary repair, quantity approval or engineering acceptance.'}
+ const roomRows=prepared.map(x=>({roomId:x.r.id,levelId:x.r.levelId,frameId:x.r.frameId,closed:x.r.boundary?.closed===true&&x.r.boundary?.vertices?.length>=4,boundaryValid:x.valid,boundaryIssues:x.issues,boundaryAreaM2:x.area,grossBoundaryAreaM2:x.grossArea,holeAreaM2:x.holeArea,holeCount:x.r.boundary?.holes===undefined?0:Array.isArray(x.r.boundary.holes)?x.r.boundary.holes.length:null,sourceEntityIds:x.sourceIds,sourceEntityCounts:x.sourceCounts,boundaryWitness:x.boundaryWitness,...(x.recovery?{boundaryRecovery:x.recovery}:{}),sourceEvidenceIssues:x.sourceIssues,sourceEvidenceStatus:x.sourceIssues.length?'isolated-conflict':'reviewable-source-evidence',duplicateName:(names.get(x.r.levelId+'|'+name(x.r.name))||[]).length>1}));
+ return {schemaVersion:1,units:'m',areaToleranceM2,rooms:roomRows,labels:rows,summary:{roomCount:roomRows.length,labelCount:rows.length,reviewable:rows.filter(x=>x.status==='reviewable-source-match').length,isolated:rows.filter(x=>x.status==='isolated-conflict').length},engineeringApproved:false,quantityEligible:false,scope:'Source index and optional exact finite source-face candidate recovery only: no raw CAD interpretation, room authoring, boundary repair, quantity approval or engineering acceptance.'}
 }
 /** Review evidence from an explicitly admitted, digest-checked DXF report.
  * Caller must first perform the existing reviewed-floor-delivery admission.
@@ -251,4 +365,85 @@ export function reviewAdmittedCADRoomFaces(floor,report){
   translationM:[...floor.translation],sourceBindings,evidence:result.rooms[0],
   areaLabelEvidence:'not-supplied',openingAndColumnEvidence:'not-evaluated-by-this-adapter',
   crossRoomEvidence:'not-evaluated-by-this-adapter',engineeringApproved:false,quantityEligible:false};
+}
+
+/** Bridge the existing dxf-spatial-candidates.py report into exact source recovery.
+ * Explicit specialist selection only; no semantic inference from layer names or text.
+ * The caller must replay the original DXF and independently pin its report/selection.
+ * Matching report fields here is not cryptographic verification of the report itself.
+ * Native straight segments only; no synthesized opening or projected-gap bridges.
+ */
+export function reviewProjectedCADRoomBatch(floors,options={}){
+ const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+ const key=p=>Array.isArray(p)&&p.length>=1&&p.length<=33&&p.every(x=>typeof x==='string'&&/^[0-9A-F]{1,32}$/.test(x))?p.join('/'):null;
+ const uv=p=>p&&point(p.uvMetres)&&Number.isFinite(p.signedDistanceMetres)&&Math.abs(p.signedDistanceMetres)<=1e-9?[...p.uvMetres]:null;
+ const input={levels:[],entities:[],rooms:[],labels:[]},bindings=[],excluded=[],floorIds=new Set();
+ const items=list(floors,'projected floors',128);
+ for(const {report,selection:s} of items){
+  obj(s,'projected selection');obj(report,'spatial report');
+  const levelId=text(s.levelId,'selected level'),frameId=text(s.frameId,'selected frame');
+  if(floorIds.has(levelId))bad('duplicate projected level '+levelId);
+  floorIds.add(levelId);
+  if(!digest(s.sourceSHA256)||!digest(s.projectionEvidenceSHA256)||
+     (s.unitEvidenceSHA256!==null&&!digest(s.unitEvidenceSHA256))||
+     ['sourceSHA256','unitEvidenceSHA256','projectionEvidenceSHA256'].some(k=>s[k]!==report[k])||
+     report.candidateOnly!==true||report.engineeringApproved!==false||
+     report.projectionEvidence?.frameId!==frameId||
+     report.projectionEvidence?.sourceSHA256!==s.sourceSHA256||
+     report.projectionEvidence?.unitEvidenceSHA256!==s.unitEvidenceSHA256)
+   bad('projected source/frame binding mismatch '+levelId);
+  input.levels.push({id:levelId,frameId,elevationM:num(s.elevationM,'elevation')});
+  text(s.selectionSource,'selection source');
+  const records=new Map(),omitted=new Set();
+  for(const record of list(report.records,'spatial records',100000)){
+   const k=key(record.handlePath);if(!k||records.has(k))bad('invalid/duplicate spatial record path');
+   records.set(k,record);
+  }
+  for(const record of list(report.omissions,'spatial omissions',100000)){
+   const k=key(record.handlePath);if(!k)bad('invalid spatial omission path');omitted.add(k);
+  }
+  const visible=k=>{
+   const q=records.get(k);
+   return q&&!q.hiddenOrUnresolvedDisplay&&!q.invisible&&!(q.flags&1)&&
+    ![...omitted].some(o=>k===o||k.startsWith(o+'/'))?q:null;
+  };
+  const local=new Map(),nativeSelected=new Set();
+  for(const e of list(s.entities,'selected native entities',8192)){
+   const id=text(e.id,'selected entity id'),k=key(e.handlePath);
+   if(local.has(id)||!k||!['wall','column','door','window'].includes(e.kind))bad('invalid/duplicate selected native entity');
+   local.set(id,e);
+   const q=visible(k),indices=list(e.segmentIndices,'selected segments',512);
+   if(!indices.length||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||i<0))bad('invalid native segment indices');
+   for(const i of indices){const token=k+'#'+i;if(nativeSelected.has(token))bad('duplicate selected native segment');nativeSelected.add(token);}
+   const pts=q?.projection?.pointsMetres;
+   const n=Array.isArray(pts)?(q.closed===true?pts.length:pts.length-1):0;
+   const allowed=q&&['LINE','LWPOLYLINE','POLYLINE'].includes(q.type)&&
+     (q.type!=='LINE'||(pts?.length===2&&q.closed!==true))&&n>0&&n<=10000;
+   const segments=allowed?indices.map(i=>i<n?[uv(pts[i]),uv(pts[(i+1)%pts.length])]:null):[];
+   if(!allowed||segments.length!==indices.length||segments.some(seg=>!seg||!seg.every(point)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9)){
+    excluded.push({levelId,entityId:id,handlePath:e.handlePath,reason:'native-segment-absent-hidden-or-nonplanar'});continue;
+   }
+   input.entities.push({id,kind:e.kind,levelId,frameId,boundaryFaceSegmentsM:segments});
+   bindings.push({entityId:id,levelId,frameId,kind:e.kind,sourceSHA256:s.sourceSHA256,
+    projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...e.handlePath],
+    segments:segments.map((segmentM,j)=>({segmentIndex:j,nativeSegmentIndex:indices[j],segmentM}))});
+  }
+  for(const room of list(s.rooms,'selected rooms',4096)){
+   const id=text(room.id,'selected room id'),labelId=text(room.labelId,'selected label id'),k=key(room.labelPath);
+   const refs=list(room.sourceEntityIds,'selected room source IDs',8192);
+   if(refs.some(v=>!local.has(v)))bad('room cites unselected native entity '+id);
+   const q=k?visible(k):null,anchor=uv(q?.projection?.anchorMetres),value=q?.text;
+   const area=typeof value==='string'?statedAreaFromText(value):{status:'missing'};
+   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||area.status!=='found'||!(area.value>0)){
+    excluded.push({levelId,roomId:id,labelId,handlePath:room.labelPath,reason:'native-area-label-absent-hidden-nonplanar-or-ambiguous'});continue;
+   }
+   input.rooms.push({id,name:text(room.name,'selected room name'),levelId,frameId,recoverySeedM:anchor,sourceEntityIds:[...refs]});
+   input.labels.push({id:labelId,text:value,areaM2:area.value,levelId,frameId,point:anchor,sourceEntityIds:[]});
+   bindings.push({roomId:id,labelId,levelId,frameId,sourceSHA256:s.sourceSHA256,
+    projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...room.labelPath],anchorM:anchor,text:value});
+  }
+ }
+ const result=indexMultilevelCADEvidence(input,options);
+ return {...result,sourceBindings:bindings,excluded,selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
+  sourceReplayVerified:false,scope:'Explicit selected native projected spans and text anchors; review only, no raw-source replay or semantic/engineering approval.'};
 }

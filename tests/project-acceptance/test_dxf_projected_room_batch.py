@@ -1,0 +1,185 @@
+"""Native DXF replay into the existing finite-source room review, not authoring."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import ezdxf
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/project-acceptance/review-projected-cad-room-batch.py"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class ProjectedRoomBatch(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.plan_path = self.root / "plan.json"
+        self.plan = {"schemaVersion": 1, "floors": []}
+        self.edit_handles = {}
+        for i in range(1, 5):
+            self.add_floor(i)
+
+    def write_json(self, path, value):
+        path.write_text(json.dumps(value, ensure_ascii=True, allow_nan=False), encoding="utf-8")
+        return sha(path)
+
+    def add_floor(self, i):
+        level, frame, z = f"L{i}", f"F{i}", (i - 1) * 3.2
+        doc = ezdxf.new("R2018")
+        doc.header["$INSUNITS"] = 6  # metres, no external unit override
+        doc.layers.new("DOORS")
+        m = doc.modelspace()
+        entities = []
+
+        def bind(kind, path, indices):
+            entity_id = f"{level}-{kind}-{len(entities)}"
+            entities.append({"id": entity_id, "kind": kind, "handlePath": path,
+                             "segmentIndices": indices})
+
+        def line(kind, a, b, layer="0"):
+            e = m.add_line((*a, z), (*b, z), dxfattribs={"layer": layer})
+            bind(kind, [e.dxf.handle], [0])
+
+        # One actual facade spans both rooms; openings occupy explicit native
+        # finite spans. No gap closure or area-driven reconstruction.
+        for a, b in [
+            ((10, 0), (0, 0)), ((0, 0), (0, 4)), ((10, 0), (10, 4)),
+            ((0, 4), (7, 4)), ((8, 4), (10, 4)),
+            ((5, 0), (5, .5)), ((5, 1.5), (5, 2)), ((5, 3), (5, 4))
+        ]:
+            line("wall", a, b)
+        line("door", (5, .5), (5, 1.5), "DOORS")
+        line("door", (5, 3), (5, 2), "DOORS")
+        column = m.add_lwpolyline([(1, 1), (2, 1), (2, 2), (1, 2)],
+                                  close=True, dxfattribs={"elevation": z})
+        bind("column", [column.dxf.handle], [0, 1, 2, 3])
+
+        # Real INSERT child path, not a synthetic report record.
+        window = doc.blocks.new("WINDOW_FINITE_FACE")
+        child = window.add_line((0, 0, 0), (1, 0, 0))
+        insert = m.add_blockref("WINDOW_FINITE_FACE", (7, 4, z))
+        bind("window", [insert.dxf.handle, child.dxf.handle], [0])
+        rooms = []
+        for j, (x, area) in enumerate([(3, 19), (7, 20)]):
+            rid = f"{level}R{j}"
+            label = m.add_text(f"Room {j} {area}m2",
+                               dxfattribs={"insert": (x, 2, z), "height": .2})
+            rooms.append({"id": rid, "name": f"Room {j}", "labelId": rid + "A",
+                          "labelPath": [label.dxf.handle],
+                          "sourceEntityIds": [e["id"] for e in entities]})
+            if j == 0:
+                self.edit_handles[i] = (column.dxf.handle, label.dxf.handle)
+        source = self.root / f"floor-{i}.dxf"
+        doc.saveas(source, fmt="bin" if i % 2 == 0 else "asc")
+        selection = {"levelId": level, "frameId": frame, "elevationM": z,
+                     "sourceSHA256": sha(source), "unitEvidenceSHA256": None,
+                     "selectionSource": "public synthetic explicit native handles",
+                     "entities": entities, "rooms": rooms}
+        floor = {"source": source.name, "projection": f"plane-{i}.json",
+                 "unitEvidence": None, "selection": selection}
+        self.plan["floors"].append(floor)
+        self.rebind(i)
+
+    def rebind(self, i):
+        floor = self.plan["floors"][i - 1]
+        s = floor["selection"]
+        s["sourceSHA256"] = sha(self.root / floor["source"])
+        plane = {"sourceSHA256": s["sourceSHA256"], "unitEvidenceSHA256": None,
+                 "frameId": s["frameId"], "source": "synthetic exact XY plane",
+                 "reviewState": "confirmed", "reviewReference": "synthetic only",
+                 "originMetres": [0, 0, s["elevationM"]],
+                 "uAxis": [1, 0, 0], "vAxis": [0, 1, 0]}
+        s["projectionEvidenceSHA256"] = self.write_json(self.root / floor["projection"], plane)
+
+    def cli(self, expected_sha, exit_code):
+        p = subprocess.run([sys.executable, str(SCRIPT), str(self.plan_path), expected_sha],
+                           capture_output=True, text=True, encoding="utf-8", timeout=140)
+        self.assertEqual(p.returncode, exit_code, p.stderr)
+        if exit_code == 2:
+            return json.loads(p.stdout)
+        self.assertEqual(p.stdout, "")
+        return p.stderr
+
+    def run_plan(self):
+        return self.cli(self.write_json(self.plan_path, self.plan), 2)
+
+    def edit(self, i, name, mutate):
+        floor = self.plan["floors"][i - 1]
+        original = self.root / floor["source"]
+        frozen = original.read_bytes()
+        doc = ezdxf.readfile(original)
+        mutate(doc)
+        changed = self.root / name
+        doc.saveas(changed)
+        self.assertEqual(original.read_bytes(), frozen)
+        floor["source"] = name
+
+    def test_actual_four_floor_dxf_to_existing_candidate_index(self):
+        before = {f["source"]: (self.root / f["source"]).read_bytes()
+                  for f in self.plan["floors"]}
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 8)
+        self.assertEqual(result["selectedRoomCount"], 8)
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]], [19, 20] * 4)
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in result["rooms"]), 156)
+        self.assertEqual(result["excluded"], [])
+        self.assertEqual(len(result["sourceReplayReceipts"]), 4)
+        self.assertTrue(result["sourceReplayVerified"])
+        self.assertTrue(result["candidateOnly"])
+        self.assertFalse(result["intakeReady"])
+        self.assertFalse(result["engineeringApproved"])
+        self.assertFalse(result["quantityEligible"])
+        self.assertEqual(len([b for b in result["sourceBindings"]
+                              if b.get("kind") == "window" and len(b["handlePath"]) == 2]), 4)
+        self.assertEqual([r["sourceSHA256"] for r in result["sourceReplayReceipts"]],
+                         [sha(self.root / f["source"]) for f in self.plan["floors"]])
+        for name, raw in before.items():
+            self.assertEqual((self.root / name).read_bytes(), raw)
+
+    def test_native_edit_save_reopen_rebind_and_independent_area(self):
+        first = self.run_plan()
+        old_plan_sha = sha(self.plan_path)
+        column, label = self.edit_handles[1]
+
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+
+        self.edit(1, "edited.dxf", mutate)
+        # Wrong source bytes under a fresh plan digest are still rejected.
+        stderr = self.cli(self.write_json(self.plan_path, self.plan), 1)
+        self.assertRegex(stderr, "SHA256 mismatch|source.*mismatch")
+        self.assertIn("Selection plan SHA256", self.cli(old_plan_sha, 1))
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(revised["summary"]["reviewable"], 8)
+        self.assertEqual(revised["rooms"][0]["boundaryAreaM2"], 18.5)
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        self.assertEqual(revised["rooms"][1:], first["rooms"][1:])
+        self.assertNotEqual(revised["sourceReplayReceipts"][0]["sourceSHA256"],
+                            first["sourceReplayReceipts"][0]["sourceSHA256"])
+        self.assertEqual(revised["sourceReplayReceipts"][1:], first["sourceReplayReceipts"][1:])
+
+    def test_hidden_shared_door_conflict_does_not_erase_other_floors(self):
+        self.edit(1, "hidden.dxf", lambda doc: doc.layers.get("DOORS").off())
+        self.rebind(1)
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 6)
+        self.assertEqual(len(result["excluded"]), 2)
+        self.assertTrue(all(r["sourceEvidenceStatus"] == "isolated-conflict"
+                            for r in result["rooms"][:2]))
+        self.assertTrue(all(r["boundaryRecovery"]["status"] == "candidate-only"
+                            for r in result["rooms"][2:]))
+        self.assertFalse(result["quantityEligible"])
+
+
+if __name__ == "__main__":
+    unittest.main()

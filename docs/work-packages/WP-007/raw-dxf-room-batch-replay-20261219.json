@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-19",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7868452933",
+  "fixedObservedMain": "82374de7694dccb5ed5478878f2fa12ec2b4b942",
+  "previousHead": "19886f8032a3252af6cf9f8207785a6fcadf2b55",
+  "implementationHead": "3687c1b6a3c8dc7fe4c35e2ae4b1e40e8bc3ac66",
+  "previousFailure": {
+    "run": "https://github.com/cxs503/TensorArchitect/actions/runs/50490929155",
+    "job": "https://github.com/cxs503/TensorArchitect/actions/runs/50490929155/job/155793265869",
+    "eventBase": "e4cc4309bc2944f2448da540d41b9f0a54183de6",
+    "conclusion": "platform-plan failed, verify skipped",
+    "outsideScopePaths": [
+      "dist/core/hvac/room-condition-air-handoff.js",
+      "docs/work-packages/WP-012/room-air-snapshot-20261219.json",
+      "tests/hvac/room-condition-air-handoff.test.mjs"
+    ],
+    "actualPRPaths": [
+      "dist/core/source-adapters/multilevel-cad-evidence-index.js",
+      "docs/work-packages/WP-007/finite-source-room-recovery-20261219.json",
+      "docs/work-packages/WP-007/projected-native-room-batch-20261219.json",
+      "tests/source-adapters/multilevel-cad-evidence-index.test.mjs"
+    ],
+    "comparison": "The three logged paths exactly match e4cc430..82374de main advancement; no change to HVAC, scope or CI policy."
+  },
+  "implementation": {
+    "entry": "scripts/project-acceptance/review-projected-cad-room-batch.py",
+    "reuse": [
+      "scripts/project-acceptance/dxf-spatial-candidates.py",
+      "dist/core/source-adapters/multilevel-cad-evidence-index.js#reviewProjectedCADRoomBatch"
+    ],
+    "input": "Separately pinned raw selection-plan SHA256, relative DXF/projection/unit paths, expected source hashes and explicit native handle paths.",
+    "exitCodes": {
+      "1": "rejected input or execution failure",
+      "2": "candidate-only replay report, never formal intake success"
+    },
+    "test": "tests/project-acceptance/test_dxf_projected_room_batch.py"
+  },
+  "acceptanceTargets": {
+    "status": "submitted, not executed locally or claimed passed",
+    "floorCount": 4,
+    "roomCount": 8,
+    "netAreaM2": 156,
+    "editedRoomAreaM2": 18.5,
+    "editedTotalM2": 155.5,
+    "unaffectedRooms": 7,
+    "hiddenDoorReviewableRooms": 6,
+    "negativeCases": [
+      "stale plan digest",
+      "fresh plan referencing stale source/projection",
+      "hidden shared doors"
+    ],
+    "sourceTypes": [
+      "ASCII DXF",
+      "binary DXF",
+      "native LINE",
+      "closed LWPOLYLINE",
+      "INSERT child LINE",
+      "TEXT"
+    ]
+  },
+  "verification": {
+    "nativeGit": "exit 128 Could not resolve host: github.com",
+    "localRuntime": "Node v22.16.0, ezdxf 1.4.4 present but exact full checkout unavailable",
+    "newTests": "not yet executed",
+    "existingDiscovery": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "observedImplementationRun": "https://github.com/cxs503/TensorArchitect/actions/runs/50496759306 (in progress at lookup)"
+  },
+  "limitations": [
+    "Explicit reviewed geometry and text selection; no automatic door swing, jamb or wall recognition.",
+    "Invalid source/digest fails entire batch; entity-local omissions remain review conflicts.",
+    "No BIM writing, IFC/DWG editing, formal approval, private data, main merge or deployment.",
+    "No changes to shared registrations or other professional scope."
+  ],
+  "scenarioAcceptance": false
+}
