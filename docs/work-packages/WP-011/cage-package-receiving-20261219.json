@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-19",
+  "base": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "claim": 7858005396,
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015",
+    "REQ-023",
+    "REQ-027",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008",
+    "SCN-016",
+    "SCN-018"
+  ],
+  "scope": "Independent actual DXF group-code/geometry and quoted CSV readback, trusted manifest/receipt verification with file coverage and same-host nominal mass; no CAD save or approval.",
+  "sourceBlobs": [
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    {
+      "path": "dist/core/production-drawings.js",
+      "sha": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-longitudinal-bar-solids.js",
+      "sha": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-closed-hoop-geometry.js",
+      "sha": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-link-stations.js",
+      "sha": "de1d18d682193f4c15262560ff68457e48b751df"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-link-bar-clearance.js",
+      "sha": "6d78bf9735019a1f4da454c62025cd051837e201"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-reviewed-coupled-cage.js",
+      "sha": "82e71b5d6ccb4c1166f61f5c5bd1e9763804419b"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-reviewed-screened-cage-drawing.js",
+      "sha": "207a47a6626848ed70f7f9c3ac79fe4625e64943"
+    }
+  ],
+  "executed": {
+    "metrics": {
+      "sectionEntities": 47,
+      "elevationEntities": 27,
+      "barCount": 4,
+      "hoopCount": 16
+    },
+    "nominalMassKg": 20.2057003288627,
+    "sectionBytes": 4694,
+    "elevationBytes": 2568,
+    "negativeCases": [
+      {
+        "label": "changed circle coordinate",
+        "error": "Section DXF geometry/note mismatch"
+      },
+      {
+        "label": "wrong unit",
+        "error": "DXF units must be mm"
+      },
+      {
+        "label": "wrong note binding",
+        "error": "Section DXF geometry/note mismatch"
+      },
+      {
+        "label": "truncated elevation",
+        "error": "Incomplete DXF header/entities/EOF"
+      },
+      {
+        "label": "changed hoop station",
+        "error": "Elevation DXF geometry/note mismatch"
+      },
+      {
+        "label": "changed CSV mass",
+        "error": "isolated row mismatch 2"
+      }
+    ],
+    "scope": "Actual remote geometry, cage and drawing functions + new independent synchronous readback; isolated V8 with UTF-8 byte-length adapter. No SHA/async package receiving executed."
+  },
+  "nativeGit": {
+    "exit": 128,
+    "error": "Could not resolve host: github.com"
+  },
+  "pending": [
+    "Original Node suite integrated 16-host package/async SHA receiving, stale receipt, altered file, semantic tamper",
+    "Exact plan and CI",
+    "External CAD edit/save/reopen and IFC; normative design/coordination/real receiving"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false,
+  "snapshotRegression": {
+    "date": "2026-12-19",
+    "claim": 7858838100,
+    "originalHead": "a9d4a690fa9b09e7b55d3698cdd1c5a3c658b3b9",
+    "originalCI": {
+      "run": 50423038433,
+      "conclusion": "success",
+      "requiredJobs": 5
+    },
+    "before": [
+      {
+        "label": "valid initial",
+        "status": "accepted"
+      },
+      {
+        "label": "invalid at invocation, repaired during SHA",
+        "status": "accepted"
+      },
+      {
+        "label": "valid at invocation, edited during SHA",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      },
+      {
+        "label": "explicit next invocation of edited revision",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      }
+    ],
+    "after": [
+      {
+        "label": "valid initial",
+        "status": "accepted"
+      },
+      {
+        "label": "invalid at invocation, repaired during SHA",
+        "status": "rejected",
+        "error": "Cage file bytes/digest mismatch actions.csv"
+      },
+      {
+        "label": "valid at invocation, edited during SHA",
+        "status": "accepted"
+      },
+      {
+        "label": "explicit next invocation of edited revision",
+        "status": "rejected",
+        "error": "Stale or mismatched cage manifest/receipt"
+      }
+    ],
+    "scope": "Actual remote receiver and shared JSON/hash implementation executed on a minimal synthetic empty-host package; V8 adapters for structuredClone, UTF-8 and SHA-256 (abc known vector passed). This demonstrates async version isolation only, not a new whole-building calculation. Full existing 16-host native regression extended, pending new-head CI."
+  }
+}
