@@ -205,5 +205,164 @@
     ]
   },
   "pending": "Full async reference, exact native FE two-revision and planning CI, professional review. Existing 36-file detailed package remains candidate.",
-  "limitations": "Fully internal centred prismatic rectangular geometry, positive affine net pressure only. Uses conservative maximum pressure for side ratio; affine integral separate witness. No eccentric punching stress, edge cone, steps, anchorage, local bearing, geotechnical or engineering approval; no old upper-bound gate relaxation."
+  "limitations": "Fully internal centred prismatic rectangular geometry, positive affine net pressure only. Uses conservative maximum pressure for side ratio; affine integral separate witness. No eccentric punching stress, edge cone, steps, anchorage, local bearing, geotechnical or engineering approval; no old upper-bound gate relaxation.",
+  "followupBearing": {
+    "date": "2026-12-19",
+    "claim": 7870163396,
+    "previousExactHead": "b5903d6ef87b29eebe22c93b5ef857ced41b413a",
+    "previousCI": {
+      "run": 50501957397,
+      "requiredPassed": 5,
+      "publisher": "skipped"
+    },
+    "standard": {
+      "reference": "GB 50007-2011 5.2.1/5.2.2",
+      "url": "https://gf.cabr-fire.com/article-13192.htm",
+      "mandatoryPriority": "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+    },
+    "actual": {
+      "method": "Executed exact new pure function in isolated V8; independent N/A and M/W plus 400x400 midpoint integration per fixture",
+      "checks": 33,
+      "rejected": 4,
+      "fixtures": [
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 30000,
+          "My": 45000,
+          "fa": 110000,
+          "status": "within-two-bearing-limits",
+          "corners": [
+            70000,
+            100000,
+            100000,
+            130000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 130000,
+            "minPa": 70000,
+            "correctedBearingPa": 110000,
+            "maxLimitPa": 132000,
+            "meanRatio": 0.9090909090909091,
+            "maxRatio": 0.9848484848484849,
+            "meanWithinLimit": true,
+            "maxWithinLimit": true,
+            "status": "within-two-bearing-limits",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000.0000000001
+        },
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 30000,
+          "My": 45000,
+          "fa": 105000,
+          "status": "exceeds-bearing-limit",
+          "corners": [
+            70000,
+            100000,
+            100000,
+            130000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 130000,
+            "minPa": 70000,
+            "correctedBearingPa": 105000,
+            "maxLimitPa": 126000,
+            "meanRatio": 0.9523809523809523,
+            "maxRatio": 1.0317460317460319,
+            "meanWithinLimit": true,
+            "maxWithinLimit": false,
+            "status": "exceeds-bearing-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000.0000000001
+        },
+        {
+          "L": 2,
+          "B": 3,
+          "N": 600000,
+          "Mx": 0,
+          "My": 0,
+          "fa": 90000,
+          "status": "exceeds-bearing-limit",
+          "corners": [
+            100000,
+            100000,
+            100000,
+            100000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 600000,
+            "recoveredReactionN": 600000,
+            "meanPa": 100000,
+            "maxPa": 100000,
+            "minPa": 100000,
+            "correctedBearingPa": 90000,
+            "maxLimitPa": 108000,
+            "meanRatio": 1.1111111111111112,
+            "maxRatio": 0.9259259259259259,
+            "meanWithinLimit": false,
+            "maxWithinLimit": true,
+            "status": "exceeds-bearing-limit",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 600000
+        },
+        {
+          "L": 3,
+          "B": 2,
+          "N": 480000,
+          "Mx": -36000,
+          "My": 18000,
+          "fa": 85000,
+          "status": "within-two-bearing-limits",
+          "corners": [
+            83000,
+            101000,
+            59000,
+            77000
+          ],
+          "result": {
+            "areaM2": 6,
+            "grossReactionN": 480000,
+            "recoveredReactionN": 480000,
+            "meanPa": 80000,
+            "maxPa": 101000,
+            "minPa": 59000,
+            "correctedBearingPa": 85000,
+            "maxLimitPa": 102000,
+            "meanRatio": 0.9411764705882353,
+            "maxRatio": 0.9901960784313726,
+            "meanWithinLimit": true,
+            "maxWithinLimit": true,
+            "status": "within-two-bearing-limits",
+            "engineeringApproved": false,
+            "readyForConstruction": false,
+            "quantityRelease": false
+          },
+          "independentForceN": 480000.0000000003
+        }
+      ]
+    },
+    "pending": "Full asynchronous builder, registered four-storey two-revision regression, exact native CI; no private input or geotechnical approval."
+  }
 }
