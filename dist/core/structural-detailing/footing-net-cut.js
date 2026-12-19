@@ -286,3 +286,80 @@ export async function verifyFootingDifferentialSettlementReference(pkg,expected)
  if(file.name!=='footing-differential-reference.csv'||file.content!==differentialCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Differential CSV mismatch');
  return {differentialSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+/** Equal-weight least-squares plane through explicitly reviewed foundation
+ * centre settlements (positive down). This is a reference witness, not
+ * a code-defined building tilt or a soil-structure interaction solution. */
+export function evaluateFootingSettlementPlane(points,limitSlope,limitResidualM){
+ const fail=m=>{throw new RangeError(m);};
+ const finite=Number.isFinite,positive=v=>finite(v)&&v>0;
+ if(!Array.isArray(points)||points.length<3||!positive(limitSlope)||!positive(limitResidualM))fail('At least three reviewed centres and positive limits required');
+ if(points.some(p=>!p||!finite(p.xM)||!finite(p.yM)||!finite(p.settlementM)||p.settlementM<0))fail('Invalid settlement plane point');
+ if(new Set(points.map(p=>JSON.stringify([p.xM,p.yM]))).size!==points.length)fail('Duplicate settlement plane centre');
+ const n=points.length,mean=k=>points.reduce((s,p)=>s+p[k]/n,0),cx=mean('xM'),cy=mean('yM'),cs=mean('settlementM');
+ const scale=Math.max(...points.map(p=>Math.hypot(p.xM-cx,p.yM-cy)));
+ if(!positive(scale)||![cx,cy,cs].every(finite))fail('Degenerate settlement plane extent');
+ let xx=0,yy=0,xy=0,xs=0,ys=0;
+ for(const p of points){const x=(p.xM-cx)/scale,y=(p.yM-cy)/scale,s=p.settlementM-cs;xx+=x*x;yy+=y*y;xy+=x*y;xs+=x*s;ys+=y*s;}
+ const det=xx*yy-xy*xy;
+ if(!finite(det)||det<=1e-12*(xx+yy)**2)fail('Degenerate or ill-conditioned settlement plane geometry');
+ const slopeX=(yy*xs-xy*ys)/det/scale,slopeY=(xx*ys-xy*xs)/det/scale,slope=Math.hypot(slopeX,slopeY);
+ const residualsM=points.map(p=>p.settlementM-cs-slopeX*(p.xM-cx)-slopeY*(p.yM-cy));
+ const maxResidualM=Math.max(...residualsM.map(Math.abs)),rmsResidualM=Math.hypot(...residualsM)/Math.sqrt(n),slopeRatio=slope/limitSlope,residualRatio=maxResidualM/limitResidualM;
+ if(![slopeX,slopeY,slope,maxResidualM,rmsResidualM,slopeRatio,residualRatio,...residualsM].every(finite))fail('Nonfinite settlement plane result');
+ const slopeWithin=slopeRatio<=1+8*Number.EPSILON,residualWithin=residualRatio<=1+8*Number.EPSILON;
+ return {centroidM:[cx,cy],meanSettlementM:cs,slopeX,slopeY,slope,residualsM,maxResidualM,rmsResidualM,limitSlope,limitResidualM,slopeRatio,residualRatio,slopeWithin,residualWithin,status:!residualWithin?'nonplanar-settlement-reference':slopeWithin?'within-reviewed-plane-reference-limits':'exceeds-reviewed-plane-slope-limit',engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+const planeKeys=['caseId','status','footingCount','computedCount','meanSettlementM','slopeX','slopeY','slope','maxResidualM','rmsResidualM','limitSlope','limitResidualM','slopeRatio','residualRatio','bindingSHA256'];
+const planeCSV=rows=>csv([planeKeys,...rows.map(r=>planeKeys.map(k=>r[k]??''))]);
+
+export async function buildFootingSettlementPlaneReference(combination,settlement,expected,condition){
+ for(const v of [combination,settlement,expected,condition])checkJSON(v);
+ [combination,settlement,expected,condition]=[combination,settlement,expected,condition].map(v=>structuredClone(v));
+ await verifyFootingSettlementReference(settlement,expected);
+ if(await hashJSON(combination)!==expected.combinationSHA256||!Array.isArray(combination.results)||!combination.results.length)throw new RangeError('Stale or mismatched plane combination');
+ plain(condition,['footings','combinationSHA256','settlementSHA256','basis','source','limitSlope','limitResidualM','limitSource'],'Reviewed whole-model settlement plane');
+ for(const k of ['source','limitSource'])text(condition[k],'Reviewed plane '+k,4000);
+ if(condition.basis!=='reviewed-all-model-footing-centres'||condition.combinationSHA256!==expected.combinationSHA256||condition.settlementSHA256!==expected.settlementSHA256||![condition.limitSlope,condition.limitResidualM].every(v=>Number.isFinite(v)&&v>0))throw new RangeError('Stale or invalid reviewed plane condition');
+ if(!Array.isArray(condition.footings)||condition.footings.length<3)throw new RangeError('Explicit all-model footing coverage required');
+ for(const f of condition.footings){plain(f,['footingId','objectId'],'Reviewed plane footing');text(f.footingId,'footingId',4000);text(f.objectId,'objectId',4000);}
+ unique(condition.footings.map(f=>f.footingId),'Plane footing identity');unique(condition.footings.map(f=>f.objectId),'Plane object identity');unique(combination.results.map(c=>c.id),'Plane case identity');
+ const key=(f,c)=>JSON.stringify([f,c]);
+ unique(settlement.report.rows.map(r=>key(r.footingId,r.caseId)),'Plane settlement row identity');
+ const byRow=new Map(settlement.report.rows.map(r=>[key(r.footingId,r.caseId),r])),rows=[];
+ for(const c of combination.results){
+  const feet=c.request.model.footings??[];
+  unique(feet.map(f=>f.id),'Plane model footing identity');
+  if(feet.length!==condition.footings.length)throw new RangeError('Incomplete reviewed whole-model footing coverage');
+  const points=[],endpoints=[];
+  let z;
+  for(const f of condition.footings){
+   const m=feet.find(v=>v.id===f.footingId);
+   if(!m||m.objectId!==f.objectId||!Array.isArray(m.centerM)||m.centerM.length!==3||!m.centerM.every(Number.isFinite))throw new RangeError('Unknown or mismatched plane footing');
+   if(z===undefined)z=m.centerM[2];else if(Math.abs(m.centerM[2]-z)>1e-8)throw new RangeError('Same-elevation plane centres required');
+   const q=byRow.get(key(m.id,c.id));
+   if(!q||q.objectId!==m.objectId)throw new RangeError('Missing or mismatched plane settlement row');
+   endpoints.push({footingId:m.id,objectId:m.objectId,centerM:m.centerM,status:q.status,settlementRowSHA256:await hashJSON(q)});
+   if(['within-reviewed-settlement-limit','exceeds-reviewed-settlement-limit'].includes(q.status)){
+    if(!q.binding||q.binding.footingId!==m.id||q.binding.objectId!==m.objectId||q.binding.caseId!==c.id||q.binding.caseModelSHA256!==c.result.modelSHA256||q.binding.combinationSHA256!==expected.combinationSHA256||q.binding.sourceRevision!==settlement.report.sourceRevision||q.binding.sourceModelSHA256!==settlement.report.sourceModelSHA256||await hashJSON(q.binding)!==q.bindingSHA256)throw new RangeError('Mismatched plane settlement binding');
+    points.push({xM:m.centerM[0],yM:m.centerM[1],settlementM:q.settlementM});
+   }
+  }
+  const binding={sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,caseModelSHA256:c.result.modelSHA256,conditionSHA256:await hashJSON(condition),endpoints};
+  const row={caseId:c.id,footingCount:feet.length,computedCount:points.length,limitSlope:condition.limitSlope,limitResidualM:condition.limitResidualM,status:'incomplete-settlement-plane-input',binding,bindingSHA256:await hashJSON(binding)};
+  if(points.length===feet.length)Object.assign(row,evaluateFootingSettlementPlane(points,condition.limitSlope,condition.limitResidualM));
+  rows.push(row);
+ }
+ const report={format:'tensorarchitect-footing-settlement-plane-reference',schemaVersion:1,sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,condition,rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['Equal-weight fit to all explicitly reviewed model footing centres at one elevation; not a normative tilt calculation. No inference of connectivity, building extent, allowable limits, geotechnical interaction, or displacement feedback. Nonplanarity and individual endpoint limit status remain separate; no approval.']};
+ const content=planeCSV(rows),file={name:'footing-settlement-plane-reference.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},payload={report,file};
+ return {...payload,planeSHA256:await hashJSON(payload)};
+}
+export async function verifyFootingSettlementPlaneReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ [pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ const {report,file,planeSHA256}=pkg;
+ if(report.format!=='tensorarchitect-footing-settlement-plane-reference'||report.combinationSHA256!==expected.combinationSHA256||report.settlementSHA256!==expected.settlementSHA256||planeSHA256!==expected.planeSHA256||await hashJSON({report,file})!==planeSHA256)throw new RangeError('Stale or mismatched plane reference');
+ if(file.name!=='footing-settlement-plane-reference.csv'||file.content!==planeCSV(report.rows)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))throw new RangeError('Plane CSV mismatch');
+ return {planeSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
