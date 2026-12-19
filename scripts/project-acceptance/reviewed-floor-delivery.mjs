@@ -209,6 +209,26 @@ async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=fals
   return details?{receipt,before,after}:receipt;
 }
 // Recalculate the same explicitly selected room finish scope on the two verified
+// One independently pinned initial admission, followed only by controlled
+// revisions of that same source-bound scope. Do not infer missing bindings
+// across additive admissions, or silently accept a skipped predecessor.
+async function verifyRevisionChainFromBase(baseFile,baseSHA,pairs){
+  require(pairs.length>=4&&pairs.length%2===0,'Revision chain requires an initial admission and at least one revision');
+  const initial=await verifyInitialBase(baseFile,baseSHA);
+  const first=await verifyReceipt(pairs[0],pairs[1],true);
+  require(first.manifest.revisionOfSourceMapSHA256===undefined,'Revision chain must start with an admission');
+  await verifyChain(pairs.slice(0,2),initial);
+  const stages=[{kind:'admission',revision:first.summary.revision,sourceMapSHA256:pairs[1],modelSHA256:first.manifest.modelSHA256,reviewedObjectIds:first.manifest.mapping.map(v=>v.objectId)}];
+  const latest=new Map(first.manifest.mapping.map(v=>[v.objectId,pairs[1]]));
+  for(let i=2;i<pairs.length;i+=2){
+    const {receipt,after}=await verifyRevision(pairs[i-2],pairs[i-1],pairs[i],pairs[i+1],true);
+    const impact=receipt.revisionImpact;
+    require(sameIds(sourceBindings(after.manifest).map(v=>v.objectId),[...latest.keys()]),'Revision chain source scope changed');
+    for(const id of impact.reviewedObjectIds)latest.set(id,pairs[i+1]);
+    stages.push({kind:'revision',revision:receipt.revision,sourceMapSHA256:pairs[i+1],modelSHA256:impact.modelSHA256,reviewedObjectIds:impact.reviewedObjectIds,reviewedLevelIds:impact.levelIds,retainedObjectIds:impact.retainedObjectIds,affectedDrawingFiles:impact.affectedDrawingFiles});
+  }
+  return {projectId:first.summary.projectId,revision:stages.at(-1).revision,initialBaseSHA256:baseSHA,revisionChainVerified:true,stages,sourceBoundObjects:latest.size,latestSourceMapByObject:[...latest].map(([objectId,sourceMapSHA256])=>({objectId,sourceMapSHA256})),originalSourcesRevalidated:false,professionalRecalculationExecuted:false,engineeringApproved:false};
+}
 // CAD revisions. Rebinding the options is a new decision, never inherited approval.
 async function verifyFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,oldOptionsSHA,newOptions,newOptionsSHA){
   const {receipt,before,after}=await verifyRevision(oldDir,oldSHA,newDir,newSHA,true);
@@ -358,7 +378,10 @@ async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOption
 }
 
 const args=process.argv.slice(2);
-if(args[0]==='--verify-chain-from-base'){
+if(args[0]==='--verify-revision-chain-from-base'){
+  require(args.length>=7&&args.length%2===1,'Usage: --verify-revision-chain-from-base BASE BASE_SHA ADMISSION_DIR SHA REVISION_DIR SHA [DIR SHA ...]');
+  console.log(JSON.stringify(await verifyRevisionChainFromBase(args[1],args[2],args.slice(3))));
+}else if(args[0]==='--verify-chain-from-base'){
   require(args.length>=5&&args.length%2===1,'Usage: node reviewed-floor-delivery.mjs --verify-chain-from-base BASE BASE_SHA DIR SHA [DIR SHA ...]');
   console.log(JSON.stringify(await verifyChain(args.slice(3),await verifyInitialBase(args[1],args[2]))));
 }else if(args[0]==='--verify-chain'){

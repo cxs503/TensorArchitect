@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-19",
+  "baseline": "4a4f8d9bda3fb273f311fcbad24a80b549423d37",
+  "method": "Actual isolated JS pure function execution; analytic affine rectangle integrals versus 500x500 midpoint cells for each rectangle; explicit public synthetic inputs, not FE output or real project.",
+  "inputs": {
+    "L": 2,
+    "B": 3,
+    "k": 10000000,
+    "c": [
+      -0.001,
+      0.0001,
+      -0.0002
+    ],
+    "faces": [
+      -0.3,
+      0.4,
+      -0.2,
+      0.5
+    ],
+    "shear": [
+      -0.45,
+      0.55,
+      -0.4,
+      0.7
+    ],
+    "punch": [
+      -0.5,
+      0.6,
+      -0.4,
+      0.8
+    ],
+    "uniformDownN": 12000
+  },
+  "affineResult": {
+    "grossCornersPa": [
+      13500,
+      10500,
+      9500,
+      6500
+    ],
+    "uniformDownPa": 2000,
+    "netCornersPa": [
+      11500,
+      8500,
+      7500,
+      4500
+    ],
+    "totalNet": {
+      "areaM2": 6,
+      "forceN": 48000,
+      "firstXNm": -4000,
+      "firstYNm": -4500
+    },
+    "actions": [
+      {
+        "face": "X-",
+        "faceOffsetM": -0.3,
+        "shearOffsetM": -0.45,
+        "netFaceForceN": 19529.999999999996,
+        "netFaceMomentNm": 7006.999999999999,
+        "netShearCutForceN": 15592.500000000002
+      },
+      {
+        "face": "X+",
+        "faceOffsetM": 0.4,
+        "shearOffsetM": 0.55,
+        "netFaceForceN": 11879.999999999998,
+        "netFaceMomentNm": 3455.999999999999,
+        "netShearCutForceN": 8707.5
+      },
+      {
+        "face": "Y-",
+        "faceOffsetM": -0.2,
+        "shearOffsetM": -0.4,
+        "netFaceForceN": 23010,
+        "netFaceMomentNm": 15322.666666666668,
+        "netShearCutForceN": 19690
+      },
+      {
+        "face": "Y+",
+        "faceOffsetM": 0.5,
+        "shearOffsetM": 0.7,
+        "netFaceForceN": 14000,
+        "netFaceMomentNm": 6833.333333333334,
+        "netShearCutForceN": 11040
+      }
+    ],
+    "punchingOutside": {
+      "areaM2": 4.68,
+      "forceN": 37836,
+      "firstXNm": -4242,
+      "firstYNm": -6374.400000000001
+    },
+    "punchingBoundsM": [
+      -0.5,
+      0.6,
+      -0.4,
+      0.8
+    ]
+  },
+  "uniformResult": {
+    "grossCornersPa": [
+      10000,
+      10000,
+      10000,
+      10000
+    ],
+    "uniformDownPa": 2000,
+    "netCornersPa": [
+      8000,
+      8000,
+      8000,
+      8000
+    ],
+    "totalNet": {
+      "areaM2": 6,
+      "forceN": 48000,
+      "firstXNm": 0,
+      "firstYNm": 0
+    },
+    "actions": [
+      {
+        "face": "X-",
+        "faceOffsetM": -0.3,
+        "shearOffsetM": -0.45,
+        "netFaceForceN": 16799.999999999996,
+        "netFaceMomentNm": 5879.999999999999,
+        "netShearCutForceN": 13200.000000000002
+      },
+      {
+        "face": "X+",
+        "faceOffsetM": 0.4,
+        "shearOffsetM": 0.55,
+        "netFaceForceN": 14399.999999999998,
+        "netFaceMomentNm": 4319.999999999998,
+        "netShearCutForceN": 10799.999999999998
+      },
+      {
+        "face": "Y-",
+        "faceOffsetM": -0.2,
+        "shearOffsetM": -0.4,
+        "netFaceForceN": 20800,
+        "netFaceMomentNm": 13520,
+        "netShearCutForceN": 17600
+      },
+      {
+        "face": "Y+",
+        "faceOffsetM": 0.5,
+        "shearOffsetM": 0.7,
+        "netFaceForceN": 16000,
+        "netFaceMomentNm": 8000,
+        "netShearCutForceN": 12800
+      }
+    ],
+    "punchingOutside": {
+      "areaM2": 4.68,
+      "forceN": 37440,
+      "firstXNm": -528,
+      "firstYNm": -2112.0000000000005
+    },
+    "punchingBoundsM": [
+      -0.5,
+      0.6,
+      -0.4,
+      0.8
+    ]
+  },
+  "midpointMaxRelativeError": 0.0000040000000052613255,
+  "negativeCasesRejected": 4,
+  "initialFailure": "Initial code-mode draft syntax typo prevented execution; corrected before any write; no threshold change.",
+  "limitations": "Native integration wrapper and four-storey FE regression pending exact CI. No normative critical section or capacity claim.",
+  "normativeReference": "GB55003-2021, MOHURD announcement 2021 No.62; clause 6.2 applicability, not implemented capacity: https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html"
+}
