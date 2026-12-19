@@ -835,6 +835,43 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>buildFootingNetCutHandoff(gross,binding,ga,ledgers),/Stale or mismatched/);
   console.log('Four-floor net footing cut handoff',JSON.stringify({revision,records:net.records.length,partialRecords:missing.records.length,ledgerSHA256:net.ledgerSHA256,first:net.records[0]}));
 
+  // Strength screening uses the same solved gross/net load ledger and the
+  // actual prepared steel geometry, not the older pressure-only trial depth.
+  const {buildFootingStrengthScreen}=await import('../../dist/core/structural-detailing/footing-strength-screen.js');
+  const strengthTrials=trials.map((t,i)=>({...t,combinationSHA256:gb.combinationSHA256,thicknessMm:i<2?400:200}));
+  const strengthLedgers=ledgers.map(l=>{
+   const d=l.thicknessM-.07; // 40 mm cover + 12 mm lower bar + 10 mm gap + 8 mm upper radius
+   return {...l,punchingBoundsM:[-.1-d,.1+d,-.1-d,.1+d],source:'Explicit public synthetic cut positions at actual upper steel effective depth'};
+  });
+  const strengthConditions=strengthLedgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256:gb.combinationSHA256,ftDesignPa:1.4e6,fyDesignPa:360e6,shearWidthXM:1,shearWidthYM:1,loadBasis:'reviewed-basic-combination',source:'Explicit synthetic reference material design values and basic combination only; not project approval'}));
+  const strength=await buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions);
+  assert.equal(strength.records.length,8);
+  assert.ok(strength.coverage.every(v=>v.status==='within-reference-limits'));
+  assert.equal(strength.engineeringApproved,false);assert.equal(strength.readyForConstruction,false);assert.equal(strength.quantityRelease,false);
+  for(const q of strength.records){
+   const f=q.binding.footingId,caseId=q.binding.caseId,h=['F0','F1'].includes(f)?.4:.2;
+   const p=(['F0','F1'].includes(f)?8000:4000)*(caseId==='Mixed'?1.5:1);
+   assert.equal(q.records.length,4);assert.equal(q.bindingSHA256,await hashJSON(q.binding));
+   for(const a of q.records){
+    const x=a.face[0]==='X',d=h-(x?.046:.07),As=5*Math.PI*(x?.006:.008)**2,dp=h-.07;
+    near(a.depthM,d,1e-10);near(a.steelAreaM2,As,1e-12);
+    near(a.flexureDemandNm,.08*p,1e-8);near(a.shearDemandN,.4*p,1e-8);
+    near(a.flexureResistanceNm,.9*360e6*d*As,1e-10);
+    near(a.shearResistanceN,.7*1.4e6*d,1e-10);
+    near(a.punchingDemandUpperN,.4*p,1e-8);near(a.punchingResistanceN,.7*1.4e6*(.2+dp)*dp,1e-10);
+   }
+  }
+  const partialStrength=await buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.slice(0,-1));
+  assert.equal(partialStrength.records.length,7);assert.equal(partialStrength.coverage.filter(v=>v.status==='missing-reviewed-strength-conditions').length,1);
+  const overloaded=await buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,strengthConditions.map((c,i)=>i?c:{...c,ftDesignPa:100,fyDesignPa:100}));
+  assert.equal(overloaded.coverage.filter(v=>v.status==='exceeds-reference-limit').length,1);
+  await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,[{...strengthConditions[0],caseModelSHA256:'0'.repeat(64)}]),/Stale or unknown strength conditions/);
+  await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,[{...strengthConditions[0],loadBasis:'service'}]),/reviewed basic combination/);
+  await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,ledgers,strengthTrials,strengthConditions),/punching bounds disagree/);
+  await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,[{...strengthTrials[0],thicknessMm:300}],strengthConditions),/thickness mismatch/);
+  if(priorExpected)await assert.rejects(()=>buildFootingStrengthScreen(gross,gb,ga,strengthLedgers,strengthTrials,[{...strengthConditions[0],combinationSHA256:priorExpected.combinationSHA256}]),/Stale or unknown strength conditions/);
+  console.log('Four-floor footing strength screen',JSON.stringify({revision,cases:strength.records.length,faces:strength.records.flatMap(x=>x.records).length,partial:partialStrength.records.length,netSHA256:strength.netSHA256,conditionsSHA256:strength.conditionsSHA256}));
+
   const trialPartial=await buildFootingStripTrial(r,binding,assignments,trials.slice(0,3));
   assert.equal(trialPartial.geometry.length,30);assert.equal(trialPartial.records.length,24);
   assert.equal(trialPartial.coverage[3].status,'missing-explicit-strip-trial');
