@@ -3,7 +3,7 @@
   "base": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
   "issue": 490,
   "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_receiving_audit.py -v",
-  "result": {"passed": 6, "failed": 0, "actualR2018WasmRoundtrip": true},
+  "result": {"passed": 7, "failed": 0, "actualR2018WasmRoundtrip": true, "explicitExistingDimstyleRoundtrip": true},
   "acceptance": "Existing 7-decimal millimetre semantic comparison plus exact ordered string XDATA associated with geometry, clean audits, preserved DIMSTYLE names and active reference; reject unsupported payloads and unresolved references",
   "limitations": "No general XDATA type support, dimension-style parameter comparison, native C edit, visual rendering, printing or production acceptance. Identical geometry and payload multiplicities are compared without relying on regenerated handles."
 }
