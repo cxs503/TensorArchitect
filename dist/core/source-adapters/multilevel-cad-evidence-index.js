@@ -619,6 +619,48 @@ function openingRoomAssociations(result,bindings,excluded){
  return rows;
 }
 
+/** A raw native span or text anchor cannot independently witness multiple
+ * selected levels merely because its projection/frame was re-pinned.
+ * Distinct handles in a shared CAD sheet remain supported. No coordinate inference.
+ */
+function isolateCrossLevelNativeReuse(result,bindings,excluded){
+ const groups=new Map();
+ for(const b of bindings){
+  const claims=b.segments?b.segments.map(s=>({nativeSegmentIndex:s.nativeSegmentIndex})): [{nativeSegmentIndex:null}];
+  for(const claim of claims){
+   const key=JSON.stringify([b.sourceSHA256,b.handlePath,claim.nativeSegmentIndex]);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push({b,...claim});
+  }
+ }
+ const conflicts=[],affected=new Map();
+ for(const group of groups.values()){
+  const levelIds=[...new Set(group.map(x=>x.b.levelId))].sort();
+  if(levelIds.length<2)continue;
+  const {b,nativeSegmentIndex}=group[0];
+  const conflict={code:'native-source-reused-across-levels',sourceSHA256:b.sourceSHA256,
+   handlePath:b.handlePath,nativeSegmentIndex,levelIds};
+  conflicts.push(conflict);
+  for(const {b:q} of group){
+   if(!affected.has(q.levelId))affected.set(q.levelId,new Set());
+   affected.get(q.levelId).add(conflict);
+   excluded.push({levelId:q.levelId,...(q.entityId?{entityId:q.entityId}:{roomId:q.roomId,labelId:q.labelId}),
+    handlePath:q.handlePath,reason:conflict.code,nativeSegmentIndex,levelIds});
+  }
+ }
+ for(const room of result.rooms){
+  const issues=affected.get(room.levelId);
+  if(issues){room.sourceEvidenceIssues.push(...issues);room.sourceEvidenceStatus='isolated-conflict'}
+ }
+ for(const label of result.labels){
+  const issues=affected.get(label.levelId);
+  if(issues){label.conflicts.push(...issues);label.status='isolated-conflict'}
+ }
+ result.summary.reviewable=result.labels.filter(l=>l.status==='reviewable-source-match').length;
+ result.summary.isolated=result.labels.filter(l=>l.status==='isolated-conflict').length;
+ return conflicts;
+}
+
 export function reviewProjectedCADRoomBatch(floors,options={}){
  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
  const key=p=>Array.isArray(p)&&p.length>=1&&p.length<=33&&p.every(x=>typeof x==='string'&&/^[0-9A-F]{1,32}$/.test(x))?p.join('/'):null;
@@ -711,6 +753,7 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
   }
  }
  const result=indexMultilevelCADEvidence(input,options);
- return {...result,sourceBindings:bindings,excluded,openingRoomAssociations:openingRoomAssociations(result,bindings,excluded),...(layerSelections.length?{wallColumnLayerSelections:layerSelections}:{}),...(openingSelections.length?{openingBoundaryLayerSelections:openingSelections}:{}),selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
+ const crossLevelSourceConflicts=isolateCrossLevelNativeReuse(result,bindings,excluded);
+ return {...result,sourceBindings:bindings,excluded,crossLevelSourceConflicts,openingRoomAssociations:openingRoomAssociations(result,bindings,excluded),...(layerSelections.length?{wallColumnLayerSelections:layerSelections}:{}),...(openingSelections.length?{openingBoundaryLayerSelections:openingSelections}:{}),selectedRoomCount:items.reduce((n,f)=>n+f.selection.rooms.length,0),
   sourceReplayVerified:false,scope:'Explicit selected native projected spans and text anchors; review only, no raw-source replay or semantic/engineering approval.'};
 }
