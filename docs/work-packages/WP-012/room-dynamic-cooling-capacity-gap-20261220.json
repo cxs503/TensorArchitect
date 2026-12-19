@@ -37,5 +37,62 @@
   "limitations": [
     "Dedicated sensible-only terminal subset, not shared plant or dynamic humidity.",
     "No root registration, shared files, merge or release changes."
-  ]
+  ],
+  "nativeReplayAfterSourceCommit": {
+    "sourceCommit": "a676cb22abf2b36e23981ff3b77d86ea11d355ab",
+    "priorArchive": {
+      "run": 50508637139,
+      "validationArtifact": 17318900246,
+      "validationSHA256": "59fecf29a778dba3cd5200dd3b88bc9207cda6ef8782166469148220d5920c3b",
+      "priorRootTAP": {
+        "tests": 2885,
+        "pass": 2885,
+        "fail": 0
+      },
+      "publishArtifact": 17318003555,
+      "publishSHA256": "75d1c1fda050edd5ce9f682c4642e9f3b5dd551a0843c6b4faec159f5d73e1f6",
+      "outerAndInnerZIPCRC": "pass",
+      "recoveredCoreVendorFiles": 376
+    },
+    "verifiedGitBlobs": {
+      "dist/core/hvac/room-dynamic-weather-handoff.js": "b4df8561176585250eba5c718edf0d3e34423002",
+      "dist/core/energy/room-dynamic-cooling-service.js": "2e08a991b60925e014aa34bcce9d636e5da22529",
+      "exactRegisteredTestBlock": "a28025ad03c80fbda2162eb02f0e60279bbc6124"
+    },
+    "testBlockBytes": 7859,
+    "command": "node --test tests/hvac/capacity-gap-replay.test.mjs (exact final dedicated terminal test block plus node:test and node:assert/strict imports; original 376 archived dependencies)",
+    "node": "v22.16.0",
+    "priorFailure": {
+      "command": "node --test --test-name-pattern='dynamic enabled terminal capacity gap' tests/hvac/capacity-gap-replay.test.mjs",
+      "exit": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": "RangeError: enabled terminal temperature not covered: zone-0 2024-01-01T02:00:00.000Z"
+    },
+    "fixed": {
+      "pass": 3,
+      "fail": 0,
+      "durationMs": 812.327073,
+      "knownWeatherHours": 4,
+      "contiguousWeatherHours": 4,
+      "usableHours": 2,
+      "knownElectricRoomHours": 8,
+      "unknownElectricRoomHours": 8,
+      "knownElectricKWh": 4.160000000000174,
+      "completeSelectedElectricKWh": null,
+      "firstUnavailableServiceHour": "2024-01-01T02:00:00.000Z",
+      "zoneIds": [
+        "zone-0",
+        "zone-1",
+        "zone-2",
+        "zone-3"
+      ],
+      "disabledAtGapUsableHours": 4,
+      "disabledHourElectricKWh": 0.04,
+      "completeSelectedPeriod": false,
+      "oldReceiptRejected": true,
+      "editableCSVRows": 8
+    },
+    "limits": "Exact local production files and exact dedicated registered test block, not the complete root suite, planning gate or true project receiving. Initial validation above retained as historical record; later native replay supersedes not-executed-locally status."
+  }
 }
