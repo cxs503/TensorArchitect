@@ -690,6 +690,9 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
             ah,bh,hh=[e.dxf.handle for e in (room_a,room_b,hole)]
             face_paths=[[e.dxf.handle] for e in faces]
             jamb_paths=[[[e.dxf.handle] for e in pair] for pair in jambs]
+            area_labels=[m.add_text('19 m2',dxfattribs={'insert':(3,2)}),
+                         m.add_text('16 m2',dxfattribs={'insert':(6,2)})]
+            area_handles=[e.dxf.handle for e in area_labels]
             source=root/'initial.dxf';doc.saveas(source)
             def admission(source,tag,base_path,previous_map=None):
                 current=json.loads(base_path.read_text())
@@ -771,11 +774,39 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
                     self.assertFalse(cad.audit().errors)
                     self.assertEqual(cad.header['$INSUNITS'],4)
                 self.assertTrue(success(node(CLI,'--verify',folder,sha(folder/'source-map.json')))['receiptVerified'])
+            def recovered_check(folder, native, tag, expected_area):
+                # Existing complex native room rings are finite source geometry;
+                # no fitted geometry or pre-populated recovered-room boundary.
+                current=json.loads((folder/'model.json').read_text())
+                chosen=current['levels'][0]
+                entities=[{'id':'A','kind':'wall','handlePath':[ah],'segmentIndices':list(range(6))},
+                          {'id':'B','kind':'wall','handlePath':[bh],'segmentIndices':list(range(4))},
+                          {'id':'H','kind':'column','handlePath':[hh],'segmentIndices':list(range(4))}]
+                selection={'levelId':chosen['id'],'frameId':'public-complex','elevationM':chosen['elevation'],
+                           'sourceSHA256':sha(native),'projectionEvidenceSHA256':sha(root/(tag+'-plane.json')),
+                           'unitEvidenceSHA256':None,'selectionSource':'explicit synthetic finite source rings',
+                           'entities':entities,'rooms':[{'id':f'R{i}','name':f'R{i}','labelId':f'R{i}area',
+                           'labelPath':[area_handles[i]],'sourceEntityIds':refs}
+                           for i,refs in enumerate((['A','H'],['B']))]}
+                plan=write(tag+'-recovered.json',{'schemaVersion':1,'floors':[{'source':native.name,
+                    'projection':tag+'-plane.json','unitEvidence':None,'selection':selection}]})
+                model_path,source_map=folder/'model.json',folder/'source-map.json'
+                p=subprocess.run([sys.executable,str(CLI.with_name('review-projected-cad-room-batch.py')),
+                    str(plan),sha(plan),'--verify-delivery',str(model_path),sha(model_path),
+                    str(source_map),sha(source_map)],cwd=ROOT,capture_output=True,text=True,timeout=140)
+                self.assertEqual(p.returncode,2,p.stderr)
+                rows={r['roomId']:r for r in json.loads(p.stdout)['deliveredRoomCrosscheck']['rooms']}
+                self.assertAlmostEqual(rows['R0']['netAreaM2'],expected_area,places=8)
+                self.assertEqual(rows['R0']['holeCount'],1)
+                self.assertAlmostEqual(rows['R1']['netAreaM2'],16,places=8)
+                self.assertEqual(rows['R1']['holeCount'],0)
+            recovered_check(out,source,'old',19)
             check(out,19)
             self.assertTrue(success(node(CLI,'--verify-source-replay',out,sha(out/'source-map.json'),project,ap,sha(ap),*pairs))['drawingReplayVerified'])
             # Actual native DXF change and save/reopen. Same ring handle, no fitted area.
             edited=ezdxf.readfile(source)
             edited.entitydb[hh].set_points([(.5,.5),(.5,1.5),(2,1.5),(2,.5)])
+            edited.entitydb[area_handles[0]].dxf.text='18.5 m2'
             revised_source=root/'revised.dxf';edited.saveas(revised_source)
             self.assertEqual(len(list(ezdxf.readfile(revised_source).entitydb[hh].get_points('xy'))),4)
             self.assertNotEqual(sha(source),sha(revised_source))
@@ -783,6 +814,7 @@ const p=createBimProject({id:'PUBLIC-COMPLEX-SHARED',floorCount:4});p.spaces=[];
             revised=root/'new'
             result=success(node(CLI,'--revise',out,sha(out/'source-map.json'),rp,sha(rp),revised,*rpairs))
             check(revised,18.5)
+            recovered_check(revised,revised_source,'new',18.5)
             delta=next(o for o in result['revisionImpact']['objects'] if o['id']=='R0')['quantities']['area']
             self.assertAlmostEqual(delta['delta'],-.5,places=8)
             self.assertTrue(success(node(CLI,'--verify-source-revision-replay',out,sha(out/'source-map.json'),revised,sha(revised/'source-map.json'),rp,sha(rp),*rpairs))['drawingReplayVerified'])
