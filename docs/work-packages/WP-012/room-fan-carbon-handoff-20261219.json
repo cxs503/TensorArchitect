@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-009"
+  ],
+  "baseSHA": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "scope": "Public synthetic four-floor 44-room single current-BIM fan and explicit operational energy ledger; no real project inputs or approval.",
+  "entryPoints": [
+    "accountRoomFanGridCarbon",
+    "buildRoomFanCarbonPackage",
+    "verifyRoomFanCarbonPackage"
+  ],
+  "sourceBlob": "ac3a4fcf25999ac22f7a69e0b085c39bf5467ec3",
+  "registeredTestBlob": "8cd6a74ad033a52658f1772991a05f9a4d7dea31",
+  "localExecution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/local-room-carbon.test.mjs",
+    "note": "Local partial workbench: copied existing fixture and annual fixture plus the two new test cases; not full registered suite. Source blob matches remote. Native git ls-remote failed DNS exit 128.",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 7356.074086,
+    "archive": {
+      "id": 17296711130,
+      "sha256": "383773374eac70acc18131f3b46bf10fd39e4ad17f7ea7110741762ef3a8d846",
+      "zipCRC": "pass"
+    },
+    "mainCI": 50453829775
+  },
+  "independentReference": {
+    "description": "Existing four-level quadratic resistance: parallel branches 2000/121; three riser stages each K=3, main K=5. Fan P=pressure*sqrt(pressure/K)/(0.6*drive efficiency). 4392h each pressure 100/64 Pa, drive efficiencies 0.8/0.9. Base non-fan electric 4kW (6kW cooling/COP3 + pumps 0.5 + lights1 + equipment0.5); PV 1/5 kW alternating; grid max(0,4+fan-PV), emission factor 0.5 kgCO2e/kWh, no export credit.",
+    "relativeTolerance": 1e-9,
+    "hours": 8784,
+    "fanKWh": 4942.734569921097,
+    "gridKWh": 16572.80903552917,
+    "operationalKgCO2e": 8286.404517764586,
+    "files": 3,
+    "bytes": 2185797
+  },
+  "negativeCases": {
+    "revision": "2025, missing first schedule, missing peak room boundary, missing base hour 2; 4378 of 8760 ledger intervals accounted, annual totals withheld",
+    "unmet": "30000 W load increase; 4380 unmet hours, all 8760 known; fan 4929.22983065901 kWh retained, no qualified annual service result",
+    "rejections": [
+      "stale annual receipt",
+      "altered package",
+      "old package after revision",
+      "nonzero base fan slot",
+      "wrong model revision"
+    ]
+  },
+  "limitations": [
+    "Source/exclusion of non-fan inputs is declared, not independently verified. Single fan only; other thermal loads explicit synthetic inputs, not actual dynamic room-derived plant energy.",
+    "Exact file replay not commercial CAD/spreadsheet edit-resave acceptance.",
+    "Full root test and planning gate pending exact PR CI; no shared registration edits, main merge, deployment or real project approval."
+  ]
+}
