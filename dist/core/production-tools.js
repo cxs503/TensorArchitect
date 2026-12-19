@@ -73,7 +73,7 @@ const extraInputUnits={
   'horizontalFinish.selections.0.clearHeightSource':'text',
  },
  'structure.frame3d.combinations':{'model':'frame3d-model','nodes.*.position.*':'m','materials.*.E':'Pa','materials.*.G':'Pa','materials.*.density':'kg/m³','sections.*.A':'m²','sections.*.Iy':'m⁴','sections.*.Iz':'m⁴','sections.*.J':'m⁴','loadCases.*.nodalLoads.*.forces.*':'N','loadCases.*.nodalLoads.*.moments.*':'N·m'},
- 'hvac.ventilation-demand':{occupants:'人',areaM2:'m²',personRateLSPerPerson:'L/(s·人)',areaRateLSPerM2:'L/(s·m²)'},
+ 'hvac.ventilation-demand':{occupants:'人',areaM2:'m²',personRateLSPerPerson:'L/(s·人)',areaRateLSPerM2:'L/(s·m²)',personRateSource:'text',areaRateSource:'text',combination:'text'},
  'hvac.sensible-room-balance':{indoorTemperatureC:'°C','envelope.*.areaM2':'m²','envelope.*.uValueWPerM2K':'W/(m²·K)','envelope.*.adjacentTemperatureC':'°C','gains.*.sensibleW':'W','outdoorAir.flowM3S':'m³/s','outdoorAir.temperatureC':'°C','outdoorAir.densityKgM3':'kg/m³','outdoorAir.specificHeatJPerKgK':'J/(kg·K)'},
  'plumbing.rational-rainwater':{intensityMmPerHour:'mm/h','catchments.*.areaM2':'m²','catchments.*.runoffCoefficient':'1'},
  'plumbing.pump-input-power':{flowM3S:'m³/s',totalHeadM:'m',densityKgM3:'kg/m³',gravityMS2:'m/s²',pumpEfficiency:'1',motorEfficiency:'1',driveEfficiency:'1'},
