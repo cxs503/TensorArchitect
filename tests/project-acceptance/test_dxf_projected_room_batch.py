@@ -313,6 +313,67 @@ class ProjectedRoomBatch(unittest.TestCase):
         self.assertFalse(result["intakeReady"])
         self.assertFalse(result["quantityEligible"])
 
+    def use_swing_blocks(self):
+        self.use_declared_openings()
+        for i in range(1, 5):
+            def mutate(doc):
+                doc.layers.new("THRESHOLD")
+                block = doc.blocks.new("SINGLE_SWING")
+                block.add_line((0, 0), (1, 0), dxfattribs={"layer": "THRESHOLD"})
+                block.add_line((0, 0), (0, 1))
+                block.add_arc((0, 0), 1, 0, 90)
+                m = doc.modelspace()
+                for line in list(m.query("LINE")):
+                    if line.dxf.layer == "DOORS":
+                        m.delete_entity(line)
+                for y in (.5, 2):
+                    m.add_blockref("SINGLE_SWING", (5, y, (i-1)*3.2),
+                                   dxfattribs={"layer": "DOORS", "rotation": 90})
+            self.edit(i, f"swing-{i}.dxf", mutate)
+            self.rebind(i)
+            self.plan["floors"][i-1]["selection"]["openingBoundaryLayers"][0] = {
+                "layer": "DOORS", "kind": "door", "blockName": "SINGLE_SWING",
+                "thresholdChildLayer": "THRESHOLD"}
+
+    def test_native_swing_threshold_witness_batch(self):
+        self.use_swing_blocks()
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 8)
+        self.assertEqual([r["boundaryAreaM2"] for r in result["rooms"]], [19, 20]*4)
+        witnesses = [w for f in result["openingBoundaryLayerSelections"] for w in f["witnesses"]
+                     if w["kind"] == "door"]
+        self.assertEqual(len(witnesses), 8)
+        for w in witnesses:
+            self.assertEqual(len(w["boundaryPath"]), 2)
+            self.assertEqual(len(w["swingWitness"]["leafPath"]), 2)
+            self.assertEqual(len(w["swingWitness"]["arcPath"]), 2)
+            self.assertEqual(w["swingWitness"]["sweepDegrees"], 90)
+        self.assertFalse(result["quantityEligible"])
+        column, label = self.edit_handles[1]
+        def mutate(doc):
+            doc.entitydb[column].set_points([(1, 1), (2.5, 1), (2.5, 2), (1, 2)], format="xy")
+            doc.entitydb[label].dxf.text = "Room 0 18.5m2"
+        self.edit(1, "swing-column-edit.dxf", mutate)
+        self.rebind(1)
+        revised = self.run_plan()
+        self.assertEqual(sum(r["boundaryAreaM2"] for r in revised["rooms"]), 155.5)
+        self.assertEqual(revised["rooms"][1:], result["rooms"][1:])
+
+    def test_native_swing_rejects_bad_arc_and_hidden_threshold(self):
+        self.use_swing_blocks()
+        def wrong(doc):
+            list(doc.blocks.get("SINGLE_SWING").query("ARC"))[0].dxf.radius = 1.1
+        self.edit(1, "wrong-swing.dxf", wrong)
+        self.rebind(1)
+        self.edit(2, "hidden-threshold.dxf", lambda doc: doc.layers.get("THRESHOLD").off())
+        self.rebind(2)
+        result = self.run_plan()
+        self.assertEqual(result["summary"]["reviewable"], 4)
+        self.assertEqual({r["levelId"] for r in result["rooms"]}, {"L3", "L4"})
+        self.assertEqual([r["status"] for r in result["openingBoundaryLayerSelections"]],
+                         ["isolated-conflict"]*2 + ["candidate-pool"]*2)
+        self.assertFalse(result["engineeringApproved"])
+
 
 if __name__ == "__main__":
     unittest.main()
