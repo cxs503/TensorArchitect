@@ -170,6 +170,36 @@ def ring_points(value):
         raise ValueError("Invalid room comparison ring identity")
     if any(math.dist(a, b) <= COMPARE_M for a, b in zip(out, out[1:] + out[:1])):
         raise ValueError("Degenerate room comparison edge")
+    edges = list(zip(out, out[1:] + out[:1]))
+
+    def side(a, b, p):
+        d = math.dist(a, b)
+        return ((b[0] - a[0]) * (p[1] - a[1]) -
+                (b[1] - a[1]) * (p[0] - a[0])) / d
+
+    def touches(a, b, c, d):
+        if any(max(a[k], b[k]) + COMPARE_M < min(c[k], d[k]) or
+               max(c[k], d[k]) + COMPARE_M < min(a[k], b[k]) for k in (0, 1)):
+            return False
+        x, y = side(a, b, c), side(a, b, d)
+        z, w = side(c, d, a), side(c, d, b)
+        return (min(x, y) <= COMPARE_M and max(x, y) >= -COMPARE_M and
+                min(z, w) <= COMPARE_M and max(z, w) >= -COMPARE_M)
+
+    # Segment-set equality alone would accept a boundary traversed backwards
+    # and forwards over itself. Require a simple ring, allowing straight
+    # subdivisions but never a reversal or nonadjacent intersection.
+    for i, (a, b) in enumerate(edges):
+        c = edges[(i + 1) % len(edges)][1]
+        if abs(side(a, b, c)) <= COMPARE_M and (
+                (b[0] - a[0]) * (c[0] - b[0]) +
+                (b[1] - a[1]) * (c[1] - b[1])) < 0:
+            raise ValueError("Backtracking room comparison ring")
+        for j in range(i + 2, len(edges)):
+            if i == 0 and j == len(edges) - 1:
+                continue
+            if touches(a, b, *edges[j]):
+                raise ValueError("Self-intersecting room comparison ring")
     return out
 
 
