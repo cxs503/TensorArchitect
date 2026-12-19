@@ -50,3 +50,40 @@ test('comparison report names the baseline, shows delivered and unmet supply, an
  x.ducts[0].lossK=8;const unmet=await report('已有分时运行表');assert.equal(unmet.modeledDifferenceKWh,null);assert.equal(unmet.candidate.unmetOrUnverifiedHours,2920);assert.notEqual(unmet.systemInputSHA256,high.systemInputSHA256);
  t.diagnostic(JSON.stringify({baselineKWh:high.baseline.energyKWh,optimizedKWh:high.candidate.energyKWh,baselineVolumeM3:sum(high.baseline),candidateVolumeM3:sum(high.candidate),scheduledDifferenceKWh:scheduled.modeledDifferenceKWh,unmetHours:unmet.candidate.unmetOrUnverifiedHours}));
 });
+
+test('annual comparison evidence freezes the exact schedule, demand and duct inputs before async hashing',async()=>{
+ const {compareTerminalFanSchedules}=await import('../../dist/core/energy/terminal-fan-comparison-evidence.js');
+ const input={fanInput:fixture(2024),baselineScheduleName:'Synthetic baseline',baselineScheduleSource:'Synthetic declared schedule',scenarioSource:'Synthetic leap year'};
+ const expected=await compareTerminalFanSchedules(input);
+ const pending=compareTerminalFanSchedules(input);
+ input.fanInput.hours[0].modeId='off';input.fanInput.hours[1].requiredFlowsM3S=[.1,.2];input.fanInput.ducts[0].lossK=8;
+ const actual=await pending;
+ for(const k of ['demandSHA256','systemInputSHA256','rowCSV','energyCSV'])assert.equal(actual[k],expected[k]);
+ assert.deepEqual(actual.baseline,expected.baseline);
+ assert.deepEqual(actual.candidate,expected.candidate);
+});
+
+test('annual fan package replays editable full-year tables and rejects revised or tampered files',async t=>{
+ const {buildTerminalFanReviewPackage,verifyTerminalFanReviewPackage}=await import('../../dist/core/energy/terminal-fan-comparison-evidence.js');
+ const {createHash}=await import('node:crypto');
+ const input={fanInput:fixture(2024),baselineScheduleName:'Synthetic baseline',baselineScheduleSource:'Synthetic declared schedule',scenarioSource:'Synthetic leap year'};
+ const pkg=await buildTerminalFanReviewPackage(input),byName=new Map(pkg.files.map(f=>[f.name,f.content]));
+ const summary=JSON.parse(byName.get('summary.json'));
+ assert.equal(summary.hourCount,8784);assert.equal(summary.engineeringApproved,false);
+ assert.equal(byName.get('terminal-hourly.csv').trim().split('\r\n').length,17569);assert.equal(byName.get('fan-hourly.csv').trim().split('\r\n').length,8785);
+ near(summary.baseline.energyKWh,8784*ref(input.fanInput.modes[0]).w/1000);
+ near(summary.candidate.energyKWh,2928*(10+ref(input.fanInput.modes[0]).w+ref(input.fanInput.modes[1]).w)/1000);
+ for(const f of pkg.manifest.files){assert.equal(f.bytes,Buffer.byteLength(byName.get(f.name)));assert.equal(f.sha256,createHash('sha256').update(byName.get(f.name)).digest('hex'));}
+ assert.equal((await verifyTerminalFanReviewPackage({input,files:pkg.files})).status,'verified-exact-replay');
+ const edited=structuredClone(pkg.files),pending=verifyTerminalFanReviewPackage({input,files:edited});edited[0].content+='x';
+ assert.equal((await pending).status,'verified-exact-replay');
+ await assert.rejects(verifyTerminalFanReviewPackage({input,files:edited}));
+ await assert.rejects(verifyTerminalFanReviewPackage({input,files:pkg.files.slice(1)}));
+ await assert.rejects(verifyTerminalFanReviewPackage({input,files:[...pkg.files,pkg.files[0]]}));
+ await assert.rejects(verifyTerminalFanReviewPackage({input,files:pkg.files.map((f,i)=>i?f:{...f,content:f.content+'x'})}));
+ input.fanInput.ducts[0].lossK=8;await assert.rejects(verifyTerminalFanReviewPackage({input,files:pkg.files}));
+ const revised=await buildTerminalFanReviewPackage(input),r=JSON.parse(revised.files.find(f=>f.name==='summary.json').content);
+ assert.equal(r.modeledDifferenceKWh,null);assert.equal(r.candidate.unmetOrUnverifiedHours,2928);
+ assert.equal((await verifyTerminalFanReviewPackage({input,files:revised.files})).status,'verified-exact-replay');
+ t.diagnostic(JSON.stringify({year:2024,baselineKWh:summary.baseline.energyKWh,candidateKWh:summary.candidate.energyKWh,unmetAfterRevision:r.candidate.unmetOrUnverifiedHours,files:pkg.files.length,bytes:pkg.files.reduce((n,f)=>n+Buffer.byteLength(f.content),0)}));
+});
