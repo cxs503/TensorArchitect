@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-19",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "baseSHA": "7e1681b400263eda0b73336dd99722dfb8a5523f",
+  "priorMergedPR": 480,
+  "priorExactHead": "0a972619344abcd4db320d55df530ff93b8a6061",
+  "priorExactCI": 50446179324,
+  "priorRequiredJobs": "5 success; publish skipped",
+  "scope": "Candidate calculation record, no capacity/code approval, no real project data",
+  "execution": {
+    "environment": "isolated ECMAScript; actual new ledger reader, calculation-row comparator and HTML renderer executed with explicitly synthetic table values, HTML escape adapter; full async receiving wrapper not executed",
+    "hosts": 16,
+    "combinations": 2,
+    "rows": 64,
+    "assignedHosts": 1,
+    "unassignedHosts": 15,
+    "htmlCharacters": 22050,
+    "positive": "matching calculation rows; HTML displays missing hosts, escaped project label, reference-only status",
+    "negative": [
+      {
+        "name": "missing endpoint",
+        "result": "rejected"
+      },
+      {
+        "name": "duplicate endpoint",
+        "result": "rejected"
+      },
+      {
+        "name": "wrong object identity",
+        "result": "rejected"
+      },
+      {
+        "name": "wrong case model",
+        "result": "rejected"
+      },
+      {
+        "name": "nonfinite action",
+        "result": "rejected"
+      },
+      {
+        "name": "invalid end station",
+        "result": "rejected"
+      },
+      {
+        "name": "changed structured calculation force",
+        "result": "rejected"
+      }
+    ]
+  },
+  "nativeRegression": {
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "status": "not executed in current environment; requires exact native CI",
+    "assertions": [
+      "Existing actual two-storey BIM fixture: 16 mapped RC members, 64 discrete actions",
+      "Partial candidate book (1 cage, 15 missing); edited book differs and old manifest rejected",
+      "Reissued malformed synthetic ledger missing one endpoint rejected",
+      "Explicit assignments for all 16 synthetic hosts; independent nominal mass and full receiving; no whole-building approval"
+    ]
+  },
+  "limitations": [
+    "Native git ls-remote DNS failure exit 128; no full local checkout",
+    "IfcOpenShell unavailable; no IFC output or receiving",
+    "Pure synthetic action values are not numerical solver results",
+    "No true wall/slab/foundation/node design, continuous capacity, stability or seismic acceptance",
+    "No formal engineering approval, real project reception, shared registration or deployment"
+  ]
+}
