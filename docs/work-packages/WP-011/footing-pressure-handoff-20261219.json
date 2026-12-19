@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-19",
+  "baseSHA": "26c102293ca7b628afdf05fa34eddd2503f8ad6a",
+  "claimIssue": 52,
+  "claimComment": 7862830080,
+  "priorPR": 488,
+  "priorCI": 50452005395,
+  "scope": "Generalized pressure-component handoff from merged four-floor solver; explicit faces only",
+  "actual": {
+    "environment": "Isolated V8 actual pure integration function, not full wrapper or new FE solve",
+    "L": 2,
+    "B": 3,
+    "k": 1000000,
+    "c": [
+      -0.01,
+      0.001,
+      -0.002
+    ],
+    "bounds": [
+      -0.3,
+      0.4,
+      -0.5,
+      0.2
+    ],
+    "reported": {
+      "pressurePa": [
+        13500,
+        10500,
+        9500,
+        6500.000000000001
+      ],
+      "centerReaction": [
+        60000,
+        -4500,
+        4000
+      ]
+    },
+    "faces": [
+      {
+        "face": "X-",
+        "faceOffsetM": -0.3,
+        "cantileverM": 0.7,
+        "widthM": 3,
+        "forceN": 23729.999999999996,
+        "momentNm": 8476.999999999998,
+        "gaussForceN": 23729.999999999996,
+        "gaussMomentNm": 8476.999999999998
+      },
+      {
+        "face": "X+",
+        "faceOffsetM": 0.4,
+        "cantileverM": 0.6,
+        "widthM": 3,
+        "forceN": 15480,
+        "momentNm": 4536,
+        "gaussForceN": 15480.000000000002,
+        "gaussMomentNm": 4536
+      },
+      {
+        "face": "Y-",
+        "faceOffsetM": -0.5,
+        "cantileverM": 1,
+        "widthM": 2,
+        "forceN": 22000,
+        "momentNm": 11166.666666666666,
+        "gaussForceN": 22000,
+        "gaussMomentNm": 11166.666666666666
+      },
+      {
+        "face": "Y+",
+        "faceOffsetM": 0.2,
+        "cantileverM": 1.3,
+        "widthM": 2,
+        "forceN": 23790,
+        "momentNm": 15097.333333333334,
+        "gaussForceN": 23790,
+        "gaussMomentNm": 15097.333333333336
+      }
+    ],
+    "independentMidpointCellsPerFace": 250000,
+    "maxRelativeError": 9.7014916649123e-8,
+    "negativePassed": 4
+  },
+  "nativeRegression": {
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "status": "not yet executed",
+    "assertions": "Existing four-floor two-revision replay, four footings, two combinations, 32 faces per revision, partial coverage, explicit connected column, stale revision rejection and uniform pressure analytic reference"
+  },
+  "limitations": [
+    "Native git DNS exit 128; no complete local checkout",
+    "No footing self weight, punching, shear, design capacity, geotechnical or reinforcement approval",
+    "No IFC, true project inputs or formal receiving"
+  ]
+}
