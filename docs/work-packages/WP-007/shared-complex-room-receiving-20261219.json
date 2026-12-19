@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-19",
+  "workPackage": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7858058073",
+  "baseSHA": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "previousActual": {
+    "pr": 476,
+    "merge": "7ac2cd56930795f80cefe12011b3b7adf6e69c32",
+    "run": 50415168167,
+    "verifyJob": 155551522841,
+    "nativeTests": 196,
+    "conclusion": "success",
+    "log": "Drawing source replay: original and revised native drawing sets, re-pinned edited DXF, missing DXF and stale prior-revision DXF rejected",
+    "currentMainPush": 50419325745,
+    "currentMainConclusion": "success"
+  },
+  "scope": "Explicit already-reviewed closed source profiles only, using the existing native reviewed-floor admission, shared wall/opening identity and native BIM profile meshing. No CAD area fitting, nearest-line repair, new door recognition, wall inference or source interpretation approval.",
+  "implementation": {
+    "oldSourceBlob": "903283b96885866c8e4f3b04839ee52e6b9b63a1",
+    "newSourceBlob": "d3413c9bf82ad0717e876ddc88efa3268722b721",
+    "newTestBlob": "8f67796efe95aea85f65135e7dc658489b82be42",
+    "geometryDependencyBlob": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "earcutDependencyBlob": "e71508d867332e0f6a2ccb9658f71f45f07d161d",
+    "method": "Reuse elementGeometry for validated analytic profile and native convex parts; computational XY unit extrusion only. Existing convex SAT path unchanged. Complex pair uses existing bounded geometryClashes with tolerance=0 and clearance=0; truncated analysis rejects. Check native triangle area against analytic area, max(1e-9 square metres, 1e-12 times net area). No actual geometry alteration."
+  },
+  "actualIsolated": {
+    "engine": "V8 direct execution of exact fetched production function bodies plus fetched native BIM geometry and earcut source; ESM import/export adapted only; not full Node checkout or CLI",
+    "beforeFailures": [
+      {
+        "case": "concave",
+        "error": "RangeError: Nonconvex or degenerate room in shared-wall mode"
+      },
+      {
+        "case": "hole",
+        "error": "RangeError: Shared-wall mode requires a bounded convex room without holes"
+      }
+    ],
+    "after": {
+      "pass": 29,
+      "fail": 0,
+      "pairCases": 24,
+      "invalidGeometryCases": 4,
+      "analyticRevisionCase": 1,
+      "eachPairCheckedBothDirections": true
+    },
+    "pairCases": [
+      [
+        "convex edge touch",
+        false
+      ],
+      [
+        "convex overlap",
+        true
+      ],
+      [
+        "concave notch",
+        false
+      ],
+      [
+        "concave intrusion",
+        true
+      ],
+      [
+        "concave shared wall gap",
+        false
+      ],
+      [
+        "inside exact hole",
+        false
+      ],
+      [
+        "inside hole partial",
+        false
+      ],
+      [
+        "extends beyond hole",
+        true
+      ],
+      [
+        "same complex shape",
+        true
+      ],
+      [
+        "nested in solid",
+        true
+      ],
+      [
+        "crossing with no contained vertices",
+        true
+      ],
+      [
+        "two complex notch neighbours",
+        false
+      ]
+    ],
+    "transforms": [
+      "identity",
+      "37 degree rotation and translation [10,20] metres"
+    ],
+    "invalidGeometryCases": [
+      "hole outside",
+      "hole touching",
+      "hole overlap",
+      "self-crossing"
+    ],
+    "revisionNetAreaM2": [
+      19,
+      18.5
+    ]
+  },
+  "actualIndependentNativeFixture": {
+    "command": "Python ezdxf 1.4.4 save/reopen and Shapely Polygon area/intersection on the public fixture geometry, separate from TensorArchitect CLI",
+    "initial": {
+      "roomA": 19,
+      "roomB": 15.999999999999996,
+      "intersectionM2": 0,
+      "jambWidthsM": [
+        1.2,
+        1.1999999999999997
+      ]
+    },
+    "revision": {
+      "roomA": 18.5,
+      "roomB": 15.999999999999996,
+      "intersectionM2": 0
+    },
+    "overlapMutation": {
+      "roomA": 19,
+      "roomB": 26.049999999999997,
+      "intersectionM2": 0.75
+    },
+    "allFilesReopenedAndAudited": true
+  },
+  "newNativeRegression": {
+    "status": "committed assertions; not executed end-to-end locally",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_shared_wall_delivery.py -v",
+    "cases": [
+      "actual DXF selected L-shaped room with explicit hole, adjacent room, one shared wall, two separate actual jamb pairs; native model, IFC receipt, DXF audit and drawing source replay",
+      "native hole edit and save/reopen; preserve source handles and shared opening IDs; 19 to 18.5 square metres; source revision replay",
+      "actual overlapping source room polygon; 0.75 square metre independent reference; individually reviewed sources must reject before output",
+      "four-floor project with one admitted level; three levels explicitly not admitted; no complete floor coverage claimed"
+    ],
+    "rootTestRegistration": "Existing Python discovery; unchanged."
+  },
+  "limits": [
+    "Native git ls-remote failed: Could not resolve host: github.com. Focused execution and independent DXF geometry check are not the integrated native Python/Node suite.",
+    "Existing native geometry ring limits and internal SAT numerical epsilon apply; this is not exact arithmetic. New area guard is conservative, can reject tiny/sliver geometry. No change to existing convex overlap tolerance.",
+    "This fixture explicitly selects only the shared wall; unselected outer/hole wall faces remain omissions. Multi-room candidate construction from raw wall/column/door/window sources remains separate, no #371/#373/#474 modifications.",
+    "No native DWG receiving, complete four-floor admission, cross-professional review or actual engineering acceptance."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
