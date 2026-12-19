@@ -1,0 +1,133 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "date": "2026-12-20",
+  "scope": "Public synthetic four-floor, 4/44 selected rooms, four hourly intervals, separate explicitly heat-neutral latent removal. No real data or professional acceptance.",
+  "claimIssueComment": 7873793566,
+  "mainSHA": "948f1bb4c341511b0779e3ab3cd9669af6926986",
+  "priorHead": "2e8aa2a3ae7cf5742d0238a0fdb14ef53de1fa27",
+  "priorExactCI": {
+    "run": 50527384686,
+    "requiredJobsPassed": 5,
+    "publish": "skipped",
+    "cancelledRun": 50527309468
+  },
+  "sourceCommit": "ab091f7e903277518841750275438a6ea1d1f466",
+  "testCommit": "92c368c7d9e6d2ac6e2cca1e48400393f4b36041",
+  "sourceBlob": "3b7b5d7acc31ff88bfbe62ef637923cdf1d9920e",
+  "sourceBytes": 9305,
+  "registeredTestBlob": "9bd7905738f7a08f2173ecf3a3db63dfffd20828",
+  "previousTestBlob": "1262e3e2a7a8908223262364419d51d7d9b7da69",
+  "appendedTestBlock": {
+    "bytes": 7649,
+    "gitBlobSHA": "dc1b672b855a7cb97380cc1cb0ff21e2bf787362",
+    "originalPreserved": true
+  },
+  "replay": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/moisture-local.test.mjs (isolated exact appended registered block with node:test and assert imports)",
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 1012.982467,
+    "fullLocalRootTests": false,
+    "localPlanGates": false,
+    "archive": {
+      "id": 17326360683,
+      "sha256": "c0ee591d27be3c74fd3543cb5bde9ddf80bf22bf8ae043eb73160f3144a9a607",
+      "outerCRC": "pass",
+      "innerCRC": "pass",
+      "restoredCoreVendorFiles": 378
+    },
+    "directDependencyBlobs": {
+      "joint": "0931065c1ad8b97e3b59f5217b2d8abc28a39885",
+      "psychrometrics": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "thermalEngine": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80"
+    }
+  },
+  "method": {
+    "reference": "https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/2.4-moisture-predictor-corrector.html",
+    "equation": "M dw/dt = m(w_out-w)+G-R; constant hourly dry-air mass/flow and sources; analytical exponential integration, no EnergyPlus execution.",
+    "units": "kg dry air, kg/kg dry air, kg water/h, RH fraction, Pa, C",
+    "boundary": "Explicit separate heat-neutral latent removal, outdoor exchange from sensible thermal schedule; no latent recovery or air distribution model.",
+    "referenceTolerance": 1e-9,
+    "residualToleranceKg": 1e-10
+  },
+  "inputs": {
+    "rooms": 4,
+    "buildingRoomInventory": 44,
+    "hours": 4,
+    "dryAirMassKg": 100,
+    "dryAirDensityKgM3": 1.2,
+    "outdoorDryAirKgH": 100,
+    "initialHumidityRatio": 0.008,
+    "indoorOutdoorC": 20,
+    "pressurePa": 101325,
+    "outdoorRH": 0.8,
+    "maximumRH": 0.6,
+    "generationKgH": 0.2,
+    "capacityKgH": 1,
+    "revisedCapacityKgH": 0.1
+  },
+  "actual": {
+    "baseline": {
+      "roomHours": 16,
+      "condensateKg": 7.76853667950507,
+      "independentReferenceKg": 7.768536679505065,
+      "unmetEndpoints": 0,
+      "maxResidualKg": 0
+    },
+    "revised": {
+      "roomHours": 16,
+      "condensateKg": 1.6000000000000003,
+      "unmetEndpoints": 16,
+      "firstEndHumidityRatio": 0.010954161602346144,
+      "firstEndRH": 0.7515614253298039,
+      "lastEndHumidityRatio": 0.012587818264593344,
+      "lastEndRH": 0.861422544228079,
+      "maxResidualKg": 9.71445146547012e-17,
+      "csvRows": 16,
+      "csvBytes": 8259
+    },
+    "missingOneRoomSecondHour": {
+      "knownRoomHours": 13,
+      "unknownRoomHours": 3,
+      "knownCondensateKg": 6.280763709040072,
+      "completeSelectedCondensateKg": null,
+      "otherRoomResultsIdentical": true
+    },
+    "supersaturation": {
+      "knownRoomHours": 12,
+      "reason": "endpoint-condensation-not-modelled"
+    },
+    "zeroOutdoorFlowWithMissingOutdoorRH": {
+      "knownRoomHours": 16,
+      "completeSelectedCondensateKg": 2.9143313566575726
+    },
+    "duplicateEquipmentRejected": true,
+    "staleAndTamperedReceiptRejected": true,
+    "sensibleElectricKWh": 0.32,
+    "latentElectricKWh": null,
+    "combinedElectricKWh": null
+  },
+  "failures": [
+    "Native git ls-remote failed: Could not resolve host: github.com. Authorized CI artifact restored actual dependency files.",
+    "Initial connector test update call had invalid extra ref argument; corrected schema, verified original file preservation and exact appended block bytes. No permission denial.",
+    "Old named receipt ZIP search produced no exact matching title; no recovery of original bytes."
+  ],
+  "limitations": [
+    "End-of-hour RH only, no subhour condensation/comfort guarantee or surface moisture buffering.",
+    "No latent device electricity, integrated coil enthalpy/heat rejection feedback, shared plant, humidification, real airflow routing or manufacturer curves. Sensible and moisture state one-way linked under explicitly heat-neutral latent boundary.",
+    "4/44 rooms and four hours, not whole-building annual simulation; full root CI required on exact new head; no installation, commercial software editing or actual project approval."
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
