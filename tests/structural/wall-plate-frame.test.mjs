@@ -722,7 +722,7 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
  let priorBearingReceipt,priorSettlementReceipt,priorDifferentialReceipt;
- let priorPlaneReceipt;
+ let priorPlaneReceipt,priorMotionReceipt;
  for(const [height,revision] of [[3,1],[3.2,2]]){
   const G=await build(height,revision,1),Q=await build(height,revision,2);
   const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
@@ -930,6 +930,39 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   await assert.rejects(()=>verifyFootingSettlementPlaneReference(brokenPlane,planeReceipt),/Stale or mismatched/);
   if(priorPlaneReceipt)await assert.rejects(()=>verifyFootingSettlementPlaneReference(plane,priorPlaneReceipt),/Stale or mismatched/);
   priorPlaneReceipt=planeReceipt;
+
+  // Explicitly replace the reviewed centred spring bases for a separate
+  // fixed-base sensitivity analysis; preserve loads, compare to zero motion.
+  const {buildFootingSettlementMotionReference,verifyFootingSettlementMotionReference}=await import('../../dist/core/structural-detailing/footing-net-cut.js');
+  const motionCondition={basis:'reviewed-fixed-base-vertical-motion-replacement',source:src,combinationSHA256:gb.combinationSHA256,settlementSHA256:settlement.settlementSHA256,supports:gross.results[0].request.model.footings.map(f=>({footingId:f.id,objectId:f.objectId,nodeId:f.nodeId,source:src}))};
+  const motion=await buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,motionCondition);
+  const motionReceipt={...settlementReceipt,motionSHA256:motion.motionSHA256};
+  assert.equal((await verifyFootingSettlementMotionReference(motion,motionReceipt)).fileCount,1);
+  assert.equal(motion.report.cases.length,2);
+  assert.equal(motion.report.rows.length,2*32*12);
+  for(const c of motion.report.cases){
+   assert.equal(c.status,'fixed-base-motion-sensitivity-only');assert.equal(c.members.length,32);assert.equal(c.reactions.length,4);
+   assert.equal(c.zeroRequest.model.footings.length,0);assert.equal(c.motionRequest.model.footings.length,0);
+   assert.deepEqual(c.zeroRequest.model.frame.loadCases,c.motionRequest.model.frame.loadCases);
+   assert.ok(c.members.some(m=>m.delta.some(x=>Math.abs(x)>100)));
+   const a=await assembleMultiSurfaceFrameSystem(c.zeroRequest),ref=motionRowReference(a,c.motionRequest);
+   const u=c.shifted.frameNodes.flatMap(n=>n.displacement),reactions=c.shifted.frameNodes.flatMap(n=>n.reaction);
+   assert.ok(Math.max(...u.map((v,i)=>Math.abs(v-ref.u[i])))<1e-10);
+   assert.ok(Math.max(...reactions.map((v,i)=>Math.abs(v-ref.reaction[i])))/Math.max(1,...ref.reaction.map(Math.abs))<1e-8);
+   for(const q of c.binding.endpoints)near(c.shifted.frameNodes.find(n=>n.id===q.nodeId).displacement[2],-q.settlementM,1e-12);
+   assert.ok(Math.max(c.shifted.execution.freeBackwardError,c.shifted.execution.forceResidual,c.shifted.execution.momentResidual,c.shifted.execution.energyResidual)<=1e-8);
+  }
+  const motionPartial=await buildFootingSettlementMotionReference(gross,settlementPartial,{...settlementReceipt,settlementSHA256:settlementPartial.settlementSHA256},{...motionCondition,settlementSHA256:settlementPartial.settlementSHA256});
+  assert.equal(motionPartial.report.cases.filter(c=>c.status==='incomplete-settlement-motion-input').length,1);
+  assert.equal(motionPartial.report.rows.length,32*12);
+  await assert.rejects(()=>buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,{...motionCondition,supports:motionCondition.supports.slice(0,3)}),/Incomplete reviewed/);
+  await assert.rejects(()=>buildFootingSettlementMotionReference(gross,settlement,settlementReceipt,{...motionCondition,supports:motionCondition.supports.map((q,i)=>i?q:{...q,nodeId:'unknown'})}),/mismatched/);
+  const brokenMotion=structuredClone(motion);brokenMotion.file.content+='tamper';
+  await assert.rejects(()=>verifyFootingSettlementMotionReference(brokenMotion,motionReceipt),/Stale or mismatched/);
+  if(priorMotionReceipt)await assert.rejects(()=>verifyFootingSettlementMotionReference(motion,priorMotionReceipt),/Stale or mismatched/);
+  priorMotionReceipt=motionReceipt;
+  console.log('Four-floor settlement motion reference',JSON.stringify({revision,motionSHA256:motion.motionSHA256,rows:motion.report.rows.length,cases:motion.report.cases.map(c=>({caseId:c.caseId,execution:c.shifted.execution,negativeVerticalReactions:c.reactions.filter(v=>v.negativeVerticalReaction).length}))}));
+
 
   console.log('Four-floor reviewed differential settlement reference',JSON.stringify({revision,rows:differential.report.rows.map(q=>({pairId:q.pairId,caseId:q.caseId,deltaM:q.deltaM,relativeSlope:q.relativeSlope,status:q.status})),differentialSHA256:differential.differentialSHA256}));
 
