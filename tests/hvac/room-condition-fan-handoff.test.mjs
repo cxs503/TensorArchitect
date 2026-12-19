@@ -186,3 +186,48 @@ test('condition-specific fixed fan speeds follow affinity scaling and invalidate
  const missingResult=await solve(missing);assert.equal(missingResult.conditions[1].status,'blocked-network-input');
  console.log(JSON.stringify({ratios:[.85,1.15],flows:[pa.flowM3S,pb.flowM3S],pressures:[pa.fanTotalPressurePa,pb.fanTotalPressurePa],coverage:[a.coverage.totalRequiredFlowM3S,b.coverage.totalRequiredFlowM3S]}));
 });
+
+import {buildRoomConditionAnnualFanAccount,verifyRoomConditionAnnualFanAccount,buildRoomConditionAnnualFanSchedules} from '../../dist/core/hvac/room-condition-fan-handoff.js';
+async function annualRoomFanFixture(yearUTC=2024){
+ const handoffInput=await fixture();
+ const peak=handoffInput.fanConditions[1].fanInput.fan;
+ peak.curve=peak.curve.map(p=>({...p,totalPressurePa:64}));
+ const n=(Date.UTC(yearUTC+1,0,1)-Date.UTC(yearUTC,0,1))/3600000;
+ return {handoffInput,yearUTC,systemId:'SYS-AIR',fanObjectId:'fan',scheduleSource:S,
+  conditionIdsByHour:Array.from({length:n},(_,i)=>i%2?'peak':'base'),
+  driveConditions:[{conditionId:'base',efficiency:.8,source:S},{conditionId:'peak',efficiency:.9,source:S}]};
+}
+test('same-model four-floor room conditions drive actual annual fan electricity, independent quadratic reference',async t=>{
+ const x=await annualRoomFanFixture(),pending=buildRoomConditionAnnualFanAccount(x),original=structuredClone(x);
+ x.conditionIdsByHour[0]=null;
+ const a=await pending;
+ let k=2000/121;for(let i=0;i<3;i++)k=parallel([2000/121,3+k]);k+=5;
+ const watts=(p,eff)=>p*Math.sqrt(p/k)/(.6*eff);
+ near(a.conditions[0].electricPowerW,watts(100,.8));near(a.conditions[1].electricPowerW,watts(64,.9));
+ near(a.annualKWh,(watts(100,.8)+watts(64,.9))*4392/1000);
+ assert.deepEqual(a.coverage,{expectedHours:8784,knownHours:8784,unknownHours:0,unmetHours:0,metHours:8784});
+ assert.equal(a.conditions[0].coverage.expectedRooms,44);assert.equal(a.association.fanObjectId,'fan');
+ assert.equal(a.hourly[0].conditionId,'base');assert.equal(a.hourly.at(-1).startUTC,'2024-12-31T23:00:00.000Z');
+ assert.equal(a.engineeringApproved,false);await verifyRoomConditionAnnualFanAccount(original,a);
+ const files=await buildRoomConditionAnnualFanSchedules(original,a);
+ assert.equal(files.hourlyCSV.trimEnd().split('\r\n').length,8785);assert.equal(files.conditionCSV.trimEnd().split('\r\n').length,3);
+ await assert.rejects(verifyRoomConditionAnnualFanAccount(x,a),/stale or altered/);
+ t.diagnostic(JSON.stringify({hours:8784,rooms:44,annualKWh:a.annualKWh,baseW:a.conditions[0].electricPowerW,peakW:a.conditions[1].electricPowerW}));
+});
+test('annual room-fan revision isolates incomplete rooms and missing schedule; valid unmet operation still consumes energy',async t=>{
+ const x=await annualRoomFanFixture(2025),old=await buildRoomConditionAnnualFanAccount(x);
+ x.conditionIdsByHour[0]=null;
+ delete x.handoffInput.batchInput.conditions[1].rooms[0].boundaries;await refresh(x.handoffInput);
+ const partial=await buildRoomConditionAnnualFanAccount(x);
+ assert.equal(partial.coverage.knownHours,4379);assert.equal(partial.coverage.unknownHours,4381);assert.equal(partial.annualKWh,null);
+ assert.equal(partial.conditions[1].coverage.loadCalculated,43);assert.equal(partial.hourly[1].fanKWh,null);assert.ok(partial.hourly[2].fanKWh>0);
+ const schedules=await buildRoomConditionAnnualFanSchedules(x,partial);
+ assert.match(schedules.hourlyCSV,/blocked-room-coverage/);await assert.rejects(verifyRoomConditionAnnualFanAccount(x,old),/stale or altered/);
+ const y=await annualRoomFanFixture(2025);y.handoffInput.batchInput.conditions[1].rooms[0].internalSensibleW+=30000;await refresh(y.handoffInput);
+ const unmet=await buildRoomConditionAnnualFanAccount(y);
+ assert.equal(unmet.coverage.knownHours,8760);assert.equal(unmet.coverage.unmetHours,4380);assert.ok(unmet.annualKWh>0);assert.equal(unmet.serviceQualifiedAnnualKWh,null);
+ y.driveConditions.pop();const missing=await buildRoomConditionAnnualFanAccount(y);assert.equal(missing.coverage.knownHours,4380);assert.equal(missing.annualKWh,null);
+ y.conditionIdsByHour[0]='foreign';await assert.rejects(buildRoomConditionAnnualFanAccount(y),/unknown scheduled condition/);
+ const z=await annualRoomFanFixture();z.fanObjectId='wrong';await assert.rejects(buildRoomConditionAnnualFanAccount(z),/different BIM fan/);
+ t.diagnostic(JSON.stringify({partial:partial.coverage,unmet:unmet.coverage,knownUnmetKWh:unmet.annualKWh}));
+});
