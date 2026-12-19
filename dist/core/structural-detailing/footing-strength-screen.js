@@ -2,9 +2,10 @@
  * Not a code-complete design. Full-width face strip actions and conservative
  * punching demand bound are NOT the exact GB50007 critical section design.
  * Explicit design strengths/section widths and source review are required. */
-import {checkJSON,plain,text,unique,hashJSON,csv,sha256,utf8} from '../production-data.js';
+import {checkJSON,plain,text,unique,hashJSON,csv,sha256,utf8,escapeHTML,validateFileNames} from '../production-data.js';
 import {buildFootingNetCutHandoff} from './footing-net-cut.js';
 import {prepareFootingStripTrial} from './footing-pressure-handoff.js';
+import {buildFootingTrialReference,verifyFootingTrialReference} from './footing-trial-reference.js';
 
 const fail=m=>{throw new RangeError(m);};
 const pos=x=>Number.isFinite(x)&&x>0;
@@ -129,4 +130,93 @@ export async function buildFootingStrengthScreen(combination,expected,assignment
     file:{name:'footing-strength-screen.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)},
     engineeringApproved:false,readyForConstruction:false,quantityRelease:false,
     limitations:['Reference resistance equations based on GB50007-2011 8.2.8, 8.2.9 and 8.2.12; full face-strip resultants and conservative punching area bound are not the normative critical sections or exact code load calculation. No automatic applicability decision, minimum steel, local bearing, geotechnical capacity, settlement, anchorage, overturning, eccentric punching stress, drawing/IFC or construction approval. Explicit review conditions required.']};
+}
+
+/** Keep reference drawing coverage distinct from resistance screening. */
+export function summarizeFootingScreenCoverage(referenceRows,screenRows,caseIds){
+ unique(referenceRows.map(r=>r.footingId),'Reference footing identity');
+ unique(caseIds,'Expected strength case identity');
+ if(!caseIds.length)fail('Empty expected case coverage');
+ unique(screenRows.map(r=>JSON.stringify([r.footingId,r.caseId])),'Strength coverage identity');
+ const hosts=new Map(referenceRows.map(r=>[r.footingId,r]));
+ if(screenRows.some(r=>!hosts.has(r.footingId)||hosts.get(r.footingId).objectId!==r.objectId||!caseIds.includes(r.caseId)))fail('Foreign strength coverage');
+ return referenceRows.map(r=>{
+  const cases=caseIds.map(caseId=>{
+   const row=screenRows.find(q=>q.footingId===r.footingId&&q.caseId===caseId);
+   if(!row)fail('Incomplete strength coverage ledger');
+   return {caseId,status:row.status,...(row.reason?{reason:row.reason}:{})};
+  });
+  const exceeds=cases.some(c=>c.status==='exceeds-reference-limit');
+  const screened=cases.filter(c=>['within-reference-limits','exceeds-reference-limit'].includes(c.status)).length;
+  return {footingId:r.footingId,objectId:r.objectId,referenceStatus:r.status,
+    referenceBindingSHA256:r.bindingSHA256??null,fileNames:r.fileNames.slice(),barCount:r.barCount,nominalMassKg:r.nominalMassKg,
+    cases,screenedCases:screened,requiredCases:caseIds.length,
+    strengthStatus:exceeds?'exceeds-reference-limit':screened===caseIds.length?'within-reference-limits':'incomplete-strength-screen',
+    engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+ });
+}
+
+/** One candidate delivery with original pressure-only drawings and separate net
+ * resistance records. Never relabel the original drawings as code-approved. */
+export async function buildFootingScreenedReference(combination,expected,assignments,ledgers,trials,conditions){
+ for(const v of [combination,expected,assignments,ledgers,trials,conditions])checkJSON(v);
+ [combination,expected,assignments,ledgers,trials,conditions]=[combination,expected,assignments,ledgers,trials,conditions].map(v=>structuredClone(v));
+ const reference=await buildFootingTrialReference(combination,expected,assignments,trials);
+ await verifyFootingTrialReference(reference,{manifestSHA256:reference.manifestSHA256,combinationSHA256:expected.combinationSHA256});
+ const strength=await buildFootingStrengthScreen(combination,expected,assignments,ledgers,trials,conditions);
+ for(const key of ['sourceRevision','sourceModelSHA256','combinationSHA256']){
+  if(reference.report[key]!==expected[key]||strength[key]!==expected[key])fail('Mismatched reference and strength revision');
+ }
+ const coverage=summarizeFootingScreenCoverage(reference.report.coverage,strength.coverage,combination.results.map(v=>v.id));
+ const caseKey=v=>JSON.stringify([v.footingId,v.caseId]);
+ unique(strength.records.map(r=>caseKey(r.binding)),'Strength record identity');
+ const caseRows=new Map(strength.coverage.map(r=>[caseKey(r),r]));
+ for(const s of strength.records){
+  const b=s.binding,row=caseRows.get(caseKey(b)),host=coverage.find(v=>v.footingId===b.footingId);
+  if(!row||!host||b.objectId!==host.objectId||b.combinationSHA256!==expected.combinationSHA256||
+   b.sourceModelSHA256!==expected.sourceModelSHA256||b.sourceRevision!==expected.sourceRevision||
+   await hashJSON(b)!==s.bindingSHA256||!['within-reference-limits','exceeds-reference-limit'].includes(row.status))fail('Unbound strength record');
+  if(host.referenceBindingSHA256){
+   const geometry=reference.files.find(f=>host.fileNames.includes(f.name)&&f.name.endsWith('/geometry.json'));
+   if(!geometry||await hashJSON(JSON.parse(geometry.content))!==b.geometrySHA256)fail('Drawing and strength geometry mismatch');
+  }
+ }
+ for(const row of strength.coverage){
+  const computed=['within-reference-limits','exceeds-reference-limit'].includes(row.status);
+  if(computed!==strength.records.some(r=>caseKey(r.binding)===caseKey(row)))fail('Missing or unexpected strength record');
+ }
+ const strengthSHA256=await hashJSON(strength);
+ const report={format:'tensorarchitect-footing-screened-reference',schemaVersion:1,sourceRevision:expected.sourceRevision,
+  sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,
+  stripSHA256:reference.report.stripSHA256,referenceManifestSHA256:reference.manifestSHA256,strengthSHA256,coverage,
+  nominalMassKg:reference.report.nominalMassKg,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,
+  limitations:['Candidate only. Original drawings show upward-pressure component equilibrium; separate net resistance records are bounded reference screens, not a complete code design. Missing/unsupported cases, geometry, geotechnical checks, minimum reinforcement, anchorage and local bearing remain unresolved. Nominal mass is not released quantity.']};
+ const files=reference.files.slice();
+ let total=files.reduce((n,f)=>n+f.bytes,0);
+ const add=async(name,content)=>{
+  const bytes=utf8.encode(content).length;total+=bytes;
+  if(total>64*1024*1024)fail('Footing screened reference byte budget exceeded');
+  files.push({name,content,bytes,sha256:await sha256(content)});
+ };
+ const tr=v=>'<tr>'+v.map(x=>'<td>'+escapeHTML(x)+'</td>').join('')+'</tr>';
+ const hostRows=coverage.flatMap(h=>h.cases.map(c=>tr([h.footingId,h.objectId,h.referenceStatus,c.caseId,c.status,c.reason??'',h.referenceBindingSHA256??'']))).join('');
+ const faceRows=strength.records.flatMap(s=>s.records.map(a=>tr([s.binding.footingId,s.binding.caseId,a.face,
+  a.flexureDemandNm,a.flexureResistanceNm,a.shearDemandN,a.shearResistanceN,a.punchingDemandUpperN,a.punchingResistanceN,a.status,s.bindingSHA256]))).join('');
+ const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Footing strength reference</title><h1>Footing candidate strength reference</h1><p>REFERENCE ONLY - NOT FOR CONSTRUCTION. Separate net resistance screen; original drawings are pressure-component references.</p><p>Revision '+escapeHTML(expected.sourceRevision)+'; combination '+expected.combinationSHA256+'; original drawing manifest '+reference.manifestSHA256+'; strength '+strengthSHA256+'</p><h2>All required cases and missing conditions</h2><table border="1"><thead>'+tr(['Footing','Object','Drawing status','Case','Strength status','Reason','Drawing binding'])+'</thead><tbody>'+hostRows+'</tbody></table><h2>Reference demands / resistances</h2><table border="1"><thead>'+tr(['Footing','Case','Face','M Nm','M resistance Nm','V N','V resistance N','Punching upper N','Punching resistance N','Status','Strength binding'])+'</thead><tbody>'+faceRows+'</tbody></table><p>'+escapeHTML(report.limitations.join(' '))+'</p></html>\n';
+ await add('footing-strength/calculation.json',JSON.stringify({report,strength},null,2)+'\n');
+ await add('footing-strength/calculation.html',html);
+ await add('footing-strength/screen.csv',strength.file.content);
+ validateFileNames(files);
+ const manifest={combinationSHA256:expected.combinationSHA256,stripSHA256:report.stripSHA256,referenceManifestSHA256:reference.manifestSHA256,
+  strengthSHA256,reportSHA256:await hashJSON(report),files:files.map(({name,bytes,sha256})=>({name,bytes,sha256})),
+  engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+ const pkg={report,manifest,manifestSHA256:await hashJSON(manifest),files};
+ checkJSON(pkg);return pkg;
+}
+
+export async function verifyFootingScreenedReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ [pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ if(pkg.report.format!=='tensorarchitect-footing-screened-reference')fail('Not a screened footing reference');
+ return verifyFootingTrialReference(pkg,expected);
 }
