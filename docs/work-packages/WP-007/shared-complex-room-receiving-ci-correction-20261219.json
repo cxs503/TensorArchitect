@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-19",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7858935968",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "baseSHA": "9a6a27a0c92246b3706e52b4026cdfeccf36e8ce",
+  "previousHead": "46cab9594b3e94a2b992f24df40110772d0f86b6",
+  "failedCI": {
+    "run": 50423634694,
+    "job": 155580148301,
+    "conclusion": "failure",
+    "nativeTests": 197,
+    "failures": 1,
+    "case": "test_actual_concave_holed_room_two_shared_doors_and_revision",
+    "actualError": "RangeError: Empty drawing view is not an unadmitted floor plan",
+    "stage": "Initial deliverReviewedFloors before receipt, dist/core/source-adapters/reviewed-floor-delivery.js:247",
+    "otherFourJobs": "success",
+    "priorEvidencePreserved": "shared-complex-room-receiving-20261219.json"
+  },
+  "rootCause": {
+    "actualCode": "dist/core/bim-drawings.js",
+    "blob": "e165cba415acc87880ed4eebb956e7fd3bb891ed",
+    "description": "Default synthetic envelope 28x18; explicitly selected actual wall only occupies local x=7..7.2, y=3..7. Default positive-y section at 9 retains no wall faces. Spaces are not physical section solids. Existing drawing gate correctly rejects empty non-plan views."
+  },
+  "actualFocused": {
+    "method": "Execute exact fetched clipFace function in V8 on closed synthetic rectangular wall prism (no door voids); local coordinates, equivalent to common building-origin translation; EPS 1e-8. This is a focused clipping check, not a full drawing run.",
+    "results": [
+      {
+        "width": 28,
+        "depth": 18,
+        "sectionX": 14,
+        "sectionY": 9,
+        "xRetainedFaces": 6,
+        "yRetainedFaces": 0
+      },
+      {
+        "width": 14.2,
+        "depth": 12,
+        "sectionX": 7.1,
+        "sectionY": 6,
+        "xRetainedFaces": 5,
+        "yRetainedFaces": 5
+      }
+    ]
+  },
+  "correction": {
+    "testCommit": "5da68526a9f8e1f4472eec1fd9e8886d988df20a",
+    "testBlob": "7bfb3694b7bad65c3523954d8fe27ebc0313a80c",
+    "scope": "Only synthetic test envelope adjusted to 14.2x12; original 28x18 envelope retained as refusal regression, requires no output; both section and elevation axes required, exactly three explicitly unadmitted floor plan omissions, same manifest omissions and actual DXF audit. Same source room, hole, shared wall, two door jambs, placement and revision. Production code unchanged; no fallback geometry, no drawing gate relaxation.",
+    "integratedStatus": "Committed assertions, full native suite not yet rerun",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_shared_wall_delivery.py -v"
+  },
+  "limits": [
+    "Native git ls-remote on this run: Could not resolve host: github.com. No full local checkout or integrated execution.",
+    "Correcting a synthetic acceptance fixture does not add production geometry capability or prove its full integrated path. The real project must retain actual building envelope and independently approved section locations; a real empty section remains a blocked output, not a reason to alter project geometry.",
+    "Only one selected floor of four. No DWG professional or complete engineering receipt."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
