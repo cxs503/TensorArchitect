@@ -220,3 +220,85 @@ export async function verifyFootingScreenedReference(pkg,expected){
  if(pkg.report.format!=='tensorarchitect-footing-screened-reference')fail('Not a screened footing reference');
  return verifyFootingTrialReference(pkg,expected);
 }
+
+/** GB55003-2021 6.2.4 bounded minimum-detailing check, not full code acceptance.
+ * Gross rectangular directional steel ratios; actual bottom bar cover.
+ * Grade is an explicit reviewed characteristic grade, not inferred from
+ * the constitutive law's design stress. No anchorage or durability approval. */
+export function evaluateFootingMinimumDetailing(f,trial,bars,condition){
+ const {lengthM:L,widthM:B,centerM:center}=f,h=trial.thicknessMm;
+ const positive=x=>Number.isFinite(x)&&x>0;
+ const reject=m=>{throw new RangeError(m);};
+ if(![L,B,h].every(positive)||!Array.isArray(center)||center.length!==3||!center.every(Number.isFinite)||trial.topElevationM!==center[2])reject('Invalid footing geometry for minimum detailing');
+ if(!Number.isInteger(condition.concreteGradeMPa)||condition.concreteGradeMPa<10||condition.concreteGradeMPa>100||typeof condition.hasConcreteBlinding!=='boolean'||typeof condition.source!=='string'||!condition.source.trim())reject('Explicit reviewed concrete grade and blinding required');
+ if(!Array.isArray(bars)||!bars.length||new Set(bars.map(b=>b.id)).size!==bars.length||bars.some(b=>b.footingId!==f.id||b.objectId!==f.objectId||!['X','Y'].includes(b.axis)))reject('Invalid minimum detailing bar identity');
+ const coverRequiredMm=condition.hasConcreteBlinding?40:70,minimumRatio=.0015,axes=[];
+ const bottom=center[2]-h/1000;
+ for(const [axis,width,j,long] of [['X',B,0,L],['Y',L,1,B]]){
+  const list=bars.filter(b=>b.axis===axis);
+  if(list.length!==trial.axes[axis].count||list.length<2)reject('Incomplete minimum detailing bars');
+  let areaMm2=0,coverMm=Infinity;const stations=[];
+  for(const b of list){
+   const {startM:s,endM:e,diameterMm:d}=b;
+   if(!positive(d)||d!==trial.axes[axis].diameterMm||![s,e].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))||!(e[j]>s[j])||Math.abs(s[1-j]-e[1-j])>1e-10||Math.abs(s[2]-e[2])>1e-10)reject('Unsupported minimum detailing bar geometry');
+   const t=(s[1-j]-center[1-j])*1000,r=d/2;
+   if(Math.abs(t)+r>width*500+1e-7||Math.min(s[j],e[j])<center[j]-long/2-1e-10||Math.max(s[j],e[j])>center[j]+long/2+1e-10||s[2]+r/1000>center[2]+1e-10)reject('Bar outside minimum detailing host');
+   const c=(s[2]-bottom)*1000-r;if(c< -1e-7)reject('Bar below minimum detailing host');
+   stations.push(t);areaMm2+=Math.PI*r*r;coverMm=Math.min(coverMm,c);
+  }
+  stations.sort((a,b)=>a-b);if(stations.some((x,i)=>i&&x-stations[i-1]<trial.axes[axis].diameterMm-1e-7))reject('Overlapping minimum detailing bars');
+  const grossAreaMm2=width*1000*h,ratio=areaMm2/grossAreaMm2;
+  axes.push({axis,areaMm2,grossAreaMm2,ratio,minimumRatio,bottomCoverMm:coverMm,coverRequiredMm,ratioMeetsMinimum:ratio>=minimumRatio,coverMeetsMinimum:coverMm+1e-7>=coverRequiredMm});
+ }
+ const gradeMeetsMinimum=condition.concreteGradeMPa>=25;
+ return {gradeMeetsMinimum,concreteGradeMPa:condition.concreteGradeMPa,hasConcreteBlinding:condition.hasConcreteBlinding,axes,status:gradeMeetsMinimum&&axes.every(a=>a.ratioMeetsMinimum&&a.coverMeetsMinimum)?'within-three-minima':'below-detailing-minimum',engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+/** Rebuild the same candidate and attach a separate minimum-detailing
+ * ledger. Retain pressure-only drawing labels and all non-approval flags. */
+export async function buildFootingDetailedReference(combination,expected,assignments,ledgers,trials,conditions,detailing){
+ for(const v of [combination,expected,assignments,ledgers,trials,conditions,detailing])checkJSON(v);
+ [combination,expected,assignments,ledgers,trials,conditions,detailing]=[combination,expected,assignments,ledgers,trials,conditions,detailing].map(v=>structuredClone(v));
+ if(!Array.isArray(detailing))fail('Explicit minimum detailing conditions array required');
+ unique(detailing.map(c=>c.footingId),'Minimum detailing host identity');
+ const feet=combination.results[0].request.model.footings??[];
+ for(const c of detailing){
+  plain(c,['footingId','objectId','combinationSHA256','concreteGradeMPa','hasConcreteBlinding','source'],'Minimum detailing condition');
+  if(c.combinationSHA256!==expected.combinationSHA256||!feet.some(f=>f.id===c.footingId&&f.objectId===c.objectId))fail('Stale or unknown minimum detailing conditions');
+  text(c.source,'Minimum detailing source',4000);
+ }
+ const pkg=await buildFootingScreenedReference(combination,expected,assignments,ledgers,trials,conditions);
+ await verifyFootingScreenedReference(pkg,{manifestSHA256:pkg.manifestSHA256,combinationSHA256:expected.combinationSHA256});
+ const rows=[];
+ for(const host of pkg.report.coverage){
+  const c=detailing.find(v=>v.footingId===host.footingId),t=trials.find(v=>v.footingId===host.footingId),f=feet.find(v=>v.id===host.footingId);
+  const file=pkg.files.find(v=>host.fileNames.includes(v.name)&&v.name.endsWith('/geometry.json'));
+  const row={footingId:host.footingId,objectId:host.objectId,strengthStatus:host.strengthStatus,status:!c?'missing-reviewed-minimum-detailing':!t||!file?'missing-reference-geometry':'pending'};
+  if(c&&t&&file){
+   const bars=JSON.parse(file.content);
+   const prepared=prepareFootingStripTrial(f,t).geometry;
+   if(await hashJSON(bars)!==await hashJSON(prepared))fail('Minimum detailing geometry mismatch');
+   const result=evaluateFootingMinimumDetailing(f,t,bars,c);
+   const binding={sourceRevision:expected.sourceRevision,sourceModelSHA256:expected.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,footingId:f.id,objectId:f.objectId,referenceManifestSHA256:pkg.manifestSHA256,conditionSHA256:await hashJSON(c),trialSHA256:await hashJSON(t),geometrySHA256:await hashJSON(bars)};
+   Object.assign(row,{condition:c,binding,bindingSHA256:await hashJSON(binding),...result});
+  }
+  rows.push(row);
+ }
+ const ledger={standard:'GB 55003-2021 6.2.4',source:'https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2024/art_17339_761185.html',rows,engineeringApproved:false,readyForConstruction:false,quantityRelease:false,limitations:['Three bounded minimum requirements only; grade is explicit, gross directional area and bottom cover derived from straight candidate geometry. No full detailing, anchorage, durability, exact critical sections or professional acceptance.']};
+ const detailingSHA256=await hashJSON(ledger),files=pkg.files.slice();
+ const add=async(name,content)=>files.push({name,content,bytes:utf8.encode(content).length,sha256:await sha256(content)});
+ await add('footing-detailing/minimum.json',JSON.stringify(ledger,null,2)+'\n');
+ await add('footing-detailing/minimum.csv',csv([['footingId','objectId','status','axis','ratio','minimumRatio','coverMm','coverRequiredMm','gradeMPa','bindingSHA256'],...rows.flatMap(r=>(r.axes??[{}]).map(a=>[r.footingId,r.objectId,r.status,a.axis??'',a.ratio??'',a.minimumRatio??'',a.bottomCoverMm??'',a.coverRequiredMm??'',r.concreteGradeMPa??'',r.bindingSHA256??'']))]));
+ const tr=v=>'<tr>'+v.map(x=>'<td>'+escapeHTML(x)+'</td>').join('')+'</tr>';
+ await add('footing-detailing/minimum.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>Minimum detailing reference</title><h1>REFERENCE ONLY - NOT FOR CONSTRUCTION</h1><p>GB 55003-2021 6.2.4 bounded three-minimum screen. '+escapeHTML(ledger.limitations[0])+'</p><table border="1">'+tr(['Footing','Status','Axis','Ratio','Bottom cover mm','Required cover mm','Grade MPa'])+rows.flatMap(r=>(r.axes??[{}]).map(a=>tr([r.footingId,r.status,a.axis,a.ratio,a.bottomCoverMm,a.coverRequiredMm,r.concreteGradeMPa]))).join('')+'</table></html>\n');
+ validateFileNames(files);
+ if(files.reduce((n,f)=>n+f.bytes,0)>64*1024*1024)fail('Footing detailing reference byte budget exceeded');
+ const report={...pkg.report,format:'tensorarchitect-footing-detailed-reference',screenedManifestSHA256:pkg.manifestSHA256,detailingSHA256,detailing:rows,limitations:[...pkg.report.limitations,...ledger.limitations]};
+ const manifest={...pkg.manifest,screenedManifestSHA256:pkg.manifestSHA256,detailingSHA256,reportSHA256:await hashJSON(report),files:files.map(({name,bytes,sha256})=>({name,bytes,sha256}))};
+ const out={report,manifest,manifestSHA256:await hashJSON(manifest),files};checkJSON(out);return out;
+}
+export async function verifyFootingDetailedReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);
+ if(pkg.report.format!=='tensorarchitect-footing-detailed-reference')fail('Not a detailed footing reference');
+ return verifyFootingTrialReference(pkg,expected);
+}
