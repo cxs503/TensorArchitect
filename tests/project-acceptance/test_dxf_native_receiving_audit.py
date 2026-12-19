@@ -50,6 +50,15 @@ const r=m._ta_readback();if(r>=128)throw Error('readback '+r);fs.writeFileSync(o
         self.assertFalse(result['engineeringApproved'])
         self.assertFalse(result['customerCadAccepted'])
 
+    def test_actual_native_roundtrip_with_style(self):
+        d = ezdxf.readfile(self.source)
+        d.header['$DIMSTYLE'] = 'Standard'
+        d.saveas(self.source)
+        self.test_actual_native_roundtrip()
+        result = M.audit(self.source, self.p / 'actual.dxf')
+        self.assertEqual(result['source']['active'], 'STANDARD')
+        self.assertEqual(result['readback']['active'], 'STANDARD')
+
     def test_swapped_metadata_rejected(self):
         def swap(d):
             a, b = list(d.modelspace()); x, y = list(a.get_xdata('TA_TEST')), list(b.get_xdata('TA_TEST'))
