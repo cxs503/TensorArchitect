@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-20",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "scope": "Public synthetic selected single room in four-floor 44-room BIM; continuous 2024 UTC leap year; constant 20 C outdoor and room temperature, explicit 80% outdoor RH, 60% endpoint target, fixed stated input schedules; not project climate, full-building or regulatory verification.",
+  "base": "4b914bbd9d9d3556d4d4d6dd53bc41d2fec87791",
+  "precedingPR": 514,
+  "priorCI": {
+    "prRun": 50563322881,
+    "mainRun": 50565927369,
+    "requiredJobs": "5/5 success"
+  },
+  "sourceRecovery": {
+    "gitFailure": "Could not resolve host: github.com",
+    "artifact": 17340918674,
+    "archiveSHA256": "91ebfc61333cc7fe0c2d116b1cba6eed136571309f5a9b045ef31bd83b7589f6",
+    "outerAndInnerCRC": "pass",
+    "baseSourceAndTestBlobsMatched": true
+  },
+  "method": "Existing room sensible and neutral coil solvers, one internally computed joint history; original public receipt shape retained, no caller-supplied joint state. Dedicated generated energy receipt validator uses bounded 64 MiB/3 million items as in existing thermal output capacity; raw input limits, depth, dangerous-key checks and exact recomputation hash comparison unchanged. Not a change to shared validation or numerical acceptance.",
+  "reference": "Analytic constant outdoor exchange and first/steady-hour moisture balance, Magnus saturation relation, moist air enthalpy difference minus condensate liquid enthalpy, explicit coil COP, reheat efficiency, auxiliaries, fixed lighting, PV and grid carbon; see registered test.",
+  "before": {
+    "baselineAnnualComputation": "pass",
+    "accountMs": 10296.130432,
+    "annualScheduleReplay": "fail",
+    "failure": "RangeError: 输入超过允许字节数 at checkJSON in verifyRoomDynamicCoilEnergy, after successful annual account; 0/1 test with CSV replay"
+  },
+  "after": {
+    "node": "v22.16.0",
+    "command": "node --test --test-name-pattern='dynamic coil energy|neutral coil capacity|coil feedback isolates' tests/hvac/room-condition-air-handoff.test.mjs",
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "durationMs": 18956.919277,
+    "annualTestMs": 16397.387265,
+    "accountMs": 7363.794906,
+    "inputBytes": 15677507,
+    "receiptBytes": 23826608,
+    "roomCSVBytes": 3786183,
+    "hourlyCSVBytes": 2915356,
+    "eachCSVDataRows": 8784,
+    "expectedBuildingRooms": 44,
+    "selectedRooms": 1,
+    "selectedAreaM2": 58.000000000053184,
+    "expectedHours": 8784,
+    "accountedHours": 8784,
+    "knownDeviceRoomHours": 8784,
+    "completeCalendarYear": true,
+    "allSelectedHumidityEndpointsMet": true,
+    "allSelectedSensibleServiceMet": true,
+    "deviceElectricKWh": 14460.449148264417,
+    "independentDeviceElectricKWh": 14460.449148262316,
+    "gridImportKWh": 18852.449148262316,
+    "operationalKgCO2e": 11311.46948895739,
+    "condensateIndependentReferenceKg": 4356.157694397432
+  },
+  "regression": "Existing capacity derating, gap and stale/tampered receipt tests pass; no numerical acceptance thresholds changed. Annual runtime measurements are one local observation each, not a controlled benchmark or guaranteed speedup.",
+  "planning": {
+    "manifest": "pass",
+    "render": "pass",
+    "prChangedFileGate": "not run locally",
+    "fullRoot": "not run locally"
+  },
+  "files": [
+    {
+      "path": "dist/core/hvac/room-dynamic-moisture-service.js",
+      "before": "105fd554b30d10130f464856d699da80e9f980b2",
+      "after": "895d2062fde45647c67427779cd94a93222d3a98",
+      "bytes": 13026,
+      "delta": 292
+    },
+    {
+      "path": "dist/core/energy/room-dynamic-coil-energy-account.js",
+      "before": "153a97130a1820ba664f191777a0856051a10a49",
+      "after": "242653d0f4b308c63528ea2ec6bd13e05471dddc",
+      "bytes": 8820,
+      "delta": 24
+    },
+    {
+      "path": "tests/hvac/room-condition-air-handoff.test.mjs",
+      "before": "2cec38360c7e1e210cb3f78db2f14f9a51b84aef",
+      "after": "6847da21bbce1ab1f3298a68f6b5cd596db3ce9b",
+      "bytes": 88532,
+      "delta": 3287
+    }
+  ],
+  "limitations": [
+    "Annual selected room synthetic constant-weather verification only; not 44-room annual, shared plant, installed systems or real project acceptance.",
+    "Raw JSON still 16 MiB/1.2M items; one-room input approaches limit. Existing thermal 32-zone/60,000 zone-hour/solver budgets remain. Do not reset thermal state at arbitrary time partitions or omit cross-zone exchange. Further compact provenance and exact state continuation are needed.",
+    "Generated receipt replay bounded separately; no claim that every solver output fits or that other annual receipt types now replay.",
+    "No independent receiving application edited the CSV; replay uses existing producer verifier. No shared registration, merge or deployment performed by this worker."
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
