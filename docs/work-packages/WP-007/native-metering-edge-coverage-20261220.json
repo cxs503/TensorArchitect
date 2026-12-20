@@ -36,5 +36,19 @@
   },
   "registration": "Existing test_dxf*.py discovery; integrator binds current source/frame/level and roomCoordination. No shared changes.",
   "limits": "Direct ASCII planar source only, unsupported blocks/arcs/hatch/finish semantics remain excluded; source role supplied, not confirmed. Coverage is not room admission, material deductions, price or budget. No private data, no external CAD/IFC acceptance.",
-  "baseCI": "Push 50577507135 success, duplicate 50578390800 cancelled; #530 merged 983b9eb."
+  "baseCI": "Push 50577507135 success, duplicate 50578390800 cancelled; #530 merged 983b9eb.",
+  "geometricDifferenceFollowup": {
+    "date": "2026-12-20",
+    "claim": 7883016568,
+    "currentMain": "06303266e35304b41c34180bb8948cc592b85c33",
+    "parent": "b6d684c61dad6ee0b4ba29877e24567d74fefbfa",
+    "method": "Bounded vertical slab decomposition of two already-validated simple rings, split at vertices and inter-ring crossings; finite gain/loss trapezoids and common area; area conservation, numerical-order and size gates; no new production dependency. Unresolved numerical/budget cases retain other review evidence and no approved quantity.",
+    "local": "Actual isolated production helper with ezdxf 1.4.4 and independent Shapely 2.1.2: 3/3 unittest methods in 0.280 s, 108 comparisons (2 native saved/reopened revisions, 6 deterministic cases, 100 seeded polygon pairs). Compared common/gain/loss areas and union of emitted cells to independent Boolean geometry. Original native file digest unchanged; equal-area shift example common 8->9 m2, symmetric difference 4->2 m2. Full native production CLI and newly committed unittest methods NOT yet run locally; git DNS failed 128; exact CI required.",
+    "helperBlob": "fd800635e0e686144526b132b1687a97dcbca075",
+    "helperBlobNote": "isolated helper including import math and EPS, verified against inserted source",
+    "regression": "Existing test_dxf_native_metering.py discovery; adds pinned native equal-area shift revision with stale pin refusal and analytic concave/crossing/touch/disjoint cases, plus independent cell shoelace.",
+    "scope": "No holes, self-intersections or curved rings; candidate-only; no quantity/price approval. Integration owner binds source/frame/level to roomCoordination.",
+    "sourceBlob": "5817da3063c6d44b0e7d2b0665edfa9395976c82",
+    "testBlob": "b1dedb258bc30ca13fa7c140dd5366a8b7b185d7"
+  }
 }

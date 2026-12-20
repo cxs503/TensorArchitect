@@ -167,4 +167,62 @@ class NativeMetering(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.review(p,self.digest(p),[self.label],[self.inner,self.ret],coverage_sources={'wall':[self.ref]})
 
+    def test_geometric_difference_native_equal_area_revision(self):
+        d = ezdxf.readfile(self.path)
+        d.entitydb[self.ret].set_points([(500,0),(4500,0),(4500,3000),(500,3000)])
+        base = self.path.with_name('shifted-base.dxf')
+        d.saveas(base)
+        pin = self.digest(base)
+        old = self.run_review(base,pin)
+        a = old['profileDifference']['geometricDifference']
+        self.assertAlmostEqual(old['profileDifference']['areaDeltaM2'],0)
+        for key, value in [('commonAreaM2',10.5),('innerOnlyAreaM2',1.5),
+                           ('returnOnlyAreaM2',1.5),('symmetricDifferenceM2',3)]:
+            self.assertAlmostEqual(a[key],value)
+        d = ezdxf.readfile(base)
+        d.entitydb[self.ret].set_points([(1000,0),(5000,0),(5000,3000),(1000,3000)])
+        rev = self.path.with_name('shifted-revision.dxf')
+        d.saveas(rev)
+        with self.assertRaises(ValueError):
+            self.run_review(rev,pin)
+        new = self.run_review(rev,self.digest(rev))
+        b = new['profileDifference']['geometricDifference']
+        self.assertAlmostEqual(new['profileDifference']['areaDeltaM2'],0)
+        for key, value in [('commonAreaM2',9),('innerOnlyAreaM2',3),
+                           ('returnOnlyAreaM2',3),('symmetricDifferenceM2',6)]:
+            self.assertAlmostEqual(b[key],value)
+        self.assertEqual(old['rings'][self.inner],new['rings'][self.inner])
+        self.assertEqual(old['texts'],new['texts'])
+        self.assertEqual(self.digest(base),pin)
+        self.assertEqual(self.digest(self.path),self.pin)
+        self.assertFalse(b['quantityEligible'])
+        self.assertFalse(new['engineeringApproved'])
+
+    def test_geometric_difference_crossings_and_concavity(self):
+        square = [(0,0),(4,0),(4,4),(0,4)]
+        diamond = [(2,-1),(5,2),(2,5),(-1,2)]
+        concave = [(0,0),(5,0),(5,2),(2,2),(2,5),(0,5)]
+        other = [(1,1),(4,1),(4,4),(1,4)]
+        for a,b,expected in [
+            (square,diamond,(14,2,4)),
+            (concave,other,(5,11,4)),
+            (square,square[::-1],(16,0,0)),
+            (square,[(4,0),(5,0),(5,4),(4,4)],(0,16,4)),
+            (square,[(6,0),(7,0),(7,1),(6,1)],(0,16,1))
+        ]:
+            with self.subTest(expected=expected):
+                out = gate.geometric_difference(a,b)
+                for key,value in zip(('commonAreaM2','innerOnlyAreaM2','returnOnlyAreaM2'),expected):
+                    self.assertAlmostEqual(out[key],value)
+                for role in ('innerOnly','returnOnly'):
+                    total = 0
+                    for cell in out['cells'][role]:
+                        # Independent shoelace on actual emitted vertices.
+                        p = cell['verticesM']
+                        area = abs(sum(u[0]*v[1]-u[1]*v[0] for u,v in zip(p,p[1:]+p[:1])))/2
+                        self.assertAlmostEqual(area,cell['areaM2'])
+                        total += area
+                    self.assertAlmostEqual(total,out[role+'AreaM2'])
+                self.assertFalse(out['quantityEligible'])
+
 if __name__=='__main__': unittest.main()

@@ -51,6 +51,93 @@ def polygon(points):
     return area, sum(math.dist(a,b) for a,b in edges)
 
 
+def geometric_difference(inner, outer):
+    """Decompose two already-validated simple rings in metres into vertical cells."""
+    def segments(points, owner):
+        result = []
+        for a, b in zip(points, points[1:]+points[:1]):
+            if a[0] == b[0]:
+                continue
+            if a[0] > b[0]:
+                a, b = b, a
+            result.append((a, b, owner))
+        return result
+
+    def y(edge, x):
+        a,b,_ = edge
+        return a[1]+(b[1]-a[1])*((x-a[0])/(b[0]-a[0]))
+
+    a_edges, b_edges = segments(inner, 0), segments(outer, 1)
+    edges = a_edges+b_edges
+    xs = {p[0] for p in inner+outer}
+    for a in a_edges:
+        for b in b_edges:
+            lo, hi = max(a[0][0], b[0][0]), min(a[1][0], b[1][0])
+            if lo >= hi:
+                continue
+            dl, dh = y(a,lo)-y(b,lo), y(a,hi)-y(b,hi)
+            if (dl < 0 < dh) or (dh < 0 < dl):
+                x = lo+(hi-lo)*(abs(dl)/(abs(dl)+abs(dh)))
+                if lo < x < hi:
+                    xs.add(x)
+                if len(xs)>4096:
+                    raise ValueError('difference event budget exceeded')
+    xs = sorted(xs)
+    cells = {'innerOnly': [], 'returnOnly': []}
+    totals = {'innerOnly': [], 'returnOnly': [], 'common': []}
+    count = 0
+    for lo,hi in zip(xs,xs[1:]):
+        # For nearly coincident floating events, use endpoint-average ordinates
+        # rather than requiring a representable interior x-coordinate.
+        active = [(y(e,lo),y(e,hi),e[2]) for e in edges
+                  if e[0][0] <= lo and hi <= e[1][0]]
+        active.sort(key=lambda v: (v[0]+(v[1]-v[0])/2,v[2]))
+        inside = [False,False]
+        for lower, upper in zip(active,active[1:]):
+            inside[lower[2]] = not inside[lower[2]]
+            if not any(inside):
+                continue
+            dl,dh = upper[0]-lower[0],upper[1]-lower[1]
+            if min(dl,dh)<-EPS:
+                raise ValueError('difference event ordering unresolved')
+            # An endpoint may differ by floating rounding at a crossing.
+            # Collapse only negative numerical endpoint thickness, never gaps.
+            dl,dh = max(0.,dl),max(0.,dh)
+            area = (hi-lo)*(dl+dh)/2
+            if area <= 0:
+                continue
+            key = 'common' if all(inside) else 'innerOnly' if inside[0] else 'returnOnly'
+            totals[key].append(area)
+            count += 1
+            if count > 8192:
+                raise ValueError('difference cell budget exceeded')
+            if key != 'common':
+                cells[key].append({'verticesM': [[lo,lower[0]],[hi,lower[1]],
+                                                   [hi,lower[1]+dh],[lo,lower[0]+dl]],
+                                   'areaM2': area})
+        if active:
+            inside[active[-1][2]] = not inside[active[-1][2]]
+        if any(inside):
+            raise ValueError('difference ring parity unresolved')
+    sums = {k: math.fsum(v) for k,v in totals.items()}
+    def area(points):
+        x,y0 = points[0]
+        return abs(math.fsum((a[0]-x)*(b[1]-y0)-(a[1]-y0)*(b[0]-x)
+                             for a,b in zip(points,points[1:]+points[:1])))/2
+    def perimeter(points):
+        return math.fsum(math.dist(a,b) for a,b in zip(points,points[1:]+points[:1]))
+    ai,ar = area(inner),area(outer)
+    tolerance = EPS*(perimeter(inner)+perimeter(outer))+1e-10*max(ai,ar)
+    if (abs(ai-sums['common']-sums['innerOnly'])>tolerance or
+            abs(ar-sums['common']-sums['returnOnly'])>tolerance):
+        raise ValueError('difference area conservation failed')
+    return {'state':'candidate-only', 'commonAreaM2':sums['common'],
+            'innerOnlyAreaM2':sums['innerOnly'], 'returnOnlyAreaM2':sums['returnOnly'],
+            'symmetricDifferenceM2':sums['innerOnly']+sums['returnOnly'],
+            'cells':cells, 'areaConservationToleranceM2':tolerance,
+            'candidateOnly':True,'quantityEligible':False}
+
+
 def offset(reference, other):
     a,b = reference
     c,d = other
@@ -207,7 +294,11 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
                                 a["boundaryTextHandles"]+b["boundaryTextHandles"]))-set(labels))
         delta = {"innerHandle":profiles[0],"returnHandle":profiles[1],"areaDeltaM2":b['areaM2']-a['areaM2'],
                  "competingTextHandles":competing,"state":"multiple-texts-review" if competing or len(labels)>1 else "candidate-only",
-                 "perimeterDeltaM":b['perimeterM']-a['perimeterM'],"interpretation":"signed candidate difference; not a Boolean area or approved measurement"}
+                 "perimeterDeltaM":b['perimeterM']-a['perimeterM'],"interpretation":"signed candidate difference; geometricDifference separates gains and losses; neither is approved measurement"}
+        try:
+            delta["geometricDifference"] = geometric_difference(a["verticesM"], b["verticesM"])
+        except ValueError as exc:
+            delta["geometricDifference"] = {"state":"unresolved","reason":str(exc),"candidateOnly":True,"quantityEligible":False}
     offsets = {}
     if reference is not None:
         need(reference in spans and len(set(witnesses))==len(witnesses) and all(h in spans and h!=reference for h in witnesses), "invalid selected line witnesses")
