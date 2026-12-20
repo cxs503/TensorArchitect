@@ -240,6 +240,40 @@ console.log(JSON.stringify({profile:deriveRoomProfile(r,p),holes:deriveRoomHoles
                     refused=planar_check(wrong_model,wrong_map)
                     self.assertEqual(refused.returncode,1,refused.stderr)
                     self.assertIn('geometry differs',refused.stderr)
+                # One pinned native source / model / IFC / table / CAD receipt.
+                joint_cli=CLI.with_name('verify-native-source-delivery.py')
+                def joint_native():
+                    return subprocess.run([sys.executable,str(joint_cli),str(batch),sha(batch),
+                        str(out),sha(map_path),str(project),str(ap),sha(ap),*map(str,inputs)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=360)
+                joined=joint_native()
+                self.assertEqual(joined.returncode,2,joined.stderr)
+                joined_evidence=json.loads(joined.stdout)
+                self.assertEqual(joined_evidence['modelSHA256'],sha(model_path))
+                self.assertEqual(joined_evidence['sourceMapSHA256'],sha(map_path))
+                self.assertTrue(joined_evidence['sourceReplay']['drawingReplayVerified'])
+                self.assertFalse(joined_evidence['dwgReadbackVerified'])
+                self.assertFalse(joined_evidence['engineeringApproved'])
+                self.assertEqual(len(joined_evidence['nativeDXFSheets']),6)
+                self.assertEqual({oid for s in joined_evidence['nativeDXFSheets'] for oid in s['mappedObjectIds']},set(rows))
+                # A genuine native coordinate edit with recomputed manifest hashes
+                # must still fail the original-source drawing replay.
+                sheet=json.loads((out/'BIM-drawings-index.json').read_text())['sheets'][0]
+                drawing=out/sheet['dxf']
+                original_drawing,original_map=drawing.read_bytes(),map_path.read_bytes()
+                try:
+                    cad=ezdxf.readfile(drawing)
+                    entity=next(e for e in cad.modelspace() if e.dxftype()=='LINE')
+                    x,y,z=entity.dxf.start;entity.dxf.start=(x+10,y,z)
+                    cad.saveas(drawing)
+                    repinned=copy.deepcopy(manifest)
+                    next(f for f in repinned['files'] if f['name']==drawing.name)['sha256']=sha(drawing)
+                    map_path.write_text(json.dumps(repinned),encoding='utf-8')
+                    refused=joint_native()
+                    self.assertEqual(refused.returncode,1,refused.stderr)
+                    self.assertIn('Replay drawing disagrees',refused.stderr)
+                finally:
+                    drawing.write_bytes(original_drawing);map_path.write_bytes(original_map)
                 # Original CAD was not changed by either reader.
                 self.assertEqual(sha(source),source_hash)
                 mapping={m['objectId']:m for m in manifest['mapping']}
@@ -440,6 +474,13 @@ const [m,i,e]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(
                 close(next(o for o in impact['objects'] if o['id']=='SHARED')['quantities']['length']['delta'],1)
                 for sheet in json.loads((target/'BIM-drawings-index.json').read_text())['sheets']:
                     cad=ezdxf.readfile(target/sheet['dxf']);self.assertFalse(cad.audit().errors)
+                # Independently read the actual revised native sheets, not the old index.
+                joint_spec=importlib.util.spec_from_file_location('joint_gate',joint_cli)
+                joint_gate=importlib.util.module_from_spec(joint_spec);joint_spec.loader.exec_module(joint_gate)
+                revised_manifest=json.loads((target/'source-map.json').read_text())
+                revised_sheets=joint_gate.native_sheets(target,revised_manifest)
+                self.assertEqual(len(revised_sheets),6)
+                self.assertEqual({oid for s in revised_sheets for oid in s['mappedObjectIds']},set(rows))
                 # Joint selected substrate remeasurement from the two actual CAD/BIM receipts.
                 options=[]
                 for tag,folder in [('old',previous),('new',target)]:
