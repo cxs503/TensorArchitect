@@ -27,7 +27,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   for(const l of levels){const v=ordered.get(l.buildingId)??[];v.push(l);ordered.set(l.buildingId,v)}
   const previous=new Map();for(const v of ordered.values()){v.sort((a,b)=>a.elevation-b.elevation);for(let i=1;i<v.length;i++)if(v[i].elevation>v[i-1].elevation&&v.filter(l=>l.elevation===v[i].elevation).length===1&&v.filter(l=>l.elevation===v[i-1].elevation).length===1)previous.set(v[i].id,v[i-1])}
   if(packet!==null){
-    fields(packet,['projectSHA256','wallPairs','footprints','transfers']);
+    fields(packet,['projectSHA256','wallPairs','footprints','transfers','unmappedWallFaces']);
     if(packet.projectSHA256!==projectSHA256)fail('Stale cross-level evidence');
     for(const p of list(packet.wallPairs??[],'Wall pairs',1000)){
       fields(p,['objectId','dependencySHA256','axis','sideA','sideB']);
@@ -73,6 +73,151 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
   }
   const byLevel=new Map();for(const o of live){const a=byLevel.get(o.levelId)??[];a.push(o);byLevel.set(o.levelId,a)}
+  // Source-only geometry is independently versioned. The manifest describes
+  // the supplied source/frame; it is not a claim that original bytes were read.
+  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[];
+  const sourcePacket=packet?.unmappedWallFaces;
+  if(sourcePacket!==undefined){
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews']);
+    if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
+    const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+    for(const f of list(sourcePacket.frames,'Source frames',64)){
+      fields(f,['id','levelId','elevationM','sourceSHA256','frameSHA256','units','coordinates']);
+      const id=str(f.id,'Source frame ID'),l=lm.get(f.levelId);
+      if(sourceFrames.has(id)||!l||num(f.elevationM,'Source level elevation')!==l.elevation||
+         !digest(f.sourceSHA256)||!digest(f.frameSHA256)||f.units!=='m'||f.coordinates!=='global-XY')fail('Invalid source frame');
+      sourceFrames.set(id,{...f});
+    }
+    const ids=new Set();
+    for(const p of list(sourcePacket.pairs,'Source pairs',64)){
+      fields(p,['id','frameId','sourceSHA256','frameSHA256','axis','sideA','sideB']);
+      const id=str(p.id,'Source pair ID'),f=sourceFrames.get(p.frameId);
+      if(ids.has(id)||!f||p.sourceSHA256!==f.sourceSHA256||p.frameSHA256!==f.frameSHA256||!['X','Y'].includes(p.axis))fail('Invalid or stale source pair');
+      ids.add(id);
+      const fragmentIds=new Set(),i=p.axis==='X'?0:1,j=1-i;
+      const parse=side=>{
+        const ss=list(side,'Source face fragments',32),offsets=[],intervals=[];
+        if(!ss.length)fail('Missing source face');
+        for(const s of ss){
+          fields(s,['id','source','startM','endM']);
+          const sid=str(s.id,'Source fragment ID');str(s.source,'Source fragment reference');
+          if(fragmentIds.has(sid))fail('Duplicate fragment within source pair');fragmentIds.add(sid);
+          const a=list(s.startM,'Start',2),b=list(s.endM,'End',2);
+          if(a.length!==2||b.length!==2)fail('2D source face required');
+          [...a,...b].forEach(v=>num(v,'Source coordinate'));
+          if(Math.abs(a[j]-b[j])>tol||Math.abs(a[i]-b[i])<=tol)fail('Non-axis source face');
+          offsets.push(a[j],b[j]);intervals.push([Math.min(a[i],b[i]),Math.max(a[i],b[i])]);
+        }
+        if(Math.max(...offsets)-Math.min(...offsets)>tol)fail('Noncollinear source fragments');
+        return {offset:offsets[0],intervals:unionIntervals(intervals),fragments:ss};
+      };
+      const a=parse(p.sideA),b=parse(p.sideB),lo=Math.min(a.offset,b.offset),hi=Math.max(a.offset,b.offset);
+      if(hi-lo<=tol)fail('Coincident source faces');
+      const common=[];for(const x of a.intervals)for(const y of b.intervals){
+        const l=Math.max(x[0],y[0]),h=Math.min(x[1],y[1]);if(h>l)common.push([l,h]);
+      }
+      const strips=unionIntervals(common).map(([l,h])=>p.axis==='X'?[l,h,lo,hi]:[lo,hi,l,h]);
+      if(!strips.length)fail('No common source face interval');
+      sourcePairs.push({id,frameId:f.id,levelId:f.levelId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,axis:p.axis,faceA:a,faceB:b,fragmentIds:[...fragmentIds],pairedStripsM:strips,pairedAreaM2:unionArea(strips),competingPairIds:[],geometryOnly:true,physicalTransferVerified:false,solverEligible:false});
+    }
+    // Competing interpretations stay distinct; never choose a wall from proximity.
+    for(let i=0;i<sourcePairs.length;i++)for(let j=i+1;j<sourcePairs.length;j++){
+      const a=sourcePairs[i],b=sourcePairs[j];if(a.levelId!==b.levelId)continue;
+      if((a.sourceSHA256===b.sourceSHA256&&a.fragmentIds.some(x=>b.fragmentIds.includes(x)))||
+         a.pairedStripsM.some(x=>b.pairedStripsM.some(y=>clip(x,y)))){
+        a.competingPairIds.push(b.id);b.competingPairIds.push(a.id);
+      }
+    }
+    // Full source-pair coverage, independent of any one upper object's projection.
+    // A reviewed mapping declaration records provenance only; no object creation,
+    // structural role, section height, material, load or physical tie is inferred.
+    const reviews=new Map(), reviewedTargets=new Set();
+    for(const v of list(sourcePacket.mappingReviews??[],'Mapping reviews',64)){
+      fields(v,['pairId','witnessKey','targetObjectId','targetDependencySHA256','reviewSource']);
+      if(reviews.has(v.pairId)||reviewedTargets.has(v.targetObjectId))fail('Duplicate mapping review or target');
+      str(v.reviewSource,'Mapping review source');
+      reviews.set(v.pairId,v);reviewedTargets.add(v.targetObjectId);
+    }
+    let mappingChecks=0;
+    for(const p of sourcePairs){
+      const f=sourceFrames.get(p.frameId);
+      // Exact serialized normalized geometry witness, not a cryptographic source digest.
+      const witnessKey=JSON.stringify([f,p.axis,p.faceA.fragments,p.faceB.fragments]);
+      const candidates=[];let incomplete=false;
+      for(const w of byLevel.get(p.levelId)??[]){
+        if(w.category!=='wall')continue;
+        if(++mappingChecks>250000){incomplete=true;break}
+        const b=rect(w);if(!b){incomplete=true;continue}
+        const bboxParts=p.pairedStripsM.map(q=>clip(q,b)).filter(Boolean);
+        if(!bboxParts.length)continue;
+        const witness=walls.get(w.objectId),parts=[];
+        if(witness?.axis===p.axis)for(const a of p.pairedStripsM)for(const b of witness.pairedStripsM){
+          if(++mappingChecks>250000||parts.length>=4096){incomplete=true;continue}
+          const c=clip(a,b);if(c)parts.push(c);
+        }
+        const covered=parts.length?unionArea(parts):0;
+        candidates.push({objectId:w.objectId,dependencySHA256:w.dependencySHA256??null,
+          boundsOverlapM2:unionArea(bboxParts),fullPairFaceOverlapM2:witness?.axis===p.axis?covered:null,
+          fullPairCovered:parts.length>0&&Math.abs(covered-p.pairedAreaM2)<=tol*p.pairedAreaM2});
+      }
+      if(incomplete)for(const c of candidates){c.boundsOverlapM2=null;c.fullPairFaceOverlapM2=null;c.fullPairCovered=false}
+      const full=candidates.filter(c=>c.fullPairCovered),v=reviews.get(p.id);
+      if(v){
+        const c=full.find(c=>c.objectId===v.targetObjectId);
+        if(incomplete||p.competingPairIds.length||full.length!==1||!c||!c.dependencySHA256||
+           c.dependencySHA256!==v.targetDependencySHA256||v.witnessKey!==witnessKey)fail('Stale, ambiguous or incomplete source wall mapping review');
+        reviews.delete(p.id);
+      }
+      mappingProposals.push({pairId:p.id,levelId:p.levelId,elevationM:f.elevationM,sourceFrame:{...f},witnessKey,
+        axis:p.axis,pairedStripsM:p.pairedStripsM,pairedAreaM2:p.pairedAreaM2,
+        competingPairIds:p.competingPairIds,candidates,coverageIncomplete:incomplete,
+        status:incomplete?'coverage-incomplete':p.competingPairIds.length||full.length>1?'ambiguous':
+          v?'review-declared':full.length===1?'review-required':candidates.length?'partial-or-bounds-only':'missing-wall-object',
+        reviewDeclaration:v?{...v}:null,sectionHeightM:null,structuralRole:null,material:null,
+        missing:['structural-role','section-height','material','physical-connection','load-and-support-source'],
+        objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
+    }
+    if(reviews.size)fail('Mapping review references unknown source pair');
+  }
+  let sourceChecks=0;
+  const sourceRow=(lowerLevel,upperRects,below)=>{
+    const candidates=[],unique=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
+    for(const p of sourcePairs){
+      if(p.levelId!==lowerLevel?.id)continue;
+      const parts=[];
+      for(const s of p.pairedStripsM)for(const u of upperRects){
+        if(++sourceChecks>250000||parts.length>=2048){incomplete=true;continue}
+        const c=clip(s,u);if(c)parts.push(c);
+      }
+      if(!parts.length)continue;
+      const ids=[],mappedParts=[];
+      for(const w of below){
+        if(w.category!=='wall')continue;
+        const b=rect(w);
+        if(!b){incomplete=true;continue}
+        let overlaps=false;
+        for(const c of parts){
+          if(++sourceChecks>250000){incomplete=true;break}
+          if(clip(c,b))overlaps=true;
+        }
+        if(!overlaps)continue;
+        ids.push(w.objectId);
+        for(const s of walls.get(w.objectId)?.pairedStripsM??[])for(const c of parts){
+          if(++sourceChecks>250000||mappedParts.length>=4096){incomplete=true;continue}
+          const r=clip(s,c);if(r)mappedParts.push(r);
+        }
+      }
+      const total=unionArea(parts),mapped=unionArea(mappedParts);
+      const covered=mappedParts.length>0&&Math.abs(total-mapped)<=tol*total;
+      const status=p.competingPairIds.length?'ambiguous-source-pairs':covered?'covered-by-current-wall-face-geometry':ids.length?'possible-current-wall-mapping':'missing-current-wall-object';
+      if(status==='missing-current-wall-object'){
+        if(unique.length+parts.length>4096)incomplete=true;else unique.push(...parts);
+      }else if(status!=='covered-by-current-wall-face-geometry')unresolved=true;
+      candidates.push({pairId:p.id,levelId:p.levelId,sourceFrameId:p.frameId,intersectionM2:total,overlappingCurrentWallIds:ids,mappedFaceOverlapM2:mapped,competingPairIds:p.competingPairIds,status,objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
+    }
+    if(incomplete)for(const c of candidates){c.intersectionM2=null;c.mappedFaceOverlapM2=null;c.status='coverage-incomplete';}
+    return {sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
+  };
   const result=[];let comparisons=0,omitted=0,stripChecks=0;
   for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){
     const level=lm.get(upper.levelId),lowerLevel=previous.get(upper.levelId);
@@ -106,9 +251,10 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       witnessedUnionM2:!incomplete&&witnessed&&upperRects.length?unionArea(intersections):null,
       unionPairedFaceIntersectionM2:!incomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
       coverageIncomplete:incomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
+      ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below):{}),
       physicalTransferVerified:false,solverEligible:false});
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
-    rows:result,wallFaceWitnesses:[...walls.values()],omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete),
+    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
     scope:'adjacent strictly ordered levels; rectangular XY witnesses only; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }

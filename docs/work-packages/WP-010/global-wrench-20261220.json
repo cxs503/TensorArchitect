@@ -1,0 +1,76 @@
+{
+  "scope": "Synthetic signed force and moment reference, no actual FE replay in this run",
+  "base": "175b47d8f40f6b29903b7bc673ebc2ebeafcb3db",
+  "method": "Two triangle exact uniform pressure first moments; wall grid coordinates and explicit loads; nonshared support residual signs; frame reactions include footing once.",
+  "actualV8Checks": 10,
+  "witness": {
+    "referenceOriginM": [
+      0,
+      0,
+      0
+    ],
+    "appliedForceN": [
+      11,
+      -8,
+      -94
+    ],
+    "appliedMomentNm": [
+      -89.66666666666667,
+      231.33333333333334,
+      -25
+    ],
+    "reactionForceN": [
+      -11,
+      8,
+      94
+    ],
+    "reactionMomentNm": [
+      89.66666666666667,
+      -231.33333333333334,
+      25
+    ],
+    "forceErrorN": [
+      0,
+      0,
+      0
+    ],
+    "momentErrorNm": [
+      0,
+      0,
+      0
+    ],
+    "relativeForceError": 0,
+    "relativeMomentError": 0,
+    "forceScaleN": [
+      22,
+      26,
+      188
+    ],
+    "momentScaleNm": [
+      227.33333333333334,
+      468.6666666666667,
+      118
+    ]
+  },
+  "negativeCases": 6,
+  "fullNative": "pending; existing four-level and window revision regressions extended",
+  "knownLimitations": [
+    "Manufactured reactions are an analytical bookkeeping oracle, not independent FE solution.",
+    "Existing geometry and contact limits unchanged. No engineering approval.",
+    "Native git DNS failed."
+  ],
+  "reconciliation": {
+    "base": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "priorHead": "467de7a941c90987edcbde61810dceef7f32ccda",
+    "claim": 7885398472,
+    "actualV8Assertions": 27,
+    "negativeRejections": 13,
+    "executedTests": [
+      "independent global wrench reconstructs skew plate pressure, wall force and shared support reactions",
+      "calculation book preserves blocked storey cuts and rejects mixed cases"
+    ],
+    "executionNote": "First isolated run passed the old analytical witness but failed because V8 lacked structuredClone; reran with a recursive value-clone for plain fixtures. Native Node unchanged.",
+    "native": "pending; four-level and same-window production tests extended; native git DNS failed",
+    "scope": "Existing numerical audit and same-case calculation book projection; not a new independent FE solve or project approval."
+  }
+}
