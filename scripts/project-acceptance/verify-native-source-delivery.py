@@ -144,7 +144,8 @@ def independent_dwg_readback(directory, output, manifest, report):
     return checked
 
 
-def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, pairs, dwg_output=None):
+def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, pairs, dwg_output=None,
+           previous=None, previous_sha=None):
     plan, directory, admission = map(Path, (plan, directory, admission))
     require(len(pairs) >= 2 and len(pairs) % 2 == 0, 'Original SOURCE REPORT pairs required')
     map_path = directory/'source-map.json'
@@ -152,10 +153,41 @@ def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, p
     require(digest(map_path) == map_sha, 'Source-map SHA256 mismatch')
     manifest = json.loads(map_path.read_text(encoding='utf-8'))
     model_sha = manifest['modelSHA256']
+    require((previous is None) == (previous_sha is None), 'Previous receipt and SHA256 required together')
+    expected_previous = manifest.get('revisionOfSourceMapSHA256')
+    require(expected_previous == previous_sha, 'Revision predecessor binding mismatch')
+    require(digest(Path(base)) == manifest['baseProjectSHA256'], 'Base model SHA256 mismatch')
+    require(digest(admission) == admission_sha == manifest['admissionSHA256'], 'Admission SHA256 mismatch')
+    require(digest(plan) == plan_sha, 'Selection plan SHA256 mismatch')
+    pinned_inputs = [(Path(base), manifest['baseProjectSHA256']), (admission, admission_sha), (plan, plan_sha)]
+    pinned_inputs += [(Path(p), digest(Path(p))) for p in pairs]
+    if previous is not None:
+        previous = Path(previous)
+        require(Path(base).resolve() == (previous/'model.json').resolve(), 'Revision base must be previous receipt model')
+        require(digest(previous/'source-map.json') == previous_sha, 'Previous receipt SHA256 mismatch')
+        old = json.loads((previous/'source-map.json').read_text(encoding='utf-8'))
+        require(old['modelSHA256'] == manifest['baseProjectSHA256'] and
+                old['projectId'] == manifest['projectId'] and
+                old['projectRevision'] + 1 == manifest['projectRevision'], 'Revision predecessor model mismatch')
+        pinned_inputs.append((previous/'source-map.json', previous_sha))
+        for entry in old['files']:
+            require(Path(entry['name']).name == entry['name'], 'Invalid previous receipt filename')
+            pinned_inputs.append((previous/entry['name'], entry['sha256']))
+    def check_inputs():
+        for p, expected in pinned_inputs:
+            require(digest(p) == expected, 'Pinned replay input changed or mismatched: '+str(p))
+        require(digest(map_path) == map_sha and digest(model_path) == model_sha,
+                'Pinned current receipt changed')
+        for entry in manifest['files']:
+            require(Path(entry['name']).name == entry['name'] and digest(directory/entry['name']) == entry['sha256'],
+                    'Current receipt changed or mismatched')
+    check_inputs()
     # Existing semantic IFC/table verification and deterministic drawing replay.
     cli = Path(__file__).with_name('reviewed-floor-delivery.mjs')
-    result = subprocess.run(['node', str(cli), '--verify-source-replay', *map(str,
-                            (directory, map_sha, base, admission, admission_sha, *pairs))],
+    args = (['--verify-source-replay', directory, map_sha, base, admission, admission_sha, *pairs]
+            if previous is None else
+            ['--verify-source-revision-replay', previous, previous_sha, directory, map_sha, admission, admission_sha, *pairs])
+    result = subprocess.run(['node', str(cli), *map(str, args)],
                             capture_output=True, text=True, timeout=180, check=True)
     replay = json.loads(result.stdout)
     require(replay['sourceReplayVerified'] is True and replay['drawingReplayVerified'] is True and
@@ -168,12 +200,7 @@ def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, p
     spec.loader.exec_module(gate)
     planar = gate.verify(plan, plan_sha, model_path, model_sha, map_path, map_sha)
     checked = native_sheets(directory, manifest)
-    require(digest(map_path) == map_sha and digest(model_path) == model_sha and
-            digest(plan) == plan_sha and digest(admission) == admission_sha,
-            'Pinned inputs changed during joint verification')
-    for entry in manifest['files']:
-        require(Path(entry['name']).name == entry['name'] and digest(directory/entry['name']) == entry['sha256'],
-                'Receipt changed during joint verification')
+    check_inputs()
     dwg = None
     if dwg_output is not None:
         result = subprocess.run(['node', str(Path(__file__).with_name('verify-native-dwg-delivery.mjs')),
@@ -182,10 +209,10 @@ def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, p
         dwg = json.loads(result.stdout)
         require(dwg['sourceMapSHA256'] == map_sha, 'DWG report source-map binding mismatch')
         dwg['independentDXFReadback'] = independent_dwg_readback(directory, dwg_output, manifest, dwg)
-        require(digest(map_path) == map_sha and digest(model_path) == model_sha,
-                'Pinned inputs changed during DWG verification')
+        check_inputs()
     return {'projectId':manifest['projectId'], 'projectRevision':manifest['projectRevision'],
             'sourceMapSHA256':map_sha, 'modelSHA256':model_sha, 'selectionPlanSHA256':plan_sha,
+            'revisionOfSourceMapSHA256':previous_sha,
             'sourceReplay':replay, 'planarCrosscheck':planar, 'nativeDXFSheets':checked,
             'dwgReadbackVerified':dwg is not None, 'nativeDWG':dwg,
             'engineeringApproved':False, 'readyForConstruction':False,
@@ -198,6 +225,8 @@ def main():
         parser.add_argument(name)
     parser.add_argument('pairs', nargs='+')
     parser.add_argument('--dwg-output', help='New directory outside receipt; requires restored pinned native runtime')
+    parser.add_argument('--previous', help='Previous receipt directory for a revised delivery')
+    parser.add_argument('--previous-sha', help='Pinned predecessor source-map SHA256')
     args = parser.parse_args()
     try:
         print(json.dumps(verify(**vars(args)), allow_nan=False))

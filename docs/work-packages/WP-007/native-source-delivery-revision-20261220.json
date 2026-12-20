@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-20",
+  "claimIssue": 54,
+  "claimComment": 7878629165,
+  "base": "4b914bbd9d9d3556d4d4d6dd53bc41d2fec87791",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "previousDelivery": {
+    "pr": 516,
+    "mergedAt": "2026-12-20T01:37:53Z",
+    "mainRun": 50565927369,
+    "verifyJob": 156027055857,
+    "nativeTests": 223,
+    "nativeTestsSeconds": 84.959,
+    "actualOriginalAndRevisedDwgRegression": "test_actual_shared_wall_door_and_roundtrip ... ok"
+  },
+  "changes": [
+    "Joint native gate accepts explicit pinned predecessor only for a revised receipt; uses existing source-revision replay, checks base and predecessor identities and all pinned file bytes before and after verification.",
+    "Existing public two-room fixture extends actual CAD from 4 to 5 metres and 16 to 20 square metres; now invokes full joint gate for revised native DWG delivery; missing or incorrect predecessor must fail before output creation."
+  ],
+  "verification": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_shared_wall_delivery.py -v",
+    "newExactCI": "pending",
+    "localExecution": "not performed; no claim of passing newly added regression",
+    "scope": "Original and revised publicly synthetic selected objects only; no external DWG edit/save/print or external IFC application receiving approval."
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "privateDataIncluded": false,
+  "sharedRegistrationChanged": false
+}

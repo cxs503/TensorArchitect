@@ -546,10 +546,39 @@ const [m,i,e]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(
                     revised_dwg=root/'actual-revised-native-dwg'
                     dwg_cli=CLI.with_name('verify-native-dwg-delivery.mjs')
                     command=['node',str(dwg_cli),str(target),sha(target/'source-map.json'),str(revised_dwg)]
-                    receipt=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=300)
-                    self.assertEqual(receipt.returncode,0,receipt.stderr)
-                    report=json.loads(receipt.stdout)
-                    checked=joint_gate.independent_dwg_readback(target,revised_dwg,revised_manifest,report)
+                    # Replay the revised original source, not merely the revised drawing files.
+                    revised_plan=copy.deepcopy(json.loads(batch.read_text()))
+                    revised_floor=revised_plan['floors'][0]
+                    revised_floor['projection']='area-plane.json'
+                    revised_floor['selection'].update(sourceSHA256=sha(source),
+                        projectionEvidenceSHA256=sha(root/'area-plane.json'))
+                    revised_batch=write('revised-recovery-plan.json',revised_plan)
+                    revised_admission=root/'area-admission.json'
+                    revised_pairs=[root/item[key] for item in json.loads((root/'area-evidence.json').read_text())
+                                   for key in ('source','review')]
+                    revised_args=[sys.executable,str(joint_cli),str(revised_batch),sha(revised_batch),
+                        str(target),sha(target/'source-map.json'),str(previous/'model.json'),
+                        str(revised_admission),sha(revised_admission),*map(str,revised_pairs)]
+                    missing=subprocess.run(revised_args+['--dwg-output',str(revised_dwg)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=30)
+                    self.assertEqual(missing.returncode,1,missing.stderr)
+                    self.assertIn('Revision predecessor binding mismatch',missing.stderr)
+                    self.assertFalse(revised_dwg.exists())
+                    bad_previous=subprocess.run(revised_args+['--previous',str(previous),'--previous-sha','0'*64,
+                        '--dwg-output',str(revised_dwg)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+                    self.assertEqual(bad_previous.returncode,1,bad_previous.stderr)
+                    self.assertFalse(revised_dwg.exists())
+                    receipt=subprocess.run(revised_args+['--previous',str(previous),'--previous-sha',
+                        sha(previous/'source-map.json'),'--dwg-output',str(revised_dwg)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=500)
+                    self.assertEqual(receipt.returncode,2,receipt.stderr)
+                    joint_revision=json.loads(receipt.stdout)
+                    self.assertEqual(joint_revision['revisionOfSourceMapSHA256'],sha(previous/'source-map.json'))
+                    self.assertTrue(joint_revision['sourceReplay']['drawingReplayVerified'])
+                    self.assertFalse(joint_revision['engineeringApproved'])
+                    self.assertEqual(len(joint_revision['planarCrosscheck']['checkedObjects']),8)
+                    report=joint_revision['nativeDWG']
+                    checked=report['independentDXFReadback']
                     self.assertEqual(len(checked),6)
                     self.assertEqual(report['projectRevision'],new['revision'])
                     # Revised CAD geometry changes at least one actual readback.
