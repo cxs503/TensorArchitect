@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "base": "2c1ae51d33a3669b289602c81c7de15534009750",
+  "executedCandidate": "c2d5091532cac19eb052e65f562a8e948439092a",
+  "scope": "Public synthetic four-storey frame/plate/wall/footing combination solve -> existing simultaneous RC end-station equilibrium replay -> calculation-book coverage and signed CSV. No private project data.",
+  "execution": {
+    "nativeGit": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD failed: Could not resolve host: github.com",
+    "actualRuntime": "Isolated V8: 14 exact remote numerical/data modules, actual original fourStoreyRequest fixture with explicit 400x250 mm gross rectangular sections, actual new buildBuildingRcBook and summarizeBuildingRcCoverage extracted without modification. JSON structuredClone, UTF-8 and SHA-256 runtime adapters; SHA-256 abc vector checked. No substitute stiffness or material solver.",
+    "fourStoreyAssertions": 24,
+    "coverageAssertions": 11,
+    "coverageNegativeAssertionsIncluded": 6,
+    "fullNativeCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "nativeStatus": "New integrated BIM and four-storey regression persisted but native Node/complete exact-source CI not executed here."
+  },
+  "units": {
+    "reaction": "N",
+    "compression": "kN",
+    "residual": "dimensionless"
+  },
+  "reference": {
+    "Base": {
+      "reactionN": 24000,
+      "bottomColumnKN": 4,
+      "topColumnKN": 1
+    },
+    "Mixed": {
+      "reactionN": 36000,
+      "bottomColumnKN": 6,
+      "topColumnKN": 1.5
+    }
+  },
+  "observed": {
+    "Base": {
+      "reactionN": 24000.00000000035,
+      "bottomColumnKN": 4.000000000000029,
+      "topColumnKN": 1.000000000000029
+    },
+    "Mixed": {
+      "reactionN": 36000.000000001026,
+      "bottomColumnKN": 6.000000000000408,
+      "topColumnKN": 1.5
+    },
+    "maxScaledSectionResidual": 7.535838619787171e-11,
+    "coverage": {
+      "live": 44,
+      "discreteEquilibriumWitnesses": 2,
+      "missingSectionMapping": 30,
+      "outsideFrameRcScope": 12
+    },
+    "actionRows": 8,
+    "coverageCsvRows": 44,
+    "bookSHA256": "3a4bb688c8873bf4734864f668a8ac696484660588941b36446de134faddbdbf",
+    "staleDigestRejected": true
+  },
+  "limitations": [
+    "Existing solver and replay, not second independent stiffness solution.",
+    "Discrete section equilibrium witnesses only; not capacity or regulatory compliance, shear/torsion design, continuous length verification, or reinforcement quantity release.",
+    "Manufactured load combinations, not actual window revision or real engineering approval.",
+    "Actual BIM entry integration is an additional native regression awaiting execution."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
