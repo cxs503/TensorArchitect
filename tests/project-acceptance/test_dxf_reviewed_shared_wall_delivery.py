@@ -24,6 +24,28 @@ def sha(p):
 
 
 class SharedWallDelivery(unittest.TestCase):
+    def test_native_sheet_receiving_tags_and_unit(self):
+        spec=importlib.util.spec_from_file_location('joint_gate',CLI.with_name('verify-native-source-delivery.py'))
+        g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t);idx=p/'BIM-drawings-index.json';dxf=p/'room.dxf'
+            base={'projectId':'P','projectRevision':2,'units':'mm','sheets':[{'id':'S','dxf':dxf.name,'view':{'kind':'room-plan'},'objectIds':['R']}]}
+            def make(unit=4,project='P',rev='2',objectId='R',tags=True,duplicate=False):
+                d=ezdxf.new('R2013',units=unit);d.appids.new('TA_BIM');e=d.modelspace().add_line((0,0),(4000,0))
+                if tags:e.set_xdata('TA_BIM',[(1000,'projectId='+project),(1000,'viewId=S'),(1000,'objectId='+objectId),(1000,'projectRevision='+rev)]+([(1000,'objectId=X')] if duplicate else []))
+                d.saveas(dxf)
+            def manifest():
+                idx.write_text(json.dumps(base))
+                return {'projectId':'P','projectRevision':2,'mapping':[{'objectId':'R'}],'files':[{'name':f.name,'sha256':g.digest(f)} for f in (idx,dxf)]}
+            make();m=manifest()
+            self.assertEqual(g.native_sheets(p,m)[0]['nativeEntityCount'],1)
+            for opts,reason in (({'unit':6},'unit/audit'),({'project':'Q'},'project/view'),({'rev':'1'},'revision'),({'objectId':'X'},'Indexed object'),({'tags':False},'unlinked'),({'duplicate':True},'duplicate native')):
+                with self.subTest(opts=opts):
+                    make(**opts);m=manifest()
+                    with self.assertRaisesRegex(ValueError,reason):g.native_sheets(p,m)
+            make();m=manifest();d=ezdxf.readfile(dxf);d.modelspace().add_line((0,1),(3,1));d.saveas(dxf)
+            with self.assertRaisesRegex(ValueError,'SHA256 mismatch'):g.native_sheets(p,m)
+
     def test_recovered_room_comparison_ring_geometry(self):
         module_spec=importlib.util.spec_from_file_location('recovered_gate',CLI.with_name('review-projected-cad-room-batch.py'))
         gate=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(gate)
