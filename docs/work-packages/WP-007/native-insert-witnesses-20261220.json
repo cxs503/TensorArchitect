@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "scope": "Independent synthetic direct modelspace INSERT diagnostic; no automatic outline admission, quantity, professional approval or project data.",
+  "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_insert_witnesses.py -v",
+  "invocation": "python scripts/project-acceptance/review-native-insert-witnesses.py <source.dxf> <sha256> --handle <original INSERT handle> --level <levelId> --frame <frameId> --offset <x_m> <y_m>",
+  "input": "Pinned UTF-8 ASCII DXF AC1021+ with explicit $INSUNITS 4/5/6; selected direct INSERT handles; caller-supplied level and translation-only frame. Block unit code 0 records numeric parent-unit geometry, nonzero mismatch excluded. Output native-insert-witnesses/1, metres, original insert/child handles, derived identity and segment index, transform, exclusions. Frame is unconfirmed.",
+  "tests": {
+    "ezdxf": "1.4.4",
+    "actual": "2/2 passed in 0.051 s after correction",
+    "initialFailure": "2/2 failed because DXFNamespace.get(thickness) raises for INSERT; corrected by checking is_supported; no threshold changed.",
+    "results": "Saved/reopened R2018 mm DXF, nonzero block origin, reflection/nonuniform scale and 90-degree rotation; independent affine endpoints (13,2) and (13,1) m. Reopen, edit xscale -2 to -3, save distinct revision, length 1.0 -> 1.5 m; original digest and unrelated instance unchanged. Stable derived identity. Arc excluded; visible straight polyline segments preserved. Hidden line and array INSERT excluded; zero units and stale digest reject."
+  },
+  "blobs": [
+    {
+      "path": "scripts/project-acceptance/review-native-insert-witnesses.py",
+      "bytes": 6537,
+      "localGitBlob": "d2ccbf8c99b773313169b995d9c9c9342e6eb3ec"
+    },
+    {
+      "path": "tests/project-acceptance/test_dxf_native_insert_witnesses.py",
+      "bytes": 3664,
+      "localGitBlob": "e51cd80bd6c5d978a3da8889357e2676d5cfb861"
+    }
+  ],
+  "limitations": "Direct ASCII single-level selected inserts, no clipping, nested blocks, arrays, curves or different explicit block units. Unsupported child stays unresolved, valid segments are diagnostic only. No source project/room approval; integration must bind explicit verified frame, version and edge roles before downstream use. Full Git checkout failed DNS (128); planning and full CI not run locally. Existing test_dxf*.py discovery; integration owner checks actual registration. #537 pricing confirmation gate still open; separate claim. No merge or deployment."
+}
