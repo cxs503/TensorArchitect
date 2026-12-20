@@ -178,3 +178,5 @@ import './interiors/reviewed-floor-finish-handoff.test.mjs';
 import './mep-layout/authored-finish-duct-coordination.test.mjs';
 
 import './mep-layout/authored-ceiling-terminal.test.mjs';
+
+import './interiors/window-finish-revision.test.mjs';

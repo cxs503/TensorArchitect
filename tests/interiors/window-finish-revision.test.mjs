@@ -1,0 +1,202 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {compareWindowFinishRevision as compare} from '../../dist/core/interiors/window-finish-revision.js';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`),source='independent synthetic adapter inputs';
+const quote=value=>({value,source,region:'synthetic region',date:'2026-12-20'});
+async function pin(x){x.expectedNativeReviewSHA256=await hashJSON(x.nativeReview);x.expectedBeforeCoordinationSHA256=await hashJSON(x.beforeCoordination);x.expectedAfterCoordinationSHA256=await hashJSON(x.afterCoordination);return x;}
+async function fixture(){
+ const beforeProject={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'P',revision:1,buildings:[{id:'B',x:0,y:0}],levels:[{id:'L',buildingId:'B',elevation:0}],walls:[],openings:[],bim:{assignments:[],authoring:{nodes:[{id:'N0',buildingId:'B',x:0,y:0},{id:'N1',buildingId:'B',x:6,y:0}],walls:[{id:'W',levelId:'L',startNodeId:'N0',endNodeId:'N1',heightMode:'fixed',height:3,thickness:.2}],rooms:[{id:'R',levelId:'L',profile:[[0,0],[6,0],[6,4],[0,4]],holes:[],boundary:[{wallId:'W',reverse:false}]}],openings:[{id:'F',wallId:'W',kind:'window',anchor:'start',offset:2,width:1,sill:1,height:1.2},{id:'D',wallId:'W',kind:'door',anchor:'start',offset:.5,width:.8,sill:0,height:2}]}}};
+ const afterProject=structuredClone(beforeProject);afterProject.revision=2;afterProject.bim.authoring.openings[0].width=1.5;
+ const c=async p=>({format:'tensorarchitect-room-opening-coordination/1',stage:'review-only',engineeringApproved:false,readyForConstruction:false,projectId:p.id,projectRevision:p.revision,projectSHA256:await hashJSON(p),rooms:[{spaceId:'R',levelId:'L',areaM2:24,geometryStatus:'provisional',apertures:p.bim.authoring.openings.map(o=>({openingId:o.id,wallId:o.wallId,kind:o.kind,widthM:o.width,heightM:o.height,offsetM:o.offset,segmentM:[[o.offset,0],[o.offset+o.width,0]]}))}]});
+ const side=(p,d)=>({sourceSHA256:d.repeat(64),handlePath:['A'],widthM:p.bim.authoring.openings[0].width,segmentM:[[2,.1],[2+p.bim.authoring.openings[0].width,.1]],netAreaM2:24,issues:[]});
+ // These are explicit synthetic interface inputs, NOT receipts of a CAD or coordination execution.
+ const nativeReview={kind:'window-revision-review/1',projectId:'P',levelId:'L',roomId:'R',openingId:'F',frameId:'frame',units:'m',sourceReplayVerified:true,twoEndedRoomSupport:true,candidateOnly:true,engineeringApproved:false,height:{state:'confirmed',valueM:1.2,source},previousSourceSHA256:'a'.repeat(64),before:side(beforeProject,'a'),after:side(afterProject,'b')};
+ const finish={wallId:'W',side:'left',bottomM:0,topM:2.8,skirtingHeightM:.1,measurementSource:source,currency:'CNY',revealDetails:[{openingId:'F',depthM:{start:.06,end:.06,head:.06,sill:.06},source},{openingId:'D',depthM:{start:.08,end:.08,head:.08,sill:0},source}],rates:{wall:quote(50),skirting:quote(100),reveal:null}};
+ return pin({beforeProject,afterProject,beforeCoordination:await c(beforeProject),afterCoordination:await c(afterProject),nativeReview,nativeToModelOffsetM:[0,-.1],frameSource:source,finish});
+}
+function area(p){const [a,b,,d]=p.vertices,u=b.map((x,i)=>x-a[i]),v=d.map((x,i)=>x-a[i]);return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);}
+test('actual model save/reopen and one width edit recompute finish polygons, quantities, missing rate',async()=>{const x=await fixture(),dir=mkdtempSync(join(tmpdir(),'ta-finish-revision-'));try{for(const k of ['beforeProject','afterProject']){const p=join(dir,k+'.json');writeFileSync(p,JSON.stringify(x[k]));x[k]=JSON.parse(readFileSync(p,'utf8'));}const saved=JSON.stringify(x),r=await compare(x);close(r.openingDeductionDeltaM2,.5*1.2);close(r.netFaceDeltaM2,-.6);const q=Object.fromEntries(r.quantities.map(q=>[q.role,q]));close(q.wall.deltaM2,-.6);close(q.skirting.deltaM2,0);close(q.reveal.deltaM2,2*.5*.06);close(r.candidateBudget.knownSubtotalDelta,-30);assert.equal(r.candidateBudget.totalDelta,null);assert.deepEqual(r.candidateBudget.unknownRoles,['reveal']);assert.equal(r.budget.knownSubtotalDelta,null);assert.equal(r.budget.totalDelta,null);assert.deepEqual(r.budget.unknownRoles,['wall','skirting','reveal']);for(const s of [r.before,r.after])for(const p of s.finish.patches)close(area(p),p.areaM2);assert.deepEqual(r.before.finish.patches.filter(p=>p.openingId==='D'),r.after.finish.patches.filter(p=>p.openingId==='D'));assert.equal(r.before.roomAreaM2,r.after.roomAreaM2);assert.equal(r.quantityEligible,false);assert.equal(JSON.stringify(x),saved);}finally{rmSync(dir,{recursive:true,force:true});}});
+test('explicit fixed rates produce a bounded delta rather than unknown total',async()=>{const x=await fixture();x.finish.rates.reveal=quote(200);const r=await compare(x);close(r.candidateBudget.totalDelta,-30+12);assert.equal(r.budget.totalDelta,null);});
+test('stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject',async()=>{for(const [mutate,rePin] of [[x=>x.nativeReview.after.widthM=1.6,false],[x=>x.afterCoordination.projectId='foreign',true],[x=>x.nativeReview.twoEndedRoomSupport=false,true],[x=>x.afterProject.bim.authoring.openings[1].width=.9,true],[x=>x.nativeToModelOffsetM=[0,0],true],[x=>{x.beforeProject.bim.authoring.walls[0].typeId='T';x.afterProject.bim.authoring.walls[0].typeId='T';},true],[x=>x.nativeReview.height.state='provisional',true],[x=>x.nativeReview.previousSourceSHA256='b'.repeat(64),true],[x=>x.finish.side='right',true],[x=>x.afterCoordination.rooms[0].apertures.pop(),true],[x=>x.afterCoordination.rooms[0].apertures[0].segmentM=[[3,0],[4.5,0]],true],[x=>x.nativeReview.before.issues.push('ambiguous'),true],[x=>x.afterCoordination.readyForConstruction=true,true]]){const x=await fixture();mutate(x);if(rePin){x.beforeCoordination.projectSHA256=await hashJSON(x.beforeProject);x.afterCoordination.projectSHA256=await hashJSON(x.afterProject);await pin(x);}await assert.rejects(compare(x));}});
+test('clipped finish band uses actual clipped cut, not full native rectangle',async()=>{const x=await fixture();x.finish.topM=1.6;x.finish.revealDetails[0].depthM.head=0;x.finish.revealDetails[1].depthM.head=0;const r=await compare(x);close(r.openingDeductionDeltaM2,.5*.6);close(r.netFaceDeltaM2,-.3);close(r.quantities.find(q=>q.role==='reveal').deltaM2,.5*.06);});
+
+const confirmation=q=>({basisSHA256:q.basisSHA256,quantity:{state:'confirmed',source},rate:{state:'confirmed',source}});
+
+// Explicit synthetic witnesses and source receipt, not native replay or approval.
+function edgeRoles(e,wallEnd=e.lengthM,frameEnd=0){
+ const L=e.lengthM,I=(a,b)=>b>a?[[a,b]]:[],a=I(0,wallEnd),b=I(0,frameEnd),covered=Math.max(wallEnd,frameEnd);
+ const bins={wallColumnOnly:I(frameEnd,wallEnd),openingFrameOnly:I(wallEnd,frameEnd),both:I(0,Math.min(wallEnd,frameEnd)),neither:I(covered,L)};
+ Object.assign(e,{coveredIntervalsM:I(0,covered),uncoveredIntervalsM:I(covered,L),coveredM:covered,uncoveredM:L-covered,
+ witnesses:[...(wallEnd?[{handle:'L'+e.edgeIndex,role:'wall',intervalM:[0,wallEnd]}]:[]),...(frameEnd?[{handle:'F'+e.edgeIndex,role:'frame',intervalM:[0,frameEnd]}]:[])],
+ byEvidence:{wallColumn:{intervalsM:a,coveredM:wallEnd},openingFrame:{intervalsM:b,coveredM:frameEnd}},
+ rolePartition:Object.fromEntries(Object.entries(bins).map(([k,v])=>[k,{intervalsM:v,lengthM:v.reduce((s,[a,b])=>s+b-a,0)}]))});
+}
+function summarizeRoles(c){
+ c.rolePartitionLengthsM=Object.fromEntries(['wallColumnOnly','openingFrameOnly','both','neither'].map(k=>[k,c.edges.reduce((s,e)=>s+e.rolePartition[k].lengthM,0)]));
+ c.coveredM=c.edges.reduce((s,e)=>s+e.coveredM,0);c.uncoveredM=c.edges.reduce((s,e)=>s+e.uncoveredM,0);
+}
+async function attachMetering(x){
+  // Independent synthetic receipt-shaped data; not proof of native replay.
+  const make=async (side,project)=>{
+    const verticesM=[[0,.2],[6,.2],[6,4.2],[0,4.2]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
+    const ring={verticesM,areaM2:24,perimeterM:20},review={kind:'native-metering-review/1',sourceSHA256:side.sourceSHA256,units:'m',candidateOnly:true,quantityEligible:false,engineeringApproved:false,selectedTextHandles:['T'],texts:{T:{text:'SYNTHETIC ROOM',questionMark:false}},rings:{I:ring,R:structuredClone(ring)},profileDifference:{innerHandle:'I',returnHandle:'R',state:'candidate-only',competingTextHandles:[],geometricDifference:{state:'candidate-only',commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0}},edgeCoverage:{profiles:{I:{edges,perimeterM:20,coveredM:20,uncoveredM:0,candidateOnly:true,quantityEligible:false}}}};
+    const coverage=review.edgeCoverage.profiles.I;edges.forEach(e=>edgeRoles(e));summarizeRoles(coverage);
+    const expectedSHA256=await hashJSON(review);
+    return {review,expectedSHA256,roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source,physicalBoundary:{reviewSHA256:expectedSHA256,projectSHA256:await hashJSON(project),wallId:'W',side:'left',hostEdgeIndex:0,source,edges:edges.map(e=>({edgeIndex:e.edgeIndex,handles:['L'+e.edgeIndex],source}))}};
+  };
+  x.metering={before:await make(x.nativeReview.before,x.beforeProject),after:await make(x.nativeReview.after,x.afterProject)};
+  return x;
+}
+
+async function confirmedFixture(){const x=await fixture();x.finish.rates.reveal=quote(200);
+ // Axis y=0 and actual left face y=0.1; original aperture span unchanged.
+ for(const [p,c] of [[x.beforeProject,x.beforeCoordination],[x.afterProject,x.afterCoordination]]){
+   p.bim.authoring.rooms[0].profile=p.bim.authoring.rooms[0].profile.map(([u,v])=>[u,v+.1]);c.projectSHA256=await hashJSON(p);c.rooms[0].geometryStatus='source-confirmed';
+ }
+ await attachMetering(x);return pin(x);}
+test('confirmed budget uses only matching evidence-bound role pairs, never unlike subsets',async()=>{
+ const x=await confirmedFixture(),initial=await compare(x);
+ assert.equal(initial.budget.knownSubtotalDelta,null);
+ const b=initial.before.finish.quantities,a=initial.after.finish.quantities;
+ x.confirmations=[confirmation(b[0]),confirmation(a[1])];
+ const unmatched=await compare(x);assert.equal(unmatched.budget.knownSubtotalDelta,null);assert.equal(unmatched.budget.totalDelta,null);
+ x.confirmations.push(confirmation(a[0]));
+ const partial=await compare(x);close(partial.budget.knownSubtotalDelta,-30);assert.equal(partial.budget.totalDelta,null);assert.deepEqual(partial.budget.unknownRoles,['skirting','reveal']);
+ x.confirmations=[...b,...a].map(confirmation);
+ const complete=await compare(x);close(complete.budget.totalDelta,-18);assert.equal(complete.quantityEligible,false);assert.equal(complete.engineeringApproved,false);
+ assert.deepEqual(complete.budget.unknownRoles,[]);
+});
+test('candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost',async()=>{
+ const x=await confirmedFixture(),r=await compare(x),q=r.before.finish.quantities[0];
+ x.confirmations=[{...confirmation(q),rate:null}];assert.equal((await compare(x)).before.finish.quantities[0].amount,null);
+ x.confirmations=[confirmation(q),confirmation(q)];await assert.rejects(compare(x),/duplicate/);
+ x.confirmations=[confirmation(q)];x.finish.rates.wall=quote(51);await assert.rejects(compare(x),/stale or foreign/);
+ const p=await fixture(),s=await compare(p);p.confirmations=[confirmation(s.before.finish.quantities[0])];await assert.rejects(compare(p),/provisional geometry/);
+ const m=await confirmedFixture();m.finish.rates.reveal=null;const n=await compare(m);m.confirmations=[confirmation(n.before.finish.quantities[2])];await assert.rejects(compare(m),/missing rate/);
+});
+
+test('metering evidence is bound to exact native revision and convention without promoting candidate geometry',async()=>{
+ const x=await confirmedFixture(),r=await compare(x);
+ assert.equal(r.before.metering.state,'candidate-evidence-complete');assert.equal(r.before.metering.quantityEligible,false);assert.equal(r.budget.totalDelta,null);
+ x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);close((await compare(x)).budget.totalDelta,-18);
+ x.metering.after.selectionSource='another source';await assert.rejects(compare(x),/stale or foreign budget/);
+ const y=await confirmedFixture();y.metering.after.review.texts.T.text='SYNTHETIC?';await assert.rejects(compare(y),/stale metering/);
+ y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);const z=await compare(y);assert.equal(z.after.metering.confirmationBlocked,true);assert.ok(z.after.metering.reasons.includes('question-mark text'));
+ y.confirmations=[confirmation(z.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
+});
+test('missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity',async()=>{
+ const x=await confirmedFixture();delete x.metering;const r=await compare(x);assert.equal(r.after.metering.state,'missing');close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ const y=await confirmedFixture(),c=y.metering.after.review.edgeCoverage.profiles.I,e=c.edges[0];edgeRoles(e,5,0);summarizeRoles(c);y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);
+ const gap=await compare(y);assert.equal(gap.after.metering.uncoveredM,1);assert.equal(gap.after.metering.confirmationBlocked,true);
+ y.confirmations=[confirmation(gap.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
+ for(const mutate of [v=>v.metering.after.frameId='wrong',v=>v.metering.after.convention='return',v=>v.metering.after.review.sourceSHA256=v.nativeReview.before.sourceSHA256,v=>{const e=v.metering.after.review.edgeCoverage.profiles.I.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[4,5]];e.coveredM=5;e.uncoveredM=1;}]){const v=await confirmedFixture();mutate(v);v.metering.after.expectedSHA256=await hashJSON(v.metering.after.review);await assert.rejects(compare(v));}
+});
+
+test('equal-area displaced native profile cannot confirm current room quantities',async()=>{
+ const x=await confirmedFixture(),entry=x.metering.after,review=entry.review;
+ const ring=review.rings.I,coverage=review.edgeCoverage.profiles.I;
+ ring.verticesM=ring.verticesM.map(([u,v])=>[u+.5,v]);
+ coverage.edges.forEach((e,i)=>{e.startM=ring.verticesM[i];e.endM=ring.verticesM[(i+1)%ring.verticesM.length];});
+ entry.expectedSHA256=await hashJSON(review);
+ const r=await compare(x);assert.equal(r.after.metering.profileMatched,false);assert.equal(r.after.metering.confirmationBlocked,true);
+ close(r.after.metering.areaM2,r.after.roomAreaM2);close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+});
+test('authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation',async()=>{
+ for(const kind of ['equivalent','missing','hole','wrong-shape']){
+   const x=await confirmedFixture();
+   for(const p of [x.beforeProject,x.afterProject]){
+     const r=p.bim.authoring.rooms[0];
+     if(kind==='equivalent')r.profile=[[6,4.1],[6,.1],[3,.1],[0,.1],[0,4.1]];
+     if(kind==='missing')delete r.profile;
+     if(kind==='hole')r.holes=[[[1,1],[2,1],[2,2],[1,2]]];
+     if(kind==='wrong-shape')r.profile=[[0,0],[8,0],[8,3],[0,3]];
+   }
+   x.beforeCoordination.projectSHA256=await hashJSON(x.beforeProject);x.afterCoordination.projectSHA256=await hashJSON(x.afterProject);await pin(x);
+   if(kind==='equivalent'){x.metering.before.physicalBoundary.projectSHA256=x.beforeCoordination.projectSHA256;x.metering.after.physicalBoundary.projectSHA256=x.afterCoordination.projectSHA256;}
+   const r=await compare(x);assert.equal(r.before.metering.profileMatched,kind==='equivalent');assert.equal(r.after.metering.confirmationBlocked,kind!=='equivalent');
+   close(r.netFaceDeltaM2,-.6);
+   x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
+   if(kind==='equivalent')close((await compare(x)).budget.totalDelta,-18);
+   else await assert.rejects(compare(x),/resolved metering/);
+ }
+});
+
+async function distinctFixture(){
+ const x=await confirmedFixture();
+ for(const side of ['before','after']){
+   const verticesM=[[0,.2],[7,.2],[7,4.2],[0,4.2]],m=x.metering[side].review;
+   Object.assign(x.nativeReview[side],{netAreaM2:28,roomRingM:[...verticesM,verticesM[0]],holes:[]});
+   m.rings.R={verticesM,areaM2:28,perimeterM:22};
+   m.profileDifference.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:4,symmetricDifferenceM2:4};
+   x.metering[side].expectedSHA256=await hashJSON(m);
+ }
+ return pin(x);
+}
+test('distinct source-paired area conventions allow candidate finish only, never quantity confirmation',async()=>{
+ const x=await distinctFixture(),r=await compare(x);
+ for(const s of [r.before,r.after]){assert.equal(s.metering.profileMatched,true);assert.equal(s.metering.confirmationBlocked,true);close(s.metering.distinctAreaBasis.netMinusNativeM2,-4);}
+ close(r.netFaceDeltaM2,-.6);assert.equal(r.budget.totalDelta,null);assert.equal(r.engineeringApproved,false);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+});
+test('distinct area convention rejects missing, shifted, holed, nonconserving or mixed revision evidence',async()=>{
+ for(const mutate of [
+   x=>{delete x.metering;},
+   x=>{x.metering.after.review.rings.R.verticesM=x.metering.after.review.rings.R.verticesM.map(([a,b])=>[a+1,b]);},
+   x=>{x.nativeReview.after.roomRingM=x.nativeReview.after.roomRingM.map(([a,b])=>[a+1,b]);},
+   x=>{x.nativeReview.after.holes=[[[1,1],[2,1],[2,2],[1,2]]];},
+   x=>{x.metering.after.review.profileDifference.geometricDifference.commonAreaM2=23;},
+   x=>{x.nativeReview.after.netAreaM2=24;},
+   x=>{const r=x.metering.after.review.rings.R;r.verticesM=r.verticesM.map(([a,b])=>[a+1,b]);x.nativeReview.after.roomRingM=[...r.verticesM,r.verticesM[0]];}
+ ]){const x=await distinctFixture();mutate(x);if(x.metering)for(const side of ['before','after'])x.metering[side].expectedSHA256=await hashJSON(x.metering[side].review);await pin(x);await assert.rejects(compare(x),/room area evidence mismatch|distinct native room profile changed/);}
+});
+
+test('candidate delta is unknown with no comparable priced roles; explicit zero is distinct from missing',async()=>{
+ const x=await fixture();x.finish.rates={wall:null,skirting:null,reveal:null};
+ const r=await compare(x);
+ assert.ok(r.before.finish.quantities.every(q=>q.areaM2>0));
+ assert.ok(r.after.finish.quantities.every(q=>q.areaM2>0));
+ assert.equal(r.candidateBudget.knownSubtotalDelta,null);
+ assert.equal(r.candidateBudget.totalDelta,null);
+ assert.deepEqual(r.candidateBudget.unknownRoles,['wall','skirting','reveal']);
+ assert.ok(r.quantities.every(q=>q.candidateAmountDelta===null));
+ close(r.netFaceDeltaM2,-.6);
+ x.finish.rates.wall=quote(0);
+ const z=await compare(x);
+ assert.equal(z.candidateBudget.knownSubtotalDelta,0);
+ assert.equal(z.candidateBudget.totalDelta,null);
+ assert.deepEqual(z.candidateBudget.unknownRoles,['skirting','reveal']);
+ x.finish.rates.wall=quote(50);
+ const p=await compare(x);close(p.candidateBudget.knownSubtotalDelta,-30);
+ assert.equal(p.candidateBudget.totalDelta,null);
+ assert.deepEqual(p.candidateBudget.unknownRoles,['skirting','reveal']);
+ assert.equal(p.budget.totalDelta,null);
+});
+
+test('replayed roles do not allow a fully covered symbol-only edge to confirm quantity',async()=>{
+ const x=await confirmedFixture(),m=x.metering.after,c=m.review.edgeCoverage.profiles.I,e=c.edges[0];
+ edgeRoles(e,0,e.lengthM);summarizeRoles(c);m.expectedSHA256=await hashJSON(m.review);m.physicalBoundary.reviewSHA256=m.expectedSHA256;
+ const r=await compare(x);close(r.after.metering.coveredM,20);close(r.after.metering.roleLengthsM.openingFrameOnly,6);assert.equal(r.after.metering.confirmationBlocked,true);close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ delete x.confirmations;e.rolePartition.openingFrameOnly.lengthM=5;m.expectedSHA256=await hashJSON(m.review);await assert.rejects(compare(x),/role partition mismatch/);
+});
+test('complete candidate wall roles need a pinned physical face receipt',async()=>{
+ for(const kind of ['missing','stale','wrong-host','wrong-side','wrong-edge','wrong-handle','legacy']){
+  const x=await confirmedFixture(),m=x.metering.after;
+  if(kind==='missing')delete m.physicalBoundary;
+  if(kind==='stale')m.physicalBoundary.projectSHA256='0'.repeat(64);
+  if(kind==='wrong-host')m.physicalBoundary.wallId='foreign';
+  if(kind==='wrong-side')m.physicalBoundary.side='right';
+  if(kind==='wrong-edge')m.physicalBoundary.hostEdgeIndex=1;
+  if(kind==='wrong-handle')m.physicalBoundary.edges[0].handles=['fake'];
+  if(kind==='legacy'){const c=m.review.edgeCoverage.profiles.I;delete c.rolePartitionLengthsM;c.edges.forEach(e=>delete e.rolePartition);m.expectedSHA256=await hashJSON(m.review);}
+  const r=await compare(x);assert.equal(r.after.metering.confirmationBlocked,true);close(r.netFaceDeltaM2,-.6);
+  x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ }
+ const x=await confirmedFixture(),r=await compare(x);assert.equal(r.before.metering.physicalBoundary.state,'caller-verified-source-receipt');assert.deepEqual(r.before.metering.physicalBoundary.hostFaceM,[[0,.1],[6,.1]]);
+});

@@ -1,0 +1,394 @@
+{
+  "workPackage": "WP-015",
+  "relatedWorkPackage": "WP-016",
+  "requirements": [
+    "REQ-006",
+    "REQ-021",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "base": "175b47d8f40f6b29903b7bc673ebc2ebeafcb3db",
+  "branch": "agent/bim-cad/window-finish-revision-20261220",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7880870949",
+  "dependencies": {
+    "nativeReview": "review-window-revision.py (#522)",
+    "coordination": "room-coordination/index.json (#526)",
+    "wallFinishDetailBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+    "productionDataBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "scope": "Selected fixed-height axis-aligned untyped authored wall, start-anchored openings, one verified room side, common explicitly sourced translation. Public synthetic adapter inputs only.",
+  "entry": "compareWindowFinishRevision(input) exported from dist/core/interiors/window-finish-revision.js",
+  "input": "Before/after normalized projects, before/after roomCoordination and #522 native window review with independently supplied canonical SHA256 pins, explicit translation and source, same finish bands and reveal depths (m), rates (currency/m2) or null. Caller must independently replay native CAD and verify coordination archives before invoking.",
+  "output": "Version-bound candidate patches in world metres, selected-side area quantities (m2), before/after known subtotal and null-preserving total difference, invalidation list. No automatic admission, actual receipt or final cost.",
+  "local": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "testMethods": 4,
+    "passed": 4,
+    "negativeCases": 13,
+    "failed": 0,
+    "elapsedMs": 209.742535,
+    "blobs": {
+      "dist/core/interiors/window-finish-revision.js": "fc7c46794a43875fa97dd28b8ba6c350668e376d",
+      "tests/interiors/window-finish-revision.test.mjs": "6aeb638a577472972be07e352120cf307a524cb5"
+    },
+    "execution": "Actual production adapter and existing exact wall finish and production-data modules ran in Node. Existing two dependencies copied byte-for-byte from fixed base and verified with git hash-object. Actual synthetic JSON model saved and reopened. Input receipts are synthetic interface data only, not actual native replay or execution of createProductionDelivery."
+  },
+  "reference": {
+    "windowWidthM": [
+      1,
+      1.5
+    ],
+    "heightM": 1.2,
+    "openingDeductionDeltaM2": 0.6,
+    "wallFaceDeltaM2": -0.6,
+    "skirtingDeltaM2": 0,
+    "revealDeltaM2": 0.06,
+    "knownSubtotalDeltaCNY": -30,
+    "totalDeltaMissingRate": null,
+    "totalDeltaWithExplicitSyntheticRatesCNY": -18,
+    "clippedBandDeductionDeltaM2": 0.3,
+    "clippedRevealDeltaM2": 0.03,
+    "checks": "Independent patch cross products, unchanged door patches, unchanged room area, immutable input JSON; wrong span, foreign identity, stale pins, unresolved source and unrelated edits rejected."
+  },
+  "initialFailure": "Initial local negative test incorrectly re-pinned a mutated project digest by overwriting it. Test corrected to retain foreign identity; subsequent all four passed. No threshold lowered.",
+  "notRun": [
+    "Full checkout: git ls-remote DNS failure exit 128",
+    "Existing standalone wall-finish test file and complete planning/CI not locally run",
+    "Native source replay, real roomCoordination archive generation and external CAD/IFC receiving not executed in this batch"
+  ],
+  "integration": "Integration owner binds both independently replayed source receipts, verified roomCoordination and optional metering witnesses (#534), and registers nested tests if absent from root. No shared change; this adapter does not consume edgeCoverage, nor select a measurement convention. Unsupported typed/sloped/level-height wall, alternate anchors or mixed changes remain rejected. Only explicit finish geometry and synthetic fixed rates; no private project data.",
+  "scenarioAcceptance": false,
+  "engineeringApproved": false,
+  "followup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7882308756",
+    "parent": "e75be2b333a083d1969897f7353463043176020f",
+    "currentMain": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+    "scope": "candidate estimate separated from evidence-gated selected-side budget; only exact before/after matched role pairs, source-confirmed room status and explicit quantity/rate confirmation sources, zero not substituted for missing evidence",
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "local": {
+      "execution": "Exact fetched existing production-data and wall-finish-detail and patched adapter evaluated in JS isolate with JSON clone, UTF8 and SHA256 compatibility implementation (known SHA256 abc vector passed); five non-filesystem test methods executed; Node and filesystem method/full CI not run here",
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost"
+      ],
+      "failed": 0
+    },
+    "confirmationInput": "Optional confirmations array, each {basisSHA256, quantity:{state:'confirmed',source}|null, rate:{state:'confirmed',source}|null}. Obtain keys from first candidate calculation, independently verify confirmation evidence externally, then re-run. No signature verification; provisional geometry may not be confirmed; null rates may not be confirmed; stale or duplicate receipts rejected. Each basis binds exact project, coordination, source, native review, geometry status, frame, full finish and role.",
+    "output": "candidateBudget and candidateAmountDelta explicitly candidate; budget and amountDelta only matched role pairs with both confirmations. All missing remains null. No final engineering approval or quantity eligibility. No metering witness integration yet.",
+    "ciFailure": "Run 50593565767 planning checked old event base 175b47d against merge tree on 42a0d29 and listed three structural paths outside scope; shared root registration retained, integration owner refreshes exact base. No unrelated scope declaration or gate changes."
+  },
+  "meteringFollowup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7885411003",
+    "parent": "a2bda53c483259d19ae4559226314b832faab7d8",
+    "currentMain": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "dependency": "#534 bcbd321609b7db889e14230eb1bd3933c6d1153f native-metering-review/1; #539 optional insertWitnesses",
+    "input": "Optional metering {before,after}: each {review,expectedSHA256,roomId,levelId,frameId,convention:'inner'|'return',selectionSource}; exact canonical pin, same explicit convention, same native source revision, metres. Caller independently replays both native reviews and verifies selection/frame and source evidence.",
+    "output": "Per-side metering state, selected ring, source digest, candidate geometric difference and text/gap evidence; no metering or unresolved evidence blocks quantity confirmations, candidate estimates remain; exact metering basis changes invalidate budget confirmation. No approval, no authenticated signature, no new shared contract.",
+    "verification": {
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+        "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+        "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity"
+      ],
+      "failed": [],
+      "method": "Exact fetched production dependencies and patched production source executed in JS isolate, UTF-8/JSON clone and SHA256 compatibility (abc known vector passed); fixture receipts synthetic interface values only; filesystem method, actual CAD replay and full CI not executed."
+    },
+    "notRun": [
+      "Node filesystem regression",
+      "real #534/#539 replay to #537",
+      "shared production archive",
+      "private actual project and receiving"
+    ],
+    "ci": "50611777173 planning failed and verify skipped; owner handles exact base and registration."
+  },
+  "profileIdentityFollowup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7886302754",
+    "parent": "43962cead80172f7ea491d6da638ceff15bb7189",
+    "currentMain": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "scope": "Compare selected native ring to normalized authored room profile in same building-local coordinate frame as aperture replay. Explicit translation, cyclic order/reversal and redundant collinear subdivisions accepted; equal area is insufficient. Missing, displaced, wrong-shape or holed profiles remain candidate-only; no auto measurement approval.",
+    "verification": {
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+        "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+        "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity",
+        "equal-area displaced native profile cannot confirm current room quantities",
+        "authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation"
+      ],
+      "failed": [],
+      "method": "Exact remote existing production sources, patched adapter and non-filesystem test methods executed in JS isolate; UTF-8/JSON clone/hash/assert compatibility; SHA1 and SHA256 abc vectors and all five original Git blobs verified. Synthetic receipt-shaped fixture, not actual CAD or normalized archive execution."
+    },
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "notRun": [
+      "Node filesystem regression",
+      "complete planning/CI",
+      "actual native CAD replay and roomCoordination archive",
+      "private case and independent CAD/IFC client"
+    ],
+    "ci": "50616497065 platform-plan failed, job 156184388233: nine structural paths outside declared scopes; verify skipped. Main push run 50615863113 success. Integration owner handles exact base."
+  },
+  "nativeArchiveReplay20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7890048628",
+    "parent": "16c87a2958fdc267ecf28fde67309b5c61eea7bc",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "combinedDependencies": [
+      {
+        "pr": 534,
+        "head": "eb39502c4494d73e955e84d697442bdd45582613",
+        "artifact": 17372286989,
+        "ci": 50640936175
+      },
+      {
+        "pr": 546,
+        "head": "ea5e8b67fc4a71b658b535b1d893377c82900548",
+        "artifact": 17371659262,
+        "ci": 50640671113
+      },
+      {
+        "pr": 537,
+        "head": "16c87a2958fdc267ecf28fde67309b5c61eea7bc",
+        "artifact": 17368140963,
+        "ci": 50628375274
+      }
+    ],
+    "scope": "Independent public synthetic only. Exact source blobs recovered from GitHub Actions workbench archives; source patch and replay executed in real Node/Python, not receipt mocks. The #522 native room ring differs from the normalized BIM net profile. Require both actual source profiles to match geometrically, conserve area, preserve before/after identity and block quantity confirmation until independent boundary-role confirmation. No inferred boundary from area annotation.",
+    "verification": {
+      "nativeSuites": {
+        "passed": 16,
+        "failed": 0
+      },
+      "finishSuite": {
+        "passed": 12,
+        "failed": 0
+      },
+      "jointReplay": "passed",
+      "oldFailure": "Window finish: room area evidence mismatch (native 20 m2, authored net 18.24 m2). Old rejection preserved absent independently matched distinct profiles.",
+      "results": {
+        "nativeWindowWidthM": [
+          1,
+          1.375
+        ],
+        "heightM": 1.5,
+        "nativeRingAreaM2": 20,
+        "authoredNetAreaM2": 18.24,
+        "geometricSymmetricDifferenceM2": 1.76,
+        "selectedPerimeterM": 17.2,
+        "uncoveredM": 0,
+        "wallFinishDeltaM2": -0.5625,
+        "revealDeltaM2": 0.045,
+        "skirtingDeltaM2": 0,
+        "candidateKnownSubtotalDeltaCNY": -28.125,
+        "candidateTotalDelta": null,
+        "confirmedTotalDelta": null,
+        "roomCoordinationFilesPerArchive": 7,
+        "engineeringApproved": false
+      },
+      "independent": "Shapely polygon symmetric difference; Node SHA256 of each real coordination output; original DXF bytes unchanged; stale/missing/mixed/shifted/holed/nonconserving evidence rejected.",
+      "commands": [
+        "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_native_*.py' -v (selected exact native test files)",
+        "node --test tests/interiors/window-finish-revision.test.mjs",
+        "python docs/work-packages/WP-015/window-finish-native-replay-20261221.py /tmp/new-public-replay-directory"
+      ],
+      "outputs": [
+        "native.json",
+        "before.dxf",
+        "after.dxf",
+        "before-project.json",
+        "after-project.json",
+        "before-delivery.zip",
+        "after-delivery.zip",
+        "finish.json"
+      ],
+      "blobs": [
+        {
+          "path": "dist/core/interiors/window-finish-revision.js",
+          "sha": "009ebcc0d588fcb84437c4804526b260551cd84d"
+        },
+        {
+          "path": "tests/interiors/window-finish-revision.test.mjs",
+          "sha": "9fe0d27a682e071cf9a87c6bc38e3ec2439b4ceb"
+        },
+        {
+          "path": "docs/work-packages/WP-015/window-finish-native-replay-20261221.py",
+          "sha": "23f25a438e08b01db85c86500cf89d1400a2ee39"
+        }
+      ]
+    },
+    "limits": [
+      "Combined source overlay, not a single merged main checkout. Native git DNS exit 128; no full planning rerun on this candidate.",
+      "Actual roomCoordination archives generated; finish.json is a separate downstream result, not yet part of the shared archive manifest.",
+      "No private case, whole-building solve, CAD/IFC external client roundtrip or professional approval.",
+      "Integration owner registers shared archive task and reruns exact integrated CI; no merge or deployment by specialist."
+    ]
+  },
+  "candidateBudgetCoverage20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7891803024",
+    "parent": "4c125b7879ab4766725b46898057d9b9d6fcc0e1",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "previousCI": {
+      "run": 50653574794,
+      "conclusion": "success",
+      "head": "4c125b7879ab4766725b46898057d9b9d6fcc0e1"
+    },
+    "scope": "Compare matched candidate amounts per role; no comparable priced role is null, not zero; genuine zero is retained. No change to geometry, confirmation, shared contract, or professional approval.",
+    "verification": {
+      "method": "Fetched exact wall-finish-detail.js and extracted candidateBudgetDifference plus existing one/need helpers from patched module. Executed actual geometry kernel on independent synthetic wall, door, window and 1 to 1.5 m width edit, height 1.2 m, in JavaScript isolate; independent arithmetic checks. Four kernel scenarios and one asymmetric role helper case passed. First isolated harness failed because need was not included; fixed harness only and reran.",
+      "kernelBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+      "sourceBlob": "7ba91e43c93fe102ea14e883381f594b32fb0df3",
+      "testBlob": "a0730a32c1d0f0bd536d8b4d1fc770188794a092",
+      "cases": [
+        {
+          "rates": "all absent, positive quantities",
+          "oldKnownSubtotalDelta": 0,
+          "newKnownSubtotalDelta": null,
+          "totalDelta": null,
+          "unknownRoles": [
+            "wall",
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "explicit zero wall rate",
+          "newKnownSubtotalDelta": 0,
+          "totalDelta": null,
+          "unknownRoles": [
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "wall 50 only",
+          "newKnownSubtotalDelta": -30,
+          "totalDelta": null,
+          "unknownRoles": [
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "all three synthetic prices",
+          "newKnownSubtotalDelta": -18,
+          "totalDelta": -18,
+          "unknownRoles": []
+        },
+        {
+          "rates": "asymmetric role availability, helper only",
+          "newKnownSubtotalDelta": 15,
+          "totalDelta": null,
+          "unknownRoles": [
+            "wall"
+          ]
+        }
+      ],
+      "wallDeltaM2": -0.6
+    },
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "notRun": [
+      "full Node regression and new CI pending",
+      "native archive replay on new head",
+      "shared manifest registration and private case"
+    ],
+    "engineeringApproved": false
+  },
+  "physicalBoundaryRoles20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7894554022",
+    "parent": "155c3a55bb7562ff8177c1f3b0faccd9acb573dc",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "nativeDependency": {
+      "pr": 534,
+      "head": "0fd3370d0f9c81df44fb1c4e547ad4d5c1b3b5fb",
+      "ci": 50673558719,
+      "conclusion": "success"
+    },
+    "scope": "Recompute role unions and partition from finite candidate witnesses; require independently sourced, exact-review/project physical face receipt with explicit per-edge wall/column handles, exact full straight thickness-offset host face. Missing/invalid receipts block confirmation only.",
+    "verification": {
+      "method": "Exact modified module and fetched production-data and wall-finish-detail executed with actual non-filesystem test callbacks in JS isolate, JSON clone and real SHA256 verified against abc reference. First candidate fixture with negative wall axis failed existing y1 domain validation; retained nonnegative wall axis and shifted explicit face instead.",
+      "productionDataBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "wallFinishBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+      "tests": [
+        {
+          "name": "explicit fixed rates produce a bounded delta rather than unknown total",
+          "passed": true
+        },
+        {
+          "name": "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+          "passed": true
+        },
+        {
+          "name": "clipped finish band uses actual clipped cut, not full native rectangle",
+          "passed": true
+        },
+        {
+          "name": "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+          "passed": true
+        },
+        {
+          "name": "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+          "passed": true
+        },
+        {
+          "name": "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+          "passed": true
+        },
+        {
+          "name": "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity",
+          "passed": true
+        },
+        {
+          "name": "equal-area displaced native profile cannot confirm current room quantities",
+          "passed": true
+        },
+        {
+          "name": "authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation",
+          "passed": true
+        },
+        {
+          "name": "distinct source-paired area conventions allow candidate finish only, never quantity confirmation",
+          "passed": true
+        },
+        {
+          "name": "distinct area convention rejects missing, shifted, holed, nonconserving or mixed revision evidence",
+          "passed": true
+        },
+        {
+          "name": "candidate delta is unknown with no comparable priced roles; explicit zero is distinct from missing",
+          "passed": true
+        },
+        {
+          "name": "replayed roles do not allow a fully covered symbol-only edge to confirm quantity",
+          "passed": true
+        },
+        {
+          "name": "complete candidate wall roles need a pinned physical face receipt",
+          "passed": true
+        }
+      ]
+    },
+    "limits": [
+      "Receipt is caller source assertion, not authenticated approval. Full straight face only; partial/mitered and frame-only cases unresolved. HATCH excluded.",
+      "Node filesystem regression, actual native archive replay, shared manifest registration and private receiving not executed in this round.",
+      "Native Git DNS exit 128; exact CI required. No merge/deploy."
+    ],
+    "engineeringApproved": false
+  }
+}
