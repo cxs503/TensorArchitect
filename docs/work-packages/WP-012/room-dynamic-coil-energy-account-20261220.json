@@ -1,0 +1,124 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-009"
+  ],
+  "date": "2026-12-20",
+  "scope": "public synthetic selected four-floor room electricity and explicit interval carbon accounting, not field measurements or whole building",
+  "mainBase": "601fbbc4cabcb61eb1ab1412db202be371c2d5f4",
+  "parent": "288eda07f27076c4b9c4f412d42e5268d0180bdf",
+  "previousCI": {
+    "run": 50556953990,
+    "requiredJobs": "5/5 success, publish skipped",
+    "validationArtifact": 17338150764,
+    "sha256": "dd1c852de3af5e9f2eb3cd76b99559860328f53ef90216fcc8ebe3b869722445",
+    "tap": {
+      "tests": 2906,
+      "pass": 2906,
+      "fail": 0
+    }
+  },
+  "sourceRecovery": {
+    "git": "fatal: unable to access 'https://github.com/cxs503/TensorArchitect.git/': Could not resolve host: github.com",
+    "workbenchArtifact": 17338200607,
+    "sha256": "0a31308721f403f5071449bdb4d09c5bebcb9fe605472ff690ed9ea55e72e9d7",
+    "cloudflareArtifact": 17337563103,
+    "cloudflareSHA256": "41c4ac7ca7c6154d39658452a8fb9899b6b7fd9ce74a4e53022f29734f632f5c",
+    "outerAndNestedZipCRC": "passed",
+    "verifiedBlobs": {
+      "dist/core/hvac/room-dynamic-moisture-service.js": "105fd554b30d10130f464856d699da80e9f980b2",
+      "dist/core/energy/room-dynamic-joint-service.js": "0931065c1ad8b97e3b59f5217b2d8abc28a39885",
+      "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "tests/hvac/room-condition-air-handoff.test.mjs": "0b90a1eceaf692683c015ec1d9d2b9d0f3c257b1"
+    }
+  },
+  "localRun": {
+    "node": "22.16.0",
+    "initialFailure": "ERR_MODULE_NOT_FOUND for dist/vendor/earcut.js; restored actual vendor bytes from CRC-verified asset archive",
+    "command": "node --test --test-name-pattern='dynamic coil energy' tests/hvac/room-condition-air-handoff.test.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 1930.674334,
+    "tapSHA256": "29815caf138f019a951d766d150aaccd4db5c2a2ab0cc0fc23878e88310ecec7",
+    "fullSpecialist": "unfiltered command timed out at 120 seconds; 10 completed passing subtests observed; no final TAP counts",
+    "planCheck": "local manifest passed, prChecked=false; no exact PR changed-file check claimed",
+    "planRender": "passed"
+  },
+  "changedFiles": [
+    {
+      "path": "dist/core/energy/room-dynamic-coil-energy-account.js",
+      "blob": "153a97130a1820ba664f191777a0856051a10a49",
+      "bytes": 8796
+    },
+    {
+      "path": "tests/hvac/room-condition-air-handoff.test.mjs",
+      "blob": "2cec38360c7e1e210cb3f78db2f14f9a51b84aef",
+      "deltaBytes": 5230,
+      "fullBytes": 85245
+    }
+  ],
+  "fixture": {
+    "selectedRooms": 4,
+    "buildingRooms": 44,
+    "selectedAreaM2": 232.00000000021274,
+    "hours": 4,
+    "lightingKW": 1,
+    "pvKW": 0.5,
+    "gridFactorKgCO2ePerKWh": 0.6,
+    "baselineDeviceElectricKWh": 26.509118324017738,
+    "baselineGridImportKWh": 28.50911832401774,
+    "baselineOperationalKgCO2e": 17.105470994410645,
+    "independentGridReference": "device kWh + 4*(1-0.5)",
+    "independentCarbonReference": "0.6 * grid import",
+    "electricityResidualKWh": 0,
+    "pvResidualKWh": 0,
+    "deratedDeviceElectricKWh": 20.001838743013302,
+    "deratedGridImportKWh": 22.001838743013305,
+    "deratedOperationalKgCO2e": 13.201103245807984,
+    "baselineHumidityMetRoomHours": 16,
+    "deratedHumidityMetRoomHours": 12,
+    "roomCSVBytes": 6983,
+    "hourCSVBytes": 1489
+  },
+  "negativeCases": {
+    "missingPhysicalGeneration": {
+      "knownRoomHours": 13,
+      "accountedHours": 1,
+      "knownGridImportKWh": 7.2544642893735745,
+      "completeGridImportKWh": null,
+      "unknownHumidityRoomHours": 3
+    },
+    "missingReheatEfficiency": {
+      "knownDeviceRoomHours": 12,
+      "accountedHours": 0,
+      "unknownHumidityRoomHours": 0,
+      "knownHeatingElectricKWh": 0.16,
+      "knownCoolingElectricKWh": 0.16,
+      "knownLatentElectricKWh": 19.641838743013306
+    },
+    "missingBaseHour": {
+      "accountedHours": 3,
+      "knownGridImportKWh": 21.42423364580302,
+      "completeCarbon": null
+    },
+    "rejections": [
+      "overlapping reserved other electricity",
+      "mismatched selected area",
+      "stale or altered receipt"
+    ]
+  },
+  "limitations": [
+    "Four-hour fixture only, no annual dynamic validation. Existing production JSON and thermal solver limits retained.",
+    "Dedicated equipment electricity posted directly in reserved other slot; separate service rows. No equipment-level verification of other supplied base loads; declared non-overlap required.",
+    "No actual full-building model, shared plant, installed layout, construction or professional acceptance. No savings claim if service differs."
+  ],
+  "engineeringApproved": false
+}
