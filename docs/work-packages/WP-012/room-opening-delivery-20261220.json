@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-20",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7878831224,
+  "base": "a06734563cdaa8660773cb4af623ccbf7a88725b",
+  "precedingPR": 519,
+  "baselineCI": {
+    "priorPR": [
+      50568773729,
+      "failure"
+    ],
+    "mainPush": [
+      50568916954,
+      "failure"
+    ],
+    "candidate": "exact CI required separately"
+  },
+  "scope": "Independent public synthetic validation. Two levels with one authored rectangular room each. Full-height walls are not inferred. One explicitly sourced steady period. Host face uses centre-line length times its actual modelled height. Opaque doors. Whole-window area U and effective SHGC. Irradiance prescribed per orientation, true north clockwise from local +Y. No external weather, standards or manufacturer validity claimed.",
+  "entry": {
+    "module": "dist/core/hvac/room-opening-delivery.js",
+    "minimum": "await buildRoomOpeningDelivery({project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),sourceRevision,rooms:[{spaceId}]})",
+    "verify": "await verifyRoomOpeningDelivery(input, receipt)",
+    "bindings": "Authored room boundary and courtyard edges resolve active external hosts. Detached profiles require explicit exteriorWallIds. Use whole-wall mappings only. Geometry source and confirmed:true are required for load use. Explicit reverse on detached wall component selects the outward normal for matched azimuth. Normalized type data overrides instance dimensions.",
+    "groups": "condition, room.geometry, room.envelope, room.design, room.use and room.terminal each require a source and confirmed:true to use supplied values. See openingFixture and generated input.json for exact properties. Optional terminal.coordination includes source and confirmed status, mountingLoadN, serviceClearanceM and a proposed wall reservation with wallId, offsetM, bottomM, widthM, heightM. Incomplete coordination keeps its own issues and does not suppress the thermal result.",
+    "units": "Building-local XY and distances m. Global origin includes storey elevation in m. Azimuth degrees clockwise from true north. Temperature °C, RH fraction, pressure Pa, U W/(m² K), incident irradiance W/m², effective SHGC fraction, loads W, moisture kg/s, supply and separate outdoor requirement m³/s. Occupancy is a count for the declared period.",
+    "outputs": "rooms, coverage, equipmentCSV, calculationJSON, sheets[].planSVG and systemSVG. Geometry-only preflight issues use field, owner and objectId. Global project and input hashes change with revisions. Per-room dependencySHA256 includes only local dependencies and the design condition.",
+    "fan": "After receipt verification, pass {batchInput:{project,...receipt.batchFields},batchReceipt:receipt.batchReceipt,fanConditions} to buildRoomConditionFanHandoff in dist/core/hvac/room-condition-fan-handoff.js. Require a complete sourced network and loss reviews. No heating/humidification sizing or unsourced discharge."
+  },
+  "commands": [
+    "mkdir -p /tmp/synthetic-opening && ROOM_OPENING_OUTPUT_DIR=/tmp/synthetic-opening node --test tests/hvac/room-condition-batch.test.mjs",
+    "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "runtime": "Node v24.24.0. Local source snapshot with target suite, room batch, project/authoring, production-data, psychrometrics and BIM schema files checked against Git blobs of the fixed base. Native remote transport failed TLS certificate validation. Used authorized GitHub connector for repository operations.",
+  "failuresRetained": [
+    "Initial suite 7 passed / 4 failed. createBuildingProject options rejected id. Assigned synthetic project ID to the draft before normalization.",
+    "Second suite 10 passed / 1 failed. The initial 3 m window expectation incorrectly exceeded rated 0.13 m³/s. Retained 3 m as an under-rating case, independently checked actual network insufficiency, added 3.5 m to exercise rating failure. No solver threshold or rated capacity changed."
+  ],
+  "verification": {
+    "registeredSuite": [
+      13,
+      13
+    ],
+    "withFanSuite": [
+      27,
+      27
+    ],
+    "tolerance": "Absolute or relative 1e-10 using max(1, |reference|)",
+    "reference": "[(26 × 3 − 3 − 2) × 0.5 + 3 × 2 + 2 × 1.5] × 10 + 3 × 0.4 × 350 + 6 × 75 + 150 = 1475 W. Maximum of explicit floor and independent steady sensible and humidity-ratio dry-air balances. Independently reduce quadratic parallel ducts 7000 and 7003 with series 5 at 100 Pa. Confirm interface residual, branch flow and mass closure.",
+    "base": {
+      "areaM2": 37.44,
+      "windowWidthM": 2,
+      "loadW": 1475,
+      "moistureKgS": 0.00008,
+      "expectedM3S": 0.10826617107894701,
+      "computedM3S": 0.10826617107894704,
+      "separateMinimumOutdoorM3S": 0.031488,
+      "networkM3S": 0.23867946352937994,
+      "firstBranchM3S": 0.11935251542531275
+    },
+    "revision1": {
+      "widthM": 3,
+      "loadW": 1707.5,
+      "demandM3S": 0.12533185567274716,
+      "terminalRatedM3S": 0.13,
+      "actualNetwork": "requires-correction",
+      "otherRoom": "pass-given-inputs",
+      "proposedWallPenetration": "overlapping-opening, withheld"
+    },
+    "revision2": {
+      "widthM": 3.5,
+      "loadW": 1823.75,
+      "demandM3S": 0.1338646979696472,
+      "terminalHandoff": "withheld as undersized",
+      "otherRoom": "exact row unchanged"
+    },
+    "isolation": [
+      "Missing geometry confirmation, opening U, source dimensions, outdoor orientation mismatch, occupancy or supply",
+      "Foreign host and component, outside terminal, altered schedule, drawing and calculation data, stale project, new source revision or batch",
+      "Partial geometry retains measured quantities and explicit unmet dependencies. No whole-building totals from incomplete service."
+    ],
+    "independentReadback": "Python standard library parsed both SVG documents, CSV and JSON. Project and input hashes, terminal ID, two rows and 1475 W checked."
+  },
+  "limits": "Existing suite already imported in tests/mep-system-design.test.mjs. Shared tool registration remains with the integration owner. Review geometry, separate ventilation requirement and fan-only operating point do not establish annual, full thermal, structural, installation, approval or commissioning results.",
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "artifactReadback": {
+    "input.json": {
+      "bytes": 8488,
+      "sha256": "42ff4fb3066320f18616f31fd8bf07ecbab40c308a13c47e870ad9265a2d0f91"
+    },
+    "equipment.csv": {
+      "bytes": 935,
+      "sha256": "1dea664c6f116f1106dacc227a0854963f3e2355aa90f03cd028423959317aa5"
+    },
+    "calculation.json": {
+      "bytes": 14000,
+      "sha256": "a8f3f61bbdccf2cd32806501c282684cf2a811058f24583250dcda6528a859d6"
+    },
+    "plan.svg": {
+      "bytes": 1221,
+      "sha256": "6ff0a552a1542d58b59e6e98251a3cfdc8719f27aa918d327360a4f516984242"
+    },
+    "system.svg": {
+      "bytes": 1576,
+      "sha256": "60dce1bdf61ca3f9d3e192e49d59fc8007f4cf8b7ac286f78df3fb0a85edc256"
+    }
+  }
+}
