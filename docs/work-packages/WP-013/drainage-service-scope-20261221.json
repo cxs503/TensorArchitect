@@ -1,0 +1,58 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "date": "2026-12-21",
+  "scope": "Independent public synthetic two-floor drainage scope replay, no project data",
+  "base": "74abf98dcd423707d15b728883552d34d567079a",
+  "testedSourceCommit": "cd919ae8ce2bc61c03cf9462d0cbac0be2bdf0fa",
+  "sourceBlob": "1875c83f708d218465499c46be8c8d3b0a13905f",
+  "testScriptBlob": "90af9691a873c663c67fe06c13e2439fdae00132",
+  "priorArtifact": {
+    "id": 17380558832,
+    "sha256": "7e7acb9228b5cf89bee41e92bf2f9d46b77b20da9fad979269e268931d88c085"
+  },
+  "node": "v22.16.0",
+  "command": "node docs/work-packages/WP-013/drainage-service-scope-20261221.mjs",
+  "initialFailure": "Independent fixture initially omitted schemaVersion=2 when attaching BIM; normalization rejected it. Corrected fixture only, no relaxed checks.",
+  "execution": {
+    "exitCode": 0,
+    "baseline": {
+      "expectedPipeObjects": 8,
+      "declaredGravity": 2,
+      "excludedOther": 0,
+      "unknownService": 6,
+      "calculated": 2,
+      "capacityExceeded": 0,
+      "blocked": 6
+    },
+    "classified": {
+      "expectedPipeObjects": 8,
+      "declaredGravity": 2,
+      "excludedOther": 6,
+      "unknownService": 0,
+      "calculated": 2,
+      "capacityExceeded": 0,
+      "blocked": 0
+    },
+    "partial": {
+      "expectedPipeObjects": 8,
+      "declaredGravity": 2,
+      "excludedOther": 5,
+      "unknownService": 1,
+      "calculated": 2,
+      "capacityExceeded": 0,
+      "blocked": 1
+    },
+    "capacityM3s": 0.00012255930435750172,
+    "outletM3s": 2.4e-7,
+    "residual": 0,
+    "negativeCases": 4,
+    "staleRejected": true,
+    "ledgerUnchanged": true
+  },
+  "independentReference": "Manning half-full circular pipe D=0.028m, slope 0.02, n=0.013, absolute capacity tolerance 1e-12 m3/s; two sources each 1.2e-7 m3/s; unchanged topology ledger",
+  "limits": [
+    "Actual native isolated production drainage replay, not full root suite or new cooling archive regression executed locally.",
+    "Explicit declarations only; unknown remains blocked, no actual installation or approval.",
+    "No whole-building service scope, electrical, natural ventilation or shared archive integration."
+  ]
+}
