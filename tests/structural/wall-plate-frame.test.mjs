@@ -1648,4 +1648,38 @@ test('four-level calculation book RC replay: independent axial series, explicit 
   const q=structuredClone(book.replay);mutate(q);
   assert.throws(()=>summarizeBuildingRcCoverage(inv,q),/RC book|RC member|RC replay|RC actions/);
  }
+
+ const hoopReview={expectedReplaySHA256:book.replaySHA256,coverageMode:'selected-members-only',members:book.replay.members.map(m=>({
+  memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,
+  geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},
+  steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},
+  stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},
+  candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))}))};
+ const withHoops=await buildBuildingRcBook(coupled,inv,{...review,hoopReview});
+ assert.equal(withHoops.hoopCandidate.status,'partial-conditional-nominal-candidates');
+ assert.equal(withHoops.hoopCandidate.omittedMemberIds.length,30);
+ assert.equal(withHoops.hoopCandidate.replaySHA256,book.replaySHA256);
+ assert.equal(withHoops.quantityRelease,false);
+ assert.equal(withHoops.hoopCandidate.readyForConstruction,false);
+ assert.equal(withHoops.hoopCoverage.length,44);
+ assert.equal(withHoops.hoopCoverage.filter(o=>o.nominalMassKg===null).length,42);
+ assert.equal(withHoops.hoopCoverageCSV.trimEnd().split('\r\n').length,45);
+ let totalRings=0,totalMass=0;
+ for(const m of withHoops.hoopCandidate.members){
+  assert.equal(m.screened.cases.length,4);
+  const g=m.ring,L=2*((400-40-8)+(250-40-8))-8*(12+4)+2*Math.PI*(12+4);
+  const mass=L*Math.PI*4**2*7850/1e9;
+  near(g.nominalMassKg,mass,1e-8);
+  near(m.totalNominalMassKg,m.rings.length*mass,1e-8);
+  totalRings+=m.rings.length;totalMass+=m.totalNominalMassKg;
+ }
+ assert.equal(withHoops.hoopCSV.trimEnd().split('\r\n').length,totalRings+1);
+ const {rcBookSHA256:hoopBookSHA256,...hoopPayload}=withHoops;
+ assert.equal(hoopBookSHA256,await hashJSON(hoopPayload));
+ for(const mutate of [q=>delete q.coverageMode,q=>q.coverageMode='complete',q=>q.expectedReplaySHA256='0'.repeat(64),
+   q=>q.members.pop(),q=>q.members[0].memberId='unknown',q=>q.members[0].sectionSHA256='0'.repeat(64)]){
+   const q=structuredClone(hoopReview);mutate(q);
+   await assert.rejects(()=>buildBuildingRcBook(coupled,inv,{...review,hoopReview:q}));
+ }
+ console.log('BUILDING_PARTIAL_HOOPS '+JSON.stringify({totalRings,totalMass,omitted:withHoops.hoopCandidate.omittedMemberIds.length,coverage:withHoops.hoopCoverage.length,perMember:withHoops.hoopCandidate.members.map(m=>({id:m.memberId,rings:m.rings.length,mass:m.totalNominalMassKg})),bookSHA256:hoopBookSHA256}));
 });

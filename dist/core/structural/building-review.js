@@ -11,6 +11,7 @@ import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
 import {reviewGlobalWrench,summarizeStoreyCutReview} from './global-wrench-review.js';
 import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
+import {selectRcMultiSurfaceHoops,rcMultiSurfaceHoopCSV} from '../structural-detailing/rc-multi-surface-hoop-candidate.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -85,7 +86,7 @@ export function summarizeBuildingRcCoverage(structuralObjects,replay){
 }
 
 export async function buildBuildingRcBook(coupled,structuralObjects,review){
-  plain(review,['expectedCombinationResultSHA256','members'],'Building RC review');
+  plain(review,['expectedCombinationResultSHA256','members','hoopReview'],'Building RC review');
   if(!coupled||review.expectedCombinationResultSHA256!==coupled.combinationResultSHA256)fail('Stale or absent building RC combination result');
   const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,
     combinationRequest:coupled.combinationRequest,expectedCombinationInputSHA256:coupled.combinationInputSHA256,
@@ -98,9 +99,29 @@ export async function buildBuildingRcBook(coupled,structuralObjects,review){
   const actionsCSV=rcMultiSurfaceActionsCSV(replay);
   const coverageCSV=csv([['objectId','levelId','category','analysisId','status','actionCount','sectionId','materialId','sectionSHA256'],
     ...coverage.map(o=>[o.objectId,o.levelId,o.category,o.analysisId,o.status,o.actionCount,o.sectionId,o.materialId,o.sectionSHA256])]);
+  const replaySHA256=await hashJSON(replay);
+  let hoopOutput={};
+  if(Object.hasOwn(review,'hoopReview')){
+    const q=plain(review.hoopReview,['expectedReplaySHA256','members','coverageMode'],'Building hoop review');
+    if(q.expectedReplaySHA256!==replaySHA256)fail('Stale building hoop replay result');
+    const hoopCandidate=await selectRcMultiSurfaceHoops({format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,
+      replayRequest,expectedReplaySHA256:replaySHA256,members:q.members,
+      ...(Object.hasOwn(q,'coverageMode')?{coverageMode:q.coverageMode}:{})});
+    const selected=new Map(hoopCandidate.members.map(m=>[m.memberId,m]));
+    const hoopCoverage=coverage.map(o=>{
+      const m=['beam','column'].includes(o.category)?selected.get(o.analysisId):null;
+      if(m&&m.objectId!==o.objectId)fail('Hoop coverage host mismatch');
+      return {objectId:o.objectId,levelId:o.levelId,category:o.category,analysisId:o.analysisId,
+        status:m?m.status:o.status,ringCount:m?m.rings.length:null,
+        nominalMassKg:m&&m.status==='conditional-nominal-candidate'?m.totalNominalMassKg:null};
+    });
+    hoopOutput={hoopCandidate,hoopCSV:rcMultiSurfaceHoopCSV(hoopCandidate),hoopCoverage,
+      hoopCoverageCSV:csv([['objectId','levelId','category','analysisId','status','ringCount','nominalMassKg'],
+        ...hoopCoverage.map(o=>[o.objectId,o.levelId,o.category,o.analysisId,o.status,o.ringCount,o.nominalMassKg])])};
+  }
   const payload={sourceRevision:replay.sourceRevision,projectSHA256:replay.sourceModelSHA256,
     combinationResultSHA256:replay.combinationResultSHA256,replayRequestSHA256:await hashJSON(replayRequest),
-    replaySHA256:await hashJSON(replay),replay,coverage,actionsCSV,coverageCSV,
+    replaySHA256,replay,coverage,actionsCSV,coverageCSV,...hoopOutput,
     engineeringApproved:false,readyForConstruction:false,regulatoryComplianceChecked:false,quantityRelease:false};
   return {...payload,rcBookSHA256:await hashJSON(payload)};
 }

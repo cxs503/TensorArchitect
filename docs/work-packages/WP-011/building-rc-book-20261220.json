@@ -80,5 +80,34 @@
     "correctedTestBlob": "09c8d39bc8a7c3c8d105405a1d4f6451c0d38043",
     "verification": "V8 parser of test body after removing static imports (no test execution): original rejects duplicate book; corrected parses successfully. Exact corrected test bytes read back. Native complete CI and structural numeric execution remain pending.",
     "engineeringApproved": false
+  },
+  "partialHoopExtension": {
+    "date": "2026-12-20",
+    "parent": "93ac25d745a47a3556612a7d3b082feccf38ff65",
+    "baseMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "scope": "Optional same-version RC book -> selected-member nominal closed hoop screening and full object coverage; strict complete coverage default preserved.",
+    "execution": {
+      "syntax": "Changed two production modules and existing registered test parse in V8 after removing only static imports and export declarations.",
+      "coverageGate": {
+        "accepted": 2,
+        "rejected": 6,
+        "scope": "Exact changed gate fragment with unchanged production validators and independent synthetic ID fixtures, not a coupled solve."
+      },
+      "independentNominalScreen": {
+        "source": "Actual unchanged rc-closed-hoop-geometry.js, rc-link-stations.js and rc-closed-hoop-shear-torsion.js on independent explicit 3m synthetic member; independent closed form comparisons, not the four-storey member results.",
+        "checks": 3,
+        "nominalMassPerRingKg": 0.42636027055391884,
+        "governingDemandNPerMm": 5.241126005794071,
+        "selected": "P300",
+        "ringCount": 11,
+        "effectivePitchUm": 294000,
+        "nominalMassKg": 4.689962976093107
+      },
+      "fullReplay": "Attempted exact module loader exceeded connector call limit before completing; no new coupled replay claimed. Extended existing four-storey test pending native CI."
+    },
+    "limitations": [
+      "Nominal rounded hoop geometry and conditional truss screen, not a cage, longitudinal clearance, hooks, anchorage, concrete strut, ultimate capacity, code compliance or quantity release.",
+      "Missing mappings retained with null mass, no private project or actual opening change."
+    ]
   }
 }
