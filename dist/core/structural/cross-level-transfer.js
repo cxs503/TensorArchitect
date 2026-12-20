@@ -181,7 +181,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   }
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
-    const candidates=[],unique=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
+    const candidates=[],unique=[],projectionChecks=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
     for(const p of sourcePairs){
       if(p.levelId!==lowerLevel?.id)continue;
       const parts=[];
@@ -189,6 +189,9 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         if(++sourceChecks>250000||parts.length>=2048){incomplete=true;continue}
         const c=clip(s,u);if(c)parts.push(c);
       }
+      projectionChecks.push({pairId:p.id,levelId:p.levelId,sourceFrameId:p.frameId,
+        status:!upperRects.length?'upper-footprint-unavailable':parts.length?'overlap-geometry-only':'no-positive-area-overlap',
+        intersectionM2:upperRects.length?unionArea(parts):null,physicalTransferVerified:false,solverEligible:false});
       if(!parts.length)continue;
       const ids=[],mappedParts=[];
       for(const w of below){
@@ -216,7 +219,9 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       candidates.push({pairId:p.id,levelId:p.levelId,sourceFrameId:p.frameId,intersectionM2:total,overlappingCurrentWallIds:ids,mappedFaceOverlapM2:mapped,competingPairIds:p.competingPairIds,status,objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
     }
     if(incomplete)for(const c of candidates){c.intersectionM2=null;c.mappedFaceOverlapM2=null;c.status='coverage-incomplete';}
-    return {sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
+    // Never present a zero-overlap conclusion from a truncated comparison.
+    if(incomplete&&upperRects.length)for(const c of projectionChecks){c.status='coverage-incomplete';c.intersectionM2=null;}
+    return {sourceWallProjectionChecks:projectionChecks,sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
   };
   const result=[];let comparisons=0,omitted=0,stripChecks=0;
   for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){
