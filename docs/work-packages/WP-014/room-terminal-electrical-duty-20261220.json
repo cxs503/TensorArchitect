@@ -1,0 +1,151 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "date": "2026-12-20",
+  "wp": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7886366419",
+  "base": "2c1ae51d33a3669b289602c81c7de15534009750",
+  "scope": "Independent public synthetic two-level BIM; distinct mechanical and electrical equipment representations with explicit source binding; normal balanced radial load and existing protection review. No private data.",
+  "sourceArchive": {
+    "artifactId": 17361983727,
+    "runId": 50615863113,
+    "outerSHA256": "948c2e2554604ea9d6039eb3ed7ab374a3baf4a8fe0340d96fd855f3c34c6894",
+    "sourceZipSHA256": "5964849a367bcc976f04234b511f872f7c9497fb04292583d39ffcf9c080189b",
+    "outerAndInnerCRC": "pass",
+    "limitation": "Prior main workbench, nine key dependency/test blobs checked against current main; not exact full current checkout. Vendor earcut missing in inner source archive, restored actual files from outer workbench."
+  },
+  "blobs": {
+    "dist/core/electrical/room-terminal-electrical-duty.js": "ffcc1bec8449e9a928c0ba73bfe93de26f97797b",
+    "tests/electrical/radial-load-route-delivery.test.mjs": "c09111c56af88df14ad8a999406abe41f61a4292",
+    "dist/core/hvac/room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+    "dist/core/electrical/radial-load-route-delivery.js": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+    "dist/core/electrical/radial-route-delivery.js": "f7769fe817406447e1159cf1fe6ee6dcbac3be4f",
+    "dist/core/electrical/radial-pq-network.js": "dfe546df11767692334697210ec85665adda7be5",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/hvac/room-thermal-terminal-service.js": "caa2e8c3ee074cf105de7b92f3f6f88f08193edf",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "original tests/electrical/radial-load-route-delivery.test.mjs": "8606220e10f243807d93b210ea0ca3d17537f212",
+    "tests/hvac/room-condition-batch.test.mjs": "164c523c8866bb3fa811e8b6a5fc5e00c6d5a0b0"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs",
+    "firstFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js, no test assertions executed; restored original workbench vendor files, not a substitute.",
+    "initialPass": 19,
+    "final": {
+      "pass": 20,
+      "fail": 0,
+      "durationMs": 1591.823473,
+      "newTests": 3
+    },
+    "planCheck": "pass (no PR file scope check)",
+    "planRenderCheck": "pass",
+    "fullCurrentCI": "not executed"
+  },
+  "input": {
+    "terminalElectricalDuty": "explicit W and var; not derived from thermal demand",
+    "initialP_W": [
+      5000,
+      7000
+    ],
+    "revisedP_W": [
+      6000,
+      7000
+    ],
+    "Q_var": [
+      0,
+      0
+    ],
+    "sendingLineV": 400,
+    "impedanceOhmPerPhase": [
+      [
+        0.02,
+        0.002
+      ],
+      [
+        0.04,
+        0.002
+      ]
+    ],
+    "background": "explicit zero, excludes selected terminal",
+    "windowWidthM": [
+      2,
+      3
+    ]
+  },
+  "results": {
+    "initial": {
+      "roomSensibleDemandW": 1455,
+      "loadW": 12000,
+      "sourceW": 12030.42163241467,
+      "sourceCurrentA": 17.36441827280791,
+      "nodeLineVoltageV": [
+        399.3984713015354,
+        398.6961806124238
+      ],
+      "lossW": 30.421632414675457,
+      "balanceResidualW": -6.30961949354969e-12,
+      "terminalCSVBytes": 819,
+      "normalStatus": "pass-given-inputs",
+      "protectionChecksPassed": false
+    },
+    "revision": {
+      "roomSensibleDemandW": 1687.5,
+      "loadW": 13000,
+      "sourceW": 13033.567596055434,
+      "sourceCurrentA": 18.81233481594414,
+      "nodeLineVoltageV": [
+        399.34831321462735,
+        398.64593400616644
+      ],
+      "lossW": 33.56759605544318
+    },
+    "reference": {
+      "method": "Independent Python complex backward-forward fixed-point sweep (phase V = 400/sqrt(3); I2=conj(P2/(3 V2)); I1=conj(P1/(3 V1))+I2; update V1=Vs-Z1 I1, V2=V1-Z2 I2), threshold 1e-13 V, 6 iterations each",
+      "initial": [
+        399.3984713015353,
+        398.69618061242363,
+        17.364418272807914,
+        10.136670680214301,
+        30.42163241467548
+      ],
+      "revision": [
+        399.3483132146273,
+        398.64593400616644,
+        18.81233481594415,
+        10.137948338549629,
+        33.56759605544321
+      ],
+      "existing32QuadraticCases": {
+        "maxV": 3.410605131648481e-13,
+        "maxA": 1.0658141036401503e-14,
+        "maxLossW": 1.5987211554602254e-14
+      }
+    },
+    "negatives": [
+      "mixed project versions rejected",
+      "window change blocks old terminal power witness",
+      "unrelated room preserved",
+      "mismatched declared load ledger withholds network",
+      "altered receipt rejected",
+      "unknown load remains null",
+      "changed electrical carrier route witness blocks affected row",
+      "background not explicitly excluding selected terminal blocks network",
+      "zero duty distinct from missing",
+      "wrong electrical object mapping rejected"
+    ]
+  },
+  "integration": {
+    "entry": "buildRoomTerminalElectricalDuty(raw); verifyRoomTerminalElectricalDuty(raw, receipt); terminalElectricalConnectionSHA256(project, routeInput, nodeId)",
+    "fields": "openingInput (existing room contract), radialInput (existing radial load contract), bindings: current room dependency hash and current electrical connection hash, IDs, confirmed, connectionSource, powerSource, realPowerW, reactivePowerVar; backgroundLoads: nodeId, realPowerW, reactivePowerVar, source, excludesTerminal. SI units.",
+    "outputs": "rows, ledger, radial tables/diagnostics, terminalCSV, calculationJSON, replay verification. Root suite already registered; owner to integrate archive and actual project, exact current CI required.",
+    "limitations": "Explicit steady balanced three-phase only; no inferred COP, single-phase, harmonics, starting, real installed port verification or actual project approval. Protection failed in nominal fixture; retain original existing review results. Separate electrical representation is not installed connection proof. #540 scope gate and conflicts handled by owner; no shared edits or merge."
+  }
+}
