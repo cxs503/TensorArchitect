@@ -109,5 +109,47 @@
       "Nominal rounded hoop geometry and conditional truss screen, not a cage, longitudinal clearance, hooks, anchorage, concrete strut, ultimate capacity, code compliance or quantity release.",
       "Missing mappings retained with null mass, no private project or actual opening change."
     ]
+  },
+  "storeyCutReceiptReplay": {
+    "date": "2026-12-21",
+    "parent": "52625189f55f2055c64ec2c04d1d6c433dd38875",
+    "baseMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "method": "Re-accumulation of signed wrench terms, reference length from actual frame coordinates, exact elevation inventory, blocked-cut numeric exclusion. Existing 1e-8 equilibrium threshold retained; 1e-12 normalized summary consistency check.",
+    "executedRuntime": "Isolated V8, exact original and changed global-wrench-review.js, JSON clone adapter for plain JSON fixture after initial runtime ReferenceError for missing structuredClone. Independent synthetic 100 N force at 2 m eccentricity, 200 N m moment. No new FE solve.",
+    "validCoverage": {
+      "total": 2,
+      "balanced": 1,
+      "blocked": 1
+    },
+    "transferNandNm": [
+      0,
+      0,
+      100,
+      0,
+      -200,
+      0
+    ],
+    "otherNandNm": [
+      0,
+      0,
+      -100,
+      0,
+      200,
+      0
+    ],
+    "residual": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "originalIncorrectlyAccepted": 12,
+    "changedRejected": 12,
+    "negativeCases": 12,
+    "nativeCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "nativeStatus": "pending exact new head CI",
+    "limitations": "Receipt term consistency only; not independent source or stiffness reconstruction, real project or engineering acceptance."
   }
 }

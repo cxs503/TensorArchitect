@@ -1585,17 +1585,24 @@ test('independent global wrench reconstructs skew plate pressure, wall force and
 
 test('calculation book preserves blocked storey cuts and rejects mixed cases',async()=>{
  const {summarizeStoreyCutReview}=await import('../../dist/core/structural/global-wrench-review.js');
- const result={caseId:'L',modelSHA256:'m',sourceModelSHA256:'s',sourceRevision:2};
- const joint={...result,combinationId:'C',storeyCuts:[
-  {elevationM:0,status:'balanced',originM:[0,0,0],upperObjects:[{objectId:'C1',analysisId:'E1',kind:'frame'}],transfer:[0,0,100,0,0,0],other:[0,0,-100,0,0,0],residual:[0,0,0,0,0,0],forceResidual:0,momentResidual:0},
+ const result={caseId:'L',modelSHA256:'m',sourceModelSHA256:'s',sourceRevision:2,frameNodes:[{position:[0,0,0]},{position:[0,0,1.5]},{position:[0,0,3]}]};
+ const joint={...result,combinationId:'C',referenceLengthM:3,storeyCuts:[
+  {elevationM:0,status:'balanced',originM:[0,0,0],upperObjects:[{objectId:'C1',analysisId:'E1',kind:'frame'}],transfer:[0,0,100,0,-200,0],other:[0,0,-100,0,200,0],residual:[0,0,0,0,0,0],forceResidual:0,momentResidual:0,terms:[{kind:'cut-transfer',wrench:[0,0,100,0,-200,0]},{kind:'frame-load',wrench:[0,0,-100,0,200,0]}]},
   {elevationM:1.5,status:'blocked',blocked:[{objectId:'C1',analysisId:'E1',reason:'unsplit-object-crosses-cut'}]}
  ]};
  const s=summarizeStoreyCutReview('C',result,joint);
  assert.deepEqual(s.coverage,{total:2,balanced:1,blocked:1});
- assert.deepEqual(s.cuts[0].transfer,[0,0,100,0,0,0]);
+ assert.deepEqual(s.cuts[0].transfer,[0,0,100,0,-200,0]);
+ assert.deepEqual(s.cuts[0].other,[0,0,-100,0,200,0]);
+ assert.deepEqual(s.cuts[0].residual,[0,0,0,0,0,0]);
  assert.equal(Object.hasOwn(s.cuts[1],'transfer'),false);
  assert.equal(s.engineeringApproved,false);
- for(const mutate of [q=>q.modelSHA256='old',q=>q.sourceRevision=1,q=>q.combinationId='wrong',q=>q.storeyCuts[1].transfer=[0,0,0,0,0,0],q=>q.storeyCuts[1].elevationM=0,q=>q.storeyCuts[0].forceResidual=1e-4,q=>q.storeyCuts[0].transfer[2]=NaN]){
+ for(const mutate of [q=>q.modelSHA256='old',q=>q.sourceRevision=1,q=>q.combinationId='wrong',q=>q.storeyCuts[1].transfer=[0,0,0,0,0,0],q=>q.storeyCuts[1].elevationM=0,q=>q.storeyCuts[0].forceResidual=1e-4,q=>q.storeyCuts[0].transfer[2]=NaN,
+   q=>q.storeyCuts[0].transfer[2]+=1,q=>q.storeyCuts[0].other[4]+=1,q=>q.storeyCuts[0].residual[2]=1,
+   q=>q.storeyCuts[0].terms[1].wrench[4]+=1,q=>q.storeyCuts[0].terms.pop(),
+   q=>q.storeyCuts[0].terms[0].kind='unknown',q=>delete q.storeyCuts[0].terms,
+   q=>q.storeyCuts[0].originM[2]=1,q=>q.storeyCuts.pop(),q=>q.referenceLengthM=300,
+   q=>q.storeyCuts[1].other=[0,0,0,0,0,0],q=>q.storeyCuts.reverse()]){
    const q=structuredClone(joint);mutate(q);
    assert.throws(()=>summarizeStoreyCutReview('C',result,q),/Calculation book storey cut/);
  }

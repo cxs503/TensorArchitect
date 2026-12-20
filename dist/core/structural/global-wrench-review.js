@@ -82,16 +82,39 @@ export function summarizeStoreyCutReview(combinationId,result,joint){
      joint.modelSHA256!==result.modelSHA256||joint.sourceModelSHA256!==result.sourceModelSHA256||
      joint.sourceRevision!==result.sourceRevision||!Array.isArray(joint.storeyCuts))fail('stale or missing audit');
   const seen=new Set(),vector=(v,n=6)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
-  const cuts=joint.storeyCuts.map(c=>{
-    if(!Number.isFinite(c.elevationM)||seen.has(c.elevationM))fail('invalid elevation coverage');
+  if(!Array.isArray(result.frameNodes)||!result.frameNodes.length||result.frameNodes.some(n=>!vector(n.position,3)))fail('missing frame elevations');
+  const elevations=[...new Set(result.frameNodes.map(n=>n.position[2]))].sort((a,b)=>a-b).slice(0,-1);
+  const span=Math.max(1,...[0,1,2].map(i=>Math.max(...result.frameNodes.map(n=>n.position[i]))-Math.min(...result.frameNodes.map(n=>n.position[i]))));
+  if(!Number.isFinite(span)||joint.referenceLengthM!==span||joint.storeyCuts.length!==elevations.length)fail('cut elevation or reference length coverage');
+  const cuts=joint.storeyCuts.map((c,i)=>{
+    if(c.elevationM!==elevations[i]||seen.has(c.elevationM))fail('invalid elevation coverage');
     seen.add(c.elevationM);
     if(c.status==='blocked'){
-      if(!Array.isArray(c.blocked)||!c.blocked.length||Object.hasOwn(c,'transfer'))fail('invalid blocked cut');
+      if(!Array.isArray(c.blocked)||!c.blocked.length||['transfer','other','residual','terms','forceResidual','momentResidual','originM','upperObjects'].some(k=>Object.hasOwn(c,k)))fail('invalid blocked cut');
       return {elevationM:c.elevationM,status:c.status,blocked:structuredClone(c.blocked),engineeringApproved:false};
     }
     if(c.status!=='balanced'||!vector(c.transfer)||!vector(c.other)||!vector(c.residual)||!vector(c.originM,3)||
        !Array.isArray(c.upperObjects)||!c.upperObjects.length||
        ![c.forceResidual,c.momentResidual].every(v=>Number.isFinite(v)&&v>=0&&v<=1e-8))fail('invalid balanced cut');
+    // Re-accumulate the executed free-body terms before accepting a summary.
+    // Receipt consistency only; not a second stiffness solve or source authorization.
+    if(c.originM[0]!==0||c.originM[1]!==0||c.originM[2]!==c.elevationM||
+       !Array.isArray(c.terms)||!c.terms.length)fail('missing cut term or origin evidence');
+    const t=Array(6).fill(0),o=Array(6).fill(0),r=Array(6).fill(0),a=Array(6).fill(0);
+    const kinds=['cut-transfer','frame-load','frame-support','wall-load','plate-pressure','surface-support'];
+    for(const term of c.terms){
+      if(!term||!kinds.includes(term.kind)||!vector(term.wrench))fail('invalid cut term');
+      for(let j=0;j<6;j++){
+        const v=term.wrench[j];(term.kind==='cut-transfer'?t:o)[j]+=v;r[j]+=v;a[j]+=Math.abs(v);
+      }
+    }
+    const fs=Math.max(1e-30,...a.slice(0,3)),ms=Math.max(fs*span,...a.slice(3));
+    const fr=Math.max(...r.slice(0,3).map(Math.abs))/fs,mr=Math.max(...r.slice(3).map(Math.abs))/ms;
+    const matches=(u,v)=>u.every((x,j)=>Math.abs(x-v[j])<=1e-12*(j<3?fs:ms));
+    if(![...t,...o,...r,...a,fs,ms,fr,mr].every(Number.isFinite)||Math.max(fr,mr)>1e-8||
+       !matches(t,c.transfer)||!matches(o,c.other)||!matches(r,c.residual)||
+       Math.abs(fr-c.forceResidual)>1e-12||Math.abs(mr-c.momentResidual)>1e-12)
+      fail('cut signed wrench or normalized residual mismatch');
     return {elevationM:c.elevationM,status:c.status,originM:c.originM.slice(),
       transfer:c.transfer.slice(),other:c.other.slice(),residual:c.residual.slice(),
       forceResidual:c.forceResidual,momentResidual:c.momentResidual,
