@@ -1,0 +1,150 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7883891948",
+  "originalClaim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7883076595",
+  "recovery": {
+    "status": "independent-reimplementation-not-original-byte-recovery",
+    "missingOriginalSource": "dist/core/hvac/room-terminal-penetration.js",
+    "reportedOriginalBytes": 8837,
+    "missingOriginalTestDeltaBytes": null,
+    "reason": "Exact main and prior draft head returned 404 for source/evidence; old test blob unchanged; current local mount and file lookup did not expose original bytes. Prior reported stale project digest regression preserved as history."
+  },
+  "observedMain": "db126540ee993fa00ae112ee307b1b04b42ec2ae",
+  "draftBase": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "previousHead": "4daa3e181f2e87955421fd97d80dfe2c2797e76b",
+  "workbench": {
+    "artifactId": 17357268466,
+    "runId": 50604102995,
+    "sha256": "3e3ed3239fa863e59a9f0fa7307a44f927f8e593bc0a1c45c91f0ef2ff2c0480",
+    "outerCRC": "pass",
+    "sourceZIPCRC": "pass",
+    "earcutSHA256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+  },
+  "dependencies": {
+    "dist/core/hvac/room-terminal-pipe-route.js": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+    "dist/core/hvac/room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+    "dist/core/hvac/equipment-port-fit.js": "41c92969a39eb31089ff2ca25a0e6e6fd1f0f5f1",
+    "dist/core/mep-layout/slab-penetration.js": "7861d6b1d332c5ab4cf2135032857d03f4566781",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "testedSource": {
+    "path": "dist/core/hvac/room-terminal-penetration.js",
+    "blob": "b3a5e3b9dcc83bf3d18d47613ea6b140d4fa0fea",
+    "bytes": 5319
+  },
+  "testAppend": {
+    "path": "tests/hvac/room-terminal-pipe-route.test.mjs",
+    "previousBlob": "dea7aafd4ce6b60378c71fb5e626ecee03caaae9",
+    "finalBlob": "fe3c421c57a6d08f9458048cd084b6935aa50b51",
+    "appendBytes": 5633,
+    "localAppendBlob": "83cec7990973f293ce80b729c81d500ffe871a01",
+    "previousBytes": 15602,
+    "finalBytes": 21235,
+    "previousPrefixPreserved": true
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "local": "Exact current-main workbench source archive with exact draft route blob restored. Local temporary harness used existing public fixture and the two newly appended tests, not the entire draft suite.",
+    "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored actual vendor from verified outer workbench archive; no mock or tolerance change.",
+    "command": "node --test tests/hvac/penetration-replay-local.test.mjs tests/mep-layout/slab-penetration.test.mjs",
+    "passed": 13,
+    "failed": 0,
+    "elapsedMs": 432.293797,
+    "newAdapterTestsPassed": 2,
+    "existingKernelAndSuspensionTestsPassed": 11,
+    "repositoryReplayCommand": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/mep-layout/slab-penetration.test.mjs",
+    "repositoryReplayExecuted": false,
+    "fullRootCIExecutedLocally": false
+  },
+  "results": {
+    "scope": "Public independent synthetic two-level fixture; four routes, one declared crossing, three explicitly empty inventories not clearance evidence.",
+    "outerDiameterM": 0.04,
+    "insulationM": 0.015,
+    "allowanceM": 0.01,
+    "modeledHoleWidthM": 0.12,
+    "referenceRequiredM": 0.09,
+    "calculatedRequiredM": 0.09000000000000341,
+    "referenceMarginM": 0.015,
+    "calculatedMarginM": 0.014999999999997016,
+    "narrowHoleWidthM": 0.05,
+    "narrowHoleMarginM": -0.020000000000003126,
+    "narrowHoleStatus": "insulation-not-contained",
+    "csvBytes": 1074,
+    "coverage": {
+      "expectedRoutes": 4,
+      "declaredClearRoutes": 1,
+      "noDeclaredCrossingRoutes": 3,
+      "declaredCrossings": 1,
+      "calculatedCrossings": 1
+    },
+    "independentReference": "diameter+2*(insulation+radial allowance); centered rectangular aperture margin=(hole width-required width)/2",
+    "negativeCases": [
+      "missing insulation",
+      "missing inventory",
+      "altered receipt",
+      "same-revision edit with stale normalized digest",
+      "stale slab witness",
+      "rebound narrow hole fails",
+      "window edit blocks current route",
+      "rebound room duty with stale route inventory blocks",
+      "unrelated route rows unchanged"
+    ]
+  },
+  "interface": {
+    "build": "buildRoomTerminalPenetration({routeInput,inventories})",
+    "verify": "verifyRoomTerminalPenetration(raw,receipt)",
+    "hostWitness": "slabContextSHA256(project,slabId)",
+    "inventoryFields": [
+      "spaceId",
+      "role",
+      "routeRowSHA256",
+      "confirmed",
+      "source",
+      "crossings"
+    ],
+    "crossingFields": [
+      "pipeId",
+      "slabId",
+      "slabContextSHA256",
+      "geometrySource",
+      "insulationM",
+      "insulationSource",
+      "radialAllowanceM",
+      "allowanceSource"
+    ],
+    "units": "m, metric normalized BIM, confirmed sources; routeRowSHA256 from replayed current row",
+    "outputs": [
+      "calculationJSON",
+      "penetrationCSV",
+      "association",
+      "coverage",
+      "rows"
+    ],
+    "status": "candidate-only; no declared crossing is not proof of no crossing"
+  },
+  "previousCI": {
+    "rootRegistration": "tests/mep-system-design.test.mjs now imports existing specialist suite on prior head",
+    "runId": 50604275478,
+    "jobId": 156145960311,
+    "conclusion": "failure",
+    "reason": "platform-plan scope step reports six WP-010 files; direct compare observed main...head shows only six expected WP-012/root files. Exact verify skipped. Owner must reconcile base/merge-result scope and run exact CI; no broadening WP-012 or root/shared edits.",
+    "handoff": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7883864723"
+  },
+  "limitations": [
+    "No automatic crossing inventory discovery or proof of absence, no derived slab conversion, no structural opening approval, no reinforcement/firestop/sleeve/installation approval. Explicit live straight circular segments and rectangular slab/holes only.",
+    "No full draft native replay or exact final CI yet; no shared archive registration or receiver acceptance. No private inputs."
+  ],
+  "engineeringApproved": false,
+  "scenarioAcceptance": false,
+  "readyForConstruction": false
+}
