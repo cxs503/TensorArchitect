@@ -79,6 +79,11 @@ function runUnmappedWallChecks(build,ok){
   rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,frames:[{...frame,elevationM:-1}]}}),'wrong level elevation');
   rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,frames:[{...frame,units:'mm'}]}}),'wrong coordinate units');
   rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[{...pair,sideB:[f('a',0,4,1)]}]}}),'duplicate fragment within pair');
+  const tiny={...pair,sideA:[f('ta',0,1e-5,0)],sideB:[f('tb',0,1e-5,1e-5)]};
+  const small=row(run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[tiny]}}));
+  ok(small.sourceWallCandidates[0].status==='missing-current-wall-object'&&Math.abs(small.sourceOnlyUnionM2-1e-10)<1e-20,'small nonzero area is not covered by zero');
+  const missing=row(run([{...upper,boundsM:null}]));
+  ok(missing.sourceWallCoverageIncomplete&&missing.sourceOnlyUnionM2===null&&missing.sourceWallMappingUnresolved,'unknown footprint is not zero or complete');
   return {independentAreaM2:independent,sourceOnlyBeforeM2:s.sourceOnlyUnionM2,sourceOnlyAfterM2:row(run([revised],next,'r2')).sourceOnlyUnionM2,mappedAreaM2:mapped.unionPairedFaceIntersectionM2,duplicateIncrementM2:mapped.sourceOnlyUnionM2};
 }
 test('unmapped wall source frames, competing candidates and mapping isolation',()=>runUnmappedWallChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
