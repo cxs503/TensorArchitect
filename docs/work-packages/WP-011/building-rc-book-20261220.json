@@ -151,5 +151,27 @@
     "nativeCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
     "nativeStatus": "pending exact new head CI",
     "limitations": "Receipt term consistency only; not independent source or stiffness reconstruction, real project or engineering acceptance."
+  },
+  "serviceOpeningReview20261221": {
+    "scope": "Optional structural packet; explicit selected service/host; model bounds screening separate from source-declared association and actual geometry-only slab replay. No solver admission.",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "priorHead": "c4ae87d13a531a6b53951a89643190d382541f4c",
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "isolatedAssertions": 29,
+    "reference": {
+      "projectedBoundsM2": 0.44,
+      "installationMarginM": 0.15,
+      "modifiedHole": "bare-pipe-not-contained"
+    },
+    "negative": [
+      "missing depth, section or host source",
+      "excluded source candidate",
+      "unknown bounds",
+      "stale project and evidence digests",
+      "mismatched host",
+      "duplicate selection"
+    ],
+    "execution": "Actual exact production-data and existing slab kernel source with JSON clone, UTF-8 and SHA256 runtime adapters (abc known-answer verified); isolated new helper; full native test and full building entry still require CI.",
+    "engineeringApproved": false
   }
 }

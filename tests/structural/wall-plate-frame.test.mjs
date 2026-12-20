@@ -1361,7 +1361,7 @@ test('RC near-origin inverse: manufactured biaxial fields, preserved physical ga
  console.log('near-origin RC independent witness checks',{witnesses,unproven,maxIndependent});
 });
 
-import {buildBuildingReview} from '../../dist/core/structural/building-review.js';
+import {buildBuildingReview,reviewServiceOpenings} from '../../dist/core/structural/building-review.js';
 import {previewStructuralWorkflow as buildingPreview} from '../../dist/core/project-structural-workflow.js';
 
 function coupledBuildingPacket({request,review,frame,sources}){
@@ -1689,4 +1689,55 @@ test('four-level calculation book RC replay: independent axial series, explicit 
    await assert.rejects(()=>buildBuildingRcBook(coupled,inv,{...review,hoopReview:q}));
  }
  console.log('BUILDING_PARTIAL_HOOPS '+JSON.stringify({totalRings,totalMass,omitted:withHoops.hoopCandidate.omittedMemberIds.length,coverage:withHoops.hoopCoverage.length,perMember:withHoops.hoopCandidate.members.map(m=>({id:m.memberId,rings:m.rings.length,mass:m.totalNominalMassKg})),bookSHA256:hoopBookSHA256}));
+});
+
+
+test('service opening screening, declared host and modeled clearance remain independent of structural admission',async()=>{
+  const ring=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]],source='independent synthetic route';
+  const project={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'PUBLIC-SERVICE',revision:1,
+    buildings:[{id:'B',x:12,y:30}],levels:[{id:'L1',buildingId:'B',elevation:7},{id:'L2',buildingId:'B',elevation:10}],
+    bim:{systems:[{id:'SYS',discipline:'plumbing'}],elements:[
+      {id:'P1',category:'pipe',phase:'new',levelId:'L1',systemId:'SYS',geometry:{kind:'segment',section:'circle',start:[4,5,1],end:[6,5,5],diameter:.2,wallThickness:.01}},
+      {id:'S1',category:'slab',phase:'existing',levelId:'L2',geometry:{kind:'extrusion',profile:ring(0,0,10,10),holes:[ring(4.6,4.7,5.5,5.3)],z:0,height:.3}}]}};
+  const objects=project.bim.elements.map((e,i)=>({...e,source:'bim',buildingId:'B',
+    bounds:i?{min:[12,30,10],max:[22,40,10.3]}:{min:[15.9,34.9,7.9],max:[18.1,35.1,12.1]}}));
+  const projectSHA256=await hashJSON(project);
+  const q={projectSHA256,serviceId:'P1',hostId:'S1',routeSource:source,depthSource:source,sectionSource:source,hostSource:source,
+    crossing:{pipeId:'P1',slabId:'S1',geometrySource:source,insulationM:.025,insulationSource:source,radialAllowanceM:.025,allowanceSource:source}};
+  const run=async (r=q,p=project,os=objects,sha=projectSHA256)=>(await reviewServiceOpenings(p,os,sha,[r]))[0];
+  const before=JSON.stringify({project,objects,q}),clear=await run();
+  near(clear.projectedOverlapM2,.44,1e-10);
+  assert.equal(clear.projectionStatus,'bounds-overlap-candidate');
+  assert.equal(clear.hostAssociationStatus,'declared-review-association');
+  assert.equal(clear.modeledClearance.scopeClear,true);
+  near(clear.modeledClearance.check.bestInstallationMarginM,.15,1e-10);
+  assert.equal(clear.physicalPenetrationAdmitted,false);
+  assert.equal(clear.loadTransferVerified,false);
+  assert.equal(clear.solverEligibilityChanged,false);
+  assert.equal(clear.engineeringApproved,false);
+  assert.equal(JSON.stringify({project,objects,q}),before);
+  for(const [field,reason] of [['depthSource','route-depth-source'],['sectionSource','route-section-source'],['hostSource','host-association-source']]){
+    const blocked=await run({...q,[field]:null});
+    assert.ok(blocked.missing.includes(reason));assert.equal(blocked.modeledClearance,null);
+    assert.equal(blocked.physicalPenetrationAdmitted,false);
+  }
+  const candidate=structuredClone(objects);
+  candidate[0].properties=[{set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:false}];
+  const excluded=await run(q,project,candidate);
+  assert.ok(excluded.missing.includes('source-candidate-excluded'));assert.equal(excluded.modeledClearance,null);
+  const unavailable=structuredClone(objects);unavailable[0].bounds=null;
+  assert.equal((await run({...q,crossing:null},project,unavailable)).projectedOverlapM2,null);
+  const bad=structuredClone(project);bad.bim.elements[1].geometry.holes=[ring(4.95,4.96,5.1,5.04)];
+  const newSHA=await hashJSON(bad);
+  await assert.rejects(()=>run(q,bad,objects,newSHA),/Stale service opening evidence/);
+  await assert.rejects(()=>run(q,bad),/Stale service opening project/);
+  const revised=await run({...q,projectSHA256:newSHA},bad,objects,newSHA);
+  assert.equal(revised.modeledClearance.scopeClear,false);
+  assert.equal(revised.modeledClearance.check.status,'bare-pipe-not-contained');
+  assert.equal(revised.physicalPenetrationAdmitted,false);
+  await assert.rejects(()=>run({...q,crossing:{...q.crossing,slabId:'OTHER'}}),/ID mismatch/);
+  await assert.rejects(()=>reviewServiceOpenings(project,objects,projectSHA256,[q,q]),/Duplicate/);
+  const actual=await buildBuildingReview((await reviewedBoundWallsFixture()).workspace,{serviceOpeningReview:[]});
+  assert.deepEqual(actual.serviceOpeningReview,[]);
+  assert.equal(actual.stage,'inventory');assert.equal(actual.wholeBuildingVerified,false);
 });
