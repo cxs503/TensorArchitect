@@ -63,3 +63,192 @@ test('room batch and receipt are frozen before asynchronous digest: caller edits
  forged.conditions[0].roomRows[0].sensibleW=expected.conditions[0].roomRows[0].sensibleW;
  await assert.rejects(rejecting,/stale or altered/);
 });
+
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {buildRoomOpeningDelivery as openingDelivery,verifyRoomOpeningDelivery as verifyOpening} from '../../dist/core/hvac/room-opening-delivery.js';
+
+async function openingFixture(){
+ const p=createBuildingProject({floorCount:2});
+ Object.assign(p,{id:'SYNTHETIC-GALLERY',schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
+ p.site.northDegrees=20;
+ p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
+ const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
+ const xy=[[1,1],[9,1],[9,6],[1,6]];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ for(const {id:levelId} of p.levels){
+  const spaceId=levelId+'-R',terminalId=levelId+'-T';
+  const boundary=xy.map((_,i)=>{
+   const wallId=levelId+'-W'+i;
+   a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});
+   return {wallId};
+  });
+  a.rooms.push({id:spaceId,levelId,boundary});
+  a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',anchor:'end',offset:2,width:2,height:1.5,sill:.8},
+   {id:levelId+'-D',wallId:boundary[2].wallId,kind:'door',offset:2,width:1,height:2,sill:0});
+  p.bim.elements.push({id:terminalId,name:terminalId,category:'equipment',levelId,systemId:'SYS',
+   geometry:{kind:'box',x:5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:30}});
+  rooms.push({spaceId,geometry:{...basis},
+   envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),
+    {objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350},
+    {objectId:levelId+'-D',uWM2K:1.5}]},
+   design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},
+   use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
+   terminal:{...basis,objectId:terminalId,maximumFlowM3S:.13}});
+ }
+ const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
+ const project=normalizeBuildingProject(p);
+ return {project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-1',
+  condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply},rooms};
+}
+test('authored opening drives two-level steady demand, actual terminal plan, service diagram and schedule',async()=>{
+ const x=await openingFixture(),y=await openingDelivery(x),r=y.rooms[0];
+ const ws=w(14,.65),v=287.055*(14+273.15)/(101325-.65*610.94*Math.exp(17.625*14/(243.04+14)));
+ const sensible=((26*3-3-2)*.5+3*2+2*1.5)*10+3*.4*350+6*75+150;
+ const q=Math.max(.03,sensible*v/((1006+1860*ws)*11),.00008*v/(w(25,.55)-ws));
+ near(r.areaM2,7.8*4.8);near(r.sensibleW,sensible);near(r.requiredFlowM3S,q);near(r.moistureKgS,.00008);
+ near(r.minimumOutdoorM3S,.024+7.8*4.8*.0002);near(r.windows[0].offsetM,4);near(r.windows[0].azimuthDeg,160);
+ near(r.terminal.topElevationM,2.65);near(y.rooms[1].terminal.bottomElevationM,6);
+ assert.equal(y.batchReceipt.conditions[0].coverage.handoffReady,2);
+ await verify({project:x.project,...y.batchFields},y.batchReceipt);
+ for(const [i,sheet] of y.sheets.entries()){
+  const rr=y.rooms[i];
+  assert.equal(rr.status,'candidate');
+  for(const s of [sheet.planSVG,sheet.systemSVG,y.equipmentCSV,y.calculationJSON]){
+   assert.ok(s.includes(rr.terminal.objectId)&&s.includes(y.association.inputSHA256));
+  }
+  assert.ok(sheet.planSVG.includes(rr.windows[0].openingId));
+  assert.ok(sheet.systemSVG.includes(rr.terminal.systemId));
+ }
+ assert.deepEqual(JSON.parse(y.calculationJSON).rooms,y.rooms);
+ const csv=y.equipmentCSV.trim().split('\r\n')[1].slice(1,-1).split('","');
+ near(Number(csv[11]),sensible);near(Number(csv[10]),q);
+ assert.equal(y.engineeringApproved,false);assert.equal(y.readyForConstruction,false);await verifyOpening(x,y);
+ console.log('synthetic exterior condition',JSON.stringify({sensibleW:r.sensibleW,expectedW:sensible,flowM3S:r.requiredFlowM3S,expectedM3S:q,outdoorM3S:r.minimumOutdoorM3S}));
+ if(process.env.ROOM_OPENING_OUTPUT_DIR){
+  const {writeFile}=await import('node:fs/promises'),{join}=await import('node:path');
+  for(const [name,data] of Object.entries({'input.json':JSON.stringify(x),'equipment.csv':y.equipmentCSV,'calculation.json':y.calculationJSON,'plan.svg':y.sheets[0].planSVG,'system.svg':y.sheets[0].systemSVG})){
+   await writeFile(join(process.env.ROOM_OPENING_OUTPUT_DIR,name),data);
+  }
+ }
+});
+test('one window edit invalidates every old deliverable, leaves the unrelated room identical and blocks undersized terminal',async()=>{
+ const x=await openingFixture(),saved=structuredClone(x),y=await openingDelivery(x);
+ const revised=width=>applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width}}]);
+ const mid=revised(3),small=await openingDelivery({...x,project:mid,expectedProjectSHA256:await hashJSON(mid)});
+ near(small.rooms[0].sensibleW,1707.5);assert.equal(small.rooms[0].status,'candidate');
+ assert.ok(small.rooms[0].requiredFlowM3S<.13);
+ const project=revised(3.5);
+ const z={...x,project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-2'};
+ await assert.rejects(openingDelivery({...x,project}),/stale project/);
+ await assert.rejects(verifyOpening(z,y),/stale/);
+ const out=await openingDelivery(z),r=out.rooms[0];
+ assert.deepEqual(x,saved);assert.deepEqual(out.rooms[1],y.rooms[1]);
+ near(r.sensibleW-y.rooms[0].sensibleW,2.25*((2-.5)*10+.4*350));near(r.windows[0].offsetM,2.5);
+ assert.ok(r.requiredFlowM3S>r.terminal.maximumFlowM3S);assert.ok(r.issues.some(v=>v.code==='insufficient-capacity'));
+ assert.equal(out.batchReceipt.conditions[0].coverage.handoffReady,1);assert.equal(out.batchReceipt.conditions[0].completeRoomServiceFields,null);
+ for(const key of ['equipmentCSV','calculationJSON','sheets']){
+  assert.notDeepEqual(out[key],y[key]);
+  await assert.rejects(verifyOpening(z,{...out,[key]:y[key]}),/altered/);
+ }
+ console.log('synthetic revision',JSON.stringify({sensibleW:r.sensibleW,flowM3S:r.requiredFlowM3S,issues:r.issues}));
+});
+test('provisional detached profile retains hosted geometry without guessing engineering conditions',async()=>{
+ const {project}=await openingFixture(),room=project.bim.authoring.rooms[0];room.boundary=[];
+ const p=normalizeBuildingProject(project);
+ const x={project:p,expectedProjectSHA256:await hashJSON(p),sourceRevision:'unverified',rooms:[{spaceId:room.id,exteriorWallIds:['L01-W0']}]};
+ const pending=openingDelivery(x);x.rooms[0].exteriorWallIds=[];
+ const y=await pending,r=y.rooms[0];near(r.areaM2,37.44);near(r.windows[0].areaM2,3);
+ assert.equal(r.geometryStatus,'provisional');assert.equal(r.windows[0].azimuthDeg,null);assert.equal(y.batchReceipt,null);
+ for(const key of ['sensibleW','moistureKgS','requiredFlowM3S','minimumOutdoorM3S','terminal'])assert.equal(r[key],null);
+ assert.ok(r.issues.some(v=>v.objectId==='L01-G'&&v.field==='uWM2K'));assert.deepEqual(y.coverage.unselectedSpaceIds,['L02-R']);
+ assert.equal((await openingDelivery(x)).rooms[0].windows.length,0);
+ x.rooms[0].exteriorWallIds=['L02-W0'];await assert.rejects(openingDelivery(x),/host/);
+});
+test('missing component, occupancy, supply, orientation and terminal placement block only dependent outputs',async()=>{
+ for(const mutate of [r=>delete r.envelope.components[4].uWM2K,r=>r.envelope.components[4].azimuthDeg=340,
+  r=>r.geometry.confirmed=false,r=>delete r.use.occupants,r=>r.envelope.confirmed=false]){
+  const x=await openingFixture();mutate(x.rooms[0]);const y=await openingDelivery(x);
+  assert.equal(y.rooms[0].sensibleW,null);assert.equal(y.rooms[0].requiredFlowM3S,null);assert.equal(y.rooms[1].status,'candidate');
+  assert.equal(y.batchReceipt.conditions[0].coverage.totalRequiredFlowM3S,null);
+ }
+ const x=await openingFixture();delete x.condition.supply;
+ const y=await openingDelivery(x);assert.ok(y.rooms.every(r=>r.sensibleW>0&&r.requiredFlowM3S===null));
+ const z=await openingFixture();z.project.bim.elements[0].geometry.x=8.7;z.expectedProjectSHA256=await hashJSON(z.project);
+ const a=await openingDelivery(z);
+ assert.equal(a.rooms[0].terminal,null);assert.ok(a.rooms[0].requiredFlowM3S>0);assert.ok(a.rooms[0].issues.some(v=>v.code==='outside-room-or-height'));
+ assert.equal(a.rooms[1].status,'candidate');
+ z.rooms[0].envelope.components[0].objectId='L02-W0';await assert.rejects(openingDelivery(z),/foreign/);
+});
+
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
+import {buildRoomConditionFanHandoff as fanHandoff} from '../../dist/core/hvac/room-condition-fan-handoff.js';
+
+test('hosted window to registered fan network, independent operating point and insufficient delivered service after edit',async()=>{
+ const x=await openingFixture(),p=x.project,[l0,l1]=p.levels,b=p.buildings[0];
+ const ducts=[],terminals=[],world=([x,y,z],l)=>[x+b.x,y+b.y,z+l.elevation];
+ const install=(id,category,level,geometry)=>p.bim.elements.push({id,name:id,category,levelId:level.id,geometry,systemId:'SYS'});
+ const duct=(id,parentId,level,start,end,lossK)=>{
+  install(id,'duct',level,{kind:'segment',start,end,section:'rectangle',width:.32,height:.24,wallThickness:.005});
+  ducts.push({id,parentId,direction:'start-to-end',lossK,minFlowM3S:0,maxFlowM3S:1,source:S});
+ };
+ const fanPort=[2,3.2,2.525],junction=[3,3.2,2.525],outlet=[5,3.2,2.525];
+ install('fan','equipment',l0,{kind:'box',x:1.5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:0});
+ duct('trunk','fan',l0,fanPort,junction,5);
+ duct('riser','trunk',l0,junction,[3,3.2,2.525+l1.elevation-l0.elevation],3);
+ for(const [i,l] of p.levels.entries()){
+  const id=l.id+'-T',ductId=l.id+'-B';
+  p.bim.elements.find(e=>e.id===id).geometry.rotation=0;
+  duct(ductId,i?'riser':'trunk',l,junction,outlet,3500);
+  terminals.push({id,ductId,portM:world(outlet,l),portSource:S,lossK:3500,minFlowM3S:0,maxFlowM3S:.13,requiredFlowM3S:.01,source:S,limitSource:S});
+ }
+ const pv=.65*610.94*Math.exp(17.625*14/(243.04+14)),v=287.055*287.15/(101325-pv);
+ const fan={objectId:'fan',portM:world(fanPort,l0),portSource:S,basis:'fixed-speed-common-total-pressure',
+  densityKgM3:(1+w(14,.65))/v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:.6},{flowM3S:1,totalPressurePa:100,totalEfficiency:.6}]};
+ async function run(project){
+  const expectedProjectSHA256=await hashJSON(project);
+  const receipt=await openingDelivery({...x,project,expectedProjectSHA256});
+  const fanInput={project,expectedProjectSHA256,systemId:'SYS',geometrySource:S,topologySource:S,fan,ducts:structuredClone(ducts),terminals};
+  for(const e of await draftFanDuctLossEvidence(fanInput))fanInput.ducts.find(d=>d.id===e.id).lossEvidence={kind:'external-prescription',basisSHA256:e.basisSHA256,reviewRecord:S};
+  const {conditions:[result]}=await fanHandoff({batchInput:{project,...receipt.batchFields},batchReceipt:receipt.batchReceipt,fanConditions:[{conditionId:'summer',fanInput}]});
+  return result;
+ }
+ const project=normalizeBuildingProject(p),base=await run(project);
+ assert.equal(base.status,'calculated',base.reason);
+ const d=base.delivery.results,q=Math.sqrt(100/(5+1/(1/Math.sqrt(7000)+1/Math.sqrt(7003))**2));
+ const q0=Math.sqrt((100-5*q*q)/7000);
+ near(d.fan.analysis.fan.operatingPoint.flowM3S,q);
+ near(d.roomRows[0].actualFlowM3S,q0);near(d.roomRows[1].actualFlowM3S,q-q0);
+ near(d.fan.analysis.interfaceResiduals.maxNormalized,0);
+ assert.ok(base.delivery.diagrams.some(g=>g.id==='fan-tree-xz'));
+ assert.ok(base.delivery.tables.some(t=>t.id==='fan-tree-duct-loss-evidence'));
+ const revised=applyAuthoringCommands(project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const next=await run(revised);
+ assert.equal(next.status,'requires-correction',next.reason);
+ const rows=next.delivery.results.roomRows;
+ near(rows[0].actualFlowM3S,q0);assert.ok(rows[0].requiredFlowM3S>q0&&rows[0].requiredFlowM3S<.13);
+ assert.equal(rows[0].status,'not-demonstrated');assert.equal(rows[1].status,'pass-given-inputs');
+ console.log('synthetic supply network',JSON.stringify({flowM3S:q,actualM3S:q0,revisedDemandM3S:rows[0].requiredFlowM3S,status:next.status}));
+});
+
+test('source revision and opening dimensions govern batch replay and coordination reservations independently',async()=>{
+ const x=await openingFixture();
+ const c=x.rooms[0].terminal.coordination={source:S,confirmed:true,mountingLoadN:120,serviceClearanceM:.5,
+  penetration:{wallId:'L01-W0',offsetM:3.6,bottomM:2,widthM:.2,heightM:.2}};
+ const y=await openingDelivery(x),t=y.rooms[0].terminal;
+ assert.deepEqual(t.penetration,c.penetration);assert.deepEqual(t.coordinationIssues,[]);
+ assert.equal(t.mountingLoadN,120);assert.equal(t.serviceClearanceM,.5);
+ assert.ok(y.equipmentCSV.includes('"120","0.5","L01-W0"'));
+ const changed=await openingDelivery({...x,sourceRevision:'public-fixture-2'});
+ await assert.rejects(verify({project:x.project,...changed.batchFields},y.batchReceipt),/stale/);
+ const p=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const z=await openingDelivery({...x,project:p,expectedProjectSHA256:await hashJSON(p)});
+ assert.equal(z.rooms[0].terminal.penetration,null);
+ assert.ok(z.rooms[0].terminal.coordinationIssues.includes('overlapping-opening'));
+ assert.ok(z.rooms[0].requiredFlowM3S>0);
+ const raw=structuredClone(x.project);delete raw.bim.authoring.openings[0].width;
+ const q=await openingDelivery({...x,project:raw,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(raw))});
+ assert.equal(q.rooms[0].sensibleW,null);assert.equal(q.rooms[0].walls[0].areaM2,null);
+ assert.ok(q.rooms[0].issues.some(i=>i.code==='missing-source-dimensions'));assert.equal(q.rooms[1].status,'candidate');
+});
