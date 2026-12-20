@@ -350,8 +350,106 @@ def hatch_diagnostic(e, xy, visible):
     return result
 
 
+def nested_insert_diagnostics(doc, entities, expected, contexts, xy):
+    """Opt-in symbol geometry only; never participates in metering or wall admission."""
+    need(isinstance(contexts, (list, tuple)) and 0 < len(contexts) <= 16,
+         'invalid nested INSERT contexts')
+    roots = {e.dxf.handle: e for e in entities if e.dxftype() == 'INSERT'}
+    records, seen = [], set()
+    for entry in contexts:
+        need(isinstance(entry, (list, tuple)) and len(entry) == 5 and
+             all(isinstance(v, str) and v.strip() for v in entry[:3]), 'invalid nested context')
+        handle, level, frame, dx, dy = entry
+        need(handle not in seen, 'duplicate nested root')
+        seen.add(handle)
+        need(all(isinstance(v, (int, float)) and not isinstance(v, bool) and
+                 math.isfinite(v) and abs(v) <= 1e6 for v in (dx, dy)), 'invalid nested translation')
+        rec = {'rootHandle': handle, 'levelId': level, 'frameId': frame,
+               'sourceSHA256': expected, 'offsetM': [dx, dy], 'segments': [], 'excluded': [],
+               'state': 'unresolved', 'candidateOnly': True, 'quantityEligible': False}
+        records.append(rec)
+        visited = 0
+
+        def walk(e, path, matrices, inherited, ancestry):
+            nonlocal visited
+            visited += 1
+            need(visited <= 4096, 'nested visit budget exceeded')
+            try:
+                d = e.dxf
+                layer = inherited if d.layer == '0' else d.layer
+                layer_record = doc.layers.get(layer)
+                need(not (d.invisible or layer_record.is_off() or layer_record.is_frozen()), 'hidden entity')
+                need(not e.has_extension_dict and not (d.is_supported('thickness') and d.thickness) and
+                     (not d.is_supported('extrusion') or tuple(d.extrusion) == (0,0,1)), 'unsupported clipping/thickness/extrusion')
+                kind = e.dxftype()
+                if kind == 'INSERT':
+                    block = e.block()
+                    need(block is not None and not block.block.dxf.flags & 28 and len(block) <= 512,
+                         'external or oversized block')
+                    key = block.name.casefold()
+                    need(key not in ancestry and len(matrices) < 8, 'cycle or nested depth limit')
+                    need(e.mcount == 1 and d.row_count == d.column_count == 1, 'array INSERT unsupported')
+                    need(block.units in (0, doc.units), 'block unit mismatch')
+                    xy(d.insert); xy(block.block.dxf.base_point)
+                    need(all(math.isfinite(v) and 1e-9 <= abs(v) <= 1e6 for v in (d.xscale,d.yscale,d.zscale))
+                         and math.isfinite(d.rotation), 'invalid nested transform')
+                    for child in block:
+                        walk(child, path+[child.dxf.handle], [e.matrix44()]+matrices, layer, ancestry+[key])
+                    return
+                if kind == 'LINE':
+                    pts = [d.start,d.end]
+                elif kind == 'LWPOLYLINE':
+                    need(2 <= len(e) <= 512 and not e.has_arc and not e.has_width, 'unsupported polyline')
+                    pts = list(e.vertices_in_wcs())
+                    if e.closed:
+                        pts.append(pts[0])
+                else:
+                    raise ValueError('non-segment symbol child; text is not envelope geometry')
+                points = []
+                for p in pts:
+                    xy(p)
+                    for matrix in matrices:
+                        p = matrix.transform(p)
+                    points.append(list(xy(p)))
+                projected = [[p[0]+dx,p[1]+dy] for p in points]
+                need(all(math.isfinite(v) and abs(v)<=1e6 for p in projected for v in p), 'invalid projected point')
+                need(all(math.dist(a,b)>EPS for a,b in zip(points,points[1:])), 'zero segment')
+                need(len(rec['segments'])+len(points)-1 <= 2048, 'nested segment budget exceeded')
+                for i,(a,b) in enumerate(zip(points,points[1:])):
+                    rec['segments'].append({'handlePath':path, 'segmentIndex':i,
+                        'derivedId':'/'.join(path)+':'+str(i), 'childType':kind,
+                        'sourceWcsM':[a,b], 'projectedM':projected[i:i+2]})
+            except (ValueError, KeyError, ezdxf.DXFError) as exc:
+                rec['excluded'].append({'handlePath':path, 'type':e.dxftype(), 'reason':str(exc)})
+
+        if handle not in roots:
+            rec['excluded'].append({'handlePath':[handle], 'reason':'missing modelspace INSERT'})
+        else:
+            try:
+                walk(roots[handle], [handle], [], '0', [])
+            except ValueError as exc:
+                rec['excluded'].append({'handlePath':[handle], 'reason':str(exc)})
+        points = [p for s in rec['segments'] for p in s['projectedM']]
+        if points:
+            rec['symbolEnvelopeM'] = [[min(p[i] for p in points) for i in (0,1)],
+                                      [max(p[i] for p in points) for i in (0,1)]]
+        if points and not rec['excluded']:
+            rec['state'] = 'candidate-only'
+        rec['envelopeScope'] = 'eligible straight segments only; partial when unresolved; not a physical boundary'
+    groups = {}
+    for rec in records:
+        for seg in rec['segments']:
+            key = (rec['levelId'],rec['frameId'],tuple(sorted(tuple(p) for p in seg['projectedM'])))
+            groups.setdefault(key,[]).append(seg['derivedId'])
+    return {'sourceSHA256':expected, 'units':'m', 'frameStatus':'caller-supplied-unconfirmed',
+            'records':records, 'sameContextCoincidentPaths':[
+                {'levelId':key[0], 'frameId':key[1], 'derivedIds':ids}
+                for key,ids in groups.items() if len(ids)>1],
+            'candidateOnly':True, 'quantityEligible':False, 'engineeringApproved':False}
+
+
 def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None,
-           insert_coverage=None, level=None, frame=None, hatch_handles=None):
+           insert_coverage=None, level=None, frame=None, hatch_handles=None, nested_contexts=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES+1)
     need(len(raw) <= MAX_BYTES and hashlib.sha256(raw).hexdigest() == expected, "source pin or size mismatch")
@@ -388,6 +486,8 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
     def visible(e):
         layer = doc.layers.get(e.dxf.layer)
         return not (e.dxf.invisible or layer.is_off() or layer.is_frozen())
+    nested_receipt = (nested_insert_diagnostics(doc, entities, expected, nested_contexts, xy)
+                      if nested_contexts is not None else None)
     hatch_receipt = None
     if hatch_handles is not None:
         need(isinstance(hatch_handles, (list, tuple)) and 0 < len(hatch_handles) <= 8 and
@@ -496,6 +596,7 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
             "edgeCoverage":coverage,"excluded":excluded,
+            **({"nestedInsertWitnesses":nested_receipt} if nested_receipt is not None else {}),
             **({"hatchWitnesses":hatch_receipt} if hatch_receipt is not None else {}),"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference in metering rings or coverage; optional HATCH loop diagnostics are separate",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
 
@@ -509,10 +610,13 @@ def main():
     p.add_argument('--coverage-insert', nargs=4, action='append', metavar=('ROLE','INSERT','CHILD','INDEX'))
     p.add_argument('--level'); p.add_argument('--frame')
     p.add_argument('--hatch',action='append',help='selected native HATCH diagnostic only')
+    p.add_argument('--nested-insert', nargs=5, action='append', metavar=('HANDLE','LEVEL','FRAME','DX_M','DY_M'),
+                   help='explicit nested symbol diagnostics only; no coverage admission')
     a=p.parse_args()
+    nested = [(h,l,f,float(x),float(y)) for h,l,f,x,y in a.nested_insert] if a.nested_insert is not None else None
     coverage = {role:getattr(a,'coverage_'+role) for role in ('wall','column','opening','frame')
                 if getattr(a,'coverage_'+role) is not None}
-    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame,a.hatch),ensure_ascii=False,allow_nan=False))
+    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame,a.hatch,nested),ensure_ascii=False,allow_nan=False))
 
 
 if __name__=='__main__':

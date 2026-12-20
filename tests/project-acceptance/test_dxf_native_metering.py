@@ -427,4 +427,62 @@ class NativeMetering(unittest.TestCase):
                 self.assertTrue(r['texts'][self.label]['questionMark'])
         self.assertEqual(self.digest(p),pin)
 
+    def test_nested_instance_contexts_never_admit_symbol_or_free_text(self):
+        d = ezdxf.readfile(self.path)
+        leaf = d.blocks.new('PUBLIC_LEAF', base_point=(100,200)); leaf.units=4
+        line = leaf.add_line((100,200),(1100,200))
+        block = d.blocks.new('PUBLIC_PARENT'); block.units=4
+        a = block.add_blockref('PUBLIC_LEAF',(500,300),dxfattribs={'xscale':2,'rotation':90})
+        b = block.add_blockref('PUBLIC_LEAF',(500,300),dxfattribs={'xscale':2,'rotation':90})
+        m = d.modelspace()
+        r = m.add_blockref('PUBLIC_PARENT',(2000,1000))
+        s = m.add_blockref('PUBLIC_PARENT',(12000,1000))
+        text = m.add_text('9000?',dxfattribs={'insert':(2500,1300)})
+        p = self.path.with_name('nested.dxf')
+        q = self.path.with_name('nested-rev.dxf')
+        d.saveas(p); pin=self.digest(p)
+        contexts=[(r.dxf.handle,'L1','F',0,0),(s.dxf.handle,'L2','F',-10,0)]
+        def run(path,digest,selected):
+            return gate.review(path,digest,[self.label],[self.inner,self.ret],
+                               coverage_sources={'wall':[self.ref]},nested_contexts=selected)
+        baseline=run(p,pin,None)
+        first=run(p,pin,contexts)
+        receipt=first['nestedInsertWitnesses']
+        self.assertEqual({k:v for k,v in first.items() if k!='nestedInsertWitnesses'},baseline)
+        self.assertTrue(first['texts'][text.dxf.handle]['questionMark'])
+        x,y=receipt['records']
+        self.assertEqual([x['state'],y['state']],['candidate-only','candidate-only'])
+        self.assertEqual(x['sourceSHA256'],pin)
+        self.assertEqual([v['handlePath'] for v in x['segments']],
+                         [[r.dxf.handle,a.dxf.handle,line.dxf.handle],[r.dxf.handle,b.dxf.handle,line.dxf.handle]])
+        self.assertEqual(len(y['segments']),2)
+        self.assertEqual(len(receipt['sameContextCoincidentPaths']),2)
+        self.assertEqual({g['levelId'] for g in receipt['sameContextCoincidentPaths']},{'L1','L2'})
+        for seg in x['segments']:
+            for actual,expected in zip(seg['projectedM'],[[2.5,1.3],[2.5,3.3]]):
+                for u,v in zip(actual,expected):
+                    self.assertAlmostEqual(u,v)
+        self.assertEqual(x['symbolEnvelopeM'],y['symbolEnvelopeM'])
+        self.assertAlmostEqual(y['segments'][0]['sourceWcsM'][0][0],12.5)
+        self.assertFalse(receipt['quantityEligible'])
+        self.assertFalse(receipt['engineeringApproved'])
+        edited=ezdxf.readfile(p); edited.entitydb[r.dxf.handle].dxf.xscale=2; edited.saveas(q)
+        revised=run(q,self.digest(q),contexts)
+        xx,yy=revised['nestedInsertWitnesses']['records']
+        self.assertAlmostEqual(xx['symbolEnvelopeM'][0][0],3.0)
+        self.assertEqual(yy['segments'],y['segments'])
+        self.assertEqual(revised['edgeCoverage'],first['edgeCoverage'])
+        self.assertEqual(self.digest(p),pin)
+        with self.assertRaisesRegex(ValueError,'source pin'):
+            run(q,pin,contexts)
+        with self.assertRaisesRegex(ValueError,'duplicate'):
+            run(p,pin,contexts+contexts)
+        missing=run(p,pin,[('MISSING','L1','F',0,0)])['nestedInsertWitnesses']['records'][0]
+        self.assertEqual(missing['state'],'unresolved')
+        self.assertFalse(missing['quantityEligible'])
+        edited.blocks['PUBLIC_LEAF'].add_arc((100,200),100,0,90); edited.saveas(q)
+        partial=run(q,self.digest(q),contexts)['nestedInsertWitnesses']
+        self.assertTrue(all(v['state']=='unresolved' and len(v['segments'])==2 and v['excluded']
+                            for v in partial['records']))
+
 if __name__=='__main__': unittest.main()

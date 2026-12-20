@@ -134,5 +134,20 @@
     "regression": "New full review regression preserves ring/coverage/delta/text and candidate-only gates with and without selected fills, missing fill, duplicate selection, wrong handle and stale source pin.",
     "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
     "limits": "No shared registration, finished-face mapping or engineering approval. Native Git DNS failure; full source regression and exact CI required."
+  },
+  "nestedInsertDiagnostic20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7895470226",
+    "feedback": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7895350838",
+    "previousHead": "0fd3370d0f9c81df44fb1c4e547ad4d5c1b3b5fb",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "change": "Opt-in nested symbol diagnostics in the existing pinned native metering review, not direct INSERT coverage or quantity eligibility. Explicit root/level/frame and metre translation, full child handle paths, source and projected endpoints, symbol-only bounding box, exact same-context projected coincidence groups without deduplication. Separate version pin for each root. No free dimension text in envelope. No #546-owned paths changed.",
+    "local": "ezdxf 1.4.4 actual synthetic R2018 mm DXF save/reopen, nested 90 degree rotation and xscale=2, nonzero block base, two coincident child paths per selected root, two roots separated by 10 m native translation with distinct explicit levels and matching projected coordinates. Independent analytic endpoints (2.5,1.3)->(2.5,3.3) m, revised root xscale=2 produces x=3.0 m, other root geometry and original SHA256 unchanged. Added curved child leaves both roots unresolved with straight paths retained. First attempt used unsupported thickness attribute on INSERT; corrected using existing is_supported guard. Actual isolated production helper only; not entire metering review or CI.",
+    "helperSHA1": "897b9f819fec2a8eb11b77cf3626a1845cf77197",
+    "sourceBlob": "6d230dad1a4c3ccda7521309c3804be9da05be47",
+    "testBlob": "061dcd99a8d4c97243a30fc07d0afb9f18c00d1f",
+    "entry": "python scripts/project-acceptance/review-native-metering.py SOURCE.dxf SHA256 --label TEXT --profiles INNER RETURN --nested-insert HANDLE LEVEL FRAME DX_M DY_M",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "limits": "No inference of floor, host, shaft, finish, room boundary or quantity. Exact coincidence only within explicitly supplied level/frame; not a geometric equivalence tolerance. Unknown, hidden, clipped, curved, array, external, nonplanar, oversized, cyclic or unsupported content unresolved. Full production regression and planning not locally run (Git DNS 128); requires exact CI and integration-owner actual source verification."
   }
 }
