@@ -1277,14 +1277,26 @@ async function checkFourStoreySettlementRc(build,height,revision,prior){
   maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-demand[i])/Math.max(1,Math.abs(demand[i]))));
   maxResidual=Math.max(maxResidual,row.sectionalCheck.maxScaledResidual);
  }
- assert.ok(witnesses>0&&shiftedWitnesses>0&&maxDeltaKNm>.1);assert.ok(maxIndependent<.003);assert.ok(maxResidual<=1e-8);
+ const failed=pkg.report.records.filter(v=>!v.sectionalCheck.converged).map(v=>[v.caseId,v.memberId,v.station,v.state,v.sectionalCheck.maxScaledResidual]);
+ assert.equal(witnesses,256,'Fixed synthetic four-storey witness regression: '+JSON.stringify(failed));assert.equal(shiftedWitnesses,128);
+ assert.ok(maxDeltaKNm>.1);assert.ok(maxIndependent<.003);assert.ok(maxResidual<=1e-8);
  assert.equal(pkg.file.content.trimEnd().split('\r\n').length,257);
  const altered=structuredClone(pkg);altered.file.content+='tamper';await assert.rejects(()=>verifyRcSettlementMotionReference(altered,receipt),/Stale or mismatched/);
  if(prior)await assert.rejects(()=>verifyRcSettlementMotionReference(pkg,prior),/Stale or mismatched/);
  await assert.rejects(()=>buildRcSettlementMotionReference(motion,expected,{...condition,basis:'reviewed-basic-combination'}),/sensitivity only/);
  await assert.rejects(()=>buildRcSettlementMotionReference(motion,expected,{...condition,members:[{...members[0],objectId:'wrong'}]}),/identity mismatch/);
  const partial=await getMotion(soil.slice(0,-1)),p=await buildRcSettlementMotionReference(partial.motion,partial.expected,{...condition,motionSHA256:partial.motion.motionSHA256,members:members.slice(0,1)});
- assert.equal(p.report.records.length,4);assert.equal(p.report.coverage.filter(x=>x.status==='missing-explicit-section-mapping').length,31);assert.equal(p.report.coverage.filter(x=>x.status==='missing-settlement-motion').length,1);
+ assert.equal(p.report.records.length,4);assert.equal(p.report.coverage.length,64);assert.equal(p.report.coverage.filter(x=>x.status==='missing-explicit-section-mapping').length,31);
+ const blocked=p.report.coverage.filter(x=>x.status==='missing-settlement-motion');assert.equal(blocked.length,32);assert.equal(blocked.filter(x=>x.missingSectionMapping).length,31);
+ assert.equal(new Set(blocked.map(x=>x.objectId)).size,32);assert.ok(blocked.every(x=>x.actionCount===0));
+ const none=await getMotion([]),noCondition={...condition,motionSHA256:none.motion.motionSHA256,members:members.slice(0,1)};
+ const allBlocked=await buildRcSettlementMotionReference(none.motion,none.expected,noCondition);
+ assert.equal(allBlocked.report.records.length,0);assert.equal(allBlocked.report.coverage.length,64);assert.ok(allBlocked.report.coverage.every(x=>x.status==='missing-settlement-motion'&&x.actionCount===0));
+ assert.equal(allBlocked.report.coverage.filter(x=>x.missingSectionMapping).length,62);
+ await assert.rejects(()=>buildRcSettlementMotionReference(none.motion,none.expected,{...noCondition,members:[{...members[0],objectId:'wrong'}]}),/identity mismatch/);
+ const legacy=structuredClone(none.motion);for(const c of legacy.report.cases){delete c.binding.memberInventory;c.bindingSHA256=await hashJSON(c.binding);}
+ legacy.motionSHA256=await hashJSON({report:legacy.report,file:legacy.file});
+ await assert.rejects(()=>buildRcSettlementMotionReference(legacy,{...none.expected,motionSHA256:legacy.motionSHA256},{...noCondition,motionSHA256:legacy.motionSHA256}),/rebuild older motion package/);
  const stats={revision,height,witnesses,shiftedWitnesses,unproven:256-witnesses,maxIndependent,maxResidual,maxDeltaKNm,rows:pkg.report.records.length,rcMotionSHA256:pkg.rcMotionSHA256,csvBytes:pkg.file.bytes};
  console.log('Four-storey RC settlement sensitivity',JSON.stringify(stats));return {receipt,stats};
 }
