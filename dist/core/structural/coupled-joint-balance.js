@@ -132,6 +132,7 @@ function reviewStoreyCuts(m,rows,surfaceRows,span,tol){
    else if(p.kind==='plate'&&p.p.model.foundationModulusNPerM3!==0)blocked.push({objectId:p.objectId,analysisId:p.id,reason:'distributed-foundation-not-in-cut-audit'});
    else upper.push(p);
   }
+  if(!upper.length&&!blocked.length)blocked.push({objectId:null,analysisId:null,reason:'no-upper-objects'});
   if(blocked.length){result.push({elevationM,status:'blocked',blocked,engineeringApproved:false});continue;}
   const terms=[],origin=[0,0,elevationM];
   const add=(kind,objectId,nodeId,pos,a)=>{
