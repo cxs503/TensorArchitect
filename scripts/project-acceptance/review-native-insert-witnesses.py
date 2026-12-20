@@ -58,7 +58,7 @@ def review(path, sha256, handles, level, frame, offset, associations=()):
     need(len(header) == 1 and header[0] in [(70, '4'), (70, '5'), (70, '6')], 'explicit mm/cm/m required')
     unit = int(header[0][1])
     scale = {4: .001, 5: .01, 6: 1.}[unit]
-    doc = ezdxf.read(io.StringIO(source))
+    doc = ezdxf.read(io.StringIO(source, newline=None))
     need(doc.dxfversion >= 'AC1021' and doc.units == unit, 'unsupported version or units')
     audit = doc.audit()
     need(not audit.errors and not audit.fixes, 'native audit errors or repairs')
