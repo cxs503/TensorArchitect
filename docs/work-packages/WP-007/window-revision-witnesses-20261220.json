@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-007",
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "a06734563cdaa8660773cb4af623ccbf7a88725b",
+  "claims": [
+    7878844516,
+    7878857088
+  ],
+  "scope": "One selected planar window width change in an existing projected CAD room batch. Public synthetic data only.",
+  "entry": "python scripts/project-acceptance/review-window-revision.py INPUT.json EXPECTED_SHA256 [--drawing NEW.dxf]",
+  "receipt": "stdout JSON. Exit 2 for candidate-only output. Exit 1 for rejection. A drawing must use a fresh path.",
+  "input": {
+    "common": "projectId, levelId, frameId, roomId, openingId and units=m. Project and revision names are caller-declared in the pinned request, not model admission. Use distinct nonempty revision names or increasing nonnegative integers.",
+    "native": "before and after each contain revision, plan and planSHA256 from review-projected-cad-room-batch.py. Plans are relative to the request. The level and window are selected by their existing IDs. After also carries previousSourceSHA256 of the raw preceding floor DXF.",
+    "explicit": "Instead of plans, both sides contain revision, sourceSHA256, handlePath (string array), segmentM (two ordered XY pairs), wallSegments (array of handlePath and segmentM), optional explicitly closed roomRingM without holes. After also carries previousSourceSHA256. A common source digest is allowed here for isolated studies. No native verification or face deduction in this mode.",
+    "height": "Optional shared height object with valueM, source, state (confirmed or provisional). Only a caller-confirmed explicit height yields rectangular opening area. No inference from plan depth.",
+    "limits": "Same directed line with first endpoint, last endpoint or centre fixed. No fitting or gap filling. 1e-9 m coordinate comparison, 1e-8 m2 absolute area check. Compares selected evidence only. Unselected geometry and product data are outside this check."
+  },
+  "local": {
+    "runtime": "Python 3.12.16, ezdxf 1.4.5, Node 24.24.0",
+    "regressions": [
+      {
+        "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_window_revision.py -v",
+        "passed": 8
+      },
+      {
+        "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_projected_room_batch.py -v",
+        "passed": 16
+      },
+      {
+        "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_window_return_review.py -v",
+        "passed": 6
+      }
+    ],
+    "planning": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "fixture": "WindowRevisionTest.native reuses ProjectedRoomBatch. Four levels, eight rooms, ASCII and binary DXF. Change one INSERT scale and the near end of one adjoining wall in a separate source. Reopen both raw sources. Independently check the 5 m by 4 m room, overlay line lengths, text, source tags and a separate edited DXF save/reopen.",
+    "expectedAndObserved": {
+      "widthM": [
+        1,
+        1.375
+      ],
+      "netPlanAreaM2": [
+        20,
+        20
+      ],
+      "changedWalls": 1,
+      "unchangedSelectedWallsOnFloor": 7,
+      "heightM": 1.5,
+      "rectangularOpeningAreaDeltaM2": 0.5625,
+      "singleFullFaceGeometricDeltaM2": -0.5625,
+      "budgetDelta": null
+    },
+    "rejections": [
+      "wrong source pin or predecessor",
+      "stale raw DXF",
+      "changed frame, unrelated label or equal-area ring reshaping",
+      "shifted or skewed resize",
+      "reused output path"
+    ],
+    "partialEvidence": [
+      "changed width across an unchanged wall retains 0.375 m overlap with no face result",
+      "competing wall witnesses and a 0.6 to 0.1 m remaining gap are kept unresolved",
+      "invalid ring preserves an independent width change",
+      "provisional height and missing prices stay unquantified"
+    ]
+  },
+  "registration": "Existing verify.yml native discovery test_dxf*.py. No root change. Optional CLI only.",
+  "open": "Base 50568916954 and #517 50567800664 failed test_dxf_reviewed_shared_wall_delivery at the shared-wall fixture. Owner handles that path separately. Exact new-head CI required.",
+  "limits": "No exterior or physical host confirmation, installed finish detail, reveal allocation, unit rate, budget approval, IFC or DWG edit, target CAD font or print acceptance. No private processing or professional approval."
+}
