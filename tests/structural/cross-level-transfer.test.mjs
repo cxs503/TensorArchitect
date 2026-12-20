@@ -136,3 +136,60 @@ function runSourceMappingChecks(build,ok){
   return {fullPairAreaM2:area,partialFaceOverlapM2:2,revisedPairAreaM2:3};
 }
 test('source wall full-pair mapping proposals and declared geometry reviews',()=>runSourceMappingChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+import {reviewCoupledJointBalance} from '../../dist/core/structural/coupled-joint-balance.js';
+import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+const src='Independent public coupled joint reference, not project conditions',E=30e9,A=.1,H=3,P=1000;
+function wall(nx=1,ny=1,axis='+X',originM=[0,0,0],lengthM=2,heightM=H,nu=0){
+ const nodes=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)nodes.push({id:'W'+i+':'+j,fixed:[j===0,j===0],force:[0,0],supportSource:src,loadSource:src});
+ return {format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM,lengthM,heightM,subdivisionsU:nx,subdivisionsV:ny,EPa:E,nu,thicknessM:.1,sources:{geometry:src,material:src,mesh:src},nodes};
+}
+function fixture(axis='+X',direction=1){
+ const xy=[[0,0],[2,0],[2,2],[0,2]],nodes=[],members=[];
+ xy.forEach(([x,y],i)=>{nodes.push({id:'B'+i,position:[x,y,0],restraints:Array(6).fill(true)},{id:'T'+i,position:[x,y,H],restraints:Array(6).fill(false)});members.push({id:'C'+i,from:'B'+i,to:'T'+i,materialId:'M',sectionId:'S',localY:[1,0,0]})});
+ const other=axis==='+X'?1:3;
+ return {format:'tensorarchitect-wall-plate-frame-coupling',schemaVersion:1,elevationM:H,elevationSource:src,frame:{id:'F',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:src},nodes,members,materials:[{id:'M',E,G:12.5e9,source:src}],sections:[{id:'S',A,Iy:.002,Iz:.002,J:.004,source:src}],loadCases:[{id:'L',source:src,nodalLoads:[0,other].map(i=>({nodeId:'T'+i,forces:[0,0,-direction*P],moments:[0,0,0]}))}]},plate:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.1,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:direction*P,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({plateNodeId:'P'+i,frameNodeId:'T'+i,source:src})),wall:wall(1,1,axis),wallConnections:[['W0:0','B0'],['W1:0','B'+other],['W0:1','T0'],['W1:1','T'+other]].map(([wallNodeId,frameNodeId])=>({wallNodeId,frameNodeId,source:src}))};
+}
+function multiFixture(){
+ const p=fixture(),q=structuredClone(p),f=p.frame,sha='a'.repeat(64);
+ f.sourceModelHash=sha;f.sourceRevision=3;f.nodes.push(...q.frame.nodes.filter(n=>n.id.startsWith('T')).map(n=>({...n,id:n.id.replace('T','R'),position:[n.position[0],n.position[1],2*H]})));
+ f.members.push(...q.frame.members.map(m=>({...m,id:m.id+'R',from:m.from.replace('B','T'),to:m.to.replace('T','R')})));
+ f.loadCases[0].nodalLoads.push(...q.frame.loadCases[0].nodalLoads.map(l=>({...l,nodeId:l.nodeId.replace('T','R')})));
+ for(const level of ['T','R'])for(let i=0;i<4;i++)f.members.push({id:'BEAM'+level+i,from:level+i,to:level+((i+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});
+ f.members.forEach(m=>{m.objectId='OBJ'+m.id;});
+ const plates=[p,q].map((v,i)=>({id:'P'+i,objectId:'SLAB'+i,model:v.plate,elevationM:(i+1)*H,elevationSource:src,connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:i?l.frameNodeId.replace('T','R'):l.frameNodeId,source:src}))}));
+ q.wall.originM[2]=H;q.wall.nodes.forEach(n=>{n.fixed=[false,false];});
+ const walls=[p,q].map((v,i)=>({id:'W'+i,objectId:'WALL'+i,model:v.wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:i?l.frameNodeId.replace('T','R').replace('B','T'):l.frameNodeId,source:src}))}));
+ const footings=f.nodes.filter(n=>n.id.startsWith('B')).map((n,i)=>({id:'F'+i,objectId:'BASE'+i,nodeId:n.id,centerM:n.position.slice(),lengthM:1,widthM:1,subgradeModulusNPerM3:i<2?40e6:20e6,source:src}));
+ return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model:{frame:f,plates,walls,footings},expectedSourceModelSHA256:sha,expectedSourceRevision:3,expectedModelSHA256:''};
+}
+const multiRun=async p=>{p.expectedModelSHA256=await hashJSON(p.model);return solveMultiSurfaceFrame(p);};
+
+async function checkCoupledJointReplay(solve,hash,review,ok){
+ const p=multiFixture(),a=await (async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)})();
+ const j=review(p,a),mid=j.rows.find(n=>n.nodeId==='T0');
+ ok(j.rows.length===12,'all 12 frame joints');
+ ok(mid.hasCrossElevationFrameMembers,'cross-level joint trace');
+ ok(mid.contributions.filter(c=>c.kind==='wall').length===2,'both wall levels on explicit shared node');
+ ok(mid.contributions.filter(c=>c.kind==='plate').length===1,'slab on explicit shared node');
+ ok(Math.abs(a.footings.reduce((s,v)=>s+v.centerReaction[0],0)-12000)<1e-5,'analytic initial total reaction');
+ ok(Math.abs(a.frameNodes.find(n=>n.id==='T0').displacement[2]+.000102)<1e-10,'analytic initial displacement');
+ ok(Math.max(j.maxForceResidual,j.maxMomentResidual)<=1e-8,'initial nodal balance');
+ p.model.plates[1].model.elements[0].pressurePa+=500;
+ let refused=false;try{await solve(p)}catch{refused=true}ok(refused,'old model digest rejected by solver');
+ p.expectedModelSHA256=await hash(p.model);
+ const b=await solve(p),k=review(p,b);
+ ok(Math.abs(b.footings.reduce((s,v)=>s+v.centerReaction[0],0)-14000)<1e-5,'analytic revised total reaction');
+ ok(k.modelSHA256!==j.modelSHA256,'new result binding');
+ ok(Math.max(k.maxForceResidual,k.maxMomentResidual)<=1e-8,'revised nodal balance');
+ for(const mutate of [q=>q.frameMembers[0].localEndForces[0]+=100,q=>q.surfaces[0].connections[0].frameNodeId='T1',q=>q.frameNodes.pop(),q=>q.frameMembers[0].localAxes[0][0]+=1]){
+  const q=structuredClone(b);mutate(q);let refused=false;try{review(p,q)}catch{refused=true}ok(refused,'corruption rejected');
+ }
+ refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {initialReactionN:a.footings.reduce((s,v)=>s+v.centerReaction[0],0),revisedReactionN:b.footings.reduce((s,v)=>s+v.centerReaction[0],0),
+  initialForceResidual:j.maxForceResidual,initialMomentResidual:j.maxMomentResidual,revisedForceResidual:k.maxForceResidual,revisedMomentResidual:k.maxMomentResidual,
+  initialMidpointDisplacementM:a.frameNodes.find(n=>n.id==='T0').displacement[2],revisedMidpointDisplacementM:b.frameNodes.find(n=>n.id==='T0').displacement[2]};
+}
+
+test('explicit two-storey coupled joint actions and pressure revision',async()=>{await checkCoupledJointReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
