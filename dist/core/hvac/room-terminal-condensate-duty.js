@@ -3,6 +3,11 @@ import {buildRoomOpeningDelivery} from './room-opening-delivery.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {assessDrainageContinuity,drainageContinuityCSV} from '../plumbing/drainage-flow-continuity.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
+export async function terminalCondensateConnectionSHA256(project,topology,nodeId){
+ const p=normalizeBuildingProject(project),n=topology.nodes.find(v=>v.nodeId===nodeId),edges=topology.pipes.filter(v=>v.from===nodeId),e=edges[0],pipe=p.bim.elements.find(v=>v.id===e?.objectId),l=p.levels.find(v=>v.id===pipe?.levelId),b=p.buildings.find(v=>v.id===l?.buildingId),assignment=p.bim.assignments.find(v=>v.objectId===pipe?.id)??null;
+ if(!n||n.kind!=='junction'||edges.length!==1||!pipe||!l||!b)throw new RangeError('missing live drain connection context');
+ return hashJSON({node:n,edge:e,pipe,level:l,building:b,assignment});
+}
 export async function buildRoomTerminalCondensateDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);
  plain(x,['openingInput','densityKgM3','densitySource','topology','bindings','backgroundInflows','hydraulics'],'terminal condensate duty');
@@ -11,7 +16,7 @@ export async function buildRoomTerminalCondensateDuty(raw){
  const selected=opening.rooms.filter(r=>r.thermalTerminal?.kind==='vrf-cooling'),roomMap=new Map(selected.map(r=>[r.spaceId,r]));
  const nodes=new Map(rows(x.topology.nodes,'nodes',1800).map(n=>[n.nodeId,n])),given=new Map(),used=new Set(),local=new Map();
  for(const b of rows(x.bindings,'drain bindings',300)){
-  plain(b,['spaceId','objectId','roomDependencySHA256','nodeId','confirmed','connectionSource','designCondensateKgS','rateSource'],'drain binding');
+  plain(b,['spaceId','objectId','roomDependencySHA256','nodeId','confirmed','connectionSource','connectionSHA256','designCondensateKgS','rateSource'],'drain binding');
   const room=roomMap.get(id(b.spaceId)),node=nodes.get(id(b.nodeId));
   const level=p.levels.find(l=>l.id===room?.levelId);
   if(!room||given.has(b.spaceId)||used.has(id(b.objectId))||!node||node.kind!=='junction'||!level||node.buildingId!==level.buildingId||node.positionM?.[2]<level.elevation||node.positionM?.[2]>level.elevation+level.height)throw new RangeError('invalid or duplicate same-level drain binding');
@@ -28,6 +33,7 @@ export async function buildRoomTerminalCondensateDuty(raw){
   try{
    if(!b||b.confirmed!==true||!t.placement||!t.source||b.objectId!==t.placement.objectId||b.roomDependencySHA256!==r.dependencySHA256)throw new RangeError('missing or stale terminal drain evidence');
    text(b.connectionSource,'connection source');text(b.rateSource,'design condensate source');
+   if(b.connectionSHA256!==await terminalCondensateConnectionSHA256(p,x.topology,b.nodeId))throw new RangeError('stale drain connection context');
    const rate=finite(b.designCondensateKgS,'design condensate kg/s',0,100);
    if(required==null||required<0)throw new RangeError('unknown room removal duty');
    result={...base,designCondensateKgS:rate,designFlowM3s:rate/density,status:rate<required?'insufficient-design-rate':'candidate-design-demand',issue:rate<required?'design-rate-below-room-removal-demand':null};
