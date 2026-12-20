@@ -180,3 +180,36 @@ test('slab revision must normalize before hashing, stale host isolated, current 
  const staleRoute=await penetration(changed);assert.equal(staleRoute.rows[0].issues[0],'stale-route-inventory');
  console.log('penetration revision',JSON.stringify({stale:stale.rows[0].crossings[0].issue,current:b.rows[0].crossings[0].status,marginM:b.rows[0].crossings[0].bestInstallationMarginM,window:c.rows[0].issues[0]}));
 });
+
+import {buildRoomTerminalClearance as terminalClearance,verifyRoomTerminalClearance as verifyClearance,terminalClearanceHostSHA256} from '../../dist/core/hvac/room-terminal-clearance.js';
+async function terminalClearanceFixture(){
+ const routeInput=await fixture(),receipt=await solve(routeInput),p=routeInput.openingInput.project;
+ const basis=async r=>({objectId:r.segments[0].objectId,routeRowSHA256:await hashJSON(r),contextSHA256:r.segments[0].contextSHA256,geometrySource:S,insulationM:.01,insulationSource:S});
+ const b=await Promise.all(receipt.rows.map(basis));
+ const zone={id:'PUBLIC-ACCESS',kind:'maintenance',hostId:receipt.rows[0].terminalId,levelId:receipt.rows[0].segments[0].levelId,minLocalM:[5.6,3.4,2.4],maxLocalM:[6.8,3.8,2.65],requiredClearanceM:.1,source:S};
+ zone.hostContextSHA256=await terminalClearanceHostSHA256(p,zone.kind,zone.hostId);
+ return {routeInput,checks:[{checkId:'ACCESS',kind:'pipe-zone',confirmed:true,source:S,pipes:[b[0]],zone},{checkId:'PAIR',kind:'pipe-pipe',confirmed:true,source:S,pipes:[b[0],b[1]],requiredClearanceM:.1},{checkId:'UPPER',kind:'pipe-pipe',confirmed:true,source:S,pipes:[b[2],b[3]],requiredClearanceM:.1}]};
+}
+test('terminal route clearance uses actual reserved zone and finite pipe pair distances',async()=>{
+ const x=await terminalClearanceFixture(),r=await terminalClearance(x);
+ assert.equal(r.coverage.calculatedChecks,3);assert.equal(r.coverage.clearChecks,3);assert.equal(r.coverage.expectedRoutes,4);
+ near(r.rows[0].calculation.distanceM,.3);near(r.rows[0].calculation.marginM,.17);near(r.rows[1].calculation.distanceM,.2);near(r.rows[1].calculation.marginM,.04);
+ const edit=structuredClone(x);edit.checks[0].zone.minLocalM[1]=3.12;const changed=await terminalClearance(edit);assert.equal(changed.rows[0].status,'envelope-conflict');near(changed.rows[0].calculation.envelopeGapM,-.01);assert.deepEqual(changed.rows.slice(1),r.rows.slice(1));
+ assert.equal(r.readyForConstruction,false);await verifyClearance(x,r);await assert.rejects(verifyClearance(edit,r),/stale/);
+ assert.deepEqual(JSON.parse(r.calculationJSON).rows,r.rows);assert.ok(r.clearanceCSV.includes('PUBLIC-ACCESS'));
+ console.log('terminal clearance',JSON.stringify({coverage:r.coverage,accessMargin:r.rows[0].calculation.marginM,pairMargin:r.rows[1].calculation.marginM,conflictGap:changed.rows[0].calculation.envelopeGapM,csvBytes:Buffer.byteLength(r.clearanceCSV)}));
+});
+test('clearance evidence isolates missing insulation, stale room/host and undeclared routes',async()=>{
+ const x=await terminalClearanceFixture(),a=await terminalClearance(x);
+ const missing=structuredClone(x);delete missing.checks[0].pipes[0].insulationM;const m=await terminalClearance(missing);assert.equal(m.rows[0].status,'blocked');assert.equal(m.rows[1].status,'blocked');assert.deepEqual(m.rows[2],a.rows[2]);
+ const inconsistent=JSON.parse(JSON.stringify(x));inconsistent.checks[0].pipes[0].insulationM=.02;const z=await terminalClearance(inconsistent);assert.equal(z.rows[0].issue,'inconsistent-shared-pipe-basis');assert.equal(z.rows[1].issue,'inconsistent-shared-pipe-basis');assert.deepEqual(z.rows[2],a.rows[2]);
+ const empty=await terminalClearance({...x,checks:[]});assert.equal(empty.coverage.routesWithoutDeclaredChecks,4);assert.ok(empty.routeRows.every(r=>r.status==='no-declared-check'));
+ const forged=structuredClone(x);forged.checks[0].zone.hostContextSHA256='0'.repeat(64);assert.equal((await terminalClearance(forged)).rows[0].issue,'stale-clearance-host');
+ const changed=structuredClone(x),o=changed.routeInput.openingInput;o.project=applyAuthoringCommands(o.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);o.expectedProjectSHA256=await hashJSON(o.project);
+ const stale=await terminalClearance(changed);assert.equal(stale.rows[0].issue,'pipe-route-not-current-candidate');assert.equal(stale.rows[1].status,'blocked');assert.deepEqual(stale.rows[2],a.rows[2]);
+ const duty=await buildRoomOpeningDelivery(o);for(const r of changed.routeInput.routes.slice(0,2))r.roomDependencySHA256=duty.rooms[0].dependencySHA256;
+ assert.equal((await terminalClearance(changed)).rows[0].issue,'stale-pipe-clearance-basis');await assert.rejects(verifyClearance(changed,a),/stale/);
+ const receipt=await solve(changed.routeInput);for(const c of changed.checks.slice(0,2))for(const v of c.pipes){const r=receipt.rows.find(r=>r.segments.some(s=>s.objectId===v.objectId));v.routeRowSHA256=await hashJSON(r);}
+ const rebound=await terminalClearance(changed);assert.equal(rebound.coverage.calculatedChecks,3);assert.deepEqual(rebound.rows[2],a.rows[2]);
+ const duplicate=structuredClone(x);duplicate.checks.push({...duplicate.checks[1],checkId:'DUPLICATE'});await assert.rejects(terminalClearance(duplicate),/duplicate clearance check/);
+});
