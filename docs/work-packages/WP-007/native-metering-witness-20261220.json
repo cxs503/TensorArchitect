@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-007",
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "bc43c6356e7692755045c4be3beb300e7ad3eca3",
+  "claims": [
+    7879463421
+  ],
+  "scope": "Independent public synthetic source geometry witnesses, not room admission or measurement approval.",
+  "entry": "python scripts/project-acceptance/review-native-metering.py SOURCE.dxf SHA256 --label TEXT_HANDLE [--profiles INNER_HANDLE RETURN_HANDLE] [--reference LINE_HANDLE --witness LINE_HANDLE ...]",
+  "input": "Direct UTF-8 ASCII DXF R2007 or newer; explicit INSUNITS 4/5/6; selected modelspace TEXT, closed straight LWPOLYLINE and LINE handles. WCS planar z=0. Metres, signed offset left of directed reference. No nearest-line selection. Keep selected labels and competing text handles; never use annotation magnitude for geometry.",
+  "receipt": "JSON stdout includes sourceSHA256, sourceUnitCode, actual vertices, area and perimeter, finite projected overlap/gap and signed offsets, TEXT question mark and dictionary keys/app IDs/reactor handles/app data keys. Multi-text candidates are review-only. Signed area difference is not a Boolean polygon difference. All results candidate-only and quantity-ineligible.",
+  "local": {
+    "runtime": "Python 3.13.5, ezdxf 1.4.4",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "passed": 6,
+    "seconds": 0.092,
+    "firstRun": "Five tests passed. During added scan-budget and competing-text guard a text replacement inserted the guard in both xy helpers; 3 tests errored with NameError; corrected the placement and reran all six successfully.",
+    "fixture": "Real separately saved and reopened synthetic DXFs, mm. Inner area 12 m2, return profile 12.4 -> 12.8 m2, signed difference 0.4 -> 0.8 m2, return-line offset 0.1 -> 0.2 m. Other inner ring and texts unchanged; stale source digest rejected. Center-line 0.05 m; disjoint column witness gap 0.2 m; skew unresolved. Frame contains neighboring text. Self-crossing, bulge and hidden witnesses rejected or excluded. Wrong selection and unknown units rejected.",
+    "planning": "Not executed locally: Git CLI ls-remote DNS failure (128); no full checkout. Isolated copy only.",
+    "blobs": {
+      "scripts/project-acceptance/review-native-metering.py": "b1c79b1e831608e7b871b345b021d1d80828a3e8",
+      "tests/project-acceptance/test_dxf_native_metering.py": "ba691f9fddbe3e6844999309c3d7d48045ce4aa3"
+    }
+  },
+  "registration": "Existing test_dxf*.py discovery; optional source review CLI. Integration owner must bind result to current roomCoordination level/frame/project and pinned source; no shared registration touched.",
+  "limits": "No binary DXF, blocks, curves, hatch, region, holes, inferred role, text-field evaluation, external IFC/DWG receiving, finish/material deductions, unit pricing or budget delta. Metadata reports presence/keys/handles only, not semantics. No private input or approval.",
+  "baseCI": "Main push 50572571480 success; #522 exact PR run 50569873447 failed shared-wall room/area evidence fixture. No claim that that failed run passed."
+}
