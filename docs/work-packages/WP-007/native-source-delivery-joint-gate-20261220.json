@@ -71,5 +71,58 @@
     "No private data, formal acceptance, publication, shared registration or source inference."
   ],
   "engineeringApproved": false,
-  "readyForConstruction": false
+  "readyForConstruction": false,
+  "followupNativeDWG": {
+    "date": "2026-12-20",
+    "claim": 7877916540,
+    "previousHead": "56479cea2758b326a037630d8de5e60d1e9eded8",
+    "previousExactCI": {
+      "run": 50557056717,
+      "verifyJob": 155999023950,
+      "nativeTests": 222,
+      "elapsedS": 76.934,
+      "requiredJobsPassed": 5,
+      "publication": "skipped"
+    },
+    "scope": "Optional --dwg-output on original joint receipt; reuse restored hash-pinned LibreDWG 0.15 WASM, existing DXF normalization and semantic comparison. Native DWG AC1032 bytes, readback DXF, receipt with per-sheet hashes, model/project revision, independent ezdxf geometry and XDATA check. Reject stale source/map, missing pinned runtime, unsupported conversion and existing output; no mutation of pinned receipt.",
+    "localExecution": {
+      "ezdxf": "1.4.4",
+      "helperSHA1": "fae7645d8e011ad6f7aa40c1e7d864eab8dd7322",
+      "helperSHA256": "32766ed406fa7d8506b7027c40073d45a97b76a6ac49034ede9d18176ff1b6ff",
+      "helperBytes": 1889,
+      "remoteHelperIdentical": true,
+      "actualSavedDXFPairSubcases": {
+        "positive": 1,
+        "negative": 5,
+        "passed": 6,
+        "cases": [
+          "read/saved identical geometry, tags and Chinese text",
+          "changed line geometry",
+          "changed object tag",
+          "changed text",
+          "wrong units",
+          "duplicate geometry"
+        ]
+      },
+      "nativeGit": {
+        "exit": 128,
+        "error": "Could not resolve host: github.com"
+      },
+      "actualDWGConversionLocallyExecuted": false,
+      "fullRepositoryCIExecutedLocally": false
+    },
+    "regression": {
+      "existingSuite": "tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py",
+      "scope": "One ASCII/m public two-room fixture: original optional full joint source->DWG conversion and revised receipt native export/readback, six sheets per stage; independent parser verifies all generated readback sheets; stale source-map and existing output refusal. Other existing rotated binary/mm source case retains previous full DXF path.",
+      "execution": "new exact CI required; no result claimed for new integrated tests"
+    },
+    "limits": [
+      "No DWG bytes generated locally and no local native runtime checkout. Positive/negative local tests compare saved real DXF files, not DWG.",
+      "Native engine performs actual readback when available; independent parser examines resulting DXF, not a separate DWG CAD application. No receiver editing/signing/plotting or independent IFC application acceptance.",
+      "Revised receipt uses existing verified revision chain and separate native DWG entry; not full revised raw-source joint CLI.",
+      "No private data, shared contract change, merge, deploy, or formal acceptance."
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  }
 }
