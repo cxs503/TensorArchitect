@@ -8,6 +8,7 @@ import {previewStructuralWorkflow,buildStructuralObjectMap,buildStructuralObject
 import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
+import {buildCrossLevelTransfer} from './cross-level-transfer.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -175,7 +176,7 @@ async function structuralRows(p,inventory,preview,objects,openings,connectivity,
  */
 export async function buildBuildingReview(input,packet={}){
   input=structuredClone(checkJSON(input));packet=structuredClone(checkJSON(packet));
-  plain(packet,['review','conditions','geometrySources','roomLinks'],'building review packet');
+  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel'],'building review packet');
   const workspace=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input):createDesignProduction({project:input});
   const p=workspace.project;
   if(!p)fail('Current BIM required');
@@ -230,6 +231,7 @@ export async function buildBuildingReview(input,packet={}){
       unrepresentedLiveObjects:structuralObjects.filter(o=>live(o)&&!o.analysisId).length,
       liveOpenings:openings.filter(live).length,matchedOpenings:openings.filter(o=>o.meshMatched).length},
     structuralObjects,openings,rooms,loadInterfaces,missing,connectivity,
+    ...(Object.hasOwn(packet,'crossLevel')?{crossLevelTransfer:buildCrossLevelTransfer(p.levels,structuralObjects,projectSHA256,packet.crossLevel)}:{}),
     calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
       cases:coupled.combinations.results.map(caseReview)}:null,coupled,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
