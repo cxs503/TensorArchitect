@@ -30,7 +30,8 @@
       "moistureDemandKgS": 0.0008427056750382725,
       "sensibleShortfallW": 401.3536623607388,
       "moistureShortfallKgS": 0.0007427056750382724
-    }
+    },
+    "scope": "Initial draft pure-function verification, before the later temperature/RH witness and full archive regression; native verification below is authoritative for refined source."
   },
   "fixture": {
     "context": {
@@ -103,7 +104,10 @@
             "heightM": 1.5,
             "effectiveOpeningAreaM2": 0.6
           }
-        ]
+        ],
+        "indoorC": 25,
+        "outdoorC": 35,
+        "indoorRelativeHumidity": 0.5
       }
     },
     "thermal": {
@@ -125,11 +129,44 @@
     "stale period",
     "stale window size despite refreshed sash area",
     "closed aperture positive direct exchange blocked; explicit zero accepted",
-    "legacy base load preserved"
+    "legacy base load preserved",
+    "same conditionId and period but changed outdoor temperature blocks old direct exchange evidence"
   ],
   "nativeRegression": {
     "command": "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
-    "status": "not run locally; native git DNS failure; require exact CI, planning gates and integrated archive verification"
+    "status": "33/33 passed, no failures or skips",
+    "durationMs": 13035.282916,
+    "initialDraftRun": {
+      "passed": 33,
+      "durationMs": 12793.569844
+    },
+    "sourceBlobs": {
+      "dist/core/hvac/room-natural-opening-service.js": "41a72cc7296bc2199a1684c2a930429f38d99c7c",
+      "tests/hvac/room-condition-batch.test.mjs": "3a3fc6729c16034ce26fec04f2e3d6cd4e6093bf",
+      "dist/core/hvac/room-opening-delivery.js": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+      "dist/core/hvac/room-thermal-terminal-service.js": "5d6c41bbdccd42d0f0b79159341d5f557629a56d"
+    },
+    "archive": {
+      "files": 9,
+      "baseW": 1475,
+      "exchangeW": 526.3536623607388,
+      "moistureKgS": 0.0007125582809367292,
+      "terminalW": 2001.3536623607388,
+      "energyResidualW": -2.2737367544323206e-13,
+      "checks": "actual production archive, JSON, CSV, SVG, all nine SHA256, stale replay and unrelated room"
+    },
+    "baselineRecovery": {
+      "runId": 50578862432,
+      "artifactId": 17346952036,
+      "sha256": "3cb9edcc8aedb8923222d50487ee07a3e479c782b1f94ee9bc89b1745e3e4b8d",
+      "outerAndInnerCRC": "passed",
+      "baseSourceBlobs": "four original files exactly matched baseline",
+      "initialFailure": "git ls-remote: Could not resolve host: github.com"
+    },
+    "planning": {
+      "status": "both npm run plan:check and npm run plan:render -- --check passed on initial draft; full root and PR scope not locally run"
+    },
+    "exactCI": "pending for final head"
   },
   "limitations": [
     "No pressure-network or airflow measurement verification, no combined plant capacity or selection, no actual installed service; exchange limited to psychrometric state domain 0–60 C.",
