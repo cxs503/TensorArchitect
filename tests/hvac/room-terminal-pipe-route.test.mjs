@@ -106,3 +106,34 @@ test('actual two-floor pipe chain and independent radiant water demand',async()=
  console.log('terminal cross-level and heating',JSON.stringify({lengthM:a.rows[0].lengthM,riseM:a.rows[0].verticalSpanM,waterKgS:heat.rows[0].requiredWaterKgS}));
  const invalid=structuredClone(h);invalid.routes[0].remoteId='=1+1';const bad=await solve(invalid);assert.equal(bad.rows[0].status,'blocked');assert.ok(bad.routeCSV.includes("\"'=1+1\""));
 });
+
+import {buildRoomTerminalWaterDuty as waterDuty,verifyRoomTerminalWaterDuty as verifyWater} from '../../dist/core/hvac/room-terminal-water-duty.js';
+async function waterFixture(){
+ const h=await fixture(),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
+ for(const r of input.rooms){r.envelope.components[4].irradianceWM2=0;Object.assign(r.thermalTerminal,{kind:'radiant-heating',conditionId:'winter',outdoorC:0,water:{confirmed:true,source:S,supplyC:40,returnC:35,cpJKgK:4180,maximumMassFlowKgS:.08,lossW:100}});delete r.thermalTerminal.moistureCapacityKgS;}
+ const duty=await buildRoomOpeningDelivery(input);
+ for(const [i,r] of h.routes.entries()){r.role=i%2?'heating-return':'heating-supply';r.roomDependencySHA256=duty.rooms[Math.floor(i/2)].dependencySHA256;}
+ const receipt=await solve(h),pairs=[];
+ for(const r of duty.rooms){const pair=receipt.rows.filter(v=>v.spaceId===r.spaceId);pairs.push({spaceId:r.spaceId,routePairSHA256:await hashJSON(pair),confirmed:true,source:S,fluid:{densityKgM3:1000,dynamicViscosityPaS:.001,source:S},segments:pair.flatMap(v=>v.segments.map(s=>({objectId:s.objectId,contextSHA256:s.contextSHA256,roughnessM:0,minorLossCoefficient:2,source:S}))),equipmentLossPa:1200,availableDifferentialPa:2000,massFlowKgS:pair[0].requiredWaterKgS});}
+ return {routeInput:h,pairs};
+}
+test('live heating pipe pair prescribed-flow losses against independent laminar reference, revision replay and unaffected pair',async()=>{
+ const x=await waterFixture(),a=await waterDuty(x);assert.equal(a.coverage.candidatePairs,2);assert.equal(a.coverage.calculatedPairs,2);
+ const q=(537.5+100)/(4180*5)/1000,d=.036,v=q/(Math.PI*d*d/4),reference=2*(128*.001*1.5*q/(Math.PI*d**4)+2*1000*v*v/2);
+ near(a.rows[0].flowM3S,q);near(a.rows[0].pipeLossPa,reference);near(a.rows[0].totalLossPa,reference+1200);near(a.rows[0].hydraulicPowerW,(reference+1200)*q);
+ assert.ok(a.rows[0].segments.every(s=>s.regime==='laminar'));assert.equal(a.engineeringApproved,false);await verifyWater(x,a);assert.deepEqual(JSON.parse(a.calculationJSON).rows,a.rows);
+ const revised=structuredClone(x),o=revised.routeInput.openingInput;o.project=applyAuthoringCommands(o.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);o.expectedProjectSHA256=await hashJSON(o.project);o.sourceRevision='public-fixture-2';
+ let b=await waterDuty(revised);assert.equal(b.rows[0].issues[0],'incomplete-current-pipe-pair');assert.deepEqual(b.rows[1],a.rows[1]);await assert.rejects(verifyWater(revised,a),/stale/);
+ const fresh=await buildRoomOpeningDelivery(o);for(const r of revised.routeInput.routes.slice(0,2))r.roomDependencySHA256=fresh.rooms[0].dependencySHA256;
+ b=await waterDuty(revised);assert.equal(b.rows[0].issues[0],'stale-hydraulic-basis');assert.deepEqual(b.rows[1],a.rows[1]);
+ const current=await solve(revised.routeInput);revised.pairs[0].routePairSHA256=await hashJSON(current.rows.slice(0,2));revised.pairs[0].massFlowKgS=current.rows[0].requiredWaterKgS;
+ b=await waterDuty(revised);assert.equal(b.coverage.candidatePairs,2);assert.ok(b.rows[0].pipeLossPa>a.rows[0].pipeLossPa);assert.deepEqual(b.rows[1],a.rows[1]);
+ console.log('water-duty',JSON.stringify({original:a.rows[0],reference,changed:{flowM3S:b.rows[0].flowM3S,pipeLossPa:b.rows[0].pipeLossPa,totalLossPa:b.rows[0].totalLossPa},csvBytes:Buffer.byteLength(b.waterCSV)}));
+});
+test('missing hydraulic evidence, insufficient pressure, zero explicit local loss and forged result',async()=>{
+ const x=await waterFixture(),a=await waterDuty(x);delete x.pairs[0].segments[0].minorLossCoefficient;let b=await waterDuty(x);assert.equal(b.rows[0].status,'blocked');assert.equal(b.rows[0].totalLossPa,null);assert.deepEqual(b.rows[1],a.rows[1]);
+ x.pairs[0].segments[0].minorLossCoefficient=0;b=await waterDuty(x);assert.equal(b.coverage.calculatedPairs,2);assert.ok(b.rows[0].pipeLossPa<a.rows[0].pipeLossPa);
+ x.pairs[0].availableDifferentialPa=1000;b=await waterDuty(x);assert.equal(b.rows[0].status,'insufficient-pressure');assert.equal(b.coverage.candidatePairs,1);assert.deepEqual(b.rows[1],a.rows[1]);
+ const forged=structuredClone(b);forged.rows[0].totalLossPa=0;await assert.rejects(verifyWater(x,forged),/altered/);
+ x.pairs[0].massFlowKgS=0;b=await waterDuty(x);assert.equal(b.rows[0].issues[0],'inconsistent-specified-flow');assert.deepEqual(b.rows[1],a.rows[1]);
+});
