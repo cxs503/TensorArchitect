@@ -1297,6 +1297,21 @@ async function checkFourStoreySettlementRc(build,height,revision,prior){
  const legacy=structuredClone(none.motion);for(const c of legacy.report.cases){delete c.binding.memberInventory;c.bindingSHA256=await hashJSON(c.binding);}
  legacy.motionSHA256=await hashJSON({report:legacy.report,file:legacy.file});
  await assert.rejects(()=>buildRcSettlementMotionReference(legacy,{...none.expected,motionSHA256:legacy.motionSHA256},{...noCondition,motionSHA256:legacy.motionSHA256}),/rebuild older motion package/);
+ // Review output must retain missing objects when actions CSV is empty or partial.
+ const {buildRcSettlementReviewReference,verifyRcSettlementReviewReference}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
+ const receiptOf=v=>({sourceRevision:revision,sourceModelSHA256:gross.sourceModelSHA256,motionSHA256:v.report.motionSHA256,rcMotionSHA256:v.rcMotionSHA256});
+ for(const [v,expectedCounts] of [[pkg,[64,256,0,0,64]],[p,[64,4,32,62,1]],[allBlocked,[64,0,64,62,0]]]){
+  const e=receiptOf(v),review=await buildRcSettlementReviewReference(v,e),s=review.report.summary;
+  assert.deepEqual([s.objectCases,s.actionRecords,s.missingMotion,s.missingSection,s.witnessedObjectCases+s.unprovenObjectCases],expectedCounts);
+  assert.equal(review.report.readyForConstruction,false);assert.equal(review.report.quantityRelease,false);
+  assert.equal(review.files[0].sha256,v.file.sha256);
+  const csv=review.files[1].content.trimEnd().split('\r\n');assert.equal(csv.length,65);
+  assert.equal(review.report.rows.filter(r=>r.actionCount===0).every(r=>r.maxResidual===null&&r.unproven===null),true);
+  assert.equal((await verifyRcSettlementReviewReference(review,v,{...e,reviewSHA256:review.reviewSHA256})).fileCount,2);
+  const changed=structuredClone(review);changed.files[1].content+='tamper';
+  await assert.rejects(()=>verifyRcSettlementReviewReference(changed,v,{...e,reviewSHA256:review.reviewSHA256}),/Stale or mismatched/);
+  if(prior)await assert.rejects(()=>buildRcSettlementReviewReference(v,prior),/Stale or mismatched/);
+ }
  const stats={revision,height,witnesses,shiftedWitnesses,unproven:256-witnesses,maxIndependent,maxResidual,maxDeltaKNm,rows:pkg.report.records.length,rcMotionSHA256:pkg.rcMotionSHA256,csvBytes:pkg.file.bytes};
  console.log('Four-storey RC settlement sensitivity',JSON.stringify(stats));return {receipt,stats};
 }
