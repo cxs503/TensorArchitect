@@ -12,6 +12,53 @@ function one(rows,key,value){need(Array.isArray(rows),'missing rows');const m=ro
 function span(s){need(Array.isArray(s)&&s.length===2&&s.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)),'finite planar span required');return s;}
 function matchingSpan(a,b,offset){a=span(a).map(p=>p.map((v,i)=>v+offset[i]));b=span(b);const eq=(p,q)=>p.every((v,i)=>near(v,q[i]));return eq(a[0],b[0])&&eq(a[1],b[1])||eq(a[0],b[1])&&eq(a[1],b[0]);}
 
+
+/** Bind a selected measurement convention to independently replayed native
+ * metering evidence. This is a receipt consumer, not a CAD reader or approval.
+ * Candidate calculations can continue with missing/unresolved evidence. */
+async function meteringBasis(entry,w,side,room){
+  if(entry===undefined||entry===null)return {state:'missing',confirmationBlocked:true,reasons:['missing native metering receipt']};
+  plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource'],'metering basis');
+  const m=entry.review,d=m?.profileDifference;
+  need(digest(entry.expectedSHA256)&&await hashJSON(m)===entry.expectedSHA256,'stale metering receipt');
+  need(entry.roomId===w.roomId&&entry.levelId===w.levelId&&entry.frameId===w.frameId&&typeof entry.selectionSource==='string'&&entry.selectionSource.trim()&&entry.selectionSource.length<=500,'foreign metering scope or missing convention source');
+  need(m.kind==='native-metering-review/1'&&m.units==='m'&&m.sourceSHA256===side.sourceSHA256&&m.candidateOnly===true&&m.quantityEligible===false&&m.engineeringApproved===false,'foreign or invalid metering receipt');
+  need(['inner','return'].includes(entry.convention)&&d&&typeof d.innerHandle==='string'&&typeof d.returnHandle==='string'&&d.innerHandle!==d.returnHandle,'explicit metering convention required');
+  const profileHandle=entry.convention==='inner'?d.innerHandle:d.returnHandle;
+  const ring=m.rings?.[profileHandle],coverage=m.edgeCoverage?.profiles?.[profileHandle];
+  need(ring&&Number.isFinite(ring.areaM2)&&ring.areaM2>0&&Number.isFinite(ring.perimeterM)&&ring.perimeterM>0&&Array.isArray(ring.verticesM)&&ring.verticesM.length>=3,'invalid selected metering ring');
+  need(Array.isArray(m.selectedTextHandles)&&m.selectedTextHandles.length>0&&new Set(m.selectedTextHandles).size===m.selectedTextHandles.length&&Array.isArray(d.competingTextHandles),'invalid metering text evidence');
+  const texts=m.selectedTextHandles.map(h=>{const t=m.texts?.[h];need(t&&typeof t.text==='string'&&typeof t.questionMark==='boolean','missing selected text evidence');return {handle:h,text:t.text,questionMark:t.questionMark};});
+  const reasons=[];
+  if(texts.some(t=>t.questionMark||/[?？]/.test(t.text)))reasons.push('question-mark text');
+  if(d.state!=='candidate-only'||d.competingTextHandles.length||texts.length!==1)reasons.push('ambiguous space evidence');
+  if(!near(ring.areaM2,room.areaM2))reasons.push('selected area differs from coordinated room');
+  if(d.geometricDifference?.state!=='candidate-only')reasons.push('unresolved geometric difference');
+  if(m.edgeCoverage?.state==='unresolved')reasons.push('unresolved block coverage');
+  const insert=m.edgeCoverage?.insertWitnesses;
+  if(insert){
+    need(insert.sourceSHA256===side.sourceSHA256&&insert.levelId===w.levelId&&insert.frameId===w.frameId&&same(insert.offsetM,[0,0])&&insert.candidateOnly===true&&insert.quantityEligible===false&&Array.isArray(insert.selections),'foreign metering block receipt');
+    if(insert.selections.some(s=>s.state!=='candidate-only'))reasons.push('unresolved block selection');
+  }
+  if(!coverage)reasons.push('missing selected edge coverage');
+  else{
+    need(coverage.candidateOnly===true&&coverage.quantityEligible===false&&Array.isArray(coverage.edges)&&coverage.edges.length===ring.verticesM.length&&near(coverage.perimeterM,ring.perimeterM),'invalid selected edge coverage');
+    let covered=0,gap=0;
+    for(let i=0;i<coverage.edges.length;i++){
+      const e=coverage.edges[i],a=ring.verticesM[i],b=ring.verticesM[(i+1)%ring.verticesM.length];
+      need(e.edgeIndex===i&&same(e.startM,a)&&same(e.endM,b)&&span([a,b])&&near(e.lengthM,Math.hypot(b[0]-a[0],b[1]-a[1]))&&e.lengthM>0,'metering edge geometry mismatch');
+      const intervals=(v)=>{need(Array.isArray(v),'invalid coverage intervals');let end=0,sum=0;for(const p of v){need(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=end&&p[1]>p[0]&&p[1]<=e.lengthM+1e-8,'invalid finite coverage interval');sum+=p[1]-p[0];end=p[1];}return sum;};
+      need(near(intervals(e.coveredIntervalsM),e.coveredM)&&near(intervals(e.uncoveredIntervalsM),e.uncoveredM)&&near(e.coveredM+e.uncoveredM,e.lengthM),'metering interval conservation mismatch');
+      // Verify covered and uncovered intervals partition the edge, not just sum to its length.
+      let cursor=0;for(const p of [...e.coveredIntervalsM,...e.uncoveredIntervalsM].sort((a,b)=>a[0]-b[0])){need(near(p[0],cursor),'overlapping or missing coverage partition');cursor=p[1];}need(near(cursor,e.lengthM),'incomplete coverage partition');
+      covered+=e.coveredM;gap+=e.uncoveredM;
+    }
+    need(near(covered,coverage.coveredM)&&near(gap,coverage.uncoveredM)&&near(covered+gap,ring.perimeterM),'metering perimeter conservation mismatch');
+    if(gap>1e-8)reasons.push('uncovered selected boundary');
+  }
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,candidateOnly:true,quantityEligible:false};
+}
+
 /** Separate candidate estimates from a caller-verified, exact-version evidence
  * subset. Sources are assertions supplied by the integration receiver, not
  * authenticated signatures or professional approval. Missing is never zero. */
@@ -33,11 +80,12 @@ async function applyBudgetEvidence(rows,input){
     const f=row.finish, raw=structuredClone(f);
     const gated=[];
     for(const q of raw.quantities){
-      const basisSHA256=await hashJSON({kind:'window-finish-budget-basis/1',projectSHA256:row.projectSHA256,coordinationSHA256:row.coordinationSHA256,sourceSHA256:row.sourceSHA256,geometryStatus:row.geometryStatus,nativeReviewSHA256:input.expectedNativeReviewSHA256,frameSource:input.frameSource,offsetM:input.nativeToModelOffsetM,finish:raw,role:q.role});
+      const basisSHA256=await hashJSON({kind:'window-finish-budget-basis/1',projectSHA256:row.projectSHA256,coordinationSHA256:row.coordinationSHA256,sourceSHA256:row.sourceSHA256,geometryStatus:row.geometryStatus,metering:row.metering,nativeReviewSHA256:input.expectedNativeReviewSHA256,frameSource:input.frameSource,offsetM:input.nativeToModelOffsetM,finish:raw,role:q.role});
       const e=byBasis.get(basisSHA256);
       if(e)byBasis.delete(basisSHA256);
       const quantityEvidence=e?.quantity??null,rateEvidence=e?.rate??null;
       need(!quantityEvidence||row.geometryStatus==='source-confirmed','quantity confirmation conflicts with provisional geometry');
+      need(!quantityEvidence||!row.metering.confirmationBlocked,'quantity confirmation requires resolved metering evidence');
       need(!rateEvidence||q.rate!==null,'cannot confirm missing rate');
       const amount=quantityEvidence&&rateEvidence?q.areaM2*q.rate.value:null;
       gated.push({role:q.role,wallId:q.wallId,unit:q.unit,areaM2:q.areaM2,rate:q.rate,basisSHA256,quantityEvidence,rateEvidence,candidateAmount:q.amount,amount});
@@ -53,7 +101,7 @@ async function applyBudgetEvidence(rows,input){
 }
 
 export async function compareWindowFinishRevision(input){
-  input=structuredClone(checkJSON(input));plain(input,['beforeProject','afterProject','beforeCoordination','afterCoordination','nativeReview','expectedNativeReviewSHA256','expectedBeforeCoordinationSHA256','expectedAfterCoordinationSHA256','nativeToModelOffsetM','frameSource','finish','confirmations'],'window finish revision');
+  input=structuredClone(checkJSON(input));plain(input,['beforeProject','afterProject','beforeCoordination','afterCoordination','nativeReview','expectedNativeReviewSHA256','expectedBeforeCoordinationSHA256','expectedAfterCoordinationSHA256','nativeToModelOffsetM','frameSource','finish','confirmations','metering'],'window finish revision');
   const {beforeProject:p0,afterProject:p1,beforeCoordination:c0,afterCoordination:c1,nativeReview:w,finish:f,nativeToModelOffsetM:offset}=input;
   plain(f,['wallId','side','bottomM','topM','skirtingHeightM','revealDetails','measurementSource','currency','rates'],'finish options');
   need(typeof w?.frameId==='string'&&w.frameId.trim(),'native frame identity required');
@@ -68,8 +116,9 @@ export async function compareWindowFinishRevision(input){
   const restored=structuredClone(p1);restored.revision=p0.revision;const target=one(restored.bim.authoring.openings,'id',openingId);target.width=old.width;target.offset=old.offset;
   if(p0.provenance?.geometryReviewed===true&&p1.provenance?.geometryReviewed===false)restored.provenance.geometryReviewed=true;
   need(same(restored,p0),'unrelated project edit');
+  if(input.metering!==undefined){plain(input.metering,['before','after'],'metering pair');need(input.metering.before&&input.metering.after&&input.metering.before.convention===input.metering.after.convention,'both metering revisions and unchanged convention required');}
   const rows=[];
-  for(const [p,c,side,expected] of [[p0,c0,w.before,input.expectedBeforeCoordinationSHA256],[p1,c1,w.after,input.expectedAfterCoordinationSHA256]]){
+  for(const [p,c,side,expected,entry] of [[p0,c0,w.before,input.expectedBeforeCoordinationSHA256,input.metering?.before],[p1,c1,w.after,input.expectedAfterCoordinationSHA256,input.metering?.after]]){
     const projectSHA256=await hashJSON(p);
     need(digest(expected)&&await hashJSON(c)===expected&&c.format==='tensorarchitect-room-opening-coordination/1'&&c.stage==='review-only'&&c.engineeringApproved===false&&c.readyForConstruction===false&&c.projectId===p.id&&c.projectRevision===p.revision&&c.projectSHA256===projectSHA256,'stale or foreign coordination');
     const room=one(c.rooms,'spaceId',w.roomId),auth=p.bim.authoring,wall=one(auth.walls,'id',f.wallId),o=one(auth.openings,'id',openingId),a=one(room.apertures,'openingId',openingId);
@@ -91,7 +140,8 @@ export async function compareWindowFinishRevision(input){
     }
     const projected={format:p.format,schemaVersion:p.schemaVersion,units:p.units,id:p.id,revision:p.revision,buildings:p.buildings,levels:p.levels,walls:[{id:wall.id,levelId:wall.levelId,x1:n0.x,y1:n0.y,x2:n1.x,y2:n1.y,height:wall.height,thickness:wall.thickness}],openings:hosted.map(h=>({id:h.id,wallId:h.wallId,kind:h.kind,offset:h.offset,width:h.width,height:h.height,sill:h.sill}))};
     const result=measureWallFinishDetail(projected,{...f,expectedRevision:p.revision,sourceProjectKey:projectSHA256});
-    rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,finish:result});
+    const metering=await meteringBasis(entry,w,side,room);
+    rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result});
   }
   const [before,after]=rows,b=before.finish,a=after.finish;
   need(near(before.roomAreaM2,after.roomAreaM2)&&near(b.grossFaceM2,a.grossFaceM2),'window-only gross face or room area changed');

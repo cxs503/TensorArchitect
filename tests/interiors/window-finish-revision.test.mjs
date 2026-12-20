@@ -25,7 +25,19 @@ test('stale receipt, foreign project, unsupported native, changed other opening,
 test('clipped finish band uses actual clipped cut, not full native rectangle',async()=>{const x=await fixture();x.finish.topM=1.6;x.finish.revealDetails[0].depthM.head=0;x.finish.revealDetails[1].depthM.head=0;const r=await compare(x);close(r.openingDeductionDeltaM2,.5*.6);close(r.netFaceDeltaM2,-.3);close(r.quantities.find(q=>q.role==='reveal').deltaM2,.5*.06);});
 
 const confirmation=q=>({basisSHA256:q.basisSHA256,quantity:{state:'confirmed',source},rate:{state:'confirmed',source}});
-async function confirmedFixture(){const x=await fixture();x.finish.rates.reveal=quote(200);for(const c of [x.beforeCoordination,x.afterCoordination])c.rooms[0].geometryStatus='source-confirmed';return pin(x);}
+
+async function attachMetering(x){
+  // Independent synthetic receipt-shaped data; not proof of native replay.
+  const make=async side=>{
+    const verticesM=[[0,0],[6,0],[6,4],[0,4]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
+    const ring={verticesM,areaM2:24,perimeterM:20},review={kind:'native-metering-review/1',sourceSHA256:side.sourceSHA256,units:'m',candidateOnly:true,quantityEligible:false,engineeringApproved:false,selectedTextHandles:['T'],texts:{T:{text:'SYNTHETIC ROOM',questionMark:false}},rings:{I:ring,R:structuredClone(ring)},profileDifference:{innerHandle:'I',returnHandle:'R',state:'candidate-only',competingTextHandles:[],geometricDifference:{state:'candidate-only',commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0}},edgeCoverage:{profiles:{I:{edges,perimeterM:20,coveredM:20,uncoveredM:0,candidateOnly:true,quantityEligible:false}}}};
+    return {review,expectedSHA256:await hashJSON(review),roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source};
+  };
+  x.metering={before:await make(x.nativeReview.before),after:await make(x.nativeReview.after)};
+  return x;
+}
+
+async function confirmedFixture(){const x=await fixture();x.finish.rates.reveal=quote(200);for(const c of [x.beforeCoordination,x.afterCoordination])c.rooms[0].geometryStatus='source-confirmed';await attachMetering(x);return pin(x);}
 test('confirmed budget uses only matching evidence-bound role pairs, never unlike subsets',async()=>{
  const x=await confirmedFixture(),initial=await compare(x);
  assert.equal(initial.budget.knownSubtotalDelta,null);
@@ -45,4 +57,22 @@ test('candidate quantity, absent rate, stale or duplicate evidence never becomes
  x.confirmations=[confirmation(q)];x.finish.rates.wall=quote(51);await assert.rejects(compare(x),/stale or foreign/);
  const p=await fixture(),s=await compare(p);p.confirmations=[confirmation(s.before.finish.quantities[0])];await assert.rejects(compare(p),/provisional geometry/);
  const m=await confirmedFixture();m.finish.rates.reveal=null;const n=await compare(m);m.confirmations=[confirmation(n.before.finish.quantities[2])];await assert.rejects(compare(m),/missing rate/);
+});
+
+test('metering evidence is bound to exact native revision and convention without promoting candidate geometry',async()=>{
+ const x=await confirmedFixture(),r=await compare(x);
+ assert.equal(r.before.metering.state,'candidate-evidence-complete');assert.equal(r.before.metering.quantityEligible,false);assert.equal(r.budget.totalDelta,null);
+ x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);close((await compare(x)).budget.totalDelta,-18);
+ x.metering.after.selectionSource='another source';await assert.rejects(compare(x),/stale or foreign budget/);
+ const y=await confirmedFixture();y.metering.after.review.texts.T.text='SYNTHETIC?';await assert.rejects(compare(y),/stale metering/);
+ y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);const z=await compare(y);assert.equal(z.after.metering.confirmationBlocked,true);assert.ok(z.after.metering.reasons.includes('question-mark text'));
+ y.confirmations=[confirmation(z.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
+});
+test('missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity',async()=>{
+ const x=await confirmedFixture();delete x.metering;const r=await compare(x);assert.equal(r.after.metering.state,'missing');close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ const y=await confirmedFixture(),c=y.metering.after.review.edgeCoverage.profiles.I,e=c.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[5,6]];e.coveredM=5;e.uncoveredM=1;c.coveredM=19;c.uncoveredM=1;y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);
+ const gap=await compare(y);assert.equal(gap.after.metering.uncoveredM,1);assert.equal(gap.after.metering.confirmationBlocked,true);
+ y.confirmations=[confirmation(gap.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
+ for(const mutate of [v=>v.metering.after.frameId='wrong',v=>v.metering.after.convention='return',v=>v.metering.after.review.sourceSHA256=v.nativeReview.before.sourceSHA256,v=>{const e=v.metering.after.review.edgeCoverage.profiles.I.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[4,5]];e.coveredM=5;e.uncoveredM=1;}]){const v=await confirmedFixture();mutate(v);v.metering.after.expectedSHA256=await hashJSON(v.metering.after.review);await assert.rejects(compare(v));}
 });

@@ -85,5 +85,33 @@
     "confirmationInput": "Optional confirmations array, each {basisSHA256, quantity:{state:'confirmed',source}|null, rate:{state:'confirmed',source}|null}. Obtain keys from first candidate calculation, independently verify confirmation evidence externally, then re-run. No signature verification; provisional geometry may not be confirmed; null rates may not be confirmed; stale or duplicate receipts rejected. Each basis binds exact project, coordination, source, native review, geometry status, frame, full finish and role.",
     "output": "candidateBudget and candidateAmountDelta explicitly candidate; budget and amountDelta only matched role pairs with both confirmations. All missing remains null. No final engineering approval or quantity eligibility. No metering witness integration yet.",
     "ciFailure": "Run 50593565767 planning checked old event base 175b47d against merge tree on 42a0d29 and listed three structural paths outside scope; shared root registration retained, integration owner refreshes exact base. No unrelated scope declaration or gate changes."
+  },
+  "meteringFollowup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7885411003",
+    "parent": "a2bda53c483259d19ae4559226314b832faab7d8",
+    "currentMain": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "dependency": "#534 bcbd321609b7db889e14230eb1bd3933c6d1153f native-metering-review/1; #539 optional insertWitnesses",
+    "input": "Optional metering {before,after}: each {review,expectedSHA256,roomId,levelId,frameId,convention:'inner'|'return',selectionSource}; exact canonical pin, same explicit convention, same native source revision, metres. Caller independently replays both native reviews and verifies selection/frame and source evidence.",
+    "output": "Per-side metering state, selected ring, source digest, candidate geometric difference and text/gap evidence; no metering or unresolved evidence blocks quantity confirmations, candidate estimates remain; exact metering basis changes invalidate budget confirmation. No approval, no authenticated signature, no new shared contract.",
+    "verification": {
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+        "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+        "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity"
+      ],
+      "failed": [],
+      "method": "Exact fetched production dependencies and patched production source executed in JS isolate, UTF-8/JSON clone and SHA256 compatibility (abc known vector passed); fixture receipts synthetic interface values only; filesystem method, actual CAD replay and full CI not executed."
+    },
+    "notRun": [
+      "Node filesystem regression",
+      "real #534/#539 replay to #537",
+      "shared production archive",
+      "private actual project and receiving"
+    ],
+    "ci": "50611777173 planning failed and verify skipped; owner handles exact base and registration."
   }
 }
