@@ -1,0 +1,120 @@
+{
+  "schema": "tensorarchitect.specialist-cross-pr-execution/1",
+  "date": "2026-12-21",
+  "scope": "Independent public synthetic two-floor gallery; no private commission, shared production registration or engineering approval.",
+  "base": "74abf98dcd423707d15b728883552d34d567079a",
+  "sourceHeads": {
+    "535": "a3a643614db0146ba7939448d44afc83f01138ed",
+    "540": "61768760687fecb40df67bf6a87ba8829cef674a",
+    "545": "8256bc7cf352089577693a1320dfcf3e6c941732"
+  },
+  "sourceRuns": [
+    50673475623,
+    50667061287,
+    50680064762
+  ],
+  "artifactSHA256": {
+    "17382689805": "109d46c32646ed2a8d18faeb1b85ce06ec6348fe9af20942fb024e99ea938b97",
+    "17386450031": "08bc6923400b3db71d3ff0164bf9503878e22a68f88f7fcbb78088ba4f233d4c",
+    "17388148810": "a36565a7091e91abc5e5cfd540d53054d567b088d5fe0c998a166735eae3f9b3"
+  },
+  "outerAndInnerZipCRCs": "pass",
+  "remoteMatchedRuntimeBlobs": {
+    "hvac/room-opening-delivery.js": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+    "hvac/room-natural-opening-service.js": "41a72cc7296bc2199a1684c2a930429f38d99c7c",
+    "hvac/room-thermal-terminal-service.js": "5d6c41bbdccd42d0f0b79159341d5f557629a56d",
+    "hvac/room-terminal-pipe-route.js": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+    "hvac/room-terminal-water-duty.js": "a048beb47ed31f72bc4cf0baebdb4a5e948b4029",
+    "hvac/room-terminal-clearance.js": "4194136fb32a72916e1ea3b38756a1b76178fa7d",
+    "hvac/room-terminal-penetration.js": "b3a5e3b9dcc83bf3d18d47613ea6b140d4fa0fea",
+    "hvac/room-terminal-condensate-duty.js": "e1a90d384e91b30b0f8f0c6267a75b37114fa6ec",
+    "hvac/room-terminal-installation-delivery.js": "17cbc4308b34bb11685dc6eb5f2854bd866b3723",
+    "plumbing/drainage-flow-continuity.js": "1875c83f708d218465499c46be8c8d3b0a13905f",
+    "electrical/room-terminal-electrical-duty.js": "9e10c6da77f56ea2c0c651cb760a4eabc5a3197b",
+    "design-production.js": "d7bfb4ea85b0c32ebbf54de37db706f323c79e6b"
+  },
+  "historicalFixtureBlob": "2a6d2792cd587ff0881ef6560e7d1cfb2f6a8f33",
+  "replayBlob": "0e0bff2f6200f58862507c623fed6ccc319c7257",
+  "replayCommit": "33282e8b388e81d361bde665abd345cadb4e56e2",
+  "command": "node docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs",
+  "node": "22.16.0",
+  "localExit": "success; no stderr",
+  "stages": [
+    {
+      "name": "before",
+      "windowWidthM": 2,
+      "projectSHA256": "f0fbd7c5b96cd7287e65d608bed528ca9cab1f1b388518e3c08f8d79ae5fb786",
+      "inputSHA256": "178a94b92353e37e3917edbcf89be9c3b9b81db4c87035ee55c126867465e6cd",
+      "installationFiles": 9,
+      "electricalFiles": 17,
+      "independentHashes": 24,
+      "pipeRoutes": 4,
+      "calculatedCondensateRooms": 2,
+      "gravityPipesCalculated": 2,
+      "gravityPipesBlocked": 0,
+      "explicitOtherServicePipes": 4,
+      "unknownService": 0,
+      "electricalStatus": "replayed-checks-not-demonstrated",
+      "allDeclaredChecksPassed": false,
+      "lossW": 30.421632414675457,
+      "sharedRoomCoordinationFiles": 9
+    },
+    {
+      "name": "stale",
+      "windowWidthM": 3,
+      "projectSHA256": "2a7125941e15dbe40d081a322283fdc18e3aef8fb5bba805c471c3e0edca1aac",
+      "inputSHA256": "1cea96a8f11fc601ea8dfda6fedebfe0dbb061e1d2a702e36453e509a5d14279",
+      "installationFiles": 9,
+      "electricalFiles": 6,
+      "independentHashes": 13,
+      "pipeRoutes": 2,
+      "calculatedCondensateRooms": 1,
+      "gravityPipesCalculated": 1,
+      "gravityPipesBlocked": 1,
+      "explicitOtherServicePipes": 4,
+      "unknownService": 0,
+      "electricalStatus": "blocked-network",
+      "allDeclaredChecksPassed": null,
+      "lossW": null,
+      "sharedRoomCoordinationFiles": 9
+    },
+    {
+      "name": "reconfirmed",
+      "windowWidthM": 3,
+      "projectSHA256": "2a7125941e15dbe40d081a322283fdc18e3aef8fb5bba805c471c3e0edca1aac",
+      "inputSHA256": "9c659562970e77fd304ea3b66e4ae5837ced0272f54431cd670bcbebb18c3e3e",
+      "installationFiles": 9,
+      "electricalFiles": 17,
+      "independentHashes": 24,
+      "pipeRoutes": 4,
+      "calculatedCondensateRooms": 2,
+      "gravityPipesCalculated": 2,
+      "gravityPipesBlocked": 0,
+      "explicitOtherServicePipes": 4,
+      "unknownService": 0,
+      "electricalStatus": "replayed-checks-not-demonstrated",
+      "allDeclaredChecksPassed": false,
+      "lossW": 33.56759605544318,
+      "sharedRoomCoordinationFiles": 9
+    }
+  ],
+  "negativeCasesPassed": 8,
+  "negativeCases": [
+    "mixed model revision",
+    "same geometry/revision but different input digest",
+    "stale installation receipt",
+    "stale electrical receipt",
+    "altered installation file",
+    "missing installation file",
+    "altered electrical file",
+    "missing electrical file"
+  ],
+  "unchangedRoomDeepEquality": true,
+  "limitations": [
+    "Run on exact combined sources, not any isolated PR alone; requires all three source deltas. No root test registration or full combined CI executed.",
+    "Shared createProductionDelivery still returns only its existing nine room coordination files, specialist pairs are not registered or published.",
+    "Water, penetration, clearance not requested in this fixture; earlier independent tests do not replace combined engineering validation.",
+    "Protection remains not demonstrated; electrical reference DXF not installed routing. No actual project conditions, quantities, professional receiving or approval.",
+    "Native git DNS failed; source recovered from authenticated CI artifacts; no merge or deployment."
+  ]
+}

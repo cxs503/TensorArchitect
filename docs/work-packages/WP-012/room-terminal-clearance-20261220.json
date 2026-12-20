@@ -1,0 +1,111 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "date": "2026-12-20",
+  "workPackage": "WP-012",
+  "issue": 53,
+  "claimComment": 7884642915,
+  "pullRequest": 540,
+  "observedMain": "0f99cde3d54a7f5c180823426ce7607dd6344c43",
+  "startingDraft": "34887b1d3dd0191f398440c3ed19a72a959900ae",
+  "testedSourceCommit": "e610d192fd7ec441bfa62cdcde275e22d6649828",
+  "source": {
+    "path": "dist/core/hvac/room-terminal-clearance.js",
+    "blob": "4194136fb32a72916e1ea3b38756a1b76178fa7d",
+    "bytes": 7249
+  },
+  "test": {
+    "path": "tests/hvac/room-terminal-pipe-route.test.mjs",
+    "blob": "25082a2244c21d36b2be5a198849a600b272845f",
+    "originalBlob": "fe3c421c57a6d08f9458048cd084b6935aa50b51",
+    "appendBytes": 4790,
+    "appendBlob": "d055ffb88068ba6b488e7b1613f02fa38d1cf790"
+  },
+  "recovery": {
+    "artifactId": 17357268466,
+    "sha256": "3e3ed3239fa863e59a9f0fa7307a44f927f8e593bc0a1c45c91f0ef2ff2c0480",
+    "innerZipCRC": "pass",
+    "nativeGit": "DNS resolution failed; restored actual workbench plus exact remote route bytes",
+    "verifiedDependencyBlobs": {
+      "room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+      "equipment-port-fit.js": "41c92969a39eb31089ff2ca25a0e6e6fd1f0f5f1",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "pipe-clearance.js": "3f7b284508d6d4f3c664d7c1d3e6d794dcc150bc",
+      "room-terminal-pipe-route.js": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+      "bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+      "bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+      "bim-authoring-commands.js": "1c4b46c2a7cee33a520475056ac0724f9239a1fc"
+    }
+  },
+  "execution": {
+    "runtime": "Node 22.16.0",
+    "localCommand": "node --test tests/hvac/room-terminal-clearance-local.test.mjs tests/mep-layout/pipe-clearance.test.mjs",
+    "localHarness": "Existing public two-floor route fixture copied from draft, plus exact new appended regression block. Full draft suite not locally executed.",
+    "firstRun": {
+      "pass": 8,
+      "fail": 1,
+      "reason": "Missing shared pipe insulation affects both referencing checks; initial test wrongly expected pair unchanged. Corrected expected dependency behavior and added rejection of contradictory shared basis."
+    },
+    "finalRun": {
+      "pass": 9,
+      "fail": 0,
+      "durationMs": 444.127198,
+      "adapter": 2,
+      "kernel": 7
+    },
+    "planning": [
+      "npm run plan:check PASS (no PR scope check)",
+      "npm run plan:render -- --check PASS"
+    ],
+    "reproduce": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/mep-layout/pipe-clearance.test.mjs"
+  },
+  "inputContract": {
+    "entry": "buildRoomTerminalClearance({routeInput,checks})",
+    "verify": "verifyRoomTerminalClearance(raw,receipt)",
+    "hostWitness": "terminalClearanceHostSHA256(project,kind,hostId)",
+    "checks": "Explicit checkId, kind, confirmed, source, pipes with objectId, current route row SHA-256 and pipe geometry context SHA-256, geometry and insulation sources, insulationM. For pipe-zone, zone id/kind/hostId/levelId, local min/max coordinates, requiredClearanceM, source and current host context SHA-256. For pipe-pipe, requiredClearanceM. All coordinates and distances SI metres.",
+    "outputs": [
+      "calculationJSON",
+      "clearanceCSV",
+      "routeRows with declared and missing segment coverage"
+    ],
+    "verification": "Replays route and current model; rejects stale or altered receipt; same physical pipe or reserved zone cannot use contradictory evidence."
+  },
+  "publicSyntheticResults": {
+    "expectedRoutes": 4,
+    "declaredChecks": 3,
+    "calculatedChecks": 3,
+    "clearChecks": 3,
+    "accessAxisDistanceM": 0.3,
+    "outerDiameterM": 0.04,
+    "insulationM": 0.01,
+    "accessClearanceRequiredM": 0.1,
+    "accessMarginM": 0.17000000000000068,
+    "independentAccessMarginM": 0.17,
+    "pairAxisDistanceM": 0.2,
+    "pairMarginM": 0.04000000000000106,
+    "independentPairMarginM": 0.04,
+    "changedZoneGapM": -0.009999999999998649,
+    "independentChangedGapM": -0.01,
+    "csvBytes": 1010,
+    "negativeCases": [
+      "Missing shared insulation blocks both dependent checks; upper pair unchanged",
+      "Conflicting pipe basis blocks all affected checks",
+      "No declared check is not clearance",
+      "Stale host witness blocked",
+      "Window revision invalidates affected routes; refreshed route alone does not renew clearance witness",
+      "Rebind current evidence and recalculate; unrelated upper pair unchanged",
+      "Duplicate checks and stale receipt rejected"
+    ]
+  },
+  "ci": {
+    "previousExactRun": 50605830883,
+    "previousCancelledRun": 50605802055,
+    "scopeFailure": "platform-plan step 7 listed six WP-010 structural paths absent from direct main...draft diff; root verify skipped. Owner must reconcile exact base, scope and registration; no bypass."
+  },
+  "limitations": [
+    "Declared selected circular pipe capsule geometry only; no automatic clash discovery or complete room headroom proof.",
+    "Only maintenance zone adapter exercised on full room route fixture; base-space headroom verified in existing kernel; authored-only space host unsupported.",
+    "No fittings, equipment body installation, firestop, regulatory approval, or private commission acceptance. No merge/deploy. Shared registration and archive handoff remain integration owner responsibility."
+  ]
+}
