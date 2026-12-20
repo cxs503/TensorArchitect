@@ -26,18 +26,38 @@ test('clipped finish band uses actual clipped cut, not full native rectangle',as
 
 const confirmation=q=>({basisSHA256:q.basisSHA256,quantity:{state:'confirmed',source},rate:{state:'confirmed',source}});
 
+// Explicit synthetic witnesses and source receipt, not native replay or approval.
+function edgeRoles(e,wallEnd=e.lengthM,frameEnd=0){
+ const L=e.lengthM,I=(a,b)=>b>a?[[a,b]]:[],a=I(0,wallEnd),b=I(0,frameEnd),covered=Math.max(wallEnd,frameEnd);
+ const bins={wallColumnOnly:I(frameEnd,wallEnd),openingFrameOnly:I(wallEnd,frameEnd),both:I(0,Math.min(wallEnd,frameEnd)),neither:I(covered,L)};
+ Object.assign(e,{coveredIntervalsM:I(0,covered),uncoveredIntervalsM:I(covered,L),coveredM:covered,uncoveredM:L-covered,
+ witnesses:[...(wallEnd?[{handle:'L'+e.edgeIndex,role:'wall',intervalM:[0,wallEnd]}]:[]),...(frameEnd?[{handle:'F'+e.edgeIndex,role:'frame',intervalM:[0,frameEnd]}]:[])],
+ byEvidence:{wallColumn:{intervalsM:a,coveredM:wallEnd},openingFrame:{intervalsM:b,coveredM:frameEnd}},
+ rolePartition:Object.fromEntries(Object.entries(bins).map(([k,v])=>[k,{intervalsM:v,lengthM:v.reduce((s,[a,b])=>s+b-a,0)}]))});
+}
+function summarizeRoles(c){
+ c.rolePartitionLengthsM=Object.fromEntries(['wallColumnOnly','openingFrameOnly','both','neither'].map(k=>[k,c.edges.reduce((s,e)=>s+e.rolePartition[k].lengthM,0)]));
+ c.coveredM=c.edges.reduce((s,e)=>s+e.coveredM,0);c.uncoveredM=c.edges.reduce((s,e)=>s+e.uncoveredM,0);
+}
 async function attachMetering(x){
   // Independent synthetic receipt-shaped data; not proof of native replay.
-  const make=async side=>{
-    const verticesM=[[0,.1],[6,.1],[6,4.1],[0,4.1]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
+  const make=async (side,project)=>{
+    const verticesM=[[0,.2],[6,.2],[6,4.2],[0,4.2]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
     const ring={verticesM,areaM2:24,perimeterM:20},review={kind:'native-metering-review/1',sourceSHA256:side.sourceSHA256,units:'m',candidateOnly:true,quantityEligible:false,engineeringApproved:false,selectedTextHandles:['T'],texts:{T:{text:'SYNTHETIC ROOM',questionMark:false}},rings:{I:ring,R:structuredClone(ring)},profileDifference:{innerHandle:'I',returnHandle:'R',state:'candidate-only',competingTextHandles:[],geometricDifference:{state:'candidate-only',commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0}},edgeCoverage:{profiles:{I:{edges,perimeterM:20,coveredM:20,uncoveredM:0,candidateOnly:true,quantityEligible:false}}}};
-    return {review,expectedSHA256:await hashJSON(review),roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source};
+    const coverage=review.edgeCoverage.profiles.I;edges.forEach(e=>edgeRoles(e));summarizeRoles(coverage);
+    const expectedSHA256=await hashJSON(review);
+    return {review,expectedSHA256,roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source,physicalBoundary:{reviewSHA256:expectedSHA256,projectSHA256:await hashJSON(project),wallId:'W',side:'left',hostEdgeIndex:0,source,edges:edges.map(e=>({edgeIndex:e.edgeIndex,handles:['L'+e.edgeIndex],source}))}};
   };
-  x.metering={before:await make(x.nativeReview.before),after:await make(x.nativeReview.after)};
+  x.metering={before:await make(x.nativeReview.before,x.beforeProject),after:await make(x.nativeReview.after,x.afterProject)};
   return x;
 }
 
-async function confirmedFixture(){const x=await fixture();x.finish.rates.reveal=quote(200);for(const c of [x.beforeCoordination,x.afterCoordination])c.rooms[0].geometryStatus='source-confirmed';await attachMetering(x);return pin(x);}
+async function confirmedFixture(){const x=await fixture();x.finish.rates.reveal=quote(200);
+ // Axis y=0 and actual left face y=0.1; original aperture span unchanged.
+ for(const [p,c] of [[x.beforeProject,x.beforeCoordination],[x.afterProject,x.afterCoordination]]){
+   p.bim.authoring.rooms[0].profile=p.bim.authoring.rooms[0].profile.map(([u,v])=>[u,v+.1]);c.projectSHA256=await hashJSON(p);c.rooms[0].geometryStatus='source-confirmed';
+ }
+ await attachMetering(x);return pin(x);}
 test('confirmed budget uses only matching evidence-bound role pairs, never unlike subsets',async()=>{
  const x=await confirmedFixture(),initial=await compare(x);
  assert.equal(initial.budget.knownSubtotalDelta,null);
@@ -71,7 +91,7 @@ test('metering evidence is bound to exact native revision and convention without
 test('missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity',async()=>{
  const x=await confirmedFixture();delete x.metering;const r=await compare(x);assert.equal(r.after.metering.state,'missing');close(r.netFaceDeltaM2,-.6);
  x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
- const y=await confirmedFixture(),c=y.metering.after.review.edgeCoverage.profiles.I,e=c.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[5,6]];e.coveredM=5;e.uncoveredM=1;c.coveredM=19;c.uncoveredM=1;y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);
+ const y=await confirmedFixture(),c=y.metering.after.review.edgeCoverage.profiles.I,e=c.edges[0];edgeRoles(e,5,0);summarizeRoles(c);y.metering.after.expectedSHA256=await hashJSON(y.metering.after.review);
  const gap=await compare(y);assert.equal(gap.after.metering.uncoveredM,1);assert.equal(gap.after.metering.confirmationBlocked,true);
  y.confirmations=[confirmation(gap.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
  for(const mutate of [v=>v.metering.after.frameId='wrong',v=>v.metering.after.convention='return',v=>v.metering.after.review.sourceSHA256=v.nativeReview.before.sourceSHA256,v=>{const e=v.metering.after.review.edgeCoverage.profiles.I.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[4,5]];e.coveredM=5;e.uncoveredM=1;}]){const v=await confirmedFixture();mutate(v);v.metering.after.expectedSHA256=await hashJSON(v.metering.after.review);await assert.rejects(compare(v));}
@@ -92,12 +112,13 @@ test('authored profile cyclic reversal and collinear split preserve identity; mi
    const x=await confirmedFixture();
    for(const p of [x.beforeProject,x.afterProject]){
      const r=p.bim.authoring.rooms[0];
-     if(kind==='equivalent')r.profile=[[6,4],[6,0],[3,0],[0,0],[0,4]];
+     if(kind==='equivalent')r.profile=[[6,4.1],[6,.1],[3,.1],[0,.1],[0,4.1]];
      if(kind==='missing')delete r.profile;
      if(kind==='hole')r.holes=[[[1,1],[2,1],[2,2],[1,2]]];
      if(kind==='wrong-shape')r.profile=[[0,0],[8,0],[8,3],[0,3]];
    }
    x.beforeCoordination.projectSHA256=await hashJSON(x.beforeProject);x.afterCoordination.projectSHA256=await hashJSON(x.afterProject);await pin(x);
+   if(kind==='equivalent'){x.metering.before.physicalBoundary.projectSHA256=x.beforeCoordination.projectSHA256;x.metering.after.physicalBoundary.projectSHA256=x.afterCoordination.projectSHA256;}
    const r=await compare(x);assert.equal(r.before.metering.profileMatched,kind==='equivalent');assert.equal(r.after.metering.confirmationBlocked,kind!=='equivalent');
    close(r.netFaceDeltaM2,-.6);
    x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
@@ -109,7 +130,7 @@ test('authored profile cyclic reversal and collinear split preserve identity; mi
 async function distinctFixture(){
  const x=await confirmedFixture();
  for(const side of ['before','after']){
-   const verticesM=[[0,.1],[7,.1],[7,4.1],[0,4.1]],m=x.metering[side].review;
+   const verticesM=[[0,.2],[7,.2],[7,4.2],[0,4.2]],m=x.metering[side].review;
    Object.assign(x.nativeReview[side],{netAreaM2:28,roomRingM:[...verticesM,verticesM[0]],holes:[]});
    m.rings.R={verticesM,areaM2:28,perimeterM:22};
    m.profileDifference.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:4,symmetricDifferenceM2:4};
@@ -155,4 +176,27 @@ test('candidate delta is unknown with no comparable priced roles; explicit zero 
  assert.equal(p.candidateBudget.totalDelta,null);
  assert.deepEqual(p.candidateBudget.unknownRoles,['skirting','reveal']);
  assert.equal(p.budget.totalDelta,null);
+});
+
+test('replayed roles do not allow a fully covered symbol-only edge to confirm quantity',async()=>{
+ const x=await confirmedFixture(),m=x.metering.after,c=m.review.edgeCoverage.profiles.I,e=c.edges[0];
+ edgeRoles(e,0,e.lengthM);summarizeRoles(c);m.expectedSHA256=await hashJSON(m.review);m.physicalBoundary.reviewSHA256=m.expectedSHA256;
+ const r=await compare(x);close(r.after.metering.coveredM,20);close(r.after.metering.roleLengthsM.openingFrameOnly,6);assert.equal(r.after.metering.confirmationBlocked,true);close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ delete x.confirmations;e.rolePartition.openingFrameOnly.lengthM=5;m.expectedSHA256=await hashJSON(m.review);await assert.rejects(compare(x),/role partition mismatch/);
+});
+test('complete candidate wall roles need a pinned physical face receipt',async()=>{
+ for(const kind of ['missing','stale','wrong-host','wrong-side','wrong-edge','wrong-handle','legacy']){
+  const x=await confirmedFixture(),m=x.metering.after;
+  if(kind==='missing')delete m.physicalBoundary;
+  if(kind==='stale')m.physicalBoundary.projectSHA256='0'.repeat(64);
+  if(kind==='wrong-host')m.physicalBoundary.wallId='foreign';
+  if(kind==='wrong-side')m.physicalBoundary.side='right';
+  if(kind==='wrong-edge')m.physicalBoundary.hostEdgeIndex=1;
+  if(kind==='wrong-handle')m.physicalBoundary.edges[0].handles=['fake'];
+  if(kind==='legacy'){const c=m.review.edgeCoverage.profiles.I;delete c.rolePartitionLengthsM;c.edges.forEach(e=>delete e.rolePartition);m.expectedSHA256=await hashJSON(m.review);}
+  const r=await compare(x);assert.equal(r.after.metering.confirmationBlocked,true);close(r.netFaceDeltaM2,-.6);
+  x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+ }
+ const x=await confirmedFixture(),r=await compare(x);assert.equal(r.before.metering.physicalBoundary.state,'caller-verified-source-receipt');assert.deepEqual(r.before.metering.physicalBoundary.hostFaceM,[[0,.1],[6,.1]]);
 });

@@ -142,8 +142,7 @@
       "private case and independent CAD/IFC client"
     ],
     "ci": "50616497065 platform-plan failed, job 156184388233: nine structural paths outside declared scopes; verify skipped. Main push run 50615863113 success. Integration owner handles exact base."
-  }
-,
+  },
   "nativeArchiveReplay20261221": {
     "date": "2026-12-21",
     "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7890048628",
@@ -238,8 +237,7 @@
       "No private case, whole-building solve, CAD/IFC external client roundtrip or professional approval.",
       "Integration owner registers shared archive task and reruns exact integrated CI; no merge or deployment by specialist."
     ]
-  }
-,
+  },
   "candidateBudgetCoverage20261221": {
     "date": "2026-12-21",
     "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7891803024",
@@ -308,6 +306,88 @@
       "full Node regression and new CI pending",
       "native archive replay on new head",
       "shared manifest registration and private case"
+    ],
+    "engineeringApproved": false
+  },
+  "physicalBoundaryRoles20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7894554022",
+    "parent": "155c3a55bb7562ff8177c1f3b0faccd9acb573dc",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "nativeDependency": {
+      "pr": 534,
+      "head": "0fd3370d0f9c81df44fb1c4e547ad4d5c1b3b5fb",
+      "ci": 50673558719,
+      "conclusion": "success"
+    },
+    "scope": "Recompute role unions and partition from finite candidate witnesses; require independently sourced, exact-review/project physical face receipt with explicit per-edge wall/column handles, exact full straight thickness-offset host face. Missing/invalid receipts block confirmation only.",
+    "verification": {
+      "method": "Exact modified module and fetched production-data and wall-finish-detail executed with actual non-filesystem test callbacks in JS isolate, JSON clone and real SHA256 verified against abc reference. First candidate fixture with negative wall axis failed existing y1 domain validation; retained nonnegative wall axis and shifted explicit face instead.",
+      "productionDataBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "wallFinishBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+      "tests": [
+        {
+          "name": "explicit fixed rates produce a bounded delta rather than unknown total",
+          "passed": true
+        },
+        {
+          "name": "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+          "passed": true
+        },
+        {
+          "name": "clipped finish band uses actual clipped cut, not full native rectangle",
+          "passed": true
+        },
+        {
+          "name": "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+          "passed": true
+        },
+        {
+          "name": "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+          "passed": true
+        },
+        {
+          "name": "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+          "passed": true
+        },
+        {
+          "name": "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity",
+          "passed": true
+        },
+        {
+          "name": "equal-area displaced native profile cannot confirm current room quantities",
+          "passed": true
+        },
+        {
+          "name": "authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation",
+          "passed": true
+        },
+        {
+          "name": "distinct source-paired area conventions allow candidate finish only, never quantity confirmation",
+          "passed": true
+        },
+        {
+          "name": "distinct area convention rejects missing, shifted, holed, nonconserving or mixed revision evidence",
+          "passed": true
+        },
+        {
+          "name": "candidate delta is unknown with no comparable priced roles; explicit zero is distinct from missing",
+          "passed": true
+        },
+        {
+          "name": "replayed roles do not allow a fully covered symbol-only edge to confirm quantity",
+          "passed": true
+        },
+        {
+          "name": "complete candidate wall roles need a pinned physical face receipt",
+          "passed": true
+        }
+      ]
+    },
+    "limits": [
+      "Receipt is caller source assertion, not authenticated approval. Full straight face only; partial/mitered and frame-only cases unresolved. HATCH excluded.",
+      "Node filesystem regression, actual native archive replay, shared manifest registration and private receiving not executed in this round.",
+      "Native Git DNS exit 128; exact CI required. No merge/deploy."
     ],
     "engineeringApproved": false
   }

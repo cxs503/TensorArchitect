@@ -49,9 +49,70 @@ function profileMatch(native,model,offset,area){
   return b.some((_,j)=>[1,-1].some(direction=>a.every((p,i)=>equal(p,b[(j+direction*i+b.length)%b.length]))));
 }
 
-async function meteringBasis(entry,w,side,room,authoredRoom,offset){
+// Independently reconstruct the finite role unions; CAD roles are not physical faces.
+function meteringRoles(c){
+  const keys=['wallColumnOnly','openingFrameOnly','both','neither'];
+  if(!c.rolePartitionLengthsM&&c.edges.every(e=>!e.rolePartition))return null;
+  const totals=Object.fromEntries(keys.map(k=>[k,0]));
+  const sum=a=>a.reduce((s,[lo,hi])=>s+hi-lo,0);
+  const merge=a=>{const out=[];for(const [lo,hi] of a.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])){const p=out[out.length-1];if(p&&lo<=p[1])p[1]=Math.max(p[1],hi);else out.push([lo,hi]);}return out;};
+  const eq=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((p,i)=>Array.isArray(p)&&p.length===2&&near(p[0],b[i][0])&&near(p[1],b[i][1]));
+  for(const e of c.edges){
+    need(Array.isArray(e.witnesses)&&e.rolePartition&&e.byEvidence,'missing role partition evidence');
+    const wall=[],opening=[];
+    for(const w of e.witnesses){
+      const p=w.intervalM;
+      need(typeof w.handle==='string'&&w.handle.trim()&&['wall','column','opening','frame'].includes(w.role)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>p[0]&&p[1]<=e.lengthM+1e-8,'invalid role witness');
+      (['wall','column'].includes(w.role)?wall:opening).push(p);
+    }
+    const a=merge(wall),b=merge(opening);
+    for(const [name,spans] of [['wallColumn',a],['openingFrame',b]]){
+      const g=e.byEvidence[name];
+      need(g&&eq(g.intervalsM,spans)&&near(g.coveredM,sum(spans)),'role union mismatch');
+    }
+    const points=[...new Set([0,e.lengthM,...a.flat(),...b.flat()])].sort((x,y)=>x-y),bins=Object.fromEntries(keys.map(k=>[k,[]]));
+    for(let i=0;i<points.length-1;i++){
+      const lo=points[i],hi=points[i+1],A=a.some(p=>p[0]<=lo&&p[1]>=hi),B=b.some(p=>p[0]<=lo&&p[1]>=hi);
+      bins[A?(B?'both':'wallColumnOnly'):(B?'openingFrameOnly':'neither')].push([lo,hi]);
+    }
+    for(const k of keys){
+      const expected=merge(bins[k]),actual=e.rolePartition[k],length=sum(expected);
+      need(actual&&eq(actual.intervalsM,expected)&&near(actual.lengthM,length),'role partition mismatch');totals[k]+=length;
+    }
+    need(eq(e.coveredIntervalsM,merge([...a,...b]))&&eq(e.uncoveredIntervalsM,merge(bins.neither)),'role and total coverage mismatch');
+  }
+  need(c.rolePartitionLengthsM&&keys.every(k=>near(c.rolePartitionLengthsM[k],totals[k]))&&near(Object.values(totals).reduce((a,b)=>a+b,0),c.perimeterM),'role partition perimeter mismatch');
+  return totals;
+}
+
+// Independent caller source receipt: no automatic physical interpretation.
+// Only a full straight thickness-offset host face with explicit wall/column
+// witness coverage is supported. Partial/mitered faces remain candidates.
+function physicalFaceReceipt(entry,c,roles,host,offset){
+  const p=entry.physicalBoundary,invalid=reason=>({state:'unresolved',reason});
+  if(!p)return invalid('missing independent physical host and finished-face receipt');
+  const sourced=x=>typeof x==='string'&&x.trim()&&x.length<=500;
+  if(!roles||!c||!near(roles.openingFrameOnly,0)||!near(roles.neither,0))return invalid('physical boundary requires wall-column witnesses, not symbol-only coverage');
+  if(p.reviewSHA256!==entry.expectedSHA256||p.projectSHA256!==host.projectSHA256||p.wallId!==host.wall.id||p.side!==host.side||!sourced(p.source))return invalid('stale or foreign physical boundary receipt');
+  if(!Array.isArray(p.edges)||p.edges.length!==c.edges.length||!Number.isInteger(p.hostEdgeIndex)||p.hostEdgeIndex<0||p.hostEdgeIndex>=c.edges.length)return invalid('incomplete physical boundary receipt');
+  for(let i=0;i<c.edges.length;i++){
+    const e=c.edges[i],v=p.edges[i];
+    if(!v||v.edgeIndex!==i||!sourced(v.source)||!Array.isArray(v.handles)||!v.handles.length||new Set(v.handles).size!==v.handles.length)return invalid('missing physical edge source');
+    const hits=e.witnesses.filter(w=>['wall','column'].includes(w.role)&&v.handles.includes(w.handle));
+    if(v.handles.some(h=>typeof h!=='string'||!hits.some(w=>w.handle===h)))return invalid('physical edge references a non-wall witness');
+    let cursor=0;for(const [lo,hi] of hits.map(w=>w.intervalM).sort((a,b)=>a[0]-b[0])){if(lo>cursor)return invalid('physical edge witness gap');cursor=Math.max(cursor,hi);}
+    if(!near(cursor,e.lengthM))return invalid('physical edge witness incomplete');
+  }
+  const {wall,n0,n1,side}=host,dx=n1.x-n0.x,dy=n1.y-n0.y,L=Math.hypot(dx,dy);
+  if(!(Number.isFinite(wall.thickness)&&wall.thickness>0&&L>0))return invalid('missing physical host thickness');
+  const d=wall.thickness/2*(side==='left'?1:-1),face=[n0,n1].map(v=>[v.x-dy/L*d,v.y+dx/L*d]),e=c.edges[p.hostEdgeIndex];
+  if(!matchingSpan([e.startM,e.endM],face,offset))return invalid('selected finished face differs from authored host face');
+  return {state:'caller-verified-source-receipt',receipt:p,hostFaceM:face,engineeringApproved:false};
+}
+
+async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   if(entry===undefined||entry===null)return {state:'missing',confirmationBlocked:true,reasons:['missing native metering receipt']};
-  plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource'],'metering basis');
+  plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource','physicalBoundary'],'metering basis');
   const m=entry.review,d=m?.profileDifference;
   need(digest(entry.expectedSHA256)&&await hashJSON(m)===entry.expectedSHA256,'stale metering receipt');
   need(entry.roomId===w.roomId&&entry.levelId===w.levelId&&entry.frameId===w.frameId&&typeof entry.selectionSource==='string'&&entry.selectionSource.trim()&&entry.selectionSource.length<=500,'foreign metering scope or missing convention source');
@@ -77,6 +138,7 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset){
     need(insert.sourceSHA256===side.sourceSHA256&&insert.levelId===w.levelId&&insert.frameId===w.frameId&&same(insert.offsetM,[0,0])&&insert.candidateOnly===true&&insert.quantityEligible===false&&Array.isArray(insert.selections),'foreign metering block receipt');
     if(insert.selections.some(s=>s.state!=='candidate-only'))reasons.push('unresolved block selection');
   }
+  let roleLengthsM=null;
   if(!coverage)reasons.push('missing selected edge coverage');
   else{
     need(coverage.candidateOnly===true&&coverage.quantityEligible===false&&Array.isArray(coverage.edges)&&coverage.edges.length===ring.verticesM.length&&near(coverage.perimeterM,ring.perimeterM),'invalid selected edge coverage');
@@ -92,7 +154,12 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset){
     }
     need(near(covered,coverage.coveredM)&&near(gap,coverage.uncoveredM)&&near(covered+gap,ring.perimeterM),'metering perimeter conservation mismatch');
     if(gap>1e-8)reasons.push('uncovered selected boundary');
+    roleLengthsM=meteringRoles(coverage);
+    if(!roleLengthsM)reasons.push('missing native role partition');
+    else if(roleLengthsM.openingFrameOnly>1e-8)reasons.push('symbol-only boundary coverage');
   }
+  const physicalBoundary=physicalFaceReceipt(entry,coverage,roleLengthsM,host,offset);
+  if(physicalBoundary.state==='unresolved')reasons.push(physicalBoundary.reason);
   // The window replay ring and BIM clear-area ring need not be the same
   // measurement convention. Never infer the other ring from the area delta.
   // Require actual coordinate matches to both pinned native profiles and
@@ -115,7 +182,7 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset){
       netMinusNativeM2:room.areaM2-side.netAreaM2,candidateOnly:true,quantityEligible:false};
     reasons.push('distinct native window and authored net area profiles require boundary-role confirmation');
   }
-  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,roleLengthsM,physicalBoundary,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
 }
 
 /** Separate candidate estimates from a caller-verified, exact-version evidence
@@ -213,7 +280,7 @@ export async function compareWindowFinishRevision(input){
     }
     const projected={format:p.format,schemaVersion:p.schemaVersion,units:p.units,id:p.id,revision:p.revision,buildings:p.buildings,levels:p.levels,walls:[{id:wall.id,levelId:wall.levelId,x1:n0.x,y1:n0.y,x2:n1.x,y2:n1.y,height:wall.height,thickness:wall.thickness}],openings:hosted.map(h=>({id:h.id,wallId:h.wallId,kind:h.kind,offset:h.offset,width:h.width,height:h.height,sill:h.sill}))};
     const result=measureWallFinishDetail(projected,{...f,expectedRevision:p.revision,sourceProjectKey:projectSHA256});
-    const metering=await meteringBasis(entry,w,side,room,authoredRoom,offset);
+    const metering=await meteringBasis(entry,w,side,room,authoredRoom,offset,{projectSHA256,wall,n0,n1,side:f.side});
     need(near(room.areaM2,side.netAreaM2)||metering.distinctAreaBasis?.state==='distinct-matched-candidate-profiles','room area evidence mismatch');
     rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result});
   }
