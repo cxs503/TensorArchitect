@@ -236,3 +236,37 @@ async function checkFourStoreySurfaceNodes(solve,hash,review,ok){
   initialJointForceResidual:j.maxForceResidual,revisedJointForceResidual:k.maxForceResidual};
 }
 test('four-storey coupled surface node coverage and pressure revision',async()=>{await checkFourStoreySurfaceNodes(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+async function checkStoreyCutReplay(solve,hash,review,ok){
+ const p=fourStoreyJointFixture();
+ const run=async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)};
+ const a=await run(),j=review(p,a),z=j.storeyCuts;
+ ok(z.length===4&&z.every(c=>c.status==='balanced'),'all four explicit cuts');
+ ok(z.every((c,i)=>Math.abs(c.transfer[2]-(4-i)*6000)<1e-5),'independent cumulative gravity');
+ ok(z.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'initial cut equilibrium');
+ ok(z.every((c,i)=>Math.abs(c.transfer[3]-(4-i)*4000)<1e-5&&Math.abs(c.transfer[4]+(4-i)*6000)<1e-5),'independent initial gravity first moments');
+ p.model.plates.at(-1).model.elements[0].pressurePa+=500;
+ const b=await run(),k=review(p,b),w=k.storeyCuts;
+ ok(w.every((c,i)=>Math.abs(c.transfer[2]-((4-i)*6000+2000))<1e-5),'independent revised cumulative gravity');
+ ok(w.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'revised cut equilibrium');
+ ok(w.every((c,i)=>Math.abs(c.transfer[3]-((4-i)*4000+2000))<1e-5&&Math.abs(c.transfer[4]+((4-i)*6000+2000))<1e-5),'independent revised gravity first moments');
+ let refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {initial:z.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual})),
+  revised:w.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual}))};
+}
+test('four-storey upper free body pressure revision',async()=>{await checkStoreyCutReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+async function checkUnsplitStoreyCut(solve,hash,review,ok){
+ const p=fourStoreyJointFixture(),f=p.model.frame;
+ const c=f.members.find(m=>m.id==='C2');
+ f.nodes.push({id:'MID',position:[2,2,H/2],restraints:Array(6).fill(false)});
+ f.members.push({...c,id:'C2B',objectId:'OBJC2B',from:'MID'});
+ c.to='MID';
+ p.expectedModelSHA256=await hash(p.model);
+ const r=await solve(p),j=review(p,r),cut=j.storeyCuts.find(c=>c.elevationM===H/2);
+ ok(cut?.status==='blocked'&&!('transfer' in cut),'intermediate cut cannot infer unsplit section');
+ ok(cut.blocked.some(b=>b.analysisId==='C0'&&b.reason==='unsplit-object-crosses-cut')&&cut.blocked.some(b=>b.analysisId==='W0'),'crossing columns and wall identified');
+ ok(j.storeyCuts.filter(c=>c.elevationM!==H/2).every(c=>c.status==='balanced'),'unrelated complete storey cuts remain executable');
+ return {blockedElevationM:cut.elevationM,blocked:cut.blocked,otherCuts:j.storeyCuts.filter(c=>c.status==='balanced').length};
+}
+test('unsplit wall and column cut retains localized missing section',async()=>{await checkUnsplitStoreyCut(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});

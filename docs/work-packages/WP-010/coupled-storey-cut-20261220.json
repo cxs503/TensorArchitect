@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "base": "0f99cde3d54a7f5c180823426ce7607dd6344c43",
+  "publicSynthetic": true,
+  "method": "Actual existing FE solver in V8 with independently checked SHA256 and JSON/UTF8 shims; independent polygon pressure first moments and cumulative gravity; Node CI pending.",
+  "checks": 11,
+  "metrics": {
+    "initial": [
+      {
+        "z": 0,
+        "transfer": [
+          6.431060197981533e-11,
+          -7.842706182768394e-23,
+          24000.000000000473,
+          15999.999999999345,
+          -23999.999999999953,
+          -2.83083177600667e-23
+        ],
+        "forceResidual": 9.83391146291969e-15,
+        "momentResidual": 1.1360788852875267e-15
+      },
+      {
+        "z": 3,
+        "transfer": [
+          5.321193643053223e-11,
+          -8.142559154818866e-23,
+          17999.99999999976,
+          11999.999999999472,
+          -17999.999999999265,
+          -1.2440020930973268e-23
+        ],
+        "forceResidual": 6.720155296433348e-15,
+        "momentResidual": 1.6926706949662946e-15
+      },
+      {
+        "z": 6,
+        "transfer": [
+          -1.3482683740060005e-12,
+          -2.321275593976934e-23,
+          11999.999999999884,
+          7999.99999999947,
+          -11999.999999999738,
+          3.821509806509632e-23
+        ],
+        "forceResidual": 4.850638409455641e-15,
+        "momentResidual": 1.8395161936900462e-15
+      },
+      {
+        "z": 9,
+        "transfer": [
+          -4.8789618766196095e-11,
+          8.271806125530277e-25,
+          5999.999999999807,
+          3999.999999999824,
+          -5999.999999999866,
+          5.519491884230789e-23
+        ],
+        "forceResidual": 1.6048791925035054e-14,
+        "momentResidual": 1.2221335055073921e-15
+      }
+    ],
+    "revised": [
+      {
+        "z": 0,
+        "transfer": [
+          4.850128591286683e-11,
+          1.0632561497914139e-10,
+          26000.000000000095,
+          17999.99999999838,
+          -25999.999999999825,
+          1.1968610174120653e-10
+        ],
+        "forceResidual": 2.0447233649834844e-15,
+        "momentResidual": 2.5914768906286273e-15
+      },
+      {
+        "z": 3,
+        "transfer": [
+          5.315476317023678e-12,
+          1.1360157259332482e-10,
+          20000.000000000207,
+          13999.99999999883,
+          -19999.999999999767,
+          1.30798344594521e-10
+        ],
+        "forceResidual": 5.2068571676499866e-15,
+        "momentResidual": 2.436687888499957e-15
+      },
+      {
+        "z": 6,
+        "transfer": [
+          1.7735523715877582e-11,
+          8.878942026058212e-11,
+          13999.999999999956,
+          9999.999999999278,
+          -13999.999999999562,
+          1.041719112230069e-10
+        ],
+        "forceResidual": 3.1710507235922237e-15,
+        "momentResidual": 2.149222598832459e-15
+      },
+      {
+        "z": 9,
+        "transfer": [
+          1.0436206342471707e-11,
+          4.084199645149056e-11,
+          7999.9999999999945,
+          5999.999999999922,
+          -7999.999999999609,
+          3.065785215213175e-11
+        ],
+        "forceResidual": 2.552624778218161e-15,
+        "momentResidual": 2.036889175845621e-15
+      }
+    ]
+  },
+  "limits": "Linear pressure revision only, upper free body at explicit elevations, unsplit objects blocked, not independent stiffness solve, window revision or engineering approval.",
+  "priorRegressionChecks": 30,
+  "blocked": {
+    "blockedElevationM": 1.5,
+    "blocked": [
+      {
+        "objectId": "OBJC0",
+        "analysisId": "C0",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "OBJC1",
+        "analysisId": "C1",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "OBJC3",
+        "analysisId": "C3",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "WALL0",
+        "analysisId": "W0",
+        "reason": "unsplit-object-crosses-cut"
+      }
+    ],
+    "otherCuts": 4
+  },
+  "reference": "Initial cut transfer Fz 24/18/12/6 kN, Mx 16/12/8/4 kNm, My -24/-18/-12/-6 kNm; revised +2 kN, +2 kNm, -2 kNm at each cut, independent raw load resultants. Mid-height explicitly split one column; other unsplit members/wall block only this cut."
+}
