@@ -56,5 +56,6 @@ export function assessNaturalOpeningService(context,request) {
   }
  }
  const knownMinimum=num(minimumOutdoorM3S,0,1e6)?minimumOutdoorM3S:null;
+ if(strategy==='natural'&&naturalFlowM3S!==null&&knownMinimum!==null&&naturalFlowM3S<knownMinimum)issue(null,'ventilation.flow','window-screening-shortfall');
  return {strategy,strategySource:strategy===null?null:r.source,conditionId:conditionId??null,period:period??null,apertures,operableSashCount,clearAreaM2,effectiveOpeningAreaM2,knownEffectiveOpeningAreaM2:apertures.some(a=>a.effectiveOpeningAreaM2!==null)?apertures.reduce((s,a)=>s+(a.effectiveOpeningAreaM2??0),0):null,windFlowM3S,stackFlowM3S,naturalFlowM3S,minimumOutdoorM3S:knownMinimum,screeningShortfallM3S:naturalFlowM3S===null||knownMinimum===null?null:Math.max(0,knownMinimum-naturalFlowM3S),flowSource:naturalFlowM3S===null||effectiveOpeningAreaM2===0?null:f.source,issues,ventilationVerified:false,engineeringApproved:false,limitations:['Clear usable operable area is a source quantity, not nominal aperture area. Opening fraction describes the current use condition.','Single-zone wind/stack screening only; no pressure network, cross-ventilation, air quality, regulation or installed performance proof. No credit against mechanical outdoor air or thermal load without a separate verified system strategy.']};
 }
