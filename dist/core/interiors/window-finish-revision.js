@@ -93,7 +93,29 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset){
     need(near(covered,coverage.coveredM)&&near(gap,coverage.uncoveredM)&&near(covered+gap,ring.perimeterM),'metering perimeter conservation mismatch');
     if(gap>1e-8)reasons.push('uncovered selected boundary');
   }
-  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,candidateOnly:true,quantityEligible:false};
+  // The window replay ring and BIM clear-area ring need not be the same
+  // measurement convention. Never infer the other ring from the area delta.
+  // Require actual coordinate matches to both pinned native profiles and
+  // conservation of the explicitly replayed difference. This path authorizes
+  // only a candidate finish calculation; a role mapping remains unconfirmed.
+  let distinctAreaBasis;
+  if(!near(room.areaM2,side.netAreaM2)){
+    const alternateHandle=entry.convention==='inner'?d.returnHandle:d.innerHandle;
+    const alternate=m.rings?.[alternateHandle],g=d.geometricDifference;
+    const inner=m.rings?.[d.innerHandle],ret=m.rings?.[d.returnHandle];
+    const areas=[g?.commonAreaM2,g?.innerOnlyAreaM2,g?.returnOnlyAreaM2,g?.symmetricDifferenceM2];
+    need(profileMatched&&Array.isArray(side.holes)&&side.holes.length===0&&
+      alternate&&near(alternate.areaM2,side.netAreaM2)&&profileMatch(alternate.verticesM,side.roomRingM,[0,0],side.netAreaM2)&&
+      g?.state==='candidate-only'&&g.candidateOnly===true&&g.quantityEligible===false&&
+      areas.every(v=>Number.isFinite(v)&&v>=0)&&near(g.commonAreaM2+g.innerOnlyAreaM2,inner?.areaM2)&&
+      near(g.commonAreaM2+g.returnOnlyAreaM2,ret?.areaM2)&&near(g.innerOnlyAreaM2+g.returnOnlyAreaM2,g.symmetricDifferenceM2),
+      'room area evidence mismatch: independently matched distinct source profiles required');
+    distinctAreaBasis={state:'distinct-matched-candidate-profiles',nativeWindowProfileHandle:alternateHandle,
+      selectedNetProfileHandle:profileHandle,nativeWindowAreaM2:side.netAreaM2,authoredNetAreaM2:room.areaM2,
+      netMinusNativeM2:room.areaM2-side.netAreaM2,candidateOnly:true,quantityEligible:false};
+    reasons.push('distinct native window and authored net area profiles require boundary-role confirmation');
+  }
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
 }
 
 /** Separate candidate estimates from a caller-verified, exact-version evidence
@@ -160,7 +182,7 @@ export async function compareWindowFinishRevision(input){
     need(digest(expected)&&await hashJSON(c)===expected&&c.format==='tensorarchitect-room-opening-coordination/1'&&c.stage==='review-only'&&c.engineeringApproved===false&&c.readyForConstruction===false&&c.projectId===p.id&&c.projectRevision===p.revision&&c.projectSHA256===projectSHA256,'stale or foreign coordination');
     const room=one(c.rooms,'spaceId',w.roomId),auth=p.bim.authoring,wall=one(auth.walls,'id',f.wallId),o=one(auth.openings,'id',openingId),a=one(room.apertures,'openingId',openingId);
     need(room.levelId===w.levelId&&wall.levelId===w.levelId&&a.wallId===wall.id&&a.kind==='window'&&near(o.width,a.widthM)&&near(o.height,a.heightM)&&near(o.offset,a.offsetM)&&near(o.width,side.widthM)&&near(o.height,w.height.valueM)&&matchingSpan(side.segmentM,a.segmentM,offset),'window, level or finite span mismatch');
-    need(['source-confirmed','provisional'].includes(room.geometryStatus)&&room.areaM2>0&&near(room.areaM2,side.netAreaM2),'room area evidence mismatch');
+    need(['source-confirmed','provisional'].includes(room.geometryStatus)&&Number.isFinite(room.areaM2)&&room.areaM2>0&&Number.isFinite(side.netAreaM2)&&side.netAreaM2>0,'room area evidence mismatch');
     // Narrow adapter: fixed-height, untyped, start-anchored authored wall only.
     // Convert actual endpoints/hosted openings to the existing base kernel, not a new takeoff algorithm.
     const authoredRoom=one(auth.rooms,'id',w.roomId),edge=one(authoredRoom.boundary,'wallId',wall.id);
@@ -178,9 +200,13 @@ export async function compareWindowFinishRevision(input){
     const projected={format:p.format,schemaVersion:p.schemaVersion,units:p.units,id:p.id,revision:p.revision,buildings:p.buildings,levels:p.levels,walls:[{id:wall.id,levelId:wall.levelId,x1:n0.x,y1:n0.y,x2:n1.x,y2:n1.y,height:wall.height,thickness:wall.thickness}],openings:hosted.map(h=>({id:h.id,wallId:h.wallId,kind:h.kind,offset:h.offset,width:h.width,height:h.height,sill:h.sill}))};
     const result=measureWallFinishDetail(projected,{...f,expectedRevision:p.revision,sourceProjectKey:projectSHA256});
     const metering=await meteringBasis(entry,w,side,room,authoredRoom,offset);
+    need(near(room.areaM2,side.netAreaM2)||metering.distinctAreaBasis?.state==='distinct-matched-candidate-profiles','room area evidence mismatch');
     rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result});
   }
   const [before,after]=rows,b=before.finish,a=after.finish;
+  if(before.metering.distinctAreaBasis||after.metering.distinctAreaBasis){
+    need(before.metering.distinctAreaBasis&&after.metering.distinctAreaBasis&&near(w.before.netAreaM2,w.after.netAreaM2)&&profileMatch(w.before.roomRingM,w.after.roomRingM,[0,0],w.before.netAreaM2),'distinct native room profile changed across window-only revision');
+  }
   need(near(before.roomAreaM2,after.roomAreaM2)&&near(b.grossFaceM2,a.grossFaceM2),'window-only gross face or room area changed');
   const candidateBudget={currency:a.budget.currency,knownSubtotalDelta:a.budget.knownSubtotal-b.budget.knownSubtotal,totalDelta:b.budget.total===null||a.budget.total===null?null:a.budget.total-b.budget.total,unknownRoles:[...new Set([...b.budget.unknownRoles,...a.budget.unknownRoles])],candidateOnly:true};
   await applyBudgetEvidence(rows,input);
