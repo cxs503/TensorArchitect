@@ -134,3 +134,25 @@ test('distinct area convention rejects missing, shifted, holed, nonconserving or
    x=>{const r=x.metering.after.review.rings.R;r.verticesM=r.verticesM.map(([a,b])=>[a+1,b]);x.nativeReview.after.roomRingM=[...r.verticesM,r.verticesM[0]];}
  ]){const x=await distinctFixture();mutate(x);if(x.metering)for(const side of ['before','after'])x.metering[side].expectedSHA256=await hashJSON(x.metering[side].review);await pin(x);await assert.rejects(compare(x),/room area evidence mismatch|distinct native room profile changed/);}
 });
+
+test('candidate delta is unknown with no comparable priced roles; explicit zero is distinct from missing',async()=>{
+ const x=await fixture();x.finish.rates={wall:null,skirting:null,reveal:null};
+ const r=await compare(x);
+ assert.ok(r.before.finish.quantities.every(q=>q.areaM2>0));
+ assert.ok(r.after.finish.quantities.every(q=>q.areaM2>0));
+ assert.equal(r.candidateBudget.knownSubtotalDelta,null);
+ assert.equal(r.candidateBudget.totalDelta,null);
+ assert.deepEqual(r.candidateBudget.unknownRoles,['wall','skirting','reveal']);
+ assert.ok(r.quantities.every(q=>q.candidateAmountDelta===null));
+ close(r.netFaceDeltaM2,-.6);
+ x.finish.rates.wall=quote(0);
+ const z=await compare(x);
+ assert.equal(z.candidateBudget.knownSubtotalDelta,0);
+ assert.equal(z.candidateBudget.totalDelta,null);
+ assert.deepEqual(z.candidateBudget.unknownRoles,['skirting','reveal']);
+ x.finish.rates.wall=quote(50);
+ const p=await compare(x);close(p.candidateBudget.knownSubtotalDelta,-30);
+ assert.equal(p.candidateBudget.totalDelta,null);
+ assert.deepEqual(p.candidateBudget.unknownRoles,['skirting','reveal']);
+ assert.equal(p.budget.totalDelta,null);
+});
