@@ -2,12 +2,14 @@
 import argparse
 import hashlib
 import io
+import importlib.util
 import json
 import math
 from pathlib import Path
 
 import ezdxf
 from ezdxf.math import Vec2, is_point_in_polygon_2d
+from ezdxf.entities import PolylinePath, EdgePath, LineEdge
 
 EPS = 1e-7  # metres
 MAX_BYTES = 32 * 1024 * 1024
@@ -51,6 +53,93 @@ def polygon(points):
     return area, sum(math.dist(a,b) for a,b in edges)
 
 
+def geometric_difference(inner, outer):
+    """Decompose two already-validated simple rings in metres into vertical cells."""
+    def segments(points, owner):
+        result = []
+        for a, b in zip(points, points[1:]+points[:1]):
+            if a[0] == b[0]:
+                continue
+            if a[0] > b[0]:
+                a, b = b, a
+            result.append((a, b, owner))
+        return result
+
+    def y(edge, x):
+        a,b,_ = edge
+        return a[1]+(b[1]-a[1])*((x-a[0])/(b[0]-a[0]))
+
+    a_edges, b_edges = segments(inner, 0), segments(outer, 1)
+    edges = a_edges+b_edges
+    xs = {p[0] for p in inner+outer}
+    for a in a_edges:
+        for b in b_edges:
+            lo, hi = max(a[0][0], b[0][0]), min(a[1][0], b[1][0])
+            if lo >= hi:
+                continue
+            dl, dh = y(a,lo)-y(b,lo), y(a,hi)-y(b,hi)
+            if (dl < 0 < dh) or (dh < 0 < dl):
+                x = lo+(hi-lo)*(abs(dl)/(abs(dl)+abs(dh)))
+                if lo < x < hi:
+                    xs.add(x)
+                if len(xs)>4096:
+                    raise ValueError('difference event budget exceeded')
+    xs = sorted(xs)
+    cells = {'innerOnly': [], 'returnOnly': []}
+    totals = {'innerOnly': [], 'returnOnly': [], 'common': []}
+    count = 0
+    for lo,hi in zip(xs,xs[1:]):
+        # For nearly coincident floating events, use endpoint-average ordinates
+        # rather than requiring a representable interior x-coordinate.
+        active = [(y(e,lo),y(e,hi),e[2]) for e in edges
+                  if e[0][0] <= lo and hi <= e[1][0]]
+        active.sort(key=lambda v: (v[0]+(v[1]-v[0])/2,v[2]))
+        inside = [False,False]
+        for lower, upper in zip(active,active[1:]):
+            inside[lower[2]] = not inside[lower[2]]
+            if not any(inside):
+                continue
+            dl,dh = upper[0]-lower[0],upper[1]-lower[1]
+            if min(dl,dh)<-EPS:
+                raise ValueError('difference event ordering unresolved')
+            # An endpoint may differ by floating rounding at a crossing.
+            # Collapse only negative numerical endpoint thickness, never gaps.
+            dl,dh = max(0.,dl),max(0.,dh)
+            area = (hi-lo)*(dl+dh)/2
+            if area <= 0:
+                continue
+            key = 'common' if all(inside) else 'innerOnly' if inside[0] else 'returnOnly'
+            totals[key].append(area)
+            count += 1
+            if count > 8192:
+                raise ValueError('difference cell budget exceeded')
+            if key != 'common':
+                cells[key].append({'verticesM': [[lo,lower[0]],[hi,lower[1]],
+                                                   [hi,lower[1]+dh],[lo,lower[0]+dl]],
+                                   'areaM2': area})
+        if active:
+            inside[active[-1][2]] = not inside[active[-1][2]]
+        if any(inside):
+            raise ValueError('difference ring parity unresolved')
+    sums = {k: math.fsum(v) for k,v in totals.items()}
+    def area(points):
+        x,y0 = points[0]
+        return abs(math.fsum((a[0]-x)*(b[1]-y0)-(a[1]-y0)*(b[0]-x)
+                             for a,b in zip(points,points[1:]+points[:1])))/2
+    def perimeter(points):
+        return math.fsum(math.dist(a,b) for a,b in zip(points,points[1:]+points[:1]))
+    ai,ar = area(inner),area(outer)
+    tolerance = EPS*(perimeter(inner)+perimeter(outer))+1e-10*max(ai,ar)
+    if (abs(ai-sums['common']-sums['innerOnly'])>tolerance or
+            abs(ar-sums['common']-sums['returnOnly'])>tolerance):
+        raise ValueError('difference area conservation failed')
+    return {'state':'candidate-only', 'commonAreaM2':sums['common'],
+            'innerOnlyAreaM2':sums['innerOnly'], 'returnOnlyAreaM2':sums['returnOnly'],
+            'symmetricDifferenceM2':sums['innerOnly']+sums['returnOnly'],
+            'cells':cells, 'areaConservationToleranceM2':tolerance,
+            'candidateOnly':True,'quantityEligible':False}
+
+
 def offset(reference, other):
     a,b = reference
     c,d = other
@@ -69,7 +158,298 @@ def offset(reference, other):
             "state":"finite-parallel-witness" if parallel and overlap > EPS else "unresolved"}
 
 
-def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
+def replay_insert_coverage(path, expected, selections, level, frame):
+    """Replay selected native INSERT children; never accept caller-supplied coordinates."""
+    need(isinstance(selections, (list, tuple)) and 0 < len(selections) <= 256,
+         'invalid INSERT coverage selections')
+    need(all(isinstance(v, str) and v.strip() for v in (level, frame)),
+         'explicit INSERT coverage level/frame required')
+    selected = {}
+    handles = []
+    for entry in selections:
+        need(isinstance(entry, (list, tuple)) and len(entry) == 4 and
+             all(isinstance(v, str) and v for v in entry), 'invalid INSERT coverage selection')
+        role, parent, child, index = entry
+        need(role in ('wall', 'column', 'opening', 'frame') and index in {str(i) for i in range(2048)},
+             'invalid INSERT coverage role/index')
+        sid = f'{parent}/{child}:{index}'
+        need(sid not in selected, 'duplicate INSERT coverage selection')
+        selected[sid] = (role, parent, child, int(index))
+        if parent not in handles:
+            handles.append(parent)
+    reader = Path(__file__).with_name('review-native-insert-witnesses.py')
+    need(reader.is_file(), 'native INSERT coverage dependency unavailable')
+    spec = importlib.util.spec_from_file_location('native_insert_coverage_reader', reader)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    # Metering rings use unshifted source WCS metres. No caller translation is applied.
+    native = mod.review(path, expected, handles, level, frame, [0., 0.])
+    need(native['sourceSHA256'] == expected and native['units'] == 'm' and
+         native['offsetM'] == [0., 0.] and native['levelId'] == level and native['frameId'] == frame and
+         native['candidateOnly'] is True and native['quantityEligible'] is False,
+         'INSERT replay identity mismatch')
+    records = {r['insertHandle']: r for r in native['records']}
+    spans, roles, provenance, evidence = {}, {}, {}, []
+    for sid, (role, parent, child, index) in selected.items():
+        record = records[parent]
+        seg = next((s for s in record['segments'] if s['derivedId'] == sid and
+                    s['handlePath'] == [parent, child] and s['segmentIndex'] == index), None)
+        item = {'derivedId': sid, 'handlePath': [parent, child], 'segmentIndex': index,
+                'role': role, 'parentState': record['state'], 'state': 'unresolved',
+                'parentExcluded': record['excluded'], 'quantityEligible': False}
+        evidence.append(item)
+        if seg is None or record['state'] != 'candidate-only':
+            item['reason'] = 'missing eligible segment or unresolved parent'
+            continue
+        endpoints = seg['endpointsM']
+        item.update(state='candidate-only', endpointsM=endpoints)
+        spans[sid] = endpoints
+        roles.setdefault(role, []).append(sid)
+        provenance[sid] = {'sourceType': 'INSERT-child', 'handlePath': [parent, child],
+                           'segmentIndex': index}
+    return spans, roles, provenance, {'sourceSHA256': expected, 'levelId': level, 'frameId': frame,
+                                       'frameStatus': native['frameStatus'], 'offsetM': [0., 0.],
+                                       'selections': evidence, 'candidateOnly': True,
+                                       'quantityEligible': False}
+
+
+def edge_coverage(points, spans, sources, witness_provenance=None):
+    """Finite collinear witnesses only; intervals are distances along directed edges."""
+    witness_provenance = witness_provenance or {}
+    def union(intervals):
+        out = []
+        for lo, hi in sorted(intervals):
+            if out and lo <= out[-1][1]:
+                out[-1][1] = max(hi, out[-1][1])
+            else:
+                out.append([lo, hi])
+        return out
+
+    def length(intervals):
+        return math.fsum(hi-lo for lo, hi in intervals)
+
+    def partition(L, groups):
+        # Exact finite interval endpoints; do not infer a finished face or host
+        # from a CAD role, and do not fill small gaps between source segments.
+        events = {0.: [0, 0], L: [0, 0]}
+        for i, name in enumerate(('wallColumn', 'openingFrame')):
+            for lo, hi in groups[name]['intervalsM']:
+                events.setdefault(lo, [0, 0])[i] += 1
+                events.setdefault(hi, [0, 0])[i] -= 1
+        keys = ('neither', 'openingFrameOnly', 'wallColumnOnly', 'both')
+        bins = {name: [] for name in keys}
+        active = [0, 0]
+        bounds = sorted(events)
+        for lo, hi in zip(bounds, bounds[1:]):
+            active = [a + d for a, d in zip(active, events[lo])]
+            name = keys[2*bool(active[0]) + bool(active[1])]
+            intervals = bins[name]
+            if intervals and intervals[-1][1] == lo:
+                intervals[-1][1] = hi
+            else:
+                intervals.append([lo, hi])
+        return {name: {'intervalsM': intervals, 'lengthM': length(intervals)}
+                for name, intervals in bins.items()}
+
+    edges = []
+    for index, (a,b) in enumerate(zip(points, points[1:]+points[:1])):
+        L = math.dist(a,b)
+        ux,uy = (b[0]-a[0])/L, (b[1]-a[1])/L
+        def local(p):
+            x,y = p[0]-a[0],p[1]-a[1]
+            return x*ux+y*uy, ux*y-uy*x
+        hits = []
+        for role, handles in sorted(sources.items()):
+            for h in sorted(handles):
+                c,d = spans[h]
+                (s,p),(t,q) = local(c),local(d)
+                if max(abs(p),abs(q),abs(p-q)) > EPS:
+                    continue
+                lo,hi = max(0.,min(s,t)),min(L,max(s,t))
+                if hi <= lo:
+                    continue
+                hits.append({"handle":h,"role":role,"intervalM":[lo,hi],
+                             "signedEndpointOffsetsM":[p,q], **witness_provenance.get(h,{})})
+        all_intervals = union([h['intervalM'] for h in hits])
+        gaps = []
+        cursor = 0.
+        for lo,hi in all_intervals:
+            if lo > cursor:
+                gaps.append([cursor,lo])
+            cursor = hi
+        if cursor < L:
+            gaps.append([cursor,L])
+        groups = {}
+        for name, roles in [('wallColumn', {'wall','column'}),('openingFrame', {'opening','frame'})]:
+            intervals = union([h['intervalM'] for h in hits if h['role'] in roles])
+            groups[name] = {"intervalsM":intervals,"coveredM":length(intervals)}
+        edges.append({"edgeIndex":index,"startM":a,"endM":b,"lengthM":L,
+                      "witnesses":hits,"coveredIntervalsM":all_intervals,"coveredM":length(all_intervals),
+                      "uncoveredIntervalsM":gaps,"uncoveredM":length(gaps),"byEvidence":groups,
+                      "rolePartition":partition(L, groups)})
+    return {"edges":edges,"perimeterM":math.fsum(e['lengthM'] for e in edges),
+            "coveredM":math.fsum(e['coveredM'] for e in edges),
+            "uncoveredM":math.fsum(e['uncoveredM'] for e in edges),
+            "rolePartitionLengthsM":{name:math.fsum(e['rolePartition'][name]['lengthM'] for e in edges)
+                                     for name in ('wallColumnOnly','openingFrameOnly','both','neither')},
+            "roleInterpretation":"candidate witness roles only; host and finished face unconfirmed",
+            "candidateOnly":True,"quantityEligible":False}
+
+
+def hatch_diagnostic(e, xy, visible):
+    """Native fill loops are diagnostic only, never metering ring/LINE witnesses."""
+    result = {'handle': e.dxf.handle, 'layer': e.dxf.layer,
+              'solidFill': int(e.dxf.solid_fill), 'hatchStyle': int(e.dxf.hatch_style),
+              'associative': int(e.dxf.associative), 'loops': [], 'state': 'unresolved',
+              'candidateOnly': True, 'quantityEligible': False}
+    try:
+        need(visible(e), 'hidden hatch')
+        need(e.dxf.solid_fill == 1 and e.gradient is None, 'not a solid hatch')
+        need(e.dxf.hatch_style in (0, 1, 2), 'unsupported hatch style')
+        n = e.dxf.extrusion
+        need(abs(n.x) <= EPS and abs(n.y) <= EPS and abs(abs(n.z)-1) <= EPS,
+             'tilted hatch')
+        z = e.dxf.elevation.z
+        need(0 < len(e.paths.paths) <= 32, 'hatch loop budget')
+        def point(v):
+            return xy(e.ocs().to_wcs((v[0], v[1], z)))
+        for index, path in enumerate(e.paths.paths):
+            loop = {'loopIndex': index, 'pathType': path.type.name,
+                    'pathTypeFlags': int(path.path_type_flags),
+                    'sourceBoundaryHandles': list(path.source_boundary_objects),
+                    'state': 'unresolved'}
+            result['loops'].append(loop)
+            try:
+                if isinstance(path, PolylinePath):
+                    need(path.is_closed and 3 <= len(path.vertices) <= 512 and
+                         all(v[2] == 0 for v in path.vertices), 'open/curved/oversized hatch polyline')
+                    points = [point(v) for v in path.vertices]
+                    if len(points) > 1 and points[0] == points[-1]:
+                        points.pop()
+                elif isinstance(path, EdgePath):
+                    need(3 <= len(path.edges) <= 512 and all(isinstance(v, LineEdge) for v in path.edges),
+                         'curved/oversized hatch edge path')
+                    starts = [point(v.start) for v in path.edges]
+                    ends = [point(v.end) for v in path.edges]
+                    need(all(a == b for a,b in zip(ends, starts[1:]+starts[:1])),
+                         'disconnected hatch edge path')
+                    points = starts
+                else:
+                    raise ValueError('unsupported hatch path')
+                area, perimeter = polygon(points)
+                loop.update(state='candidate-only', verticesM=points,
+                            loopAreaM2=area, loopPerimeterM=perimeter)
+            except (ValueError, TypeError, OverflowError) as exc:
+                loop['reason'] = str(exc)
+        if all(v['state'] == 'candidate-only' for v in result['loops']):
+            result['state'] = 'candidate-only'
+        else:
+            result['reason'] = 'one or more unresolved loops'
+    except (ValueError, TypeError, OverflowError) as exc:
+        result['reason'] = str(exc)
+    return result
+
+
+def nested_insert_diagnostics(doc, entities, expected, contexts, xy):
+    """Opt-in symbol geometry only; never participates in metering or wall admission."""
+    need(isinstance(contexts, (list, tuple)) and 0 < len(contexts) <= 16,
+         'invalid nested INSERT contexts')
+    roots = {e.dxf.handle: e for e in entities if e.dxftype() == 'INSERT'}
+    records, seen = [], set()
+    for entry in contexts:
+        need(isinstance(entry, (list, tuple)) and len(entry) == 5 and
+             all(isinstance(v, str) and v.strip() for v in entry[:3]), 'invalid nested context')
+        handle, level, frame, dx, dy = entry
+        need(handle not in seen, 'duplicate nested root')
+        seen.add(handle)
+        need(all(isinstance(v, (int, float)) and not isinstance(v, bool) and
+                 math.isfinite(v) and abs(v) <= 1e6 for v in (dx, dy)), 'invalid nested translation')
+        rec = {'rootHandle': handle, 'levelId': level, 'frameId': frame,
+               'sourceSHA256': expected, 'offsetM': [dx, dy], 'segments': [], 'excluded': [],
+               'state': 'unresolved', 'candidateOnly': True, 'quantityEligible': False}
+        records.append(rec)
+        visited = 0
+
+        def walk(e, path, matrices, inherited, ancestry):
+            nonlocal visited
+            visited += 1
+            need(visited <= 4096, 'nested visit budget exceeded')
+            try:
+                d = e.dxf
+                layer = inherited if d.layer == '0' else d.layer
+                layer_record = doc.layers.get(layer)
+                need(not (d.invisible or layer_record.is_off() or layer_record.is_frozen()), 'hidden entity')
+                need(not e.has_extension_dict and not (d.is_supported('thickness') and d.thickness) and
+                     (not d.is_supported('extrusion') or tuple(d.extrusion) == (0,0,1)), 'unsupported clipping/thickness/extrusion')
+                kind = e.dxftype()
+                if kind == 'INSERT':
+                    block = e.block()
+                    need(block is not None and not block.block.dxf.flags & 28 and len(block) <= 512,
+                         'external or oversized block')
+                    key = block.name.casefold()
+                    need(key not in ancestry and len(matrices) < 8, 'cycle or nested depth limit')
+                    need(e.mcount == 1 and d.row_count == d.column_count == 1, 'array INSERT unsupported')
+                    need(block.units in (0, doc.units), 'block unit mismatch')
+                    xy(d.insert); xy(block.block.dxf.base_point)
+                    need(all(math.isfinite(v) and 1e-9 <= abs(v) <= 1e6 for v in (d.xscale,d.yscale,d.zscale))
+                         and math.isfinite(d.rotation), 'invalid nested transform')
+                    for child in block:
+                        walk(child, path+[child.dxf.handle], [e.matrix44()]+matrices, layer, ancestry+[key])
+                    return
+                if kind == 'LINE':
+                    pts = [d.start,d.end]
+                elif kind == 'LWPOLYLINE':
+                    need(2 <= len(e) <= 512 and not e.has_arc and not e.has_width, 'unsupported polyline')
+                    pts = list(e.vertices_in_wcs())
+                    if e.closed:
+                        pts.append(pts[0])
+                else:
+                    raise ValueError('non-segment symbol child; text is not envelope geometry')
+                points = []
+                for p in pts:
+                    xy(p)
+                    for matrix in matrices:
+                        p = matrix.transform(p)
+                    points.append(list(xy(p)))
+                projected = [[p[0]+dx,p[1]+dy] for p in points]
+                need(all(math.isfinite(v) and abs(v)<=1e6 for p in projected for v in p), 'invalid projected point')
+                need(all(math.dist(a,b)>EPS for a,b in zip(points,points[1:])), 'zero segment')
+                need(len(rec['segments'])+len(points)-1 <= 2048, 'nested segment budget exceeded')
+                for i,(a,b) in enumerate(zip(points,points[1:])):
+                    rec['segments'].append({'handlePath':path, 'segmentIndex':i,
+                        'derivedId':'/'.join(path)+':'+str(i), 'childType':kind,
+                        'sourceWcsM':[a,b], 'projectedM':projected[i:i+2]})
+            except (ValueError, KeyError, ezdxf.DXFError) as exc:
+                rec['excluded'].append({'handlePath':path, 'type':e.dxftype(), 'reason':str(exc)})
+
+        if handle not in roots:
+            rec['excluded'].append({'handlePath':[handle], 'reason':'missing modelspace INSERT'})
+        else:
+            try:
+                walk(roots[handle], [handle], [], '0', [])
+            except ValueError as exc:
+                rec['excluded'].append({'handlePath':[handle], 'reason':str(exc)})
+        points = [p for s in rec['segments'] for p in s['projectedM']]
+        if points:
+            rec['symbolEnvelopeM'] = [[min(p[i] for p in points) for i in (0,1)],
+                                      [max(p[i] for p in points) for i in (0,1)]]
+        if points and not rec['excluded']:
+            rec['state'] = 'candidate-only'
+        rec['envelopeScope'] = 'eligible straight segments only; partial when unresolved; not a physical boundary'
+    groups = {}
+    for rec in records:
+        for seg in rec['segments']:
+            key = (rec['levelId'],rec['frameId'],tuple(sorted(tuple(p) for p in seg['projectedM'])))
+            groups.setdefault(key,[]).append(seg['derivedId'])
+    return {'sourceSHA256':expected, 'units':'m', 'frameStatus':'caller-supplied-unconfirmed',
+            'records':records, 'sameContextCoincidentPaths':[
+                {'levelId':key[0], 'frameId':key[1], 'derivedIds':ids}
+                for key,ids in groups.items() if len(ids)>1],
+            'candidateOnly':True, 'quantityEligible':False, 'engineeringApproved':False}
+
+
+def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None,
+           insert_coverage=None, level=None, frame=None, hatch_handles=None, nested_contexts=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES+1)
     need(len(raw) <= MAX_BYTES and hashlib.sha256(raw).hexdigest() == expected, "source pin or size mismatch")
@@ -89,7 +469,9 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
             header.append(tags[i+1])
     need(len(header)==1 and header[0] in [(70,'4'),(70,'5'),(70,'6')], "explicit mm/cm/m required")
     scale = {'4':.001,'5':.01,'6':1.}[header[0][1]]
-    doc = ezdxf.read(io.StringIO(source))
+    # Normalize only the parser stream after checking the original byte pin.
+    # CRLF binary XDATA (1004) otherwise retains CR in its hexadecimal value.
+    doc = ezdxf.read(io.StringIO(source, newline=None))
     need(doc.dxfversion >= 'AC1021' and doc.units == int(header[0][1]), "unsupported version or units")
     audit = doc.audit()
     need(not audit.errors and not audit.fixes, "native audit errors or repairs")
@@ -104,6 +486,26 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
     def visible(e):
         layer = doc.layers.get(e.dxf.layer)
         return not (e.dxf.invisible or layer.is_off() or layer.is_frozen())
+    nested_receipt = (nested_insert_diagnostics(doc, entities, expected, nested_contexts, xy)
+                      if nested_contexts is not None else None)
+    hatch_receipt = None
+    if hatch_handles is not None:
+        need(isinstance(hatch_handles, (list, tuple)) and 0 < len(hatch_handles) <= 8 and
+             all(isinstance(h, str) and h for h in hatch_handles) and
+             len(set(hatch_handles)) == len(hatch_handles), 'invalid selected HATCH handles')
+        native_hatches = {e.dxf.handle: e for e in entities if e.dxftype() == 'HATCH'}
+        records = []
+        for h in hatch_handles:
+            e = native_hatches.get(h)
+            if e is None:
+                records.append({'handle': h, 'state': 'unresolved', 'reason': 'missing native modelspace HATCH',
+                                'candidateOnly': True, 'quantityEligible': False})
+            else:
+                records.append(hatch_diagnostic(e, xy, visible))
+        hatch_receipt = {'sourceSHA256': expected, 'units': 'm', 'records': records,
+                         'state': 'candidate-only' if all(r['state'] == 'candidate-only' for r in records) else 'unresolved',
+                         'interpretation': 'fill loop witnesses only; not unioned fill area, host, finished face or room boundary',
+                         'candidateOnly': True, 'quantityEligible': False}
     texts, rings, spans, excluded = {}, {}, {}, []
     for e in entities:
         h = e.dxf.handle
@@ -152,16 +554,50 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
                                 a["boundaryTextHandles"]+b["boundaryTextHandles"]))-set(labels))
         delta = {"innerHandle":profiles[0],"returnHandle":profiles[1],"areaDeltaM2":b['areaM2']-a['areaM2'],
                  "competingTextHandles":competing,"state":"multiple-texts-review" if competing or len(labels)>1 else "candidate-only",
-                 "perimeterDeltaM":b['perimeterM']-a['perimeterM'],"interpretation":"signed candidate difference; not a Boolean area or approved measurement"}
+                 "perimeterDeltaM":b['perimeterM']-a['perimeterM'],"interpretation":"signed candidate difference; geometricDifference separates gains and losses; neither is approved measurement"}
+        try:
+            delta["geometricDifference"] = geometric_difference(a["verticesM"], b["verticesM"])
+        except ValueError as exc:
+            delta["geometricDifference"] = {"state":"unresolved","reason":str(exc),"candidateOnly":True,"quantityEligible":False}
     offsets = {}
     if reference is not None:
         need(reference in spans and len(set(witnesses))==len(witnesses) and all(h in spans and h!=reference for h in witnesses), "invalid selected line witnesses")
         offsets = {h:{"referenceHandle":reference,"referenceM":spans[reference],"witnessM":spans[h],**offset(spans[reference],spans[h])} for h in witnesses}
     else:
         need(not witnesses, "reference required")
+    coverage = None
+    if coverage_sources is not None or insert_coverage is not None:
+        need(profiles is not None, "coverage requires selected profiles")
+        direct = {} if coverage_sources is None else coverage_sources
+        need(isinstance(direct, dict) and
+             set(direct) <= {'wall','column','opening','frame'}, "invalid coverage roles")
+        need(all(isinstance(hs, (list,tuple)) and all(isinstance(h,str) for h in hs)
+                 for hs in direct.values()), "invalid coverage handles")
+        chosen = [h for hs in direct.values() for h in hs]
+        need(insert_coverage is None or isinstance(insert_coverage, (list,tuple)), "invalid INSERT coverage selections")
+        need(0 < len(chosen) + len(insert_coverage or []) <= 256 and len(set(chosen)) == len(chosen) and
+             all(h in spans for h in chosen), "missing, duplicated or ineligible coverage LINE or selection budget")
+        resolved = {role:list(hs) for role,hs in direct.items()}
+        provenance, receipt = {}, None
+        if insert_coverage is not None:
+            inserted, roles, provenance, receipt = replay_insert_coverage(
+                path, expected, insert_coverage, level, frame)
+            spans.update(inserted)
+            for role, hs in roles.items():
+                resolved.setdefault(role, []).extend(hs)
+        coverage = {"sources":direct,"toleranceM":EPS,
+                    "profiles":{h:edge_coverage(rings[h]['verticesM'],spans,resolved,provenance) for h in profiles},
+                    "scope":"explicit role labels; finite LINE and selected replayed INSERT children, not wall or finish approval"}
+        if receipt is not None:
+            coverage.update(insertWitnesses=receipt, resolvedSources=resolved,
+                            state='unresolved' if any(v['state']=='unresolved' for v in receipt['selections']) else 'candidate-only')
+    elif level is not None or frame is not None:
+        raise ValueError("INSERT coverage selection required for level/frame")
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
-            "excluded":excluded,"scope":"direct modelspace only; no blocks, curves, hatch, region, holes or area-label inference",
+            "edgeCoverage":coverage,"excluded":excluded,
+            **({"nestedInsertWitnesses":nested_receipt} if nested_receipt is not None else {}),
+            **({"hatchWitnesses":hatch_receipt} if hatch_receipt is not None else {}),"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference in metering rings or coverage; optional HATCH loop diagnostics are separate",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
 
 
@@ -169,8 +605,18 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('source'); p.add_argument('sha256'); p.add_argument('--label',action='append',required=True)
     p.add_argument('--profiles',nargs=2); p.add_argument('--reference'); p.add_argument('--witness',action='append',default=[])
+    for role in ('wall','column','opening','frame'):
+        p.add_argument('--coverage-'+role, action='append')
+    p.add_argument('--coverage-insert', nargs=4, action='append', metavar=('ROLE','INSERT','CHILD','INDEX'))
+    p.add_argument('--level'); p.add_argument('--frame')
+    p.add_argument('--hatch',action='append',help='selected native HATCH diagnostic only')
+    p.add_argument('--nested-insert', nargs=5, action='append', metavar=('HANDLE','LEVEL','FRAME','DX_M','DY_M'),
+                   help='explicit nested symbol diagnostics only; no coverage admission')
     a=p.parse_args()
-    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness),ensure_ascii=False,allow_nan=False))
+    nested = [(h,l,f,float(x),float(y)) for h,l,f,x,y in a.nested_insert] if a.nested_insert is not None else None
+    coverage = {role:getattr(a,'coverage_'+role) for role in ('wall','column','opening','frame')
+                if getattr(a,'coverage_'+role) is not None}
+    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame,a.hatch,nested),ensure_ascii=False,allow_nan=False))
 
 
 if __name__=='__main__':
