@@ -278,3 +278,24 @@ test('terminal installation archive entries replay same-version heating, preserv
  await assert.rejects(installation({...x,water:{...x.water,routeInput:h.routeInput}}),/未知字段/);
  console.log('installation delivery',JSON.stringify({files:a.files.length,bytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),sections:a.manifest.sections.map(s=>({section:s.section,status:s.status,coverage:s.coverage,rowStatusCounts:s.rowStatusCounts})),before:w.rows[0].totalLossPa,after:cw.rows[0].totalLossPa,stale:bw.rows[0].issues,independentPipeLossPa:reference}));
 });
+
+test('installation cross-section insulation basis: real crossing and clearance, conflict and missing/stale isolation',async()=>{
+ const p=await penetrationFixture(),route=await solve(p.routeInput);
+ const basis=async (objectId,insulationM)=>{const r=route.rows.find(r=>r.segments.some(s=>s.objectId===objectId)),s=r.segments.find(s=>s.objectId===objectId);return {objectId,routeRowSHA256:await hashJSON(r),contextSHA256:s.contextSHA256,geometrySource:S,insulationM,insulationSource:S};};
+ const x={routeInput:p.routeInput,penetration:{inventories:p.inventories},clearance:{checks:[{checkId:'RISER-PAIR',kind:'pipe-pipe',confirmed:true,source:S,pipes:[await basis('UP-V',.015),await basis('L01-PIPE1',.015)],requiredClearanceM:.1},{checkId:'INDEPENDENT-PAIR',kind:'pipe-pipe',confirmed:true,source:S,pipes:[await basis('L02-PIPE0',.01),await basis('L02-PIPE1',.01)],requiredClearanceM:.1}]}};
+ const get=(a)=>a.manifest.insulationReconciliation.rows.find(r=>r.pipeId==='UP-V');
+ const a=await installation(x),pen=installationReport(a,'penetration'),clr=installationReport(a,'clearance');
+ assert.equal(get(a).status,'matching-replayed-declarations');assert.equal(a.manifest.insulationReconciliation.coverage.matchingPipes,1);
+ near(pen.rows[0].crossings[0].bestInstallationMarginM,(.12-(.04+2*(.015+.01)))/2);
+ near(clr.rows[0].calculation.marginM,.2-(.04+2*.015)-.1);assert.equal(clr.rows[0].status,'clear-for-declared-envelope');
+ const conflict=structuredClone(x);conflict.clearance.checks[0].pipes[0].insulationM=.01;
+ const b=await installation(conflict);assert.equal(get(b).status,'conflicting-declarations');assert.equal(b.manifest.insulationReconciliation.coverage.conflictingPipes,1);
+ for(const name of ['penetration','clearance']){const s=b.manifest.sections.find(v=>v.section===name);assert.equal(s.status,'replayed-with-conflicting-basis');assert.deepEqual(s.conflictingInsulationPipeIds,['UP-V']);}
+ assert.deepEqual(installationReport(b,'clearance').rows[1],clr.rows[1]);assert.equal(b.manifest.readyForConstruction,false);
+ const unknown=structuredClone(x);delete unknown.clearance.checks[0].pipes[0].insulationM;const c=await installation(unknown);assert.equal(get(c).status,'incomplete-replay');assert.equal(get(c).declarations[1].insulationM,null);
+ const zero=structuredClone(x);zero.clearance.checks[0].pipes[0].insulationM=0;const z=await installation(zero);assert.equal(get(z).status,'conflicting-declarations');assert.equal(get(z).declarations[1].insulationM,0);
+ const stale=structuredClone(x),o=stale.routeInput.openingInput;o.project=applyAuthoringCommands(o.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);o.expectedProjectSHA256=await hashJSON(o.project);o.sourceRevision='public-fixture-insulation-2';
+ const d=await installation(stale);assert.equal(get(d).status,'incomplete-replay');assert.deepEqual(installationReport(d,'clearance').rows[1],clr.rows[1]);
+ await verifyInstallation(x,a);await assert.rejects(verifyInstallation(conflict,a),/stale/);
+ console.log('installation insulation reconciliation',JSON.stringify({matching:get(a).status,conflicting:get(b).status,unknown:get(c).status,zero:get(z).status,stale:get(d).status,crossingMarginM:pen.rows[0].crossings[0].bestInstallationMarginM,clearanceMarginM:clr.rows[0].calculation.marginM,independentUnchanged:true,coverage:a.manifest.insulationReconciliation.coverage}));
+});

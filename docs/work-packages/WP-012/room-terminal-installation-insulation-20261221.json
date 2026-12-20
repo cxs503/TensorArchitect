@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7890838057,
+  "main": "74abf98dcd423707d15b728883552d34d567079a",
+  "priorHead": "e79e3ef03fe9204d1f101031af68f8578b39abe2",
+  "priorCI": {
+    "run": 50648500261,
+    "requiredJobsPassed": 5,
+    "publish": "skipped"
+  },
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test /tmp/ta/tests/hvac/local.test.mjs",
+    "harness": "Copied existing public openingFixture, fixture and penetrationFixture into isolated workbench and appended identical test body. Executed real specialist solvers. Full registered suite/root CI not run locally.",
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 589.519068,
+    "sourceBlob": "ec7f5868c6c35fb3249cfebd1c2462a9c38fd91c",
+    "testBlob": "3ccf7f35afbd2b65cd428c93c8fb3c9085c0b14d",
+    "appendSHA256": "6f8b81ca26bd725f86b2bda5e08bff6457e0e2f16a40190101434ec7d6ead7f9",
+    "artifact": {
+      "id": 17375523386,
+      "sha256": "e3163924d48aa57d281141c5ccc77f4ecf5d80be66d7d51f0dbf3626a650210f"
+    },
+    "gitFailure": "Could not resolve host: github.com"
+  },
+  "actual": {
+    "matching": "matching-replayed-declarations",
+    "conflicting": "conflicting-declarations",
+    "unknown": "incomplete-replay",
+    "zero": "conflicting-declarations",
+    "stale": "incomplete-replay",
+    "crossingMarginM": 0.014999999999997016,
+    "clearanceMarginM": 0.030000000000001054,
+    "independentUnchanged": true,
+    "coverage": {
+      "declaredPipes": 4,
+      "crossSectionPipes": 1,
+      "matchingPipes": 1,
+      "conflictingPipes": 0,
+      "incompleteCrossSectionPipes": 0
+    }
+  },
+  "independentReference": {
+    "crossing": "(0.12-(0.04+2*(0.015+0.01)))/2 = 0.015 m",
+    "clearance": "0.2-(0.04+2*0.015)-0.1 = 0.03 m"
+  },
+  "reproduce": "node --test --test-name-pattern='installation cross-section insulation basis' tests/hvac/room-terminal-pipe-route.test.mjs",
+  "integration": {
+    "entry": "dist/core/hvac/room-terminal-installation-delivery.js",
+    "existingExports": [
+      "buildRoomTerminalInstallationDelivery",
+      "verifyRoomTerminalInstallationDelivery"
+    ],
+    "input": "Existing penetration inventories and clearance checks, insulationM in metres and insulationSource; no new input fields.",
+    "output": "manifest.insulationReconciliation includes per-pipe declaration sources, confirmation and replay, coverage, exact value conflicts; sections mark conflicting/incomplete pipe IDs. Original individual calculation JSON/CSV preserved as diagnostic; never treat status replayed as approved. Owner must honor conflicts before any installation decisions."
+  },
+  "limits": "Synthetic declared circular pipe geometry only; no full coverage, no electrical/condensate combined positive replay, no actual approval or shared registration. No merge/deploy/private data."
+}

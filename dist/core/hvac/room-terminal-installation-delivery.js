@@ -6,11 +6,37 @@ import {buildRoomTerminalPenetration} from './room-terminal-penetration.js';
 import {buildRoomTerminalClearance} from './room-terminal-clearance.js';
 import {buildRoomTerminalCondensateDuty} from './room-terminal-condensate-duty.js';
 const prefix='room-coordination/terminal-installation/';
+// Cross-report comparison is deliberately independent of geometric pass/fail.
+// Preserve individual solver receipts as diagnostics, never promote a conflicting basis.
+function reconcileInsulation(input,penetration,clearance){
+ const byPipe=new Map();
+ const add=(pipeId,section,reference,declared,confirmed,replayed)=>{
+  if(typeof pipeId!=='string'||!pipeId.trim())return;
+  const valid=typeof declared.insulationM==='number'&&Number.isFinite(declared.insulationM)&&declared.insulationM>=0&&declared.insulationM<=10&&typeof declared.insulationSource==='string'&&declared.insulationSource.trim().length>0;
+  const record={section,reference,insulationM:valid?declared.insulationM:null,source:typeof declared.insulationSource==='string'?declared.insulationSource:null,confirmed:confirmed===true,replayed:replayed===true};
+  if(!byPipe.has(pipeId))byPipe.set(pipeId,[]);byPipe.get(pipeId).push(record);
+ };
+ for(const v of input.penetration?.inventories??[]){
+  const row=penetration?.rows.find(r=>r.spaceId===v.spaceId&&r.role===v.role);
+  for(const c of Array.isArray(v.crossings)?v.crossings:[]){if(!c||typeof c!=='object')continue;const result=row?.crossings.find(r=>r.pipeId===c.pipeId&&r.slabId===c.slabId);add(c.pipeId,'penetration',{spaceId:v.spaceId,role:v.role,slabId:c.slabId??null},c,v.confirmed,result!==undefined&&result.status!=='blocked');}
+ }
+ for(const c of input.clearance?.checks??[]){
+  const row=clearance?.rows.find(r=>r.checkId===c.checkId);
+  for(const v of c.pipes)add(v.objectId,'clearance',{checkId:c.checkId},v,c.confirmed,row?.calculation!=null);
+ }
+ const rows=Array.from(byPipe,([pipeId,declarations])=>{
+  const sections=[...new Set(declarations.map(d=>d.section))];
+  const values=[...new Set(declarations.filter(d=>d.confirmed&&d.insulationM!==null).map(d=>d.insulationM))];
+  const status=values.length>1?'conflicting-declarations':sections.length<2?'single-section-only':declarations.some(d=>!d.confirmed||!d.replayed||d.insulationM===null)?'incomplete-replay':'matching-replayed-declarations';
+  return {pipeId,sections,status,declarations};
+ }).sort((a,b)=>a.pipeId<b.pipeId?-1:a.pipeId>b.pipeId?1:0);
+ return {units:'m',rows,coverage:{declaredPipes:rows.length,crossSectionPipes:rows.filter(r=>r.sections.length===2).length,matchingPipes:rows.filter(r=>r.status==='matching-replayed-declarations').length,conflictingPipes:rows.filter(r=>r.status==='conflicting-declarations').length,incompleteCrossSectionPipes:rows.filter(r=>r.status==='incomplete-replay').length},scope:'Exact equality of confirmed sourced declared insulation thickness on the same pipe; matching requires current replay in both sections, not geometric clearance or approval. No inferred zero or coverage beyond declarations.'};
+}
 export async function buildRoomTerminalInstallationDelivery(raw){
  checkJSON(raw);plain(raw,['routeInput','water','penetration','clearance','condensate'],'terminal installation input');
  const input=structuredClone(raw),routeInput=input.routeInput,openingInput=routeInput.openingInput;
  const route=await buildRoomTerminalPipeRoute(routeInput),association={...route.association,installationInputSHA256:await hashJSON(input)};
- const files=[],sections=[];
+ const files=[],sections=[];let penetrationReport=null,clearanceReport=null;
  const add=(name,content,mime='application/json')=>files.push({name:prefix+name,content,mime});
  const addReport=(name,report,tables)=>{
   if(report.association.projectSHA256!==association.projectSHA256||report.association.inputSHA256!==association.inputSHA256||report.association.sourceRevision!==association.sourceRevision||report.association.conditionId!==association.conditionId||(report.association.routeInputSHA256!==undefined&&report.association.routeInputSHA256!==association.routeInputSHA256))throw new RangeError('mixed installation dependency');
@@ -22,10 +48,19 @@ export async function buildRoomTerminalInstallationDelivery(raw){
  const omitted=name=>sections.push({section:name,status:'not-requested',coverage:null,files:[]});
  add('input.json',json(input));addReport('pipe-route',route,[['pipe-route.csv',route.routeCSV]]);
  if(input.water!==undefined){plain(input.water,['pairs'],'installation water');const r=await buildRoomTerminalWaterDuty({routeInput,pairs:input.water.pairs});addReport('water',r,[['water.csv',r.waterCSV]]);}else omitted('water');
- if(input.penetration!==undefined){plain(input.penetration,['inventories'],'installation penetration');const r=await buildRoomTerminalPenetration({routeInput,inventories:input.penetration.inventories});addReport('penetration',r,[['penetration.csv',r.penetrationCSV]]);}else omitted('penetration');
- if(input.clearance!==undefined){plain(input.clearance,['checks'],'installation clearance');const r=await buildRoomTerminalClearance({routeInput,checks:input.clearance.checks});addReport('clearance',r,[['clearance.csv',r.clearanceCSV]]);}else omitted('clearance');
+ if(input.penetration!==undefined){plain(input.penetration,['inventories'],'installation penetration');const r=await buildRoomTerminalPenetration({routeInput,inventories:input.penetration.inventories});penetrationReport=r;addReport('penetration',r,[['penetration.csv',r.penetrationCSV]]);}else omitted('penetration');
+ if(input.clearance!==undefined){plain(input.clearance,['checks'],'installation clearance');const r=await buildRoomTerminalClearance({routeInput,checks:input.clearance.checks});clearanceReport=r;addReport('clearance',r,[['clearance.csv',r.clearanceCSV]]);}else omitted('clearance');
  if(input.condensate!==undefined){plain(input.condensate,['densityKgM3','densitySource','topology','bindings','backgroundInflows','hydraulics'],'installation condensate');const r=await buildRoomTerminalCondensateDuty({openingInput,...input.condensate});addReport('condensate',r,[['condensate-terminal.csv',r.terminalCSV],['condensate-nodes.csv',r.nodeCSV]]);}else omitted('condensate');
- const manifest={schema:'tensorarchitect.room-terminal-installation-delivery/1',association,sections,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Specialist candidate reports only; replayed means executed, not passed. Inspect individual results and unrequested sections. No combined cross-check of insulation or full coverage, electrical integration, approved quantities, drawings or construction acceptance.']};
+ const insulationReconciliation=reconcileInsulation(input,penetrationReport,clearanceReport);
+ for(const section of sections){
+  if(!['penetration','clearance'].includes(section.section)||section.status==='not-requested')continue;
+  const relevant=insulationReconciliation.rows.filter(r=>r.sections.includes(section.section));
+  section.conflictingInsulationPipeIds=relevant.filter(r=>r.status==='conflicting-declarations').map(r=>r.pipeId);
+  section.incompleteInsulationPipeIds=relevant.filter(r=>r.status==='incomplete-replay').map(r=>r.pipeId);
+  if(section.conflictingInsulationPipeIds.length)section.status='replayed-with-conflicting-basis';
+  else if(section.incompleteInsulationPipeIds.length)section.status='replayed-with-incomplete-basis';
+ }
+ const manifest={schema:'tensorarchitect.room-terminal-installation-delivery/1',association,sections,insulationReconciliation,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Specialist candidate reports only; replayed means executed, not passed. Inspect individual results and unrequested sections. Insulation reconciliation is limited to declared thickness and current replay; conflicting or incomplete cross-section bases must not be used for installation decisions. Individual reports remain diagnostic. No full coverage, electrical integration, approved quantities, drawings or construction acceptance.']};
  add('index.json',json(manifest));validateFileNames(files);return {manifest,files};
 }
 export async function verifyRoomTerminalInstallationDelivery(raw,receipt){const current=await buildRoomTerminalInstallationDelivery(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered installation delivery');return current;}
