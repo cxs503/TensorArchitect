@@ -249,5 +249,25 @@
       "Existing sourceOnlyUnionM2 unchanged.",
       "No real project or approved structural design; exact-head CI and integration owner calculation-book coverage registration required."
     ]
+  },
+  "nativeSolidFill20261221": {
+    "baseHead": "8b07bc3f5b4d41802f2bd6bb5cb48341eb550b47",
+    "reference": "Analytic triangle and integral y=x; independent 200x200 midpoint enumeration",
+    "result": {
+      "directM2": 0,
+      "fillM2": 1,
+      "partialKnownM2": 0.5,
+      "partialTotalM2": null,
+      "clippedM2": 0.5,
+      "overlapNaiveM2": 1.5,
+      "overlapUnionM2": 1,
+      "gridUnionM2": 1
+    },
+    "oldFailure": "RangeError: Unknown or invalid witness fields",
+    "existingGeometryAssertions": 84,
+    "newAssertions": 21,
+    "scope": "Only supplied closed strictly convex polygon witnesses with exact pair/source/frame binding. No raw native validation replay; no structural admission. Original evidence retained.",
+    "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+    "nativeCI": "pending; isolated actual V8 geometry assertions only"
   }
 }

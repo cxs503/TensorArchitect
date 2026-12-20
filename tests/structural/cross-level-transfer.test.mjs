@@ -343,3 +343,53 @@ async function checkUnsplitStoreyCut(solve,hash,review,ok){
  return {blockedElevationM:cut.elevationM,blocked:cut.blocked,otherCuts:j.storeyCuts.filter(c=>c.status==='balanced').length};
 }
 test('unsplit wall and column cut retains localized missing section',async()=>{await checkUnsplitStoreyCut(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+
+function runSourceSolidFillChecks(build,ok){
+ const levels=[{id:'L',buildingId:'A',elevation:-2,height:2},{id:'U',buildingId:'A',elevation:0,height:3}];
+ const upper={objectId:'C',levelId:'U',category:'column',phase:'new',dependencySHA256:'c1',boundsM:{min:[0,0,0],max:[1,1,3]}};
+ const frame={id:'F',levelId:'L',elevationM:-2,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const f=(id,a,b)=>({id,source:'Synthetic '+id,startM:a,endM:b});
+ const pair=(id,axis,a,b)=>({id,axis,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,sideA:[f(id+'a',...a)],sideB:[f(id+'b',...b)]});
+ const pairs=[pair('X','X',[[-2,0],[0,0]],[[-2,1],[0,1]]),pair('Y','Y',[[0,-2],[0,0]],[[1,-2],[1,0]])];
+ const base={projectSHA256:'p1',unmappedWallFaces:{projectSHA256:'p1',frames:[frame],pairs}};
+ const witnesses=build(levels,[upper],'p1',base).sourceWallMappingProposals;
+ const fill=(i,ringM)=>({id:'F'+i,pairId:pairs[i].id,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,
+  pairWitnessKey:witnesses[i].witnessKey,nativeEntityId:'synthetic-'+i,validationSHA256:'c'.repeat(64),ringM});
+ const a=fill(0,[[-2,0],[0,0],[1,1],[-2,1],[-2,0]]),b=fill(1,[[0,-2],[1,-2],[1,1],[0,0],[0,-2]]);
+ const packet=fs=>({...base,unmappedWallFaces:{...base.unmappedWallFaces,solidFills:fs}});
+ const run=(fs,o=upper)=>build(levels,[o],'p1',packet(fs)).rows[0];
+ const near=(a,b)=>typeof a==='number'&&Math.abs(a-b)<1e-10;
+ const row=run([a,b]);
+ ok(row.sourceWallProjectedUnionM2===0,'direct pair strips remain zero at miter');
+ ok(near(row.sourceSolidFillProjectedUnionM2,1),'complementary triangular fills union 1');
+ ok(row.sourceSolidFillChecks.every(c=>near(c.intersectionM2,.5)),'independent triangle areas');
+ ok(!row.solverEligible&&!row.physicalTransferVerified&&row.sourceSolidFillChecks.every(c=>!c.solverEligible&&!c.physicalTransferVerified&&!c.nativeValidationReplay),'no physical or native replay claim');
+ const partial=run([a]);ok(partial.sourceSolidFillProjectedUnionM2===null&&near(partial.sourceSolidFillKnownUnionM2,.5)&&partial.sourceSolidFillMissingPairIds[0]==='Y','partial fill distinct from complete');
+ const absent=run([]);ok(absent.sourceSolidFillStatus==='no-source-fills'&&absent.sourceSolidFillKnownUnionM2===null,'missing fill unknown');
+ const rev={...upper,boundsM:{min:[0,0,0],max:[.5,1,3]},dependencySHA256:'c2'};
+ const clipped=run([a,b],rev);
+ ok(near(clipped.sourceSolidFillProjectedUnionM2,.5)&&near(clipped.sourceSolidFillChecks[0].intersectionM2,.375)&&near(clipped.sourceSolidFillChecks[1].intersectionM2,.125),'independent integral of y=x clipped at x=.5');
+ const over=fill(1,[[0,-2],[1,-2],[1,1],[0,1],[0,-2]]);
+ const overlap=run([a,over]);ok(near(overlap.sourceSolidFillProjectedUnionM2,1)&&near(overlap.sourceSolidFillChecks.reduce((s,c)=>s+c.intersectionM2,0),1.5),'union not sum');
+ const shifted=run([a,b],{...upper,boundsM:{min:[3,3,0],max:[4,4,3]}});
+ ok(shifted.sourceSolidFillProjectedUnionM2===0&&shifted.sourceSolidFillStatus==='no-positive-area-overlap','checked disjoint');
+ ok(run([a,b],{...upper,boundsM:null}).sourceSolidFillProjectedUnionM2===null,'unknown footprint');
+ const reversed={...a,ringM:a.ringM.slice().reverse()};ok(near(run([reversed,b]).sourceSolidFillProjectedUnionM2,1),'clockwise ring accepted');
+ const rejects=(fn,label)=>{let failed=false;try{fn()}catch{failed=true}ok(failed,label)};
+ rejects(()=>run([{...a,ringM:a.ringM.slice(0,-1)},b]),'open ring rejected');
+ rejects(()=>run([{...a,ringM:[[0,0],[1,1],[0,1],[1,0],[0,0]]},b]),'self crossing rejected');
+ rejects(()=>run([{...a,ringM:[[0,0],[2,0],[1,1],[2,2],[0,2],[0,0]]},b]),'concave unsupported');
+ rejects(()=>run([{...a,sourceSHA256:'d'.repeat(64)},b]),'stale source');
+ rejects(()=>run([{...a,frameSHA256:'d'.repeat(64)},b]),'stale frame');
+ rejects(()=>run([{...a,pairWitnessKey:'old'},b]),'stale pair geometry');
+ rejects(()=>run([{...a,validationSHA256:'unbound'},b]),'invalid validation digest');
+ rejects(()=>run([a,a]),'duplicate fill');
+ rejects(()=>build(levels,[upper],'p2',packet([a,b])),'stale project');
+ // Independent midpoint integration of the complementary clipped triangles.
+ let ga=0,gb=0,gu=0;
+ for(let i=0;i<200;i++)for(let j=0;j<200;j++){const x=(i+.5)/200,y=(j+.5)/200;const aa=y>=x,bb=y<=x;ga+=aa?1:0;gb+=bb?1:0;gu+=aa||bb?1:0;}
+ ok(near(gu/40000,row.sourceSolidFillProjectedUnionM2)&&Math.abs(ga/40000-.5)<.003&&Math.abs(gb/40000-.5)<.003,'independent grid union and triangle area');
+ return {directM2:row.sourceWallProjectedUnionM2,fillM2:row.sourceSolidFillProjectedUnionM2,partialKnownM2:partial.sourceSolidFillKnownUnionM2,partialTotalM2:partial.sourceSolidFillProjectedUnionM2,clippedM2:clipped.sourceSolidFillProjectedUnionM2,overlapNaiveM2:overlap.sourceSolidFillChecks.reduce((s,c)=>s+c.intersectionM2,0),overlapUnionM2:overlap.sourceSolidFillProjectedUnionM2,gridUnionM2:gu/40000};
+}
+test('source solid fill miter union independent of paired faces',()=>runSourceSolidFillChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));

@@ -75,10 +75,10 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   const byLevel=new Map();for(const o of live){const a=byLevel.get(o.levelId)??[];a.push(o);byLevel.set(o.levelId,a)}
   // Source-only geometry is independently versioned. The manifest describes
   // the supplied source/frame; it is not a claim that original bytes were read.
-  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[];
+  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[], sourceFills=new Map();
   const sourcePacket=packet?.unmappedWallFaces;
   if(sourcePacket!==undefined){
-    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews']);
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills']);
     if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
     const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
     for(const f of list(sourcePacket.frames,'Source frames',64)){
@@ -178,7 +178,98 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
     }
     if(reviews.size)fail('Mapping review references unknown source pair');
+    // Native solid fills are a separate, explicitly supplied evidence channel.
+    // Digest syntax and binding are checked here; raw native bytes are NOT replayed here.
+    const fillIds=new Set(), entityIds=new Set();
+    for(const f of list(sourcePacket.solidFills??[],'Source solid fills',64)){
+      fields(f,['id','pairId','frameId','sourceSHA256','frameSHA256','pairWitnessKey','nativeEntityId','validationSHA256','ringM']);
+      const id=str(f.id,'Fill ID'),entity=str(f.nativeEntityId,'Native fill entity ID');
+      const p=sourcePairs.find(p=>p.id===f.pairId),proposal=mappingProposals.find(p=>p.pairId===f.pairId);
+      const entityKey=JSON.stringify([f.sourceSHA256,f.frameSHA256,entity]);
+      if(fillIds.has(id)||entityIds.has(entityKey)||sourceFills.has(f.pairId)||!p||f.frameId!==p.frameId||
+         f.sourceSHA256!==p.sourceSHA256||f.frameSHA256!==p.frameSHA256||f.pairWitnessKey!==proposal?.witnessKey||
+         !digest(f.validationSHA256))fail('Duplicate, invalid or stale solid fill');
+      const ring=list(f.ringM,'Closed solid fill ring',17);
+      for(const v of ring){if(!Array.isArray(v)||v.length!==2)fail('2D solid fill vertex required');v.forEach(x=>num(x,'Solid fill coordinate'));}
+      if(ring.length<4||ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])fail('Explicit closed fill ring required');
+      const vs=ring.slice(0,-1),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+      // Strict convexity, including every non-edge vertex, rejects self crossings,
+      // collinear/repeated vertices and unsupported concave/hole geometries.
+      const sign=Math.sign(cross(vs[0],vs[1],vs[2]));
+      if(!sign||vs.some((a,i)=>vs.some((v,j)=>j!==i&&j!==(i+1)%vs.length&&!(sign*cross(a,vs[(i+1)%vs.length],v)>0))))fail('Unsupported nonconvex or degenerate solid fill');
+      fillIds.add(id);entityIds.add(entityKey);
+      sourceFills.set(f.pairId,{...f,levelId:p.levelId,geometryOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+    }
   }
+  // Convex ring / axis-aligned rectangle clipping, followed by an exact-in-
+  // piecewise-linear arithmetic vertical sweep. Split at vertices AND edge
+  // crossings so the union slice length is linear between breakpoints.
+  const polyArea=vs=>{if(vs.length<3)return 0;const a=vs[0];let twice=0;for(let i=1;i+1<vs.length;i++)twice+=(vs[i][0]-a[0])*(vs[i+1][1]-a[1])-(vs[i][1]-a[1])*(vs[i+1][0]-a[0]);return Math.abs(twice)/2};
+  const clipPolygon=(ring,r)=>{
+    let vs=ring.slice(0,-1);
+    for(const [axis,bound,sign] of [[0,r[0],1],[0,r[1],-1],[1,r[2],1],[1,r[3],-1]]){
+      const out=[];for(let i=0;i<vs.length;i++){
+        const a=vs[i],b=vs[(i+1)%vs.length],ia=sign*(a[axis]-bound)>=0,ib=sign*(b[axis]-bound)>=0;
+        if(ia)out.push(a);
+        if(ia!==ib){const t=(bound-a[axis])/(b[axis]-a[axis]),v=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];v[axis]=bound;out.push(v);}
+      }vs=out;
+    }return polyArea(vs)>0?vs:null;
+  };
+  let fillBudget=250000;
+  const polyUnion=polys=>{
+    if(!polys.length)return 0;
+    const edges=[],xs=new Set();
+    for(let k=0;k<polys.length;k++){const vs=polys[k];for(let i=0;i<vs.length;i++){
+      let a=vs[i],b=vs[(i+1)%vs.length];xs.add(a[0]);
+      if(a[0]===b[0])continue;if(a[0]>b[0])[a,b]=[b,a];
+      edges.push({k,a,b});
+    }}
+    if(edges.length>512||edges.length*edges.length>fillBudget)return null;
+    fillBudget-=edges.length*edges.length;
+    const y=(e,x)=>e.a[1]+(x-e.a[0])/(e.b[0]-e.a[0])*(e.b[1]-e.a[1]);
+    for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
+      const a=edges[i],b=edges[j],lo=Math.max(a.a[0],b.a[0]),hi=Math.min(a.b[0],b.b[0]);
+      if(!(hi>lo))continue;
+      const d=y(a,lo)-y(b,lo),f=y(a,hi)-y(b,hi);
+      if((d<0&&f>0)||(d>0&&f<0))xs.add(lo+(hi-lo)*d/(d-f));
+    }
+    const cuts=[...xs].sort((a,b)=>a-b);let total=0;
+    if(cuts.length*edges.length>fillBudget)return null;fillBudget-=cuts.length*edges.length;
+    for(let i=1;i<cuts.length;i++){
+      const lo=cuts[i-1],hi=cuts[i],mid=lo+(hi-lo)/2;if(!(mid>lo&&mid<hi))continue;
+      const spans=new Map();
+      for(const e of edges)if(e.a[0]<mid&&mid<e.b[0]){
+        const v=y(e,mid),s=spans.get(e.k);spans.set(e.k,s?[Math.min(s[0],v),Math.max(s[1],v)]:[v,v]);
+      }
+      total+=(hi-lo)*unionIntervals([...spans.values()]).reduce((a,s)=>a+s[1]-s[0],0);
+    }
+    return Number.isFinite(total)?total:null;
+  };
+  const fillRow=(lowerLevel,upperRects)=>{
+    const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id),checks=[],pieces=[],missing=[];
+    let incomplete=false;
+    for(const p of pairs){
+      const f=sourceFills.get(p.id);
+      if(!f){missing.push(p.id);continue;}
+      const parts=[];
+      for(const u of upperRects){
+        if(--fillBudget<0||pieces.length+parts.length>=128){incomplete=true;break;}
+        const q=clipPolygon(f.ringM,u);if(q)parts.push(q);
+      }
+      const a=upperRects.length&&!incomplete?polyUnion(parts):null;
+      if(a===null&&upperRects.length)incomplete=true;
+      pieces.push(...parts);
+      checks.push({pairId:p.id,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
+        validationSHA256:f.validationSHA256,intersectionM2:a,clippedPolygonsM:a===null?null:parts,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+    }
+    let known=checks.length&&upperRects.length&&!incomplete?polyUnion(pieces):null;
+    if(known===null&&checks.length&&upperRects.length)incomplete=true;
+    if(incomplete){known=null;for(const c of checks){c.intersectionM2=null;c.clippedPolygonsM=null;}}
+    return {sourceSolidFillChecks:checks,sourceSolidFillMissingPairIds:missing,sourceSolidFillKnownUnionM2:known,
+      sourceSolidFillProjectedUnionM2:missing.length?null:known,sourceSolidFillCoverageIncomplete:incomplete||!!missing.length||(!upperRects.length&&!!pairs.length),
+      sourceSolidFillStatus:!pairs.length?'no-source-pairs':!checks.length?'no-source-fills':!upperRects.length?'upper-footprint-unavailable':
+        incomplete?'coverage-incomplete':missing.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
+  };
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
     const candidates=[],unique=[],projectionChecks=[],projectedParts=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
@@ -271,9 +362,10 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       unionPairedFaceIntersectionM2:!incomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
       coverageIncomplete:incomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
       ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below):{}),
+      ...(sourcePacket?.solidFills!==undefined?fillRow(lowerLevel,upperRects):{}),
       physicalTransferVerified:false,solverEligible:false});
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
-    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
-    scope:'adjacent strictly ordered levels; rectangular XY witnesses only; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
+    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
+    scope:'adjacent strictly ordered levels; rectangular paired-face XY witnesses; optional supplied strictly convex closed fill rings; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }
