@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "scope": "Independent synthetic direct modelspace INSERT diagnostic; no automatic outline admission, quantity, professional approval or project data.",
+  "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_insert_witnesses.py -v",
+  "invocation": "python scripts/project-acceptance/review-native-insert-witnesses.py <source.dxf> <sha256> --handle <original INSERT handle> --level <levelId> --frame <frameId> --offset <x_m> <y_m>",
+  "input": "Pinned UTF-8 ASCII DXF AC1021+ with explicit $INSUNITS 4/5/6; selected direct INSERT handles; caller-supplied level and translation-only frame. Block unit code 0 records numeric parent-unit geometry, nonzero mismatch excluded. Output native-insert-witnesses/1, metres, original insert/child handles, derived identity and segment index, transform, exclusions. Frame is unconfirmed.",
+  "tests": {
+    "ezdxf": "1.4.4",
+    "actual": "2/2 passed in 0.051 s after correction",
+    "initialFailure": "2/2 failed because DXFNamespace.get(thickness) raises for INSERT; corrected by checking is_supported; no threshold changed.",
+    "results": "Saved/reopened R2018 mm DXF, nonzero block origin, reflection/nonuniform scale and 90-degree rotation; independent affine endpoints (13,2) and (13,1) m. Reopen, edit xscale -2 to -3, save distinct revision, length 1.0 -> 1.5 m; original digest and unrelated instance unchanged. Stable derived identity. Arc excluded; visible straight polyline segments preserved. Hidden line and array INSERT excluded; zero units and stale digest reject."
+  },
+  "blobs": [
+    {
+      "path": "scripts/project-acceptance/review-native-insert-witnesses.py",
+      "bytes": 6537,
+      "localGitBlob": "d2ccbf8c99b773313169b995d9c9c9342e6eb3ec"
+    },
+    {
+      "path": "tests/project-acceptance/test_dxf_native_insert_witnesses.py",
+      "bytes": 3664,
+      "localGitBlob": "e51cd80bd6c5d978a3da8889357e2676d5cfb861"
+    }
+  ],
+  "limitations": "Direct ASCII single-level selected inserts, no clipping, nested blocks, arrays, curves or different explicit block units. Unsupported child stays unresolved, valid segments are diagnostic only. No source project/room approval; integration must bind explicit verified frame, version and edge roles before downstream use. Full Git checkout failed DNS (128); planning and full CI not run locally. Existing test_dxf*.py discovery; integration owner checks actual registration. #537 pricing confirmation gate still open; separate claim. No merge or deployment.",
+  "associationFollowup": {
+    "date": "2026-12-20",
+    "claim": 7883920404,
+    "observedMain": "db126540ee993fa00ae112ee307b1b04b42ec2ae",
+    "previousHead": "0e5198d9a61ebd16d11a4ef52df33d52407399a3",
+    "interface": "Optional --associate DERIVED_ID LINE_HANDLE ROLE, repeat up to 256; role wall/column/opening/frame; both coordinates from same pinned file and translated metric frame; reference direction retained. No proximity selection. Invalid/hidden/missing direct references isolated; duplicate pair/unknown role reject. Unsupported parent remains unresolved. Output associations[] candidate-only, quantityEligible false.",
+    "actual": "3/3 native DXF tests passed in 0.117 s; original source/test bytes verified against previous Git blobs before local edit. Actual R2018 mm file saved, reopened, xscale edited, saved separately and replayed: signed offset +0.1 m, overlap 1.0 to 1.5 m, gap to column projection 0.5 to 0 m (point contact remains unresolved); direct wall and original file unchanged. Nonparallel, hidden, missing segment, duplicate, unknown role, partial parent checks. Independent analytic expectations, no private data.",
+    "newBlobs": [
+      {
+        "path": "scripts/project-acceptance/review-native-insert-witnesses.py",
+        "bytes": 9158,
+        "localGitBlob": "4294835e4dc2aff83d8a401f066557654ede99b9"
+      },
+      {
+        "path": "tests/project-acceptance/test_dxf_native_insert_witnesses.py",
+        "bytes": 6770,
+        "localGitBlob": "4e72c58c89e3c9312039aea5f223a632a0c31505"
+      }
+    ],
+    "limits": "No closure/area/quantity admission, no physical opening inference, no #534 or #537 production archive integration. Direct git DNS exit 128; no full checkout/plan or exact new CI locally. Owner integrates and refreshes exact base; #534 50599626427 failed planning on unrelated structural paths, verify skipped; #537 previous stale-base failure remains."
+  }
+}
