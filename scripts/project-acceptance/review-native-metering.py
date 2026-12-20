@@ -9,6 +9,7 @@ from pathlib import Path
 
 import ezdxf
 from ezdxf.math import Vec2, is_point_in_polygon_2d
+from ezdxf.entities import PolylinePath, EdgePath, LineEdge
 
 EPS = 1e-7  # metres
 MAX_BYTES = 32 * 1024 * 1024
@@ -295,8 +296,62 @@ def edge_coverage(points, spans, sources, witness_provenance=None):
             "candidateOnly":True,"quantityEligible":False}
 
 
+def hatch_diagnostic(e, xy, visible):
+    """Native fill loops are diagnostic only, never metering ring/LINE witnesses."""
+    result = {'handle': e.dxf.handle, 'layer': e.dxf.layer,
+              'solidFill': int(e.dxf.solid_fill), 'hatchStyle': int(e.dxf.hatch_style),
+              'associative': int(e.dxf.associative), 'loops': [], 'state': 'unresolved',
+              'candidateOnly': True, 'quantityEligible': False}
+    try:
+        need(visible(e), 'hidden hatch')
+        need(e.dxf.solid_fill == 1 and e.gradient is None, 'not a solid hatch')
+        need(e.dxf.hatch_style in (0, 1, 2), 'unsupported hatch style')
+        n = e.dxf.extrusion
+        need(abs(n.x) <= EPS and abs(n.y) <= EPS and abs(abs(n.z)-1) <= EPS,
+             'tilted hatch')
+        z = e.dxf.elevation.z
+        need(0 < len(e.paths.paths) <= 32, 'hatch loop budget')
+        def point(v):
+            return xy(e.ocs().to_wcs((v[0], v[1], z)))
+        for index, path in enumerate(e.paths.paths):
+            loop = {'loopIndex': index, 'pathType': path.type.name,
+                    'pathTypeFlags': int(path.path_type_flags),
+                    'sourceBoundaryHandles': list(path.source_boundary_objects),
+                    'state': 'unresolved'}
+            result['loops'].append(loop)
+            try:
+                if isinstance(path, PolylinePath):
+                    need(path.is_closed and 3 <= len(path.vertices) <= 512 and
+                         all(v[2] == 0 for v in path.vertices), 'open/curved/oversized hatch polyline')
+                    points = [point(v) for v in path.vertices]
+                    if len(points) > 1 and points[0] == points[-1]:
+                        points.pop()
+                elif isinstance(path, EdgePath):
+                    need(3 <= len(path.edges) <= 512 and all(isinstance(v, LineEdge) for v in path.edges),
+                         'curved/oversized hatch edge path')
+                    starts = [point(v.start) for v in path.edges]
+                    ends = [point(v.end) for v in path.edges]
+                    need(all(a == b for a,b in zip(ends, starts[1:]+starts[:1])),
+                         'disconnected hatch edge path')
+                    points = starts
+                else:
+                    raise ValueError('unsupported hatch path')
+                area, perimeter = polygon(points)
+                loop.update(state='candidate-only', verticesM=points,
+                            loopAreaM2=area, loopPerimeterM=perimeter)
+            except (ValueError, TypeError, OverflowError) as exc:
+                loop['reason'] = str(exc)
+        if all(v['state'] == 'candidate-only' for v in result['loops']):
+            result['state'] = 'candidate-only'
+        else:
+            result['reason'] = 'one or more unresolved loops'
+    except (ValueError, TypeError, OverflowError) as exc:
+        result['reason'] = str(exc)
+    return result
+
+
 def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None,
-           insert_coverage=None, level=None, frame=None):
+           insert_coverage=None, level=None, frame=None, hatch_handles=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES+1)
     need(len(raw) <= MAX_BYTES and hashlib.sha256(raw).hexdigest() == expected, "source pin or size mismatch")
@@ -333,6 +388,24 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
     def visible(e):
         layer = doc.layers.get(e.dxf.layer)
         return not (e.dxf.invisible or layer.is_off() or layer.is_frozen())
+    hatch_receipt = None
+    if hatch_handles is not None:
+        need(isinstance(hatch_handles, (list, tuple)) and 0 < len(hatch_handles) <= 8 and
+             all(isinstance(h, str) and h for h in hatch_handles) and
+             len(set(hatch_handles)) == len(hatch_handles), 'invalid selected HATCH handles')
+        native_hatches = {e.dxf.handle: e for e in entities if e.dxftype() == 'HATCH'}
+        records = []
+        for h in hatch_handles:
+            e = native_hatches.get(h)
+            if e is None:
+                records.append({'handle': h, 'state': 'unresolved', 'reason': 'missing native modelspace HATCH',
+                                'candidateOnly': True, 'quantityEligible': False})
+            else:
+                records.append(hatch_diagnostic(e, xy, visible))
+        hatch_receipt = {'sourceSHA256': expected, 'units': 'm', 'records': records,
+                         'state': 'candidate-only' if all(r['state'] == 'candidate-only' for r in records) else 'unresolved',
+                         'interpretation': 'fill loop witnesses only; not unioned fill area, host, finished face or room boundary',
+                         'candidateOnly': True, 'quantityEligible': False}
     texts, rings, spans, excluded = {}, {}, {}, []
     for e in entities:
         h = e.dxf.handle
@@ -422,7 +495,8 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
         raise ValueError("INSERT coverage selection required for level/frame")
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
-            "edgeCoverage":coverage,"excluded":excluded,"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference",
+            "edgeCoverage":coverage,"excluded":excluded,
+            **({"hatchWitnesses":hatch_receipt} if hatch_receipt is not None else {}),"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference in metering rings or coverage; optional HATCH loop diagnostics are separate",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
 
 
@@ -434,10 +508,11 @@ def main():
         p.add_argument('--coverage-'+role, action='append')
     p.add_argument('--coverage-insert', nargs=4, action='append', metavar=('ROLE','INSERT','CHILD','INDEX'))
     p.add_argument('--level'); p.add_argument('--frame')
+    p.add_argument('--hatch',action='append',help='selected native HATCH diagnostic only')
     a=p.parse_args()
     coverage = {role:getattr(a,'coverage_'+role) for role in ('wall','column','opening','frame')
                 if getattr(a,'coverage_'+role) is not None}
-    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame),ensure_ascii=False,allow_nan=False))
+    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame,a.hatch),ensure_ascii=False,allow_nan=False))
 
 
 if __name__=='__main__':

@@ -117,5 +117,22 @@
     "sourceBlob": "902ea7f410e3bc2bbe89457e382e8388d303d33f",
     "testBlob": "2633f626ffdc077eb7ab128cd030409f47ec06a5",
     "status": "Native git DNS exit 128; exact full CI and integration-owner consumption/host evidence remain required. No new shared registration or approval."
+  },
+  "hatchDiagnostic20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7893564410",
+    "feedback": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7892585131",
+    "previousHead": "2e386add653d5a262a520fa8417858bb3808270e",
+    "previousCI": {
+      "id": 50666487602,
+      "conclusion": "success",
+      "verificationJobs": 5,
+      "publish": "skipped"
+    },
+    "change": "Optional explicit native solid HATCH diagnostic records, source pin, layer, hatch style, associativity, loop flags and source boundary handles. Straight closed polyline and connected line-edge loops only, WCS metres; missing or unsupported unresolved. No HATCH in rings or coverage, no net fill area claim or host/finish approval.",
+    "local": "Actual ezdxf 1.4.4 synthetic DXF save/reopen: complementary mitered polyline/edge fills have independent Shapely areas 3.5 and 0.5 m2, union 4, intersection 0. Curved loop unresolved. Remove one fill in separate revision, retained loop equal, original SHA256 unchanged. Isolated helper and polygon validation only, not full review.",
+    "regression": "New full review regression preserves ring/coverage/delta/text and candidate-only gates with and without selected fills, missing fill, duplicate selection, wrong handle and stale source pin.",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "limits": "No shared registration, finished-face mapping or engineering approval. Native Git DNS failure; full source regression and exact CI required."
   }
 }

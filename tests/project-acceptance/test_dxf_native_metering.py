@@ -64,6 +64,68 @@ class NativeMetering(unittest.TestCase):
         self.assertFalse(r['quantityEligible'])
         self.assertTrue({self.bad,self.arc} <= {x['handle'] for x in r['excluded']})
 
+    def test_selected_solid_hatch_diagnostics_do_not_meter(self):
+        d = ezdxf.readfile(self.path)
+        d.layers.new('FILL')
+        m = d.modelspace()
+        a = m.add_hatch(dxfattribs={'layer': 'FILL'})
+        a.paths.add_polyline_path([(0,0),(4000,0),(3000,1000),(0,1000)],
+                                  is_closed=True, flags=1)
+        b = m.add_hatch(dxfattribs={'layer': 'FILL'})
+        ep = b.paths.add_edge_path(flags=1)
+        points = [(4000,0),(4000,1000),(3000,1000)]
+        for x,y in zip(points,points[1:]+points[:1]):
+            ep.add_line(x,y)
+        c = m.add_hatch()
+        c.paths.add_polyline_path([(0,0,1),(1000,0,0),(1000,1000,0)],is_closed=True)
+        handles = [e.dxf.handle for e in (a,b,c)]
+        p = self.path.with_name('fills.dxf')
+        d.saveas(p)
+        pin = self.digest(p)
+        def run(path, digest, hs):
+            return gate.review(path,digest,[self.label],[self.inner,self.ret],
+                               coverage_sources={'wall':[self.ref]}, hatch_handles=hs)
+        baseline = run(p,pin,None)
+        first = run(p,pin,handles)
+        rec = first['hatchWitnesses']
+        self.assertEqual(rec['sourceSHA256'],pin)
+        self.assertEqual(rec['units'],'m')
+        self.assertEqual(rec['state'],'unresolved')
+        aa,bb,cc = rec['records']
+        self.assertEqual([aa['state'],bb['state'],cc['state']],
+                         ['candidate-only','candidate-only','unresolved'])
+        self.assertEqual(aa['layer'],'FILL')
+        self.assertEqual(aa['loops'][0]['pathTypeFlags'],3)
+        self.assertEqual(bb['loops'][0]['pathTypeFlags'],1)
+        self.assertEqual(aa['loops'][0]['sourceBoundaryHandles'],[])
+        self.assertAlmostEqual(aa['loops'][0]['loopAreaM2'],3.5)
+        self.assertAlmostEqual(bb['loops'][0]['loopAreaM2'],.5)
+        self.assertNotIn('verticesM',cc['loops'][0])
+        for key in ('rings','profileDifference','edgeCoverage','texts','excluded'):
+            self.assertEqual(first[key],baseline[key])
+        self.assertTrue(set(handles).isdisjoint(first['rings']))
+        self.assertTrue(first['texts'][self.label]['questionMark'])
+        self.assertFalse(first['quantityEligible'])
+        self.assertFalse(rec['quantityEligible'])
+        with self.assertRaises(ValueError):
+            run(p,pin,[handles[0],handles[0]])
+        d = ezdxf.readfile(p)
+        d.modelspace().delete_entity(d.entitydb[handles[1]])
+        q = self.path.with_name('missing-fill.dxf')
+        d.saveas(q)
+        with self.assertRaises(ValueError):
+            run(q,pin,handles)
+        after = run(q,self.digest(q),handles)
+        self.assertEqual(after['hatchWitnesses']['records'][0],aa)
+        self.assertEqual(after['hatchWitnesses']['records'][1]['state'],'unresolved')
+        self.assertIn('missing',after['hatchWitnesses']['records'][1]['reason'])
+        for key in ('rings','profileDifference','edgeCoverage','texts'):
+            self.assertEqual(after[key],first[key])
+        self.assertFalse(after['quantityEligible'])
+        self.assertEqual(self.digest(p),pin)
+        wrong = run(p,pin,[self.inner])
+        self.assertEqual(wrong['hatchWitnesses']['records'][0]['state'],'unresolved')
+
     def test_offsets(self):
         o = self.run_review()['offsets']
         self.assertAlmostEqual(o[self.return_line]['signedOffsetM'],.1)
