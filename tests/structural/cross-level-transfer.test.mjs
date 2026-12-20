@@ -87,3 +87,186 @@ function runUnmappedWallChecks(build,ok){
   return {independentAreaM2:independent,sourceOnlyBeforeM2:s.sourceOnlyUnionM2,sourceOnlyAfterM2:row(run([revised],next,'r2')).sourceOnlyUnionM2,mappedAreaM2:mapped.unionPairedFaceIntersectionM2,duplicateIncrementM2:mapped.sourceOnlyUnionM2};
 }
 test('unmapped wall source frames, competing candidates and mapping isolation',()=>runUnmappedWallChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runSourceMappingChecks(build,ok){
+  const levels=[{id:'L',buildingId:'A',elevation:-4,height:4},{id:'U',buildingId:'A',elevation:0,height:3}];
+  const wall=(id,x0,x1,rev='w1')=>({objectId:id,levelId:'L',category:'wall',phase:'new',dependencySHA256:rev,boundsM:{min:[x0,0,-4],max:[x1,1,0]}});
+  const slab={objectId:'S',levelId:'U',category:'slab',phase:'new',dependencySHA256:'s1',boundsM:{min:[0,0,0],max:[1,1,.2]}};
+  const frame={id:'F',levelId:'L',elevationM:-4,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const frag=(id,x0,x1,y)=>({id,source:'Synthetic '+id,startM:[x0,y],endM:[x1,y]});
+  const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[frag('a',0,6,0)],sideB:[frag('b',0,2,1),frag('c',4,6,1)]};
+  const witness=(id,x1,rev='w1')=>({objectId:id,dependencySHA256:rev,axis:'X',sideA:[frag(id+'a',0,x1,0)],sideB:[frag(id+'b',0,x1,1)]});
+  const packet={projectSHA256:'p1',unmappedWallFaces:{projectSHA256:'p1',frames:[frame],pairs:[pair]}};
+  const run=(objects,p=packet,rev='p1')=>build(levels,objects,rev,p);
+  const proposal=r=>r.sourceWallMappingProposals[0];
+  const missing=proposal(run([slab]));
+  let area=0;for(let x=.25;x<6;x+=.5)for(let y=.25;y<1;y+=.5)if(x<2||x>4)area+=.25;
+  ok(area===4&&missing.pairedAreaM2===area,'independent full pair area');
+  ok(missing.status==='missing-wall-object'&&missing.sectionHeightM===null&&missing.material===null&&missing.structuralRole===null,'no height or role inferred');
+  const partial=run([slab,wall('W',0,2)],{...packet,wallPairs:[witness('W',2)]});
+  ok(partial.rows.find(x=>x.upperId==='S').sourceWallCandidates[0].status==='covered-by-current-wall-face-geometry','upper overlap fully covered');
+  ok(proposal(partial).status==='partial-or-bounds-only'&&proposal(partial).candidates[0].fullPairFaceOverlapM2===2,'full pair cannot be inferred from upper overlap');
+  const fullPacket={...packet,wallPairs:[witness('W',6)]},objects=[slab,wall('W',0,6)];
+  const full=proposal(run(objects,fullPacket));
+  ok(full.status==='review-required'&&full.candidates[0].fullPairFaceOverlapM2===area,'full geometry, still needs review');
+  const review={pairId:'P',witnessKey:full.witnessKey,targetObjectId:'W',targetDependencySHA256:'w1',reviewSource:'Synthetic explicit mapping declaration'};
+  const withReviews=(p,rs)=>({...p,unmappedWallFaces:{...p.unmappedWallFaces,mappingReviews:rs}});
+  const approved=proposal(run(objects,withReviews(fullPacket,[review])));
+  ok(approved.status==='review-declared'&&approved.reviewDeclaration.targetObjectId==='W','explicit review recorded');
+  ok(!approved.solverEligible&&!approved.physicalTransferVerified&&!approved.objectMappingConfirmed&&approved.sectionHeightM===null,'review not physics or identity proof');
+  const rejects=(fn,label)=>{let threw=false;try{fn()}catch{threw=true}ok(threw,label)};
+  rejects(()=>run([slab,wall('W',0,2)],withReviews({...packet,wallPairs:[witness('W',2)]},[review])),'partial mapping rejected');
+  rejects(()=>run(objects,withReviews(packet,[review])),'bounding box mapping rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,witnessKey:'changed'}])),'changed witness rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,targetDependencySHA256:'old'}])),'stale target rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,pairId:'unknown'}])),'unknown pair rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[review,review])),'duplicate review rejected');
+  const competing={...pair,id:'Q',sideB:[frag('d',0,6,1.5)]};
+  const comp={...fullPacket,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[pair,competing]}};
+  ok(proposal(run(objects,comp)).status==='ambiguous','competing interpretation retained');
+  rejects(()=>run(objects,withReviews(comp,[review])),'competing source pairs reject declaration');
+  const twice={...fullPacket,wallPairs:[witness('W',6),witness('V',6)]};
+  ok(proposal(run([...objects,wall('V',0,6)],twice)).status==='ambiguous','two full target candidates');
+  rejects(()=>run([...objects,wall('V',0,6)],withReviews(twice,[review])),'ambiguous target rejected');
+  const newPair={...pair,sideB:[frag('b',0,1,1),frag('c',4,6,1)]};
+  const revised={...fullPacket,projectSHA256:'p2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'p2',pairs:[newPair]}};
+  ok(proposal(run(objects,revised,'p2')).pairedAreaM2===3,'new pair recalculated');
+  rejects(()=>run(objects,withReviews(revised,[review]),'p2'),'old witness rejected even with same source file digest');
+  ok(proposal(run([wall('W',0,6)],fullPacket)).pairedAreaM2===area,'proposal available without upper object');
+  return {fullPairAreaM2:area,partialFaceOverlapM2:2,revisedPairAreaM2:3};
+}
+test('source wall full-pair mapping proposals and declared geometry reviews',()=>runSourceMappingChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+import {reviewCoupledJointBalance} from '../../dist/core/structural/coupled-joint-balance.js';
+import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+const src='Independent public coupled joint reference, not project conditions',E=30e9,A=.1,H=3,P=1000;
+function wall(nx=1,ny=1,axis='+X',originM=[0,0,0],lengthM=2,heightM=H,nu=0){
+ const nodes=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)nodes.push({id:'W'+i+':'+j,fixed:[j===0,j===0],force:[0,0],supportSource:src,loadSource:src});
+ return {format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM,lengthM,heightM,subdivisionsU:nx,subdivisionsV:ny,EPa:E,nu,thicknessM:.1,sources:{geometry:src,material:src,mesh:src},nodes};
+}
+function fixture(axis='+X',direction=1){
+ const xy=[[0,0],[2,0],[2,2],[0,2]],nodes=[],members=[];
+ xy.forEach(([x,y],i)=>{nodes.push({id:'B'+i,position:[x,y,0],restraints:Array(6).fill(true)},{id:'T'+i,position:[x,y,H],restraints:Array(6).fill(false)});members.push({id:'C'+i,from:'B'+i,to:'T'+i,materialId:'M',sectionId:'S',localY:[1,0,0]})});
+ const other=axis==='+X'?1:3;
+ return {format:'tensorarchitect-wall-plate-frame-coupling',schemaVersion:1,elevationM:H,elevationSource:src,frame:{id:'F',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:src},nodes,members,materials:[{id:'M',E,G:12.5e9,source:src}],sections:[{id:'S',A,Iy:.002,Iz:.002,J:.004,source:src}],loadCases:[{id:'L',source:src,nodalLoads:[0,other].map(i=>({nodeId:'T'+i,forces:[0,0,-direction*P],moments:[0,0,0]}))}]},plate:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.1,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:direction*P,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({plateNodeId:'P'+i,frameNodeId:'T'+i,source:src})),wall:wall(1,1,axis),wallConnections:[['W0:0','B0'],['W1:0','B'+other],['W0:1','T0'],['W1:1','T'+other]].map(([wallNodeId,frameNodeId])=>({wallNodeId,frameNodeId,source:src}))};
+}
+function multiFixture(){
+ const p=fixture(),q=structuredClone(p),f=p.frame,sha='a'.repeat(64);
+ f.sourceModelHash=sha;f.sourceRevision=3;f.nodes.push(...q.frame.nodes.filter(n=>n.id.startsWith('T')).map(n=>({...n,id:n.id.replace('T','R'),position:[n.position[0],n.position[1],2*H]})));
+ f.members.push(...q.frame.members.map(m=>({...m,id:m.id+'R',from:m.from.replace('B','T'),to:m.to.replace('T','R')})));
+ f.loadCases[0].nodalLoads.push(...q.frame.loadCases[0].nodalLoads.map(l=>({...l,nodeId:l.nodeId.replace('T','R')})));
+ for(const level of ['T','R'])for(let i=0;i<4;i++)f.members.push({id:'BEAM'+level+i,from:level+i,to:level+((i+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});
+ f.members.forEach(m=>{m.objectId='OBJ'+m.id;});
+ const plates=[p,q].map((v,i)=>({id:'P'+i,objectId:'SLAB'+i,model:v.plate,elevationM:(i+1)*H,elevationSource:src,connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:i?l.frameNodeId.replace('T','R'):l.frameNodeId,source:src}))}));
+ q.wall.originM[2]=H;q.wall.nodes.forEach(n=>{n.fixed=[false,false];});
+ const walls=[p,q].map((v,i)=>({id:'W'+i,objectId:'WALL'+i,model:v.wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:i?l.frameNodeId.replace('T','R').replace('B','T'):l.frameNodeId,source:src}))}));
+ const footings=f.nodes.filter(n=>n.id.startsWith('B')).map((n,i)=>({id:'F'+i,objectId:'BASE'+i,nodeId:n.id,centerM:n.position.slice(),lengthM:1,widthM:1,subgradeModulusNPerM3:i<2?40e6:20e6,source:src}));
+ return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model:{frame:f,plates,walls,footings},expectedSourceModelSHA256:sha,expectedSourceRevision:3,expectedModelSHA256:''};
+}
+const multiRun=async p=>{p.expectedModelSHA256=await hashJSON(p.model);return solveMultiSurfaceFrame(p);};
+
+async function checkCoupledJointReplay(solve,hash,review,ok){
+ const p=multiFixture(),a=await (async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)})();
+ const j=review(p,a),mid=j.rows.find(n=>n.nodeId==='T0');
+ ok(j.rows.length===12,'all 12 frame joints');
+ ok(mid.hasCrossElevationFrameMembers,'cross-level joint trace');
+ ok(mid.contributions.filter(c=>c.kind==='wall').length===2,'both wall levels on explicit shared node');
+ ok(mid.contributions.filter(c=>c.kind==='plate').length===1,'slab on explicit shared node');
+ ok(Math.abs(a.footings.reduce((s,v)=>s+v.centerReaction[0],0)-12000)<1e-5,'analytic initial total reaction');
+ ok(Math.abs(a.frameNodes.find(n=>n.id==='T0').displacement[2]+.000102)<1e-10,'analytic initial displacement');
+ ok(Math.max(j.maxForceResidual,j.maxMomentResidual)<=1e-8,'initial nodal balance');
+ p.model.plates[1].model.elements[0].pressurePa+=500;
+ let refused=false;try{await solve(p)}catch{refused=true}ok(refused,'old model digest rejected by solver');
+ p.expectedModelSHA256=await hash(p.model);
+ const b=await solve(p),k=review(p,b);
+ ok(Math.abs(b.footings.reduce((s,v)=>s+v.centerReaction[0],0)-14000)<1e-5,'analytic revised total reaction');
+ ok(k.modelSHA256!==j.modelSHA256,'new result binding');
+ ok(Math.max(k.maxForceResidual,k.maxMomentResidual)<=1e-8,'revised nodal balance');
+ for(const mutate of [q=>q.frameMembers[0].localEndForces[0]+=100,q=>q.surfaces[0].connections[0].frameNodeId='T1',q=>q.frameNodes.pop(),q=>q.frameMembers[0].localAxes[0][0]+=1]){
+  const q=structuredClone(b);mutate(q);let refused=false;try{review(p,q)}catch{refused=true}ok(refused,'corruption rejected');
+ }
+ refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {initialReactionN:a.footings.reduce((s,v)=>s+v.centerReaction[0],0),revisedReactionN:b.footings.reduce((s,v)=>s+v.centerReaction[0],0),
+  initialForceResidual:j.maxForceResidual,initialMomentResidual:j.maxMomentResidual,revisedForceResidual:k.maxForceResidual,revisedMomentResidual:k.maxMomentResidual,
+  initialMidpointDisplacementM:a.frameNodes.find(n=>n.id==='T0').displacement[2],revisedMidpointDisplacementM:b.frameNodes.find(n=>n.id==='T0').displacement[2]};
+}
+
+test('explicit two-storey coupled joint actions and pressure revision',async()=>{await checkCoupledJointReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+function fourStoreyJointFixture(){
+ const p=multiFixture(),f=p.model.frame;
+ for(const [old,previous,next,z] of [['T','R','U',3*H],['R','U','V',4*H]]){
+  const map=s=>s.startsWith(previous)?next+s.slice(1):s.startsWith(old)?previous+s.slice(1):s;
+  f.nodes.push(...f.nodes.filter(n=>n.id.startsWith(previous)).map(n=>({...structuredClone(n),id:map(n.id),position:[n.position[0],n.position[1],z]})));
+  f.members.push(...f.members.filter(m=>m.to.startsWith(previous)&&(m.from.startsWith(old)||m.from.startsWith(previous))).map(m=>({...structuredClone(m),id:m.id+next,objectId:m.objectId+next,from:map(m.from),to:map(m.to)})));
+  f.loadCases[0].nodalLoads.push(...f.loadCases[0].nodalLoads.filter(l=>l.nodeId.startsWith(previous)).map(l=>({...structuredClone(l),nodeId:map(l.nodeId)})));
+  const plate=structuredClone(p.model.plates.at(-1));plate.id+=next;plate.objectId+=next;plate.elevationM=z;plate.connections.forEach(l=>l.frameNodeId=map(l.frameNodeId));p.model.plates.push(plate);
+  const w=structuredClone(p.model.walls.at(-1));w.id+=next;w.objectId+=next;w.model.originM[2]=z-H;w.connections.forEach(l=>l.frameNodeId=map(l.frameNodeId));p.model.walls.push(w);
+ }
+ const lower=p.model.walls[0];lower.model=wall(1,2);lower.connections.forEach(l=>{if(l.surfaceNodeId.endsWith(':1'))l.surfaceNodeId=l.surfaceNodeId.replace(':1',':2')});
+ return p;
+}
+async function checkFourStoreySurfaceNodes(solve,hash,review,ok){
+ const p=fourStoreyJointFixture();
+ const run=async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)};
+ const a=await run(),j=review(p,a),rows=j.surfaceRows.filter(v=>v.frameNodeId===null);
+ const reaction=r=>r.footings.reduce((s,v)=>s+v.centerReaction[0],0);
+ ok(j.rows.length===20,'all frame nodes');
+ ok(j.surfaceRows.length===34,'all wall and plate mesh nodes');
+ ok(rows.length===2&&rows.every(v=>v.fixed.every(x=>!x)),'two unlinked free nodes, no inferred ties');
+ ok(Math.abs(reaction(a)-24000)<1e-5,'analytic four-level total gravity reaction');
+ ok(Math.abs(a.frameNodes.find(n=>n.id==='T0').displacement[2]+.000204)<1e-10,'independent axial and footing displacement');
+ ok(Math.max(j.maxUnlinkedSurfaceForceResidual,j.maxUnlinkedSurfaceMomentResidual)<=1e-8,'unlinked free residual');
+ p.model.plates.at(-1).model.elements[0].pressurePa+=500;
+ const b=await run(),k=review(p,b);
+ ok(Math.abs(reaction(b)-26000)<1e-5,'analytic revised total reaction');
+ ok(k.modelSHA256!==j.modelSHA256,'revision digest changed');
+ ok(Math.max(k.maxUnlinkedSurfaceForceResidual,k.maxUnlinkedSurfaceMomentResidual)<=1e-8,'revised unlinked free residual');
+ for(const mutate of [q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').localResidual[0]+=100,
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.pop(),
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').position[2]+=.01,
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').localAppliedLoad[0]+=100]){
+  const q=structuredClone(b);mutate(q);let refused=false;try{review(p,q)}catch{refused=true}ok(refused,'surface tampering rejected');
+ }
+ let refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {frameNodes:j.rows.length,surfaceNodes:j.surfaceRows.length,unlinkedNodes:rows.length,initialReactionN:reaction(a),revisedReactionN:reaction(b),
+  initialT0M:a.frameNodes.find(n=>n.id==='T0').displacement[2],revisedT0M:b.frameNodes.find(n=>n.id==='T0').displacement[2],
+  initialUnlinkedForceResidual:j.maxUnlinkedSurfaceForceResidual,revisedUnlinkedForceResidual:k.maxUnlinkedSurfaceForceResidual,
+  initialJointForceResidual:j.maxForceResidual,revisedJointForceResidual:k.maxForceResidual};
+}
+test('four-storey coupled surface node coverage and pressure revision',async()=>{await checkFourStoreySurfaceNodes(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+async function checkStoreyCutReplay(solve,hash,review,ok){
+ const p=fourStoreyJointFixture();
+ const run=async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)};
+ const a=await run(),j=review(p,a),z=j.storeyCuts;
+ ok(z.length===4&&z.every(c=>c.status==='balanced'),'all four explicit cuts');
+ ok(z.every((c,i)=>Math.abs(c.transfer[2]-(4-i)*6000)<1e-5),'independent cumulative gravity');
+ ok(z.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'initial cut equilibrium');
+ ok(z.every((c,i)=>Math.abs(c.transfer[3]-(4-i)*4000)<1e-5&&Math.abs(c.transfer[4]+(4-i)*6000)<1e-5),'independent initial gravity first moments');
+ p.model.plates.at(-1).model.elements[0].pressurePa+=500;
+ const b=await run(),k=review(p,b),w=k.storeyCuts;
+ ok(w.every((c,i)=>Math.abs(c.transfer[2]-((4-i)*6000+2000))<1e-5),'independent revised cumulative gravity');
+ ok(w.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'revised cut equilibrium');
+ ok(w.every((c,i)=>Math.abs(c.transfer[3]-((4-i)*4000+2000))<1e-5&&Math.abs(c.transfer[4]+((4-i)*6000+2000))<1e-5),'independent revised gravity first moments');
+ let refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {initial:z.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual})),
+  revised:w.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual}))};
+}
+test('four-storey upper free body pressure revision',async()=>{await checkStoreyCutReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+async function checkUnsplitStoreyCut(solve,hash,review,ok){
+ const p=fourStoreyJointFixture(),f=p.model.frame;
+ const c=f.members.find(m=>m.id==='C2');
+ f.nodes.push({id:'MID',position:[2,2,H/2],restraints:Array(6).fill(false)});
+ f.members.push({...c,id:'C2B',objectId:'OBJC2B',from:'MID'});
+ c.to='MID';
+ p.expectedModelSHA256=await hash(p.model);
+ const r=await solve(p),j=review(p,r),cut=j.storeyCuts.find(c=>c.elevationM===H/2);
+ ok(cut?.status==='blocked'&&!('transfer' in cut),'intermediate cut cannot infer unsplit section');
+ ok(cut.blocked.some(b=>b.analysisId==='C0'&&b.reason==='unsplit-object-crosses-cut')&&cut.blocked.some(b=>b.analysisId==='W0'),'crossing columns and wall identified');
+ ok(j.storeyCuts.filter(c=>c.elevationM!==H/2).every(c=>c.status==='balanced'),'unrelated complete storey cuts remain executable');
+ return {blockedElevationM:cut.elevationM,blocked:cut.blocked,otherCuts:j.storeyCuts.filter(c=>c.status==='balanced').length};
+}
+test('unsplit wall and column cut retains localized missing section',async()=>{await checkUnsplitStoreyCut(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});

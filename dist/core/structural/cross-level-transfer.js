@@ -75,10 +75,10 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   const byLevel=new Map();for(const o of live){const a=byLevel.get(o.levelId)??[];a.push(o);byLevel.set(o.levelId,a)}
   // Source-only geometry is independently versioned. The manifest describes
   // the supplied source/frame; it is not a claim that original bytes were read.
-  const sourcePairs=[], sourceFrames=new Map();
+  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[];
   const sourcePacket=packet?.unmappedWallFaces;
   if(sourcePacket!==undefined){
-    fields(sourcePacket,['projectSHA256','frames','pairs']);
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews']);
     if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
     const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
     for(const f of list(sourcePacket.frames,'Source frames',64)){
@@ -128,6 +128,56 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         a.competingPairIds.push(b.id);b.competingPairIds.push(a.id);
       }
     }
+    // Full source-pair coverage, independent of any one upper object's projection.
+    // A reviewed mapping declaration records provenance only; no object creation,
+    // structural role, section height, material, load or physical tie is inferred.
+    const reviews=new Map(), reviewedTargets=new Set();
+    for(const v of list(sourcePacket.mappingReviews??[],'Mapping reviews',64)){
+      fields(v,['pairId','witnessKey','targetObjectId','targetDependencySHA256','reviewSource']);
+      if(reviews.has(v.pairId)||reviewedTargets.has(v.targetObjectId))fail('Duplicate mapping review or target');
+      str(v.reviewSource,'Mapping review source');
+      reviews.set(v.pairId,v);reviewedTargets.add(v.targetObjectId);
+    }
+    let mappingChecks=0;
+    for(const p of sourcePairs){
+      const f=sourceFrames.get(p.frameId);
+      // Exact serialized normalized geometry witness, not a cryptographic source digest.
+      const witnessKey=JSON.stringify([f,p.axis,p.faceA.fragments,p.faceB.fragments]);
+      const candidates=[];let incomplete=false;
+      for(const w of byLevel.get(p.levelId)??[]){
+        if(w.category!=='wall')continue;
+        if(++mappingChecks>250000){incomplete=true;break}
+        const b=rect(w);if(!b){incomplete=true;continue}
+        const bboxParts=p.pairedStripsM.map(q=>clip(q,b)).filter(Boolean);
+        if(!bboxParts.length)continue;
+        const witness=walls.get(w.objectId),parts=[];
+        if(witness?.axis===p.axis)for(const a of p.pairedStripsM)for(const b of witness.pairedStripsM){
+          if(++mappingChecks>250000||parts.length>=4096){incomplete=true;continue}
+          const c=clip(a,b);if(c)parts.push(c);
+        }
+        const covered=parts.length?unionArea(parts):0;
+        candidates.push({objectId:w.objectId,dependencySHA256:w.dependencySHA256??null,
+          boundsOverlapM2:unionArea(bboxParts),fullPairFaceOverlapM2:witness?.axis===p.axis?covered:null,
+          fullPairCovered:parts.length>0&&Math.abs(covered-p.pairedAreaM2)<=tol*p.pairedAreaM2});
+      }
+      if(incomplete)for(const c of candidates){c.boundsOverlapM2=null;c.fullPairFaceOverlapM2=null;c.fullPairCovered=false}
+      const full=candidates.filter(c=>c.fullPairCovered),v=reviews.get(p.id);
+      if(v){
+        const c=full.find(c=>c.objectId===v.targetObjectId);
+        if(incomplete||p.competingPairIds.length||full.length!==1||!c||!c.dependencySHA256||
+           c.dependencySHA256!==v.targetDependencySHA256||v.witnessKey!==witnessKey)fail('Stale, ambiguous or incomplete source wall mapping review');
+        reviews.delete(p.id);
+      }
+      mappingProposals.push({pairId:p.id,levelId:p.levelId,elevationM:f.elevationM,sourceFrame:{...f},witnessKey,
+        axis:p.axis,pairedStripsM:p.pairedStripsM,pairedAreaM2:p.pairedAreaM2,
+        competingPairIds:p.competingPairIds,candidates,coverageIncomplete:incomplete,
+        status:incomplete?'coverage-incomplete':p.competingPairIds.length||full.length>1?'ambiguous':
+          v?'review-declared':full.length===1?'review-required':candidates.length?'partial-or-bounds-only':'missing-wall-object',
+        reviewDeclaration:v?{...v}:null,sectionHeightM:null,structuralRole:null,material:null,
+        missing:['structural-role','section-height','material','physical-connection','load-and-support-source'],
+        objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
+    }
+    if(reviews.size)fail('Mapping review references unknown source pair');
   }
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
@@ -205,6 +255,6 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       physicalTransferVerified:false,solverEligible:false});
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
-    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()]}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete),
+    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
     scope:'adjacent strictly ordered levels; rectangular XY witnesses only; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }
