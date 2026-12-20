@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-20",
+  "base": "06303266e35304b41c34180bb8948cc592b85c33",
+  "scope": "Public synthetic two-storey real coupled numerical replay; not independent stiffness solver or actual project approval.",
+  "checks": 16,
+  "metrics": {
+    "initialReactionN": 12000.000000000111,
+    "revisedReactionN": 13999.999999999925,
+    "initialForceResidual": 1.2533973858807869e-14,
+    "initialMomentResidual": 3.0808679505789754e-16,
+    "revisedForceResidual": 1.1613037448963788e-14,
+    "revisedMomentResidual": 7.305381475486982e-16,
+    "initialMidpointDisplacementM": -0.00010200000000000267,
+    "revisedMidpointDisplacementM": -0.00011508148721391944
+  },
+  "execution": "Exact remote numerical modules executed in V8 with JSON clone and SHA256/UTF8 environment shims; SHA256 abc self-check passed. Native Node CI pending.",
+  "dependencies": [
+    "dist/core/building-stairs.js",
+    "dist/core/bim-engineering-math.js",
+    "dist/core/structural-frame3d.js",
+    "dist/core/production-data.js",
+    "dist/core/structural/mesh-mindlin-plate.js",
+    "dist/core/structural-plane-stress.js",
+    "dist/core/structural/rectangular-wall-membrane.js",
+    "dist/core/structural/footing-unilateral-tangent.js",
+    "dist/core/structural/multi-surface-frame.js"
+  ],
+  "test": "node --test tests/structural/cross-level-transfer.test.mjs"
+}
