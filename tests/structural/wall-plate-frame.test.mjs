@@ -1600,3 +1600,52 @@ test('calculation book preserves blocked storey cuts and rejects mixed cases',as
    assert.throws(()=>summarizeStoreyCutReview('C',result,q),/Calculation book storey cut/);
  }
 });
+
+
+test('four-level calculation book RC replay: independent axial series, explicit partial coverage and signed CSV',async()=>{
+ const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
+ const {buildBuildingRcBook,summarizeBuildingRcCoverage}=await import('../../dist/core/structural/building-review.js');
+ const G=await fourStoreyRequest(3,1,1),Q=await fourStoreyRequest(3,1,2);
+ for(const v of [G,Q]){
+  v.model.frame.sections=v.model.frame.sections.map(s=>({...s,A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12}));
+  v.expectedModelSHA256=await hashJSON(v.model);
+ }
+ const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,
+  cases:[{id:'G',source:'Public synthetic',request:G},{id:'Q',source:'Public synthetic',request:Q}],
+  combinations:[{id:'Base',source:'Public synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},
+    {id:'Mixed',source:'Public synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
+ const result=await solveMultiSurfaceLoadCombinations(request);
+ const coupled={sourceRevision:result.sourceRevision,projectSHA256:result.sourceModelSHA256,
+   combinationRequest:request,combinationInputSHA256:await hashJSON(request),combinationResultSHA256:await hashJSON(result)};
+ const inv=[...G.model.frame.members.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:m.id.startsWith('C')?'column':'beam'})),
+   ...G.model.walls.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:'wall'})),
+   ...G.model.plates.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:'slab'})),
+   ...G.model.footings.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L0',category:'foundation'}))];
+ const section={widthMm:400,depthMm:250,source:'Synthetic',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic'},
+   steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:'Synthetic'},
+   patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:'Synthetic'}))};
+ const members=G.model.frame.members.filter(m=>m.id==='C1_0'||m.id==='C4_0').map(m=>({memberId:m.id,objectId:m.objectId,
+   sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:'Synthetic',section:structuredClone(section)}));
+ const review={expectedCombinationResultSHA256:coupled.combinationResultSHA256,members};
+ const book=await buildBuildingRcBook(coupled,inv,review);
+ assert.equal(book.coverage.length,44);
+ assert.equal(book.coverage.filter(o=>o.status==='missing-section-mapping').length,30);
+ assert.equal(book.coverage.filter(o=>o.status==='outside-frame-rc-scope').length,12);
+ assert.equal(book.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,2);
+ assert.equal(book.actionsCSV.trimEnd().split('\r\n').length,9);
+ assert.equal(book.coverageCSV.trimEnd().split('\r\n').length,45);
+ for(const m of book.replay.members)for(const x of m.actions){
+  const c=result.results.find(v=>v.id===x.caseId),e=c.result.frameMembers.find(v=>v.id===m.memberId).localEndForces;
+  near(x.frameActionsSI.N,x.station==='end-i'?-e[0]:e[6],1e-10);
+  near(x.demand.axialKN,(m.memberId==='C1_0'?4:1)*(x.caseId==='Mixed'?1.5:1),1e-8);
+  assert.ok(x.sectionalCheck.maxScaledResidual<=1e-8);
+ }
+ for(const [i,expected] of [24000,36000].entries())near(result.results[i].result.footings.reduce((s,v)=>s+v.centerReaction[0],0),expected,1e-8);
+ const {rcBookSHA256,...payload}=book;assert.equal(rcBookSHA256,await hashJSON(payload));
+ await assert.rejects(()=>buildBuildingRcBook(coupled,inv,{...review,expectedCombinationResultSHA256:'0'.repeat(64)}),/Stale/);
+ for(const mutate of [q=>q.members[0].objectId='wrong',q=>q.members[0].actions=[],q=>q.omittedMemberIds=[],q=>q.omittedMemberIds.push(q.members[0].memberId),
+   q=>q.omittedMemberIds.push('unknown'),q=>q.members.push(q.members[0])]){
+  const q=structuredClone(book.replay);mutate(q);
+  assert.throws(()=>summarizeBuildingRcCoverage(inv,q),/RC book|RC member|RC replay|RC actions/);
+ }
+});
