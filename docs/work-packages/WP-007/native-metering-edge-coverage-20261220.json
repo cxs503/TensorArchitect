@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-007",
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "bbb4772003d73a0c7221e5c77f91e09dde652acd",
+  "claim": 7880192986,
+  "feedback": 7880132479,
+  "entry": "python scripts/project-acceptance/review-native-metering.py SOURCE.dxf SHA256 --label TEXT --profiles INNER RETURN --coverage-wall LINE --coverage-column LINE --coverage-opening LINE --coverage-frame LINE",
+  "scope": "Optional direct native source witness using the existing pinned ASCII DXF reader and selected profiles. Only explicit visible eligible LINE handles, unique across roles, at most 256. No automatic role or source inference. Edge coordinates and intervals in metres; endpoint offsets and parallel difference <= existing 1e-7 m. Clip to finite edge, union exactly without filling gaps. Wall/column and opening/frame union separately, combined union without double counting. No quantity eligibility or approval.",
+  "local": {
+    "runtime": "ezdxf 1.4.4",
+    "execution": "Actual production helper extracted in isolated module; one synthetic native DXF save/read/edit/save/read test passed, 0.022 s; independent endpoint partition gives 3.5 m. Original 14 m perimeter: 3.5 m covered, 10.5 m uncovered; revised 3.75/10.25 m; three other edges unchanged and original digest unchanged. Separate role lengths 2 and 1.5 m. Skew, offset and endpoint-only contact did not add coverage. Full CLI and new integration regressions NOT run locally; Git ls-remote DNS failed (128).",
+    "helperBlob": "c91aa30dc6135e8833d658569c0bac4984d8628b",
+    "helperBlobNote": "git hash-object of isolated helper file including import math and EPS header; not a repository blob",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "newRegression": "Two tests covering full pinned review of both outlines, stale pin, hidden/foreign/duplicate/non-LINE selections, invalid roles and missing profiles. Await exact CI.",
+    "planning": "Not locally executed (no full checkout)."
+  },
+  "blobs": {
+    "scripts/project-acceptance/review-native-metering.py": "d4f1bbf5fbe4e080819546a00f487f803538d166",
+    "tests/project-acceptance/test_dxf_native_metering.py": "448965c35605346f33ab8019ce3bc615248757c1"
+  },
+  "registration": "Existing test_dxf*.py discovery; integrator binds current source/frame/level and roomCoordination. No shared changes.",
+  "limits": "Direct ASCII planar source only, unsupported blocks/arcs/hatch/finish semantics remain excluded; source role supplied, not confirmed. Coverage is not room admission, material deductions, price or budget. No private data, no external CAD/IFC acceptance.",
+  "baseCI": "Push 50577507135 success, duplicate 50578390800 cancelled; #530 merged 983b9eb."
+}
