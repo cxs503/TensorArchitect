@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7889974063,
+  "main": "74abf98dcd423707d15b728883552d34d567079a",
+  "priorHead": "89177a3b14c3407e868e35e0be2c589885dae5b9",
+  "priorCI": {
+    "id": 50641488808,
+    "conclusion": "success",
+    "requiredJobsPassed": 5,
+    "publish": "skipped"
+  },
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/installation-local.test.mjs",
+    "harness": "Copied existing openingFixture, fixture, waterFixture and new test into disposable workbench. Registered remote suite appended unchanged test body. Full suite and planning checks not rerun locally.",
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 985.805047,
+    "sourceBlob": "c8a9314e6f82b06329f7b35329ae21be88a7cb0b",
+    "testAppendSHA256": "cf40aee177468ac16b8d2a85787d28a8daf434c0535232ddd8ecb5a4c105c131",
+    "artifact": {
+      "id": 17373215533,
+      "sha256": "6f822502266a70096e5114bd709f12ea57ec8908b2f1c3733c45d4af50a9a701",
+      "zipCRC": "pass"
+    },
+    "overlay": {
+      "pr": 535,
+      "artifact": 17367506471,
+      "sha256": "7e529bc314e9014b51ef7215bc78bf7be03693b8317fb4cab518358a074dd171",
+      "blobs": [
+        "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+        "5d6c41bbdccd42d0f0b79159341d5f557629a56d",
+        "41a72cc7296bc2199a1684c2a930429f38d99c7c"
+      ]
+    },
+    "gitFailure": "Could not resolve host: github.com"
+  },
+  "actual": {
+    "files": 10,
+    "manifestedBytes": 53742,
+    "pipeRoutes": 4,
+    "heatingPairsBefore": 2,
+    "heatingPairsStale": 1,
+    "heatingPairsReconfirmed": 2,
+    "penetrationBlockedRoutes": 4,
+    "clearanceWithoutDeclaredChecks": 4,
+    "condensate": "not-requested",
+    "totalLossPaBefore": 1204.015763111474,
+    "totalLossPaAfter": 1204.5425491143687,
+    "independentPipeLossPa": 4.015763111474026,
+    "oldReceiptRejected": true,
+    "alteredFileRejected": true,
+    "mixedNestedInputRejected": true,
+    "unrelatedRoomUnchanged": true,
+    "independentFileHashesMatched": 9
+  },
+  "reproduce": "node --test tests/hvac/room-terminal-pipe-route.test.mjs (with exact #535 source overlay for this local replay; registered suite CI still required)",
+  "integration": {
+    "entry": "dist/core/hvac/room-terminal-installation-delivery.js",
+    "exports": [
+      "buildRoomTerminalInstallationDelivery",
+      "verifyRoomTerminalInstallationDelivery"
+    ],
+    "input": "routeInput is the existing thermal pipe route input (one openingInput). Optional water.pairs, penetration.inventories, clearance.checks, condensate fields follow their existing SI solver inputs; nested alternate opening/route rejected.",
+    "output": "files[] entries {name,content,mime}; index.json includes SHA-256/byte counts of every non-index entry, original input.json, JSON and CSV reports, explicit omitted/blocked coverage. Owner must bind to current roomCoordination and archive manifest.",
+    "limits": "Synthetic heating only; no positive penetration/clearance or condensate aggregate replay this turn, no electric solver, shared insulation cross-check or installed approval. Existing individual source failures preserved. No shared registration, merge, deployment or actual acceptance."
+  }
+}

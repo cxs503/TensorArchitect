@@ -256,3 +256,25 @@ test('terminal drain geometry edits invalidate the connection independently of t
  x.bindings[0].connectionSHA256=await terminalCondensateConnectionSHA256(o.project,x.topology,'L01-J');
  const c=await buildRoomTerminalCondensateDuty(x);assert.equal(c.coverage.calculatedRooms,2);assert.equal(c.drainage.batch.conditions[0].rows[0].status,'solved');assert.ok(c.drainage.batch.conditions[0].rows[0].capacityM3s>a.drainage.batch.conditions[0].rows[0].capacityM3s);
 });
+
+import {buildRoomTerminalInstallationDelivery as installation,verifyRoomTerminalInstallationDelivery as verifyInstallation} from '../../dist/core/hvac/room-terminal-installation-delivery.js';
+import {createHash as installationHash} from 'node:crypto';
+const installationReport=(r,name)=>JSON.parse(r.files.find(f=>f.name.endsWith('/'+name+'.json')).content);
+test('terminal installation archive entries replay same-version heating, preserve failures and omitted checks',async()=>{
+ const h=await waterFixture(),x={routeInput:h.routeInput,water:{pairs:h.pairs},penetration:{inventories:[]},clearance:{checks:[]}},a=await installation(x);
+ const w=installationReport(a,'water'),q=(537.5+100)/(4180*5)/1000,d=.036,v=q/(Math.PI*d*d/4),reference=2*(128*.001*1.5*q/(Math.PI*d**4)+1000*v*v);
+ near(w.rows[0].pipeLossPa,reference);assert.equal(w.coverage.candidatePairs,2);assert.equal(a.manifest.readyForConstruction,false);
+ assert.equal(a.manifest.sections.find(s=>s.section==='condensate').status,'not-requested');
+ assert.equal(installationReport(a,'clearance').coverage.routesWithoutDeclaredChecks,4);
+ assert.equal(installationReport(a,'penetration').coverage.declaredClearRoutes,0);
+ assert.equal(a.files.length,a.manifest.files.length+1);
+ for(const f of a.manifest.files){const content=a.files.find(v=>v.name===f.name).content;assert.equal(Buffer.byteLength(content),f.bytes);assert.equal(installationHash('sha256').update(content).digest('hex'),f.sha256);}
+ await verifyInstallation(x,a);const forged=structuredClone(a);forged.files[1].content+=' ';await assert.rejects(verifyInstallation(x,forged),/altered/);
+ const changed=structuredClone(x),o=changed.routeInput.openingInput;o.project=applyAuthoringCommands(o.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);o.expectedProjectSHA256=await hashJSON(o.project);o.sourceRevision='public-fixture-installation-2';
+ const b=await installation(changed),bw=installationReport(b,'water');assert.equal(bw.coverage.candidatePairs,1);assert.equal(bw.rows[0].status,'blocked');assert.deepEqual(bw.rows[1],w.rows[1]);await assert.rejects(verifyInstallation(changed,a),/stale/);
+ const fresh=await buildRoomOpeningDelivery(o);for(const r of changed.routeInput.routes.slice(0,2))r.roomDependencySHA256=fresh.rooms[0].dependencySHA256;
+ const current=await solve(changed.routeInput);changed.water.pairs[0].routePairSHA256=await hashJSON(current.rows.slice(0,2));changed.water.pairs[0].massFlowKgS=current.rows[0].requiredWaterKgS;
+ const c=await installation(changed),cw=installationReport(c,'water');assert.equal(cw.coverage.candidatePairs,2);assert.ok(cw.rows[0].pipeLossPa>w.rows[0].pipeLossPa);assert.deepEqual(cw.rows[1],w.rows[1]);await verifyInstallation(changed,c);
+ await assert.rejects(installation({...x,water:{...x.water,routeInput:h.routeInput}}),/未知字段/);
+ console.log('installation delivery',JSON.stringify({files:a.files.length,bytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),sections:a.manifest.sections.map(s=>({section:s.section,status:s.status,coverage:s.coverage,rowStatusCounts:s.rowStatusCounts})),before:w.rows[0].totalLossPa,after:cw.rows[0].totalLossPa,stale:bw.rows[0].issues,independentPipeLossPa:reference}));
+});
