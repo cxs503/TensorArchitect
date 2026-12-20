@@ -46,6 +46,34 @@ class SharedWallDelivery(unittest.TestCase):
             make();m=manifest();d=ezdxf.readfile(dxf);d.modelspace().add_line((0,1),(3,1));d.saveas(dxf)
             with self.assertRaisesRegex(ValueError,'SHA256 mismatch'):g.native_sheets(p,m)
 
+    def test_independent_dwg_dxf_geometry_and_tags(self):
+        spec = importlib.util.spec_from_file_location('joint_gate', CLI.with_name('verify-native-source-delivery.py'))
+        g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
+        with tempfile.TemporaryDirectory() as tmp:
+            source, back = Path(tmp)/'source.dxf', Path(tmp)/'back.dxf'
+            doc = ezdxf.new('R2013', units=4)
+            doc.appids.new('TA_BIM')
+            for entity in (doc.modelspace().add_line((0,0), (4000,0)),
+                           doc.modelspace().add_text('门 D01', dxfattribs={'insert':(10,20),'height':2.5})):
+                entity.set_xdata('TA_BIM', [(1000,'objectId=D01'),(1000,'viewId=S')])
+            doc.saveas(source)
+            ezdxf.readfile(source).saveas(back)
+            self.assertEqual(g.compare_native_dxf(source, back), 2)
+            for case, error in (('geometry','geometry differs'),('metadata','metadata differs'),
+                                ('text','metadata differs'),('units','unit/audit'),('count','entity count differs')):
+                with self.subTest(case=case):
+                    edit=ezdxf.readfile(source); msp=edit.modelspace()
+                    line=msp.query('LINE')[0]; txt=msp.query('TEXT')[0]
+                    if case=='geometry': line.dxf.start=(0.001,0,0)
+                    elif case=='metadata': line.set_xdata('TA_BIM',[(1000,'objectId=WRONG'),(1000,'viewId=S')])
+                    elif case=='text': txt.dxf.text='窗 W01'
+                    elif case=='units': edit.units=6
+                    else:
+                        copy_line=msp.add_line(line.dxf.start,line.dxf.end)
+                        copy_line.set_xdata('TA_BIM',[(1000,'objectId=D01'),(1000,'viewId=S')])
+                    edit.saveas(back)
+                    with self.assertRaisesRegex(ValueError,error): g.compare_native_dxf(source,back)
+
     def test_recovered_room_comparison_ring_geometry(self):
         module_spec=importlib.util.spec_from_file_location('recovered_gate',CLI.with_name('review-projected-cad-room-batch.py'))
         gate=importlib.util.module_from_spec(module_spec);module_spec.loader.exec_module(gate)
@@ -264,17 +292,28 @@ console.log(JSON.stringify({profile:deriveRoomProfile(r,p),holes:deriveRoomHoles
                     self.assertIn('geometry differs',refused.stderr)
                 # One pinned native source / model / IFC / table / CAD receipt.
                 joint_cli=CLI.with_name('verify-native-source-delivery.py')
-                def joint_native():
+                def joint_native(dwg=None):
+                    extra=['--dwg-output',str(dwg)] if dwg is not None else []
                     return subprocess.run([sys.executable,str(joint_cli),str(batch),sha(batch),
-                        str(out),sha(map_path),str(project),str(ap),sha(ap),*map(str,inputs)],
-                        cwd=ROOT,capture_output=True,text=True,timeout=360)
-                joined=joint_native()
+                        str(out),sha(map_path),str(project),str(ap),sha(ap),*map(str,inputs),*extra],
+                        cwd=ROOT,capture_output=True,text=True,timeout=500)
+                native_out=root/'actual-native-dwg' if unit==6 else None
+                joined=joint_native(native_out)
                 self.assertEqual(joined.returncode,2,joined.stderr)
                 joined_evidence=json.loads(joined.stdout)
                 self.assertEqual(joined_evidence['modelSHA256'],sha(model_path))
                 self.assertEqual(joined_evidence['sourceMapSHA256'],sha(map_path))
                 self.assertTrue(joined_evidence['sourceReplay']['drawingReplayVerified'])
-                self.assertFalse(joined_evidence['dwgReadbackVerified'])
+                self.assertEqual(joined_evidence['dwgReadbackVerified'],unit==6)
+                if native_out is not None:
+                    dwg=joined_evidence['nativeDWG']
+                    self.assertEqual(len(dwg['sheets']),6)
+                    self.assertEqual(len(dwg['independentDXFReadback']),6)
+                    self.assertEqual(len(list(native_out.glob('*.dwg'))),6)
+                    self.assertEqual(len(list(native_out.glob('*.readback.dxf'))),6)
+                    for sheet_receipt in dwg['sheets']:
+                        self.assertEqual((native_out/sheet_receipt['dwg']).read_bytes()[:6],b'AC1032')
+                        self.assertEqual(sha(native_out/sheet_receipt['dwg']),sheet_receipt['dwgSHA256'])
                 self.assertFalse(joined_evidence['engineeringApproved'])
                 self.assertEqual(len(joined_evidence['nativeDXFSheets']),6)
                 self.assertEqual({oid for s in joined_evidence['nativeDXFSheets'] for oid in s['mappedObjectIds']},set(rows))
@@ -503,6 +542,27 @@ const [m,i,e]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(
                 revised_sheets=joint_gate.native_sheets(target,revised_manifest)
                 self.assertEqual(len(revised_sheets),6)
                 self.assertEqual({oid for s in revised_sheets for oid in s['mappedObjectIds']},set(rows))
+                if unit==6:
+                    revised_dwg=root/'actual-revised-native-dwg'
+                    dwg_cli=CLI.with_name('verify-native-dwg-delivery.mjs')
+                    command=['node',str(dwg_cli),str(target),sha(target/'source-map.json'),str(revised_dwg)]
+                    receipt=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=300)
+                    self.assertEqual(receipt.returncode,0,receipt.stderr)
+                    report=json.loads(receipt.stdout)
+                    checked=joint_gate.independent_dwg_readback(target,revised_dwg,revised_manifest,report)
+                    self.assertEqual(len(checked),6)
+                    self.assertEqual(report['projectRevision'],new['revision'])
+                    # Revised CAD geometry changes at least one actual readback.
+                    old_by_id={s['sheetId']:s for s in joined_evidence['nativeDWG']['sheets']}
+                    self.assertTrue(any(s['sourceSHA256']!=old_by_id[s['sheetId']]['sourceSHA256'] for s in report['sheets']))
+                    rejected=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=30)
+                    self.assertEqual(rejected.returncode,1,rejected.stderr)
+                    self.assertIn('output already exists',rejected.stderr)
+                    bad=root/'stale-native-dwg'
+                    rejected=subprocess.run(['node',str(dwg_cli),str(target),'0'*64,str(bad)],
+                        cwd=ROOT,capture_output=True,text=True,timeout=30)
+                    self.assertEqual(rejected.returncode,1,rejected.stderr)
+                    self.assertFalse(bad.exists())
                 # Joint selected substrate remeasurement from the two actual CAD/BIM receipts.
                 options=[]
                 for tag,folder in [('old',previous),('new',target)]:
