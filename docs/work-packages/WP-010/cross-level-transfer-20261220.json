@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-20",
+  "base": "bc43c6356e7692755045c4be3beb300e7ad3eca3",
+  "claim": 7879426479,
+  "scope": "Independent public synthetic source evidence, WP-010",
+  "entry": "buildBuildingReview(input,{...packet,crossLevel:null}) for bounds-only audit; crossLevel={projectSHA256,wallPairs,footprints,transfers} for explicit current witnesses. Each object witness binds dependencySHA256 from inventory. Face fragment startM/endM global XY metre, axis X or Y, unique fragment id and source. Footprints rectanglesM [xmin,xmax,ymin,ymax] metres; no automatic support. Confirmed declaration requires sectionHeightSource, structuralRoleSource, materialSource, connectionSource, loadSupportSource. It does not verify physics or grant solver eligibility.",
+  "actual": {
+    "runtime": "isolated ECMAScript V8",
+    "assertions": 17,
+    "independentUnionM2": 5,
+    "individualAreasM2": [
+      3,
+      3
+    ],
+    "revisedUnionM2": 3
+  },
+  "reproduce": [
+    "node --test tests/structural/cross-level-transfer.test.mjs",
+    "node --test --test-name-pattern='cross-level source face' tests/structural-advanced.test.mjs",
+    "node scripts/structural/run-building-review.mjs INPUT.json NEW-REPORT.json PACKET.json"
+  ],
+  "limits": [
+    "Adjacent uniquely ordered levels only. Negative elevations included, no inferred basement role.",
+    "Axis-aligned face fragments and rectangular footprints only. Supplied sources not independently authenticated by geometry helper. Bounds overlap not exact solid contact; no transfer, stiffness, load, reinforcement or solver status promoted.",
+    "Full repository and existing solver not executed in isolated runtime; native git DNS failed. Root import added, exact CI and integrated replay pending.",
+    "Comparison/fragment work limits leave incomplete flag; no project data."
+  ]
+}
