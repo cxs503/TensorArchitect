@@ -42,3 +42,48 @@ function runCrossLevelChecks(build,ok) {
   return {independentUnionM2:independent,individualAreasM2:[3,3],revisedUnionM2:after.unionPairedFaceIntersectionM2};
 }
 test('cross-level source face union and transfer declarations',()=>runCrossLevelChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runUnmappedWallChecks(build,ok){
+  const levels=[{id:'L',buildingId:'B',elevation:-2,height:2},{id:'U',buildingId:'B',elevation:0,height:3}];
+  const upper={objectId:'S',levelId:'U',category:'slab',phase:'new',dependencySHA256:'s1',boundsM:{min:[0,0,0],max:[4,2,.2]}};
+  const wall={objectId:'W',levelId:'L',category:'wall',phase:'new',dependencySHA256:'w1',boundsM:{min:[0,0,-2],max:[4,1,0]}};
+  const frame={id:'F',levelId:'L',elevationM:-2,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const f=(id,a,b,y)=>({id,source:'Synthetic fragment '+id,startM:[a,y],endM:[b,y]});
+  const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[f('a',0,4,0)],sideB:[f('b',0,2,1),f('c',3,4,1)]};
+  const packet={projectSHA256:'r1',unmappedWallFaces:{projectSHA256:'r1',frames:[frame],pairs:[pair]}};
+  const run=(objects=[upper],p=packet,rev='r1')=>build(levels,objects,rev,p);
+  const row=r=>r.rows.find(x=>x.upperId==='S');
+  const r=run(),s=row(r);
+  let independent=0;for(let x=.25;x<4;x+=.5)for(let y=.25;y<2;y+=.5)if(y<1&&(x<2||x>3))independent+=.25;
+  ok(independent===3&&s.sourceOnlyUnionM2===independent,'independent grid union');
+  ok(s.sourceWallCandidates[0].status==='missing-current-wall-object'&&s.candidateCount===0,'missing object independent of BIM inventory');
+  ok(s.sourceWallMappingUnresolved&&s.sourceWallCandidates.every(c=>!c.solverEligible&&!c.physicalTransferVerified&&!c.objectMappingConfirmed),'never admit source geometry');
+  ok(s.unionPairedFaceIntersectionM2===null,'no mapped wall area invented');
+  const competing={...pair,id:'Q',sideB:[f('d',0,4,1.5)]};
+  const q=row(run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[pair,competing]}}));
+  ok(q.sourceOnlyUnionM2===null&&q.sourceWallCandidates.every(c=>c.status==='ambiguous-source-pairs'),'competing interpretations unquantified');
+  const possible=row(run([upper,wall]));
+  ok(possible.sourceOnlyUnionM2===null&&possible.sourceWallCandidates[0].status==='possible-current-wall-mapping','bounds not a confirmed mapping');
+  const mapped=row(run([upper,wall],{...packet,wallPairs:[{objectId:'W',dependencySHA256:'w1',axis:'X',sideA:pair.sideA,sideB:pair.sideB}]}));
+  ok(mapped.unionPairedFaceIntersectionM2===3&&mapped.sourceOnlyUnionM2===0,'same geometry not counted twice');
+  ok(mapped.sourceWallCandidates[0].status==='covered-by-current-wall-face-geometry'&&mapped.sourceWallCandidates[0].objectMappingConfirmed===false,'geometric coverage not identity');
+  const revised={...upper,dependencySHA256:'s2',boundsM:{min:[0,0,0],max:[1,2,.2]}};
+  const next={...packet,projectSHA256:'r2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'r2'}};
+  ok(row(run([revised],next,'r2')).sourceOnlyUnionM2===1,'revision recomputes intersection');
+  const rejects=(fn,label)=>{let threw=false;try{fn()}catch{threw=true}ok(threw,label)};
+  rejects(()=>run([revised],packet,'r2'),'stale project');
+  rejects(()=>run([revised],{...packet,projectSHA256:'r2'},'r2'),'stale source packet');
+  for(const [k,v] of [['sourceSHA256','c'.repeat(64)],['frameSHA256','d'.repeat(64)]]){
+    rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[{...pair,[k]:v}]}}),'stale '+k);
+  }
+  rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,frames:[{...frame,elevationM:-1}]}}),'wrong level elevation');
+  rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,frames:[{...frame,units:'mm'}]}}),'wrong coordinate units');
+  rejects(()=>run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[{...pair,sideB:[f('a',0,4,1)]}]}}),'duplicate fragment within pair');
+  const tiny={...pair,sideA:[f('ta',0,1e-5,0)],sideB:[f('tb',0,1e-5,1e-5)]};
+  const small=row(run([upper],{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[tiny]}}));
+  ok(small.sourceWallCandidates[0].status==='missing-current-wall-object'&&Math.abs(small.sourceOnlyUnionM2-1e-10)<1e-20,'small nonzero area is not covered by zero');
+  const missing=row(run([{...upper,boundsM:null}]));
+  ok(missing.sourceWallCoverageIncomplete&&missing.sourceOnlyUnionM2===null&&missing.sourceWallMappingUnresolved,'unknown footprint is not zero or complete');
+  return {independentAreaM2:independent,sourceOnlyBeforeM2:s.sourceOnlyUnionM2,sourceOnlyAfterM2:row(run([revised],next,'r2')).sourceOnlyUnionM2,mappedAreaM2:mapped.unionPairedFaceIntersectionM2,duplicateIncrementM2:mapped.sourceOnlyUnionM2};
+}
+test('unmapped wall source frames, competing candidates and mapping isolation',()=>runUnmappedWallChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
