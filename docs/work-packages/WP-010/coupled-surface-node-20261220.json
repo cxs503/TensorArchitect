@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "base": "db126540ee993fa00ae112ee307b1b04b42ec2ae",
+  "method": "Exact baseline source via V8 loader, SHA256 and UTF8 compatibility shim, JSON clone for JSON input; native Node CI pending. Initial loader failed due to export offset after import removal; corrected export capture.",
+  "publicSynthetic": true,
+  "checks": 14,
+  "metrics": {
+    "frameNodes": 20,
+    "surfaceNodes": 34,
+    "unlinkedNodes": 2,
+    "initialReactionN": 24000.00000000049,
+    "revisedReactionN": 26000.00000000024,
+    "initialT0M": -0.00020400000000001472,
+    "revisedT0M": -0.00021708149032371706,
+    "initialUnlinkedForceResidual": 7.588624582504304e-15,
+    "revisedUnlinkedForceResidual": 3.4187515273374476e-15,
+    "initialJointForceResidual": 2.191313797083997e-14,
+    "revisedJointForceResidual": 1.3728424101964437e-14
+  },
+  "reference": {
+    "initialGravityN": 24000,
+    "revisedGravityN": 26000,
+    "initialT0M": -0.000204
+  },
+  "limits": "Four-storey linear gravity pressure change, not window geometry revision, not independent stiffness solve, not approval. Unlinked residual replay uses existing FE residuals."
+}
