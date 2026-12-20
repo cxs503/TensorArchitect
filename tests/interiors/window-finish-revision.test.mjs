@@ -105,3 +105,32 @@ test('authored profile cyclic reversal and collinear split preserve identity; mi
    else await assert.rejects(compare(x),/resolved metering/);
  }
 });
+
+async function distinctFixture(){
+ const x=await confirmedFixture();
+ for(const side of ['before','after']){
+   const verticesM=[[0,.1],[7,.1],[7,4.1],[0,4.1]],m=x.metering[side].review;
+   Object.assign(x.nativeReview[side],{netAreaM2:28,roomRingM:[...verticesM,verticesM[0]],holes:[]});
+   m.rings.R={verticesM,areaM2:28,perimeterM:22};
+   m.profileDifference.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:4,symmetricDifferenceM2:4};
+   x.metering[side].expectedSHA256=await hashJSON(m);
+ }
+ return pin(x);
+}
+test('distinct source-paired area conventions allow candidate finish only, never quantity confirmation',async()=>{
+ const x=await distinctFixture(),r=await compare(x);
+ for(const s of [r.before,r.after]){assert.equal(s.metering.profileMatched,true);assert.equal(s.metering.confirmationBlocked,true);close(s.metering.distinctAreaBasis.netMinusNativeM2,-4);}
+ close(r.netFaceDeltaM2,-.6);assert.equal(r.budget.totalDelta,null);assert.equal(r.engineeringApproved,false);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+});
+test('distinct area convention rejects missing, shifted, holed, nonconserving or mixed revision evidence',async()=>{
+ for(const mutate of [
+   x=>{delete x.metering;},
+   x=>{x.metering.after.review.rings.R.verticesM=x.metering.after.review.rings.R.verticesM.map(([a,b])=>[a+1,b]);},
+   x=>{x.nativeReview.after.roomRingM=x.nativeReview.after.roomRingM.map(([a,b])=>[a+1,b]);},
+   x=>{x.nativeReview.after.holes=[[[1,1],[2,1],[2,2],[1,2]]];},
+   x=>{x.metering.after.review.profileDifference.geometricDifference.commonAreaM2=23;},
+   x=>{x.nativeReview.after.netAreaM2=24;},
+   x=>{const r=x.metering.after.review.rings.R;r.verticesM=r.verticesM.map(([a,b])=>[a+1,b]);x.nativeReview.after.roomRingM=[...r.verticesM,r.verticesM[0]];}
+ ]){const x=await distinctFixture();mutate(x);if(x.metering)for(const side of ['before','after'])x.metering[side].expectedSHA256=await hashJSON(x.metering[side].review);await pin(x);await assert.rejects(compare(x),/room area evidence mismatch|distinct native room profile changed/);}
+});
