@@ -38,7 +38,7 @@ export async function buildRoomTerminalCondensateDuty(raw){
    if(required==null||required<0)throw new RangeError('unknown room removal duty');
    result={...base,designCondensateKgS:rate,designFlowM3s:rate/density,status:rate<required?'insufficient-design-rate':'candidate-design-demand',issue:rate<required?'design-rate-below-room-removal-demand':null};
   }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;result={...base,issue:e.message};}
-  if(b){const prev=local.get(b.nodeId);local.set(b.nodeId,prev==null||result.designFlowM3s===null?null:prev+result.designFlowM3s);}
+  if(b){const prev=local.get(b.nodeId);local.set(b.nodeId,prev==null||result.status!=='candidate-design-demand'?null:prev+result.designFlowM3s);}
   out.push(result);
  }
  // With an unmapped selected device the receiving branch cannot be isolated.
@@ -47,7 +47,7 @@ export async function buildRoomTerminalCondensateDuty(raw){
  const association={...opening.association,condensateInputSHA256:await hashJSON(x)};
  const drainage=completeMapping&&selected.length&&opening.association.conditionId?assessDrainageContinuity(p,x.topology,[{conditionId:opening.association.conditionId,conditionSource:'Explicit background and terminal design condensate; bound input',inflows:[...local].map(([nodeId,flowM3s])=>({nodeId,flowM3s,source:'Explicit background plus bound terminal design demand'})),hydraulics:x.hydraulics}]):null;
  const coverage={selectedCoolingRooms:selected.length,boundRooms:given.size,calculatedRooms:out.filter(r=>r.designFlowM3s!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!roomMap.has(r.spaceId)).map(r=>r.spaceId)};
- const report={schema:'tensorarchitect.room-terminal-condensate-duty/1',association,coverage,rows:out,drainage,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit steady design rate only, not actual coil condensate or installed port fit. No inferred peak, trap, pump, backwater, vent or whole-building acceptance. Unmapped cooling terminal withholds network; unknown mapped source blocks dependent demand.']};
+ const report={schema:'tensorarchitect.room-terminal-condensate-duty/1',association,coverage,rows:out,drainage,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit steady design rate only, not actual coil condensate or installed port fit. No inferred peak, trap, pump, backwater, vent or whole-building acceptance. Unmapped cooling terminal withholds network; unknown or undersized mapped source blocks dependent demand.']};
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  const cols=['spaceId','levelId','objectId','nodeId','requiredRemovalKgS','designCondensateKgS','designFlowM3s','status','issue'];
  return {...report,calculationJSON:JSON.stringify(report,null,2)+'\n',terminalCSV:csv([['projectSHA256','condensateInputSHA256',...cols],...out.map(r=>[association.projectSHA256,association.condensateInputSHA256,...cols.map(k=>safe(r[k]))])]),nodeCSV:drainage?drainageContinuityCSV({association:{projectSHA256:association.projectSHA256,inputSHA256:association.condensateInputSHA256},...drainage}):null};
