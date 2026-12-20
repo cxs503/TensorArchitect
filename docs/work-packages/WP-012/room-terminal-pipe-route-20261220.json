@@ -1,0 +1,105 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "date": "2026-12-20",
+  "claimIssueComment": 7881596405,
+  "baseSHA": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "method": "Recompute room-opening delivery; bind each independent route to room dependency and actual live equipment/pipe geometry context. Derive ordered world coordinates, centerline length and vertical span, reuse circular inspectPortFace to test clear aperture, face normal and endpoint fit. Do not compute or infer fitting, pressure or refrigerant capacity correction.",
+  "sourceArchive": {
+    "runId": 50584528513,
+    "artifactId": 17349606897,
+    "workbenchSHA256": "fd70af257e034b68e58a8019526eec98929665f14c48a5009334fdd2f86d1ec7",
+    "sourceZipCRC": "all entries passed",
+    "nativeReferenceHead": "85976e73151c7fedf6d12c33a4c9ac9dbd09d8e4",
+    "limitation": "This is the earlier successful #535 archive, not exact current main. New files also published in independent branch based on exact main; full branch and current-base CI remain required."
+  },
+  "executedFiles": [
+    {
+      "path": "dist/core/hvac/room-terminal-pipe-route.js",
+      "blob": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+      "bytes": 8092
+    },
+    {
+      "path": "tests/hvac/room-terminal-pipe-route.test.mjs",
+      "blob": "43c61d9fff305c1a9d2c3974dd596ea6c8de09d7",
+      "bytes": 11219
+    }
+  ],
+  "input": {
+    "openingInput": "existing buildRoomOpeningDelivery contract; current project digest",
+    "routes": "spaceId, role, roomDependencySHA256, confirmed, source, remoteId, pipeSystemId, terminalContextSHA256, remoteContextSHA256, terminalPort, remotePort, ordered segments",
+    "port": "confirmed/source, pointM world XYZ in m, normalM unit direction, diameterM clear bore in m",
+    "segment": "actual objectId, geometry context SHA256, start-to-end or end-to-start"
+  },
+  "outputs": [
+    "calculationJSON",
+    "routeCSV",
+    "rows with actual segment coordinates and context, centerline length and vertical span, explicit issues, port diagnostics, required radiant mass flow kg/s if known"
+  ],
+  "fixture": "Public independent two-level gallery software verification; no project parameters. Fully constructed by test file.",
+  "results": {
+    "initialTest": {
+      "passed": 7,
+      "total": 7,
+      "durationMs": 453.558183
+    },
+    "finalTest": {
+      "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+      "passed": 8,
+      "total": 8,
+      "durationMs": 755.674747
+    },
+    "baselineCandidateRoutes": 4,
+    "windowRevisionOldDutyCandidateRoutes": 2,
+    "reconfirmedCandidateRoutes": 4,
+    "unchangedOtherRoom": true,
+    "originalStraightM": 1.5,
+    "changedStraightM": 1.4,
+    "clearBoreM": 0.036,
+    "portAreaM2": 0.0010178760197630929,
+    "reference": "pi*(0.036/2)^2",
+    "crossLevel": {
+      "lengthM": 4.9,
+      "spanM": 3.6,
+      "reference": "0.5+3.6+0.8 m"
+    },
+    "radiant": {
+      "requiredWaterKgS": 0.030502392344497607,
+      "reference": "(537.5+100)/(4180*5) kg/s"
+    },
+    "routeCSVBytes": 1028
+  },
+  "negativeCases": [
+    "unconfirmed port",
+    "reversed port normal",
+    "clear aperture mismatch",
+    "changed pipe geometry invalidates old context",
+    "reconfirmed shortened segment exposes endpoint gap",
+    "duplicate pipe and duplicate port rejected",
+    "edited receipt rejected",
+    "invalid remote ID blocked and CSV formula escaped",
+    "window change invalidates affected room routes only"
+  ],
+  "failuresRetained": [
+    "native git ls-remote failed: Could not resolve host github.com",
+    "first planning check failed because only core/test/scripts subset extracted; after extracting full archived source without overwriting changes, plan:check passed and plan:render -- --check passed. PR changed-file scope was not executed locally."
+  ],
+  "limits": [
+    "No measured or private project data",
+    "No root registration (integration owner)",
+    "No verified complete refrigeration or hydronic network; no mass/pressure/thermal network solve",
+    "No fitting, hydraulic sizing, refrigerant correction, clearance/clash, installation, condensate, electrical, drawing/IFC or formal receiving acceptance",
+    "No merge/deployment"
+  ],
+  "references": [
+    "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/variable-refrigerant-flow-heat-pumps.html"
+  ],
+  "next": "Owner to register test and optional roomCoordination archive handoff; provide actual port/frame manufacturer evidence and approved pipe system mapping; then connect pressure/thermal and installation/clearance checks."
+}
