@@ -1442,6 +1442,8 @@ test('building review re-solves same-window revision and checks vertical force i
       const c=v.calculationBook.cases[i],r=v.coupled.combinations.results[i].result;
       near(-c.appliedZN,load,1e-9);near(c.reactionZN,load,1e-8);
       assert.ok(c.relativeVerticalError<1e-8&&c.peakFrameTranslationM>0);
+      assert.ok(c.independentGlobalWrench.relativeForceError<=1e-8&&c.independentGlobalWrench.relativeMomentError<=1e-8);
+      near(c.independentGlobalWrench.appliedForceN[2],c.appliedZN,1e-8);
       assert.ok(Math.max(c.execution.energyResidual,c.execution.freeBackwardError,c.execution.momentResidual)<1e-8);
       for(const f of r.footings){
         const k=f.id==='F0'||f.id==='F1'?40e6:20e6;
@@ -1522,6 +1524,7 @@ test('building review matches independent four-level axial series with all live 
   }
   for(const f of first.footings)near(f.centerReaction[0],4000,1e-8);
   for(const [i,expected] of [16000,17000].entries())near(r.calculationBook.cases[i].reactionZN,expected,1e-8);
+  for(const c of r.calculationBook.cases){assert.ok(c.independentGlobalWrench.relativeForceError<=1e-8&&c.independentGlobalWrench.relativeMomentError<=1e-8);near(c.independentGlobalWrench.reactionForceN[2],c.reactionZN,1e-8);}
   const output=process.env.TA_PUBLIC_BUILDING_REVIEW;
   if(output){
     writeFileSync(output+'/project.json',JSON.stringify(fixture.workspace.project),{flag:'wx'});
@@ -1531,3 +1534,22 @@ test('building review matches independent four-level axial series with all live 
 
 
 import './cross-level-transfer.test.mjs';
+
+function wrenchFixture(){
+ const positions=[[0,0],[4,0],[3,2],[0,2]],pn=positions.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:i===0?[true,true,true]:[false,false,false]}));
+ const wn=[{id:'W0:0',fixed:[true,true],force:[0,0]},{id:'W1:1',fixed:[false,false],force:[5,-7]}];
+ const frameNodes=[{id:'R',position:[0,0,0]},{id:'L',position:[2,3,4]},{id:'T',position:[4,0,5]},{id:'W',position:[1,4,3]}];
+ const pt=[{surfaceNodeId:'P1',frameNodeId:'T',source:'synthetic explicit tie'}],wt=[{surfaceNodeId:'W1:1',frameNodeId:'W',source:'synthetic explicit tie'}];
+ const model={frame:{nodes:frameNodes,loadCases:[{nodalLoads:[{nodeId:'L',forces:[11,-13,-17],moments:[19,23,29]}]}]},plates:[{id:'P',objectId:'PO',elevationM:5,connections:pt,model:{nodes:pn,elements:[{nodeIds:pn.map(n=>n.id),pressurePa:10}]}}],walls:[{id:'W',objectId:'WO',connections:wt,model:{axis:'+Y',originM:[1,2,0],lengthM:2,heightM:3,subdivisionsU:1,subdivisionsV:1,nodes:wn}}],footings:[]};
+ const result={frameNodes:frameNodes.map(n=>({...n,reaction:n.id==='R'?[-11,6,68,245/3,-685/3,23]:[0,0,0,0,0,0]})),surfaces:[{id:'P',objectId:'PO',type:'plate',connections:pt,nodes:pn.map((n,i)=>({id:n.id,position:[n.xM,n.yM,5],localResidual:i===0?[-20,3,4]:i===1?[100,100,100]:[0,0,0]}))},{id:'W',objectId:'WO',type:'wall',connections:wt,nodes:[{id:'W0:0',position:[1,2,0],localResidual:[2,6]},{id:'W1:1',position:[1,4,3],localResidual:[100,100]}]}],footings:[]};
+ return {model,result};
+}
+test('independent global wrench reconstructs skew plate pressure, wall force and shared support reactions',async()=>{
+ const {reviewGlobalWrench}=await import('../../dist/core/structural/global-wrench-review.js');
+ const {model,result}=wrenchFixture(),w=reviewGlobalWrench(model,result);
+ for(const [a,b] of [[w.appliedForceN,[11,-8,-94]],[w.appliedMomentNm,[-269/3,694/3,-25]],[w.reactionForceN,[-11,8,94]]])a.forEach((v,i)=>near(v,b[i],1e-10));
+ assert.ok(w.relativeForceError<1e-12&&w.relativeMomentError<1e-12);
+ for(const mutate of [q=>q.result.frameNodes[0].reaction[0]+=1,q=>q.result.frameNodes[0].reaction[3]+=1,q=>q.result.surfaces[0].nodes[1].position[0]+=.1,q=>q.result.surfaces[0].connections=[],q=>q.result.surfaces.pop(),q=>q.result.surfaces[0].nodes[0].localResidual[2]+=1]){
+  const q=wrenchFixture();mutate(q);assert.throws(()=>reviewGlobalWrench(q.model,q.result),/Independent global wrench/);
+ }
+});
