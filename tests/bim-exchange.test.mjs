@@ -193,3 +193,30 @@ test('BCF receiving validates more than one command batch before publishing to t
   await assert.rejects(()=>prepareBIMBCFImport(make(500),project),/500/);
   assert.deepEqual(project,original);
 });
+
+test('native STEP reopens large canonical X2 text with supplementary characters and escaped quotes twice',()=>{
+  const p=createBimProject({id:'SYNTHETIC-MEMORY',name:"Public O'Brien",floorCount:1,width:32,depth:24});
+  p.bim.issues=Array.from({length:2},(_,i)=>({id:'I'+i,title:'Public 📐',createdAt:date,
+    comments:Array.from({length:160},(_,j)=>({id:'C'+j,createdAt:date,text:"公开 O'Brien 📐".repeat(240)}))}));
+  const model=normalizeBuildingProject(p),ifc=exportBIMIFC(model,options);
+  assert(Buffer.byteLength(ifc)>4000000);
+  assert(ifc.includes("Public O''Brien"));
+  for(let i=0;i<2;i++){
+    const checked=importBIMIFC(ifc);
+    assert.equal(checked.validation.status,'passed');
+    assert.deepEqual(checked.project,model);
+  }
+});
+test('native STEP rejects broken long X2 payloads and unterminated quoted text',()=>{
+  const p=fixture();
+  p.bim.issues[0].comments=[{id:'U',author:'A',text:"\uFEFF'📐文".repeat(760),createdAt:date}];
+  const model=normalizeBuildingProject(p),text=exportBIMIFC(model,options);
+  assert.deepEqual(importBIMIFC(text).project,model);
+  const index=text.indexOf('\\X2\\',text.indexOf("'CanonicalProject'"));
+  assert(index>0);
+  for(const corrupted of [text.slice(0,index+4)+'Q'+text.slice(index+5),
+    text.slice(0,index+4)+text.slice(index+5),text.slice(0,index+5)+'\nENDSEC;\nEND-ISO-10303-21;']){
+    const bad=importBIMIFC(corrupted);
+    assert.equal(bad.validation.status,'rejected');assert.equal(bad.project,null);
+  }
+});

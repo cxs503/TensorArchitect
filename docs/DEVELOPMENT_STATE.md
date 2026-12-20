@@ -716,3 +716,7 @@ Candidate run 49925541220: platform-plan schema/map and all 14 planning tests pa
 
 - WP-004/WP-015: explicit input-path unit map for the existing single-room horizontal finish production task, limited to floor/ceiling offsets, evidence text, exclusion arrays and clear-height requirement. No expansion of geometry support or engineering eligibility.
 - Public synthetic regression: original new regression failed (0/1) on missing path mapping; repaired targeted suite passed 12/12 with Node 22.16.0; 12 parameter bindings, missing and wrong units refused, unsupported selection/identity/rate paths remain unmapped, stale model rejected and synthetic revision repriced. Plan check and render check passed locally (not PR scope or exact GitHub CI). Evidence: `docs/work-packages/WP-004/horizontal-finish-parameter-units-20261219.json`. Require exact PR/main CI before merge/release. No client receiving or deployment claimed.
+
+## IFC long-string memory and exact reopen (2026-12-20)
+
+Integration #527, WP-006. Preserve the existing native project and geometry roundtrip. The parser now scans quoted spans and decodes X2 in bounded UTF-16 chunks. Paired public sample peak resident memory and the reproducible benchmark are in docs/work-packages/WP-006/ifc-string-reopen-20261220.json. File and entity limits remain unchanged. Browser workload stability and customer acceptance require separate evidence.

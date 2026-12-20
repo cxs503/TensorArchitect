@@ -266,7 +266,15 @@ function stepString(text){
   if(text.includes('\\')){
     const hex=text.slice(4,-4);
     if(text.length<8||!text.startsWith('\\X2\\')||!text.endsWith('\\X0\\')||hex.length%4!==0||/[^0-9A-Fa-f]/.test(hex))throw new TypeError('不支持此 IFC STEP 字符编码；只接受本平台 UTF-16 X2 导出。');
-    let result='';for(let i=0;i<hex.length;i+=4)result+=String.fromCharCode(parseInt(hex.slice(i,i+4),16));return result;
+    // Keep raw UTF-16 units (BOM, lone surrogates, and split pairs included).
+    // Avoid retaining one concatenation node per character in large properties.
+    const chunks=[],units=new Uint16Array(Math.min(4096,hex.length/4));
+    for(let offset=0;offset<hex.length;){
+      const size=Math.min(units.length,(hex.length-offset)/4);
+      for(let i=0;i<size;i++,offset+=4)units[i]=parseInt(hex.slice(offset,offset+4),16);
+      chunks.push(String.fromCharCode(...units.subarray(0,size)));
+    }
+    return chunks.join('');
   }
   return text;
 }
@@ -286,7 +294,18 @@ function parseNativeSTEP(text){
     if(c==='$'||c==='*'){at++;return {token:c};}
     if(c==='(')return list(depth);
     if(c==='#'){at++;const m=source.slice(at).match(/^[1-9][0-9]*/);if(!m)throw new TypeError('IFC 引用无效。');at+=m[0].length;return {ref:Number(m[0])};}
-    if(c==="'"){at++;let out='';for(;;){if(at>=source.length)throw new TypeError('IFC 字符串未闭合。');const k=source[at++];if(k==="'"){if(source[at]==="'"){at++;out+="'";}else break;}else out+=k;}return stepString(out);}
+    if(c==="'"){
+      const begin=++at;
+      let escaped=false;
+      for(;;){
+        const quote=source.indexOf("'",at);
+        if(quote<0)throw new TypeError('IFC 字符串未闭合。');
+        at=quote+1;
+        if(source[at]==="'"){escaped=true;at++;continue;}
+        const payload=source.slice(begin,quote);
+        return stepString(escaped?payload.replace(/''/g,"'"):payload);
+      }
+    }
     if(c==='.'){
       const m=source.slice(at).match(/^\.[A-Za-z][A-Za-z0-9_]*\./);if(m){at+=m[0].length;return {enum:m[0].toUpperCase()};}
     }
