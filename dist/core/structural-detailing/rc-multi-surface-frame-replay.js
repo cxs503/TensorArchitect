@@ -146,3 +146,75 @@ export async function verifyRcSettlementMotionReference(pkg,expected){
  if(file.name!=='rc-settlement-motion-reference.csv'||file.content!==rcSettlementMotionCSV(report)||file.bytes!==utf8.encode(file.content).length||file.sha256!==await sha256(file.content))fail('RC settlement CSV mismatch');
  return {rcMotionSHA256,fileCount:1,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }
+
+/** Complete per-object review ledger; never a design or quantity release. */
+function settlementCoverageRows(report){
+ const fail=m=>{throw new RangeError('Settlement review: '+m);};
+ const key=(a,b)=>JSON.stringify([a,b]);
+ const cases=new Map(),coverage=new Map(),records=new Map(),rosters=new Map();
+ for(const c of report.cases){
+  if(cases.has(c.caseId))fail('duplicate case');
+  if(!['incomplete-settlement-motion-input','fixed-base-motion-sensitivity-only'].includes(c.status))fail('unknown case status');
+  cases.set(c.caseId,c);rosters.set(c.caseId,new Map());
+ }
+ if(!cases.size)fail('empty cases');
+ for(const c of report.coverage){
+  const k=key(c.caseId,c.memberId),roster=rosters.get(c.caseId);
+  if(!roster||coverage.has(k))fail('unknown case or duplicate coverage');
+  coverage.set(k,c);roster.set(c.memberId,c.objectId);records.set(k,[]);
+ }
+ const first=rosters.values().next().value;
+ if(!first.size||[...rosters.values()].some(r=>r.size!==first.size||[...first].some(([id,obj])=>r.get(id)!==obj)))fail('incomplete or inconsistent case roster');
+ for(const a of report.records){
+  const k=key(a.caseId,a.memberId),c=coverage.get(k);
+  if(!c||a.objectId!==c.objectId)fail('orphan or mismatched record');
+  records.get(k).push(a);
+ }
+ const summary={objectCases:coverage.size,actionRecords:report.records.length,missingMotion:0,missingSection:0,unprovenObjectCases:0,witnessedObjectCases:0};
+ const output=[];
+ for(const [k,c] of coverage){
+  const a=records.get(k),s=cases.get(c.caseId),missingMotion=s.status==='incomplete-settlement-motion-input';
+  const missingSection=missingMotion?c.missingSectionMapping===true:c.status==='missing-explicit-section-mapping';
+  if(missingMotion!== (c.status==='missing-settlement-motion')||a.length!==c.actionCount)fail('case status or action count mismatch');
+  let unproven=null,maxResidual=null,sectionSHA256=null,bindingSHA256=null;
+  if(missingMotion||missingSection){
+   if(a.length||(!missingMotion&&c.status!=='missing-explicit-section-mapping'))fail('blocked row has actions');
+  }else{
+   if(a.length!==4||!c.binding||!c.bindingSHA256||!c.binding.sectionSHA256)fail('missing complete action set or binding');
+   const seen=new Set();
+   unproven=0;maxResidual=0;sectionSHA256=c.binding.sectionSHA256;bindingSHA256=c.bindingSHA256;
+   for(const v of a){
+    const station=key(v.state,v.station),check=v.sectionalCheck;
+    if(!['zero-motion','settled-motion'].includes(v.state)||!['end-i','end-j'].includes(v.station)||seen.has(station))fail('duplicate or unknown action station');
+    seen.add(station);
+    if(v.bindingSHA256!==bindingSHA256||v.sectionSHA256!==sectionSHA256||v.resultSHA256!==(v.state==='zero-motion'?c.binding.baseSHA256:c.binding.shiftSHA256))fail('action binding mismatch');
+    if(typeof check?.converged!=='boolean'||!Number.isFinite(check.maxScaledResidual)||check.maxScaledResidual<0||(check.converged&&check.maxScaledResidual>1e-8))fail('invalid equilibrium witness');
+    if(!check.converged)unproven++;
+    maxResidual=Math.max(maxResidual,check.maxScaledResidual);
+   }
+   if(c.unproven!==unproven||c.status!==(unproven?'section-equilibrium-not-demonstrated':'discrete-sensitivity-witnesses'))fail('witness status mismatch');
+   if(unproven)summary.unprovenObjectCases++;else summary.witnessedObjectCases++;
+  }
+  if(missingMotion)summary.missingMotion++;
+  if(missingSection)summary.missingSection++;
+  output.push({caseId:c.caseId,memberId:c.memberId,objectId:c.objectId,status:c.status,missingMotion,missingSection,actionCount:a.length,unproven,maxResidual,sectionSHA256,bindingSHA256,caseBindingSHA256:s.bindingSHA256});
+ }
+ return {summary,rows:output};
+}
+export async function buildRcSettlementReviewReference(pkg,expected){
+ checkJSON(pkg);checkJSON(expected);[pkg,expected]=[pkg,expected].map(v=>structuredClone(v));
+ await verifyRcSettlementMotionReference(pkg,expected);
+ const r=pkg.report,{summary,rows}=settlementCoverageRows(r),{sha256,utf8}=await import('../production-data.js');
+ const keys=['caseId','memberId','objectId','status','missingMotion','missingSection','actionCount','unproven','maxResidual','sectionSHA256','bindingSHA256','caseBindingSHA256'];
+ const header=['sourceRevision','sourceModelSHA256','rcMotionSHA256',...keys];
+ const content=csv([header,...rows.map(v=>[r.sourceRevision,r.sourceModelSHA256,pkg.rcMotionSHA256,...keys.map(k=>v[k])])]);
+ const report={format:'tensorarchitect-rc-settlement-review-reference',schemaVersion:1,sourceRevision:r.sourceRevision,sourceModelSHA256:r.sourceModelSHA256,motionSHA256:r.motionSHA256,rcMotionSHA256:pkg.rcMotionSHA256,summary,rows,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,quantityRelease:false,limitations:['Review index for fixed-base quasi-permanent settlement sensitivity only. Missing counts overlap. Blank residuals on blocked rows are not zeros. See the paired actions CSV for discrete simultaneous demands. Not capacity, full-length design, quantities or formal calculation-book approval.']};
+ const files=[pkg.file,{name:'rc-settlement-coverage.csv',content,bytes:utf8.encode(content).length,sha256:await sha256(content)}];
+ const payload={report,files};return {...payload,reviewSHA256:await hashJSON(payload)};
+}
+export async function verifyRcSettlementReviewReference(review,pkg,expected){
+ checkJSON(review);checkJSON(expected);[review,expected]=[review,expected].map(v=>structuredClone(v));
+ const fresh=await buildRcSettlementReviewReference(pkg,expected);
+ if(review.reviewSHA256!==expected.reviewSHA256||await hashJSON(review)!==await hashJSON(fresh))fail('Stale or mismatched RC settlement review');
+ return {reviewSHA256:fresh.reviewSHA256,fileCount:fresh.files.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
