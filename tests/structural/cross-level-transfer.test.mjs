@@ -137,6 +137,40 @@ function runSourceMappingChecks(build,ok){
 }
 test('source wall full-pair mapping proposals and declared geometry reviews',()=>runSourceMappingChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
 
+
+function runSourceProjectionChecks(build,ok){
+  const levels=[{id:'lower',buildingId:'synthetic',elevation:-5,height:5},{id:'upper',buildingId:'synthetic',elevation:0,height:2}];
+  const upper={objectId:'deck',levelId:'upper',category:'slab',phase:'new',dependencySHA256:'deck-v1',boundsM:{min:[0,0,0],max:[6,2,.2]}};
+  const frame={id:'source-frame',levelId:'lower',elevationM:-5,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const f=(id,a,b,y)=>({id,source:'Independent synthetic line '+id,startM:[a,y],endM:[b,y]});
+  const pair={id:'pair',frameId:frame.id,sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[f('a',0,6,0)],sideB:[f('b',1,3,1),f('c',4,6,1)]};
+  const packet={projectSHA256:'v1',unmappedWallFaces:{projectSHA256:'v1',frames:[frame],pairs:[pair]}};
+  const row=(o=upper,p=packet,rev='v1')=>build(levels,[o],rev,p).rows.find(r=>r.upperId==='deck');
+  const check=r=>r.sourceWallProjectionChecks?.[0];
+  let independent=0;for(let x=.25;x<6;x+=.5)for(let y=.25;y<2;y+=.5)if(y<1&&((x>1&&x<3)||x>4))independent+=.25;
+  const first=row();
+  ok(independent===4&&check(first)?.intersectionM2===independent&&check(first).status==='overlap-geometry-only','independent full overlap');
+  const shifted={...upper,dependencySHA256:'deck-v2',boundsM:{min:[10,0,0],max:[16,2,.2]}};
+  const next={...packet,projectSHA256:'v2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'v2'}};
+  const disjoint=row(shifted,next,'v2');
+  ok(check(disjoint)?.status==='no-positive-area-overlap'&&check(disjoint).intersectionM2===0,'translated footprint explicit zero');
+  ok(disjoint.sourceWallCandidates.length===0&&disjoint.sourceOnlyUnionM2===null,'no inferred support or altered legacy unknown union');
+  const touching=row({...upper,boundsM:{min:[6,0,0],max:[8,2,.2]}});
+  ok(check(touching)?.status==='no-positive-area-overlap'&&check(touching).intersectionM2===0,'edge touching not positive overlap');
+  const unknown=row({...upper,boundsM:null});
+  ok(check(unknown)?.status==='upper-footprint-unavailable'&&check(unknown).intersectionM2===null&&unknown.sourceWallCoverageIncomplete,'unknown not zero');
+  ok([first,disjoint,touching,unknown].every(r=>r.sourceWallProjectionChecks.every(c=>!c.solverEligible&&!c.physicalTransferVerified)),'geometry never grants support');
+  const noSources=row(upper,{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[]}});
+  ok(noSources.sourceWallProjectionChecks.length===0,'no source is distinct from tested zero');
+  const rejects=(fn,label)=>{let threw=false;try{fn()}catch{threw=true}ok(threw,label)};
+  rejects(()=>row(shifted,packet,'v2'),'stale projection packet');
+  const changedPair=p=>({...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[p]}});
+  rejects(()=>row(upper,changedPair({...pair,sideB:[]})),'missing partner face');
+  rejects(()=>row(upper,changedPair({...pair,sideB:[f('d',7,8,1)]})),'disjoint partner intervals');
+  return {independentOverlapM2:independent,translatedOverlapM2:check(disjoint).intersectionM2,touchingOverlapM2:check(touching).intersectionM2,unknownOverlapM2:check(unknown).intersectionM2};
+}
+test('source wall projection: disjoint, unknown and missing partner are distinct',()=>runSourceProjectionChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
 import {reviewCoupledJointBalance} from '../../dist/core/structural/coupled-joint-balance.js';
 import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
 import {hashJSON} from '../../dist/core/production-data.js';
