@@ -59,3 +59,30 @@ export async function buildRoomTerminalElectricalDuty(raw){
  return {...report,terminalCSV:csv([['projectSHA256','electricalInputSHA256',...cols],...out.map(r=>[association.projectSHA256,association.electricalInputSHA256,...cols.map(k=>safe(r[k]))])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
 }
 export async function verifyRoomTerminalElectricalDuty(raw,receipt){checkJSON(receipt);const current=await buildRoomTerminalElectricalDuty(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered electrical duty');return current;}
+
+// Portable specialist archive for the integration owner's existing roomCoordination.
+// A solved load-flow is not evidence of a passing fault/thermal screen.
+import {json,sha256,utf8,validateFileNames} from '../production-data.js';
+import {createProductionSheets,exportProductionSheetDXF} from '../production-drawings.js';
+const electricalArchivePrefix='room-coordination/terminal-electrical/';
+export async function buildRoomTerminalElectricalDelivery(raw){
+ checkJSON(raw);const input=structuredClone(raw),r=await buildRoomTerminalElectricalDuty(input),radial=r.radial,rr=radial?.results??null;
+ const files=[],tables=[];
+ const add=(name,content,mime='application/json')=>files.push({name:electricalArchivePrefix+name,content,mime});
+ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
+ const table=(name,columns,records)=>add(name,csv([columns,...records.map(row=>columns.map(k=>safe(row[k])))]),'text/csv');
+ add('input.json',json(input));add('electrical-duty.json',r.calculationJSON);add('terminal.csv',r.terminalCSV,'text/csv');
+ table('load-ledger.csv',['nodeId','realPowerW','reactivePowerVar','backgroundSource','status'],r.ledger);
+ if(radial){
+  if(rr.association.projectSHA256!==r.association.projectSHA256||rr.association.inputSHA256!==await hashJSON(input.radialInput))throw new RangeError('mixed electrical delivery dependency');
+  for(const t of radial.tables){const name='tables/'+t.id+'.csv';table(name,t.columns.map(c=>c.key),t.rows);tables.push({file:electricalArchivePrefix+name,id:t.id,title:t.title,columns:t.columns});}
+  const sheets=createProductionSheets(radial,{projectName:input.openingInput.project.name,discipline:'electrical',taskId:'room-terminal-electrical',revision:1,inputSHA256:rr.association.inputSHA256});
+  for(const [i,s] of sheets.entries())if(s.sourceReferences.some(v=>v.diagramId?.startsWith('radial-route-')))add('route-'+(i+1)+'.dxf',exportProductionSheetDXF(s),'application/dxf');
+ }
+ add('tables-index.json',json(tables));
+ const manifest={schema:'tensorarchitect.room-terminal-electrical-delivery/1',association:r.association,coverage:r.coverage,status:!rr?'blocked-network':rr.allDeclaredChecksPassed?'replayed-checks-passed-not-approved':'replayed-checks-not-demonstrated',blockedSpaceIds:r.rows.filter(v=>v.status==='blocked').map(v=>v.spaceId),unmatchedNodeIds:r.ledger.filter(v=>v.status!=='matched').map(v=>v.nodeId),normalStatus:rr?.normal.status??null,backupDutyStatus:rr?.duty.status??null,allDeclaredChecksPassed:rr?.allDeclaredChecksPassed??null,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Replayed candidate results, not approved equipment or construction drawings. No network tables or route sheets when the load ledger is blocked; unknown is not zero. Normal load, fault/backup and thermal duty statuses remain distinct. DXF is a carrier reference view, not installed cable geometry. No single-phase, startup, harmonics or whole-building acceptance.']};
+ add('index.json',json(manifest));validateFileNames(files);return {manifest,files};
+}
+export async function verifyRoomTerminalElectricalDelivery(raw,receipt){
+ checkJSON(receipt);const current=await buildRoomTerminalElectricalDelivery(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered electrical delivery');return current;
+}

@@ -1,0 +1,101 @@
+{
+  "scope": "Public synthetic two-floor fixture only; WP-014 REQ-018/032 SCN-003/008. Specialist archive for owner registration, no shared edits or approval.",
+  "fixedMain": "74abf98dcd423707d15b728883552d34d567079a",
+  "previousHead": "80013a1cd1804c12e218907005325b6d19345ca2",
+  "previousRun": 50623283167,
+  "sourceArchive": {
+    "id": 17365945098,
+    "sha256": "40b1c7bb81f86b4616409ae598ee73b9e763d879cdd7802b0f8419fb41e4d027",
+    "outerAndInnerCRC": "pass",
+    "originalRuntimeBlobs": {
+      "dist/core/electrical/room-terminal-electrical-duty.js": "ffcc1bec8449e9a928c0ba73bfe93de26f97797b",
+      "dist/core/electrical/radial-load-route-delivery.js": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+      "dist/core/hvac/room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e"
+    }
+  },
+  "localExecution": {
+    "node": "22.16.0",
+    "scope": "Isolated registered test addition, copied existing fixture definitions, actual recovered runtime; not complete registered suite, root or plan checks.",
+    "command": "node --test --test-name-pattern='terminal electrical archive' tests/electrical/archive-local-fixture.mjs",
+    "testCount": 1,
+    "passed": 1,
+    "failed": 0,
+    "testDurationMs": 410.654346,
+    "totalDurationMs": 604.637777,
+    "sourceAppendBytes": 3482,
+    "testAppendBytes": 4855,
+    "localNewSourceBlob": "9e10c6da77f56ea2c0c651cb760a4eabc5a3197b",
+    "localTestAppendBlob": "80902eca4f2fc00f7128cf39fab7c311e2e01c22"
+  },
+  "reproduce": "node --test --test-name-pattern='terminal electrical archive' tests/electrical/radial-load-route-delivery.test.mjs",
+  "results": {
+    "before": {
+      "status": "replayed-checks-not-demonstrated",
+      "normal": "pass-given-inputs",
+      "backup": "incomplete-or-not-demonstrated",
+      "files": 17,
+      "bytesExcludingIndex": 196078,
+      "powerW": 12030.42163241467,
+      "lossW": 30.421632414675457,
+      "balanceW": -6.30961949354969e-12
+    },
+    "declared35MM2": {
+      "status": "replayed-checks-passed-not-approved",
+      "approved": false,
+      "scope": "Independent declared conductor screening, no inferred physical cable selection or verified impedance reassessment."
+    },
+    "blocked": {
+      "status": "blocked-network",
+      "files": 6,
+      "spaces": [
+        "L01-R"
+      ],
+      "nodes": [
+        "a"
+      ],
+      "networkTablesAndDXFWithheld": true
+    },
+    "after": {
+      "status": "replayed-checks-not-demonstrated",
+      "files": 17,
+      "bytesExcludingIndex": 196088,
+      "powerW": 13033.567596055434,
+      "lossW": 33.56759605544318,
+      "balanceW": -8.704148513061227e-12
+    },
+    "hashesVerified": true,
+    "unchangedOtherRoom": true,
+    "mixedProjectRejected": true,
+    "staleTamperMissingRejected": true
+  },
+  "independentPythonComplexIteration": {
+    "method": "E=400/sqrt(3); ib=conj(7000/3/vb), ia=conj(Pa/3/va)+ib; va=E-(0.02+0.002j)*ia, vb=va-(0.04+0.002j)*ib; iterate to 1e-12 V; loss=3*(0.02*abs(ia)^2+0.04*abs(ib)^2)",
+    "cases": [
+      {
+        "PaW": 5000,
+        "V_a": 399.3984713015354,
+        "V_b": 398.69618061242386,
+        "I_source": 17.364418272807907,
+        "I_b": 10.136670680214296,
+        "lossW": 30.421632414675447,
+        "iterations": 6
+      },
+      {
+        "PaW": 6000,
+        "V_a": 399.34831321462735,
+        "V_b": 398.6459340061668,
+        "I_source": 18.81233481594414,
+        "I_b": 10.137948338549622,
+        "lossW": 33.56759605544317,
+        "iterations": 6
+      }
+    ]
+  },
+  "handoff": {
+    "entry": "buildRoomTerminalElectricalDelivery(raw)",
+    "verify": "verifyRoomTerminalElectricalDelivery(raw,receipt)",
+    "input": "Existing openingInput, radialInput, bindings, backgroundLoads; exact same openingInput digest and project/condition as room installation delivery. W, var, V, A, m, mm2; sourced explicit values.",
+    "archivePrefix": "room-coordination/terminal-electrical/",
+    "status": "Owner must register in shared production workflow and bind archive versions; reference DXF, not installed wiring or construction acceptance."
+  }
+}
