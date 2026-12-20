@@ -78,15 +78,26 @@ export async function buildRcSettlementMotionReference(motion,expected,condition
  if(4*mapping.length*motion.report.cases.length>512)fail('Settlement station budget exceeded');
  for(const c of motion.report.cases){
   if(await hashJSON(c.binding)!==c.bindingSHA256||c.binding.sourceRevision!==motion.report.sourceRevision||c.binding.sourceModelSHA256!==motion.report.sourceModelSHA256||c.binding.combinationSHA256!==expected.combinationSHA256||c.binding.settlementSHA256!==expected.settlementSHA256)fail('Stale settlement case binding');
+  // Keep the entire source-bound member roster even when no motion solve is possible.
+  const inventory=rows(c.binding.memberInventory,'Settlement source member inventory (rebuild older motion package)',10000);
+  unique(inventory.map(v=>id(v.memberId)),'Settlement inventory member IDs');
+  unique(inventory.map(v=>id(v.objectId)),'Settlement inventory object IDs');
+  for(const v of inventory){plain(v,['memberId','objectId','sectionId','materialId'],'Settlement inventory member');id(v.sectionId);id(v.materialId);}
+  const inventoryById=new Map(inventory.map(v=>[v.memberId,v]));
+  for(const m of mapping){
+   const v=inventoryById.get(m.memberId);
+   if(!v||v.objectId!==m.objectId||v.sectionId!==m.sectionId||v.materialId!==m.materialId)fail('Settlement inventory member/object/section/material identity mismatch');
+  }
   if(c.status==='incomplete-settlement-motion-input'){
    cases.push({caseId:c.caseId,status:c.status,bindingSHA256:c.bindingSHA256});
-   for(const m of mapping)coverage.push({caseId:c.caseId,memberId:m.memberId,objectId:m.objectId,status:'missing-settlement-motion',actionCount:0});
+   for(const v of inventory)coverage.push({caseId:c.caseId,memberId:v.memberId,objectId:v.objectId,status:'missing-settlement-motion',actionCount:0,missingSectionMapping:!byId.has(v.memberId)});
    continue;
   }
   if(c.status!=='fixed-base-motion-sensitivity-only')fail('Unknown settlement motion status');
   const [baseline,shifted]=await Promise.all([solveMultiSurfaceFramePrescribedMotion(c.zeroRequest),solveMultiSurfaceFramePrescribedMotion(c.motionRequest)]);
   if(await hashJSON(baseline)!==await hashJSON(c.baseline)||await hashJSON(shifted)!==await hashJSON(c.shifted))fail('Stale or mismatched fresh settlement replay');
   const f=c.zeroRequest.model.frame,actual=new Map(f.members.map(m=>[m.id,m]));
+  if(await hashJSON(inventory)!==await hashJSON(f.members.map(v=>({memberId:v.id,objectId:v.objectId,sectionId:v.sectionId,materialId:v.materialId}))))fail('Settlement source member inventory mismatch');
   if(mapping.some(m=>!actual.has(m.memberId)))fail('Unknown settlement member mapping');
   const baseMap=new Map(baseline.frameMembers.map(m=>[m.id,m])),shiftMap=new Map(shifted.frameMembers.map(m=>[m.id,m]));
   const baseSHA256=await hashJSON(baseline),shiftSHA256=await hashJSON(shifted);
