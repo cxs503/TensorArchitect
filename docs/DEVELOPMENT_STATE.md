@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Independent native witnesses for repeated area text (2026-12-20)
+
+WP-001/007/016. Integration #520 at a06734563cdaa8660773cb4af623ccbf7a88725b. Push run 50568916954, job 156036293891 step 14 and a local replay both rejected the revised shared-wall delivery. The two distinct labels both contain 20.00 m². Their raw conflicts remain visible. The delivery crosscheck requires independent native paths, strict interior anchors, separated simple rings, exact area crosschecks and the usual model, source, quantity and revision replay. Six more negative cases exercise the evidence. No proxy geometry, acceptance or private data. The shared-wall test and 57 source-index checks passed locally. Full DXF discovery had two missing IfcOpenShell wrapper import errors. Check exact CI before integrating. External receiver edits and professional approvals remain outstanding.
+
 ## Restore pinned native DWG receiving prerequisites (2026-12-19)
 
 WP-001/009, REQ-035/034, SCN-013/015; integration #496; fixed base 4a4f8d9bda3fb273f311fcbad24a80b549423d37. Main push run 50471025017 failed verify step 13 in two actual native receiving regressions: Node ERR_MODULE_NOT_FOUND for dist/vendor/native-dwg/native-dwg-engine.js. The pinned runtime restore was previously called by release.mjs after the receiving regressions. Add the existing npm run assets:restore:native command before the validator, not a replacement test or a change to the runtime pin, checksum checks, source, geometry tolerances, or publication policy. Retain the original failed log, require fresh exact-source CI; no local native replay or customer CAD acceptance claimed. No private project data or deployment. Next verify the exact PR and main CI, including both actual WASM readbacks and existing negative tests.

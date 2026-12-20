@@ -577,6 +577,34 @@ const [m,i,e]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(
                     self.assertTrue(joint_revision['sourceReplay']['drawingReplayVerified'])
                     self.assertFalse(joint_revision['engineeringApproved'])
                     self.assertEqual(len(joint_revision['planarCrosscheck']['checkedObjects']),8)
+                    # Both native labels still say 20.00 m². Check the independent
+                    # association evidence and keep the original conflicts visible.
+                    room_check=joint_revision['planarCrosscheck']['roomCrosscheck']
+                    proofs=room_check['repeatedAreaWitnesses']
+                    self.assertFalse(room_check['quantityEligible'])
+                    self.assertEqual({v['roomId']:v['handlePath'] for v in proofs},
+                                     {f'R{i}':handle(labels[i][0]) for i in range(2)})
+                    for v in proofs:
+                        close(v['areaM2'],20)
+                        self.assertEqual(v['rawConflicts'][0]['code'],'duplicate-area-label-text')
+                    proof_spec=importlib.util.spec_from_file_location('room_proof',CLI.with_name('review-projected-cad-room-batch.py'))
+                    proof_gate=importlib.util.module_from_spec(proof_spec)
+                    proof_spec.loader.exec_module(proof_gate)
+                    recovered=proof_gate.replay(revised_batch,sha(revised_batch))
+                    self.assertEqual(recovered['summary']['isolated'],2)
+                    for defect in ('reused-handle','wrong-room','second-conflict','overlap','bad-area','outside'):
+                        broken=copy.deepcopy(recovered)
+                        bindings=[b for b in broken['sourceBindings'] if 'labelId' in b]
+                        if defect=='reused-handle': bindings[0]['handlePath']=bindings[1]['handlePath']
+                        if defect=='wrong-room': bindings[0]['roomId']=bindings[1]['roomId']
+                        if defect=='second-conflict': broken['labels'][0]['conflicts'].append({'code':'area-disagreement'})
+                        if defect=='overlap':
+                            for xy in broken['rooms'][1]['boundaryRecovery']['boundary']['vertices']: xy[0]-=.3
+                        if defect=='bad-area': broken['rooms'][0]['boundaryAreaM2']+=.001
+                        if defect=='outside':
+                            bindings[0]['anchorM']=broken['labels'][0]['point']=broken['rooms'][0]['boundaryRecovery']['seedM']=[-1.,2.]
+                        with self.assertRaisesRegex(ValueError,'Unresolved recovered room'):
+                            proof_gate.repeated_area_witnesses(broken)
                     report=joint_revision['nativeDWG']
                     checked=report['independentDXFReadback']
                     self.assertEqual(len(checked),6)

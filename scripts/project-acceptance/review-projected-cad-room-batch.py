@@ -272,6 +272,82 @@ def pinned_json(path, expected):
     return data
 
 
+def repeated_area_witnesses(result):
+    """Verify unambiguous native labels for the delivery comparison only.
+
+    Preserve the raw index's conflict. Require distinct native text entities,
+    strict interior placement and independently measured, separated rooms.
+    Unsupported shapes or any additional conflict stay unresolved.
+    """
+    def check(condition):
+        if not condition:
+            raise ValueError("Unresolved recovered room or area evidence")
+
+    rooms = {room["roomId"]: room for room in result["rooms"]}
+    labels = result["labels"]
+    bindings = [b for b in result["sourceBindings"] if "labelId" in b]
+    by_label = {b["labelId"]: b for b in bindings}
+    receipts = {r["levelId"]: r for r in result["sourceReplayReceipts"]}
+    check(not result["excluded"] and not result["crossLevelSourceConflicts"])
+    check(len(labels) == len(rooms) == len(bindings) == len(by_label) == result["selectedRoomCount"])
+    check(len(set(a["labelId"] for a in labels)) == len(labels))
+    check({a["candidateRoomId"] for a in labels} == set(rooms))
+    check(sum(a["status"] == "reviewable-source-match" for a in labels) == result["summary"]["reviewable"])
+    paths, boxes, witnesses = set(), [], {}
+    for a in labels:
+        label_id = a["labelId"]
+        b = by_label.get(label_id)
+        rid = a["candidateRoomId"]
+        r = rooms[rid]
+        receipt = receipts.get(r["levelId"])
+        check(b and receipt and b["roomId"] == rid and b["text"] == a["text"] and
+              b["anchorM"] == a["point"] and b["levelId"] == r["levelId"] == a["levelId"] and
+              b["frameId"] == r["frameId"] == a["frameId"] == receipt["frameId"] and
+              b["sourceSHA256"] == receipt["sourceSHA256"] and
+              b["projectionEvidenceSHA256"] == receipt["projectionEvidenceSHA256"])
+        path = (b["sourceSHA256"], tuple(b["handlePath"]))
+        check(path[1] and path not in paths)
+        paths.add(path)
+        if a["status"] == "reviewable-source-match":
+            check(not a["conflicts"])
+            continue
+        peers = sorted(x["labelId"] for x in labels if
+                       (x["levelId"], x["frameId"], x["text"]) == (a["levelId"], a["frameId"], a["text"]))
+        check(len(peers) > 1 and a["status"] == "isolated-conflict" and
+              a["conflicts"] == [{"code": "duplicate-area-label-text", "labelIds": peers}])
+        check(r["boundaryValid"] and not r["sourceEvidenceIssues"] and
+              r["boundaryWitness"]["status"] == "complete-reviewable-geometry" and
+              r["boundaryRecovery"]["seedM"] == a["point"] and r["holeCount"] == 0)
+        boundary = r["boundaryRecovery"]["boundary"]
+        check(boundary["closed"] and not boundary.get("holes"))
+        ring = ring_points(boundary["vertices"])
+        box = [(min(v[k] for v in ring), max(v[k] for v in ring)) for k in range(2)]
+        for level, other in boxes:
+            if level == r["levelId"]:
+                check(any(hi + COMPARE_M < left or right + COMPARE_M < lo
+                          for (lo, hi), (left, right) in zip(box, other)))
+        boxes.append((r["levelId"], box))
+        x, y = a["point"]
+        inside = False
+        terms = []
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            cross = (x0 - x) * (y1 - y) - (y0 - y) * (x1 - x)
+            terms.append(cross)
+            if (min(x0, x1) - COMPARE_M <= x <= max(x0, x1) + COMPARE_M and
+                    min(y0, y1) - COMPARE_M <= y <= max(y0, y1) + COMPARE_M):
+                check(abs(cross) > COMPARE_M * math.hypot(x1 - x0, y1 - y0))
+            if (y0 > y) != (y1 > y) and (cross > 0) == (y1 > y0):
+                inside = not inside
+        area = abs(math.fsum(terms)) / 2
+        stated = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*m[²2]\s*", a["text"])
+        check(inside and stated and area > 0 and math.isfinite(area) and
+              abs(area - float(stated[1])) <= 1e-9 and abs(area - r["boundaryAreaM2"]) <= 1e-9)
+        witnesses[rid] = {"roomId": rid, "labelId": label_id, "handlePath": b["handlePath"],
+                          "anchorM": a["point"], "areaM2": area, "rawConflicts": a["conflicts"]}
+    check(len(witnesses) == result["summary"]["isolated"] and witnesses)
+    return witnesses
+
+
 def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
     """Check current admitted rooms against independently replayed raw source faces.
 
@@ -287,8 +363,9 @@ def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
             source_map["projectRevision"] != model["revision"]):
         raise ValueError("Current source replay/model revision binding mismatch")
     rooms = result["rooms"]
-    if not rooms or result["excluded"] or result["summary"]["reviewable"] != len(rooms):
+    if not rooms or result["excluded"]:
         raise ValueError("Unresolved recovered room or area evidence")
+    witnesses = (repeated_area_witnesses(result) if result["summary"]["reviewable"] != len(rooms) else {})
     authored = model["bim"]["authoring"]["rooms"]
     mapping = [m for m in source_map["mapping"] if m["category"] == "space"]
     by_room = {r["id"]: r for r in authored}
@@ -311,7 +388,7 @@ def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
                 abs(levels[level]["elevation"] - receipt["elevationM"]) > COMPARE_M or
                 room["sourceEvidenceStatus"] != "reviewable-source-evidence" or
                 recovery.get("status") != "candidate-only" or
-                len(labels) != 1 or labels[0]["status"] != "reviewable-source-match" or
+                len(labels) != 1 or (labels[0]["status"] != "reviewable-source-match" and rid not in witnesses) or
                 any(binding[k] != receipt[k] for k in
                     ("sourceSHA256", "projectionEvidenceSHA256", "unitEvidenceSHA256"))):
             raise ValueError("Recovered room source/level/label mismatch: " + rid)
@@ -329,6 +406,7 @@ def verify_delivered_rooms(result, model_path, model_sha, map_path, map_sha):
             "projectId": model["id"], "projectRevision": model["revision"],
             "selectionPlanSHA256": result["selectionPlanSHA256"], "rooms": checked,
             "comparisonToleranceM": COMPARE_M, "engineeringApproved": False,
+            "repeatedAreaWitnesses": list(witnesses.values()),
             "quantityEligible": False,
             "scope": "Current admitted explicit-profile room geometry only; derived boundary/hole inputs, retained history, walls, openings and professional approval are outside scope."}
 

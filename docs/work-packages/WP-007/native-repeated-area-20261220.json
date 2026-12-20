@@ -1,0 +1,20 @@
+{
+  "base": "a06734563cdaa8660773cb4af623ccbf7a88725b",
+  "issue": 520,
+  "originalFailure": {"run": 50568916954, "job": 156036293891, "line":574, "message":"Unresolved recovered room or area evidence", "localReproduction":true},
+  "scope": "Public synthetic DXF and explicitly selected native text. Repeated area text only when the existing geometry proof and independent source binding are both available. Raw duplicate conflicts preserved.",
+  "commands": [
+    "python3 -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs"
+  ],
+  "local": {
+    "rawRevised": {"rooms":2,"boundaryAreasM2":[20,20],"isolated":2,"conflict":"duplicate-area-label-text"},
+    "after": {"sharedWallTestPassed":true,"originalAndRevisedNativeSheetsPerRevision":6,"maximumIndependentScalarError":4.5474735088646412e-13,"newNegativeChecks":["reused-handle","wrong-room","second-conflict","overlap","bad-area","outside"]},
+    "sourceIndex": {"passed":57,"failed":0},
+    "discovery": {"passed":208,"errors":2,"importErrors":["test_dxf_jamb_room_review","test_dxf_outlined_swing"],"reason":"Local IfcOpenShell wrapper unavailable. Require complete CI."},
+    "priorLocalAttempt": "Native conversion killed by SIGKILL during parallel compilation. Isolated retry reproduced the CI failure."
+  },
+  "independentProof": "Unique native label handles on pinned source and projection, strict interior, planar area within 1e-9 m², disjoint bounding boxes, no holes or other conflicts. Keep existing room and drawing replay checks.",
+  "engineeringApproved":false,
+  "readyForConstruction":false
+}
