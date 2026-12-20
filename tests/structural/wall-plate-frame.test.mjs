@@ -461,6 +461,25 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,stale,sources,members),/Stale engineering conditions/);
  const wrong=structuredClone(members);wrong[0].section.widthMm+=1;
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,wrong),/gross rectangular geometry/);
+ // Reuse the real current reviewed BIM solve in the building calculation book.
+ const packet={review,conditions,geometrySources:sources,
+   rcReview:{expectedCombinationResultSHA256:coupled.combinationResultSHA256,members:members.slice(0,1)}};
+ const bookReport=await buildBuildingReview(workspace,packet);
+ const book=bookReport.calculationBook.rcBook;
+ assert.equal(book.combinationResultSHA256,coupled.combinationResultSHA256);
+ assert.deepEqual(book.replay.members[0].actions,replay.members[0].actions);
+ assert.equal(book.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,1);
+ assert.equal(book.coverage.filter(o=>o.status==='missing-section-mapping').length,15);
+ assert.ok(book.coverage.some(o=>o.status==='outside-frame-rc-scope'));
+ assert.equal(book.coverage.length,bookReport.structuralObjects.filter(o=>o.phase!=='demolished').length);
+ assert.equal(book.actionsCSV.trimEnd().split('\r\n').length,5);
+ assert.equal(book.coverageCSV.trimEnd().split('\r\n').length,book.coverage.length+1);
+ const {rcBookSHA256,...bookPayload}=book;
+ assert.equal(rcBookSHA256,await hashJSON(bookPayload));
+ assert.equal(book.quantityRelease,false);
+ assert.equal(book.regulatoryComplianceChecked,false);
+ await assert.rejects(()=>buildBuildingReview(workspace,{...packet,rcReview:{...packet.rcReview,expectedCombinationResultSHA256:'0'.repeat(64)}}),/Stale or absent building RC/);
+ await assert.rejects(()=>buildBuildingReview(workspace,{rcReview:packet.rcReview}),/requires current coupled solve/);
  // Reuse the same actual BIM and RC replay rather than re-creating a solver fixture.
  const {runReviewedFloorCoupledHoopsFromConditions}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
  const hoopReview={expectedReplaySHA256:out.replaySHA256,members:replay.members.map(m=>({
