@@ -77,7 +77,74 @@ def native_sheets(directory, manifest):
     return receipts
 
 
-def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, pairs):
+def compare_native_dxf(source, back):
+    """Independent ezdxf parser; match actual geometry and object tags, not handles."""
+    def records(path):
+        doc = ezdxf.readfile(path)
+        require(doc.header['$INSUNITS'] == 4 and not doc.audit().errors,
+                'DWG independent readback unit/audit failure')
+        groups = {}
+        for e in doc.modelspace():
+            kind = e.dxftype()
+            require(kind in ('LINE', 'TEXT') and e.has_xdata('TA_BIM'),
+                    'DWG independent readback unsupported/unlinked entity')
+            tags = tuple(sorted((t.code, t.value) for t in e.get_xdata('TA_BIM')))
+            if kind == 'LINE':
+                key = (kind, e.dxf.layer, tags)
+                coords = (*e.dxf.start, *e.dxf.end)
+            else:
+                key = (kind, e.dxf.layer, tags, e.dxf.text, e.dxf.style.upper(),
+                       e.dxf.halign, e.dxf.valign)
+                coords = (*e.dxf.insert, e.dxf.height, e.dxf.rotation)
+                if e.dxf.halign or e.dxf.valign:
+                    coords += tuple(e.dxf.align_point)
+            require(all(math.isfinite(v) for v in coords), 'Nonfinite readback coordinate')
+            groups.setdefault(key, []).append(coords)
+        require(groups, 'Empty independent readback')
+        return groups
+    a, b = records(source), records(back)
+    require(a.keys() == b.keys(), 'DWG independent readback object metadata differs')
+    count = 0
+    for key, expected in a.items():
+        actual = b[key]
+        require(len(expected) == len(actual), 'DWG independent readback entity count differs')
+        for x, y in zip(sorted(expected), sorted(actual)):
+            require(len(x) == len(y) and all(math.isclose(v, w, rel_tol=0, abs_tol=1e-7)
+                    for v, w in zip(x, y)), 'DWG independent readback geometry differs')
+            count += 1
+    return count
+
+
+def independent_dwg_readback(directory, output, manifest, report):
+    directory, output = map(Path, (directory, output))
+    require(report['projectId'] == manifest['projectId'] and
+            report['projectRevision'] == manifest['projectRevision'] and
+            report['modelSHA256'] == manifest['modelSHA256'] and
+            report['dwgReadbackVerified'] is True and report['engineeringApproved'] is False,
+            'DWG report model binding mismatch')
+    index = json.loads((directory/'BIM-drawings-index.json').read_text(encoding='utf-8'))
+    expected = {s['id']:s['dxf'] for s in index['sheets']}
+    files = {f['name']:f['sha256'] for f in manifest['files']}
+    require(len(report['sheets']) == len(expected) and
+            {s['sheetId']:s['sourceDXF'] for s in report['sheets']} == expected,
+            'DWG report sheet coverage mismatch')
+    checked = []
+    for row in report['sheets']:
+        for key in ('sourceDXF', 'dwg', 'readbackDXF'):
+            require(Path(row[key]).name == row[key], 'Invalid DWG report filename')
+        source, dwg, back = directory/row['sourceDXF'], output/row['dwg'], output/row['readbackDXF']
+        require(digest(source) == files[source.name] == row['sourceSHA256'] and
+                digest(dwg) == row['dwgSHA256'] and digest(back) == row['readbackSHA256'],
+                'DWG report file SHA256 mismatch')
+        with dwg.open('rb') as stream:
+            require(stream.read(6) == b'AC1032', 'Unexpected native DWG signature')
+        count = compare_native_dxf(source, back)
+        require(count == row['entityCount'], 'DWG report entity count mismatch')
+        checked.append({'sheetId':row['sheetId'], 'entityCount':count, 'geometryAndTagsVerified':True})
+    return checked
+
+
+def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, pairs, dwg_output=None):
     plan, directory, admission = map(Path, (plan, directory, admission))
     require(len(pairs) >= 2 and len(pairs) % 2 == 0, 'Original SOURCE REPORT pairs required')
     map_path = directory/'source-map.json'
@@ -107,11 +174,22 @@ def verify(plan, plan_sha, directory, map_sha, base, admission, admission_sha, p
     for entry in manifest['files']:
         require(Path(entry['name']).name == entry['name'] and digest(directory/entry['name']) == entry['sha256'],
                 'Receipt changed during joint verification')
+    dwg = None
+    if dwg_output is not None:
+        result = subprocess.run(['node', str(Path(__file__).with_name('verify-native-dwg-delivery.mjs')),
+                                 str(directory), map_sha, str(dwg_output)],
+                                capture_output=True, text=True, timeout=300, check=True)
+        dwg = json.loads(result.stdout)
+        require(dwg['sourceMapSHA256'] == map_sha, 'DWG report source-map binding mismatch')
+        dwg['independentDXFReadback'] = independent_dwg_readback(directory, dwg_output, manifest, dwg)
+        require(digest(map_path) == map_sha and digest(model_path) == model_sha,
+                'Pinned inputs changed during DWG verification')
     return {'projectId':manifest['projectId'], 'projectRevision':manifest['projectRevision'],
             'sourceMapSHA256':map_sha, 'modelSHA256':model_sha, 'selectionPlanSHA256':plan_sha,
             'sourceReplay':replay, 'planarCrosscheck':planar, 'nativeDXFSheets':checked,
-            'dwgReadbackVerified':False, 'engineeringApproved':False, 'readyForConstruction':False,
-            'scope':'Current selected native planar objects, existing semantic IFC/tables and replayed DXF sheets; no DWG or independent external IFC/application acceptance.'}
+            'dwgReadbackVerified':dwg is not None, 'nativeDWG':dwg,
+            'engineeringApproved':False, 'readyForConstruction':False,
+            'scope':'Current selected planar objects, semantic IFC/tables, replayed DXF and optional native DWG readback; no independent external IFC/CAD application acceptance.'}
 
 
 def main():
@@ -119,6 +197,7 @@ def main():
     for name in ('plan','plan_sha','directory','map_sha','base','admission','admission_sha'):
         parser.add_argument(name)
     parser.add_argument('pairs', nargs='+')
+    parser.add_argument('--dwg-output', help='New directory outside receipt; requires restored pinned native runtime')
     args = parser.parse_args()
     try:
         print(json.dumps(verify(**vars(args)), allow_nan=False))
