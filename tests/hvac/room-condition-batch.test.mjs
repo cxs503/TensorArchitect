@@ -253,7 +253,6 @@ test('source revision and opening dimensions govern batch replay and coordinatio
  assert.ok(q.rooms[0].issues.some(i=>i.code==='missing-source-dimensions'));assert.equal(q.rooms[1].status,'candidate');
 });
 
-
 function naturalVentilationFixture(){
  const basis={confirmed:true,source:S},condition={conditionId:'summer',period:'12:00-13:00 local'};
  return {...basis,...condition,strategy:'natural',windows:[{openingId:'L01-G',geometry:{...basis,widthM:2,heightM:1.5,operableSashCount:2,clearAreaM2:1.2},operation:{...basis,...condition,openingFraction:.5}}],flow:{...basis,...condition,basis:'single-zone-wind-stack-screening',windSpeedMS:1.2,windEffectiveness:.4,dischargeCoefficient:.6,neutralHeightM:.5}};
