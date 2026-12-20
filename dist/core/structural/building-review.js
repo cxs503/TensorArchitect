@@ -5,11 +5,12 @@
 import {listBimObjects} from '../bim-model.js';
 import {PRODUCTION_FORMAT,createDesignProduction,normalizeDesignProduction} from '../design-production.js';
 import {previewStructuralWorkflow,buildStructuralObjectMap,buildStructuralObjectConnectivityReview} from '../project-structural-workflow.js';
-import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
+import {checkJSON,plain,hashJSON,rows,text,choice,csv} from '../production-data.js';
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
 import {reviewGlobalWrench,summarizeStoreyCutReview} from './global-wrench-review.js';
+import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -52,6 +53,56 @@ function caseReview({id,request,result},joint){
     independentGlobalWrench:reviewGlobalWrench(m,result),
     storeyCutReview:summarizeStoreyCutReview(id,result,joint),
     execution:result.execution};
+}
+
+/** Complete live-object coverage, without treating missing RC mappings as zero steel.
+ * Existing replay only demonstrates simultaneous discrete sectional equilibrium. */
+export function summarizeBuildingRcCoverage(structuralObjects,replay){
+  const selected=new Map(),omitted=new Set(replay.omittedMemberIds);
+  for(const m of replay.members){
+    if(selected.has(m.memberId)||omitted.has(m.memberId))fail('Ambiguous RC member coverage');
+    selected.set(m.memberId,m);
+  }
+  const seen=new Set(),covered=structuralObjects.filter(live).map(o=>{
+    const row={objectId:o.objectId,levelId:o.levelId,category:o.category,analysisId:o.analysisId};
+    if(!frame(o))return {...row,status:'outside-frame-rc-scope',actionCount:0};
+    if(!o.analysisId)return {...row,status:'unrepresented-frame-object',actionCount:0};
+    if(seen.has(o.analysisId))fail('Duplicate BIM frame binding in RC book');
+    seen.add(o.analysisId);
+    const m=selected.get(o.analysisId);
+    if(!m){
+      if(!omitted.has(o.analysisId))fail('Unknown frame analysis ID in RC book');
+      return {...row,status:'missing-section-mapping',actionCount:0};
+    }
+    if(m.objectId!==o.objectId||m.materialId===undefined||m.sectionId===undefined)fail('RC book member identity mismatch');
+    if(!m.actions.length)fail('Missing RC actions');
+    return {...row,sectionId:m.sectionId,materialId:m.materialId,sectionSHA256:m.sectionSHA256,
+      status:m.actions.every(a=>a.sectionalCheck.converged===true)?'discrete-equilibrium-witnesses':'section-equilibrium-not-demonstrated',
+      actionCount:m.actions.length};
+  });
+  if(seen.size!==selected.size+omitted.size||[...selected.keys(),...omitted].some(k=>!seen.has(k)))fail('RC replay inventory differs from current BIM');
+  return covered;
+}
+
+export async function buildBuildingRcBook(coupled,structuralObjects,review){
+  plain(review,['expectedCombinationResultSHA256','members'],'Building RC review');
+  if(!coupled||review.expectedCombinationResultSHA256!==coupled.combinationResultSHA256)fail('Stale or absent building RC combination result');
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,
+    combinationRequest:coupled.combinationRequest,expectedCombinationInputSHA256:coupled.combinationInputSHA256,
+    expectedCombinationResultSHA256:coupled.combinationResultSHA256,members:review.members};
+  const replay=await replayRcMultiSurfaceFrame(replayRequest);
+  if(replay.sourceRevision!==coupled.sourceRevision||replay.sourceModelSHA256!==coupled.projectSHA256||
+      replay.combinationInputSHA256!==coupled.combinationInputSHA256||replay.combinationResultSHA256!==coupled.combinationResultSHA256)
+    fail('Building RC replay source mismatch');
+  const coverage=summarizeBuildingRcCoverage(structuralObjects,replay);
+  const actionsCSV=rcMultiSurfaceActionsCSV(replay);
+  const coverageCSV=csv([['objectId','levelId','category','analysisId','status','actionCount','sectionId','materialId','sectionSHA256'],
+    ...coverage.map(o=>[o.objectId,o.levelId,o.category,o.analysisId,o.status,o.actionCount,o.sectionId,o.materialId,o.sectionSHA256])]);
+  const payload={sourceRevision:replay.sourceRevision,projectSHA256:replay.sourceModelSHA256,
+    combinationResultSHA256:replay.combinationResultSHA256,replayRequestSHA256:await hashJSON(replayRequest),
+    replaySHA256:await hashJSON(replay),replay,coverage,actionsCSV,coverageCSV,
+    engineeringApproved:false,readyForConstruction:false,regulatoryComplianceChecked:false,quantityRelease:false};
+  return {...payload,rcBookSHA256:await hashJSON(payload)};
 }
 
 function roomInterfaces(objects,openings,links,projectSHA256){
@@ -179,7 +230,7 @@ async function structuralRows(p,inventory,preview,objects,openings,connectivity,
  */
 export async function buildBuildingReview(input,packet={}){
   input=structuredClone(checkJSON(input));packet=structuredClone(checkJSON(packet));
-  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel'],'building review packet');
+  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel','rcReview'],'building review packet');
   const workspace=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input):createDesignProduction({project:input});
   const p=workspace.project;
   if(!p)fail('Current BIM required');
@@ -206,10 +257,12 @@ export async function buildBuildingReview(input,packet={}){
     }
     coupled=await runReviewedFloorCoupledFromConditions(workspace,review,packet.conditions,packet.geometrySources);
   }
+  if(Object.hasOwn(packet,'rcReview')&&!coupled)fail('Building RC review requires current coupled solve');
   const geometry=coupled?.geometry;
   const openings=hostedOpenings(p,objects,geometry);
   const rooms=roomInterfaces(objects,openings,packet.roomLinks??[],projectSHA256);
   const structuralObjects=await structuralRows(p,inventory,preview,objects,openings,connectivity,review?.auditInput.supports,geometry);
+  const rcBook=Object.hasOwn(packet,'rcReview')?await buildBuildingRcBook(coupled,structuralObjects,packet.rcReview):null;
   const loadInterfaces=objects.filter(o=>live(o)&&['equipment','covering','pipe','duct','cabletray','stair'].includes(o.category))
     .map(o=>({objectId:o.id,category:o.category,levelId:o.levelId,
       roomReference:o.category==='covering'?o.properties.find(v=>v.name==='RoomId')?.value??null:null,
@@ -236,7 +289,8 @@ export async function buildBuildingReview(input,packet={}){
     structuralObjects,openings,rooms,loadInterfaces,missing,connectivity,
     ...(Object.hasOwn(packet,'crossLevel')?{crossLevelTransfer:buildCrossLevelTransfer(p.levels,structuralObjects,projectSHA256,packet.crossLevel)}:{}),
     calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
-      cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id)))}:null,coupled,
+      cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id))),
+      ...(rcBook?{rcBook}:{})}:null,coupled,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
   return {...result,reviewSHA256:await hashJSON(result)};
 }
