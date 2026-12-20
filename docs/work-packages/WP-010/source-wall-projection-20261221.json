@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-21",
+  "workPackages": [
+    "WP-010"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "base": "74abf98dcd423707d15b728883552d34d567079a",
+  "scope": "Independent synthetic source wall projection evidence, metres and square metres, no inferred physical connection, load, support, or solver admission. Existing sourceOnlyUnionM2 semantics retained.",
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "execution": "Actual isolated V8 evaluation of exact production module and first four geometry test groups from existing registered specialist suite. Remaining coupled solver tests and native full CI not executed in this environment.",
+  "before": [
+    {
+      "name": "cross-level source face union and transfer declarations",
+      "count": 18,
+      "output": {
+        "independentUnionM2": 5,
+        "individualAreasM2": [
+          3,
+          3
+        ],
+        "revisedUnionM2": 3
+      },
+      "passed": true
+    },
+    {
+      "name": "unmapped wall source frames, competing candidates and mapping isolation",
+      "count": 18,
+      "output": {
+        "independentAreaM2": 3,
+        "sourceOnlyBeforeM2": 3,
+        "sourceOnlyAfterM2": 1,
+        "mappedAreaM2": 3,
+        "duplicateIncrementM2": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "source wall full-pair mapping proposals and declared geometry reviews",
+      "count": 20,
+      "output": {
+        "fullPairAreaM2": 4,
+        "partialFaceOverlapM2": 2,
+        "revisedPairAreaM2": 3
+      },
+      "passed": true
+    },
+    {
+      "name": "source wall projection: disjoint, unknown and missing partner are distinct",
+      "count": 0,
+      "passed": false,
+      "error": "Error: independent full overlap"
+    }
+  ],
+  "after": [
+    {
+      "name": "cross-level source face union and transfer declarations",
+      "count": 18,
+      "output": {
+        "independentUnionM2": 5,
+        "individualAreasM2": [
+          3,
+          3
+        ],
+        "revisedUnionM2": 3
+      },
+      "passed": true
+    },
+    {
+      "name": "unmapped wall source frames, competing candidates and mapping isolation",
+      "count": 18,
+      "output": {
+        "independentAreaM2": 3,
+        "sourceOnlyBeforeM2": 3,
+        "sourceOnlyAfterM2": 1,
+        "mappedAreaM2": 3,
+        "duplicateIncrementM2": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "source wall full-pair mapping proposals and declared geometry reviews",
+      "count": 20,
+      "output": {
+        "fullPairAreaM2": 4,
+        "partialFaceOverlapM2": 2,
+        "revisedPairAreaM2": 3
+      },
+      "passed": true
+    },
+    {
+      "name": "source wall projection: disjoint, unknown and missing partner are distinct",
+      "count": 10,
+      "output": {
+        "independentOverlapM2": 4,
+        "translatedOverlapM2": 0,
+        "touchingOverlapM2": 0,
+        "unknownOverlapM2": null
+      },
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Native git DNS failed; authorized GitHub connector used.",
+    "No real project or professional approval.",
+    "Positive-area intersection is a planar witness only; zero is not an engineering support conclusion."
+  ]
+}
