@@ -1,0 +1,128 @@
+{
+  "schema": "tensorarchitect.wp-execution-evidence/1",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Public independent two-floor synthetic gallery, two independent heating supply/return pairs; prescribed-flow loss screening, not plant or construction acceptance.",
+  "baseSHA": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "priorHeadSHA": "be14cb2e5446c96d7891eeb498c6207f11ca8e93",
+  "testedHeadBeforeEvidence": "254ddb5132921e056ca8fec27ea1e53f67267de3",
+  "recovery": {
+    "mainRun": 50588308140,
+    "mainArtifact": 17351012612,
+    "outerSHA256": "78027676b497b73dcdaf2253e4846920b35d6dff6975f2fe5371035ecd2792a2",
+    "innerZipCRC": "pass",
+    "nativeGit": "Could not resolve host: github.com",
+    "method": "Authorized main workbench source archive; reconstructed prior route and full specialist test from exact remote bytes and verified Git blobs. Restored earcut from same outer archive."
+  },
+  "blobs": {
+    "dist/core/hvac/room-terminal-pipe-route.js": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+    "dist/core/hvac/room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/hvac/room-terminal-water-duty.js": "a048beb47ed31f72bc4cf0baebdb4a5e948b4029",
+    "tests/hvac/room-terminal-pipe-route.test.mjs": "dea7aafd4ce6b60378c71fb5e626ecee03caaae9"
+  },
+  "testAppendSHA256": "943995ed79d608bcd7da1e9b937181d8d852b1905543897f5398c970cecdf247",
+  "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+  "node": "v22.16.0",
+  "tests": {
+    "pass": 10,
+    "fail": 0,
+    "durationMs": 831.439682,
+    "newTests": 2,
+    "priorTests": 8,
+    "planning": [
+      "npm run plan:check: pass (no PR scope check)",
+      "npm run plan:render -- --check: pass"
+    ]
+  },
+  "priorFailedCI": {
+    "run": 50589551594,
+    "job": 156101110573,
+    "mergeSHA": "0e26e2b28ff912dab1eb2020b47657269b7e79ee",
+    "artifact": 17351149273,
+    "sha256": "ab5a2d54d830a9b7110acfbcb2e860cbbc7ad7e3c52c7306bf187d92d8fa1c59",
+    "zipCRC": "pass",
+    "tapPath": "docs/test-results.tap",
+    "tests": 2932,
+    "pass": 2931,
+    "fail": 1,
+    "failure": "Unregistered nested test suites: hvac/room-terminal-pipe-route.test.mjs",
+    "location": "tests/specialist-test-registration.test.mjs:62",
+    "integrationOwnerHandoff": 7882286052
+  },
+  "claim": 7882305866,
+  "input": {
+    "entry": "buildRoomTerminalWaterDuty({routeInput,pairs})",
+    "routeInput": "Existing buildRoomTerminalPipeRoute input, replayed, no trusted external calculated receipt.",
+    "pairs": "For each heating room: spaceId, routePairSHA256 (hashJSON of current ordered supply and return rows), confirmed, source, fluid {densityKgM3,dynamicViscosityPaS,source}, segments [{objectId,contextSHA256,roughnessM,minorLossCoefficient,source}], massFlowKgS, equipmentLossPa, availableDifferentialPa (both sourced for current flow). No inferred zero. Density constant.",
+    "outputs": [
+      "calculationJSON",
+      "waterCSV",
+      "rows with per-segment flow, velocity, Reynolds, loss and pair pressure deficiency",
+      "verifyRoomTerminalWaterDuty(raw,receipt) rebuilds and rejects altered or stale results"
+    ],
+    "fixture": {
+      "roomCount": 2,
+      "pipeSegments": 4,
+      "initialHeatingW": 537.5,
+      "explicitHeatLossW": 100,
+      "cpJKgK": 4180,
+      "supplyC": 40,
+      "returnC": 35,
+      "eachPipeLengthM": 1.5,
+      "innerDiameterM": 0.036,
+      "roughnessM": 0,
+      "minorLossCoefficientPerPipe": 2,
+      "densityKgM3": 1000,
+      "dynamicViscosityPaS": 0.001,
+      "equipmentLossPa": 1200,
+      "availableDifferentialPa": 2000
+    }
+  },
+  "reference": {
+    "method": "Independent laminar Hagen–Poiseuille pressure loss plus explicit local coefficient: sum(128*mu*L*q/(pi*d^4)+K*rho*(q/A)^2/2). Closed loop gravity not an additive circulation loss; absolute pressure remains unverified.",
+    "source": "ASHRAE Handbook 2024 HVAC Systems and Equipment SI, Chapter 44 Centrifugal Pumps, https://handbook.ashrae.org/handbooks/S24/SI/s24_ch44/S24_Ch44_si.aspx",
+    "toleranceAbsolute": 1e-9,
+    "pipeLossPa": 4.015763111474026
+  },
+  "results": {
+    "initial": {
+      "massFlowKgS": 0.030502392344497607,
+      "flowM3S": 0.000030502392344497606,
+      "velocityMS": 0.029966706899723333,
+      "reynolds": 1078.8014483900402,
+      "pipeLossPa": 4.015763111474024,
+      "totalLossPa": 1204.015763111474,
+      "hydraulicPowerW": 0.036725361195385865,
+      "calculatedPairs": 2,
+      "candidatePairs": 2
+    },
+    "changedWindow": {
+      "flowM3S": 0.00003319377990430622,
+      "pipeLossPa": 4.542549114368699,
+      "totalLossPa": 1204.5425491143687,
+      "csvBytes": 776,
+      "candidatePairsAfterExplicitRebinding": 2
+    },
+    "negativeCases": [
+      "Window change invalidates room pair; rebinding room only leaves hydraulic basis stale; both rebound required; unaffected pair exactly unchanged.",
+      "Unknown local coefficient blocks affected pair; explicitly sourced zero is distinguishable.",
+      "Available differential reduced to 1000 Pa results in insufficient-pressure; other pair unchanged.",
+      "Wrong explicit flow and altered receipt rejected. JSON rows re-read and receipt replayed."
+    ]
+  },
+  "limits": [
+    "No proof that required demand is actually delivered; fixed-flow screening only, no operating-point or shared plant sizing.",
+    "No static fill pressure, absolute pressure, NPSH, valve authority, branch balancing, installed clearance, CAD or regulatory acceptance.",
+    "Full root CI and root specialist registration remain integration owner tasks. No shared paths modified. No private inputs or approval."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
