@@ -1,0 +1,46 @@
+/** WP-012: actual dedicated sensible and neutral-coil device electricity into the existing interval ledger. */
+import {buildDynamicRoomJointService} from './room-dynamic-joint-service.js';
+import {buildDynamicRoomCoilFeedback} from '../hvac/room-dynamic-moisture-service.js';
+import {normalizeOperationalEnergyInput,calculateOperationalEnergy} from '../operational-energy.js';
+import {checkJSON,plain,text,hashJSON,csv} from '../production-data.js';
+const basis='selected-room-electricity-base-excludes-joined-devices-other-slot-reserved';
+const exact=(x,keys,label)=>{plain(x,keys,label);if(keys.some(k=>!Object.hasOwn(x,k)))throw new TypeError(label+' missing fields');};
+const close=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+const known=v=>Number.isFinite(v)&&v>=0;
+const sum=vs=>vs.reduce((a,b)=>a+b,0);
+const nullableSum=vs=>vs.length?sum(vs):null;
+const completeSum=vs=>vs.every(known)?sum(vs):null;
+export async function accountRoomDynamicCoilEnergy(raw){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['basis','source','expectedProjectSHA256','coilInput','accounting'],'dynamic coil energy input');
+ if(x.basis!==basis)throw new RangeError('explicit exclusive device electricity boundary required');text(x.source,'electricity boundary source');
+ const [joint,coil]=await Promise.all([buildDynamicRoomJointService(x.coilInput.moistureInput.jointInput),buildDynamicRoomCoilFeedback(x.coilInput)]);
+ if(joint.association.projectSHA256!==x.expectedProjectSHA256||coil.association.projectSHA256!==x.expectedProjectSHA256||coil.association.jointSHA256!==await hashJSON(joint))throw new RangeError('different project or sensible state history');
+ const a=normalizeOperationalEnergyInput(x.accounting),rooms=joint.rooms.filter(r=>r.zoneId!==null),area=sum(rooms.map(r=>r.areaM2)),n=joint.thermalCoverage.expectedHours;
+ if(!close(a.boundary.floorAreaM2,area))throw new RangeError('ledger area must match selected current rooms');
+ if(a.period.start!==joint.period.start||a.period.end!==joint.period.end||a.systems.heating.carrier!=='none'||a.systems.cooling.carrier!=='none')throw new RangeError('exact UTC period and direct-electric ledger without thermal reconversion required');
+ const start=Date.parse(a.period.start),stamp=i=>new Date(start+i*3600000).toISOString(),base=new Map();
+ for(const s of a.steps){const i=(Date.parse(s.start)-start)/3600000;if(!Number.isInteger(i)||i<0||i>=n||s.start!==stamp(i)||s.end!==stamp(i+1))throw new RangeError('exact hourly ledger intervals required');if(s.electricLoadsKW.other!==0)throw new RangeError('base other slot reserved for joined device electricity');base.set(i,s);}
+ const byJoint=new Map(joint.hourly.map(h=>[h.hourUTC+'|'+h.zoneId,h])),byCoil=new Map(coil.hourly.map(h=>[h.hourUTC+'|'+h.zoneId,h]));
+ const components=['heatingElectricKWh','coolingElectricKWh','latentElectricKWh'],roomRows=[],hourly=[],steps=[];
+ for(let i=0;i<n;i++){
+  const hourUTC=stamp(i),rr=rooms.map(r=>{const j=byJoint.get(hourUTC+'|'+r.zoneId),c=byCoil.get(hourUTC+'|'+r.zoneId),usable=j?.numericallyUsable===true;
+   const heating=usable&&known(j.heatingElectricKWh)?j.heatingElectricKWh:null,cooling=usable&&known(j.coolingElectricKWh)?j.coolingElectricKWh:null,latent=known(c?.coil.totalElectricKWh)?c.coil.totalElectricKWh:null;
+   if(latent!==null&&(![c.coil.unitElectricKWh,c.coil.reheatElectricKWh,c.coil.auxiliaryElectricKWh].every(known)||!close(latent,sum([c.coil.unitElectricKWh,c.coil.reheatElectricKWh,c.coil.auxiliaryElectricKWh]))))throw new RangeError('coil component electricity mismatch');
+   const service=usable&&known(j.heatingUnmetHours)&&known(j.coolingUnmetHours)?j.heatingUnmetHours<=1e-9&&j.coolingUnmetHours<=1e-9:null;
+   return {hourUTC,spaceId:r.spaceId,zoneId:r.zoneId,levelId:r.levelId,heatingObjectId:j?.heatingObjectId??null,coolingObjectId:j?.coolingObjectId??null,latentObjectId:c?.objectId??null,heatingElectricKWh:heating,coolingElectricKWh:cooling,latentElectricKWh:latent,deviceElectricKWh:completeSum([heating,cooling,latent]),sensibleServiceMet:service,humidityEndpointMet:c?.endpointServiceMet??null,condensateKg:c?.condensateKg??null};
+  });roomRows.push(...rr);
+  const s=base.get(i),deviceElectricKWh=completeSum(rr.map(r=>r.deviceElectricKWh)),accounted=!!s&&deviceElectricKWh!==null;
+  if(accounted)steps.push({...s,electricLoadsKW:{...s.electricLoadsKW,other:deviceElectricKWh}});
+  hourly.push({hourUTC,baseIntervalId:s?.id??null,accounted,reason:!s?'missing-base-hour':deviceElectricKWh===null?'unknown-device-electricity':null,deviceElectricKWh,knownDeviceElectricKWh:nullableSum(rr.flatMap(r=>components.map(k=>r[k])).filter(known)),gridImportKWh:null,operationalKgCO2e:null});
+ }
+ const ledger=steps.length?calculateOperationalEnergy({...a,steps}):null,byId=new Map((ledger?.results.steps??[]).map(s=>[s.id,s]));
+ for(const r of hourly){if(!r.accounted)continue;const s=byId.get(r.baseIntervalId);if(!close(s.otherElectricityKWh,r.deviceElectricKWh))throw new RangeError('direct device electricity and ledger disagree');r.gridImportKWh=s.gridImportKWh;r.operationalKgCO2e=s.operationalKgCO2e;}
+ const full=hourly.every(h=>h.accounted),completeDevices=roomRows.every(r=>r.deviceElectricKWh!==null),allSensible=roomRows.every(r=>r.sensibleServiceMet===true),allHumidity=roomRows.every(r=>r.humidityEndpointMet===true);
+ const summary={expectedBuildingRooms:joint.thermalCoverage.expectedRooms,selectedRooms:rooms.length,selectedAreaM2:area,expectedRoomHours:rooms.length*n,knownDeviceRoomHours:roomRows.filter(r=>r.deviceElectricKWh!==null).length,accountedHours:steps.length,expectedHours:n,knownComponentElectricKWh:Object.fromEntries(components.map(k=>[k,nullableSum(roomRows.map(r=>r[k]).filter(known))])),completeSelectedDeviceElectricKWh:completeDevices?sum(roomRows.map(r=>r.deviceElectricKWh)):null,knownGridImportKWh:ledger?.results.totals.gridImportKWh??null,completeSelectedGridImportKWh:full?ledger.results.totals.gridImportKWh:null,knownOperationalKgCO2e:ledger?.results.totals.operationalKgCO2e??null,completeSelectedOperationalKgCO2e:full?ledger.results.totals.operationalKgCO2e:null,allSelectedSensibleServiceMet:allSensible,allSelectedHumidityEndpointsMet:allHumidity,knownUnmetSensibleRoomHours:roomRows.filter(r=>r.sensibleServiceMet===false).length,knownUnmetHumidityRoomHours:roomRows.filter(r=>r.humidityEndpointMet===false).length,unknownSensibleRoomHours:roomRows.filter(r=>r.sensibleServiceMet===null).length,unknownHumidityRoomHours:roomRows.filter(r=>r.humidityEndpointMet===null).length,completeCalendarYear:full&&ledger.coverage.periodStatus==='annual',buildingEnergyVerified:false,engineeringApproved:false};
+ return {schema:'tensorarchitect.dynamic-room-coil-energy-account/1',association:{projectSHA256:x.expectedProjectSHA256,inputSHA256:await hashJSON(x),jointSHA256:await hashJSON(joint),coilSHA256:await hashJSON(coil)},period:joint.period,summary,hourly,roomRows,ledger,limitations:['Actual modelled device electricity is posted once in reserved other electricity; room-level end uses are separate. No thermal energy is converted again. Base fan/pump/light/equipment loads require explicit non-overlap and independent source; no equipment-level proof of their disjointness.','Selected room area, no whole-building acceptance. Missing device electricity or base hour excludes that interval from grid/carbon accounting; known independent components remain visible. No annualization.','Humidity endpoint and sensible service coverage are not complete comfort certification or equal-service savings. No shared plant, cycling, installed system or regulatory approval.'],engineeringApproved:false};
+}
+export async function verifyRoomDynamicCoilEnergy(raw,receipt){checkJSON(receipt);const saved=structuredClone(receipt),r=await accountRoomDynamicCoilEnergy(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered dynamic coil energy receipt');return r;}
+export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
+ const r=await verifyRoomDynamicCoilEnergy(raw,receipt),fields=['hourUTC','spaceId','zoneId','levelId','heatingObjectId','coolingObjectId','latentObjectId','heatingElectricKWh','coolingElectricKWh','latentElectricKWh','deviceElectricKWh','sensibleServiceMet','humidityEndpointMet','condensateKg'],hours=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e'];
+ const table=(fields,rows)=>csv([['projectSHA256','inputSHA256','coilSHA256',...fields],...rows.map(v=>[r.association.projectSHA256,r.association.inputSHA256,r.association.coilSHA256,...fields.map(k=>v[k])])]);return {association:r.association,summary:r.summary,roomCSV:table(fields,r.roomRows),hourlyCSV:table(hours,r.hourly),engineeringApproved:false};
+}

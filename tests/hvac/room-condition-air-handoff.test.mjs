@@ -401,4 +401,58 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   const x=await feedbackFixture(),r=await feedback(x),gap=structuredClone(x);gap.devices[0].maximumReheatKW=null;const g=await feedback(gap);assert.equal(g.coverage.knownRoomHours,12);assert.equal(g.summary.completeSelectedCondensateKg,null);assert.equal(g.blocked[0].reason,'missing-coil-capacity-condition');assert.deepEqual(g.hourly,r.hourly.filter(h=>h.objectId!==gap.devices[0].objectId));
   const unknown=structuredClone(x);unknown.devices[0].reheatEfficiency=null;const u=await feedback(unknown);assert.equal(u.coverage.knownRoomHours,16);assert.equal(u.coverage.knownLatentElectricRoomHours,12);assert.equal(u.summary.latentElectricKWh,null);near(u.summary.completeSelectedCondensateKg,r.summary.completeSelectedCondensateKg);const missing=structuredClone(x);missing.moistureInput.rooms[0].schedule[1].generationKgH=null;const k=await feedback(missing);assert.equal(k.coverage.knownRoomHours,13);assert.equal(k.summary.completeSelectedCondensateKg,null);const tampered=structuredClone(r);tampered.hourly[0].condensateKg=0;await assert.rejects(feedbackSchedule(x,tampered),/stale or altered/);console.log('coil feedback gaps',JSON.stringify({physical:g.coverage,electric:u.coverage,source:k.coverage,blocked:g.blocked}));
  });
+ // WP-012/013: only the capacity-constrained physical condensate enters the drain.
+ const {buildRoomActualCoilCondensateDrainageHandoff:actualDrain,buildRoomActualCoilCondensateDrainageSchedule:actualDrainSchedule}=await import('../../dist/core/hvac/room-condensate-drainage-handoff.js');
+ async function actualDrainFixture(){
+  const {moistureInput,...rest}=await drainFixture(),coilInput=await feedbackFixture();
+  coilInput.moistureInput=moistureInput;
+  return {...rest,basis:'hour-mean-actual-neutral-coil-condensate-direct-gravity-no-storage',coilInput};
+ }
+ test('capacity-limited actual condensate, not requested removal, reaches the same BIM drainage network',async()=>{
+  const x=await actualDrainFixture(),r=await actualDrain(x),a=Math.exp(-1),target=w(.6),out=w(.8),q1=100*(out+.002+(.008-out-.002)*a-target)/(1-a),q2=100*(out+.002-target);
+  const pipe=(v,i,k)=>v.drainage.batch.conditions[i].rows.find(t=>t.objectId===k);
+  assert.equal(r.association.sourceReceiptSchema,'tensorarchitect.dynamic-room-coil-feedback/1');assert.equal(r.coverage.knownDeviceHours,16);
+  near(r.summary.completeSelectedCondensateKg,4*(q1+3*q2));near(pipe(r,0,'CT0').demandM3s,.0001+2*q1/3600000,1e-12);
+  const low=structuredClone(x);for(const p of low.coilInput.devices[0].equipment.temperatureRows)p.availableCoolingKW=.1;
+  const g=await actualDrain(low),affected=g.sources.filter(v=>v.objectId===low.coilInput.devices[0].objectId);
+  assert.equal(g.coverage.knownDeviceHours,16);assert.ok(affected.every(v=>v.requiredRemovalKg>0&&v.condensateKg===0&&v.meanFlowM3s===0&&v.coilStatus==='bounded-duty-limited'));
+  near(g.summary.completeSelectedCondensateKg,3*(q1+3*q2));near(pipe(g,0,'CT0').demandM3s,.0001+q1/3600000,1e-12);
+  near(pipe(g,1,'CT1').demandM3s,pipe(r,1,'CT1').demandM3s,1e-12);
+  near(g.drainage.ledgers[0].globalDemandResidualM3s,0,1e-12);
+  const partial=structuredClone(x);for(const p of partial.coilInput.devices[0].equipment.temperatureRows)p.availableCoolingKW=1.3;
+  const m=await actualDrain(partial),h=m.sources[0];assert.ok(h.condensateKg>0&&h.condensateKg<h.requiredRemovalKg);near(h.meanFlowM3s,h.condensateKg/3600000,1e-12);near(pipe(m,0,'CT0').demandM3s,.0001+(h.condensateKg+q1)/3600000,1e-12);
+  await assert.rejects(actualDrainSchedule(low,r),/stale or altered/);
+  const files=await actualDrainSchedule(low,g);assert.equal(files.sourceCSV.trim().split('\n').length,17);assert.equal(files.nodeCSV.trim().split('\n').length,33);assert.match(files.sourceCSV,/sourceReceiptSchema/);assert.match(files.sourceCSV,/requiredRemovalKg/);
+  console.log('actual coil drainage',JSON.stringify({base:r.summary,revised:g.summary,partial:h,baseTrunk:pipe(r,0,'CT0').demandM3s,revisedTrunk:pipe(g,0,'CT0').demandM3s,independentTrunk:pipe(g,1,'CT1').demandM3s,sourceBytes:Buffer.byteLength(files.sourceCSV),nodeBytes:Buffer.byteLength(files.nodeCSV)}));
+ });
+ test('actual drainage separates missing physical capacity from electricity and rejects ideal receipt',async()=>{
+  const x=await actualDrainFixture(),r=await actualDrain(x),p=(v,i,k)=>v.drainage.ledgers[i].pipes.find(t=>t.objectId===k);
+  const gap=structuredClone(x);gap.coilInput.devices[0].maximumReheatKW=null;const g=await actualDrain(gap);
+  assert.equal(g.coverage.knownDeviceHours,12);assert.equal(g.summary.completeSelectedCondensateKg,null);assert.equal(p(g,0,'CT0').designDemandM3s,null);near(p(g,0,'CT1').designDemandM3s,p(r,0,'CT1').designDemandM3s,1e-12);
+  const electric=structuredClone(x);electric.coilInput.devices[0].reheatEfficiency=null;const e=await actualDrain(electric);assert.deepEqual(e.sources,r.sources);near(e.summary.completeSelectedCondensateKg,r.summary.completeSelectedCondensateKg);
+  const ideal=await drainFixture(),idealReceipt=await drain(ideal);await assert.rejects(actualDrainSchedule(x,idealReceipt),/stale or altered/);await assert.rejects(actualDrain(ideal),/missing fields|未知字段/);
+  const tampered=structuredClone(r);tampered.sources[0].condensateKg=0;await assert.rejects(actualDrainSchedule(x,tampered),/stale or altered/);
+  console.log('actual coil drainage gaps',JSON.stringify({physical:g.coverage,electric:e.coverage,dependent:p(g,0,'CT0'),independent:p(g,0,'CT1')}));
+ });
+
+ // WP-012: actual capacity-constrained room electricity, without reconversion, in the operational ledger.
+ const {accountRoomDynamicCoilEnergy:energy,buildRoomDynamicCoilEnergySchedule:energySchedule}=await import('../../dist/core/energy/room-dynamic-coil-energy-account.js');
+ async function energyFixture(){
+  const coilInput=await feedbackFixture(),d=coilInput.moistureInput.jointInput.dynamicInput,period=d.thermalInput.period;
+  const accounting={format:'tensorarchitect-operational-energy',schemaVersion:1,id:'synthetic-coil-energy',name:'Selected rooms and disjoint lighting',basis:{source},boundary:{floorAreaM2:d.thermalInput.nodes.reduce((s,n)=>s+n.floorAreaM2,0),areaSource:source,weatherKey:'synthetic-weather',weatherSource:source,useProfileKey:'synthetic-use',useProfileSource:source,thermalServiceKey:'synthetic-selected-service',thermalServiceSource:source},period,systems:{heating:{carrier:'none',source},cooling:{carrier:'none',source},photovoltaic:{maximumExportKW:0,source}},steps:d.thermalInput.steps.map(s=>({id:s.id,start:s.start,end:s.end,source,heatingDemandKW:0,coolingDemandKW:0,heatingPerformanceRatio:null,coolingPerformanceRatio:null,performanceSource:source,electricLoadsKW:{fans:0,pumps:0,lighting:1,equipment:0,other:0},pvGenerationKW:.5,gridCarbonKgCO2ePerKWh:.6,districtHeatCarbonKgCO2ePerKWh:0,carbonFactorSource:source}))};
+  return {basis:'selected-room-electricity-base-excludes-joined-devices-other-slot-reserved',source,expectedProjectSHA256:d.expectedProjectSHA256,coilInput,accounting};
+ }
+ test('dynamic coil energy ledger preserves actual device electricity, grid balance and humidity service',async()=>{
+  const x=await energyFixture(),r=await energy(x),f=await feedback(x.coilInput),v=r.summary;
+  assert.equal(v.expectedBuildingRooms,44);assert.equal(v.selectedRooms,4);assert.equal(v.accountedHours,4);assert.equal(v.knownDeviceRoomHours,16);assert.equal(v.completeCalendarYear,false);assert.equal(v.allSelectedHumidityEndpointsMet,true);
+  near(v.completeSelectedDeviceElectricKWh,26.509118324,1e-7);near(v.completeSelectedDeviceElectricKWh,f.summary.combinedElectricKWh);near(v.completeSelectedGridImportKWh,v.completeSelectedDeviceElectricKWh+2);near(v.completeSelectedOperationalKgCO2e,.6*(v.completeSelectedDeviceElectricKWh+2));near(r.ledger.results.balances.electricityResidualKWh,0);near(r.ledger.results.totals.heatingElectricityKWh,0);near(r.ledger.results.totals.coolingElectricityKWh,0);near(r.ledger.results.totals.otherElectricityKWh,v.completeSelectedDeviceElectricKWh);
+  const low=structuredClone(x);for(const p of low.coilInput.devices[0].equipment.temperatureRows)p.availableCoolingKW=.1;const g=await energy(low);assert.equal(g.summary.knownUnmetHumidityRoomHours,4);assert.equal(g.summary.allSelectedHumidityEndpointsMet,false);assert.ok(g.summary.completeSelectedDeviceElectricKWh<v.completeSelectedDeviceElectricKWh);near(g.summary.completeSelectedGridImportKWh,g.summary.completeSelectedDeviceElectricKWh+2);
+  await assert.rejects(energySchedule(low,r),/stale or altered/);const files=await energySchedule(low,g);assert.equal(files.roomCSV.trim().split('\n').length,17);assert.equal(files.hourlyCSV.trim().split('\n').length,5);console.log('dynamic coil energy',JSON.stringify({base:v,revised:g.summary,first:r.hourly[0],balances:r.ledger.results.balances,roomBytes:Buffer.byteLength(files.roomCSV),hourBytes:Buffer.byteLength(files.hourlyCSV)}));
+ });
+ test('dynamic coil energy rejects overlap and stale sources, retains known component electricity and missing-hour coverage',async()=>{
+  const x=await energyFixture(),r=await energy(x),gap=structuredClone(x);gap.coilInput.moistureInput.rooms[0].schedule[1].generationKgH=null;const g=await energy(gap);assert.equal(g.summary.accountedHours,1);assert.equal(g.summary.knownDeviceRoomHours,13);assert.equal(g.summary.completeSelectedGridImportKWh,null);assert.equal(g.summary.completeSelectedDeviceElectricKWh,null);near(g.summary.knownGridImportKWh,r.hourly[0].gridImportKWh);assert.equal(g.summary.unknownHumidityRoomHours,3);
+  const e=structuredClone(x);e.coilInput.devices[0].reheatEfficiency=null;const u=await energy(e);assert.equal(u.summary.accountedHours,0);assert.equal(u.summary.unknownHumidityRoomHours,0);assert.equal(u.ledger,null);near(u.summary.knownComponentElectricKWh.heatingElectricKWh,.16);near(u.summary.knownComponentElectricKWh.coolingElectricKWh,.16);assert.equal(u.summary.knownDeviceRoomHours,12);
+  const b=structuredClone(x);b.accounting.steps.splice(1,1);const z=await energy(b);assert.equal(z.summary.accountedHours,3);near(z.summary.completeSelectedDeviceElectricKWh,r.summary.completeSelectedDeviceElectricKWh);assert.equal(z.summary.completeSelectedOperationalKgCO2e,null);
+  const bad=structuredClone(x);bad.accounting.steps[0].electricLoadsKW.other=1;await assert.rejects(energy(bad),/reserved/);const area=structuredClone(x);area.accounting.boundary.floorAreaM2++;await assert.rejects(energy(area),/area/);const tampered=structuredClone(r);tampered.roomRows[0].latentElectricKWh=0;await assert.rejects(energySchedule(x,tampered),/stale or altered/);console.log('dynamic coil energy gaps',JSON.stringify({physical:g.summary,electric:u.summary,base:z.summary}));
+ });
 }

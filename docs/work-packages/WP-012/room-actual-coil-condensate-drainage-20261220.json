@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-012",
+    "WP-013"
+  ],
+  "issue": 53,
+  "pullRequest": 514,
+  "base": "601fbbc4cabcb61eb1ab1412db202be371c2d5f4",
+  "testedHead": "ee8bc4a02f4c08da34896626cf9649ab61286306",
+  "scope": "Public synthetic 4-floor model; 4 of 44 rooms, 4 hours, 4 separate latent devices, 6 pipe objects, 2 outlets. Hour-average gravity drainage only.",
+  "command": "node --test tests/hvac/actual-coil-drainage-replay.test.mjs (isolated registered test block with its unchanged fixture/helper definitions from tests/hvac/room-condition-air-handoff.test.mjs)",
+  "environment": {
+    "node": "v22.16.0",
+    "sourceArchiveArtifact": 17336662970,
+    "sourceArchiveSHA256": "10ffc9716073a3280b873172d44ed293ff3a5ded37f837c71b59e5cb727c11da",
+    "archiveCRC": "pass",
+    "restoredJSFiles": 379,
+    "localGitFailure": "Could not resolve host: github.com; native replay from authenticated exact main build archive instead"
+  },
+  "blobs": {
+    "production": "2db9b2c9f7fe6e9b3082c1e15794396b962df512",
+    "registeredTestFile": "0b90a1eceaf692683c015ec1d9d2b9d0f3c257b1",
+    "executedTestTail": "d740b03e693205fdb783c4e8af0a7eaf67c37ad7",
+    "executedTestTailBytes": 4209,
+    "dependencies": {
+      "room-dynamic-moisture-service.js": "105fd554b30d10130f464856d699da80e9f980b2",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "drainage-flow-continuity.js": "1756d158c47ae235f5196f37f33e7febfce482d5",
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "room-moisture-coil-feedback.js": "13b8331f3eefca0e7ec1c56585433ff5a114e0a2"
+    }
+  },
+  "nativeResult": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 2316.44892
+  },
+  "calculated": {
+    "baselineCondensateKg": 7.76853667950507,
+    "deratedCondensateKg": 5.826402509628801,
+    "partialCapacityKW": 1.3,
+    "partialDemandKg": 0.4543611994112701,
+    "partialDeliveredKg": 0.38990091022700313,
+    "partialFlowM3s": 1.0830580839638976e-7,
+    "baselineTrunkM3s": 0.00010025242288856182,
+    "deratedTrunkM3s": 0.00010012621144428092,
+    "independentTrunkHour2M3s": 2.755135130490735e-7,
+    "sourceCSVBytes": 7666,
+    "nodeCSVBytes": 10321,
+    "sourceRows": 16,
+    "nodeRows": 32,
+    "missingPhysicalCapacityKnownDeviceHours": 12,
+    "missingPhysicalCapacityUnknownDeviceHours": 4,
+    "dependentTrunkDemandM3s": null,
+    "independentTrunkFirstHourM3s": 2.5242288856181676e-7,
+    "missingElectricEfficiencyKnownDeviceHours": 16
+  },
+  "acceptance": [
+    "Independent analytical moisture balance and coincident demand sum agree within existing tolerances",
+    "Capacity derating to 0.1 kW produces known zero delivered condensate, not zero humidity demand",
+    "Partial delivery and actual flow conversion checked",
+    "Independent trunk unchanged; mass conservation residual checked at 1e-12 m3/s",
+    "Physical missing data propagates null only to dependent branches",
+    "Missing electrical efficiency does not suppress valid physical condensate",
+    "Stale, ideal-only and tampered receipts rejected; CSV exact replay"
+  ],
+  "limitations": [
+    "Not full local root or planning verification; new exact-source CI required.",
+    "No real project data, site/geometry, construction approval, installed ports, vertical stacks, traps, ventilation, instantaneous peaks, drainage feedback to coil or complete annual energy.",
+    "The word actual denotes calculated delivered condensate in the declared equivalent model, not measured field performance."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
