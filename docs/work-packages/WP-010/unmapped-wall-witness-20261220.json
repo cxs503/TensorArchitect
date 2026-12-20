@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-20",
+  "base": "bbb4772003d73a0c7221e5c77f91e09dde652acd",
+  "scope": "Source-only paired face geometry, no model object or solver admission. Independent synthetic fixtures only.",
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "executed": "Exact production function and test functions executed in isolated V8; native node and full CI pending.",
+  "assertions": 34,
+  "results": [
+    {
+      "independentUnionM2": 5,
+      "individualAreasM2": [
+        3,
+        3
+      ],
+      "revisedUnionM2": 3
+    },
+    {
+      "independentAreaM2": 3,
+      "sourceOnlyBeforeM2": 3,
+      "sourceOnlyAfterM2": 1,
+      "mappedAreaM2": 3,
+      "duplicateIncrementM2": 0
+    }
+  ],
+  "limitations": [
+    "Source/frame digests are compared to supplied manifest, not independently read from original CAD bytes.",
+    "Global XY axis-aligned rectangles only; no source-to-model identity confirmation or physical load/support inference.",
+    "Ambiguous and possibly mapped geometries return null for source-only union. Geometry already covered by mapped paired faces adds zero."
+  ]
+}
