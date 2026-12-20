@@ -236,3 +236,23 @@ async function checkFourStoreySurfaceNodes(solve,hash,review,ok){
   initialJointForceResidual:j.maxForceResidual,revisedJointForceResidual:k.maxForceResidual};
 }
 test('four-storey coupled surface node coverage and pressure revision',async()=>{await checkFourStoreySurfaceNodes(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+async function checkStoreyCutReplay(solve,hash,review,ok){
+ const p=fourStoreyJointFixture();
+ const run=async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)};
+ const a=await run(),j=review(p,a),z=j.storeyCuts;
+ ok(z.length===4&&z.every(c=>c.status==='balanced'),'all four explicit cuts');
+ ok(z.every((c,i)=>Math.abs(c.transfer[2]-(4-i)*6000)<1e-5),'independent cumulative gravity');
+ ok(z.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'initial cut equilibrium');
+ p.model.plates.at(-1).model.elements[0].pressurePa+=500;
+ const b=await run(),k=review(p,b),w=k.storeyCuts;
+ ok(w.every((c,i)=>Math.abs(c.transfer[2]-((4-i)*6000+2000))<1e-5),'independent revised cumulative gravity');
+ ok(w.every(c=>Math.max(c.forceResidual,c.momentResidual)<=1e-8),'revised cut equilibrium');
+ let refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ // New intermediate elevation lies inside existing unsplit walls and columns:
+ // use a disconnected diagnostic elevation by splitting an existing member in the actual model
+ // only in the dedicated helper test below; do not infer a physical section.
+ return {initial:z.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual})),
+  revised:w.map(c=>({z:c.elevationM,transfer:c.transfer,forceResidual:c.forceResidual,momentResidual:c.momentResidual}))};
+}
+test('four-storey upper free body pressure revision',async()=>{await checkStoreyCutReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
