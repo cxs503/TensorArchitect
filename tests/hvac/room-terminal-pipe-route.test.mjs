@@ -84,3 +84,25 @@ test('missing or mismatched ports, pipe edits, duplicate segments and forged res
  const forged=structuredClone(b);forged.rows[0].lengthM=0;await assert.rejects(verify(x,forged),/altered/);
  x.routes[1].segments=x.routes[0].segments;await assert.rejects(solve(x),/reused pipe/);
 });
+test('actual two-floor pipe chain and independent radiant water demand',async()=>{
+ const x=await fixture(),o=x.openingInput,p=o.project,l=p.levels[0],upper=p.levels[1],rise=upper.elevation-l.elevation;
+ // Replace one path by three actual BIM segments, with an independent upper-level remote equipment.
+ const first=x.routes[0],pipe=p.bim.elements.find(e=>e.id==='L01-PIPE0');pipe.geometry.end=[6,3.1,2.525];
+ p.bim.elements.push({id:'UP-V',name:'Synthetic riser',category:'pipe',levelId:l.id,systemId:'PIPE',geometry:{kind:'segment',start:[6,3.1,2.525],end:[6,3.1,2.525+rise],section:'circle',diameter:.04,wallThickness:.002}},
+ {id:'UP-H',name:'Synthetic upper run',category:'pipe',levelId:upper.id,systemId:'PIPE',geometry:{kind:'segment',start:[6,3.1,2.525],end:[6.8,3.1,2.525],section:'circle',diameter:.04,wallThickness:.002}},
+ {id:'UP-E',name:'Synthetic upper equipment',category:'equipment',levelId:upper.id,systemId:'SYS',geometry:{kind:'box',x:6.8,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:0}});
+ o.project=normalizeBuildingProject(p);o.expectedProjectSHA256=await hashJSON(o.project);
+ first.remoteId='UP-E';first.remoteContextSHA256=await context(o.project,'UP-E','equipment');first.remotePort.pointM=[first.remotePort.pointM[0]-.2,first.remotePort.pointM[1],first.remotePort.pointM[2]+rise];
+ first.segments=await Promise.all(['L01-PIPE0','UP-V','UP-H'].map(async objectId=>({objectId,contextSHA256:await context(o.project,objectId,'pipe'),direction:'start-to-end'})));
+ let a=await solve(x);assert.equal(a.rows[0].status,'candidate-centerline-port-fit');near(a.rows[0].lengthM,1.3+rise);near(a.rows[0].verticalSpanM,rise);assert.equal(a.rows[0].segments[2].levelId,upper.id);
+ // A distinct segment cannot claim an already assigned physical port.
+ const dup=structuredClone(x);dup.routes[1].terminalPort.pointM=dup.routes[0].terminalPort.pointM;await assert.rejects(solve(dup),/reused equipment port/);
+ // The same adapter supports radiant supply/return, without asserting a hydraulic solution.
+ const h=await fixture(),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
+ for(const r of input.rooms){r.envelope.components[4].irradianceWM2=0;Object.assign(r.thermalTerminal,{kind:'radiant-heating',conditionId:'winter',outdoorC:0,water:{confirmed:true,source:S,supplyC:40,returnC:35,cpJKgK:4180,maximumMassFlowKgS:.08,lossW:100}});delete r.thermalTerminal.moistureCapacityKgS;}
+ const duty=await buildRoomOpeningDelivery(input);
+ for(const [i,r] of h.routes.entries()){r.role=i%2?'heating-return':'heating-supply';r.roomDependencySHA256=duty.rooms[Math.floor(i/2)].dependencySHA256;}
+ const heat=await solve(h);assert.equal(heat.coverage.candidateRoutes,4);near(heat.rows[0].requiredWaterKgS,(537.5+100)/(4180*5));assert.equal(heat.engineeringApproved,false);
+ console.log('terminal cross-level and heating',JSON.stringify({lengthM:a.rows[0].lengthM,riseM:a.rows[0].verticalSpanM,waterKgS:heat.rows[0].requiredWaterKgS}));
+ const invalid=structuredClone(h);invalid.routes[0].remoteId='=1+1';const bad=await solve(invalid);assert.equal(bad.rows[0].status,'blocked');assert.ok(bad.routeCSV.includes("\"'=1+1\""));
+});
