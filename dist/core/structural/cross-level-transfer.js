@@ -328,24 +328,54 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       sourceWallProjectionAmbiguous:incomplete?null:projectionAmbiguous,
       sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
   };
+  // Foundations can be authored on the lowest occupied storey instead of a
+  // separate level. Audit these separately from adjacent-level transfers.
+  // A bounding-box overlap is not a verified contact, bearing or support.
+  const lowestUnique=new Set();
+  for(const v of ordered.values())if(v.length&&v.filter(l=>l.elevation===v[0].elevation).length===1)lowestUnique.add(v[0].id);
+  let foundationComparisons=0;
+  const foundationAudit=(upper,b)=>{
+    if(!lowestUnique.has(upper.levelId)||!['column','wall','beam','slab'].includes(upper.category))return null;
+    const foundations=(byLevel.get(upper.levelId)??[]).filter(o=>o.category==='foundation');
+    const rows=[];let omitted=0;
+    for(const f of foundations){
+      if(++foundationComparisons>250000){omitted++;continue;}
+      const d=rect(f),known=!!(b&&d),q=known?clip(b,d):null;
+      const zGapM=known?upper.boundsM.min[2]-f.boundsM.max[2]:null;
+      rows.push({foundationId:f.objectId,foundationDependencySHA256:f.dependencySHA256??null,
+        boundsOverlapM2:known?(q?area(q):0):null,zGapM,
+        geometryStatus:!known?'bounds-unavailable':!q?'no-positive-area-overlap':
+          Math.abs(zGapM)<=tol?'overlap-touching-bounds':zGapM>0?'overlap-gap-or-offset':'overlap-overlapping-height',
+        physicalTransferVerified:false,solverEligible:false});
+    }
+    const missingGeometryIds=rows.filter(r=>r.boundsOverlapM2===null).map(r=>r.foundationId);
+    return {basis:'same-lowest-level-bounding-box-only',foundationCount:foundations.length,rows,omitted,
+      missingGeometryIds,coverageIncomplete:omitted>0||missingGeometryIds.length>0,
+      status:!foundations.length?'no-same-level-foundation':omitted||missingGeometryIds.length?'geometry-incomplete':
+        rows.some(r=>r.boundsOverlapM2>0)?'overlap-geometry-only':'no-positive-area-overlap',
+      missing:['explicit-foundation-connection','load-support-and-geotechnical-source'],
+      physicalTransferVerified:false,solverEligible:false};
+  };
   const result=[];let comparisons=0,omitted=0,stripChecks=0;
   for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){
     const level=lm.get(upper.levelId),lowerLevel=previous.get(upper.levelId);
     if(!level)fail('Unknown level');
     const below=lowerLevel?(byLevel.get(lowerLevel.id)??[]):[],b=rect(upper),fp=footprints.get(upper.objectId);
     const upperRects=fp?.rectanglesM??(b&&area(b)>0?[b]:[]), intersections=[],candidates=[];
-    let incomplete=false;
+    let incomplete=false;const unavailableLowerGeometryIds=[];
     for(const lower of below){
       if(!['column','beam','wall','slab','foundation'].includes(lower.category))continue;
       const declaration=transfers.get(JSON.stringify([upper.objectId,lower.objectId]))??null;
       if(++comparisons>250000&&!declaration){omitted++;incomplete=true;continue}
-      const d=rect(lower),overlap=b&&d?clip(b,d):null,axisAligned=axisMatch(upper,lower);
-      if(!overlap&&!axisAligned&&!declaration)continue;
+      const d=rect(lower),boundsKnown=!!(b&&d),overlap=boundsKnown?clip(b,d):null,axisAligned=axisMatch(upper,lower);
+      if(!boundsKnown)unavailableLowerGeometryIds.push(lower.objectId);
+      if(boundsKnown&&!overlap&&!axisAligned&&!declaration)continue;
       const zGapM=b&&d?upper.boundsM.min[2]-lower.boundsM.max[2]:null;
       const witness=walls.get(lower.objectId),parts=[];
       if(witness){for(const s of witness.pairedStripsM)for(const u of upperRects){if(++stripChecks>250000){incomplete=true;continue}const c=clip(s,u);if(c){if(parts.length>=2048||intersections.length+parts.length>=4096){incomplete=true;continue}parts.push(c)}}}
       intersections.push(...parts);
-      candidates.push({lowerId:lower.objectId,category:lower.category,axisAligned,boundsOverlapM2:overlap?area(overlap):0,zGapM,
+      candidates.push({lowerId:lower.objectId,category:lower.category,axisAligned,boundsOverlapM2:boundsKnown?(overlap?area(overlap):0):null,
+        boundsGeometryStatus:!boundsKnown?'bounds-unavailable':overlap?'overlap-geometry-only':'no-positive-area-overlap',zGapM,
         verticalRelation:zGapM===null?'unknown':Math.abs(zGapM)<=tol?'touching-bounds':zGapM>0?'gap-or-offset':'overlapping-height',
         relation:lower.category==='wall'?'wall-below-candidate':(['beam','slab'].includes(lower.category)?'transfer-member-candidate':'section-below-candidate'),
         pairedFaceIntersectionM2:witness&&upperRects.length&&!incomplete?unionArea(parts):null,pairedFaceWitnessId:witness?.objectId??null,transferDeclaration:declaration,
@@ -353,19 +383,23 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
     const wallCandidates=candidates.filter(c=>c.category==='wall'),missingFaces=wallCandidates.filter(c=>!c.pairedFaceWitnessId).map(c=>c.lowerId);
     const witnessed=wallCandidates.length-missingFaces.length;
+    const sameLevelFoundationReview=foundationAudit(upper,b);
+    const boundsCoverageIncomplete=unavailableLowerGeometryIds.length>0;
     result.push({upperId:upper.objectId,upperDependencySHA256:upper.dependencySHA256,upperLevelId:upper.levelId,lowerLevelId:lowerLevel?.id??null,
       levelBelowElevationM:lowerLevel?.elevation??null,levelGapM:lowerLevel?level.elevation-lowerLevel.elevation-lowerLevel.height:null,
       upperFootprintBasis:fp?'source-rectangles':upperRects.length?'bounding-box-only':'unavailable',upperFootprintSource:fp?.source??null,
       lowerBeamCount:below.filter(o=>o.category==='beam').length,lowerExplicitSlabCount:below.filter(o=>o.category==='slab'&&o.source!=='base').length,
       candidateCount:candidates.length,candidates,wallCandidateCount:wallCandidates.length,pairedWallWitnessCount:witnessed,unwitnessedWallIds:missingFaces,
       witnessedUnionM2:!incomplete&&witnessed&&upperRects.length?unionArea(intersections):null,
-      unionPairedFaceIntersectionM2:!incomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
-      coverageIncomplete:incomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
+      unionPairedFaceIntersectionM2:!incomplete&&!boundsCoverageIncomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
+      unavailableLowerGeometryIds,boundsCoverageIncomplete,
+      ...(sameLevelFoundationReview?{sameLevelFoundationReview}:{}),
+      coverageIncomplete:incomplete||boundsCoverageIncomplete||!!sameLevelFoundationReview?.coverageIncomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
       ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below):{}),
       ...(sourcePacket?.solidFills!==undefined?fillRow(lowerLevel,upperRects):{}),
       physicalTransferVerified:false,solverEligible:false});
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
     rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
-    scope:'adjacent strictly ordered levels; rectangular paired-face XY witnesses; optional supplied strictly convex closed fill rings; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
+    scope:'adjacent strictly ordered levels; separate same-lowest-level foundation bounds audit; rectangular paired-face XY witnesses; optional supplied strictly convex closed fill rings; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }

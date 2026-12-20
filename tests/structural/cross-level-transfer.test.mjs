@@ -393,3 +393,47 @@ function runSourceSolidFillChecks(build,ok){
  return {directM2:row.sourceWallProjectedUnionM2,fillM2:row.sourceSolidFillProjectedUnionM2,partialKnownM2:partial.sourceSolidFillKnownUnionM2,partialTotalM2:partial.sourceSolidFillProjectedUnionM2,clippedM2:clipped.sourceSolidFillProjectedUnionM2,overlapNaiveM2:overlap.sourceSolidFillChecks.reduce((s,c)=>s+c.intersectionM2,0),overlapUnionM2:overlap.sourceSolidFillProjectedUnionM2,gridUnionM2:gu/40000};
 }
 test('source solid fill miter union independent of paired faces',()=>runSourceSolidFillChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+
+function runMissingBoundsAndFoundationChecks(build,ok){
+  const levels=[{id:'B',buildingId:'A',elevation:-4,height:4},{id:'G',buildingId:'A',elevation:0,height:3},{id:'R',buildingId:'OTHER',elevation:-4,height:4}];
+  const o=(id,levelId,category,min,max)=>({objectId:id,levelId,category,phase:'new',dependencySHA256:'rev-'+id,boundsM:min?{min,max}:null});
+  const upper=o('C2','G','column',[0,0,0],[2,1,3]);
+  const column=o('C1','B','column',[0,0,-4],[2,1,0]);
+  const wall=o('W','B','wall',null,null);
+  const beam=o('D','B','beam',[9,9,-1],[10,10,0]);
+  const base=o('F','B','foundation',[-1,-1,-5],[1,2,-4]);
+  const gap=o('F-gap','B','foundation',[0,0,-6],[2,1,-5]);
+  const disjoint=o('F-disjoint','B','foundation',[5,5,-5],[6,6,-4]);
+  const unknown=o('F-missing','B','foundation',null,null);
+  const foreign=o('F-other','R','foundation',[0,0,-5],[2,1,-4]);
+  const objects=[upper,column,wall,beam,base,gap,disjoint,unknown,foreign];
+  const report=build(levels,objects,'P1',{projectSHA256:'P1'});
+  const u=report.rows.find(r=>r.upperId==='C2'), c=report.rows.find(r=>r.upperId==='C1');
+  const w=u.candidates.find(r=>r.lowerId==='W');
+  ok(w?.boundsOverlapM2===null&&w.boundsGeometryStatus==='bounds-unavailable','unknown lower geometry not omitted or zero');
+  ok(u.unavailableLowerGeometryIds.includes('W')&&u.boundsCoverageIncomplete&&u.coverageIncomplete&&report.coverageIncomplete,'unknown bounds coverage propagated');
+  ok(!u.candidates.some(r=>r.lowerId==='D'),'known disjoint lower object excluded');
+  const a=c.sameLevelFoundationReview;
+  ok(a?.foundationCount===4&&a.rows.length===4&&!a.rows.some(r=>r.foundationId==='F-other'),'same lowest level only; other building excluded');
+  const f=id=>a.rows.find(r=>r.foundationId===id);
+  // Independent interval intersection: [0,2] with [-1,1] gives width 1; Y overlap [0,1] gives height 1.
+  const reference=(Math.min(2,1)-Math.max(0,-1))*(Math.min(1,2)-Math.max(0,-1));
+  ok(reference===1&&f('F').boundsOverlapM2===reference&&f('F').zGapM===0&&f('F').geometryStatus==='overlap-touching-bounds','independent overlap and touching bounds');
+  ok(f('F-gap').boundsOverlapM2===2&&f('F-gap').zGapM===1&&f('F-gap').geometryStatus==='overlap-gap-or-offset','vertical gap not physical connection');
+  ok(f('F-disjoint').boundsOverlapM2===0&&f('F-disjoint').geometryStatus==='no-positive-area-overlap','checked disjoint foundation zero');
+  ok(f('F-missing').boundsOverlapM2===null&&a.coverageIncomplete&&a.missingGeometryIds.includes('F-missing'),'missing foundation geometry stays null');
+  ok(a.rows.every(r=>!r.solverEligible&&!r.physicalTransferVerified)&&!a.solverEligible&&!a.physicalTransferVerified,'no foundation admission');
+  ok(u.sameLevelFoundationReview===undefined,'not attached to nonlowest storey');
+  const no=build(levels,[upper,column],'P1').rows.find(r=>r.upperId==='C1').sameLevelFoundationReview;
+  ok(no.status==='no-same-level-foundation'&&no.foundationCount===0&&no.missing.length===2,'absence not a support claim');
+  const revised={...base,dependencySHA256:'rev-F2',boundsM:{min:[-1,-1,-5],max:[.5,2,-4]}};
+  const after=build(levels,objects.map(x=>x===base?revised:x),'P2',{projectSHA256:'P2'}).rows.find(r=>r.upperId==='C1').sameLevelFoundationReview.rows.find(r=>r.foundationId==='F');
+  ok(after.boundsOverlapM2===.5&&after.foundationDependencySHA256==='rev-F2','foundation revision recomputed');
+  let stale=false;try{build(levels,objects,'P2',{projectSHA256:'P1'})}catch{stale=true}
+  ok(stale,'stale project rejected');
+  const duplicateLevel={...levels[0],id:'B-ambiguous'};
+  ok(build([...levels,duplicateLevel],objects,'P1').rows.find(r=>r.upperId==='C1').sameLevelFoundationReview===undefined,'ambiguous lowest level not inferred');
+  return {knownOverlapM2:f('F').boundsOverlapM2,revisionOverlapM2:after.boundsOverlapM2,gapM:f('F-gap').zGapM,disjointM2:f('F-disjoint').boundsOverlapM2,unknownM2:f('F-missing').boundsOverlapM2,missingLowerIds:u.unavailableLowerGeometryIds};
+}
+test('missing lower bounds and same-lowest-level foundation audit',()=>runMissingBoundsAndFoundationChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
