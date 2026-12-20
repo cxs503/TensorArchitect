@@ -410,7 +410,7 @@ export async function buildFootingSettlementMotionReference(combination,settleme
   }
   if(m.frame.nodes.some(n=>n.prescribed?.some(v=>v!==0)||(n.restraints[2]&&!mapped.has(n.id))))fail('Unreviewed vertical restraint or prescribed motion');
   for(const [parts,axis] of [[m.plates,0],[m.walls,1]])for(const p of parts)for(const n of p.model.nodes)if(n.fixed[axis]&&!p.connections.some(l=>l.surfaceNodeId===n.id&&mapped.has(l.frameNodeId)))fail('Unreviewed surface vertical restraint');
-  const binding={sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,caseModelSHA256:c.result.modelSHA256,conditionSHA256,endpoints};
+  const binding={sourceRevision:settlement.report.sourceRevision,sourceModelSHA256:settlement.report.sourceModelSHA256,combinationSHA256:expected.combinationSHA256,settlementSHA256:expected.settlementSHA256,caseModelSHA256:c.result.modelSHA256,conditionSHA256,endpoints,memberInventory:m.frame.members.map(v=>({memberId:v.id,objectId:v.objectId,sectionId:v.sectionId,materialId:v.materialId}))};
   const record={caseId:c.id,status:'incomplete-settlement-motion-input',binding,bindingSHA256:await hashJSON(binding)};
   if(endpoints.every(q=>q.settlementM!==undefined)){
    const zero=structuredClone(r);zero.model.footings=[];
