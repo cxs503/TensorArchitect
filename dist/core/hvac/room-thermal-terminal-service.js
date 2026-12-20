@@ -9,10 +9,15 @@ export function assessThermalTerminal(row,condition,design,raw,placement){
  if(!kind)issue('kind','missing-or-invalid');
  const valid=t.confirmed===true&&label(t.source)&&condition.conditionId!=null&&condition.period!=null&&design.temperatureC!=null&&condition.outdoorC!=null&&design.relativeHumidity!=null&&t.conditionId===condition.conditionId&&t.period===condition.period&&t.indoorC===design.temperatureC&&t.outdoorC===condition.outdoorC&&t.relativeHumidity===design.relativeHumidity;
  if(!valid)issue('source/condition','unconfirmed-or-mismatched-duty');
- const sensibleDemandW=kind&&row.sensibleW!=null?(kind==='vrf-cooling'?Math.max(0,row.sensibleW):Math.max(0,-row.sensibleW)):null;
- const moistureDemandKgS=kind==='vrf-cooling'?row.moistureKgS:null;
+ const exchange=row.ventilation?.directExchange??null;
+ const exchangeReady=exchange?.status==='candidate-direct-exchange';
+ const netSensibleW=row.sensibleW!=null&&(exchange===null||exchangeReady)?row.sensibleW+(exchange?.sensibleW??0):null;
+ const netMoistureKgS=row.moistureKgS!=null&&(exchange===null||exchangeReady)?row.moistureKgS+(exchange?.moistureKgS??0):null;
+ const loadScope=exchangeReady?'base-plus-explicit-direct-outdoor-exchange':exchange===null?'base-room-load-only':'blocked-direct-outdoor-exchange';
+ const sensibleDemandW=kind&&netSensibleW!=null?(kind==='vrf-cooling'?Math.max(0,netSensibleW):Math.max(0,-netSensibleW)):null;
+ const moistureDemandKgS=kind==='vrf-cooling'&&netMoistureKgS!=null?Math.max(0,netMoistureKgS):null;
  if(sensibleDemandW===null||kind==='vrf-cooling'&&moistureDemandKgS===null)issue('demand','missing-room-load');
- if(kind==='vrf-cooling'&&row.sensibleW<0||kind==='radiant-heating'&&row.sensibleW>0)issue('kind','opposite-sensible-mode');
+ if(kind==='vrf-cooling'&&netSensibleW<0||kind==='radiant-heating'&&netSensibleW>0)issue('kind','opposite-sensible-mode');
  const read=(v,field,min,max)=>{if(!num(v,min,max)){issue(field,'missing-or-invalid');return null;}return valid?v:null;};
  const sensibleCapacityW=read(t.sensibleCapacityW,'sensibleCapacityW',0,1e9);
  const moistureCapacityKgS=kind==='vrf-cooling'?read(t.moistureCapacityKgS,'moistureCapacityKgS',0,100):null;
@@ -35,5 +40,5 @@ export function assessThermalTerminal(row,condition,design,raw,placement){
  const moistureShortfallKgS=moistureCapacityKgS!=null&&moistureDemandKgS!=null?Math.max(0,moistureDemandKgS-moistureCapacityKgS):null;
  if(sensibleShortfallW>0)issue('sensibleCapacityW','insufficient-capacity');
  if(moistureShortfallKgS>0)issue('moistureCapacityKgS','insufficient-capacity');
- return {kind,source:valid?t.source:null,placement,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
+ return {kind,source:valid?t.source:null,placement,loadScope,netSensibleW,netMoistureKgS,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
 }
