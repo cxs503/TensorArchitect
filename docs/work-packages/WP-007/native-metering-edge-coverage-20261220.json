@@ -84,5 +84,24 @@
     "change": "With actual native INSERT reader merged, require positive native replay in the normal suite; simulate absent dependency only in a separate negative assertion in the same test. No geometry or quantity thresholds changed.",
     "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py",
     "status": "Fresh exact combined CI required; no new local execution claimed."
+  },
+  "crlfBinaryXdata20261220": {
+    "date": "2026-12-20",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7888916656",
+    "feedback": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7888082229",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "previousHead": "a88ec4a204df5f0ecba1c2c3864d064c8507a244",
+    "previousCI": {
+      "id": 50634303528,
+      "status": "success",
+      "verificationJobs": 5,
+      "publish": "skipped"
+    },
+    "scope": "Universal newline normalization solely in parser stream after original byte SHA256/size check; no approval, source unit, geometry or audit changes.",
+    "local": "ezdxf 1.4.4 actual R2018 mm synthetic DXF TEXT with XDATA 1004 bytes 00 FF 0D 0A and rectangular LWPOLYLINE; previous StringIO(source) fails CRLF with DXFStructureError Invalid binary data near line 2072; StringIO(source,newline=None) reads both LF/CRLF, identical binary payload and four vertices, mm units, clean audit, distinct original byte pins and unchanged original. Parser-level independent reproduction only, not full production suite.",
+    "regression": "Existing native metering unittest adds LF/CRLF full receipt equality except byte pin, text metadata, candidate area/offset/coverage, independent readback of binary payload, stale pins and unknown units rejection, unchanged source bytes.",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "dependency": "Separate #546 integration-owned native INSERT reader CRLF fix required for combined CRLF INSERT cases; not edited in this PR.",
+    "status": "Fresh exact CI required; local git ls-remote DNS error 128, no full local checkout or planning gate claimed."
   }
 }

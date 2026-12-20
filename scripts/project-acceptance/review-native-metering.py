@@ -289,7 +289,9 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
             header.append(tags[i+1])
     need(len(header)==1 and header[0] in [(70,'4'),(70,'5'),(70,'6')], "explicit mm/cm/m required")
     scale = {'4':.001,'5':.01,'6':1.}[header[0][1]]
-    doc = ezdxf.read(io.StringIO(source))
+    # Normalize only the parser stream after checking the original byte pin.
+    # CRLF binary XDATA (1004) otherwise retains CR in its hexadecimal value.
+    doc = ezdxf.read(io.StringIO(source, newline=None))
     need(doc.dxfversion >= 'AC1021' and doc.units == int(header[0][1]), "unsupported version or units")
     audit = doc.audit()
     need(not audit.errors and not audit.fixes, "native audit errors or repairs")

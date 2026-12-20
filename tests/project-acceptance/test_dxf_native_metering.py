@@ -108,6 +108,50 @@ class NativeMetering(unittest.TestCase):
         with self.assertRaises(ValueError): self.run_review(p,self.digest(p))
 
 
+    def test_binary_xdata_crlf_preserves_native_receipt_and_byte_pin(self):
+        doc = ezdxf.readfile(self.path)
+        payload = b'\x00\xff\x0d\x0a'
+        doc.entitydb[self.label].set_xdata('REVIEW', [(1000,'candidate'),(1004,payload)])
+        saved = self.path.with_name('binary-xdata.dxf')
+        doc.saveas(saved)
+        lf_bytes = saved.read_bytes().replace(b'\r\n', b'\n')
+        lf = self.path.with_name('binary-lf.dxf')
+        crlf = self.path.with_name('binary-crlf.dxf')
+        lf.write_bytes(lf_bytes)
+        crlf_bytes = lf_bytes.replace(b'\n', b'\r\n')
+        crlf.write_bytes(crlf_bytes)
+        lf_pin, crlf_pin = self.digest(lf), self.digest(crlf)
+        self.assertNotEqual(lf_pin, crlf_pin)
+        def run(path, pin):
+            return gate.review(path,pin,[self.label],[self.inner,self.ret],self.ref,
+                               [self.return_line,self.column,self.center,self.skew],
+                               coverage_sources={'wall':[self.ref],'frame':[self.return_line]})
+        a, b = run(lf,lf_pin), run(crlf,crlf_pin)
+        self.assertEqual(a.pop('sourceSHA256'),lf_pin)
+        self.assertEqual(b.pop('sourceSHA256'),crlf_pin)
+        self.assertEqual(a,b)
+        self.assertTrue(b['texts'][self.label]['questionMark'])
+        self.assertIn('REVIEW',b['texts'][self.label]['metadata']['xdataAppIds'])
+        self.assertAlmostEqual(b['rings'][self.inner]['areaM2'],12)
+        self.assertAlmostEqual(b['profileDifference']['areaDeltaM2'],.4)
+        self.assertAlmostEqual(b['offsets'][self.return_line]['signedOffsetM'],.1)
+        self.assertFalse(b['quantityEligible'])
+        self.assertFalse(b['engineeringApproved'])
+        self.assertEqual(ezdxf.readfile(crlf).entitydb[self.label].get_xdata('REVIEW')[1].value,payload)
+        with self.assertRaisesRegex(ValueError,'source pin or size mismatch'):
+            run(crlf,lf_pin)
+        with self.assertRaisesRegex(ValueError,'source pin or size mismatch'):
+            run(lf,crlf_pin)
+        doc.units = 0
+        unknown = self.path.with_name('binary-unknown-units.dxf')
+        doc.saveas(unknown)
+        unknown.write_bytes(unknown.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+        with self.assertRaisesRegex(ValueError,'explicit mm/cm/m required'):
+            run(unknown,self.digest(unknown))
+        self.assertEqual(lf.read_bytes(),lf_bytes)
+        self.assertEqual(crlf.read_bytes(),crlf_bytes)
+        self.assertEqual(self.digest(self.path),self.pin)
+
     def test_explicit_edge_coverage_revision(self):
         d = ezdxf.readfile(self.path)
         m = d.modelspace()
