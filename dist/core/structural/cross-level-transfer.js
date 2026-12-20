@@ -64,7 +64,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     for(const p of list(packet.transfers??[],'Transfer declarations',10000)){
       fields(p,['upperId','lowerId','upperDependencySHA256','lowerDependencySHA256','status','sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource']);
       const a=map.get(p.upperId),b=map.get(p.lowerId),key=JSON.stringify([p.upperId,p.lowerId]);
-      if(!a||!b||!a.dependencySHA256||!b.dependencySHA256||a.dependencySHA256!==p.upperDependencySHA256||b.dependencySHA256!==p.lowerDependencySHA256||previous.get(a.levelId)?.id!==b.levelId||transfers.has(key)||!['provisional','confirmed'].includes(p.status))fail('Invalid or stale transfer declaration');
+      if(!a||!b||!['column','beam','wall','slab','roof'].includes(a.category)||!['column','beam','wall','slab','foundation'].includes(b.category)||!a.dependencySHA256||!b.dependencySHA256||a.dependencySHA256!==p.upperDependencySHA256||b.dependencySHA256!==p.lowerDependencySHA256||previous.get(a.levelId)?.id!==b.levelId||transfers.has(key)||!['provisional','confirmed'].includes(p.status))fail('Invalid or stale transfer declaration');
       const names=['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'];
       const missing=names.filter(k=>p[k]===undefined||p[k]===null);
       for(const k of names)if(!missing.includes(k))str(p[k],k);
@@ -88,19 +88,23 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       if(!overlap&&!axisAligned&&!declaration)continue;
       const zGapM=b&&d?upper.boundsM.min[2]-lower.boundsM.max[2]:null;
       const witness=walls.get(lower.objectId),parts=[];
-      if(witness){for(const s of witness.pairedStripsM)for(const u of upperRects){if(++stripChecks>250000){incomplete=true;continue}const c=clip(s,u);if(c)parts.push(c)}}
+      if(witness){for(const s of witness.pairedStripsM)for(const u of upperRects){if(++stripChecks>250000){incomplete=true;continue}const c=clip(s,u);if(c){if(parts.length>=2048||intersections.length+parts.length>=4096){incomplete=true;continue}parts.push(c)}}}
       intersections.push(...parts);
       candidates.push({lowerId:lower.objectId,category:lower.category,axisAligned,boundsOverlapM2:overlap?area(overlap):0,zGapM,
         verticalRelation:zGapM===null?'unknown':Math.abs(zGapM)<=tol?'touching-bounds':zGapM>0?'gap-or-offset':'overlapping-height',
         relation:lower.category==='wall'?'wall-below-candidate':(['beam','slab'].includes(lower.category)?'transfer-member-candidate':'section-below-candidate'),
-        pairedFaceIntersectionM2:unionArea(parts),pairedFaceWitnessId:witness?.objectId??null,transferDeclaration:declaration,
+        pairedFaceIntersectionM2:witness&&upperRects.length&&!incomplete?unionArea(parts):null,pairedFaceWitnessId:witness?.objectId??null,transferDeclaration:declaration,
         physicalTransferVerified:false,solverEligible:false});
     }
+    const wallCandidates=candidates.filter(c=>c.category==='wall'),missingFaces=wallCandidates.filter(c=>!c.pairedFaceWitnessId).map(c=>c.lowerId);
+    const witnessed=wallCandidates.length-missingFaces.length;
     result.push({upperId:upper.objectId,upperDependencySHA256:upper.dependencySHA256,upperLevelId:upper.levelId,lowerLevelId:lowerLevel?.id??null,
       levelBelowElevationM:lowerLevel?.elevation??null,levelGapM:lowerLevel?level.elevation-lowerLevel.elevation-lowerLevel.height:null,
       upperFootprintBasis:fp?'source-rectangles':upperRects.length?'bounding-box-only':'unavailable',upperFootprintSource:fp?.source??null,
       lowerBeamCount:below.filter(o=>o.category==='beam').length,lowerExplicitSlabCount:below.filter(o=>o.category==='slab'&&o.source!=='base').length,
-      candidateCount:candidates.length,candidates,unionPairedFaceIntersectionM2:incomplete?null:unionArea(intersections),
+      candidateCount:candidates.length,candidates,wallCandidateCount:wallCandidates.length,pairedWallWitnessCount:witnessed,unwitnessedWallIds:missingFaces,
+      witnessedUnionM2:!incomplete&&witnessed&&upperRects.length?unionArea(intersections):null,
+      unionPairedFaceIntersectionM2:!incomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
       coverageIncomplete:incomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
       physicalTransferVerified:false,solverEligible:false});
   }
