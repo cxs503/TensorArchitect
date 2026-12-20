@@ -9,6 +9,7 @@ import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
+import {reviewGlobalWrench} from './global-wrench-review.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -47,7 +48,8 @@ function caseReview({id,request,result}){
   if(!Number.isFinite(relativeVerticalError)||relativeVerticalError>1e-8)fail('Independent vertical balance failed for '+id);
   return {id,modelSHA256:result.modelSHA256,appliedZN,reactionZN,verticalErrorN,relativeVerticalError,
     peakFrameTranslationM:Math.max(...result.frameNodes.map(n=>Math.hypot(...n.displacement.slice(0,3)))),
-    minFootingCornerPressurePa:Math.min(...result.footings.flatMap(f=>f.pressurePa)),
+    minFootingCornerPressurePa:result.footings.length?Math.min(...result.footings.flatMap(f=>f.pressurePa)):null,
+    independentGlobalWrench:reviewGlobalWrench(m,result),
     execution:result.execution};
 }
 
