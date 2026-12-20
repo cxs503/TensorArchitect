@@ -69,7 +69,62 @@ def offset(reference, other):
             "state":"finite-parallel-witness" if parallel and overlap > EPS else "unresolved"}
 
 
-def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
+def edge_coverage(points, spans, sources):
+    """Finite collinear LINE witnesses only; intervals are distances along directed edges."""
+    def union(intervals):
+        out = []
+        for lo, hi in sorted(intervals):
+            if out and lo <= out[-1][1]:
+                out[-1][1] = max(hi, out[-1][1])
+            else:
+                out.append([lo, hi])
+        return out
+
+    def length(intervals):
+        return math.fsum(hi-lo for lo, hi in intervals)
+
+    edges = []
+    for index, (a,b) in enumerate(zip(points, points[1:]+points[:1])):
+        L = math.dist(a,b)
+        ux,uy = (b[0]-a[0])/L, (b[1]-a[1])/L
+        def local(p):
+            x,y = p[0]-a[0],p[1]-a[1]
+            return x*ux+y*uy, ux*y-uy*x
+        hits = []
+        for role, handles in sorted(sources.items()):
+            for h in sorted(handles):
+                c,d = spans[h]
+                (s,p),(t,q) = local(c),local(d)
+                if max(abs(p),abs(q),abs(p-q)) > EPS:
+                    continue
+                lo,hi = max(0.,min(s,t)),min(L,max(s,t))
+                if hi <= lo:
+                    continue
+                hits.append({"handle":h,"role":role,"intervalM":[lo,hi],
+                             "signedEndpointOffsetsM":[p,q]})
+        all_intervals = union([h['intervalM'] for h in hits])
+        gaps = []
+        cursor = 0.
+        for lo,hi in all_intervals:
+            if lo > cursor:
+                gaps.append([cursor,lo])
+            cursor = hi
+        if cursor < L:
+            gaps.append([cursor,L])
+        groups = {}
+        for name, roles in [('wallColumn', {'wall','column'}),('openingFrame', {'opening','frame'})]:
+            intervals = union([h['intervalM'] for h in hits if h['role'] in roles])
+            groups[name] = {"intervalsM":intervals,"coveredM":length(intervals)}
+        edges.append({"edgeIndex":index,"startM":a,"endM":b,"lengthM":L,
+                      "witnesses":hits,"coveredIntervalsM":all_intervals,"coveredM":length(all_intervals),
+                      "uncoveredIntervalsM":gaps,"uncoveredM":length(gaps),"byEvidence":groups})
+    return {"edges":edges,"perimeterM":math.fsum(e['lengthM'] for e in edges),
+            "coveredM":math.fsum(e['coveredM'] for e in edges),
+            "uncoveredM":math.fsum(e['uncoveredM'] for e in edges),
+            "candidateOnly":True,"quantityEligible":False}
+
+
+def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES+1)
     need(len(raw) <= MAX_BYTES and hashlib.sha256(raw).hexdigest() == expected, "source pin or size mismatch")
@@ -159,9 +214,22 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
         offsets = {h:{"referenceHandle":reference,"referenceM":spans[reference],"witnessM":spans[h],**offset(spans[reference],spans[h])} for h in witnesses}
     else:
         need(not witnesses, "reference required")
+    coverage = None
+    if coverage_sources is not None:
+        need(profiles is not None, "coverage requires selected profiles")
+        need(isinstance(coverage_sources, dict) and
+             set(coverage_sources) <= {'wall','column','opening','frame'}, "invalid coverage roles")
+        need(all(isinstance(hs, (list,tuple)) and all(isinstance(h,str) for h in hs)
+                 for hs in coverage_sources.values()), "invalid coverage handles")
+        chosen = [h for hs in coverage_sources.values() for h in hs]
+        need(0 < len(chosen) <= 256 and len(set(chosen)) == len(chosen) and
+             all(h in spans for h in chosen), "missing, duplicated or ineligible coverage LINE")
+        coverage = {"sources":coverage_sources,"toleranceM":EPS,
+                    "profiles":{h:edge_coverage(rings[h]['verticesM'],spans,coverage_sources) for h in profiles},
+                    "scope":"explicit role labels; direct finite LINE only, not wall or finish approval"}
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
-            "excluded":excluded,"scope":"direct modelspace only; no blocks, curves, hatch, region, holes or area-label inference",
+            "edgeCoverage":coverage,"excluded":excluded,"scope":"direct modelspace only; no blocks, curves, hatch, region, holes or area-label inference",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
 
 
@@ -169,8 +237,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('source'); p.add_argument('sha256'); p.add_argument('--label',action='append',required=True)
     p.add_argument('--profiles',nargs=2); p.add_argument('--reference'); p.add_argument('--witness',action='append',default=[])
+    for role in ('wall','column','opening','frame'):
+        p.add_argument('--coverage-'+role, action='append')
     a=p.parse_args()
-    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness),ensure_ascii=False,allow_nan=False))
+    coverage = {role:getattr(a,'coverage_'+role) for role in ('wall','column','opening','frame')
+                if getattr(a,'coverage_'+role) is not None}
+    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None),ensure_ascii=False,allow_nan=False))
 
 
 if __name__=='__main__':
