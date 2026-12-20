@@ -155,3 +155,55 @@ test('improved declared conductor screen and a nonzero pump slot remain distinct
  await assert.rejects(()=>pumpReceive({input:x,files:[...b.files,b.files[0]]}));
  x.radialInput.normalInput.nodes[1].realPowerW=1;const c=await pumpReview(x);assert.equal(c.coverage.radialCalculated,0);assert.ok(c.rows.every(r=>r.status==='blocked'&&r.reason.includes('zero PQ')));
 });
+
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {buildRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delivery.js';
+import {buildRoomTerminalElectricalDuty,verifyRoomTerminalElectricalDuty,terminalElectricalConnectionSHA256} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
+async function terminalElectricalFixture(){
+ const radialInput=await input(),p=radialInput.routeInput.project;
+ Object.assign(p,{spaces:[],walls:[],openings:[],program:[]});p.site.northDegrees=20;
+ p.bim.systems.push({id:'MECH',name:'Synthetic HVAC',discipline:'mechanical'});
+ const a=p.bim.authoring=emptyAuthoringData(),xy=[[1,1],[9,1],[9,6],[1,6]],basis={source:S,confirmed:true},rooms=[];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ for(const {id:levelId} of p.levels){
+  const spaceId=levelId+'-R',objectId=levelId+'-T',boundary=xy.map((_,i)=>{
+   const wallId=levelId+'-W'+i;a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});return {wallId};});
+  a.rooms.push({id:spaceId,levelId,boundary});a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',anchor:'end',offset:2,width:2,height:1.5,sill:.8});
+  p.bim.elements.push({...equipment(objectId,levelId,5,3,2.4),systemId:'MECH',geometry:{kind:'box',x:5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:30}});
+  rooms.push({spaceId,geometry:basis,envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),{objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350}]},design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},thermalTerminal:{...basis,objectId,kind:'vrf-cooling',conditionId:'summer',period:'12:00-13:00 local',indoorC:25,outdoorC:35,relativeHumidity:.55,sensibleCapacityW:2000,moistureCapacityKgS:.0001}});
+ }
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);Object.assign(radialInput.routeInput,{project,expectedProjectSHA256});
+ const openingInput={project,expectedProjectSHA256,sourceRevision:'public-fixture',condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply:{temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}}},rooms};
+ const opening=await buildRoomOpeningDelivery(openingInput),bindings=await Promise.all(opening.rooms.map(async (r,i)=>({spaceId:r.spaceId,objectId:r.thermalTerminal.placement.objectId,roomDependencySHA256:r.dependencySHA256,nodeId:['a','b'][i],electricalObjectId:['eq-a','eq-b'][i],confirmed:true,connectionSource:S,electricalConnectionSHA256:await terminalElectricalConnectionSHA256(project,radialInput.routeInput,['a','b'][i]),powerSource:S,realPowerW:[5000,7000][i],reactivePowerVar:0})));
+ return {openingInput,radialInput,bindings,backgroundLoads:['a','b'].map(nodeId=>({nodeId,realPowerW:0,reactivePowerVar:0,source:S,excludesTerminal:true}))};
+}
+test('room terminal duty binds distinct current BIM connection objects to the existing full radial review',async()=>{
+ const x=await terminalElectricalFixture(),y=await buildRoomTerminalElectricalDuty(x),r=y.radial.results;
+ assert.equal(y.coverage.calculatedRooms,2);assert.ok(y.ledger.every(v=>v.status==='matched'));assert.equal(r.normal.status,'pass-given-inputs');assert.equal(r.allDeclaredChecksPassed,false);
+ assert.ok(Math.abs(r.sourceRow.realPowerW-12000-r.sourceRow.realLossW)<1e-7);assert.equal(y.readyForConstruction,false);assert.ok(y.terminalCSV.includes('L01-T'));await verifyRoomTerminalElectricalDuty(x,y);
+ console.log('terminal electrical',JSON.stringify({rows:y.rows,ledger:y.ledger,source:r.sourceRow,branches:r.branchRows,protection:r.allDeclaredChecksPassed,CSVBytes:Buffer.byteLength(y.terminalCSV)}));
+});
+test('terminal electrical window revision invalidates old binding, preserves unrelated room, and recomputes revised radial load',async()=>{
+ const x=await terminalElectricalFixture(),y=await buildRoomTerminalElectricalDuty(x),project=normalizeBuildingProject(applyAuthoringCommands(x.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}])),digest=await hashJSON(project);
+ x.openingInput.project=project;x.openingInput.expectedProjectSHA256=digest;
+ await assert.rejects(()=>buildRoomTerminalElectricalDuty(x),/mixed project/);
+ Object.assign(x.radialInput.routeInput,{project,expectedProjectSHA256:digest});
+ const stale=await buildRoomTerminalElectricalDuty(x);assert.equal(stale.radial,null);assert.equal(stale.rows[0].status,'blocked');assert.deepEqual(stale.rows[1],y.rows[1]);
+ const o=await buildRoomOpeningDelivery(x.openingInput);x.bindings[0].roomDependencySHA256=o.rooms[0].dependencySHA256;x.bindings[0].realPowerW=6000;
+ assert.equal((await buildRoomTerminalElectricalDuty(x)).ledger[0].status,'load-mismatch');x.radialInput.normalInput.nodes[0].realPowerW=6000;
+ const z=await buildRoomTerminalElectricalDuty(x);assert.ok(z.radial);assert.deepEqual(z.rows[1],y.rows[1]);assert.ok(Math.abs(z.radial.results.sourceRow.realPowerW-13000-z.radial.results.sourceRow.realLossW)<1e-7);
+ await assert.rejects(()=>verifyRoomTerminalElectricalDuty(x,y),/stale/);await assert.rejects(()=>verifyRoomTerminalElectricalDuty(x,{...z,terminalCSV:y.terminalCSV}),/altered/);
+ x.bindings[0].realPowerW=null;const missing=await buildRoomTerminalElectricalDuty(x);assert.equal(missing.radial,null);assert.equal(missing.rows[0].realPowerW,null);assert.deepEqual(missing.rows[1],z.rows[1]);
+ console.log('terminal electrical revision',JSON.stringify({before:y.rows[0],after:z.rows[0],source:z.radial.results.sourceRow,branches:z.radial.results.branchRows}));
+});
+
+test('terminal electrical connection changes, ambiguous background and zero duty are isolated',async()=>{
+ const x=await terminalElectricalFixture(),y=await buildRoomTerminalElectricalDuty(x);
+ x.radialInput.routeInput.routes[0].phaseLengthM=5;const stale=await buildRoomTerminalElectricalDuty(x);assert.equal(stale.rows[0].status,'blocked');assert.deepEqual(stale.rows[1],y.rows[1]);assert.equal(stale.radial,null);
+ x.bindings[0].electricalConnectionSHA256=await terminalElectricalConnectionSHA256(x.openingInput.project,x.radialInput.routeInput,'a');
+ x.backgroundLoads[0].excludesTerminal=false;const ambiguous=await buildRoomTerminalElectricalDuty(x);assert.equal(ambiguous.ledger[0].status,'blocked');assert.equal(ambiguous.radial,null);
+ x.backgroundLoads[0].excludesTerminal=true;x.bindings[0].realPowerW=0;x.radialInput.normalInput.nodes[0].realPowerW=0;
+ const zero=await buildRoomTerminalElectricalDuty(x);assert.equal(zero.rows[0].realPowerW,0);assert.ok(zero.radial);assert.equal(zero.ledger[0].status,'matched');
+ x.bindings[0].electricalObjectId='eq-b';await assert.rejects(()=>buildRoomTerminalElectricalDuty(x),/mapping/);
+});
