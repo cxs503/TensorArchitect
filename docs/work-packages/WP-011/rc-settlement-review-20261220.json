@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-20",
+  "baseline": "4b914bbd9d9d3556d4d4d6dd53bc41d2fec87791",
+  "claim": 7878643490,
+  "scope": "Existing verified RC settlement reference -> complete object/case review CSV and paired actions CSV; synthetic only",
+  "priorCI": {
+    "runId": 50562768116,
+    "requiredPassed": 5
+  },
+  "execution": {
+    "environment": "V8 isolated pure settlementCoverageRows function (same source via toString); not native Node, no finite element rerun",
+    "assertions": 18,
+    "partial": {
+      "objectCases": 4,
+      "actionRecords": 4,
+      "missingMotion": 2,
+      "missingSection": 2,
+      "unprovenObjectCases": 0,
+      "witnessedObjectCases": 1
+    },
+    "allBlocked": {
+      "objectCases": 4,
+      "actionRecords": 0,
+      "missingMotion": 4,
+      "missingSection": 2,
+      "unprovenObjectCases": 0,
+      "witnessedObjectCases": 0
+    },
+    "negativeCases": 10
+  },
+  "nativeRegression": {
+    "command": "node --test --test-name-pattern='four-storey frame/plate/wall/footing' tests/structural/wall-plate-frame.test.mjs",
+    "status": "not executed this run; full exact CI pending",
+    "perRevisionExpected": [
+      [
+        64,
+        256,
+        0,
+        0,
+        64
+      ],
+      [
+        64,
+        4,
+        32,
+        62,
+        1
+      ],
+      [
+        64,
+        0,
+        64,
+        62,
+        0
+      ]
+    ]
+  },
+  "limits": [
+    "No capacity or quantity release; no private project or approval. CSV review only; full book, actual BIM and CAD/IFC receiving remain open.",
+    "Native git DNS unavailable; exact GitHub contents read/write used. No new FE run or native planning/complete CI claimed."
+  ]
+}
