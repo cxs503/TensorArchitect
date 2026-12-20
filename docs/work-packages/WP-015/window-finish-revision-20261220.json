@@ -64,5 +64,26 @@
   ],
   "integration": "Integration owner binds both independently replayed source receipts, verified roomCoordination and optional metering witnesses (#534), and registers nested tests if absent from root. No shared change; this adapter does not consume edgeCoverage, nor select a measurement convention. Unsupported typed/sloped/level-height wall, alternate anchors or mixed changes remain rejected. Only explicit finish geometry and synthetic fixed rates; no private project data.",
   "scenarioAcceptance": false,
-  "engineeringApproved": false
+  "engineeringApproved": false,
+  "followup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7882308756",
+    "parent": "e75be2b333a083d1969897f7353463043176020f",
+    "currentMain": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+    "scope": "candidate estimate separated from evidence-gated selected-side budget; only exact before/after matched role pairs, source-confirmed room status and explicit quantity/rate confirmation sources, zero not substituted for missing evidence",
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "local": {
+      "execution": "Exact fetched existing production-data and wall-finish-detail and patched adapter evaluated in JS isolate with JSON clone, UTF8 and SHA256 compatibility implementation (known SHA256 abc vector passed); five non-filesystem test methods executed; Node and filesystem method/full CI not run here",
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost"
+      ],
+      "failed": 0
+    },
+    "confirmationInput": "Optional confirmations array, each {basisSHA256, quantity:{state:'confirmed',source}|null, rate:{state:'confirmed',source}|null}. Obtain keys from first candidate calculation, independently verify confirmation evidence externally, then re-run. No signature verification; provisional geometry may not be confirmed; null rates may not be confirmed; stale or duplicate receipts rejected. Each basis binds exact project, coordination, source, native review, geometry status, frame, full finish and role.",
+    "output": "candidateBudget and candidateAmountDelta explicitly candidate; budget and amountDelta only matched role pairs with both confirmations. All missing remains null. No final engineering approval or quantity eligibility. No metering witness integration yet.",
+    "ciFailure": "Run 50593565767 planning checked old event base 175b47d against merge tree on 42a0d29 and listed three structural paths outside scope; shared root registration retained, integration owner refreshes exact base. No unrelated scope declaration or gate changes."
+  }
 }
