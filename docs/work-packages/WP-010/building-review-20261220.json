@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-20",
+  "claim": 7878836108,
+  "base": "a06734563cdaa8660773cb4af623ccbf7a88725b",
+  "scope": "WP-010 / public synthetic fixtures only",
+  "runtime": "v24.24.0",
+  "entry": {
+    "module": "buildBuildingReview(workspaceOrProject, packet = {})",
+    "command": "node scripts/structural/run-building-review.mjs INPUT.json NEW-REPORT.json [PACKET.json]",
+    "input": "Current normalized design-production workspace or building project, metre coordinates, Z up",
+    "packet": [
+      "Optional roomLinks[] with roomId, objectId, projectSHA256, role, status provisional or confirmed, source. Same level. No automatic assignment.",
+      "Topology-only review with objectIds and auditInput. Use the inventory project.sha256 and previewSHA256 for this exact selection, explicit toleranceM, endpoint groups, supports, expectedBeams and optional expectedSupports. No inferred joints.",
+      "For coupled static calculation add review.expectedAuditSHA256 and conditions.expectedAuditSHA256 from connectivity.auditSHA256. Supply existing frame materials E/G in Pa, density kg/m3, A in m2 and Iy/Iz/J in m4, memberProperties, zeroPrescribedSource, cases with frame nodal loads N and moments N m, Q4 pressure Pa, membrane forces N, footing modulus N/m3, combinations and geometrySources. Reuse runReviewedFloorCoupledFromConditions."
+    ],
+    "report": "project, previewSHA256, geometryDraft, floors, structuralObjects including ends and local dependency digests, hosted openings, rooms, loadInterfaces, missing by discipline, optional connectivity, calculationBook.cases, coupled combinations and geometry. No overwrite. No calculation for incomplete or stale inputs."
+  },
+  "reproduce": [
+    "mkdir public-series",
+    "TA_PUBLIC_BUILDING_REVIEW=public-series node --test --test-name-pattern='building review' tests/structural/wall-plate-frame.test.mjs",
+    "node scripts/structural/run-building-review.mjs public-series/project.json public-series/inventory.json",
+    "node scripts/structural/run-building-review.mjs public-series/project.json public-series/solved.json public-series/packet.json"
+  ],
+  "validation": {
+    "rootRegistration": "tests/structural-advanced.test.mjs -> mesh-mindlin-plate -> plate-frame-coupling -> wall-plate-frame",
+    "commands": [
+      "npm run plan:check",
+      "npm run plan:render -- --check",
+      "node --test tests/structural/wall-plate-frame.test.mjs (65/65)",
+      "node --test --test-name-pattern='building review' tests/structural-advanced.test.mjs (4/4)",
+      "node --test tests/structural-advanced.test.mjs (201/201)"
+    ],
+    "fourLevel": {
+      "coverage": {
+        "liveStructuralObjects": 41,
+        "candidateGeometryObjects": 32,
+        "unsupportedOrUnselectedObjects": 9,
+        "demolishedObjects": 0,
+        "byCategory": {
+          "beam": 16,
+          "column": 16,
+          "wall": 1,
+          "slab": 4,
+          "roof": 0,
+          "foundation": 4
+        },
+        "analysisObjects": 41,
+        "unrepresentedLiveObjects": 0,
+        "liveOpenings": 0,
+        "matchedOpenings": 0
+      },
+      "cases": [
+        {
+          "id": "Base",
+          "modelSHA256": "8ad30642959fd7d342f2b8a98b757510dae7d62421ab4e480b3f8939f9ffa11d",
+          "appliedZN": -16000,
+          "reactionZN": 15999.999999999967,
+          "verticalErrorN": -3.2741809263825417e-11,
+          "relativeVerticalError": 9.09494701772929e-16,
+          "peakFrameTranslationM": 0.00021000000000000258,
+          "minFootingCornerPressurePa": 3999.999999999912,
+          "execution": {
+            "freeDofs": 108,
+            "freeBackwardError": 2.334730604290732e-15,
+            "forceResidual": 1.0231815394945454e-15,
+            "momentResidual": 3.2400748750660467e-15,
+            "energyResidual": 7.352470361756012e-16,
+            "structuralEnergyJ": 0.06100000000000591,
+            "soilEnergyJ": 1.5999999999999934,
+            "externalWorkJ": 3.321999999999994,
+            "globalForceErrorN": [
+              3.2575389552157095e-12,
+              1.3648480107124957e-23,
+              -3.2741809263825417e-11
+            ],
+            "globalMomentErrorNm": [
+              6.366462912410498e-11,
+              -1.0368239600211382e-10,
+              1.7755090555668704e-22
+            ]
+          }
+        },
+        {
+          "id": "Half",
+          "modelSHA256": "8f6eaf26d6bffa79903c93f2be19dcaaa68a530b33d88307c0ba894ddbd07479",
+          "appliedZN": -17000,
+          "reactionZN": 16999.999999999298,
+          "verticalErrorN": -7.021299097687006e-10,
+          "relativeVerticalError": 1.8477102888650357e-14,
+          "peakFrameTranslationM": 0.00022299999999999477,
+          "minFootingCornerPressurePa": 4249.999999999721,
+          "execution": {
+            "freeDofs": 108,
+            "freeBackwardError": 1.5053597591879637e-15,
+            "forceResidual": 2.0650879699079852e-14,
+            "momentResidual": 2.439585788285068e-14,
+            "energyResidual": 2.1677334063101242e-14,
+            "structuralEnergyJ": 0.06824999999999115,
+            "soilEnergyJ": 1.8062499999998507,
+            "externalWorkJ": 3.748999999999846,
+            "globalForceErrorN": [
+              -2.504538781959618e-12,
+              2.0382247281189448e-23,
+              -7.021299097687006e-10
+            ],
+            "globalMomentErrorNm": [
+              -5.165929906070232e-10,
+              8.294591680169106e-10,
+              1.441479347440858e-22
+            ]
+          }
+        }
+      ],
+      "reviewSHA256": "62555de55ccdce5f19d53c86385b6279bae77279361f560e059c750637dd4056"
+    },
+    "axialSeries": "Base: compare all 20 vertical translations to -4P/k - j(9-j)PH/(2EA), P=1000 N, k=20 MN/m for a unit square pad, j = 0..4, H=3 m, E=30 GPa, A=0.1 m2. Four reactions of 4000 N. Opposite nodal loads at upper wall ends maintain uniform axial forces. Both combinations independently integrate Q4 pressures using diagonal cross products. Tolerance 1e-8.",
+    "windowRevision": [
+      {
+        "windowAreaM2": 1,
+        "cases": [
+          {
+            "id": "Base",
+            "reactionZN": 10999.999999999933,
+            "relativeVerticalError": 3.0592094514180406e-15,
+            "peakFrameTranslationM": 0.00009878263771611466
+          },
+          {
+            "id": "Half",
+            "reactionZN": 11749.999999999915,
+            "relativeVerticalError": 3.6379788070917264e-15,
+            "peakFrameTranslationM": 0.00010216910757609673
+          }
+        ]
+      },
+      {
+        "windowAreaM2": 0.5,
+        "cases": [
+          {
+            "id": "Base",
+            "reactionZN": 10999.999999999354,
+            "relativeVerticalError": 2.9351874466309e-14,
+            "peakFrameTranslationM": 0.00009863950645653038
+          },
+          {
+            "id": "Half",
+            "reactionZN": 11749.999999999305,
+            "relativeVerticalError": 2.956825328317182e-14,
+            "peakFrameTranslationM": 0.00010205546342090603
+          }
+        ]
+      }
+    ],
+    "windowScope": "Two floors, frame/wall/holed plate/footings. 24 of 54 live structural objects in the explicit selection. Unrelated object-local geometry digests unchanged. Same hosted window, revised membrane grid hole and fresh solve. Axial actions change. Stale topology and mismatched opening rejected.",
+    "negative": [
+      "Explicitly excluded column has no analysis axis. 30 candidate endpoints unmerged without review. Invalid, stale and cross-level room links rejected.",
+      "Missing expected beam and lost support located. Missing member properties rejected. CLI exit 2 retained 32 reviewed members, no calculation.",
+      "CLI revision change + old packet returned Stale or changed structural preview, exit 2, 41 unrepresented objects and no calculation.",
+      "Existing output rejected EEXIST. JSON digest checked after re-read."
+    ]
+  },
+  "limits": [
+    "This is a selected linear static calculation. Inventory presence, exact coverage or numerical balance never certifies whole-building adequacy, geotechnical applicability, seismic stability, reinforcement, detailing or construction acceptance.",
+    "Existing solver and geometry limits remain, including explicit zero prescribed motion, at most 80 frame nodes and 650 coupled DOFs, horizontal Q4 bending plates, aligned homogeneous authored wall membranes and linear full-contact footing idealizations.",
+    "Shared workflow registration and exact CI remain with integration. No private data, deployment or engineering acceptance."
+  ]
+}

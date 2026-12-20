@@ -330,11 +330,11 @@ test('current BIM multi-surface production task delivers calculations, coverage 
  if(process.env.TA_BOUND_COUPLED_CAPTURE){const {mkdirSync,writeFileSync}=await import('node:fs'),{dirname,join}=await import('node:path');const out=process.env.TA_BOUND_COUPLED_CAPTURE;for(const [name,content] of files){const dest=join(out,name);mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,content);}writeFileSync(join(out,'delivery.zip'),d.bytes);writeFileSync(join(out,'local-test-receipt.json'),JSON.stringify({scope:a.result.results.result.scope,files:d.files.length,sheets:d.sheets.length,execution:a.result.results.result.execution,objectCount:a.result.results.objectIds.length,omitted:a.result.results.coverage.unrepresentedOrUnverifiedObjects.length,archiveSHA256:d.zipSHA256,negativeInputs:4,staleRevision:true,engineeringApproved:false},null,2));}
 });
 
-async function reviewedBoundWallsFixture(){
+async function reviewedBoundWallsFixture(synthetic){
   const {createDesignProduction}=await import('../../dist/core/design-production.js');
   const {previewStructuralWorkflow}=await import('../../dist/core/project-structural-workflow.js');
   const {verifyAndAuditFloorConnectivity}=await import('../../dist/core/structural/floor-connectivity-audit.js');
-  const {project,staticRequest,plateSources,wallSources,footingSources}=await boundWallsFixture();
+  const {project,staticRequest,plateSources,wallSources,footingSources}=synthetic??await boundWallsFixture();
   const workspace=createDesignProduction({project});
   const frame=staticRequest.model.frame;
   const objectIds=frame.members.map(m=>m.objectId);
@@ -692,9 +692,7 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
 
 });
 
-test('four-storey frame/plate/wall/footing combinations: independent axial series and revision replay',async()=>{
- const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
- async function build(height,revision,scale){
+async function fourStoreyRequest(height,revision,scale){
   const v=fixture(),frame=structuredClone(v.frame),n=4,node=(j,k)=>'N'+j+'_'+k;
   frame.sourceModelHash='a'.repeat(64);frame.sourceRevision=revision;
   frame.nodes=[];frame.members=[];frame.loadCases[0].nodalLoads=[];
@@ -719,6 +717,10 @@ test('four-storey frame/plate/wall/footing combinations: independent axial serie
   const model={frame,plates,walls,footings};
   return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
  }
+
+test('four-storey frame/plate/wall/footing combinations: independent axial series and revision replay',async()=>{
+ const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
+ const build=fourStoreyRequest;
  const {buildFootingPressureHandoff,buildFootingStripTrial}=await import('../../dist/core/structural-detailing/footing-pressure-handoff.js');
  let priorExpected,priorReference,priorScreenedReceipt,priorDetailedReceipt;
  let priorBearingReceipt,priorSettlementReceipt,priorDifferentialReceipt;
@@ -1339,3 +1341,188 @@ test('RC near-origin inverse: manufactured biaxial fields, preserved physical ga
  const q=make([0,0,0]);q.demand.axialKN=1e9;const negative=await solveRcBiaxialDemand(q);assert.equal(negative.converged,false);assert.equal(negative.witness,null);
  console.log('near-origin RC independent witness checks',{witnesses,unproven,maxIndependent});
 });
+
+import {buildBuildingReview} from '../../dist/core/structural/building-review.js';
+import {previewStructuralWorkflow as buildingPreview} from '../../dist/core/project-structural-workflow.js';
+
+function coupledBuildingPacket({request,review,frame,sources}){
+  const conditions={expectedAuditSHA256:review.expectedAuditSHA256,
+    frame:{id:frame.id,units:frame.units,basis:frame.basis,materials:frame.materials,sections:frame.sections},
+    memberProperties:frame.members.map(m=>({objectId:m.objectId,materialId:m.materialId,sectionId:m.sectionId,source:src})),
+    zeroPrescribedSource:src,cases:request.cases.map(c=>{
+      const m=c.request.model;
+      return {id:c.id,source:c.source,loadCase:{...m.frame.loadCases[0],id:c.id},
+        plates:m.plates,walls:m.walls,footings:m.footings};
+    }),combinations:request.combinations};
+  return {review,conditions,geometrySources:sources};
+}
+
+test('building review retains excluded column, authored slab hole, room and every unknown support',async()=>{
+  const {workspace}=await reviewedBoundWallsFixture(),p=workspace.project;
+  const column=p.bim.elements.find(o=>o.category==='column');
+  column.properties=[{set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:false}];
+  const a=p.bim.authoring,levelId=p.levels[0].id;
+  a.slabs.push({id:'AUTH-PL',name:'Public slab',category:'slab',levelId,
+    profile:[[2,2],[6,2],[6,6],[2,6]],holes:[[[3,3],[3,4],[4,4],[4,3]]],thickness:.2,z:0});
+  a.rooms.push({id:'ROOM-A',name:'Public room',levelId,profile:[[2,2],[6,2],[6,6],[2,6]]});
+  a.grids.push({id:'GRID-A',name:'A',axis:'x',buildingId:p.buildings[0].id,position:2});
+  const original=structuredClone(p),report=await buildBuildingReview(p);
+  assert.deepEqual(p,original);
+  assert.equal(report.stage,'inventory');
+  assert.equal(report.coupled,null);assert.equal(report.calculationBook,null);
+  assert.equal(report.coverage.unrepresentedLiveObjects,report.coverage.liveStructuralObjects);
+  assert.equal(report.coverage.candidateGeometryObjects,15);
+  assert.deepEqual(report.floors[0].gridIds,['GRID-A']);
+  const selected=id=>report.structuralObjects.find(o=>o.objectId===id);
+  assert.equal(selected('AUTH-PL').holesLocalM.length,1);
+  assert.equal(selected(column.id).sourceExcluded,true);
+  assert.equal(selected(column.id).axis,null);
+  assert.equal(report.structuralObjects.flatMap(o=>o.ends).length,30);
+  assert.ok(report.structuralObjects.flatMap(o=>o.ends).every(n=>n.nodeId===null&&n.restraints===null));
+  assert.ok(report.openings.some(o=>o.source==='base'&&o.hostId&&o.widthM>0));
+  const link={roomId:'ROOM-A',objectId:'AUTH-PL',projectSHA256:report.project.sha256,role:'floor',source:src,status:'provisional'};
+  const r=await buildBuildingReview(p,{roomLinks:[link]});
+  const room=r.rooms.find(o=>o.roomId==='ROOM-A');
+  assert.equal(room.associations[0].objectId,'AUTH-PL');assert.equal(room.loadTransferVerified,false);
+  for(const patch of [{objectId:'WALL1'},{source:''},{projectSHA256:'0'.repeat(64)}])
+    await assert.rejects(()=>buildBuildingReview(p,{roomLinks:[{...link,...patch}]}));
+  const {reviewSHA256,...body}=JSON.parse(JSON.stringify(r));
+  assert.equal(reviewSHA256,await hashJSON(body));
+});
+
+test('building review topology locates missing beam and lost restraint and rejects solving an incomplete set',async()=>{
+  const q=await reviewedBoundWallsFixture(),review=structuredClone(q.review);
+  delete review.expectedAuditSHA256;
+  const a=review.auditInput;
+  a.expectedBeams.push({levelId:q.workspace.project.levels[0].id,from:'T0',to:'T2',source:src});
+  const removed=a.supports.shift();
+  a.expectedSupports=[removed];
+  const report=await buildBuildingReview(q.workspace,{review});
+  assert.equal(report.stage,'topology-review');
+  const conn=report.connectivity;
+  assert.equal(conn.unresolvedDofs.length,1);
+  assert.ok(conn.existingIssues.some(v=>v.code==='missing-expected-beam'&&v.to==='T2'));
+  assert.ok(conn.existingIssues.some(v=>v.code==='missing-expected-support'&&v.nodeId===removed.nodeId));
+  assert.ok(report.structuralObjects.some(o=>o.ends.some(e=>e.nodeId===removed.nodeId&&e.restraints===null)));
+  const packet=coupledBuildingPacket(q);
+  await assert.rejects(()=>buildBuildingReview(q.workspace,{review,conditions:packet.conditions}),/Complete reviewed/);
+  await assert.rejects(()=>buildBuildingReview(q.workspace,{...packet,review:{...review,expectedAuditSHA256:conn.auditSHA256}}),/Stale|Unresolved|DOFs/);
+  const excluded=structuredClone(packet);
+  excluded.conditions.memberProperties.pop();
+  await assert.rejects(()=>buildBuildingReview(q.workspace,excluded),/assignments/);
+});
+
+test('building review re-solves same-window revision and checks vertical force independently for each combination',async()=>{
+  const q=await reviewedBoundWallsFixture(),packet=coupledBuildingPacket(q),copy=structuredClone({workspace:q.workspace,packet});
+  const first=await buildBuildingReview(q.workspace,packet);
+  assert.deepEqual({workspace:q.workspace,packet},copy);
+  const revised=structuredClone(copy),p=revised.workspace.project,next=revised.packet;
+  p.revision++;
+  p.bim.authoring.openings.find(o=>o.id==='AW-OPEN').width=.5;
+  await assert.rejects(()=>buildBuildingReview(revised.workspace,packet),/Stale/);
+  const fresh=await buildingPreview(revised.workspace,{objectIds:next.review.objectIds});
+  const a=next.review.auditInput;
+  a.expectedPreviewSHA256=fresh.previewSHA256;a.expectedProjectSHA256=fresh.project.sha256;
+  delete next.review.expectedAuditSHA256;
+  const audit=await buildBuildingReview(revised.workspace,{review:next.review});
+  next.conditions.expectedAuditSHA256=next.review.expectedAuditSHA256=audit.connectivity.auditSHA256;
+  await assert.rejects(()=>buildBuildingReview(revised.workspace,next),/opening/);
+  for(const c of next.conditions.cases)c.walls[0].model.openings[0].i1=2;
+  const second=await buildBuildingReview(revised.workspace,next);
+  for(const [v,size] of [[first,1],[second,.5]]){
+    assert.equal(v.stage,'calculated-selected-static');assert.equal(v.coverage.analysisObjects,24);
+    assert.equal(v.coverage.liveStructuralObjects,v.coverage.analysisObjects+v.coverage.unrepresentedLiveObjects);
+    assert.ok(v.coverage.unrepresentedLiveObjects>0);
+    assert.equal(v.coverage.matchedOpenings,1);
+    const window=v.openings.find(o=>o.objectId==='AW-OPEN');
+    assert.equal(window.meshMatched,true);assert.equal(window.areaM2,size);assert.equal(window.lintelVerified,false);
+    near(v.coupled.geometry.wallBindings[0].areaM2,6-size,1e-10);
+    assert.equal(v.calculationBook.cases.length,2);
+    for(const [i,load] of [11000,11750].entries()){
+      const c=v.calculationBook.cases[i],r=v.coupled.combinations.results[i].result;
+      near(-c.appliedZN,load,1e-9);near(c.reactionZN,load,1e-8);
+      assert.ok(c.relativeVerticalError<1e-8&&c.peakFrameTranslationM>0);
+      assert.ok(Math.max(c.execution.energyResidual,c.execution.freeBackwardError,c.execution.momentResidual)<1e-8);
+      for(const f of r.footings){
+        const k=f.id==='F0'||f.id==='F1'?40e6:20e6;
+        near(-f.centerDisplacement[0]*k,f.centerReaction[0],1e-8);
+      }
+    }
+    assert.equal(v.wholeBuildingVerified,false);assert.equal(v.engineeringApproved,false);
+    const {reviewSHA256,...body}=JSON.parse(JSON.stringify(v));
+    assert.equal(await hashJSON(body),reviewSHA256);
+    console.log('building review validation',JSON.stringify({windowAreaM2:size,cases:v.calculationBook.cases.map(({id,reactionZN,relativeVerticalError,peakFrameTranslationM})=>({id,reactionZN,relativeVerticalError,peakFrameTranslationM}))}));
+  }
+  assert.notEqual(first.calculationBook.combinationResultSHA256,second.calculationBook.combinationResultSHA256);
+  const changes=first.structuralObjects.filter(o=>o.dependencySHA256!==second.structuralObjects.find(r=>o.objectId===r.objectId).dependencySHA256);
+  assert.deepEqual(changes.map(o=>o.objectId),['WALL0']);
+  const forces=v=>v.coupled.combinations.results[0].result.frameMembers.map(m=>m.localEndForces[0]);
+  assert.ok(forces(first).some((f,i)=>Math.abs(f-forces(second)[i])>1e-4));
+});
+
+
+async function fourLevelBuilding(){
+  const {createBimProject}=await import('../../dist/core/bim-model.js');
+  const project=createBimProject({id:'PUBLIC-BUILDING-SERIES',floorCount:4});
+  project.walls=[];project.spaces=[];project.openings=[];
+  const b=project.buildings[0],levels=project.levels;
+  Object.assign(b,{x:0,y:0});
+  for(const [i,l] of levels.entries())Object.assign(l,{elevation:i*H,height:i===3?H+.1:H,slabThickness:.1});
+  project.bim.suppressedDerivedIds=levels.map(l=>'slab-'+l.id);
+  const staticRequest=await fourStoreyRequest(H,1,1),m=staticRequest.model;
+  // Manufactured axial series: one top-storey wall. Equal and opposite joint
+  // loads at the wall ends leave identical axial forces in all four columns.
+  m.walls=m.walls.slice(-1);
+  const loads=m.frame.loadCases[0].nodalLoads;
+  m.frame.loadCases[0].nodalLoads=loads.filter(l=>l.nodeId.startsWith('N4_')||l.nodeId.startsWith('N3_'));
+  for(const l of m.frame.loadCases[0].nodalLoads)if(l.nodeId.startsWith('N3_'))l.forces[2]=P;
+  m.frame.materials[0].density=2500;
+  const nodes=new Map(m.frame.nodes.map(n=>[n.id,n.position]));
+  for(const member of m.frame.members){
+    const level=levels[Number(member.id[1])-1];
+    const local=id=>nodes.get(id).map((v,i)=>i===2?v-level.elevation:v);
+    project.bim.elements.push({id:member.objectId,name:member.id,category:member.id.startsWith('C')?'column':'beam',
+      levelId:level.id,geometry:{kind:'segment',start:local(member.from),end:local(member.to),
+        section:'rectangle',width:.4,height:.25,wallThickness:0}});
+  }
+  for(const f of m.footings){
+    f.subgradeModulusNPerM3=20e6;
+    project.bim.elements.push({id:f.objectId,name:f.id,category:'foundation',levelId:levels[0].id,
+      geometry:{kind:'box',x:f.centerM[0]-.5,y:f.centerM[1]-.5,z:-.5,width:1,depth:1,height:.5,rotation:0}});
+  }
+  project.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'TOP-L',name:'A',x:0,y:0,buildingId:b.id},
+    {id:'TOP-R',name:'B',x:2,y:0,buildingId:b.id}],
+    walls:[{id:m.walls[0].objectId,name:'Top wall',levelId:levels[3].id,startNodeId:'TOP-L',endNodeId:'TOP-R',
+      heightMode:'fixed',height:H,thickness:.1}],openings:[],rooms:[],constraints:[],
+    slabs:m.plates.map((p,i)=>({id:p.objectId,name:p.id,category:'slab',levelId:levels[i].id,
+      profile:[[0,0],[2,0],[2,2],[0,2]],thickness:.1,z:H-.05}))};
+  const q={project:normalizeBuildingProject(project),staticRequest,
+    plateSources:m.plates.map(p=>({plateId:p.id,source:src})),
+    wallSources:m.walls.map(w=>({wallId:w.id,source:src})),
+    footingSources:m.footings.map(f=>({footingId:f.id,referencePlane:'top',source:src}))};
+  await rebindPlateFixture(q);
+  return reviewedBoundWallsFixture(q);
+}
+
+test('building review matches independent four-level axial series with all live structural objects',async()=>{
+  const fixture=await fourLevelBuilding(),packet=coupledBuildingPacket(fixture);
+  const r=await buildBuildingReview(fixture.workspace,packet);
+  assert.equal(r.coverage.liveStructuralObjects,41);assert.equal(r.coverage.analysisObjects,41);
+  assert.equal(r.coverage.unrepresentedLiveObjects,0);assert.equal(r.wholeBuildingVerified,false);
+  assert.equal(r.floors.length,4);assert.ok(r.floors.every(f=>f.explicitSlabIds.length===1&&f.unrepresentedObjectIds.length===0));
+  assert.ok(r.floors.every(f=>!f.checks.includes('level-overlap')));
+  const first=r.coupled.combinations.results[0].result;
+  assert.equal(first.frameNodes.length,20);
+  for(const node of first.frameNodes){
+    const j=Number(node.id[1]),compression=j*(9-j)/2*P*H/(E*A);
+    near(node.displacement[2],-4*P/20e6-compression,1e-8);
+  }
+  for(const f of first.footings)near(f.centerReaction[0],4000,1e-8);
+  for(const [i,expected] of [16000,17000].entries())near(r.calculationBook.cases[i].reactionZN,expected,1e-8);
+  const output=process.env.TA_PUBLIC_BUILDING_REVIEW;
+  if(output){
+    writeFileSync(output+'/project.json',JSON.stringify(fixture.workspace.project),{flag:'wx'});
+    writeFileSync(output+'/packet.json',JSON.stringify(packet),{flag:'wx'});
+  }
+});
+

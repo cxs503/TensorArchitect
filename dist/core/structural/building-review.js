@@ -1,0 +1,238 @@
+/** Current building inventory + optional, explicitly reviewed, coupled static calculation.
+ * Keep all live objects in the denominator, even with a partial frame selection.
+ * No geometry-based support, room assignment, load or section defaults.
+ */
+import {listBimObjects} from '../bim-model.js';
+import {PRODUCTION_FORMAT,createDesignProduction,normalizeDesignProduction} from '../design-production.js';
+import {previewStructuralWorkflow,buildStructuralObjectMap,buildStructuralObjectConnectivityReview} from '../project-structural-workflow.js';
+import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
+import {isSolverExcludedSourceCandidate} from '../structural-design.js';
+import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
+
+const fail=message=>{throw new RangeError(message)};
+const byId=items=>new Map(items.map(o=>[o.id,o]));
+const live=o=>o.phase!=='demolished';
+const frame=o=>o.category==='column'||o.category==='beam';
+const sum=values=>values.reduce((s,v)=>s+v,0);
+const dependents=['wall-mesh','lintel-and-jambs','load-transfer','coupled-combinations','member-checks','drawings-and-quantities'];
+
+// Independent global Z force check: integrate uniform Q4 pressures using the two
+// diagonals, never the solver's quadrature or assembled load vector. Count a
+// shared DOF reaction once, including soil already in frame reactions.
+function caseReview({id,request,result}){
+  const m=request.model;
+  const loads=m.frame.loadCases[0].nodalLoads.map(l=>l.forces[2]);
+  for(const w of m.walls)for(const n of w.model.nodes)loads.push(n.force[1]);
+  for(const p of m.plates){
+    const points=byId(p.model.nodes);
+    for(const e of p.model.elements){
+      const [a,b,c,d]=e.nodeIds.map(i=>points.get(i));
+      const area=((c.xM-a.xM)*(d.yM-b.yM)-(c.yM-a.yM)*(d.xM-b.xM))/2;
+      loads.push(-area*e.pressurePa);
+    }
+  }
+  const reactions=result.frameNodes.map(n=>n.reaction[2]);
+  const parts=byId([...m.plates,...m.walls]);
+  for(const s of result.surfaces){
+    const tied=new Set(s.connections.map(c=>c.surfaceNodeId));
+    const original=byId(parts.get(s.id).model.nodes),z=s.type==='plate'?0:1;
+    for(const n of s.nodes)if(!tied.has(n.id)&&original.get(n.id).fixed[z]){
+      reactions.push((z===0?-1:1)*n.localResidual[z]);
+    }
+  }
+  const appliedZN=sum(loads),reactionZN=sum(reactions),verticalErrorN=appliedZN+reactionZN;
+  const scale=Math.max(1e-30,sum(loads.map(Math.abs))+sum(reactions.map(Math.abs)));
+  const relativeVerticalError=Math.abs(verticalErrorN)/scale;
+  if(!Number.isFinite(relativeVerticalError)||relativeVerticalError>1e-8)fail('Independent vertical balance failed for '+id);
+  return {id,modelSHA256:result.modelSHA256,appliedZN,reactionZN,verticalErrorN,relativeVerticalError,
+    peakFrameTranslationM:Math.max(...result.frameNodes.map(n=>Math.hypot(...n.displacement.slice(0,3)))),
+    minFootingCornerPressurePa:Math.min(...result.footings.flatMap(f=>f.pressurePa)),
+    execution:result.execution};
+}
+
+function roomInterfaces(objects,openings,links,projectSHA256){
+  const rooms=objects.filter(o=>live(o)&&o.category==='space').map(o=>{
+    const wallIds=[...new Set([...(o.boundary??[]),...(o.holeBoundaries??[]).flat()].map(e=>e.wallId))];
+    return {roomId:o.id,levelId:o.levelId,boundaryWallIds:wallIds,
+      boundaryOpeningIds:openings.filter(v=>live(v)&&wallIds.includes(v.hostId)).map(v=>v.objectId),
+      associations:[],loadTransferVerified:false};
+  });
+  const current=byId(objects),seen=new Set();
+  for(const l of rows(links,'room links',3600)){
+    plain(l,['projectSHA256','roomId','objectId','source','status','role'],'room link');
+    if(l.projectSHA256!==projectSHA256)fail('Stale room link');
+    const room=rooms.find(r=>r.roomId===l.roomId),o=current.get(l.objectId);
+    if(!room||!o||!live(o)||o.category==='space'||o.levelId!==room.levelId)fail('Missing or cross-level room association');
+    const role=text(l.role,'room association role',160),key=JSON.stringify([l.roomId,l.objectId,role]);
+    if(seen.has(key))fail('Duplicate room association');
+    seen.add(key);
+    room.associations.push({objectId:l.objectId,role,status:choice(l.status,['provisional','confirmed'],'association status'),
+      source:text(l.source,'room association source',4000)});
+  }
+  return rooms;
+}
+
+function hostedOpenings(project,objects,geometry){
+  const base=byId(project.openings),verified=new Set((geometry?.wallBindings??[]).flatMap(w=>w.openings.map(o=>o.objectId)));
+  return objects.filter(o=>o.category==='window'||o.category==='door').map(o=>{
+    const d=o.source==='base'?base.get(o.id):o.dimensions;
+    return {objectId:o.id,source:o.source,phase:o.phase,levelId:o.levelId,category:o.category,hostId:o.hostId??d.wallId,
+      offsetM:d.offset,sillM:d.sill,widthM:d.width,heightM:d.height,areaM2:d.width*d.height,
+      meshMatched:verified.has(o.id),lintelVerified:false,reviewOnChange:live(o)?dependents.slice():[]};
+  });
+}
+
+function floorRows(p,objects,review){
+  return p.levels.map(level=>{
+    const {id:levelId,buildingId,elevation,height}=level;
+    const active=objects.filter(o=>live(o)&&o.levelId===levelId);
+    const ordered=p.levels.filter(l=>l.buildingId===buildingId).sort((a,b)=>a.elevation-b.elevation);
+    const next=ordered[ordered.indexOf(level)+1];
+    const grids=(p.bim?.authoring?.grids??[]).filter(g=>g.buildingId===buildingId);
+    const explicitPlates=active.filter(o=>o.category==='slab'&&o.source!=='base');
+    const counts=Object.fromEntries(['beam','column','wall','slab','roof','foundation'].map(k=>[k,active.filter(o=>o.category===k).length]));
+    const checks=[];
+    if(!grids.length)checks.push('grid-source-unavailable');
+    if(!review?.auditInput.expectedBeams.some(b=>b.levelId===levelId))checks.push('expected-beam-layout-unverified');
+    if(!counts.beam)checks.push('no-live-beam-object');
+    if(!explicitPlates.length)checks.push('no-explicit-floor-plate');
+    const gap=next?next.elevation-elevation-height:null;
+    if(gap!==null&&Math.abs(gap)>1e-8)checks.push(gap>0?'level-gap':'level-overlap');
+    return {levelId,buildingId,elevationM:elevation,heightM:height,nextLevelId:next?.id??null,gapToNextM:gap,
+      gridIds:grids.map(g=>g.id),liveCounts:counts,explicitSlabIds:explicitPlates.map(o=>o.objectId),
+      unrepresentedObjectIds:active.filter(o=>!o.analysisId).map(o=>o.objectId),checks};
+  });
+}
+
+function mappingChecks(o,analysisId,ends){
+  if(!live(o))return [];
+  if(analysisId)return o.category==='foundation'?['geotechnical-contact-and-capacity']:
+    frame(o)?['member-design']:['physical-interface-and-design'];
+  if(isSolverExcludedSourceCandidate(o))return ['source-candidate-excluded','structural-role-and-geometry'];
+  if(frame(o)){
+    const checks=['material-and-effective-section','load-transfer'];
+    if(!ends.length)checks.push('supported-frame-axis-and-selection');
+    if(!ends.length||ends.some(n=>!n.connectionSource))checks.push('joint-definition');
+    if(!ends.length||ends.some(n=>!n.supportSource))checks.push('six-dof-declaration');
+    return checks;
+  }
+  if(o.category==='foundation')return ['footing-reference-and-node','soil-and-contact-basis'];
+  if(o.category==='roof')return ['roof-model-and-load-transfer'];
+  return ['structural-role','material-and-mesh','openings-and-connections','surface-loading'];
+}
+
+async function structuralRows(p,inventory,preview,objects,openings,connectivity,supports,geometry){
+  const bindings=new Map();
+  if(geometry)for(const [key,field] of [['memberBindings','memberId'],['wallBindings','wallId'],['plateBindings','plateId'],['footingBindings','footingId']]){
+    for(const b of geometry[key]){
+      if(!b[field]||bindings.has(b.objectId))fail('Ambiguous structural binding '+b.objectId);
+      bindings.set(b.objectId,b[field]);
+    }
+  }
+  const candidates=new Map(preview.candidates.map(c=>[c.objectId,c]));
+  const draft=new Map(preview.geometryDraft.memberAssignments.map(v=>[v.objectId,v]));
+  const reviewed=new Map((connectivity?.objects??[]).map(v=>[v.objectId,v.ends]));
+  const model=byId(objects),levels=byId(p.levels),buildings=byId(p.buildings),baseWalls=byId(p.walls);
+  const sourceByNode=new Map((supports??[]).map(v=>[v.nodeId,v]));
+  const rows=[];
+  for(const entry of inventory.objects){
+    const o=model.get(entry.objectId),level=levels.get(o.levelId),b=buildings.get(level.buildingId);
+    const candidate=candidates.get(o.id),assignment=draft.get(o.id),analysisId=bindings.get(o.id)??null;
+    const ends=assignment?['from','to'].map((end,i)=>{
+      const n=reviewed.get(o.id)?.[i],support=sourceByNode.get(n?.nodeId);
+      return {end,endpointId:assignment[end],positionM:i?candidate.axis.end:candidate.axis.start,
+        nodeId:n?.connectionSource?n.nodeId:null,connectionSource:n?.connectionSource??null,
+        supportSource:support?.source??null,restraints:support?.restraints??null};
+    }):[];
+    const hosted=openings.filter(v=>v.hostId===o.id);
+    const originM=[b.x,b.y,level.elevation];
+    // Legacy inventory digests alone omit the geometry of hosted wall openings.
+    // Keep this local dependency digest independent of unrelated project edits.
+    const dependencySHA256=await hashJSON({objectSHA256:entry.objectSHA256,originM,
+      materialId:o.materialId,dimensions:o.dimensions??null,frame:o.frame??null,
+      baseWall:baseWalls.get(o.id)??null,bounds:o.bounds,
+      openings:hosted.map(({meshMatched,reviewOnChange,lintelVerified,...definition})=>definition)});
+    rows.push({objectId:o.id,levelId:o.levelId,category:o.category,phase:o.phase,source:o.source,
+      previewStatus:entry.analysisStatus,previewReason:entry.exclusionReason,
+      materialId:o.materialId,sourceExcluded:isSolverExcludedSourceCandidate(o),dependencySHA256,
+      originM,boundsM:o.bounds,axis:candidate?.axis??null,ends,analysisId,
+      openingIds:hosted.map(v=>v.objectId),holesLocalM:o.geometry?.holes??null,
+      transverseBores:o.geometry?.transverseBores??null,checks:mappingChecks(o,analysisId,ends)});
+  }
+  if(geometry){
+    const expected=geometry.coverage.unrepresentedOrUnverifiedObjects.map(o=>o.objectId).sort();
+    const omitted=rows.filter(o=>live(o)&&!o.analysisId).map(o=>o.objectId).sort();
+    if(rows.filter(o=>live(o)&&o.analysisId).length!==bindings.size||
+       JSON.stringify(expected)!==JSON.stringify(omitted))fail('Coupled coverage disagrees with BIM inventory');
+  }
+  return rows;
+}
+
+/** Accept an existing production workspace or a bare tensorarchitect-building.
+ * Without a packet, this is an inventory. With review alone the existing
+ * topology audit returns the digest needed by the reviewed conditions entry.
+ * Partial/mixed calculation packets cannot produce solved status.
+ */
+export async function buildBuildingReview(input,packet={}){
+  input=structuredClone(checkJSON(input));packet=structuredClone(checkJSON(packet));
+  plain(packet,['review','conditions','geometrySources','roomLinks'],'building review packet');
+  const workspace=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input):createDesignProduction({project:input});
+  const p=workspace.project;
+  if(!p)fail('Current BIM required');
+  const objects=listBimObjects(p),review=packet.review;
+  if(review!==undefined)plain(review,['objectIds','auditInput','expectedAuditSHA256'],'frame review');
+  const wantsSolve=Object.hasOwn(packet,'conditions')||Object.hasOwn(packet,'geometrySources');
+  if(wantsSolve&&(!review||!packet.conditions||!packet.geometrySources))fail('Complete reviewed calculation packet required');
+  const overLimit=!review&&objects.filter(o=>live(o)&&frame(o)).length>400;
+  const preview=await previewStructuralWorkflow(workspace,review?{objectIds:review.objectIds}:overLimit?{objectIds:[]}:{});
+  const inventory=await buildStructuralObjectMap(workspace,preview);
+  const projectSHA256=inventory.project.sha256;
+  let connectivity=null,coupled=null;
+  if(review){
+    const r=await buildStructuralObjectConnectivityReview(workspace,preview,inventory,review.auditInput);
+    connectivity=r.connectivity;
+    if(Object.hasOwn(review,'expectedAuditSHA256')&&review.expectedAuditSHA256!==connectivity.auditSHA256)
+      fail('Stale reviewed topology digest');
+  }
+  if(wantsSolve){
+    const blocked=new Set(objects.filter(isSolverExcludedSourceCandidate).map(o=>o.id));
+    for(const c of packet.conditions.cases){
+      for(const item of [...c.plates,...c.walls,...c.footings])if(blocked.has(item.objectId))
+        fail('Excluded source object '+item.objectId);
+    }
+    coupled=await runReviewedFloorCoupledFromConditions(workspace,review,packet.conditions,packet.geometrySources);
+  }
+  const geometry=coupled?.geometry;
+  const openings=hostedOpenings(p,objects,geometry);
+  const rooms=roomInterfaces(objects,openings,packet.roomLinks??[],projectSHA256);
+  const structuralObjects=await structuralRows(p,inventory,preview,objects,openings,connectivity,review?.auditInput.supports,geometry);
+  const loadInterfaces=objects.filter(o=>live(o)&&['equipment','covering','pipe','duct','cabletray','stair'].includes(o.category))
+    .map(o=>({objectId:o.id,category:o.category,levelId:o.levelId,
+      roomReference:o.category==='covering'?o.properties.find(v=>v.name==='RoomId')?.value??null:null,
+      checks:['load-and-support-source',...(['pipe','duct','cabletray'].includes(o.category)?['penetration-and-trimming']:[])]}));
+  const missing=[
+    ...(!coupled?[{owner:'structure',needs:['model-assignments','load-cases-and-combinations','surface-and-foundation-basis']}]:[]),
+    ...(!review?[{owner:'structure',needs:['node-groups','six-dof-records','expected-spans','geometry-tolerance']}]:[]),
+    ...(overLimit?[{owner:'structure',needs:['explicit-frame-selection-within-400-member-limit']}]:[]),
+    {owner:'structure',needs:['basement-and-boundary-review','stability-seismic-and-design-checks']},
+    {owner:'geotechnical',needs:['founding-level-soil-and-capacity-review']},
+    {owner:'architecture-and-structure',needs:['room-supports-lintels-and-finish-load-review']},
+    {owner:'building-services-and-structure',needs:['equipment-load-and-opening-review']}
+  ];
+  const result={format:'tensorarchitect-building-structural-review',schemaVersion:1,project:inventory.project,
+    workspaceRevision:workspace.revision,packetSHA256:await hashJSON(packet),
+    units:{coordinates:'m',forces:'N',moments:'N m',pressure:'Pa',rotation:'rad',up:'+Z'},
+    stage:coupled?'calculated-selected-static':review?'topology-review':'inventory',
+    previewSHA256:preview.previewSHA256,objectMapSHA256:inventory.mapSHA256,
+    previewIssues:preview.issues,geometryDraft:preview.geometryDraft,selection:preview.selection,
+    grids:p.bim?.authoring?.grids??[],floors:floorRows(p,structuralObjects,review),
+    coverage:{...inventory.coverage,analysisObjects:structuralObjects.filter(o=>o.analysisId).length,
+      unrepresentedLiveObjects:structuralObjects.filter(o=>live(o)&&!o.analysisId).length,
+      liveOpenings:openings.filter(live).length,matchedOpenings:openings.filter(o=>o.meshMatched).length},
+    structuralObjects,openings,rooms,loadInterfaces,missing,connectivity,
+    calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
+      cases:coupled.combinations.results.map(caseReview)}:null,coupled,
+    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
+  return {...result,reviewSHA256:await hashJSON(result)};
+}
+
