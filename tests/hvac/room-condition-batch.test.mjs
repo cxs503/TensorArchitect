@@ -401,3 +401,49 @@ test('conceptual ventilation remains traceable but grants no operative area or l
  assert.deepEqual(stale.rooms[1],b.rooms[1]);await assert.rejects(verifyOpening(next,b),/stale/);
  v.directExchange.period='other';const time=await openingDelivery(x);assert.equal(time.rooms[0].ventilation.directExchange.status,'blocked');assert.equal(time.rooms[0].thermalTerminal.sensibleDemandW,null);
 });
+
+test('provisional geometry revisions cannot become confirmed natural opening or room volume',async()=>{
+ const x=await openingFixture();thermalFixture(x,'vrf-cooling');
+ x.rooms[0].ventilation=naturalVentilationFixture();
+ const v=x.rooms[0].ventilation;
+ v.directExchange={confirmed:true,source:S,conditionId:v.conditionId,period:v.period,basis:'untreated-direct-room-exchange-not-in-other-loads',dryAirKgS:.05,outdoorRelativeHumidity:.7,pressurePa:101325,indoorC:x.rooms[0].design.temperatureC,outdoorC:x.condition.outdoorC,indoorRelativeHumidity:x.rooms[0].design.relativeHumidity,windows:[{openingId:'L01-G',widthM:2,heightM:1.5,effectiveOpeningAreaM2:.6}]};
+ const approved=await openingDelivery(x),a=approved.rooms[0];
+ const windStack=Math.hypot(.4*.6*1.2,.6*.6*Math.sqrt(2*9.80665*.5*10/298.15));
+ near(a.ventilation.naturalFlowM3S,windStack);near(a.ventilation.effectiveOpeningAreaM2,.6);
+ assert.equal(a.ventilation.directExchange.status,'candidate-direct-exchange');
+ const draft=structuredClone(x);draft.rooms[0].geometry.confirmed=false;
+ const changed=applyAuthoringCommands(draft.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const next={...draft,project:changed,expectedProjectSHA256:await hashJSON(changed),sourceRevision:'public-provisional-2'};
+ // Even matching numerical sash dimensions and a fresh asserted flow witness cannot promote unapproved geometry.
+ Object.assign(next.rooms[0].ventilation.windows[0].geometry,{widthM:3,clearAreaM2:1.8});
+ Object.assign(next.rooms[0].ventilation.directExchange.windows[0],{widthM:3,effectiveOpeningAreaM2:.9});
+ const pending=await openingDelivery(next),b=pending.rooms[0];
+ assert.equal(b.geometryStatus,'provisional');near(b.areaM2,a.areaM2);assert.ok(b.clearHeightM>0);
+ assert.equal(b.windows[0].widthM,3);
+ for(const key of ['operableSashCount','clearAreaM2','effectiveOpeningAreaM2','naturalFlowM3S','outdoorAirCreditM3S','thermalLoadCreditW'])assert.equal(b.ventilation[key],null,key);
+ assert.equal(b.ventilation.directExchange.status,'blocked');assert.equal(b.thermalTerminal.sensibleDemandW,null);
+ assert.equal(b.minimumOutdoorM3S,null);assert.equal(b.sensibleW,null);assert.equal(b.requiredFlowM3S,null);
+ // The adapter exposes geometric area and level clear height, NOT a confirmed volume/ACH.
+ // Neither their product nor zero is an approved room-volume input; a downstream volume witness is still required.
+ assert.equal(b.volumeM3??null,null);assert.equal(b.confirmedRoomVolumeM3??null,null);assert.equal(b.ventilation.airChangesPerHour??null,null);
+ assert.deepEqual(pending.rooms[1],approved.rooms[1]);await assert.rejects(verifyOpening(next,approved),/stale/);await verifyOpening(next,pending);
+ const raw=createDesignProduction({project:next.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:next.project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=next.rooms.map(r=>r.spaceId);schedule.objectIds=next.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+ const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=next;
+ const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+ const f=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content;
+ const archived=JSON.parse(f('mechanical.json')).rooms[0];
+ assert.equal(archived.geometryStatus,'provisional');assert.equal(archived.ventilation.effectiveOpeningAreaM2,null);assert.equal(archived.thermalTerminal.sensibleDemandW,null);
+ assert.equal(archived.volumeM3??null,null);assert.equal(archived.confirmedRoomVolumeM3??null,null);
+ assert.ok(f('room-1/system.svg').includes('Effective pending m²'));
+ assert.equal(archive.roomCoordination.engineeringApproved,false);
+ const files=archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));
+ for(const item of files)assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+ const fresh=structuredClone(next);fresh.rooms[0].geometry.confirmed=true;
+ const rebound=await openingDelivery(fresh),c=rebound.rooms[0];near(c.ventilation.effectiveOpeningAreaM2,.9);near(c.ventilation.naturalFlowM3S,windStack*1.5);
+ assert.equal(c.ventilation.directExchange.status,'candidate-direct-exchange');assert.deepEqual(rebound.rooms[1],approved.rooms[1]);
+ const fixed=structuredClone(fresh);const fv=fixed.rooms[0].ventilation;
+ delete fv.directExchange;Object.assign(fv.windows[0].geometry,{operableSashCount:0,clearAreaM2:0});delete fv.windows[0].operation;
+ const zero=(await openingDelivery(fixed)).rooms[0];assert.equal(zero.ventilation.effectiveOpeningAreaM2,0);assert.equal(zero.ventilation.naturalFlowM3S,0);
+ console.log('provisional geometry replay',JSON.stringify({baselineAreaM2:a.ventilation.effectiveOpeningAreaM2,baselineFlowM3S:a.ventilation.naturalFlowM3S,reference:windStack,provisionalAreaM2:b.ventilation.effectiveOpeningAreaM2,provisionalFlowM3S:b.ventilation.naturalFlowM3S,provisionalRoomAreaM2:b.areaM2,provisionalClearHeightM:b.clearHeightM,confirmedVolumeM3:null,provisionalTerminalW:b.thermalTerminal.sensibleDemandW,archiveFiles:files.length,reboundAreaM2:c.ventilation.effectiveOpeningAreaM2,reboundFlowM3S:c.ventilation.naturalFlowM3S,confirmedFixedAreaM2:zero.ventilation.effectiveOpeningAreaM2,confirmedFixedFlowM3S:zero.ventilation.naturalFlowM3S}));
+});
