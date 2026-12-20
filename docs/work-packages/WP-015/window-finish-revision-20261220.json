@@ -143,4 +143,100 @@
     ],
     "ci": "50616497065 platform-plan failed, job 156184388233: nine structural paths outside declared scopes; verify skipped. Main push run 50615863113 success. Integration owner handles exact base."
   }
+,
+  "nativeArchiveReplay20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7890048628",
+    "parent": "16c87a2958fdc267ecf28fde67309b5c61eea7bc",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "combinedDependencies": [
+      {
+        "pr": 534,
+        "head": "eb39502c4494d73e955e84d697442bdd45582613",
+        "artifact": 17372286989,
+        "ci": 50640936175
+      },
+      {
+        "pr": 546,
+        "head": "ea5e8b67fc4a71b658b535b1d893377c82900548",
+        "artifact": 17371659262,
+        "ci": 50640671113
+      },
+      {
+        "pr": 537,
+        "head": "16c87a2958fdc267ecf28fde67309b5c61eea7bc",
+        "artifact": 17368140963,
+        "ci": 50628375274
+      }
+    ],
+    "scope": "Independent public synthetic only. Exact source blobs recovered from GitHub Actions workbench archives; source patch and replay executed in real Node/Python, not receipt mocks. The #522 native room ring differs from the normalized BIM net profile. Require both actual source profiles to match geometrically, conserve area, preserve before/after identity and block quantity confirmation until independent boundary-role confirmation. No inferred boundary from area annotation.",
+    "verification": {
+      "nativeSuites": {
+        "passed": 16,
+        "failed": 0
+      },
+      "finishSuite": {
+        "passed": 12,
+        "failed": 0
+      },
+      "jointReplay": "passed",
+      "oldFailure": "Window finish: room area evidence mismatch (native 20 m2, authored net 18.24 m2). Old rejection preserved absent independently matched distinct profiles.",
+      "results": {
+        "nativeWindowWidthM": [
+          1,
+          1.375
+        ],
+        "heightM": 1.5,
+        "nativeRingAreaM2": 20,
+        "authoredNetAreaM2": 18.24,
+        "geometricSymmetricDifferenceM2": 1.76,
+        "selectedPerimeterM": 17.2,
+        "uncoveredM": 0,
+        "wallFinishDeltaM2": -0.5625,
+        "revealDeltaM2": 0.045,
+        "skirtingDeltaM2": 0,
+        "candidateKnownSubtotalDeltaCNY": -28.125,
+        "candidateTotalDelta": null,
+        "confirmedTotalDelta": null,
+        "roomCoordinationFilesPerArchive": 7,
+        "engineeringApproved": false
+      },
+      "independent": "Shapely polygon symmetric difference; Node SHA256 of each real coordination output; original DXF bytes unchanged; stale/missing/mixed/shifted/holed/nonconserving evidence rejected.",
+      "commands": [
+        "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_native_*.py' -v (selected exact native test files)",
+        "node --test tests/interiors/window-finish-revision.test.mjs",
+        "python docs/work-packages/WP-015/window-finish-native-replay-20261221.py /tmp/new-public-replay-directory"
+      ],
+      "outputs": [
+        "native.json",
+        "before.dxf",
+        "after.dxf",
+        "before-project.json",
+        "after-project.json",
+        "before-delivery.zip",
+        "after-delivery.zip",
+        "finish.json"
+      ],
+      "blobs": [
+        {
+          "path": "dist/core/interiors/window-finish-revision.js",
+          "sha": "009ebcc0d588fcb84437c4804526b260551cd84d"
+        },
+        {
+          "path": "tests/interiors/window-finish-revision.test.mjs",
+          "sha": "9fe0d27a682e071cf9a87c6bc38e3ec2439b4ceb"
+        },
+        {
+          "path": "docs/work-packages/WP-015/window-finish-native-replay-20261221.py",
+          "sha": "23f25a438e08b01db85c86500cf89d1400a2ee39"
+        }
+      ]
+    },
+    "limits": [
+      "Combined source overlay, not a single merged main checkout. Native git DNS exit 128; no full planning rerun on this candidate.",
+      "Actual roomCoordination archives generated; finish.json is a separate downstream result, not yet part of the shared archive manifest.",
+      "No private case, whole-building solve, CAD/IFC external client roundtrip or professional approval.",
+      "Integration owner registers shared archive task and reruns exact integrated CI; no merge or deployment by specialist."
+    ]
+  }
 }
