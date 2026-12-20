@@ -227,6 +227,29 @@ def edge_coverage(points, spans, sources, witness_provenance=None):
     def length(intervals):
         return math.fsum(hi-lo for lo, hi in intervals)
 
+    def partition(L, groups):
+        # Exact finite interval endpoints; do not infer a finished face or host
+        # from a CAD role, and do not fill small gaps between source segments.
+        events = {0.: [0, 0], L: [0, 0]}
+        for i, name in enumerate(('wallColumn', 'openingFrame')):
+            for lo, hi in groups[name]['intervalsM']:
+                events.setdefault(lo, [0, 0])[i] += 1
+                events.setdefault(hi, [0, 0])[i] -= 1
+        keys = ('neither', 'openingFrameOnly', 'wallColumnOnly', 'both')
+        bins = {name: [] for name in keys}
+        active = [0, 0]
+        bounds = sorted(events)
+        for lo, hi in zip(bounds, bounds[1:]):
+            active = [a + d for a, d in zip(active, events[lo])]
+            name = keys[2*bool(active[0]) + bool(active[1])]
+            intervals = bins[name]
+            if intervals and intervals[-1][1] == lo:
+                intervals[-1][1] = hi
+            else:
+                intervals.append([lo, hi])
+        return {name: {'intervalsM': intervals, 'lengthM': length(intervals)}
+                for name, intervals in bins.items()}
+
     edges = []
     for index, (a,b) in enumerate(zip(points, points[1:]+points[:1])):
         L = math.dist(a,b)
@@ -261,10 +284,14 @@ def edge_coverage(points, spans, sources, witness_provenance=None):
             groups[name] = {"intervalsM":intervals,"coveredM":length(intervals)}
         edges.append({"edgeIndex":index,"startM":a,"endM":b,"lengthM":L,
                       "witnesses":hits,"coveredIntervalsM":all_intervals,"coveredM":length(all_intervals),
-                      "uncoveredIntervalsM":gaps,"uncoveredM":length(gaps),"byEvidence":groups})
+                      "uncoveredIntervalsM":gaps,"uncoveredM":length(gaps),"byEvidence":groups,
+                      "rolePartition":partition(L, groups)})
     return {"edges":edges,"perimeterM":math.fsum(e['lengthM'] for e in edges),
             "coveredM":math.fsum(e['coveredM'] for e in edges),
             "uncoveredM":math.fsum(e['uncoveredM'] for e in edges),
+            "rolePartitionLengthsM":{name:math.fsum(e['rolePartition'][name]['lengthM'] for e in edges)
+                                     for name in ('wallColumnOnly','openingFrameOnly','both','neither')},
+            "roleInterpretation":"candidate witness roles only; host and finished face unconfirmed",
             "candidateOnly":True,"quantityEligible":False}
 
 

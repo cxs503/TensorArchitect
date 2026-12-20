@@ -103,5 +103,19 @@
     "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
     "dependency": "Separate #546 integration-owned native INSERT reader CRLF fix required for combined CRLF INSERT cases; not edited in this PR.",
     "status": "Fresh exact CI required; local git ls-remote DNS error 128, no full local checkout or planning gate claimed."
+  },
+  "rolePartition20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7892579744",
+    "feedback": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7891674507",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "previousHead": "eb39502c4494d73e955e84d697442bdd45582613",
+    "change": "Disjoint interval partition of actual wall/column and opening/frame candidate witness unions; both, either-only and neither retain separate lengths, never assert host or finished face. No inferred gaps, no tolerance change; original witness provenance and combined coverage retained.",
+    "local": "Actual ezdxf R2018 mm synthetic DXF save, reopen, reversed frame segment edit, save and reopen. Exact edge_coverage function copied into local isolation and SHA1 compared against proposed function (2caa7bb832ea09a43bd246df0fc0f870a1cbbb16). Independent Shapely line union/intersection/difference: wall/column-only 1->1 m, opening/frame-only 0.5->1 m, both 0.5->0.5 m, neither 12->11.5 m; total 14 m; unchanged other edges and source SHA256. Separate symbol-only, endpoint touch, gap and zero-witness cases passed. Two local unittest methods, not full native review or INSERT reader replay.",
+    "regression": "Existing native INSERT revision test adds exact role partition and overlap assertions; new direct DXF test checks symbol-only, touch, disjoint gap, overlap, interval conservation and question-mark preservation.",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "sourceBlob": "902ea7f410e3bc2bbe89457e382e8388d303d33f",
+    "testBlob": "2633f626ffdc077eb7ab128cd030409f47ec06a5",
+    "status": "Native git DNS exit 128; exact full CI and integration-owner consumption/host evidence remain required. No new shared registration or approval."
   }
 }

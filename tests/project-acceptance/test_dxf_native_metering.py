@@ -297,6 +297,9 @@ class NativeMetering(unittest.TestCase):
         self.assertAlmostEqual(a['uncoveredM'],12.)
         self.assertAlmostEqual(a['edges'][0]['byEvidence']['wallColumn']['coveredM'],1.5)
         self.assertAlmostEqual(a['edges'][0]['byEvidence']['openingFrame']['coveredM'],1.)
+        self.assertEqual(a['rolePartitionLengthsM'], {'wallColumnOnly':1.,'openingFrameOnly':.5,'both':.5,'neither':12.})
+        self.assertEqual(a['edges'][0]['rolePartition']['both']['intervalsM'], [[1.,1.5]])
+        self.assertEqual(a['edges'][0]['rolePartition']['openingFrameOnly']['intervalsM'], [[1.5,2.]])
         self.assertTrue(any(w.get('handlePath')==[ins.dxf.handle,child.dxf.handle]
                             for w in a['edges'][0]['witnesses']))
         self.assertEqual(old['edgeCoverage']['insertWitnesses']['offsetM'],[0.,0.])
@@ -306,6 +309,8 @@ class NativeMetering(unittest.TestCase):
         b = new['edgeCoverage']['profiles'][self.inner]
         self.assertAlmostEqual(b['coveredM'],2.5)
         self.assertAlmostEqual(b['uncoveredM'],11.5)
+        self.assertEqual(b['rolePartitionLengthsM'], {'wallColumnOnly':1.,'openingFrameOnly':1.,'both':.5,'neither':11.5})
+        self.assertEqual(b['edges'][0]['rolePartition']['openingFrameOnly']['intervalsM'], [[1.5,2.5]])
         self.assertEqual(a['edges'][1:],b['edges'][1:])
         self.assertEqual(old['texts'],new['texts'])
         self.assertEqual(old['profileDifference'],new['profileDifference'])
@@ -326,5 +331,38 @@ class NativeMetering(unittest.TestCase):
         self.assertTrue(unresolved['insertWitnesses']['selections'][0]['parentExcluded'])
         self.assertFalse(unresolved['insertWitnesses']['quantityEligible'])
 
+
+    def test_role_partition_symbol_only_touch_and_gap(self):
+        d = ezdxf.readfile(self.path)
+        m = d.modelspace()
+        wall = m.add_line((0,0),(2000,0)).dxf.handle
+        frame = m.add_line((4000,0),(2000,0)).dxf.handle
+        full = m.add_line((4000,0),(0,0)).dxf.handle
+        short = m.add_line((500,0),(1000,0)).dxf.handle
+        p = self.path.with_name('role-partition.dxf')
+        d.saveas(p)
+        pin = self.digest(p)
+        for sources, expected in [
+            ({'frame':[full]}, (0,4,0,10)),
+            ({'wall':[wall], 'opening':[frame]}, (2,2,0,10)),
+            ({'wall':[short], 'frame':[frame]}, (.5,2,0,11.5)),
+            ({'wall':[wall], 'frame':[full]}, (0,2,2,10))
+        ]:
+            with self.subTest(sources=sources):
+                r = gate.review(p,pin,[self.label],[self.inner,self.ret],coverage_sources=sources)
+                a = r['edgeCoverage']['profiles'][self.inner]
+                keys = ('wallColumnOnly','openingFrameOnly','both','neither')
+                self.assertEqual(tuple(a['rolePartitionLengthsM'][k] for k in keys),expected)
+                for e in a['edges']:
+                    pieces = sorted(v for k in keys for v in e['rolePartition'][k]['intervalsM'])
+                    cursor = 0.
+                    for lo,hi in pieces:
+                        self.assertEqual(lo,cursor)
+                        self.assertGreater(hi,lo)
+                        cursor = hi
+                    self.assertEqual(cursor,e['lengthM'])
+                self.assertFalse(a['quantityEligible'])
+                self.assertTrue(r['texts'][self.label]['questionMark'])
+        self.assertEqual(self.digest(p),pin)
 
 if __name__=='__main__': unittest.main()
