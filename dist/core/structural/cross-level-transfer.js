@@ -181,7 +181,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   }
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
-    const candidates=[],unique=[],projectionChecks=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
+    const candidates=[],unique=[],projectionChecks=[],projectedParts=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
     for(const p of sourcePairs){
       if(p.levelId!==lowerLevel?.id)continue;
       const parts=[];
@@ -189,7 +189,13 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         if(++sourceChecks>250000||parts.length>=2048){incomplete=true;continue}
         const c=clip(s,u);if(c)parts.push(c);
       }
+      // Union all source-pair projections (including competing interpretations)
+      // separately from the legacy unmapped-only union. Never sum pair areas.
+      if(projectedParts.length+parts.length>4096)incomplete=true;else projectedParts.push(...parts);
       projectionChecks.push({pairId:p.id,levelId:p.levelId,sourceFrameId:p.frameId,
+        sourceSHA256:p.sourceSHA256,frameSHA256:p.frameSHA256,axis:p.axis,
+        pairedStripsM:p.pairedStripsM,clippedRectanglesM:upperRects.length?parts:null,
+        competingPairIds:p.competingPairIds,
         status:!upperRects.length?'upper-footprint-unavailable':parts.length?'overlap-geometry-only':'no-positive-area-overlap',
         intersectionM2:upperRects.length?unionArea(parts):null,physicalTransferVerified:false,solverEligible:false});
       if(!parts.length)continue;
@@ -220,8 +226,16 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
     if(incomplete)for(const c of candidates){c.intersectionM2=null;c.mappedFaceOverlapM2=null;c.status='coverage-incomplete';}
     // Never present a zero-overlap conclusion from a truncated comparison.
-    if(incomplete&&upperRects.length)for(const c of projectionChecks){c.status='coverage-incomplete';c.intersectionM2=null;}
-    return {sourceWallProjectionChecks:projectionChecks,sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
+    if(incomplete&&upperRects.length)for(const c of projectionChecks){c.status='coverage-incomplete';c.intersectionM2=null;c.clippedRectanglesM=null;}
+    const projectionUnionM2=!incomplete&&upperRects.length&&projectionChecks.length?unionArea(projectedParts):null;
+    const projectionAmbiguous=projectionChecks.some(c=>c.competingPairIds.length>0&&c.intersectionM2>0);
+    const projectionStatus=!projectionChecks.length?'no-source-pairs':!upperRects.length?'upper-footprint-unavailable':
+      incomplete?'coverage-incomplete':projectionUnionM2===0?'no-positive-area-overlap':
+      projectionAmbiguous?'ambiguous-geometry-only':'overlap-geometry-only';
+    return {sourceWallProjectionChecks:projectionChecks,
+      sourceWallProjectedUnionM2:projectionUnionM2,sourceWallProjectionStatus:projectionStatus,
+      sourceWallProjectionAmbiguous:incomplete?null:projectionAmbiguous,
+      sourceWallCandidates:candidates,sourceOnlyUnionM2:!incomplete&&!unresolved&&upperRects.length&&candidates.length?unionArea(unique):null,sourceWallCoverageIncomplete:incomplete,sourceWallMappingUnresolved:incomplete||candidates.some(c=>!c.objectMappingConfirmed)};
   };
   const result=[];let comparisons=0,omitted=0,stripChecks=0;
   for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){

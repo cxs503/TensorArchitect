@@ -112,5 +112,142 @@
     "Native git DNS failed; authorized GitHub connector used.",
     "No real project or professional approval.",
     "Positive-area intersection is a planar witness only; zero is not an engineering support conclusion."
-  ]
+  ],
+  "adjacentColumnFollowup": {
+    "date": "2026-12-21",
+    "parent": "972bbe7f5dd98eadeb6c8cd1662e245c0223767a",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "claimComment": 7891731043,
+    "integrationComment": 7891673664,
+    "method": "Actual isolated V8 execution of first five registered geometry groups using exact fetched source and revised test; independent midpoint reference. Full FE groups not executed locally.",
+    "before": [
+      {
+        "name": "cross-level source face union and transfer declarations",
+        "count": 18,
+        "passed": true,
+        "output": {
+          "independentUnionM2": 5,
+          "individualAreasM2": [
+            3,
+            3
+          ],
+          "revisedUnionM2": 3
+        }
+      },
+      {
+        "name": "unmapped wall source frames, competing candidates and mapping isolation",
+        "count": 18,
+        "passed": true,
+        "output": {
+          "independentAreaM2": 3,
+          "sourceOnlyBeforeM2": 3,
+          "sourceOnlyAfterM2": 1,
+          "mappedAreaM2": 3,
+          "duplicateIncrementM2": 0
+        }
+      },
+      {
+        "name": "source wall full-pair mapping proposals and declared geometry reviews",
+        "count": 20,
+        "passed": true,
+        "output": {
+          "fullPairAreaM2": 4,
+          "partialFaceOverlapM2": 2,
+          "revisedPairAreaM2": 3
+        }
+      },
+      {
+        "name": "source wall projection: disjoint, unknown and missing partner are distinct",
+        "count": 10,
+        "passed": true,
+        "output": {
+          "independentOverlapM2": 4,
+          "translatedOverlapM2": 0,
+          "touchingOverlapM2": 0,
+          "unknownOverlapM2": null
+        }
+      },
+      {
+        "name": "column footprint spanning adjoining and competing source wall intervals",
+        "count": 0,
+        "passed": false,
+        "error": "Error: adjacent column footprint union"
+      }
+    ],
+    "after": [
+      {
+        "name": "cross-level source face union and transfer declarations",
+        "count": 18,
+        "passed": true,
+        "output": {
+          "independentUnionM2": 5,
+          "individualAreasM2": [
+            3,
+            3
+          ],
+          "revisedUnionM2": 3
+        }
+      },
+      {
+        "name": "unmapped wall source frames, competing candidates and mapping isolation",
+        "count": 18,
+        "passed": true,
+        "output": {
+          "independentAreaM2": 3,
+          "sourceOnlyBeforeM2": 3,
+          "sourceOnlyAfterM2": 1,
+          "mappedAreaM2": 3,
+          "duplicateIncrementM2": 0
+        }
+      },
+      {
+        "name": "source wall full-pair mapping proposals and declared geometry reviews",
+        "count": 20,
+        "passed": true,
+        "output": {
+          "fullPairAreaM2": 4,
+          "partialFaceOverlapM2": 2,
+          "revisedPairAreaM2": 3
+        }
+      },
+      {
+        "name": "source wall projection: disjoint, unknown and missing partner are distinct",
+        "count": 10,
+        "passed": true,
+        "output": {
+          "independentOverlapM2": 4,
+          "translatedOverlapM2": 0,
+          "touchingOverlapM2": 0,
+          "unknownOverlapM2": null
+        }
+      },
+      {
+        "name": "column footprint spanning adjoining and competing source wall intervals",
+        "count": 18,
+        "passed": true,
+        "output": {
+          "adjacentM2": 1,
+          "overlapM2": 1,
+          "overlapNaiveSumM2": 1.25,
+          "gappedM2": 0.75,
+          "revisedM2": 0.75,
+          "checkedZeroM2": 0,
+          "unknownM2": null
+        }
+      }
+    ],
+    "outputFields": [
+      "sourceWallProjectedUnionM2",
+      "sourceWallProjectionStatus",
+      "sourceWallProjectionAmbiguous",
+      "sourceWallProjectionChecks[].clippedRectanglesM",
+      "sourceWallProjectionChecks[].pairedStripsM"
+    ],
+    "limitations": [
+      "Planar union of supplied witnesses only, including competing interpretations, not a support or solver decision.",
+      "No source pair or missing geometry gives null, checked nonoverlap gives zero.",
+      "Existing sourceOnlyUnionM2 unchanged.",
+      "No real project or approved structural design; exact-head CI and integration owner calculation-book coverage registration required."
+    ]
+  }
 }

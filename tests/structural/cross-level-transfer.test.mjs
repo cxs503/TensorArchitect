@@ -171,6 +171,45 @@ function runSourceProjectionChecks(build,ok){
 }
 test('source wall projection: disjoint, unknown and missing partner are distinct',()=>runSourceProjectionChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
 
+
+function runAdjacentColumnProjectionChecks(build,ok){
+ const levels=[{id:'B',buildingId:'SYN',elevation:-4,height:4},{id:'G',buildingId:'SYN',elevation:0,height:3}];
+ const column={objectId:'C',levelId:'G',category:'column',phase:'new',dependencySHA256:'c1',boundsM:{min:[1,.25,0],max:[3,.75,3]}};
+ const frame={id:'F',levelId:'B',elevationM:-4,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const f=(id,x0,x1,y)=>({id,source:'Synthetic '+id,startM:[x0,y],endM:[x1,y]});
+ const pair=(id,x0,x1)=>({id,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[f(id+'a',x0,x1,0)],sideB:[f(id+'b',x0,x1,1)]});
+ const p=(pairs,rev='r1',dep='c1',rects=[[1,3,.25,.75]])=>({projectSHA256:rev,footprints:rects?[{objectId:'C',dependencySHA256:dep,source:'Synthetic explicit footprint',rectanglesM:rects}]:[],unmappedWallFaces:{projectSHA256:rev,frames:[frame],pairs}});
+ const row=(packet,o=column,rev='r1')=>build(levels,[o],rev,packet).rows.find(r=>r.upperId==='C');
+ const a=pair('A',0,2),b=pair('B',2,4),c=pair('B',1.5,4),gap=pair('B',2.5,4);
+ // Independent midpoint integration, fixed quarter-metre grid exactly partitions these synthetic rectangles.
+ const reference=intervals=>{let area=0;for(let x=1.125;x<3;x+=.25)for(let y=.375;y<.75;y+=.25)if(intervals.some(([lo,hi])=>x>lo&&x<hi))area+=.0625;return area};
+ const adjacent=row(p([a,b])),overlap=row(p([a,c])),gapped=row(p([a,gap]));
+ ok(adjacent.sourceWallProjectedUnionM2===reference([[0,2],[2,4]])&&adjacent.sourceWallProjectedUnionM2===1,'adjacent column footprint union');
+ ok(adjacent.sourceWallProjectionChecks.map(q=>q.intersectionM2).join(',')==='0.5,0.5','adjacent individual intervals');
+ ok(adjacent.sourceWallProjectionChecks.every(q=>q.sourceSHA256===frame.sourceSHA256&&q.frameSHA256===frame.frameSHA256&&q.clippedRectanglesM.length===1&&q.pairedStripsM.length===1),'per-pair source and interval trace');
+ ok(adjacent.upperDependencySHA256==='c1'&&adjacent.upperFootprintBasis==='source-rectangles','current model footprint binding');
+ ok(overlap.sourceWallProjectedUnionM2===reference([[0,2],[1.5,4]])&&overlap.sourceWallProjectedUnionM2===1,'overlapping pair union not sum');
+ ok(overlap.sourceWallProjectionChecks.reduce((s,q)=>s+q.intersectionM2,0)===1.25,'double-count would be 1.25');
+ ok(overlap.sourceWallProjectionAmbiguous&&overlap.sourceWallProjectionStatus==='ambiguous-geometry-only'&&overlap.sourceOnlyUnionM2===null,'ambiguous geometry retained, legacy unresolved union not promoted');
+ ok(overlap.sourceWallProjectionChecks.every(q=>q.competingPairIds.length===1),'pair ambiguity IDs retained');
+ ok(gapped.sourceWallProjectedUnionM2===reference([[0,2],[2.5,4]])&&gapped.sourceWallProjectedUnionM2===.75,'gap not filled');
+ const no=row(p([])),zero=row(p([pair('Z',5,6)])),unknown=row(p([a,b],'r1','c1',null),{...column,boundsM:null});
+ ok(no.sourceWallProjectedUnionM2===null&&no.sourceWallProjectionStatus==='no-source-pairs','absent source not zero');
+ ok(zero.sourceWallProjectedUnionM2===0&&zero.sourceWallProjectionStatus==='no-positive-area-overlap','checked zero');
+ ok(unknown.sourceWallProjectedUnionM2===null&&unknown.sourceWallProjectionStatus==='upper-footprint-unavailable'&&unknown.sourceWallProjectionChecks.every(q=>q.clippedRectanglesM===null),'missing footprint not zero');
+ const updated={...column,dependencySHA256:'c2',boundsM:{min:[1,.25,0],max:[2.5,.75,3]}};
+ const revised=row(p([a,b],'r2','c2',[[1,2.5,.25,.75]]),updated,'r2');
+ ok(revised.sourceWallProjectedUnionM2===.75&&revised.upperDependencySHA256==='c2','new model recomputed');
+ const rejects=(fn,label)=>{let refused=false;try{fn()}catch{refused=true}ok(refused,label)};
+ rejects(()=>row(p([a,b]),updated,'r2'),'stale project');
+ rejects(()=>row(p([a,b],'r2'),updated,'r2'),'stale footprint dependency');
+ rejects(()=>row(p([{...a,sourceSHA256:'c'.repeat(64)},b])),'stale source digest');
+ rejects(()=>row(p([{...a,frameSHA256:'d'.repeat(64)},b])),'stale frame digest');
+ ok([adjacent,overlap,gapped,no,zero,unknown,revised].every(r=>!r.solverEligible&&!r.physicalTransferVerified&&r.sourceWallProjectionChecks.every(q=>!q.solverEligible&&!q.physicalTransferVerified)),'no physical support or solver eligibility');
+ return {adjacentM2:adjacent.sourceWallProjectedUnionM2,overlapM2:overlap.sourceWallProjectedUnionM2,overlapNaiveSumM2:1.25,gappedM2:gapped.sourceWallProjectedUnionM2,revisedM2:revised.sourceWallProjectedUnionM2,checkedZeroM2:zero.sourceWallProjectedUnionM2,unknownM2:unknown.sourceWallProjectedUnionM2};
+}
+test('column footprint spanning adjoining and competing source wall intervals',()=>runAdjacentColumnProjectionChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
 import {reviewCoupledJointBalance} from '../../dist/core/structural/coupled-joint-balance.js';
 import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
 import {hashJSON} from '../../dist/core/production-data.js';
