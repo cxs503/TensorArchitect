@@ -379,7 +379,7 @@ function runSourceSolidFillChecks(build,ok){
  const rejects=(fn,label)=>{let failed=false;try{fn()}catch{failed=true}ok(failed,label)};
  rejects(()=>run([{...a,ringM:a.ringM.slice(0,-1)},b]),'open ring rejected');
  rejects(()=>run([{...a,ringM:[[0,0],[1,1],[0,1],[1,0],[0,0]]},b]),'self crossing rejected');
- rejects(()=>run([{...a,ringM:[[0,0],[2,0],[1,1],[2,2],[0,2],[0,0]]},b]),'concave unsupported');
+ rejects(()=>run([{...a,ringM:[[0,0],[2,0],[1,1],[2,2],[0,2],[1,1],[0,0]]},b]),'repeated vertex in concave ring rejected');
  rejects(()=>run([{...a,sourceSHA256:'d'.repeat(64)},b]),'stale source');
  rejects(()=>run([{...a,frameSHA256:'d'.repeat(64)},b]),'stale frame');
  rejects(()=>run([{...a,pairWitnessKey:'old'},b]),'stale pair geometry');
@@ -437,3 +437,47 @@ function runMissingBoundsAndFoundationChecks(build,ok){
   return {knownOverlapM2:f('F').boundsOverlapM2,revisionOverlapM2:after.boundsOverlapM2,gapM:f('F-gap').zGapM,disjointM2:f('F-disjoint').boundsOverlapM2,unknownM2:f('F-missing').boundsOverlapM2,missingLowerIds:u.unavailableLowerGeometryIds};
 }
 test('missing lower bounds and same-lowest-level foundation audit',()=>runMissingBoundsAndFoundationChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runConcaveFillEvidenceChecks(build,ok){
+ const levels=[{id:'L',buildingId:'S',elevation:-2,height:2},{id:'U',buildingId:'S',elevation:0,height:3}];
+ const upper={objectId:'UP',levelId:'U',category:'column',phase:'new',dependencySHA256:'upper-r1',boundsM:{min:[0,0,0],max:[2,2,3]}};
+ const member={objectId:'LOW',levelId:'L',category:'wall',phase:'new',dependencySHA256:'lower-r1',boundsM:{min:[0,0,-2],max:[2,2,0]}};
+ const frame={id:'F',levelId:'L',elevationM:-2,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const frag=(id,startM,endM)=>({id,source:'Synthetic '+id,startM,endM});
+ const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[frag('A',[0,0],[2,0])],sideB:[frag('B',[0,1],[2,1])]};
+ const packet={projectSHA256:'r1',unmappedWallFaces:{projectSHA256:'r1',frames:[frame],pairs:[pair]}};
+ const witness=build(levels,[upper,member],'r1',packet).sourceWallMappingProposals[0].witnessKey;
+ const ringM=[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,0]];
+ const fill={id:'F1',pairId:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,pairWitnessKey:witness,nativeEntityId:'fill1',validationSHA256:'c'.repeat(64),ringM};
+ const run=(f,u=upper,m=member)=>build(levels,[u,m],'r1',{...packet,unmappedWallFaces:{...packet.unmappedWallFaces,solidFills:f?[f]:[]}}).rows.find(r=>r.upperId==='UP');
+ const row=run(fill),c=row.sourceSolidFillChecks[0],near=(a,b)=>typeof a==='number'&&Math.abs(a-b)<1e-10;
+ ok(c.evidenceStatus==='fill-only'&&c.outlineCorrelation===null&&near(c.intersectionM2,3),'concave fill without member outline');
+ let ref=0;for(let i=0;i<200;i++)for(let j=0;j<200;j++)if(i<100||j<100)ref+=.0001;
+ ok(Math.abs(ref-c.intersectionM2)<1e-9&&near(row.sourceSolidFillProjectedUnionM2,3),'independent grid integral for L shape');
+ const notch={...upper,boundsM:{min:[1,1,0],max:[2,2,3]}};
+ const disjoint=run(fill,notch).sourceSolidFillChecks[0];
+ ok(disjoint.evidenceStatus==='checked-disjoint'&&disjoint.intersectionM2===0,'notch exterior not bridged');
+ const small={...upper,boundsM:{min:[.5,.5,0],max:[1.5,1.5,3]}};
+ ok(near(run(fill,small).sourceSolidFillProjectedUnionM2,.75),'analytic partial concave overlap');
+ ok(near(run({...fill,ringM:ringM.slice().reverse()}).sourceSolidFillProjectedUnionM2,3),'reversed concave ring');
+ const outline={objectId:'LOW',dependencySHA256:member.dependencySHA256,nativeEntityId:'outline1',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,validationSHA256:'d'.repeat(64),reviewSource:'synthetic independent outline review',ringM:ringM.slice().reverse()};
+ const correlated=run({...fill,memberOutline:outline}).sourceSolidFillChecks[0];
+ ok(correlated.evidenceStatus==='outline-correlated'&&near(correlated.intersectionM2,3)&&!correlated.outlineCorrelation.objectMappingConfirmed,'separate declared outline correlation only');
+ ok([row,c,correlated].every(v=>!v.solverEligible&&!v.physicalTransferVerified),'no physical transfer');
+ for(const geometryKind of ['curved','multi-loop']){
+   const {ringM:ignored,...meta}=fill;const unsupported=run({...meta,geometryKind}),q=unsupported.sourceSolidFillChecks[0];
+   ok(q.evidenceStatus==='unsupported'&&q.intersectionM2===null&&unsupported.sourceSolidFillProjectedUnionM2===null&&unsupported.sourceSolidFillCoverageIncomplete&&unsupported.sourceSolidFillUnsupportedPairIds[0]==='P','unsupported '+geometryKind+' not zero');
+ }
+ ok(run(null).sourceSolidFillProjectedUnionM2===null,'unavailable fill stays unknown');
+ ok(run(fill,{...upper,boundsM:null}).sourceSolidFillChecks[0].evidenceStatus==='unavailable','missing upper geometry stays unknown');
+ const rejects=(f,m=member)=>{let rejected=false;try{run(f,upper,m)}catch{rejected=true}return rejected};
+ ok(rejects({...fill,memberOutline:{...outline,dependencySHA256:'stale'}}),'stale outline rejected');
+ ok(rejects({...fill,memberOutline:outline},{...member,dependencySHA256:'r2'}),'changed lower member rejects old outline');
+ ok(rejects({...fill,memberOutline:{...outline,nativeEntityId:fill.nativeEntityId}}),'same fill cannot serve as outline');
+ ok(rejects({...fill,memberOutline:{...outline,ringM:[[0,0],[2,0],[2,2],[0,2],[0,0]]}}),'different closed outline not correlated');
+ ok(rejects({...fill,geometryKind:'curved'}),'unsupported proxy rejected');
+ ok(rejects({...fill,ringM:[[0,0],[2,2],[0,2],[2,0],[0,0]]}),'self-crossing rejected');
+ ok(rejects({...fill,ringM:[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,1],[0,0]]}),'degenerate corner rejected');
+ return {fillOnlyM2:c.intersectionM2,referenceGridM2:ref,notchM2:disjoint.intersectionM2,partialM2:run(fill,small).sourceSolidFillProjectedUnionM2,correlatedM2:correlated.intersectionM2};
+}
+test('concave source fill, independent outline correlation, and unsupported evidence',()=>runConcaveFillEvidenceChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));

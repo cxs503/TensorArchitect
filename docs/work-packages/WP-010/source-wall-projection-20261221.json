@@ -459,5 +459,128 @@
       "Missing lower bounds retained as null; no support inferred.",
       "Native full CI and integration review remain required."
     ]
+  },
+  "concaveFillEvidence": {
+    "baseHead": "66b3e737848c435aece6904914fc4054536340da",
+    "integrationClarification": "7894379775",
+    "execution": "isolated V8 actual production geometry function and seven existing plus new geometric fixture functions; native full Node CI not run here",
+    "before": [
+      {
+        "name": "runConcaveFillEvidenceChecks",
+        "count": 0,
+        "passed": false,
+        "error": "RangeError: Unsupported nonconvex or degenerate solid fill"
+      }
+    ],
+    "after": [
+      {
+        "name": "runCrossLevelChecks",
+        "value": {
+          "independentUnionM2": 5,
+          "individualAreasM2": [
+            3,
+            3
+          ],
+          "revisedUnionM2": 3
+        },
+        "count": 18,
+        "passed": true
+      },
+      {
+        "name": "runUnmappedWallChecks",
+        "value": {
+          "independentAreaM2": 3,
+          "sourceOnlyBeforeM2": 3,
+          "sourceOnlyAfterM2": 1,
+          "mappedAreaM2": 3,
+          "duplicateIncrementM2": 0
+        },
+        "count": 18,
+        "passed": true
+      },
+      {
+        "name": "runSourceMappingChecks",
+        "value": {
+          "fullPairAreaM2": 4,
+          "partialFaceOverlapM2": 2,
+          "revisedPairAreaM2": 3
+        },
+        "count": 20,
+        "passed": true
+      },
+      {
+        "name": "runSourceProjectionChecks",
+        "value": {
+          "independentOverlapM2": 4,
+          "translatedOverlapM2": 0,
+          "touchingOverlapM2": 0,
+          "unknownOverlapM2": null
+        },
+        "count": 10,
+        "passed": true
+      },
+      {
+        "name": "runAdjacentColumnProjectionChecks",
+        "value": {
+          "adjacentM2": 1,
+          "overlapM2": 1,
+          "overlapNaiveSumM2": 1.25,
+          "gappedM2": 0.75,
+          "revisedM2": 0.75,
+          "checkedZeroM2": 0,
+          "unknownM2": null
+        },
+        "count": 18,
+        "passed": true
+      },
+      {
+        "name": "runSourceSolidFillChecks",
+        "value": {
+          "directM2": 0,
+          "fillM2": 1,
+          "partialKnownM2": 0.5,
+          "partialTotalM2": null,
+          "clippedM2": 0.5,
+          "overlapNaiveM2": 1.5,
+          "overlapUnionM2": 1,
+          "gridUnionM2": 1
+        },
+        "count": 21,
+        "passed": true
+      },
+      {
+        "name": "runMissingBoundsAndFoundationChecks",
+        "value": {
+          "knownOverlapM2": 1,
+          "revisionOverlapM2": 0.5,
+          "gapM": 1,
+          "disjointM2": 0,
+          "unknownM2": null,
+          "missingLowerIds": [
+            "W",
+            "F-missing"
+          ]
+        },
+        "count": 14,
+        "passed": true
+      },
+      {
+        "name": "runConcaveFillEvidenceChecks",
+        "value": {
+          "fillOnlyM2": 3,
+          "referenceGridM2": 3.0000000000019065,
+          "notchM2": 0,
+          "partialM2": 0.75,
+          "correlatedM2": 3
+        },
+        "count": 18,
+        "passed": true
+      }
+    ],
+    "limitations": [
+      "Simple straight single-loop rings <=16 distinct vertices, no collinear corners. Unsupported curved and multi-loop declarations carry no proxy geometry.",
+      "Outline correlation is supplied exact cyclic ring equality, independent entity ID and current object/source/frame binding only; no native byte replay, physical transfer or solver admission.",
+      "No whole-building solve or private data. Previous concave rejection deliberately replaced with repeated-vertex rejection after support added."
+    ]
   }
 }

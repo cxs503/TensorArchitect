@@ -22,6 +22,52 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     if(Math.abs(ux*ey-uy*ex)>tol||Math.abs(ux*(y.start[1]-x.start[1])-uy*(y.start[0]-x.start[0]))>tol)return false;
     const p=(y.start[0]-x.start[0])*ux+(y.start[1]-x.start[1])*uy,q=p+ex*ux+ey*uy;return Math.min(len,Math.max(p,q))>=Math.max(0,Math.min(p,q))-tol;
   };
+  // Simple closed straight-edged rings only. Triangulation gives disjoint
+  // convex pieces, so clipping a concavity cannot bridge an exterior gap.
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  const closedRingPieces=ring=>{
+    list(ring,'Closed solid fill ring',17);
+    for(const v of ring){if(!Array.isArray(v)||v.length!==2)fail('2D solid fill vertex required');v.forEach(x=>num(x,'Solid fill coordinate'));}
+    if(ring.length<4||!eq(ring[0],ring.at(-1)))fail('Explicit closed fill ring required');
+    const vs=ring.slice(0,-1),n=vs.length;
+    if(vs.some((a,i)=>vs.some((b,j)=>i!==j&&eq(a,b))))fail('Repeated fill vertex');
+    const orient=(a,b,c)=>{const v=cross(a,b,c);if(!Number.isFinite(v))fail('Nonfinite fill orientation');return Math.sign(v)};
+    const on=(a,b,c)=>c[0]>=Math.min(a[0],b[0])&&c[0]<=Math.max(a[0],b[0])&&c[1]>=Math.min(a[1],b[1])&&c[1]<=Math.max(a[1],b[1]);
+    for(let i=0;i<n;i++){
+      if(!orient(vs[(i+n-1)%n],vs[i],vs[(i+1)%n]))fail('Degenerate fill corner');
+      for(let j=i+1;j<n;j++){
+        if(j===i+1||i===0&&j===n-1)continue;
+        const a=vs[i],b=vs[(i+1)%n],c=vs[j],d=vs[(j+1)%n];
+        const p=orient(a,b,c),q=orient(a,b,d),r=orient(c,d,a),s=orient(c,d,b);
+        if(p*q<0&&r*s<0||!p&&on(a,b,c)||!q&&on(a,b,d)||!r&&on(c,d,a)||!s&&on(c,d,b))fail('Self-intersecting fill ring');
+      }
+    }
+    const twice=vs.slice(1,-1).reduce((sum,v,i)=>sum+cross(vs[0],v,vs[i+2]),0),sign=Math.sign(twice);
+    if(!sign||!Number.isFinite(twice))fail('Degenerate solid fill');
+    if(vs.every((v,i)=>sign*orient(vs[(i+n-1)%n],v,vs[(i+1)%n])>0))return [ring];
+    const work=vs.slice(),pieces=[];
+    while(work.length>3){
+      let found=false;
+      for(let i=0;i<work.length;i++){
+        const a=work[(i+work.length-1)%work.length],b=work[i],c=work[(i+1)%work.length];
+        if(sign*orient(a,b,c)<=0)continue;
+        if(work.some(v=>v!==a&&v!==b&&v!==c&&sign*orient(a,b,v)>=0&&sign*orient(b,c,v)>=0&&sign*orient(c,a,v)>=0))continue;
+        pieces.push([a,b,c,a]);work.splice(i,1);found=true;break;
+      }
+      if(!found)fail('Cannot triangulate simple fill ring');
+    }
+    if(sign*orient(...work)<=0)fail('Degenerate final fill triangle');
+    pieces.push([...work,work[0]]);
+    const sum=pieces.reduce((s,p)=>s+Math.abs(cross(p[0],p[1],p[2])),0);
+    if(!Number.isFinite(sum)||Math.abs(sum-Math.abs(twice))>1e-10*Math.abs(twice))fail('Fill triangulation area mismatch');
+    return pieces;
+  };
+  const sameRing=(a,b)=>{
+    if(a.length!==b.length)return false;
+    const x=a.slice(0,-1),y=b.slice(0,-1),n=x.length;
+    return y.some((v,i)=>eq(v,x[0])&&[1,-1].some(step=>x.every((p,j)=>eq(p,y[(i+step*j+n)%n]))));
+  };
   const walls=new Map(), footprints=new Map(), transfers=new Map(), used=new Set();
   const ordered=new Map();
   for(const l of levels){const v=ordered.get(l.buildingId)??[];v.push(l);ordered.set(l.buildingId,v)}
@@ -182,23 +228,31 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     // Digest syntax and binding are checked here; raw native bytes are NOT replayed here.
     const fillIds=new Set(), entityIds=new Set();
     for(const f of list(sourcePacket.solidFills??[],'Source solid fills',64)){
-      fields(f,['id','pairId','frameId','sourceSHA256','frameSHA256','pairWitnessKey','nativeEntityId','validationSHA256','ringM']);
+      fields(f,['id','pairId','frameId','sourceSHA256','frameSHA256','pairWitnessKey','nativeEntityId','validationSHA256','ringM','geometryKind','memberOutline']);
       const id=str(f.id,'Fill ID'),entity=str(f.nativeEntityId,'Native fill entity ID');
       const p=sourcePairs.find(p=>p.id===f.pairId),proposal=mappingProposals.find(p=>p.pairId===f.pairId);
       const entityKey=JSON.stringify([f.sourceSHA256,f.frameSHA256,entity]);
       if(fillIds.has(id)||entityIds.has(entityKey)||sourceFills.has(f.pairId)||!p||f.frameId!==p.frameId||
          f.sourceSHA256!==p.sourceSHA256||f.frameSHA256!==p.frameSHA256||f.pairWitnessKey!==proposal?.witnessKey||
          !digest(f.validationSHA256))fail('Duplicate, invalid or stale solid fill');
-      const ring=list(f.ringM,'Closed solid fill ring',17);
-      for(const v of ring){if(!Array.isArray(v)||v.length!==2)fail('2D solid fill vertex required');v.forEach(x=>num(x,'Solid fill coordinate'));}
-      if(ring.length<4||ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])fail('Explicit closed fill ring required');
-      const vs=ring.slice(0,-1),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
-      // Strict convexity, including every non-edge vertex, rejects self crossings,
-      // collinear/repeated vertices and unsupported concave/hole geometries.
-      const sign=Math.sign(cross(vs[0],vs[1],vs[2]));
-      if(!sign||vs.some((a,i)=>vs.some((v,j)=>j!==i&&j!==(i+1)%vs.length&&!(sign*cross(a,vs[(i+1)%vs.length],v)>0))))fail('Unsupported nonconvex or degenerate solid fill');
+      const kind=f.geometryKind??'linear-single-loop';
+      if(!['linear-single-loop','curved','multi-loop'].includes(kind))fail('Unknown fill geometry kind');
+      const supported=kind==='linear-single-loop';
+      if(!supported&&(f.ringM!==undefined||f.memberOutline!==undefined))fail('Unsupported fill may not supply a proxy outline or ring');
+      const piecesM=supported?closedRingPieces(f.ringM):[];
+      let outlineCorrelation=null;
+      if(f.memberOutline!==undefined){
+        const o=fields(f.memberOutline,['objectId','dependencySHA256','nativeEntityId','sourceSHA256','frameSHA256','validationSHA256','reviewSource','ringM']);
+        const member=map.get(o.objectId),bounds=rect(member),eid=str(o.nativeEntityId,'Outline native entity ID');
+        if(!member||!bounds||!['column','wall'].includes(member.category)||member.levelId!==p.levelId||
+          !member.dependencySHA256||member.dependencySHA256!==o.dependencySHA256||o.sourceSHA256!==f.sourceSHA256||o.frameSHA256!==f.frameSHA256||
+          !digest(o.validationSHA256)||eid===entity||!str(o.reviewSource,'Outline review source'))fail('Invalid or stale member outline');
+        closedRingPieces(o.ringM);
+        if(!o.ringM.every(v=>within([v[0],v[0],v[1],v[1]],bounds))||!sameRing(f.ringM,o.ringM))fail('Outline not correlated to fill and current member');
+        outlineCorrelation={...o,geometryOnly:true,nativeValidationReplay:false,objectMappingConfirmed:false};
+      }
       fillIds.add(id);entityIds.add(entityKey);
-      sourceFills.set(f.pairId,{...f,levelId:p.levelId,geometryOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+      sourceFills.set(f.pairId,{...f,geometryKind:kind,piecesM,outlineCorrelation,levelId:p.levelId,geometryOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
     }
   }
   // Convex ring / axis-aligned rectangle clipping, followed by an exact-in-
@@ -246,29 +300,37 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     return Number.isFinite(total)?total:null;
   };
   const fillRow=(lowerLevel,upperRects)=>{
-    const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id),checks=[],pieces=[],missing=[];
+    const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id),checks=[],pieces=[],missing=[],unsupported=[];
     let incomplete=false;
     for(const p of pairs){
       const f=sourceFills.get(p.id);
       if(!f){missing.push(p.id);continue;}
+      if(f.geometryKind!=='linear-single-loop'){
+        unsupported.push(p.id);
+        checks.push({pairId:p.id,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
+          validationSHA256:f.validationSHA256,geometryKind:f.geometryKind,evidenceStatus:'unsupported',intersectionM2:null,clippedPolygonsM:null,
+          outlineCorrelation:null,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+        continue;
+      }
       const parts=[];
-      for(const u of upperRects){
+      for(const u of upperRects)for(const ring of f.piecesM){
         if(--fillBudget<0||pieces.length+parts.length>=128){incomplete=true;break;}
-        const q=clipPolygon(f.ringM,u);if(q)parts.push(q);
+        const q=clipPolygon(ring,u);if(q)parts.push(q);
       }
       const a=upperRects.length&&!incomplete?polyUnion(parts):null;
       if(a===null&&upperRects.length)incomplete=true;
       pieces.push(...parts);
       checks.push({pairId:p.id,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
-        validationSHA256:f.validationSHA256,intersectionM2:a,clippedPolygonsM:a===null?null:parts,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+        validationSHA256:f.validationSHA256,geometryKind:f.geometryKind,evidenceStatus:a===null?'unavailable':a===0?'checked-disjoint':f.outlineCorrelation?'outline-correlated':'fill-only',outlineCorrelation:f.outlineCorrelation,intersectionM2:a,clippedPolygonsM:a===null?null:parts,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
     }
-    let known=checks.length&&upperRects.length&&!incomplete?polyUnion(pieces):null;
-    if(known===null&&checks.length&&upperRects.length)incomplete=true;
-    if(incomplete){known=null;for(const c of checks){c.intersectionM2=null;c.clippedPolygonsM=null;}}
+    const supportedCount=checks.length-unsupported.length;
+    let known=supportedCount&&upperRects.length&&!incomplete?polyUnion(pieces):null;
+    if(known===null&&supportedCount&&upperRects.length)incomplete=true;
+    if(incomplete){known=null;for(const c of checks){c.intersectionM2=null;c.clippedPolygonsM=null;if(c.evidenceStatus!=='unsupported')c.evidenceStatus='unavailable';}}
     return {sourceSolidFillChecks:checks,sourceSolidFillMissingPairIds:missing,sourceSolidFillKnownUnionM2:known,
-      sourceSolidFillProjectedUnionM2:missing.length?null:known,sourceSolidFillCoverageIncomplete:incomplete||!!missing.length||(!upperRects.length&&!!pairs.length),
+      sourceSolidFillUnsupportedPairIds:unsupported,sourceSolidFillProjectedUnionM2:missing.length||unsupported.length?null:known,sourceSolidFillCoverageIncomplete:incomplete||!!missing.length||!!unsupported.length||(!upperRects.length&&!!pairs.length),
       sourceSolidFillStatus:!pairs.length?'no-source-pairs':!checks.length?'no-source-fills':!upperRects.length?'upper-footprint-unavailable':
-        incomplete?'coverage-incomplete':missing.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
+        incomplete?'coverage-incomplete':unsupported.length?'unsupported-source-fills':missing.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
   };
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
@@ -401,5 +463,5 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
     rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
-    scope:'adjacent strictly ordered levels; separate same-lowest-level foundation bounds audit; rectangular paired-face XY witnesses; optional supplied strictly convex closed fill rings; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
+    scope:'adjacent strictly ordered levels; separate same-lowest-level foundation bounds audit; rectangular paired-face XY witnesses; optional supplied simple straight-edged closed fill rings; independent declared outline correlation only; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }
