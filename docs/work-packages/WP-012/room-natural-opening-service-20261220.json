@@ -1,0 +1,127 @@
+{
+  "schema": "tensorarchitect.wp012-evidence/1",
+  "date": "2026-12-20",
+  "base": "bc43c6356e7692755045c4be3beb300e7ad3eca3",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7879473771",
+  "scope": "Independent public synthetic two-level gallery, selected room window-only natural ventilation design-condition screening; existing roomCoordination delivery archive",
+  "sourceReference": "https://energyplus.readthedocs.io/en/latest/guides/engineering-reference/infiltrationventilation.html",
+  "methods": {
+    "effectiveArea": "confirmed source clear usable operable area (m2) times explicitly sourced use fraction; no inference from nominal aperture",
+    "wind": "Cw*Aeff*V",
+    "stack": "Cd*Aeff*sqrt(2*g*H*abs(Ti-To)/(Ti+273.15))",
+    "combination": "hypot(wind,stack), screening only",
+    "inputs": {
+      "nominalWidthM": 2,
+      "nominalHeightM": 1.5,
+      "operableSashCount": 2,
+      "clearAreaM2": 1.2,
+      "openingFraction": 0.5,
+      "windSpeedMS": 1.2,
+      "windEffectiveness": 0.4,
+      "dischargeCoefficient": 0.6,
+      "neutralHeightM": 0.5,
+      "indoorC": 25,
+      "outdoorC": 35
+    },
+    "referenceFlowM3S": 0.3543608304946119,
+    "actualFlowM3S": 0.3543608304946119,
+    "minimumOutdoorM3S": 0.031488,
+    "modelEdit": {
+      "widthM": 3,
+      "staleEffectiveArea": null,
+      "confirmedClearAreaM2": 1.8,
+      "effectiveAreaM2": 0.9,
+      "actualFlowM3S": 0.5315412457419181,
+      "unrelatedRoomUnchanged": true
+    },
+    "fixed": {
+      "sashCount": 0,
+      "clearAreaM2": 0,
+      "effectiveAreaM2": 0,
+      "windowFlowM3S": 0
+    },
+    "closed": {
+      "sashCount": 2,
+      "effectiveAreaM2": 0,
+      "windowFlowM3S": 0
+    },
+    "unknown": {
+      "sashCount": null,
+      "effectiveAreaM2": null,
+      "windowFlowM3S": null
+    }
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "archive": {
+      "runId": 50572571480,
+      "artifactId": 17344801498,
+      "sha256": "2694f5162385b5e9b0e4cd7b0aa1b5348aff2a591e431f80e83da745e3acc5d7",
+      "outerAndInnerCRC": "pass",
+      "baseProductionBlob": "401d143056e311c1ad8b1e405e1a492dc0a1c6ce",
+      "baseTestBlob": "fffa0d20053665b5d85484c8d220e358ca47c8ed",
+      "vendor": "earcut extracted from companion vendor archive; CRC pass"
+    },
+    "initialFailure": "Native git ls-remote DNS could not resolve github.com. First JS connector-side independent check interrupted by unavailable structuredClone; corrected to JSON clone for synthetic fixture. First test-file write had one extra blank line; corrected and verified exact local Git blob.",
+    "commands": [
+      {
+        "command": "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
+        "passed": 30,
+        "failed": 0,
+        "durationMs": 17922.702525
+      },
+      {
+        "command": "node --test --test-name-pattern='room coordination' tests/production-advanced-integration.test.mjs",
+        "passed": 3,
+        "failed": 0,
+        "durationMs": 2068.044495
+      },
+      {
+        "command": "npm run plan:check",
+        "status": "pass (not PR-scoped)"
+      },
+      {
+        "command": "npm run plan:render -- --check",
+        "status": "pass"
+      }
+    ],
+    "archiveOutput": {
+      "roomCoordinationFilesBaseline": 9,
+      "roomCoordinationFilesRevised": 9,
+      "manifestSHA256Checks": "all nine files in both archives",
+      "oldWorkspaceRejected": true,
+      "unrelatedRoomDependencyUnchanged": true,
+      "engineeringApproved": false
+    },
+    "blobs": [
+      {
+        "path": "dist/core/hvac/room-natural-opening-service.js",
+        "bytes": 6336,
+        "sha": "70b98511a3f7ce2b15a2615e9b6552588ebf2867"
+      },
+      {
+        "path": "dist/core/hvac/room-opening-delivery.js",
+        "bytes": 23449,
+        "sha": "02eace7612fd28fda66ee43408c01be87f41320d"
+      },
+      {
+        "path": "tests/hvac/room-condition-batch.test.mjs",
+        "bytes": 29881,
+        "sha": "fb73b369de42c95235989182cfe589d03cb35a77"
+      }
+    ]
+  },
+  "integration": {
+    "entry": "buildRoomOpeningDelivery with optional rooms[].ventilation; existing createProductionDelivery(...,{roomCoordination})",
+    "result": "room.ventilation, calculationJSON, equipmentCSV, review plan/system SVG and existing archive",
+    "noSharedRegistrationChange": true,
+    "fanHandoff": "natural or unknown strategy cannot authorize existing fan handoff; existing conditional thermal supply and outdoor demand remain separate",
+    "rootSuite": "existing tests/mep-system-design.test.mjs imports tests/hvac/room-condition-batch.test.mjs"
+  },
+  "limitations": [
+    "Only explicit sourced window free area and one use condition, not actual measured flow, full airflow network, wind pressure distribution, other openings/leakage, air quality, regulation or annual ventilation.",
+    "No credit against mechanical fresh-air demand or thermal loads. VRF and radiant heating equipment capacities and placement are not yet bound to this flow; fan model is not evidence of those systems.",
+    "Detached profiles and whole-wall mapping require explicit confirmed geometry/host inventory; no real project data or formal acceptance.",
+    "Full exact PR CI and professional integration owner review still required. No merge or deployment."
+  ]
+}
