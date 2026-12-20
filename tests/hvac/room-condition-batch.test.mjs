@@ -327,3 +327,41 @@ test('actual roomCoordination archive contains same-revision natural ventilation
  await assert.rejects(createProductionDelivery(next.w,{roomCoordination:base.request}),/stale workspace/);
  console.log('natural room archive',JSON.stringify({baseline:a.manifest.files.filter(f=>f.name.startsWith('room-coordination/')).length,revised:b.manifest.files.filter(f=>f.name.startsWith('room-coordination/')).length}));
 });
+
+function thermalFixture(x,kind){
+ const r=x.rooms[0],{conditionId,period,outdoorC}=x.condition;
+ r.thermalTerminal={confirmed:true,source:S,objectId:r.terminal.objectId,kind,conditionId,period,indoorC:r.design.temperatureC,outdoorC,relativeHumidity:r.design.relativeHumidity,sensibleCapacityW:1600,...(kind==='vrf-cooling'?{moistureCapacityKgS:.0001}:{water:{confirmed:true,source:S,supplyC:40,returnC:35,cpJKgK:4180,maximumMassFlowKgS:.08,lossW:100}})};
+ delete r.terminal;
+}
+test('source-matched VRF room duty, window revision, independent room and same-version production archive',async()=>{
+ const x=await openingFixture();thermalFixture(x,'vrf-cooling');x.rooms[0].ventilation=naturalVentilationFixture();
+ const a=await openingDelivery(x),t=a.rooms[0].thermalTerminal;
+ near(t.sensibleDemandW,1475);near(t.moistureDemandKgS,.00008);near(t.availableW,1600);assert.equal(t.status,'candidate-room-duty');assert.equal(t.placement.objectId,'L01-T');assert.equal(t.placement.maximumFlowM3S,null);assert.equal(a.batchFields.conditions[0].rooms[0].terminalId,null);
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const z={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-2'};
+ const b=await openingDelivery(z),u=b.rooms[0].thermalTerminal;
+ near(u.sensibleDemandW,1707.5);near(u.sensibleShortfallW,107.5);assert.equal(u.status,'incomplete');assert.deepEqual(b.rooms[1],a.rooms[1]);assert.equal(b.rooms[0].ventilation.effectiveOpeningAreaM2,null);
+ await assert.rejects(verifyOpening(z,a),/stale/);await verifyOpening(z,b);
+ for(const s of [b.sheets[0].planSVG,b.sheets[0].systemSVG])assert.ok(s.includes('vrf-cooling')&&s.includes('L01-T')&&s.includes(b.association.inputSHA256));
+ assert.ok(b.equipmentCSV.includes('"vrf-cooling","L01-T","SYS","1707.5","1600"'));
+ const raw=createDesignProduction({project:z.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:z.project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=z.rooms.map(r=>r.spaceId);schedule.objectIds=z.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+ const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=z;
+ const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+ const f=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content;
+ near(JSON.parse(f('mechanical.json')).rooms[0].thermalTerminal.sensibleShortfallW,107.5);assert.ok(f('equipment.csv').includes('vrf-cooling'));assert.ok(f('room-1/system.svg').includes('vrf-cooling'));
+ for(const item of archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/')))assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+ console.log('thermal VRF revision',JSON.stringify({before:t.sensibleDemandW,after:u.sensibleDemandW,shortfall:u.sensibleShortfallW,moisture:t.moistureDemandKgS,files:archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/')).length}));
+});
+test('radiant room-side capacity and water duty, missing source and condition isolate independently',async()=>{
+ const x=await openingFixture();x.condition.outdoorC=0;x.condition.conditionId='winter';x.rooms[0].envelope.components[4].irradianceWM2=0;thermalFixture(x,'radiant-heating');
+ const a=await openingDelivery(x),r=a.rooms[0],t=r.thermalTerminal;
+ const ua=r.walls.reduce((s,w)=>s+w.areaM2*.5,0)+3*2+2*1.5;
+ near(t.sensibleDemandW,ua*25-600);near(t.water.waterCapacityW,.08*4180*5-100);near(t.water.requiredMassFlowKgS,(t.sensibleDemandW+100)/(4180*5));
+ near(t.availableW,1572);assert.equal(t.status,'candidate-room-duty');assert.equal(t.installedServiceVerified,false);
+ x.rooms[0].thermalTerminal.water.maximumMassFlowKgS=.01;const b=await openingDelivery(x),u=b.rooms[0].thermalTerminal;
+ near(u.availableW,109);near(u.sensibleShortfallW,t.sensibleDemandW-109);assert.equal(u.status,'incomplete');assert.deepEqual(a.rooms[1],b.rooms[1]);
+ x.rooms[0].thermalTerminal.water.confirmed=false;assert.equal((await openingDelivery(x)).rooms[0].thermalTerminal.availableW,null);
+ x.rooms[0].thermalTerminal.outdoorC=10;const stale=(await openingDelivery(x)).rooms[0].thermalTerminal;assert.equal(stale.sensibleCapacityW,null);assert.equal(stale.availableW,null);
+ console.log('thermal radiant duty',JSON.stringify({demand:t.sensibleDemandW,available:t.availableW,requiredMassFlowKgS:t.water.requiredMassFlowKgS,revisedAvailable:u.availableW,shortfall:u.sensibleShortfallW}));
+});

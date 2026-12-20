@@ -1,0 +1,37 @@
+{
+  "scope": "Synthetic geometry mapping only; no physical connection, material, height, role or solver approval.",
+  "baseSHA": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "actualExecution": "V8 exact candidate source and three specialist check functions, not native Node or full repo CI",
+  "assertions": 56,
+  "results": [
+    {
+      "independentUnionM2": 5,
+      "individualAreasM2": [
+        3,
+        3
+      ],
+      "revisedUnionM2": 3
+    },
+    {
+      "independentAreaM2": 3,
+      "sourceOnlyBeforeM2": 3,
+      "sourceOnlyAfterM2": 1,
+      "mappedAreaM2": 3,
+      "duplicateIncrementM2": 0
+    },
+    {
+      "fullPairAreaM2": 4,
+      "partialFaceOverlapM2": 2,
+      "revisedPairAreaM2": 3
+    }
+  ],
+  "limitations": [
+    "Axis-aligned rectangular source witnesses only",
+    "Source and frame digests supplied, not recomputed from original CAD",
+    "Explicit mapping declaration is not independently proven object identity or physical support",
+    "At most one reviewed pair per target and no ambiguous full target; split/merge mapping requires separate review",
+    "Full building solve and real project not executed here",
+    "Native git DNS failure; normal GitHub connector used"
+  ]
+}
