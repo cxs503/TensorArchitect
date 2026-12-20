@@ -1506,7 +1506,10 @@ async function fourLevelBuilding(){
 
 test('building review matches independent four-level axial series with all live structural objects',async()=>{
   const fixture=await fourLevelBuilding(),packet=coupledBuildingPacket(fixture);
-  const r=await buildBuildingReview(fixture.workspace,packet);
+  const r=await buildBuildingReview(fixture.workspace,{...packet,crossLevel:null});
+  assert.equal(r.crossLevelTransfer.projectSHA256,r.project.sha256);
+  assert.ok(r.crossLevelTransfer.rows.some(v=>v.lowerLevelId&&v.candidates.length));
+  assert.ok(r.crossLevelTransfer.rows.every(v=>!v.physicalTransferVerified&&!v.solverEligible));
   assert.equal(r.coverage.liveStructuralObjects,41);assert.equal(r.coverage.analysisObjects,41);
   assert.equal(r.coverage.unrepresentedLiveObjects,0);assert.equal(r.wholeBuildingVerified,false);
   assert.equal(r.floors.length,4);assert.ok(r.floors.every(f=>f.explicitSlabIds.length===1&&f.unrepresentedObjectIds.length===0));
@@ -1526,3 +1529,5 @@ test('building review matches independent four-level axial series with all live 
   }
 });
 
+
+import './cross-level-transfer.test.mjs';

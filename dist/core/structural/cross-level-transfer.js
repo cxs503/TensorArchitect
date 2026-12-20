@@ -1,0 +1,114 @@
+/** Cross-level source geometry audit; no structural design or solver approval. */
+export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=null) {
+  // Geometry witnesses are not physical connections. All lengths are global metres.
+  const fail=m=>{throw new RangeError(m)};
+  const list=(v,label,max=10000)=>{if(!Array.isArray(v)||v.length>max)fail(label);return v};
+  const str=(v,label)=>{if(typeof v!=='string'||!v.trim()||v.length>4000)fail(label);return v};
+  const num=(v,label)=>{if(typeof v!=='number'||!Number.isFinite(v))fail(label);return v};
+  const fields=(v,allowed)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!allowed.includes(k)))fail('Unknown or invalid witness fields');return v};
+  const tol=1e-8, live=objects.filter(o=>o.phase!=='demolished'), map=new Map(live.map(o=>[o.objectId,o])), lm=new Map(levels.map(l=>[l.id,l]));
+  if(map.size!==live.length||lm.size!==levels.length)fail('Duplicate current identity');
+  const rect=o=>{const b=o?.boundsM;if(!b||!Array.isArray(b.min)||!Array.isArray(b.max)||b.min.length!==3||b.max.length!==3||[...b.min,...b.max].some(v=>!Number.isFinite(v))||b.min.some((v,i)=>v>b.max[i]))return null;return [b.min[0],b.max[0],b.min[1],b.max[1]]};
+  const clip=(a,b)=>{const c=[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.min(a[3],b[3])];return c[1]>c[0]&&c[3]>c[2]?c:null};
+  const area=a=>(a[1]-a[0])*(a[3]-a[2]);
+  const unionIntervals=xs=>{const out=[];for(const [a,b] of xs.slice().sort((x,y)=>x[0]-y[0]||x[1]-y[1])){const last=out[out.length-1];if(last&&a<=last[1])last[1]=Math.max(last[1],b);else out.push([a,b])}return out};
+  const unionArea=rs=>{const xs=[...new Set(rs.flatMap(q=>q.slice(0,2)))].sort((a,b)=>a-b);let total=0;for(let i=1;i<xs.length;i++){const a=xs[i-1],b=xs[i];total+=(b-a)*unionIntervals(rs.filter(q=>q[0]<b&&q[1]>a).map(q=>q.slice(2))).reduce((s,q)=>s+q[1]-q[0],0)}return total};
+  const within=(a,b)=>a[0]>=b[0]-tol&&a[1]<=b[1]+tol&&a[2]>=b[2]-tol&&a[3]<=b[3]+tol;
+  const axisMatch=(a,b)=>{const x=a.axis,y=b.axis;if(!x||!y)return null;
+    const dx=x.end[0]-x.start[0],dy=x.end[1]-x.start[1],ex=y.end[0]-y.start[0],ey=y.end[1]-y.start[1];
+    if(Math.hypot(dx,dy)<=tol&&Math.hypot(ex,ey)<=tol)return Math.hypot(x.start[0]-y.start[0],x.start[1]-y.start[1])<=tol;
+    if(Math.hypot(dx,dy)<=tol||Math.hypot(ex,ey)<=tol)return null;
+    const len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+    if(Math.abs(ux*ey-uy*ex)>tol||Math.abs(ux*(y.start[1]-x.start[1])-uy*(y.start[0]-x.start[0]))>tol)return false;
+    const p=(y.start[0]-x.start[0])*ux+(y.start[1]-x.start[1])*uy,q=p+ex*ux+ey*uy;return Math.min(len,Math.max(p,q))>=Math.max(0,Math.min(p,q))-tol;
+  };
+  const walls=new Map(), footprints=new Map(), transfers=new Map(), used=new Set();
+  const ordered=new Map();
+  for(const l of levels){const v=ordered.get(l.buildingId)??[];v.push(l);ordered.set(l.buildingId,v)}
+  const previous=new Map();for(const v of ordered.values()){v.sort((a,b)=>a.elevation-b.elevation);for(let i=1;i<v.length;i++)if(v[i].elevation>v[i-1].elevation&&v.filter(l=>l.elevation===v[i].elevation).length===1&&v.filter(l=>l.elevation===v[i-1].elevation).length===1)previous.set(v[i].id,v[i-1])}
+  if(packet!==null){
+    fields(packet,['projectSHA256','wallPairs','footprints','transfers']);
+    if(packet.projectSHA256!==projectSHA256)fail('Stale cross-level evidence');
+    for(const p of list(packet.wallPairs??[],'Wall pairs',1000)){
+      fields(p,['objectId','dependencySHA256','axis','sideA','sideB']);
+      const o=map.get(p.objectId),b=rect(o);
+      if(!o||o.category!=='wall'||!b||!o.dependencySHA256||o.dependencySHA256!==p.dependencySHA256||walls.has(p.objectId)||!['X','Y'].includes(p.axis))fail('Invalid or stale wall pair');
+      const parse=(side)=>{
+        const ss=list(side,'Face fragments',128);if(!ss.length)fail('Missing wall face');
+        const offsets=[],intervals=[],fragments=[];
+        for(const f of ss){
+          fields(f,['id','source','startM','endM']);const id=str(f.id,'Fragment ID');if(used.has(id))fail('Duplicate source fragment');used.add(id);
+          const a=list(f.startM,'Start',2),c=list(f.endM,'End',2);if(a.length!==2||c.length!==2)fail('2D face required');[...a,...c].forEach(v=>num(v,'Face coordinate'));
+          const i=p.axis==='X'?0:1,j=1-i;
+          if(Math.abs(a[j]-c[j])>tol||Math.abs(a[i]-c[i])<=tol||!within([Math.min(a[0],c[0]),Math.max(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[1],c[1])],b))fail('Noncollinear or outside current wall bounds');
+          offsets.push(a[j],c[j]);intervals.push([Math.min(a[i],c[i]),Math.max(a[i],c[i])]);fragments.push({...f,source:str(f.source,'Face source')});
+        }
+        if(Math.max(...offsets)-Math.min(...offsets)>tol)fail('Noncollinear fragments on one face');
+        return {offset:offsets[0],intervals:unionIntervals(intervals),fragments};
+      };
+      const a=parse(p.sideA),c=parse(p.sideB),lo=Math.min(a.offset,c.offset),hi=Math.max(a.offset,c.offset);
+      if(hi-lo<=tol)fail('Coincident wall faces');
+      const common=[];for(const x of a.intervals)for(const y of c.intervals){const l=Math.max(x[0],y[0]),h=Math.min(x[1],y[1]);if(h>l)common.push([l,h])}
+      const strips=unionIntervals(common).map(([l,h])=>p.axis==='X'?[l,h,lo,hi]:[lo,hi,l,h]);
+      walls.set(o.objectId,{objectId:o.objectId,dependencySHA256:p.dependencySHA256,axis:p.axis,faceA:a,faceB:c,pairedStripsM:strips,pairedAreaM2:unionArea(strips),geometryOnly:true});
+    }
+    for(const p of list(packet.footprints??[],'Footprints',1000)){
+      fields(p,['objectId','dependencySHA256','source','rectanglesM']);
+      const o=map.get(p.objectId),b=rect(o);
+      if(!b||!o.dependencySHA256||o.dependencySHA256!==p.dependencySHA256||footprints.has(p.objectId))fail('Invalid or stale footprint');
+      const rs=list(p.rectanglesM,'Rectangles',128);
+      if(!rs.length)fail('Empty footprint');
+      for(const q of rs){if(!Array.isArray(q)||q.length!==4||q.some(v=>typeof v!=='number'||!Number.isFinite(v))||q[1]<=q[0]||q[3]<=q[2]||!within(q,b))fail('Invalid footprint rectangle')}
+      footprints.set(p.objectId,{rectanglesM:rs,source:str(p.source,'Footprint source')});
+    }
+    for(const p of list(packet.transfers??[],'Transfer declarations',10000)){
+      fields(p,['upperId','lowerId','upperDependencySHA256','lowerDependencySHA256','status','sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource']);
+      const a=map.get(p.upperId),b=map.get(p.lowerId),key=JSON.stringify([p.upperId,p.lowerId]);
+      if(!a||!b||!['column','beam','wall','slab','roof'].includes(a.category)||!['column','beam','wall','slab','foundation'].includes(b.category)||!a.dependencySHA256||!b.dependencySHA256||a.dependencySHA256!==p.upperDependencySHA256||b.dependencySHA256!==p.lowerDependencySHA256||previous.get(a.levelId)?.id!==b.levelId||transfers.has(key)||!['provisional','confirmed'].includes(p.status))fail('Invalid or stale transfer declaration');
+      const names=['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'];
+      const missing=names.filter(k=>p[k]===undefined||p[k]===null);
+      for(const k of names)if(!missing.includes(k))str(p[k],k);
+      if(p.status==='confirmed'&&missing.length)fail('Confirmed transfer requires complete evidence');
+      transfers.set(key,{...p,missing});
+    }
+  }
+  const byLevel=new Map();for(const o of live){const a=byLevel.get(o.levelId)??[];a.push(o);byLevel.set(o.levelId,a)}
+  const result=[];let comparisons=0,omitted=0,stripChecks=0;
+  for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){
+    const level=lm.get(upper.levelId),lowerLevel=previous.get(upper.levelId);
+    if(!level)fail('Unknown level');
+    const below=lowerLevel?(byLevel.get(lowerLevel.id)??[]):[],b=rect(upper),fp=footprints.get(upper.objectId);
+    const upperRects=fp?.rectanglesM??(b&&area(b)>0?[b]:[]), intersections=[],candidates=[];
+    let incomplete=false;
+    for(const lower of below){
+      if(!['column','beam','wall','slab','foundation'].includes(lower.category))continue;
+      const declaration=transfers.get(JSON.stringify([upper.objectId,lower.objectId]))??null;
+      if(++comparisons>250000&&!declaration){omitted++;incomplete=true;continue}
+      const d=rect(lower),overlap=b&&d?clip(b,d):null,axisAligned=axisMatch(upper,lower);
+      if(!overlap&&!axisAligned&&!declaration)continue;
+      const zGapM=b&&d?upper.boundsM.min[2]-lower.boundsM.max[2]:null;
+      const witness=walls.get(lower.objectId),parts=[];
+      if(witness){for(const s of witness.pairedStripsM)for(const u of upperRects){if(++stripChecks>250000){incomplete=true;continue}const c=clip(s,u);if(c){if(parts.length>=2048||intersections.length+parts.length>=4096){incomplete=true;continue}parts.push(c)}}}
+      intersections.push(...parts);
+      candidates.push({lowerId:lower.objectId,category:lower.category,axisAligned,boundsOverlapM2:overlap?area(overlap):0,zGapM,
+        verticalRelation:zGapM===null?'unknown':Math.abs(zGapM)<=tol?'touching-bounds':zGapM>0?'gap-or-offset':'overlapping-height',
+        relation:lower.category==='wall'?'wall-below-candidate':(['beam','slab'].includes(lower.category)?'transfer-member-candidate':'section-below-candidate'),
+        pairedFaceIntersectionM2:witness&&upperRects.length&&!incomplete?unionArea(parts):null,pairedFaceWitnessId:witness?.objectId??null,transferDeclaration:declaration,
+        physicalTransferVerified:false,solverEligible:false});
+    }
+    const wallCandidates=candidates.filter(c=>c.category==='wall'),missingFaces=wallCandidates.filter(c=>!c.pairedFaceWitnessId).map(c=>c.lowerId);
+    const witnessed=wallCandidates.length-missingFaces.length;
+    result.push({upperId:upper.objectId,upperDependencySHA256:upper.dependencySHA256,upperLevelId:upper.levelId,lowerLevelId:lowerLevel?.id??null,
+      levelBelowElevationM:lowerLevel?.elevation??null,levelGapM:lowerLevel?level.elevation-lowerLevel.elevation-lowerLevel.height:null,
+      upperFootprintBasis:fp?'source-rectangles':upperRects.length?'bounding-box-only':'unavailable',upperFootprintSource:fp?.source??null,
+      lowerBeamCount:below.filter(o=>o.category==='beam').length,lowerExplicitSlabCount:below.filter(o=>o.category==='slab'&&o.source!=='base').length,
+      candidateCount:candidates.length,candidates,wallCandidateCount:wallCandidates.length,pairedWallWitnessCount:witnessed,unwitnessedWallIds:missingFaces,
+      witnessedUnionM2:!incomplete&&witnessed&&upperRects.length?unionArea(intersections):null,
+      unionPairedFaceIntersectionM2:!incomplete&&witnessed&&!missingFaces.length&&upperRects.length?unionArea(intersections):null,
+      coverageIncomplete:incomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
+      physicalTransferVerified:false,solverEligible:false});
+  }
+  return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
+    rows:result,wallFaceWitnesses:[...walls.values()],omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete),
+    scope:'adjacent strictly ordered levels; rectangular XY witnesses only; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
+}
