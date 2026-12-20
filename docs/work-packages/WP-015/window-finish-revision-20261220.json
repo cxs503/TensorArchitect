@@ -239,4 +239,76 @@
       "Integration owner registers shared archive task and reruns exact integrated CI; no merge or deployment by specialist."
     ]
   }
+,
+  "candidateBudgetCoverage20261221": {
+    "date": "2026-12-21",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7891803024",
+    "parent": "4c125b7879ab4766725b46898057d9b9d6fcc0e1",
+    "observedMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "previousCI": {
+      "run": 50653574794,
+      "conclusion": "success",
+      "head": "4c125b7879ab4766725b46898057d9b9d6fcc0e1"
+    },
+    "scope": "Compare matched candidate amounts per role; no comparable priced role is null, not zero; genuine zero is retained. No change to geometry, confirmation, shared contract, or professional approval.",
+    "verification": {
+      "method": "Fetched exact wall-finish-detail.js and extracted candidateBudgetDifference plus existing one/need helpers from patched module. Executed actual geometry kernel on independent synthetic wall, door, window and 1 to 1.5 m width edit, height 1.2 m, in JavaScript isolate; independent arithmetic checks. Four kernel scenarios and one asymmetric role helper case passed. First isolated harness failed because need was not included; fixed harness only and reran.",
+      "kernelBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+      "sourceBlob": "7ba91e43c93fe102ea14e883381f594b32fb0df3",
+      "testBlob": "a0730a32c1d0f0bd536d8b4d1fc770188794a092",
+      "cases": [
+        {
+          "rates": "all absent, positive quantities",
+          "oldKnownSubtotalDelta": 0,
+          "newKnownSubtotalDelta": null,
+          "totalDelta": null,
+          "unknownRoles": [
+            "wall",
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "explicit zero wall rate",
+          "newKnownSubtotalDelta": 0,
+          "totalDelta": null,
+          "unknownRoles": [
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "wall 50 only",
+          "newKnownSubtotalDelta": -30,
+          "totalDelta": null,
+          "unknownRoles": [
+            "skirting",
+            "reveal"
+          ]
+        },
+        {
+          "rates": "all three synthetic prices",
+          "newKnownSubtotalDelta": -18,
+          "totalDelta": -18,
+          "unknownRoles": []
+        },
+        {
+          "rates": "asymmetric role availability, helper only",
+          "newKnownSubtotalDelta": 15,
+          "totalDelta": null,
+          "unknownRoles": [
+            "wall"
+          ]
+        }
+      ],
+      "wallDeltaM2": -0.6
+    },
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "notRun": [
+      "full Node regression and new CI pending",
+      "native archive replay on new head",
+      "shared manifest registration and private case"
+    ],
+    "engineeringApproved": false
+  }
 }
