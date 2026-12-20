@@ -5,6 +5,7 @@ import {checkJSON,plain,hashJSON} from '../production-data.js';
 import {mapReviewedCoupledFrameTopology} from './reviewed-coupled-input.js';
 import {previewStructuralWorkflow} from '../project-structural-workflow.js';
 import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from './floor-connectivity-audit.js';
+import {reviewCoupledJointBalance} from './coupled-joint-balance.js';
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
@@ -111,7 +112,7 @@ async function finishReviewedCoupled(workspace,audit,auditSHA256,request,geometr
  return {format:'tensorarchitect-reviewed-floor-coupled-result',schemaVersion:1,projectId:audit.projectId,
   sourceRevision:audit.sourceRevision,projectSHA256:audit.projectSHA256,previewSHA256:audit.previewSHA256,
   auditSHA256,combinationInputSHA256:combinations.inputSHA256,combinationResultSHA256:await hashJSON(combinations),
-  topology,audit,combinations,geometry,stageCalculated:true,wholeBuildingVerified:false,
+  topology,audit,combinations,geometry,jointBalanceCases:combinations.results.map(c=>({combinationId:c.id,...reviewCoupledJointBalance(c.request,c.result)})),stageCalculated:true,wholeBuildingVerified:false,
   engineeringApproved:false,readyForConstruction:false,
   limitations:['Explicit reviewed frame joints and zero prescribed motion only; no automatic surface or footing ties.',
    'All combinations share one non-load model; first combined case separately replayed through current BIM geometry binding.',

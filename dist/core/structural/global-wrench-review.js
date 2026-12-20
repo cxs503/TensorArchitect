@@ -71,3 +71,34 @@ export function reviewGlobalWrench(model,result){
   if(![...f0,...m0,...f1,...m1,...sf,...sm,relativeForceError,relativeMomentError].every(Number.isFinite)||Math.max(relativeForceError,relativeMomentError)>1e-8)fail('force or moment balance failed');
   return {referenceOriginM:[0,0,0],appliedForceN:f0,appliedMomentNm:m0,reactionForceN:f1,reactionMomentNm:m1,forceErrorN,momentErrorNm,relativeForceError,relativeMomentError,forceScaleN:sf,momentScaleNm:sm};
 }
+
+
+/** Calculation-book projection of the existing executed, case-bound joint audit.
+ * Blocked cuts remain visible without numeric actions. Not engineering approval.
+ */
+export function summarizeStoreyCutReview(combinationId,result,joint){
+  const fail=m=>{throw new RangeError('Calculation book storey cut: '+m)};
+  if(!joint||joint.combinationId!==combinationId||joint.caseId!==result.caseId||
+     joint.modelSHA256!==result.modelSHA256||joint.sourceModelSHA256!==result.sourceModelSHA256||
+     joint.sourceRevision!==result.sourceRevision||!Array.isArray(joint.storeyCuts))fail('stale or missing audit');
+  const seen=new Set(),vector=(v,n=6)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+  const cuts=joint.storeyCuts.map(c=>{
+    if(!Number.isFinite(c.elevationM)||seen.has(c.elevationM))fail('invalid elevation coverage');
+    seen.add(c.elevationM);
+    if(c.status==='blocked'){
+      if(!Array.isArray(c.blocked)||!c.blocked.length||Object.hasOwn(c,'transfer'))fail('invalid blocked cut');
+      return {elevationM:c.elevationM,status:c.status,blocked:structuredClone(c.blocked),engineeringApproved:false};
+    }
+    if(c.status!=='balanced'||!vector(c.transfer)||!vector(c.other)||!vector(c.residual)||!vector(c.originM,3)||
+       !Array.isArray(c.upperObjects)||!c.upperObjects.length||
+       ![c.forceResidual,c.momentResidual].every(v=>Number.isFinite(v)&&v>=0&&v<=1e-8))fail('invalid balanced cut');
+    return {elevationM:c.elevationM,status:c.status,originM:c.originM.slice(),
+      transfer:c.transfer.slice(),other:c.other.slice(),residual:c.residual.slice(),
+      forceResidual:c.forceResidual,momentResidual:c.momentResidual,
+      upperObjects:structuredClone(c.upperObjects),engineeringApproved:false};
+  });
+  return {combinationId,caseId:result.caseId,modelSHA256:result.modelSHA256,sourceModelSHA256:result.sourceModelSHA256,
+    sourceRevision:result.sourceRevision,units:{elevation:'m',force:'N',moment:'N m'},cuts,
+    coverage:{total:cuts.length,balanced:cuts.filter(c=>c.status==='balanced').length,blocked:cuts.filter(c=>c.status==='blocked').length},
+    wholeBuildingVerified:false,engineeringApproved:false};
+}

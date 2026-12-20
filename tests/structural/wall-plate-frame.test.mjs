@@ -1444,6 +1444,8 @@ test('building review re-solves same-window revision and checks vertical force i
       assert.ok(c.relativeVerticalError<1e-8&&c.peakFrameTranslationM>0);
       assert.ok(c.independentGlobalWrench.relativeForceError<=1e-8&&c.independentGlobalWrench.relativeMomentError<=1e-8);
       near(c.independentGlobalWrench.appliedForceN[2],c.appliedZN,1e-8);
+      assert.equal(c.storeyCutReview.modelSHA256,r.modelSHA256);
+      assert.deepEqual(c.storeyCutReview.cuts.map(x=>x.status),v.coupled.jointBalanceCases[i].storeyCuts.map(x=>x.status));
       assert.ok(Math.max(c.execution.energyResidual,c.execution.freeBackwardError,c.execution.momentResidual)<1e-8);
       for(const f of r.footings){
         const k=f.id==='F0'||f.id==='F1'?40e6:20e6;
@@ -1525,6 +1527,13 @@ test('building review matches independent four-level axial series with all live 
   for(const f of first.footings)near(f.centerReaction[0],4000,1e-8);
   for(const [i,expected] of [16000,17000].entries())near(r.calculationBook.cases[i].reactionZN,expected,1e-8);
   for(const c of r.calculationBook.cases){assert.ok(c.independentGlobalWrench.relativeForceError<=1e-8&&c.independentGlobalWrench.relativeMomentError<=1e-8);near(c.independentGlobalWrench.reactionForceN[2],c.reactionZN,1e-8);}
+  for(const [i,c] of r.calculationBook.cases.entries()){
+    const j=r.coupled.jointBalanceCases[i],s=c.storeyCutReview;
+    assert.equal(s.combinationId,c.id);assert.equal(s.modelSHA256,c.modelSHA256);
+    assert.equal(s.coverage.total,j.storeyCuts.length);
+    assert.deepEqual(s.cuts.map(x=>x.transfer??null),j.storeyCuts.map(x=>x.transfer??null));
+    assert.equal(s.engineeringApproved,false);
+  }
   const output=process.env.TA_PUBLIC_BUILDING_REVIEW;
   if(output){
     writeFileSync(output+'/project.json',JSON.stringify(fixture.workspace.project),{flag:'wx'});
@@ -1551,5 +1560,24 @@ test('independent global wrench reconstructs skew plate pressure, wall force and
  assert.ok(w.relativeForceError<1e-12&&w.relativeMomentError<1e-12);
  for(const mutate of [q=>q.result.frameNodes[0].reaction[0]+=1,q=>q.result.frameNodes[0].reaction[3]+=1,q=>q.result.surfaces[0].nodes[1].position[0]+=.1,q=>q.result.surfaces[0].connections=[],q=>q.result.surfaces.pop(),q=>q.result.surfaces[0].nodes[0].localResidual[2]+=1]){
   const q=wrenchFixture();mutate(q);assert.throws(()=>reviewGlobalWrench(q.model,q.result),/Independent global wrench/);
+ }
+});
+
+
+test('calculation book preserves blocked storey cuts and rejects mixed cases',async()=>{
+ const {summarizeStoreyCutReview}=await import('../../dist/core/structural/global-wrench-review.js');
+ const result={caseId:'L',modelSHA256:'m',sourceModelSHA256:'s',sourceRevision:2};
+ const joint={...result,combinationId:'C',storeyCuts:[
+  {elevationM:0,status:'balanced',originM:[0,0,0],upperObjects:[{objectId:'C1',analysisId:'E1',kind:'frame'}],transfer:[0,0,100,0,0,0],other:[0,0,-100,0,0,0],residual:[0,0,0,0,0,0],forceResidual:0,momentResidual:0},
+  {elevationM:1.5,status:'blocked',blocked:[{objectId:'C1',analysisId:'E1',reason:'unsplit-object-crosses-cut'}]}
+ ]};
+ const s=summarizeStoreyCutReview('C',result,joint);
+ assert.deepEqual(s.coverage,{total:2,balanced:1,blocked:1});
+ assert.deepEqual(s.cuts[0].transfer,[0,0,100,0,0,0]);
+ assert.equal(Object.hasOwn(s.cuts[1],'transfer'),false);
+ assert.equal(s.engineeringApproved,false);
+ for(const mutate of [q=>q.modelSHA256='old',q=>q.sourceRevision=1,q=>q.combinationId='wrong',q=>q.storeyCuts[1].transfer=[0,0,0,0,0,0],q=>q.storeyCuts[1].elevationM=0,q=>q.storeyCuts[0].forceResidual=1e-4,q=>q.storeyCuts[0].transfer[2]=NaN]){
+   const q=structuredClone(joint);mutate(q);
+   assert.throws(()=>summarizeStoreyCutReview('C',result,q),/Calculation book storey cut/);
  }
 });

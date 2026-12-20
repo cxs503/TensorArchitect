@@ -58,5 +58,19 @@
     "Manufactured reactions are an analytical bookkeeping oracle, not independent FE solution.",
     "Existing geometry and contact limits unchanged. No engineering approval.",
     "Native git DNS failed."
-  ]
+  ],
+  "reconciliation": {
+    "base": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "priorHead": "467de7a941c90987edcbde61810dceef7f32ccda",
+    "claim": 7885398472,
+    "actualV8Assertions": 27,
+    "negativeRejections": 13,
+    "executedTests": [
+      "independent global wrench reconstructs skew plate pressure, wall force and shared support reactions",
+      "calculation book preserves blocked storey cuts and rejects mixed cases"
+    ],
+    "executionNote": "First isolated run passed the old analytical witness but failed because V8 lacked structuredClone; reran with a recursive value-clone for plain fixtures. Native Node unchanged.",
+    "native": "pending; four-level and same-window production tests extended; native git DNS failed",
+    "scope": "Existing numerical audit and same-case calculation book projection; not a new independent FE solve or project approval."
+  }
 }

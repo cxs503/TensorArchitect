@@ -9,7 +9,7 @@ import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
-import {reviewGlobalWrench} from './global-wrench-review.js';
+import {reviewGlobalWrench,summarizeStoreyCutReview} from './global-wrench-review.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -21,7 +21,7 @@ const dependents=['wall-mesh','lintel-and-jambs','load-transfer','coupled-combin
 // Independent global Z force check: integrate uniform Q4 pressures using the two
 // diagonals, never the solver's quadrature or assembled load vector. Count a
 // shared DOF reaction once, including soil already in frame reactions.
-function caseReview({id,request,result}){
+function caseReview({id,request,result},joint){
   const m=request.model;
   const loads=m.frame.loadCases[0].nodalLoads.map(l=>l.forces[2]);
   for(const w of m.walls)for(const n of w.model.nodes)loads.push(n.force[1]);
@@ -50,6 +50,7 @@ function caseReview({id,request,result}){
     peakFrameTranslationM:Math.max(...result.frameNodes.map(n=>Math.hypot(...n.displacement.slice(0,3)))),
     minFootingCornerPressurePa:result.footings.length?Math.min(...result.footings.flatMap(f=>f.pressurePa)):null,
     independentGlobalWrench:reviewGlobalWrench(m,result),
+    storeyCutReview:summarizeStoreyCutReview(id,result,joint),
     execution:result.execution};
 }
 
@@ -235,7 +236,7 @@ export async function buildBuildingReview(input,packet={}){
     structuralObjects,openings,rooms,loadInterfaces,missing,connectivity,
     ...(Object.hasOwn(packet,'crossLevel')?{crossLevelTransfer:buildCrossLevelTransfer(p.levels,structuralObjects,projectSHA256,packet.crossLevel)}:{}),
     calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
-      cases:coupled.combinations.results.map(caseReview)}:null,coupled,
+      cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id)))}:null,coupled,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
   return {...result,reviewSHA256:await hashJSON(result)};
 }
