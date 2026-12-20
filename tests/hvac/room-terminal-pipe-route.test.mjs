@@ -137,3 +137,46 @@ test('missing hydraulic evidence, insufficient pressure, zero explicit local los
  const forged=structuredClone(b);forged.rows[0].totalLossPa=0;await assert.rejects(verifyWater(x,forged),/altered/);
  x.pairs[0].massFlowKgS=0;b=await waterDuty(x);assert.equal(b.rows[0].issues[0],'inconsistent-specified-flow');assert.deepEqual(b.rows[1],a.rows[1]);
 });
+
+import {buildRoomTerminalPenetration as penetration,verifyRoomTerminalPenetration as verifyPenetration,slabContextSHA256} from '../../dist/core/hvac/room-terminal-penetration.js';
+const rectangle=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]];
+async function penetrationFixture(){
+ const x=await fixture(),o=x.openingInput,p=o.project,l=p.levels[0],upper=p.levels[1],rise=upper.elevation-l.elevation;
+ const first=x.routes[0];p.bim.elements.find(e=>e.id==='L01-PIPE0').geometry.end=[6,3.1,2.525];
+ p.bim.elements.push({id:'UP-V',name:'Synthetic riser',category:'pipe',levelId:l.id,systemId:'PIPE',geometry:{kind:'segment',start:[6,3.1,2.525],end:[6,3.1,2.525+rise],section:'circle',diameter:.04,wallThickness:.002}},
+ {id:'UP-H',name:'Synthetic upper run',category:'pipe',levelId:upper.id,systemId:'PIPE',geometry:{kind:'segment',start:[6,3.1,2.525],end:[6.8,3.1,2.525],section:'circle',diameter:.04,wallThickness:.002}},
+ {id:'UP-E',name:'Synthetic upper equipment',category:'equipment',levelId:upper.id,systemId:'SYS',geometry:{kind:'box',x:6.8,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:0}},
+ {id:'SYN-SLAB',name:'Synthetic slab',category:'slab',levelId:upper.id,geometry:{kind:'extrusion',profile:rectangle(1,1,9,6),holes:[rectangle(5.94,3.04,6.06,3.16)],z:0,height:.2}});
+ o.project=normalizeBuildingProject(p);o.expectedProjectSHA256=await hashJSON(o.project);
+ first.remoteId='UP-E';first.remoteContextSHA256=await context(o.project,'UP-E','equipment');first.remotePort.pointM=[first.remotePort.pointM[0]-.2,first.remotePort.pointM[1],first.remotePort.pointM[2]+rise];
+ first.segments=await Promise.all(['L01-PIPE0','UP-V','UP-H'].map(async objectId=>({objectId,contextSHA256:await context(o.project,objectId,'pipe'),direction:'start-to-end'})));
+ const current=await solve(x);assert.equal(current.coverage.candidateRoutes,4);
+ const inventories=await Promise.all(current.rows.map(async r=>({spaceId:r.spaceId,role:r.role,routeRowSHA256:await hashJSON(r),confirmed:true,source:S,crossings:[]})));
+ inventories[0].crossings=[{pipeId:'UP-V',slabId:'SYN-SLAB',slabContextSHA256:await slabContextSHA256(o.project,'SYN-SLAB'),geometrySource:S,insulationM:.015,insulationSource:S,radialAllowanceM:.01,allowanceSource:S}];
+ return {routeInput:x,inventories};
+}
+test('terminal penetration adapter uses normalized project, live route and independently checked aperture',async()=>{
+ const x=await penetrationFixture(),a=await penetration(x),c=a.rows[0].crossings[0];
+ assert.equal(a.coverage.expectedRoutes,4);assert.equal(a.coverage.calculatedCrossings,1);assert.equal(a.coverage.declaredClearRoutes,1);assert.equal(a.coverage.noDeclaredCrossingRoutes,3);
+ near(c.candidateOpening.widthM,.04+2*(.015+.01));near(c.candidateOpening.depthM,.09);near(c.bestInstallationMarginM,(.12-.09)/2);
+ assert.equal(c.status,'clear-for-declared-crossing');assert.equal(a.readyForConstruction,false);await verifyPenetration(x,a);assert.deepEqual(JSON.parse(a.calculationJSON).rows,a.rows);
+ const missing=structuredClone(x);delete missing.inventories[0].crossings[0].insulationM;const m=await penetration(missing);assert.equal(m.rows[0].status,'incomplete');assert.deepEqual(m.rows.slice(1),a.rows.slice(1));
+ missing.inventories.shift();assert.equal((await penetration(missing)).rows[0].status,'blocked');
+ const forged=structuredClone(a);forged.rows[0].crossings[0].candidateOpening.widthM=0;await assert.rejects(verifyPenetration(x,forged),/altered/);
+ console.log('penetration',JSON.stringify({coverage:a.coverage,widthM:c.candidateOpening.widthM,marginM:c.bestInstallationMarginM,csvBytes:Buffer.byteLength(a.penetrationCSV)}));
+});
+test('slab revision must normalize before hashing, stale host isolated, current narrow aperture rejected',async()=>{
+ const x=await penetrationFixture(),a=await penetration(x),o=x.routeInput.openingInput;
+ const edit=structuredClone(o.project);edit.bim.elements.find(e=>e.id==='SYN-SLAB').geometry.holes=[rectangle(5.975,3.075,6.025,3.125)];
+ o.project=edit; // Same revision deliberately; hash normalized project, never raw edited geometry.
+ await assert.rejects(penetration(x),/stale project digest/);
+ o.project=normalizeBuildingProject(edit);o.expectedProjectSHA256=await hashJSON(o.project);
+ const stale=await penetration(x);assert.equal(stale.rows[0].crossings[0].issue,'stale-slab-context');assert.deepEqual(stale.rows.slice(1),a.rows.slice(1));
+ x.inventories[0].crossings[0].slabContextSHA256=await slabContextSHA256(o.project,'SYN-SLAB');const b=await penetration(x);
+ assert.equal(b.rows[0].status,'requires-correction');assert.equal(b.rows[0].crossings[0].status,'insulation-not-contained');near(b.rows[0].crossings[0].bestInstallationMarginM,-.02);await assert.rejects(verifyPenetration(x,a),/stale/);await verifyPenetration(x,b);
+ const changed=structuredClone(x),ci=changed.routeInput.openingInput;ci.project=applyAuthoringCommands(ci.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);ci.expectedProjectSHA256=await hashJSON(ci.project);
+ const c=await penetration(changed);assert.equal(c.rows[0].issues[0],'route-not-current-candidate');assert.deepEqual(c.rows.slice(2),b.rows.slice(2));
+ const duty=await buildRoomOpeningDelivery(ci);for(const r of changed.routeInput.routes.slice(0,2))r.roomDependencySHA256=duty.rooms[0].dependencySHA256;
+ const staleRoute=await penetration(changed);assert.equal(staleRoute.rows[0].issues[0],'stale-route-inventory');
+ console.log('penetration revision',JSON.stringify({stale:stale.rows[0].crossings[0].issue,current:b.rows[0].crossings[0].status,marginM:b.rows[0].crossings[0].bestInstallationMarginM,window:c.rows[0].issues[0]}));
+});
