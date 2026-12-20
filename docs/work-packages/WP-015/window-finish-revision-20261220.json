@@ -1,0 +1,68 @@
+{
+  "workPackage": "WP-015",
+  "relatedWorkPackage": "WP-016",
+  "requirements": [
+    "REQ-006",
+    "REQ-021",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "base": "175b47d8f40f6b29903b7bc673ebc2ebeafcb3db",
+  "branch": "agent/bim-cad/window-finish-revision-20261220",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7880870949",
+  "dependencies": {
+    "nativeReview": "review-window-revision.py (#522)",
+    "coordination": "room-coordination/index.json (#526)",
+    "wallFinishDetailBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+    "productionDataBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "scope": "Selected fixed-height axis-aligned untyped authored wall, start-anchored openings, one verified room side, common explicitly sourced translation. Public synthetic adapter inputs only.",
+  "entry": "compareWindowFinishRevision(input) exported from dist/core/interiors/window-finish-revision.js",
+  "input": "Before/after normalized projects, before/after roomCoordination and #522 native window review with independently supplied canonical SHA256 pins, explicit translation and source, same finish bands and reveal depths (m), rates (currency/m2) or null. Caller must independently replay native CAD and verify coordination archives before invoking.",
+  "output": "Version-bound candidate patches in world metres, selected-side area quantities (m2), before/after known subtotal and null-preserving total difference, invalidation list. No automatic admission, actual receipt or final cost.",
+  "local": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "testMethods": 4,
+    "passed": 4,
+    "negativeCases": 13,
+    "failed": 0,
+    "elapsedMs": 209.742535,
+    "blobs": {
+      "dist/core/interiors/window-finish-revision.js": "fc7c46794a43875fa97dd28b8ba6c350668e376d",
+      "tests/interiors/window-finish-revision.test.mjs": "6aeb638a577472972be07e352120cf307a524cb5"
+    },
+    "execution": "Actual production adapter and existing exact wall finish and production-data modules ran in Node. Existing two dependencies copied byte-for-byte from fixed base and verified with git hash-object. Actual synthetic JSON model saved and reopened. Input receipts are synthetic interface data only, not actual native replay or execution of createProductionDelivery."
+  },
+  "reference": {
+    "windowWidthM": [
+      1,
+      1.5
+    ],
+    "heightM": 1.2,
+    "openingDeductionDeltaM2": 0.6,
+    "wallFaceDeltaM2": -0.6,
+    "skirtingDeltaM2": 0,
+    "revealDeltaM2": 0.06,
+    "knownSubtotalDeltaCNY": -30,
+    "totalDeltaMissingRate": null,
+    "totalDeltaWithExplicitSyntheticRatesCNY": -18,
+    "clippedBandDeductionDeltaM2": 0.3,
+    "clippedRevealDeltaM2": 0.03,
+    "checks": "Independent patch cross products, unchanged door patches, unchanged room area, immutable input JSON; wrong span, foreign identity, stale pins, unresolved source and unrelated edits rejected."
+  },
+  "initialFailure": "Initial local negative test incorrectly re-pinned a mutated project digest by overwriting it. Test corrected to retain foreign identity; subsequent all four passed. No threshold lowered.",
+  "notRun": [
+    "Full checkout: git ls-remote DNS failure exit 128",
+    "Existing standalone wall-finish test file and complete planning/CI not locally run",
+    "Native source replay, real roomCoordination archive generation and external CAD/IFC receiving not executed in this batch"
+  ],
+  "integration": "Integration owner binds both independently replayed source receipts, verified roomCoordination and optional metering witnesses (#534), and registers nested tests if absent from root. No shared change; this adapter does not consume edgeCoverage, nor select a measurement convention. Unsupported typed/sloped/level-height wall, alternate anchors or mixed changes remain rejected. Only explicit finish geometry and synthetic fixed rates; no private project data.",
+  "scenarioAcceptance": false,
+  "engineeringApproved": false
+}
