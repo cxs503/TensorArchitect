@@ -193,3 +193,46 @@ async function checkCoupledJointReplay(solve,hash,review,ok){
 }
 
 test('explicit two-storey coupled joint actions and pressure revision',async()=>{await checkCoupledJointReplay(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});
+
+function fourStoreyJointFixture(){
+ const p=multiFixture(),f=p.model.frame;
+ for(const [old,previous,next,z] of [['T','R','U',3*H],['R','U','V',4*H]]){
+  const map=s=>s.startsWith(previous)?next+s.slice(1):s.startsWith(old)?previous+s.slice(1):s;
+  f.nodes.push(...f.nodes.filter(n=>n.id.startsWith(previous)).map(n=>({...structuredClone(n),id:map(n.id),position:[n.position[0],n.position[1],z]})));
+  f.members.push(...f.members.filter(m=>m.to.startsWith(previous)&&(m.from.startsWith(old)||m.from.startsWith(previous))).map(m=>({...structuredClone(m),id:m.id+next,objectId:m.objectId+next,from:map(m.from),to:map(m.to)})));
+  f.loadCases[0].nodalLoads.push(...f.loadCases[0].nodalLoads.filter(l=>l.nodeId.startsWith(previous)).map(l=>({...structuredClone(l),nodeId:map(l.nodeId)})));
+  const plate=structuredClone(p.model.plates.at(-1));plate.id+=next;plate.objectId+=next;plate.elevationM=z;plate.connections.forEach(l=>l.frameNodeId=map(l.frameNodeId));p.model.plates.push(plate);
+  const w=structuredClone(p.model.walls.at(-1));w.id+=next;w.objectId+=next;w.model.originM[2]=z-H;w.connections.forEach(l=>l.frameNodeId=map(l.frameNodeId));p.model.walls.push(w);
+ }
+ const lower=p.model.walls[0];lower.model=wall(1,2);lower.connections.forEach(l=>{if(l.surfaceNodeId.endsWith(':1'))l.surfaceNodeId=l.surfaceNodeId.replace(':1',':2')});
+ return p;
+}
+async function checkFourStoreySurfaceNodes(solve,hash,review,ok){
+ const p=fourStoreyJointFixture();
+ const run=async()=>{p.expectedModelSHA256=await hash(p.model);return solve(p)};
+ const a=await run(),j=review(p,a),rows=j.surfaceRows.filter(v=>v.frameNodeId===null);
+ const reaction=r=>r.footings.reduce((s,v)=>s+v.centerReaction[0],0);
+ ok(j.rows.length===20,'all frame nodes');
+ ok(j.surfaceRows.length===34,'all wall and plate mesh nodes');
+ ok(rows.length===2&&rows.every(v=>v.fixed.every(x=>!x)),'two unlinked free nodes, no inferred ties');
+ ok(Math.abs(reaction(a)-24000)<1e-5,'analytic four-level total gravity reaction');
+ ok(Math.abs(a.frameNodes.find(n=>n.id==='T0').displacement[2]+.000204)<1e-10,'independent axial and footing displacement');
+ ok(Math.max(j.maxUnlinkedSurfaceForceResidual,j.maxUnlinkedSurfaceMomentResidual)<=1e-8,'unlinked free residual');
+ p.model.plates.at(-1).model.elements[0].pressurePa+=500;
+ const b=await run(),k=review(p,b);
+ ok(Math.abs(reaction(b)-26000)<1e-5,'analytic revised total reaction');
+ ok(k.modelSHA256!==j.modelSHA256,'revision digest changed');
+ ok(Math.max(k.maxUnlinkedSurfaceForceResidual,k.maxUnlinkedSurfaceMomentResidual)<=1e-8,'revised unlinked free residual');
+ for(const mutate of [q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').localResidual[0]+=100,
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.pop(),
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').position[2]+=.01,
+  q=>q.surfaces.find(s=>s.id==='W0').nodes.find(n=>n.id==='W0:1').localAppliedLoad[0]+=100]){
+  const q=structuredClone(b);mutate(q);let refused=false;try{review(p,q)}catch{refused=true}ok(refused,'surface tampering rejected');
+ }
+ let refused=false;try{review(p,a)}catch{refused=true}ok(refused,'old result rejected');
+ return {frameNodes:j.rows.length,surfaceNodes:j.surfaceRows.length,unlinkedNodes:rows.length,initialReactionN:reaction(a),revisedReactionN:reaction(b),
+  initialT0M:a.frameNodes.find(n=>n.id==='T0').displacement[2],revisedT0M:b.frameNodes.find(n=>n.id==='T0').displacement[2],
+  initialUnlinkedForceResidual:j.maxUnlinkedSurfaceForceResidual,revisedUnlinkedForceResidual:k.maxUnlinkedSurfaceForceResidual,
+  initialJointForceResidual:j.maxForceResidual,revisedJointForceResidual:k.maxForceResidual};
+}
+test('four-storey coupled surface node coverage and pressure revision',async()=>{await checkFourStoreySurfaceNodes(solveMultiSurfaceFrame,hashJSON,reviewCoupledJointBalance,(v,label)=>assert.ok(v,label));});

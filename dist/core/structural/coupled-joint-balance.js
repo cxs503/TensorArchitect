@@ -15,7 +15,7 @@ export function reviewCoupledJointBalance(request,result){
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const nodes=idx(f.nodes,'input nodes'), rn=idx(result.frameNodes,'result nodes'), rm=idx(result.frameMembers,'result members'),rs=idx(result.surfaces,'result surfaces');
  if(nodes.size!==rn.size||rm.size!==f.members.length||rs.size!==m.plates.length+m.walls.length)fail('Joint coverage mismatch');
- const rows=new Map();
+ const rows=new Map(),surfaceRows=[];
  for(const n of nodes.values()){
   const q=rn.get(n.id);if(!q||!eq(vec(n.position,3),vec(q.position,3)))fail('Joint position mismatch');
   rows.set(n.id,{nodeId:n.id,positionM:n.position.slice(),contributions:[],rawNodalAction:Array(6).fill(0),reaction:vec(q.reaction,6).slice()});
@@ -43,6 +43,29 @@ export function reviewCoupledJointBalance(request,result){
   const ss=idx(q.nodes,'surface result nodes'),links= new Map(q.connections.map(l=>[l.surfaceNodeId,l]));
   if(links.size!==q.connections.length||links.size!==p.connections.length)fail('Surface joint coverage mismatch');
   if(type==='wall'&&!['+X','+Y'].includes(p.model.axis))fail('Unsupported wall axis');
+  // Audit every surface node, including nodes without frame links.
+  const rawNodes=idx(p.model.nodes,'input surface nodes'),dim=type==='plate'?3:2;
+  if(rawNodes.size!==ss.size)fail('Surface node coverage mismatch');
+  for(const [id,raw] of rawNodes){
+   const n=ss.get(id);if(!n||!Array.isArray(raw.fixed)||raw.fixed.length!==dim||raw.fixed.some(v=>typeof v!=='boolean')||typeof raw.supportSource!=='string'||!raw.supportSource.trim())fail('Surface node identity or support mismatch');
+   let pos;
+   if(type==='plate')pos=[raw.xM,raw.yM,p.elevationM];
+   else{
+    const match=/^W(\d+):(\d+)$/.exec(id);
+    if(!match)fail('Invalid wall node identity');
+    const i=Number(match[1]),j=Number(match[2]);
+    if(i>p.model.subdivisionsU||j>p.model.subdivisionsV)fail('Invalid wall node indices');
+    pos=p.model.originM.slice();pos[p.model.axis==='+X'?0:1]+=p.model.lengthM*i/p.model.subdivisionsU;pos[2]+=p.model.heightM*j/p.model.subdivisionsV;
+    if(!eq(vec(raw.force,2),vec(n.localAppliedLoad,2)))fail('Wall nodal load mismatch');
+   }
+   if(vec(pos,3).some((v,i)=>Math.abs(v-vec(n.position,3)[i])>tol))fail('Surface node position mismatch');
+   const residual=vec(n.localResidual,dim).slice(),applied=vec(n.localAppliedLoad,dim).slice(),linked=links.has(id);
+   surfaceRows.push({objectId:p.objectId,analysisId:p.id,kind:type,surfaceNodeId:id,positionM:pos,frameNodeId:linked?links.get(id).frameNodeId:null,
+    supportSource:raw.supportSource,localDofs:type==='plate'?['w','slopeX','slopeY']:['horizontal','vertical'],
+    fixed:raw.fixed.slice(),localResidual:residual,localAppliedLoad:applied,
+    unlinkedFreeResidual:linked?null:residual.map((v,i)=>raw.fixed[i]?null:v),
+    independentSupportReaction:linked?null:residual.map((v,i)=>raw.fixed[i]?v:null)});
+  }
   const used=new Set();
   for(const l of p.connections){
    const t=links.get(l.surfaceNodeId),n=ss.get(l.surfaceNodeId),fnode=nodes.get(l.frameNodeId);
@@ -72,9 +95,19 @@ export function reviewCoupledJointBalance(request,result){
   n.relativeMomentResidual= Math.max(...n.residual.slice(3).map(Math.abs))/momentScaleNm;
   n.hasCrossElevationFrameMembers=n.contributions.some(c=>c.kind==='frame'&&nodes.get(c.oppositeNodeId).position[2]!==n.positionM[2]);
  }
+ let maxUnlinkedSurfaceForceResidual=0,maxUnlinkedSurfaceMomentResidual=0;
+ for(const row of surfaceRows){
+  if(row.unlinkedFreeResidual===null)continue;
+  row.unlinkedFreeResidual.forEach((v,i)=>{
+   if(v===null)return;
+   if(row.kind==='plate'&&i>0)maxUnlinkedSurfaceMomentResidual=Math.max(maxUnlinkedSurfaceMomentResidual,Math.abs(v)/momentScaleNm);
+   else maxUnlinkedSurfaceForceResidual=Math.max(maxUnlinkedSurfaceForceResidual,Math.abs(v)/forceScaleN);
+  });
+ }
+ if(Math.max(maxUnlinkedSurfaceForceResidual,maxUnlinkedSurfaceMomentResidual)>tol)fail('Unlinked free surface node equilibrium failed');
  const maxForceResidual=Math.max(...out.map(n=>n.relativeForceResidual)),maxMomentResidual=Math.max(...out.map(n=>n.relativeMomentResidual));
  if(!Number.isFinite(maxForceResidual)||!Number.isFinite(maxMomentResidual)||Math.max(maxForceResidual,maxMomentResidual)>tol)fail('Coupled joint equilibrium failed');
  return {modelSHA256:result.modelSHA256,sourceModelSHA256:result.sourceModelSHA256,sourceRevision:result.sourceRevision,caseId:result.caseId,
   units:{force:'N',moment:'N m',position:'m'},forceScaleN,momentScaleNm,referenceLengthM:span,maxForceResidual,maxMomentResidual,
-  rows:out,scope:'Existing explicitly linked frame joints only; surface residual includes surface load; footing reactions counted once via frame reactions. No inferred physical connections.',engineeringApproved:false,wholeBuildingVerified:false};
+  rows:out,surfaceRows,maxUnlinkedSurfaceForceResidual,maxUnlinkedSurfaceMomentResidual,scope:'Existing explicitly linked frame joints only; surface residual includes surface load; footing reactions counted once via frame reactions. No inferred physical connections.',engineeringApproved:false,wholeBuildingVerified:false};
 }
