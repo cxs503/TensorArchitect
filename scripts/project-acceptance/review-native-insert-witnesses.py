@@ -17,7 +17,27 @@ def need(ok, reason):
         raise ValueError(reason)
 
 
-def review(path, sha256, handles, level, frame, offset):
+def finite_relation(reference, segment):
+    a,b = reference
+    length = math.dist(a,b)
+    need(length > EPS, 'zero reference span')
+    u,v = (b[0]-a[0])/length, (b[1]-a[1])/length
+    def local(p):
+        x,y = p[0]-a[0],p[1]-a[1]
+        return x*u+y*v, u*y-v*x
+    (s,p),(t,q) = map(local, segment)
+    lo,hi = sorted((s,t))
+    overlap = max(0.,min(hi,length)-max(lo,0.))
+    gap = max(0.,-hi,lo-length)
+    parallel = abs(p-q) <= EPS
+    return {'parallel':parallel,'signedEndpointOffsetsM':[p,q],
+            'signedOffsetM':(p+q)/2 if parallel else None,
+            'projectedIntervalM':[lo,hi],'referenceLengthM':length,
+            'projectedOverlapM':overlap,'projectedGapM':gap,
+            'relation':'finite-parallel-witness' if parallel and overlap > EPS else 'unresolved'}
+
+
+def review(path, sha256, handles, level, frame, offset, associations=()):
     need(all(isinstance(v, str) and v.strip() for v in (level, frame)), 'explicit level/frame required')
     need(len(offset) == 2 and all(math.isfinite(v) and abs(v) <= 1e6 for v in offset), 'invalid frame translation')
     with Path(path).open('rb') as stream:
@@ -101,12 +121,41 @@ def review(path, sha256, handles, level, frame, offset):
             rec['excluded'].append({'handlePath': [h], 'type': 'INSERT', 'reason': str(exc)})
         if rec['excluded'] or not rec['segments']:
             rec['state'] = 'unresolved'
-    return {'kind': 'native-insert-witnesses/1', 'sourceSHA256': sha256, 'sourceUnitCode': unit, 'units': 'm', 'levelId': level, 'frameId': frame, 'offsetM': list(offset), 'frameStatus': 'caller-supplied-unconfirmed', 'records': records, 'candidateOnly': True, 'quantityEligible': False, 'engineeringApproved': False}
+    relations = []
+    need(isinstance(associations, (list,tuple)) and len(associations)<=256, 'association budget exceeded')
+    segments = {s['derivedId']:(r,s) for r in records for s in r['segments']}
+    seen = set()
+    for selection in associations:
+        need(isinstance(selection,(list,tuple)) and len(selection)==3 and
+             all(isinstance(v,str) and v for v in selection), 'invalid association selection')
+        derived, reference, role = selection
+        need(role in ('wall','column','opening','frame') and (derived,reference) not in seen,
+             'invalid role or duplicate association')
+        seen.add((derived,reference))
+        rec = {'derivedId':derived,'referenceHandle':reference,'referenceRole':role,
+               'state':'unresolved','quantityEligible':False}
+        relations.append(rec)
+        try:
+            need(derived in segments, 'missing eligible derived segment')
+            parent, seg = segments[derived]
+            rec.update(handlePath=seg['handlePath'],segmentM=seg['endpointsM'],parentState=parent['state'])
+            need(reference in entities and entities[reference].dxftype()=='LINE', 'selected direct LINE required')
+            line = entities[reference]
+            eligible(line)
+            ref = [point(line.dxf.start),point(line.dxf.end)]
+            rec['referenceM'] = ref
+            rec.update(finite_relation(ref,seg['endpointsM']))
+            if rec['relation']=='finite-parallel-witness' and parent['state']=='candidate-only':
+                rec['state']='candidate-only'
+        except (ValueError, KeyError, ezdxf.DXFError) as exc:
+            rec['reason']=str(exc)
+    return {'associations':relations, 'kind': 'native-insert-witnesses/1', 'sourceSHA256': sha256, 'sourceUnitCode': unit, 'units': 'm', 'levelId': level, 'frameId': frame, 'offsetM': list(offset), 'frameStatus': 'caller-supplied-unconfirmed', 'records': records, 'candidateOnly': True, 'quantityEligible': False, 'engineeringApproved': False}
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('path'); p.add_argument('sha256'); p.add_argument('--handle', action='append', required=True)
     p.add_argument('--level', required=True); p.add_argument('--frame', required=True); p.add_argument('--offset', nargs=2, type=float, required=True)
+    p.add_argument('--associate', nargs=3, action='append', default=[], metavar=('DERIVED_ID','LINE_HANDLE','ROLE'))
     a = p.parse_args()
-    print(json.dumps(review(a.path,a.sha256,a.handle,a.level,a.frame,a.offset), allow_nan=False))
+    print(json.dumps(review(a.path,a.sha256,a.handle,a.level,a.frame,a.offset,a.associate), allow_nan=False))

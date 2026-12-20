@@ -36,5 +36,26 @@
       "localGitBlob": "e51cd80bd6c5d978a3da8889357e2676d5cfb861"
     }
   ],
-  "limitations": "Direct ASCII single-level selected inserts, no clipping, nested blocks, arrays, curves or different explicit block units. Unsupported child stays unresolved, valid segments are diagnostic only. No source project/room approval; integration must bind explicit verified frame, version and edge roles before downstream use. Full Git checkout failed DNS (128); planning and full CI not run locally. Existing test_dxf*.py discovery; integration owner checks actual registration. #537 pricing confirmation gate still open; separate claim. No merge or deployment."
+  "limitations": "Direct ASCII single-level selected inserts, no clipping, nested blocks, arrays, curves or different explicit block units. Unsupported child stays unresolved, valid segments are diagnostic only. No source project/room approval; integration must bind explicit verified frame, version and edge roles before downstream use. Full Git checkout failed DNS (128); planning and full CI not run locally. Existing test_dxf*.py discovery; integration owner checks actual registration. #537 pricing confirmation gate still open; separate claim. No merge or deployment.",
+  "associationFollowup": {
+    "date": "2026-12-20",
+    "claim": 7883920404,
+    "observedMain": "db126540ee993fa00ae112ee307b1b04b42ec2ae",
+    "previousHead": "0e5198d9a61ebd16d11a4ef52df33d52407399a3",
+    "interface": "Optional --associate DERIVED_ID LINE_HANDLE ROLE, repeat up to 256; role wall/column/opening/frame; both coordinates from same pinned file and translated metric frame; reference direction retained. No proximity selection. Invalid/hidden/missing direct references isolated; duplicate pair/unknown role reject. Unsupported parent remains unresolved. Output associations[] candidate-only, quantityEligible false.",
+    "actual": "3/3 native DXF tests passed in 0.117 s; original source/test bytes verified against previous Git blobs before local edit. Actual R2018 mm file saved, reopened, xscale edited, saved separately and replayed: signed offset +0.1 m, overlap 1.0 to 1.5 m, gap to column projection 0.5 to 0 m (point contact remains unresolved); direct wall and original file unchanged. Nonparallel, hidden, missing segment, duplicate, unknown role, partial parent checks. Independent analytic expectations, no private data.",
+    "newBlobs": [
+      {
+        "path": "scripts/project-acceptance/review-native-insert-witnesses.py",
+        "bytes": 9158,
+        "localGitBlob": "4294835e4dc2aff83d8a401f066557654ede99b9"
+      },
+      {
+        "path": "tests/project-acceptance/test_dxf_native_insert_witnesses.py",
+        "bytes": 6770,
+        "localGitBlob": "4e72c58c89e3c9312039aea5f223a632a0c31505"
+      }
+    ],
+    "limits": "No closure/area/quantity admission, no physical opening inference, no #534 or #537 production archive integration. Direct git DNS exit 128; no full checkout/plan or exact new CI locally. Owner integrates and refreshes exact base; #534 50599626427 failed planning on unrelated structural paths, verify skipped; #537 previous stale-base failure remains."
+  }
 }

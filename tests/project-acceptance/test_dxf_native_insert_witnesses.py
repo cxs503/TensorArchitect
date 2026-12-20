@@ -67,5 +67,54 @@ class InsertWitnessTest(unittest.TestCase):
                 mod.review(p,pin(p),[ins.dxf.handle],'L','F',[0,0])
 
 
+    def test_explicit_finite_associations_and_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p,q = Path(tmp)/'a.dxf',Path(tmp)/'b.dxf'
+            d = ezdxf.new('R2018'); d.units = 4
+            d.layers.new('HIDDEN').off()
+            block = d.blocks.new('RAIL'); block.units = 4
+            child = block.add_line((0,0),(1000,0))
+            ins = d.modelspace().add_blockref('RAIL',(500,100))
+            wall = d.modelspace().add_line((0,0),(2000,0))
+            column = d.modelspace().add_line((2000,0),(3000,0))
+            cross = d.modelspace().add_line((750,-500),(750,500))
+            hidden = d.modelspace().add_line((0,0),(2000,0),dxfattribs={'layer':'HIDDEN'})
+            d.saveas(p); old = pin(p)
+            sid = f'{ins.dxf.handle}/{child.dxf.handle}:0'
+            pairs = [(sid,wall.dxf.handle,'wall'),(sid,column.dxf.handle,'column'),
+                     (sid,cross.dxf.handle,'opening'),(sid,hidden.dxf.handle,'frame'),
+                     ('missing',wall.dxf.handle,'wall')]
+            def run(file,digest):
+                return mod.review(file,digest,[ins.dxf.handle],'L','F',[2,-3],pairs)
+            before = run(p,old)['associations']
+            self.assertEqual(before[0]['state'],'candidate-only')
+            self.assertAlmostEqual(before[0]['signedOffsetM'],.1)
+            self.assertAlmostEqual(before[0]['projectedOverlapM'],1.)
+            self.assertEqual(before[0]['handlePath'],[ins.dxf.handle,child.dxf.handle])
+            self.assertEqual(before[1]['state'],'unresolved')
+            self.assertAlmostEqual(before[1]['projectedGapM'],.5)
+            self.assertFalse(before[2]['parallel'])
+            self.assertIsNone(before[2]['signedOffsetM'])
+            self.assertIn('hidden',before[3]['reason'])
+            self.assertIn('missing',before[4]['reason'])
+            edited = ezdxf.readfile(p); edited.entitydb[ins.dxf.handle].dxf.xscale = 1.5; edited.saveas(q)
+            after = run(q,pin(q))['associations']
+            self.assertAlmostEqual(after[0]['projectedOverlapM'],1.5)
+            self.assertAlmostEqual(after[1]['projectedGapM'],0.)
+            self.assertEqual(after[1]['state'],'unresolved')  # point contact, not support
+            self.assertEqual(after[0]['referenceM'],before[0]['referenceM'])
+            self.assertTrue(all(not a['quantityEligible'] for a in after))
+            self.assertEqual(pin(p),old)
+            with self.assertRaisesRegex(ValueError,'duplicate'):
+                mod.review(p,old,[ins.dxf.handle],'L','F',[2,-3],[pairs[0],pairs[0]])
+            with self.assertRaisesRegex(ValueError,'invalid role'):
+                mod.review(p,old,[ins.dxf.handle],'L','F',[2,-3],[(sid,wall.dxf.handle,'unknown')])
+            # Explicitly unresolved parent geometry may yield a diagnostic but never a candidate association.
+            d.blocks['RAIL'].add_arc((0,0),100,0,90); d.saveas(q)
+            partial = run(q,pin(q))['associations'][0]
+            self.assertEqual(partial['relation'],'finite-parallel-witness')
+            self.assertEqual(partial['state'],'unresolved')
+
+
 if __name__ == '__main__':
     unittest.main()
