@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {buildRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delivery.js';
+import {buildRoomTerminalPipeRoute as solve,verifyRoomTerminalPipeRoute as verify,thermalRouteObjectSHA256 as context} from '../../dist/core/hvac/room-terminal-pipe-route.js';
+const S='Independent public synthetic fixture';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+async function openingFixture(){
+ const p=createBuildingProject({floorCount:2});
+ Object.assign(p,{id:'SYNTHETIC-GALLERY',schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
+ p.site.northDegrees=20;
+ p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
+ const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
+ const xy=[[1,1],[9,1],[9,6],[1,6]];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ for(const {id:levelId} of p.levels){
+  const spaceId=levelId+'-R',terminalId=levelId+'-T';
+  const boundary=xy.map((_,i)=>{
+   const wallId=levelId+'-W'+i;
+   a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});
+   return {wallId};
+  });
+  a.rooms.push({id:spaceId,levelId,boundary});
+  a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',anchor:'end',offset:2,width:2,height:1.5,sill:.8},
+   {id:levelId+'-D',wallId:boundary[2].wallId,kind:'door',offset:2,width:1,height:2,sill:0});
+  p.bim.elements.push({id:terminalId,name:terminalId,category:'equipment',levelId,systemId:'SYS',
+   geometry:{kind:'box',x:5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:30}});
+  rooms.push({spaceId,geometry:{...basis},
+   envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),
+    {objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350},
+    {objectId:levelId+'-D',uWM2K:1.5}]},
+   design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},
+   use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
+   terminal:{...basis,objectId:terminalId,maximumFlowM3S:.13}});
+ }
+ const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
+ const project=normalizeBuildingProject(p);
+ return {project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-1',
+  condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply},rooms};
+}
+
+async function fixture(){
+ const x=await openingFixture(),p=x.project;
+ p.bim.systems.push({id:'PIPE',name:'Public test pipe',discipline:'plumbing'});
+ for(const r of x.rooms){
+  const level=p.levels.find(l=>r.spaceId===l.id+'-R'),L=level.id,b=p.buildings.find(b=>b.id===level.buildingId);
+  const t=p.bim.elements.find(e=>e.id===L+'-T');t.geometry.rotation=0;
+  p.bim.elements.push({id:L+'-P',name:'Remote source',category:'equipment',levelId:L,systemId:'SYS',geometry:{kind:'box',x:7,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:0}});
+  for(const [i,y] of [3.1,3.3].entries())p.bim.elements.push({id:L+'-PIPE'+i,name:'Test pipe',category:'pipe',levelId:L,systemId:'PIPE',geometry:{kind:'segment',start:[5.5,y,2.525],end:[7,y,2.525],section:'circle',diameter:.04,wallThickness:.002}});
+  r.thermalTerminal={confirmed:true,source:S,objectId:L+'-T',kind:'vrf-cooling',conditionId:x.condition.conditionId,period:x.condition.period,indoorC:r.design.temperatureC,outdoorC:x.condition.outdoorC,relativeHumidity:r.design.relativeHumidity,sensibleCapacityW:2000,moistureCapacityKgS:.0001};delete r.terminal;
+ }
+ x.project=normalizeBuildingProject(p);x.expectedProjectSHA256=await hashJSON(x.project);
+ const calc=await buildRoomOpeningDelivery(x),routes=[];
+ for(const r of calc.rooms){const L=r.levelId,level=x.project.levels.find(l=>l.id===L),b=x.project.buildings.find(b=>b.id===level.buildingId),z=level.elevation+2.525;
+  for(const [i,role] of ['refrigerant-liquid','refrigerant-gas'].entries()){
+   const y=b.y+[3.1,3.3][i],port=(x,n)=>({confirmed:true,source:S,pointM:[b.x+x,y,z],normalM:[n,0,0],diameterM:.036});
+   routes.push({spaceId:r.spaceId,role,roomDependencySHA256:r.dependencySHA256,confirmed:true,source:S,remoteId:L+'-P',pipeSystemId:'PIPE',terminalContextSHA256:await context(x.project,L+'-T','equipment'),remoteContextSHA256:await context(x.project,L+'-P','equipment'),terminalPort:port(5.5,1),remotePort:port(7,-1),segments:[{objectId:L+'-PIPE'+i,contextSHA256:await context(x.project,L+'-PIPE'+i,'pipe'),direction:'start-to-end'}]});
+  }
+ }
+ return {openingInput:x,routes};
+}
+test('room thermal duty to live pipe segments and ports, same-version quantities and revision isolation',async()=>{
+ const x=await fixture(),a=await solve(x);assert.equal(a.coverage.expectedRoutes,4);assert.equal(a.coverage.candidateRoutes,4);
+ for(const r of a.rows){near(r.lengthM,1.5);near(r.verticalSpanM,0);near(r.terminalPort.openingAreaM2,Math.PI*.018**2);near(r.remotePort.normalDot,1);}
+ assert.equal(a.engineeringApproved,false);await verify(x,a);assert.deepEqual(JSON.parse(a.calculationJSON).rows,a.rows);
+ const changed=structuredClone(x),p=applyAuthoringCommands(changed.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ changed.openingInput.project=p;changed.openingInput.expectedProjectSHA256=await hashJSON(p);changed.openingInput.sourceRevision='public-fixture-2';
+ const c=await solve(changed);assert.equal(c.coverage.candidateRoutes,2);assert.equal(c.rows[0].issues[0],'stale-room-duty');assert.deepEqual(c.rows.slice(2),a.rows.slice(2));await assert.rejects(verify(changed,a),/stale/);
+ const fresh=await buildRoomOpeningDelivery(changed.openingInput);for(const r of changed.routes.slice(0,2))r.roomDependencySHA256=fresh.rooms[0].dependencySHA256;
+ const d=await solve(changed);assert.equal(d.coverage.candidateRoutes,4);near(d.rows[0].lengthM,1.5);
+ console.log('terminal route',JSON.stringify({before:a.coverage,stale:c.coverage,reconfirmed:d.coverage,lengthM:d.rows[0].lengthM,portAreaM2:d.rows[0].terminalPort.openingAreaM2,csvBytes:Buffer.byteLength(d.routeCSV)}));
+});
+test('missing or mismatched ports, pipe edits, duplicate segments and forged results',async()=>{
+ const x=await fixture(),a=await solve(x);x.routes[0].terminalPort.confirmed=false;let b=await solve(x);assert.equal(b.rows[0].status,'requires-correction');assert.deepEqual(b.rows.slice(1),a.rows.slice(1));
+ x.routes[0].terminalPort.confirmed=true;x.routes[0].remotePort.normalM=[1,0,0];b=await solve(x);assert.ok(b.rows[0].issues.includes('to:duct-normal-mismatch'));
+ x.routes[0].remotePort.normalM=[-1,0,0];x.routes[0].remotePort.diameterM=.02;b=await solve(x);assert.ok(b.rows[0].issues.includes('to:clear-section-mismatch'));
+ x.routes[0].remotePort.diameterM=.036;x.openingInput.project.bim.elements.find(e=>e.id==='L01-PIPE0').geometry.end[0]=6.9;x.openingInput.expectedProjectSHA256=await hashJSON(x.openingInput.project);
+ b=await solve(x);assert.ok(b.rows[0].issues.includes('stale-pipe-context'));assert.deepEqual(b.rows.slice(1),a.rows.slice(1));
+ x.routes[0].segments[0].contextSHA256=await context(x.openingInput.project,'L01-PIPE0','pipe');b=await solve(x);assert.ok(b.rows[0].issues.includes('to:endpoint-gap'));near(b.rows[0].lengthM,1.4);
+ const forged=structuredClone(b);forged.rows[0].lengthM=0;await assert.rejects(verify(x,forged),/altered/);
+ x.routes[1].segments=x.routes[0].segments;await assert.rejects(solve(x),/reused pipe/);
+});
