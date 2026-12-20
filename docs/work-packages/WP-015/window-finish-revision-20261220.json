@@ -113,5 +113,34 @@
       "private actual project and receiving"
     ],
     "ci": "50611777173 planning failed and verify skipped; owner handles exact base and registration."
+  },
+  "profileIdentityFollowup": {
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7886302754",
+    "parent": "43962cead80172f7ea491d6da638ceff15bb7189",
+    "currentMain": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+    "scope": "Compare selected native ring to normalized authored room profile in same building-local coordinate frame as aperture replay. Explicit translation, cyclic order/reversal and redundant collinear subdivisions accepted; equal area is insufficient. Missing, displaced, wrong-shape or holed profiles remain candidate-only; no auto measurement approval.",
+    "verification": {
+      "passed": [
+        "explicit fixed rates produce a bounded delta rather than unknown total",
+        "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+        "clipped finish band uses actual clipped cut, not full native rectangle",
+        "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+        "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+        "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+        "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity",
+        "equal-area displaced native profile cannot confirm current room quantities",
+        "authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation"
+      ],
+      "failed": [],
+      "method": "Exact remote existing production sources, patched adapter and non-filesystem test methods executed in JS isolate; UTF-8/JSON clone/hash/assert compatibility; SHA1 and SHA256 abc vectors and all five original Git blobs verified. Synthetic receipt-shaped fixture, not actual CAD or normalized archive execution."
+    },
+    "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+    "notRun": [
+      "Node filesystem regression",
+      "complete planning/CI",
+      "actual native CAD replay and roomCoordination archive",
+      "private case and independent CAD/IFC client"
+    ],
+    "ci": "50616497065 platform-plan failed, job 156184388233: nine structural paths outside declared scopes; verify skipped. Main push run 50615863113 success. Integration owner handles exact base."
   }
 }

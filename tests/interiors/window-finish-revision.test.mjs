@@ -9,7 +9,7 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`),source='independ
 const quote=value=>({value,source,region:'synthetic region',date:'2026-12-20'});
 async function pin(x){x.expectedNativeReviewSHA256=await hashJSON(x.nativeReview);x.expectedBeforeCoordinationSHA256=await hashJSON(x.beforeCoordination);x.expectedAfterCoordinationSHA256=await hashJSON(x.afterCoordination);return x;}
 async function fixture(){
- const beforeProject={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'P',revision:1,buildings:[{id:'B',x:0,y:0}],levels:[{id:'L',buildingId:'B',elevation:0}],walls:[],openings:[],bim:{assignments:[],authoring:{nodes:[{id:'N0',buildingId:'B',x:0,y:0},{id:'N1',buildingId:'B',x:6,y:0}],walls:[{id:'W',levelId:'L',startNodeId:'N0',endNodeId:'N1',heightMode:'fixed',height:3,thickness:.2}],rooms:[{id:'R',levelId:'L',boundary:[{wallId:'W',reverse:false}]}],openings:[{id:'F',wallId:'W',kind:'window',anchor:'start',offset:2,width:1,sill:1,height:1.2},{id:'D',wallId:'W',kind:'door',anchor:'start',offset:.5,width:.8,sill:0,height:2}]}}};
+ const beforeProject={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'P',revision:1,buildings:[{id:'B',x:0,y:0}],levels:[{id:'L',buildingId:'B',elevation:0}],walls:[],openings:[],bim:{assignments:[],authoring:{nodes:[{id:'N0',buildingId:'B',x:0,y:0},{id:'N1',buildingId:'B',x:6,y:0}],walls:[{id:'W',levelId:'L',startNodeId:'N0',endNodeId:'N1',heightMode:'fixed',height:3,thickness:.2}],rooms:[{id:'R',levelId:'L',profile:[[0,0],[6,0],[6,4],[0,4]],holes:[],boundary:[{wallId:'W',reverse:false}]}],openings:[{id:'F',wallId:'W',kind:'window',anchor:'start',offset:2,width:1,sill:1,height:1.2},{id:'D',wallId:'W',kind:'door',anchor:'start',offset:.5,width:.8,sill:0,height:2}]}}};
  const afterProject=structuredClone(beforeProject);afterProject.revision=2;afterProject.bim.authoring.openings[0].width=1.5;
  const c=async p=>({format:'tensorarchitect-room-opening-coordination/1',stage:'review-only',engineeringApproved:false,readyForConstruction:false,projectId:p.id,projectRevision:p.revision,projectSHA256:await hashJSON(p),rooms:[{spaceId:'R',levelId:'L',areaM2:24,geometryStatus:'provisional',apertures:p.bim.authoring.openings.map(o=>({openingId:o.id,wallId:o.wallId,kind:o.kind,widthM:o.width,heightM:o.height,offsetM:o.offset,segmentM:[[o.offset,0],[o.offset+o.width,0]]}))}]});
  const side=(p,d)=>({sourceSHA256:d.repeat(64),handlePath:['A'],widthM:p.bim.authoring.openings[0].width,segmentM:[[2,.1],[2+p.bim.authoring.openings[0].width,.1]],netAreaM2:24,issues:[]});
@@ -29,7 +29,7 @@ const confirmation=q=>({basisSHA256:q.basisSHA256,quantity:{state:'confirmed',so
 async function attachMetering(x){
   // Independent synthetic receipt-shaped data; not proof of native replay.
   const make=async side=>{
-    const verticesM=[[0,0],[6,0],[6,4],[0,4]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
+    const verticesM=[[0,.1],[6,.1],[6,4.1],[0,4.1]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
     const ring={verticesM,areaM2:24,perimeterM:20},review={kind:'native-metering-review/1',sourceSHA256:side.sourceSHA256,units:'m',candidateOnly:true,quantityEligible:false,engineeringApproved:false,selectedTextHandles:['T'],texts:{T:{text:'SYNTHETIC ROOM',questionMark:false}},rings:{I:ring,R:structuredClone(ring)},profileDifference:{innerHandle:'I',returnHandle:'R',state:'candidate-only',competingTextHandles:[],geometricDifference:{state:'candidate-only',commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0}},edgeCoverage:{profiles:{I:{edges,perimeterM:20,coveredM:20,uncoveredM:0,candidateOnly:true,quantityEligible:false}}}};
     return {review,expectedSHA256:await hashJSON(review),roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source};
   };
@@ -75,4 +75,33 @@ test('missing, uncovered, mixed-frame or mixed-convention metering cannot silent
  const gap=await compare(y);assert.equal(gap.after.metering.uncoveredM,1);assert.equal(gap.after.metering.confirmationBlocked,true);
  y.confirmations=[confirmation(gap.after.finish.quantities[0])];await assert.rejects(compare(y),/resolved metering/);
  for(const mutate of [v=>v.metering.after.frameId='wrong',v=>v.metering.after.convention='return',v=>v.metering.after.review.sourceSHA256=v.nativeReview.before.sourceSHA256,v=>{const e=v.metering.after.review.edgeCoverage.profiles.I.edges[0];e.coveredIntervalsM=[[0,5]];e.uncoveredIntervalsM=[[4,5]];e.coveredM=5;e.uncoveredM=1;}]){const v=await confirmedFixture();mutate(v);v.metering.after.expectedSHA256=await hashJSON(v.metering.after.review);await assert.rejects(compare(v));}
+});
+
+test('equal-area displaced native profile cannot confirm current room quantities',async()=>{
+ const x=await confirmedFixture(),entry=x.metering.after,review=entry.review;
+ const ring=review.rings.I,coverage=review.edgeCoverage.profiles.I;
+ ring.verticesM=ring.verticesM.map(([u,v])=>[u+.5,v]);
+ coverage.edges.forEach((e,i)=>{e.startM=ring.verticesM[i];e.endM=ring.verticesM[(i+1)%ring.verticesM.length];});
+ entry.expectedSHA256=await hashJSON(review);
+ const r=await compare(x);assert.equal(r.after.metering.profileMatched,false);assert.equal(r.after.metering.confirmationBlocked,true);
+ close(r.after.metering.areaM2,r.after.roomAreaM2);close(r.netFaceDeltaM2,-.6);
+ x.confirmations=[confirmation(r.after.finish.quantities[0])];await assert.rejects(compare(x),/resolved metering/);
+});
+test('authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation',async()=>{
+ for(const kind of ['equivalent','missing','hole','wrong-shape']){
+   const x=await confirmedFixture();
+   for(const p of [x.beforeProject,x.afterProject]){
+     const r=p.bim.authoring.rooms[0];
+     if(kind==='equivalent')r.profile=[[6,4],[6,0],[3,0],[0,0],[0,4]];
+     if(kind==='missing')delete r.profile;
+     if(kind==='hole')r.holes=[[[1,1],[2,1],[2,2],[1,2]]];
+     if(kind==='wrong-shape')r.profile=[[0,0],[8,0],[8,3],[0,3]];
+   }
+   x.beforeCoordination.projectSHA256=await hashJSON(x.beforeProject);x.afterCoordination.projectSHA256=await hashJSON(x.afterProject);await pin(x);
+   const r=await compare(x);assert.equal(r.before.metering.profileMatched,kind==='equivalent');assert.equal(r.after.metering.confirmationBlocked,kind!=='equivalent');
+   close(r.netFaceDeltaM2,-.6);
+   x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
+   if(kind==='equivalent')close((await compare(x)).budget.totalDelta,-18);
+   else await assert.rejects(compare(x),/resolved metering/);
+ }
 });

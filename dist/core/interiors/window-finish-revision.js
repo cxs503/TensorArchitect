@@ -16,7 +16,40 @@ function matchingSpan(a,b,offset){a=span(a).map(p=>p.map((v,i)=>v+offset[i]));b=
 /** Bind a selected measurement convention to independently replayed native
  * metering evidence. This is a receipt consumer, not a CAD reader or approval.
  * Candidate calculations can continue with missing/unresolved evidence. */
-async function meteringBasis(entry,w,side,room){
+// Both source and normalized room coordinates are compared in building-local metres,
+// the same frame as the replayed opening segments. Equal area is insufficient.
+// Allow cyclic ordering, reversal and redundant collinear subdivisions only.
+function profileMatch(native,model,offset,area){
+  const valid=p=>Array.isArray(p)&&p.length>=3&&p.length<=256&&p.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite));
+  if(!valid(native)||!valid(model))return false;
+  const equal=(a,b)=>a.every((v,i)=>near(v,b[i]));
+  function simplify(raw){
+    const p=raw.map(v=>v.slice());
+    if(equal(p[0],p[p.length-1]))p.pop();
+    if(p.length<3||p.some((a,i)=>equal(a,p[(i+1)%p.length])))return null;
+    let changed=true;
+    while(changed&&p.length>3){
+      changed=false;
+      for(let i=0;i<p.length;i++){
+        const a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length];
+        const dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy);
+        if(l<=1e-8)continue;
+        const x=b[0]-a[0],y=b[1]-a[1],s=(x*dx+y*dy)/l;
+        if(s>1e-8&&s<l-1e-8&&Math.abs(x*dy-y*dx)/l<=1e-8){p.splice(i,1);changed=true;break;}
+      }
+    }
+    const [x,y]=p[0];
+    const computed=Math.abs(p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+(a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x);},0))/2;
+    if(!near(computed,area)||computed<=0)return null;
+    if(p.some((a,i)=>p.slice(i+1).some(b=>equal(a,b))))return null;
+    return p;
+  }
+  const a=simplify(native.map(p=>p.map((v,i)=>v+offset[i]))),b=simplify(model);
+  if(!a||!b||a.length!==b.length)return false;
+  return b.some((_,j)=>[1,-1].some(direction=>a.every((p,i)=>equal(p,b[(j+direction*i+b.length)%b.length]))));
+}
+
+async function meteringBasis(entry,w,side,room,authoredRoom,offset){
   if(entry===undefined||entry===null)return {state:'missing',confirmationBlocked:true,reasons:['missing native metering receipt']};
   plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource'],'metering basis');
   const m=entry.review,d=m?.profileDifference;
@@ -33,6 +66,10 @@ async function meteringBasis(entry,w,side,room){
   if(texts.some(t=>t.questionMark||/[?？]/.test(t.text)))reasons.push('question-mark text');
   if(d.state!=='candidate-only'||d.competingTextHandles.length||texts.length!==1)reasons.push('ambiguous space evidence');
   if(!near(ring.areaM2,room.areaM2))reasons.push('selected area differs from coordinated room');
+  const noHoles=Array.isArray(authoredRoom.holes)&&authoredRoom.holes.length===0&&
+    (!authoredRoom.holeBoundaries||authoredRoom.holeBoundaries.length===0)&&(!authoredRoom.extraHoles||authoredRoom.extraHoles.length===0);
+  const profileMatched=noHoles&&profileMatch(ring.verticesM,authoredRoom.profile,offset,room.areaM2);
+  if(!profileMatched)reasons.push('selected profile not matched to authored room geometry');
   if(d.geometricDifference?.state!=='candidate-only')reasons.push('unresolved geometric difference');
   if(m.edgeCoverage?.state==='unresolved')reasons.push('unresolved block coverage');
   const insert=m.edgeCoverage?.insertWitnesses;
@@ -56,7 +93,7 @@ async function meteringBasis(entry,w,side,room){
     need(near(covered,coverage.coveredM)&&near(gap,coverage.uncoveredM)&&near(covered+gap,ring.perimeterM),'metering perimeter conservation mismatch');
     if(gap>1e-8)reasons.push('uncovered selected boundary');
   }
-  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,candidateOnly:true,quantityEligible:false};
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,candidateOnly:true,quantityEligible:false};
 }
 
 /** Separate candidate estimates from a caller-verified, exact-version evidence
@@ -140,7 +177,7 @@ export async function compareWindowFinishRevision(input){
     }
     const projected={format:p.format,schemaVersion:p.schemaVersion,units:p.units,id:p.id,revision:p.revision,buildings:p.buildings,levels:p.levels,walls:[{id:wall.id,levelId:wall.levelId,x1:n0.x,y1:n0.y,x2:n1.x,y2:n1.y,height:wall.height,thickness:wall.thickness}],openings:hosted.map(h=>({id:h.id,wallId:h.wallId,kind:h.kind,offset:h.offset,width:h.width,height:h.height,sill:h.sill}))};
     const result=measureWallFinishDetail(projected,{...f,expectedRevision:p.revision,sourceProjectKey:projectSHA256});
-    const metering=await meteringBasis(entry,w,side,room);
+    const metering=await meteringBasis(entry,w,side,room,authoredRoom,offset);
     rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result});
   }
   const [before,after]=rows,b=before.finish,a=after.finish;
