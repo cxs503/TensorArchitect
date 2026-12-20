@@ -243,7 +243,7 @@ test('room terminal sourced design condensate to actual BIM gravity routes and i
  console.log('terminal condensate',JSON.stringify({requiredKgS:a.rows[0].requiredRemovalKgS,designKgS:a.rows[0].designCondensateKgS,flowM3s:q,outletM3s:ledger.totalOutletM3s,residual:ledger.globalDemandResidualM3s,capacityM3s:cap,terminalCSVBytes:Buffer.byteLength(a.terminalCSV),nodeCSVBytes:Buffer.byteLength(a.nodeCSV),stale:b.coverage,rebound:c.coverage}));
 });
 test('terminal condensate unknown, confirmed zero, unmapped and forged evidence remain distinct',async()=>{
- const x=await terminalDrainFixture();x.bindings[0].designCondensateKgS=0;let a=await buildRoomTerminalCondensateDuty(x);assert.equal(a.rows[0].designFlowM3s,0);assert.equal(a.rows[0].status,'insufficient-design-rate');
+ const x=await terminalDrainFixture();x.bindings[0].designCondensateKgS=0;let a=await buildRoomTerminalCondensateDuty(x);assert.equal(a.rows[0].designFlowM3s,0);assert.equal(a.rows[0].status,'insufficient-design-rate');assert.equal(a.drainage.ledgers[0].pipes[0].designDemandM3s,null);
  x.bindings[0].confirmed=false;a=await buildRoomTerminalCondensateDuty(x);assert.equal(a.rows[0].designFlowM3s,null);assert.equal(a.drainage.ledgers[0].pipes[0].designDemandM3s,null);
  x.bindings.shift();a=await buildRoomTerminalCondensateDuty(x);assert.equal(a.drainage,null);assert.equal(a.coverage.calculatedRooms,1);const forged=structuredClone(a);forged.rows[1].designFlowM3s=0;await assert.rejects(verifyRoomTerminalCondensateDuty(x,forged),/altered/);
 });
