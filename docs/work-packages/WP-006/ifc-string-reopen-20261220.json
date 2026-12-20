@@ -1,0 +1,51 @@
+{
+  "issue": 527,
+  "claim": "9f17761095aefab4ed6fe7004456ebfc09e6ab36",
+  "base": "bc43c6356e7692755045c4be3beb300e7ad3eca3",
+  "scope": "Public synthetic IFC only. X2 code units and STEP quote pairs. Existing file and entity limits unchanged. A reader test is not receiving approval.",
+  "publicSample": {
+    "bytes": 4225506,
+    "sha256": "f8e1d9e4d8af4a72525fb0880c571044c5295b17cc418935e3d1f7068ddb8318",
+    "issues": 2,
+    "commentsPerIssue": 160
+  },
+  "benchmark": {
+    "runtime": "Linux, Node v24.24.0",
+    "procedure": "Write the program below to bench.mjs in each checkout. Use a common parent. Prepare once in the current checkout with node bench.mjs prepare. Run node --expose-gc bench.mjs in the base then current checkout. Repeat the pair three times. Each process reopens identical bytes twice, explicitly collects before each open, and compares every project field. Report cumulative process peak RSS upon second import. These observations are not CI thresholds or browser memory guarantees.",
+    "program": [
+      "import fs from 'node:fs';",
+      "import assert from 'node:assert/strict';",
+      "import {createBimProject} from './dist/core/bim-model.js';",
+      "import {normalizeBuildingProject} from './dist/core/building-project.js';",
+      "import {exportBIMIFC,importBIMIFC} from './dist/core/bim-exchange.js';",
+      "const date='2026-12-06T00:00:00.000Z';",
+      "const p=createBimProject({id:'SYNTHETIC-MEMORY',name:\"Public O'Brien\",floorCount:1,width:32,depth:24});",
+      "p.bim.issues=Array.from({length:2},(_,i)=>({id:'I'+i,title:'Public 📐',createdAt:date,comments:Array.from({length:160},(_,j)=>({id:'C'+j,createdAt:date,text:\"公开 O'Brien 📐\".repeat(240)}))}));",
+      "const model=normalizeBuildingProject(p);",
+      "if(process.argv[2]==='prepare') fs.writeFileSync('../public-memory.ifc',exportBIMIFC(model,{createdAt:date}));",
+      "else {",
+      " const text=fs.readFileSync('../public-memory.ifc','utf8');",
+      " for(let i=0;i<2;i++){",
+      "  global.gc();const t=performance.now();const result=importBIMIFC(text);assert.equal(result.validation.status,'passed',JSON.stringify(result.diagnostics));assert.deepEqual(result.project,model);",
+      "  console.log(JSON.stringify({iteration:i+1,bytes:Buffer.byteLength(text),peakKiB:process.resourceUsage().maxRSS,ms:performance.now()-t,heapUsed:process.memoryUsage().heapUsed}));",
+      " }",
+      "}"
+    ],
+    "peakRSSKiB": {
+      "before": [
+        426104,
+        419896,
+        420356
+      ],
+      "after": [
+        252968,
+        248524,
+        257064
+      ]
+    },
+    "medianReductionPercent": 39.82
+  },
+  "tests": "node --test tests/bim-exchange.test.mjs",
+  "limitations": "Local exchange run: 13 passed and two independent OCC checks unavailable due to missing IfcOpenShell. Full CI required. In-browser multiple document stress is separate.",
+  "engineeringApproved": false
+}
