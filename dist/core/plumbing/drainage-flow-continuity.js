@@ -8,7 +8,7 @@ const sourceOK=v=>typeof v==='string'&&v.trim().length>0&&v.length<=1000&&!/[\x0
 const list=(v,label)=>{if(!Array.isArray(v)||v.length>1800)throw new RangeError(label);return v;};
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
 export function assessDrainageContinuity(project,topology,conditions){
- plain(topology,['source','nodes','pipes','endpointToleranceM'],'topology');
+ plain(topology,['source','nodes','pipes','endpointToleranceM','otherServices'],'topology');
  const tol=topology.endpointToleranceM;
  if(!sourceOK(topology.source)||!Number.isFinite(tol)||tol<0||tol>0.01)throw new RangeError('explicit topology source and tolerance required');
  const nodes=new Map(),edges=new Map(),out=new Map(),incoming=new Map(),objects=new Map(project.bim.elements.map(e=>[e.id,e]));
@@ -32,6 +32,17 @@ export function assessDrainageContinuity(project,topology,conditions){
   }catch(err){if(!(err instanceof TypeError||err instanceof RangeError))throw err;geometryIssue='unsupported-geometry';}
   const edge={...e,geometryIssue};edges.set(e.objectId,edge);out.set(e.from,edge);incoming.get(e.to).push(edge);
   services.push({objectId:e.objectId,kind:'gravity',source:e.serviceSource});
+ }
+ // Explicit non-gravity declarations are independent of the drainage topology.
+ // Never classify an absent declaration, or silently override a gravity edge.
+ if(topology.otherServices!==undefined){
+  const seenOther=new Set();
+  for(const d of list(topology.otherServices,'other services')){
+   plain(d,['objectId','source'],'other service');id(d.objectId);
+   if(edges.has(d.objectId)||seenOther.has(d.objectId)||!sourceOK(d.source))throw new RangeError('conflicting, duplicate or unsourced other service '+d.objectId);
+   seenOther.add(d.objectId);
+   services.push({objectId:d.objectId,kind:'other',source:d.source});
+  }
  }
  for(const n of nodes.values())if(n.kind==='junction'&&!out.has(n.nodeId)||n.kind==='outlet'&&!incoming.get(n.nodeId).length)throw new RangeError('unconnected node '+n.nodeId);
  const degree=new Map([...incoming].map(([k,v])=>[k,v.length])),queue=[...nodes.keys()].filter(k=>degree.get(k)===0),order=[];
@@ -71,7 +82,7 @@ export function assessDrainageContinuity(project,topology,conditions){
   batchConditions.push({conditionId:c.conditionId,conditionSource:c.conditionSource,records});
  }
  const batch=assessDrainageBatch(project,services,batchConditions);
- return {topologySource:topology.source,endpointToleranceM:tol,ledgers,batch,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage.']};
+ return {topologySource:topology.source,endpointToleranceM:tol,ledgers,batch,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage; only explicitly sourced non-gravity declarations are excluded.']};
 }
 export async function buildDrainageContinuity(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','topology','conditions'],'continuity input');

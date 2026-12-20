@@ -326,6 +326,23 @@ test('installation cooling archive: current crossing, clearance and gravity drai
  const batch=d.drainage.batch.conditions[0],drains=batch.rows.filter(r=>r.service==='gravity'),other=batch.rows.filter(r=>r.service===null);
  assert.equal(drains.length,2);for(const r of drains){assert.equal(r.status,'solved');assert.ok(Math.abs(r.capacityM3s-cap)<1e-12);}
  assert.equal(other.length,6);assert.ok(other.every(r=>r.status==='blocked-service'&&r.capacityM3s===null));
+ // The synthetic fixture explicitly declares its six refrigerant pipes.
+ // Absence of a declaration is not evidence of non-gravity service.
+ const classified=structuredClone(x);
+ classified.condensate.topology.otherServices=['L01-PIPE0','L01-PIPE1','L02-PIPE0','L02-PIPE1','UP-V','UP-H'].map(objectId=>({objectId,source:'Synthetic fixture refrigerant design declaration'}));
+ const ca=await installation(classified),cr=installationReport(ca,'condensate'),cc=ca.manifest.sections.find(s=>s.section==='condensate').hydraulicCoverage[0];
+ assert.equal(cc.coverage.excludedOther,6);assert.equal(cc.coverage.unknownService,0);assert.equal(cc.coverage.calculated,2);assert.deepEqual(cc.blockedPipeIds,[]);
+ assert.deepEqual(cr.drainage.ledgers,d.drainage.ledgers);
+ assert.deepEqual(cr.drainage.batch.conditions[0].rows.filter(r=>r.service==='gravity'),drains);
+ assert.ok(cr.drainage.batch.conditions[0].rows.filter(r=>r.service==='other').every(r=>r.status==='excluded-other'&&r.capacityM3s===null&&r.serviceSource==='Synthetic fixture refrigerant design declaration'));
+ await verifyInstallation(classified,ca);await assert.rejects(verifyInstallation(classified,a),/stale/);
+ const partial=structuredClone(classified);partial.condensate.topology.otherServices.pop();
+ const pc=(await installation(partial)).manifest.sections.find(s=>s.section==='condensate').hydraulicCoverage[0];assert.equal(pc.coverage.excludedOther,5);assert.deepEqual(pc.unknownServicePipeIds,['UP-H']);
+ for(const invalid of [{objectId:'L01-DRAIN',source:S},{objectId:'UP-H',source:S},{objectId:'NOT-A-PIPE',source:S},{objectId:'UP-H',source:''}]){
+  const bad=structuredClone(classified);if(!invalid.source)bad.condensate.topology.otherServices.pop();bad.condensate.topology.otherServices.push(invalid);
+  await assert.rejects(installation(bad),/other service|unknown or duplicate pipe/);
+ }
+ console.log('explicit drainage service classification',JSON.stringify({before:6,after:cc.coverage.unknownService,excluded:cc.coverage.excludedOther,calculated:cc.coverage.calculated,partial:pc.unknownServicePipeIds,ledgerUnchanged:true}));
  const hc=a.manifest.sections.find(s=>s.section==='condensate').hydraulicCoverage[0];assert.equal(hc.coverage.calculated,2);assert.equal(hc.coverage.unknownService,6);assert.deepEqual(hc.unknownServicePipeIds,other.map(r=>r.objectId));assert.deepEqual(hc.blockedPipeIds,hc.unknownServicePipeIds);
  for(const name of ['condensate-pipes.csv','condensate-levels.csv'])assert.ok(a.files.some(f=>f.name.endsWith('/'+name)&&f.content.includes('blocked')));
  for(const f of a.manifest.files){const content=a.files.find(v=>v.name===f.name).content;assert.equal(Buffer.byteLength(content),f.bytes);assert.equal(installationHash('sha256').update(content).digest('hex'),f.sha256);}
