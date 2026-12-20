@@ -159,6 +159,20 @@ async function applyBudgetEvidence(rows,input){
   need(byBasis.size===0,'stale or foreign budget confirmation');
 }
 
+// Compare the same priced roles on both revisions. A subtotal with no
+// comparable role is unknown, not a numeric zero. Genuine zero amounts
+// (zero quantity or explicitly sourced zero price) remain comparable.
+function candidateBudgetDifference(b,a){
+  const pairs=a.quantities.map(q=>{
+    const prev=one(b.quantities,'role',q.role);
+    return {role:q.role,delta:prev.amount===null||q.amount===null?null:q.amount-prev.amount};
+  });
+  const comparable=pairs.filter(q=>q.delta!==null);
+  const unknownRoles=pairs.filter(q=>q.delta===null).map(q=>q.role);
+  const knownSubtotalDelta=comparable.length?comparable.reduce((sum,q)=>sum+q.delta,0):null;
+  return {currency:a.budget.currency,knownSubtotalDelta,totalDelta:unknownRoles.length?null:knownSubtotalDelta,unknownRoles,candidateOnly:true};
+}
+
 export async function compareWindowFinishRevision(input){
   input=structuredClone(checkJSON(input));plain(input,['beforeProject','afterProject','beforeCoordination','afterCoordination','nativeReview','expectedNativeReviewSHA256','expectedBeforeCoordinationSHA256','expectedAfterCoordinationSHA256','nativeToModelOffsetM','frameSource','finish','confirmations','metering'],'window finish revision');
   const {beforeProject:p0,afterProject:p1,beforeCoordination:c0,afterCoordination:c1,nativeReview:w,finish:f,nativeToModelOffsetM:offset}=input;
@@ -208,7 +222,7 @@ export async function compareWindowFinishRevision(input){
     need(before.metering.distinctAreaBasis&&after.metering.distinctAreaBasis&&near(w.before.netAreaM2,w.after.netAreaM2)&&profileMatch(w.before.roomRingM,w.after.roomRingM,[0,0],w.before.netAreaM2),'distinct native room profile changed across window-only revision');
   }
   need(near(before.roomAreaM2,after.roomAreaM2)&&near(b.grossFaceM2,a.grossFaceM2),'window-only gross face or room area changed');
-  const candidateBudget={currency:a.budget.currency,knownSubtotalDelta:a.budget.knownSubtotal-b.budget.knownSubtotal,totalDelta:b.budget.total===null||a.budget.total===null?null:a.budget.total-b.budget.total,unknownRoles:[...new Set([...b.budget.unknownRoles,...a.budget.unknownRoles])],candidateOnly:true};
+  const candidateBudget=candidateBudgetDifference(b,a);
   await applyBudgetEvidence(rows,input);
   const quantities=a.quantities.map(q=>{const prev=one(b.quantities,'role',q.role);return {role:q.role,unit:q.unit,beforeM2:prev.areaM2,afterM2:q.areaM2,deltaM2:q.areaM2-prev.areaM2,candidateAmountDelta:prev.candidateAmount===null||q.candidateAmount===null?null:q.candidateAmount-prev.candidateAmount,amountDelta:prev.amount===null||q.amount===null?null:q.amount-prev.amount};});
   const comparable=quantities.filter(q=>q.amountDelta!==null),unknownRoles=quantities.filter(q=>q.amountDelta===null).map(q=>q.role);
