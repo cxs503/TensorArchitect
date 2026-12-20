@@ -1,0 +1,57 @@
+{
+  "issue": 525,
+  "base": "9f17761095aefab4ed6fe7004456ebfc09e6ab36",
+  "dependsOn": [
+    521,
+    522,
+    523,
+    524
+  ],
+  "entrypoint": "createProductionDelivery(workspace, {roomCoordination})",
+  "request": {
+    "expectedWorkspaceSHA256": "hashJSON(normalizeDesignProduction(workspace))",
+    "scheduleTaskId": "ID of an active architecture.schedules task bound to the current project",
+    "mechanical": "buildRoomOpeningDelivery fields without the project. Include expectedProjectSHA256, sourceRevision and rooms. Condition is optional.",
+    "structuralPacket": "Optional buildBuildingReview packet. Omission means inventory only."
+  },
+  "outputs": [
+    "room-coordination/request.json",
+    "room-coordination/index.json",
+    "room-coordination/structure.json",
+    "room-coordination/mechanical.json",
+    "room-coordination/equipment.csv",
+    "room-coordination/room-1/plan.svg",
+    "room-coordination/room-1/system.svg"
+  ],
+  "units": "m, m2, W, m3/s. Geometry consistency tolerance 1e-8 m or m2. Internal consistency only.",
+  "scope": "Public synthetic two-storey authored gallery. One rectangular room, one hosted aperture. No actual external client, signed inputs, loads or capacity inferred.",
+  "verification": {
+    "run": "node --test --test-name-pattern='room coordination' tests/production-advanced-integration.test.mjs",
+    "passed": 3,
+    "syntheticWidthsM": [
+      2,
+      2.5
+    ],
+    "roomAreaUnchanged": true,
+    "changedDependencies": [
+      "structural host",
+      "mechanical room"
+    ],
+    "unknownSensibleW": null,
+    "unknownAirflowM3S": null,
+    "analysisObjects": 0,
+    "filesInSupplement": 7,
+    "negativeChecks": [
+      "stale workspace",
+      "wrong task",
+      "old digest",
+      "embedded foreign project",
+      "stale structural links",
+      "review-only declaration override",
+      "missing raw dimension"
+    ],
+    "fullCI": "required"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

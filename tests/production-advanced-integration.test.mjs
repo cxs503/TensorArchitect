@@ -174,3 +174,84 @@ test('straight rebar envelope review covers cross-host and cross-level axes with
  B.phase='demolished';assert.equal(screenStraightRebarCandidate(p,[A.id]).scopeClear,true);assert.throws(()=>screenStraightRebarCandidate(p,[B.id]),/missing/);assert.throws(()=>screenStraightRebarCandidate(p,[A.id,A.id]),/unique/);
  B.phase='existing';B.geometry.start[2]+=.03;B.geometry.end[2]+=.03;assert.equal(screenStraightRebarCandidate(p,[A.id]).scopeClear,true);
 });
+
+import {createBuildingProject} from '../dist/core/building-project.js';
+import {emptyBimData} from '../dist/core/bim-schema.js';
+import {emptyAuthoringData} from '../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../dist/core/bim-authoring-commands.js';
+
+async function roomWindowReviewFixture(width=2,reviewOnly=false){
+ const p=createBuildingProject({floorCount:2});
+ Object.assign(p,{id:'PUBLIC-SYNTHETIC-COURT',schemaVersion:2,program:[],spaces:[],walls:[],openings:[],bim:emptyBimData()});
+ const a=p.bim.authoring=emptyAuthoringData(),levelId=p.levels[0].id;
+ const xy=[[1,1],[8,1],[8,5],[1,5]];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ const boundary=xy.map((_,i)=>{
+   const wallId='W'+i;
+   a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});
+   return {wallId};
+ });
+ a.rooms.push({id:'HALL',levelId,boundary});
+ a.openings.push({id:'LIGHT',wallId:'W0',kind:'window',offset:1,width:2,height:1.2,sill:1});
+ if(reviewOnly)p.bim.assignments.push({objectId:'LIGHT',phase:'new',properties:[{set:'TA_SourceCandidate',name:'SolverEligible',value:false,type:'boolean',unit:''}]});
+ const initial=normalizeBuildingProject(p);
+ const project=width===2?initial:applyAuthoringCommands(initial,[{op:'update',id:'LIGHT',collection:'openings',changes:{width}}],{expectedRevision:initial.revision});
+ const raw=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:'Public synthetic test only'},units:'m',project:null,roomData:[],openingData:[]};
+ schedule.spaceIds=['HALL'];schedule.objectIds=['LIGHT'];raw.tasks.push(schedule);
+ const w=normalizeDesignProduction(raw);
+ const request={expectedWorkspaceSHA256:await hashJSON(w),scheduleTaskId:'schedule',
+   mechanical:{expectedProjectSHA256:await hashJSON(w.project),sourceRevision:'public test '+project.revision,rooms:[{spaceId:'HALL'}]}};
+ return {w,request};
+}
+
+test('production room coordination ties one schedule to both live disciplines and the actual archive',async()=>{
+ const [a,b]=await Promise.all([roomWindowReviewFixture(),roomWindowReviewFixture(2.5)]);
+ const pending=createProductionDelivery(a.w,{roomCoordination:a.request});
+ a.request.mechanical.rooms[0].spaceId='mutated-after-call';
+ const first=await pending,second=await createProductionDelivery(b.w,{roomCoordination:b.request});
+ for(const [result,width] of [[first,2],[second,2.5]]){
+   const group=result.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));
+   assert.equal(group.length,7);
+   for(const item of group){
+     const content=result.files.find(f=>f.name===item.name).content;
+     assert.equal(createHash('sha256').update(content).digest('hex'),item.sha256);
+     assert(Buffer.from(result.bytes).includes(Buffer.from(item.name)));
+   }
+   const decoded=JSON.parse(result.files.find(f=>f.name==='room-coordination/index.json').content);
+   assert.deepEqual(decoded,result.roomCoordination);
+   assert.equal(decoded.workspaceSHA256,result.report.workspaceSHA256);
+   assert.equal(decoded.scheduleResultSHA256,result.report.tasks[0].resultSHA256);
+   assert.equal(decoded.structuralStage,'inventory');assert.equal(decoded.coverage.analysisObjects,0);
+   const r=decoded.rooms[0];assert.equal(r.apertures[0].widthM,width);
+   assert.equal(r.apertures[0].wallId,'W0');assert.equal(r.sensibleW,null);
+   assert.equal(r.requiredFlowM3S,null);assert.equal(decoded.readyForConstruction,false);
+   assert.equal(decoded.engineeringApproved,false);assert.equal(r.loadTransferVerified,false);
+ }
+ const [x,y]=[first,second].map(d=>d.roomCoordination.rooms[0]);
+ assert.equal(x.areaM2,y.areaM2);
+ assert.notEqual(x.mechanicalDependencySHA256,y.mechanicalDependencySHA256);
+ assert.notEqual(x.apertures[0].hostDependencySHA256,y.apertures[0].hostDependencySHA256);
+});
+test('room coordination rejects stale and misbound evidence without upgrading review-only quantities',async()=>{
+ const {w,request}=await roomWindowReviewFixture(2,true);
+ const run=r=>createProductionDelivery(w,{roomCoordination:r});
+ const changed=await roomWindowReviewFixture(2.5);
+ await assert.rejects(run(changed.request),/stale workspace/);
+ await assert.rejects(run({...request,scheduleTaskId:'other'}),/architecture.schedules/);
+ await assert.rejects(run({...request,mechanical:changed.request.mechanical}),/stale project/);
+ await assert.rejects(run({...request,mechanical:{...request.mechanical,project:changed.w.project}}));
+ await assert.rejects(run({...request,structuralPacket:{roomLinks:[{projectSHA256:changed.request.mechanical.expectedProjectSHA256,
+  roomId:'HALL',objectId:'LIGHT',role:'light',source:'test',status:'provisional'}]}}),/Stale room link/);
+ request.mechanical.rooms[0].geometry={confirmed:true,source:'test'};
+ await assert.rejects(run(request),/review-only geometry/);
+});
+test('room coordination does not promote missing source dimensions to editor defaults',async()=>{
+ const {w,request}=await roomWindowReviewFixture();
+ delete w.project.bim.authoring.openings[0].width;
+ const current=normalizeBuildingProject(w.project);
+ w.tasks[0].projectKey=buildingProjectKey(current);
+ request.mechanical.expectedProjectSHA256=await hashJSON(current);
+ request.expectedWorkspaceSHA256=await hashJSON(normalizeDesignProduction(w));
+ await assert.rejects(createProductionDelivery(w,{roomCoordination:request}),/missing source dimensions/);
+});

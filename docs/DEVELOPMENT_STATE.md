@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Production archive coordination of rooms and openings (2026-12-20)
+
+WP-004/010/012, integration #525. On 9f17761095aefab4ed6fe7004456ebfc09e6ab36 the optional roomCoordination request to createProductionDelivery joins an executed architecture.schedules task to the selected room service calculation and the building structural inventory or reviewed calculation. See docs/work-packages/WP-004/room-opening-coordination-20261220.json for invocation, scope and tests. Both input digests and current hosted geometry are required. The seven files for a single room include the original request for replay. Recompute after every change. The extra plan and system views are review sheets only. Unresolved sources, incomplete structural modeling and receiving tests remain explicit. No private data or approval.
+
 ## Independent native witnesses for repeated area text (2026-12-20)
 
 WP-001/007/016. Integration #520 at a06734563cdaa8660773cb4af623ccbf7a88725b. Push run 50568916954, job 156036293891 step 14 and a local replay both rejected the revised shared-wall delivery. The two distinct labels both contain 20.00 m². Their raw conflicts remain visible. The delivery crosscheck requires independent native paths, strict interior anchors, separated simple rings, exact area crosschecks and the usual model, source, quantity and revision replay. Six more negative cases exercise the evidence. No proxy geometry, acceptance or private data. The shared-wall test and 57 source-index checks passed locally. Full DXF discovery had two missing IfcOpenShell wrapper import errors. Check exact CI before integrating. External receiver edits and professional approvals remain outstanding.
