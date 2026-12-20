@@ -5,6 +5,7 @@ import {buildRoomTerminalWaterDuty} from './room-terminal-water-duty.js';
 import {buildRoomTerminalPenetration} from './room-terminal-penetration.js';
 import {buildRoomTerminalClearance} from './room-terminal-clearance.js';
 import {buildRoomTerminalCondensateDuty} from './room-terminal-condensate-duty.js';
+import {drainageBatchCSV} from '../plumbing/drainage-batch-schedule.js';
 const prefix='room-coordination/terminal-installation/';
 // Cross-report comparison is deliberately independent of geometric pass/fail.
 // Preserve individual solver receipts as diagnostics, never promote a conflicting basis.
@@ -50,7 +51,16 @@ export async function buildRoomTerminalInstallationDelivery(raw){
  if(input.water!==undefined){plain(input.water,['pairs'],'installation water');const r=await buildRoomTerminalWaterDuty({routeInput,pairs:input.water.pairs});addReport('water',r,[['water.csv',r.waterCSV]]);}else omitted('water');
  if(input.penetration!==undefined){plain(input.penetration,['inventories'],'installation penetration');const r=await buildRoomTerminalPenetration({routeInput,inventories:input.penetration.inventories});penetrationReport=r;addReport('penetration',r,[['penetration.csv',r.penetrationCSV]]);}else omitted('penetration');
  if(input.clearance!==undefined){plain(input.clearance,['checks'],'installation clearance');const r=await buildRoomTerminalClearance({routeInput,checks:input.clearance.checks});clearanceReport=r;addReport('clearance',r,[['clearance.csv',r.clearanceCSV]]);}else omitted('clearance');
- if(input.condensate!==undefined){plain(input.condensate,['densityKgM3','densitySource','topology','bindings','backgroundInflows','hydraulics'],'installation condensate');const r=await buildRoomTerminalCondensateDuty({openingInput,...input.condensate});addReport('condensate',r,[['condensate-terminal.csv',r.terminalCSV],['condensate-nodes.csv',r.nodeCSV]]);}else omitted('condensate');
+ if(input.condensate!==undefined){
+  plain(input.condensate,['densityKgM3','densitySource','topology','bindings','backgroundInflows','hydraulics'],'installation condensate');
+  const r=await buildRoomTerminalCondensateDuty({openingInput,...input.condensate});
+  // Do not mistake a solved terminal demand for complete hydraulic coverage.
+  // Keep all plumbing-pipe rows from the existing batch, including unknown service.
+  const batch=r.drainage?.batch??null;
+  const tables=batch?drainageBatchCSV({association:{projectSHA256:r.association.projectSHA256,inputSHA256:r.association.condensateInputSHA256},...batch}):null;
+  addReport('condensate',r,[['condensate-terminal.csv',r.terminalCSV],['condensate-nodes.csv',r.nodeCSV],['condensate-pipes.csv',tables?.pipeCSV??null],['condensate-levels.csv',tables?.levelCSV??null]]);
+  sections.at(-1).hydraulicCoverage=batch?batch.conditions.map(c=>({conditionId:c.conditionId,coverage:c.coverage,unknownServicePipeIds:c.rows.filter(v=>v.service===null).map(v=>v.objectId),blockedPipeIds:c.rows.filter(v=>!['excluded-other','solved','dry','capacity-exceeded'].includes(v.status)).map(v=>v.objectId),capacityExceededPipeIds:c.rows.filter(v=>v.status==='capacity-exceeded').map(v=>v.objectId)})):null;
+ }else omitted('condensate');
  const insulationReconciliation=reconcileInsulation(input,penetrationReport,clearanceReport);
  for(const section of sections){
   if(!['penetration','clearance'].includes(section.section)||section.status==='not-requested')continue;

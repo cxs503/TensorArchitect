@@ -299,3 +299,46 @@ test('installation cross-section insulation basis: real crossing and clearance, 
  await verifyInstallation(x,a);await assert.rejects(verifyInstallation(conflict,a),/stale/);
  console.log('installation insulation reconciliation',JSON.stringify({matching:get(a).status,conflicting:get(b).status,unknown:get(c).status,zero:get(z).status,stale:get(d).status,crossingMarginM:pen.rows[0].crossings[0].bestInstallationMarginM,clearanceMarginM:clr.rows[0].calculation.marginM,independentUnchanged:true,coverage:a.manifest.insulationReconciliation.coverage}));
 });
+
+test('installation cooling archive: current crossing, clearance and gravity drainage together',async()=>{
+ const p=await penetrationFixture(),o=p.routeInput.openingInput,model=o.project;
+ const topology={source:S,endpointToleranceM:1e-6,nodes:[],pipes:[]};
+ model.bim.systems.push({id:'DRAIN',name:'Synthetic gravity drainage',discipline:'plumbing'});
+ for(const r of o.rooms){
+  const l=model.levels.find(v=>r.spaceId===v.id+'-R'),b=model.buildings.find(v=>v.id===l.buildingId),L=l.id;
+  model.bim.elements.push({id:L+'-DRAIN',name:'Synthetic drain',category:'pipe',levelId:L,systemId:'DRAIN',geometry:{kind:'segment',start:[5.5,3,2.5],end:[7.5,3,2.46],section:'circle',diameter:.032,wallThickness:.002}});
+  topology.nodes.push({nodeId:L+'-J',buildingId:b.id,positionM:[b.x+5.5,b.y+3,l.elevation+2.5],kind:'junction',source:S},{nodeId:L+'-O',buildingId:b.id,positionM:[b.x+7.5,b.y+3,l.elevation+2.46],kind:'outlet',source:S});
+  topology.pipes.push({objectId:L+'-DRAIN',from:L+'-J',to:L+'-O',direction:'start-to-end',geometrySource:S,serviceSource:S});
+ }
+ o.project=normalizeBuildingProject(model);o.expectedProjectSHA256=await hashJSON(o.project);
+ const fresh=await buildRoomOpeningDelivery(o);
+ for(const r of p.routeInput.routes)r.roomDependencySHA256=fresh.rooms.find(v=>v.spaceId===r.spaceId).dependencySHA256;
+ const route=await solve(p.routeInput);
+ for(const i of p.inventories)i.routeRowSHA256=await hashJSON(route.rows.find(r=>r.spaceId===i.spaceId&&r.role===i.role));
+ const basis=async(objectId,insulationM)=>{const r=route.rows.find(r=>r.segments.some(s=>s.objectId===objectId)),s=r.segments.find(s=>s.objectId===objectId);return {objectId,routeRowSHA256:await hashJSON(r),contextSHA256:s.contextSHA256,geometrySource:S,insulationM,insulationSource:S};};
+ const x={routeInput:p.routeInput,penetration:{inventories:p.inventories},clearance:{checks:[{checkId:'RISER-PAIR',kind:'pipe-pipe',confirmed:true,source:S,pipes:[await basis('UP-V',.015),await basis('L01-PIPE1',.015)],requiredClearanceM:.1},{checkId:'INDEPENDENT-PAIR',kind:'pipe-pipe',confirmed:true,source:S,pipes:[await basis('L02-PIPE0',.01),await basis('L02-PIPE1',.01)],requiredClearanceM:.1}]},condensate:{densityKgM3:1000,densitySource:S,topology,bindings:await Promise.all(fresh.rooms.map(async r=>({spaceId:r.spaceId,objectId:r.thermalTerminal.placement.objectId,roomDependencySHA256:r.dependencySHA256,nodeId:r.levelId+'-J',confirmed:true,connectionSource:S,connectionSHA256:await terminalCondensateConnectionSHA256(o.project,topology,r.levelId+'-J'),designCondensateKgS:.00012,rateSource:S}))),backgroundInflows:topology.nodes.map(n=>({nodeId:n.nodeId,flowM3s:0,source:S})),hydraulics:topology.pipes.map(p=>({objectId:p.objectId,manningN:.013,roughnessSource:S,maxFillRatio:.5,fillLimitSource:S}))}};
+ const a=await installation(x),d=installationReport(a,'condensate'),pen=installationReport(a,'penetration'),clr=installationReport(a,'clearance');
+ assert.equal(installationReport(a,'pipe-route').coverage.candidateRoutes,4);assert.equal(d.coverage.calculatedRooms,2);assert.equal(pen.coverage.declaredClearRoutes,1);assert.equal(clr.coverage.clearChecks,2);
+ assert.equal(a.manifest.insulationReconciliation.coverage.matchingPipes,1);assert.equal(a.manifest.sections.find(s=>s.section==='water').status,'not-requested');assert.equal(a.manifest.readyForConstruction,false);
+ near(pen.rows[0].crossings[0].bestInstallationMarginM,(.12-.09)/2);near(clr.rows[0].calculation.marginM,.2-.07-.1);
+ const q=.00012/1000,cap=Math.PI*.028**2/8*(.028/4)**(2/3)*Math.sqrt(.02)/.013;
+ assert.ok(Math.abs(d.drainage.ledgers[0].totalOutletM3s-2*q)<1e-15);assert.ok(Math.abs(d.drainage.ledgers[0].globalDemandResidualM3s)<1e-15);
+ const batch=d.drainage.batch.conditions[0],drains=batch.rows.filter(r=>r.service==='gravity'),other=batch.rows.filter(r=>r.service===null);
+ assert.equal(drains.length,2);for(const r of drains){assert.equal(r.status,'solved');assert.ok(Math.abs(r.capacityM3s-cap)<1e-12);}
+ assert.equal(other.length,6);assert.ok(other.every(r=>r.status==='blocked-service'&&r.capacityM3s===null));
+ const hc=a.manifest.sections.find(s=>s.section==='condensate').hydraulicCoverage[0];assert.equal(hc.coverage.calculated,2);assert.equal(hc.coverage.unknownService,6);assert.deepEqual(hc.unknownServicePipeIds,other.map(r=>r.objectId));assert.deepEqual(hc.blockedPipeIds,hc.unknownServicePipeIds);
+ for(const name of ['condensate-pipes.csv','condensate-levels.csv'])assert.ok(a.files.some(f=>f.name.endsWith('/'+name)&&f.content.includes('blocked')));
+ for(const f of a.manifest.files){const content=a.files.find(v=>v.name===f.name).content;assert.equal(Buffer.byteLength(content),f.bytes);assert.equal(installationHash('sha256').update(content).digest('hex'),f.sha256);}
+ await verifyInstallation(x,a);
+ const changed=structuredClone(x),co=changed.routeInput.openingInput;co.project=normalizeBuildingProject(applyAuthoringCommands(co.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]));co.expectedProjectSHA256=await hashJSON(co.project);co.sourceRevision='public-cooling-archive-2';
+ const b=await installation(changed),bd=installationReport(b,'condensate'),bp=installationReport(b,'penetration'),bc=installationReport(b,'clearance');
+ assert.equal(installationReport(b,'pipe-route').coverage.candidateRoutes,2);assert.equal(bd.coverage.calculatedRooms,1);assert.equal(bd.drainage.ledgers[0].pipes[0].designDemandM3s,null);assert.equal(bp.coverage.declaredClearRoutes,0);assert.equal(bc.coverage.clearChecks,1);
+ assert.deepEqual(bd.rows[1],d.rows[1]);assert.deepEqual(bp.rows.slice(2),pen.rows.slice(2));assert.deepEqual(bc.rows[1],clr.rows[1]);await assert.rejects(verifyInstallation(changed,a),/stale/);
+ const current=await buildRoomOpeningDelivery(co);for(const r of changed.routeInput.routes.slice(0,2))r.roomDependencySHA256=current.rooms[0].dependencySHA256;changed.condensate.bindings[0].roomDependencySHA256=current.rooms[0].dependencySHA256;
+ const rr=await solve(changed.routeInput);for(const i of changed.penetration.inventories.slice(0,2))i.routeRowSHA256=await hashJSON(rr.rows.find(r=>r.spaceId===i.spaceId&&r.role===i.role));
+ for(const v of changed.clearance.checks[0].pipes)v.routeRowSHA256=await hashJSON(rr.rows.find(r=>r.segments.some(s=>s.objectId===v.objectId)));
+ const c=await installation(changed),cd=installationReport(c,'condensate');assert.equal(installationReport(c,'pipe-route').coverage.candidateRoutes,4);assert.equal(installationReport(c,'penetration').coverage.declaredClearRoutes,1);assert.equal(installationReport(c,'clearance').coverage.clearChecks,2);assert.equal(cd.coverage.calculatedRooms,2);assert.deepEqual(cd.rows[1],d.rows[1]);await verifyInstallation(changed,c);
+ const unknown=structuredClone(x);unknown.condensate.bindings[0].confirmed=false;const ud=installationReport(await installation(unknown),'condensate');assert.equal(ud.rows[0].designFlowM3s,null);assert.equal(ud.drainage.ledgers[0].pipes[0].designDemandM3s,null);
+ const zero=structuredClone(x);zero.condensate.bindings[0].designCondensateKgS=0;const zd=installationReport(await installation(zero),'condensate');assert.equal(zd.rows[0].designFlowM3s,0);assert.equal(zd.rows[0].status,'insufficient-design-rate');assert.equal(zd.drainage.ledgers[0].pipes[0].designDemandM3s,null);
+ console.log('cooling installation archive',JSON.stringify({files:a.files.length,manifestBytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),hashes:a.manifest.files.length,route:[4,2,4],crossings:[1,0,1],clearance:[2,1,2],condensate:[d.coverage.calculatedRooms,bd.coverage.calculatedRooms,cd.coverage.calculatedRooms],outletM3s:d.drainage.ledgers[0].totalOutletM3s,residualM3s:d.drainage.ledgers[0].globalDemandResidualM3s,capacityM3s:cap,hydraulicCoverage:hc.coverage,unknownServicePipeIds:hc.unknownServicePipeIds,crossingMarginM:pen.rows[0].crossings[0].bestInstallationMarginM,clearanceMarginM:clr.rows[0].calculation.marginM,unknown:ud.rows[0].designFlowM3s,zero:zd.rows[0].status}));
+});

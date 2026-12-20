@@ -1,0 +1,122 @@
+{
+  "schema": "tensorarchitect.synthetic-installation-replay-evidence/1",
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Independent public synthetic cooling fixture, no real project inputs or acceptance.",
+  "main": "74abf98dcd423707d15b728883552d34d567079a",
+  "parent": "b98aa9cccc24b072c04e2a421dba8583a0e8567e",
+  "priorCI": {
+    "run": 50654627764,
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 17377959299,
+    "sha256": "8f8c94e9207920d26c2bcfb4e00237b1062e5e1ddcfb102230f401768a1d8dd6",
+    "installationSourceBeforeBlob": "ec7f5868c6c35fb3249cfebd1c2462a9c38fd91c"
+  },
+  "sourceAfterBlob": "17cbc4308b34bb11685dc6eb5f2854bd866b3723",
+  "testAppendBlob": "2d053871885bc27695509162e5825f8737fc1e18",
+  "testAfterBlob": "fcc99ccbac7300c0b85988e6d6a16f1cea311ae8",
+  "reproduce": "node --test --test-name-pattern='installation cooling archive' tests/hvac/room-terminal-pipe-route.test.mjs",
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "scope": "Isolated harness copied from existing fixture helpers and appended test, actual workbench production modules; not complete native suite or exact new CI.",
+    "firstFailure": {
+      "tests": 1,
+      "passed": 0,
+      "error": "Expected 'solved', got 'blocked-service'",
+      "explanation": "All eight plumbing-category pipe rows were mistakenly expected to be solved. Six non-drain route pipes have no sourced drainage service classification; the existing kernel correctly leaves these rows blocked and computes the two explicitly gravity pipes. Retain the six in coverage; add explicit hydraulic coverage to manifest and reuse existing batch CSV exports. No inference or threshold changes."
+    },
+    "secondRun": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "testDurationMs": 570.873718,
+      "totalDurationMs": 697.841186
+    }
+  },
+  "inputs": {
+    "unitSystem": "SI",
+    "pipeOuterDiameterM": 0.032,
+    "pipeWallThicknessM": 0.002,
+    "slope": 0.02,
+    "manningN": 0.013,
+    "fillLimit": 0.5,
+    "designCondensateKgSPerTerminal": 0.00012,
+    "densityKgM3": 1000,
+    "crossingOpeningM": 0.12,
+    "pipeInsulationM": 0.015,
+    "radialAllowanceM": 0.01,
+    "clearanceRequiredM": 0.1
+  },
+  "results": {
+    "files": 13,
+    "manifestBytes": 89485,
+    "independentFileHashesVerified": 12,
+    "route": [
+      4,
+      2,
+      4
+    ],
+    "crossings": [
+      1,
+      0,
+      1
+    ],
+    "clearance": [
+      2,
+      1,
+      2
+    ],
+    "condensate": [
+      2,
+      1,
+      2
+    ],
+    "outletM3s": 2.4000000000000003e-7,
+    "residualM3s": 0,
+    "capacityM3s": 0.00012255930435750172,
+    "hydraulicCoverage": {
+      "expectedPipeObjects": 8,
+      "declaredGravity": 2,
+      "excludedOther": 0,
+      "unknownService": 6,
+      "calculated": 2,
+      "capacityExceeded": 0,
+      "blocked": 6
+    },
+    "unknownServicePipeIds": [
+      "L01-PIPE0",
+      "L01-PIPE1",
+      "L02-PIPE0",
+      "L02-PIPE1",
+      "UP-V",
+      "UP-H"
+    ],
+    "crossingMarginM": 0.014999999999997016,
+    "clearanceMarginM": 0.030000000000001054,
+    "unknown": null,
+    "zero": "insufficient-design-rate",
+    "unaffectedRowsEqual": true,
+    "oldArchiveRejected": true
+  },
+  "newFiles": [
+    "room-coordination/terminal-installation/condensate-pipes.csv",
+    "room-coordination/terminal-installation/condensate-levels.csv"
+  ],
+  "handoff": "Existing buildRoomTerminalInstallationDelivery / verifyRoomTerminalInstallationDelivery, same inputs. manifest.sections condensate hydraulicCoverage per condition includes actual coverage, unknownServicePipeIds, blockedPipeIds, capacityExceededPipeIds; null when no hydraulic batch. Preserve unknowns and partial coverage. No shared registration changed. Integration owner must replay current model and append files only after exact CI.",
+  "limitations": [
+    "No automatic classification of non-gravity pipes; the six unknown services need explicit classification or supported source-based scope contract. Not full network or real installation.",
+    "Heating water not requested in this cooling fixture; electrical #545 remains separate; no new natural ventilation assertion here; integration follow-up 7891674023 must be preserved.",
+    "No trap, pump, vent, backwater, installed port verification, approved drawings or project acceptance.",
+    "Git DNS failed, artifact source used. No shared path, merge or deployment."
+  ]
+}
