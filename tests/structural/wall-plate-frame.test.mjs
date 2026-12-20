@@ -465,19 +465,19 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  const packet={review,conditions,geometrySources:sources,
    rcReview:{expectedCombinationResultSHA256:coupled.combinationResultSHA256,members:members.slice(0,1)}};
  const bookReport=await buildBuildingReview(workspace,packet);
- const book=bookReport.calculationBook.rcBook;
- assert.equal(book.combinationResultSHA256,coupled.combinationResultSHA256);
- assert.deepEqual(book.replay.members[0].actions,replay.members[0].actions);
- assert.equal(book.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,1);
- assert.equal(book.coverage.filter(o=>o.status==='missing-section-mapping').length,15);
- assert.ok(book.coverage.some(o=>o.status==='outside-frame-rc-scope'));
- assert.equal(book.coverage.length,bookReport.structuralObjects.filter(o=>o.phase!=='demolished').length);
- assert.equal(book.actionsCSV.trimEnd().split('\r\n').length,5);
- assert.equal(book.coverageCSV.trimEnd().split('\r\n').length,book.coverage.length+1);
- const {rcBookSHA256,...bookPayload}=book;
+ const buildingRcBook=bookReport.calculationBook.rcBook;
+ assert.equal(buildingRcBook.combinationResultSHA256,coupled.combinationResultSHA256);
+ assert.deepEqual(buildingRcBook.replay.members[0].actions,replay.members[0].actions);
+ assert.equal(buildingRcBook.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,1);
+ assert.equal(buildingRcBook.coverage.filter(o=>o.status==='missing-section-mapping').length,15);
+ assert.ok(buildingRcBook.coverage.some(o=>o.status==='outside-frame-rc-scope'));
+ assert.equal(buildingRcBook.coverage.length,bookReport.structuralObjects.filter(o=>o.phase!=='demolished').length);
+ assert.equal(buildingRcBook.actionsCSV.trimEnd().split('\r\n').length,5);
+ assert.equal(buildingRcBook.coverageCSV.trimEnd().split('\r\n').length,buildingRcBook.coverage.length+1);
+ const {rcBookSHA256,...bookPayload}=buildingRcBook;
  assert.equal(rcBookSHA256,await hashJSON(bookPayload));
- assert.equal(book.quantityRelease,false);
- assert.equal(book.regulatoryComplianceChecked,false);
+ assert.equal(buildingRcBook.quantityRelease,false);
+ assert.equal(buildingRcBook.regulatoryComplianceChecked,false);
  await assert.rejects(()=>buildBuildingReview(workspace,{...packet,rcReview:{...packet.rcReview,expectedCombinationResultSHA256:'0'.repeat(64)}}),/Stale or absent building RC/);
  await assert.rejects(()=>buildBuildingReview(workspace,{rcReview:packet.rcReview}),/requires current coupled solve/);
  // Reuse the same actual BIM and RC replay rather than re-creating a solver fixture.
