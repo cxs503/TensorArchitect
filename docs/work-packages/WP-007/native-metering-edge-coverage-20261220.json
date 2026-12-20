@@ -71,5 +71,18 @@
     "priorFailure": "50605766032 platform-plan job 156150611850 rejected six structural paths relative to older event base; verify skipped; #534 and #537 earlier same-class failures retained.",
     "sourceBlob": "61120c701624a382b61b76d040ba2843bdbb2d05",
     "testBlob": "6d33be04414e55d534f208504f7fd8fddb1adbe6"
+  },
+  "combinedMandatory20261220": {
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "previousHead": "e033a830d2af0322d8da84668ecc1745d5521722",
+    "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7887975815",
+    "previousCI": [
+      50628307209,
+      50628345032,
+      50628375274
+    ],
+    "change": "With actual native INSERT reader merged, require positive native replay in the normal suite; simulate absent dependency only in a separate negative assertion in the same test. No geometry or quantity thresholds changed.",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py",
+    "status": "Fresh exact combined CI required; no new local execution claimed."
   }
 }

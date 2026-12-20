@@ -1,9 +1,9 @@
 import hashlib
 import importlib.util
-import os
 from pathlib import Path
 import tempfile
 import unittest
+import unittest.mock
 
 import ezdxf
 
@@ -240,12 +240,13 @@ class NativeMetering(unittest.TestCase):
                                coverage_sources={'wall':[direct.dxf.handle]},
                                insert_coverage=selection,level='L',frame='F')
         reader = ROOT/'scripts/project-acceptance/review-native-insert-witnesses.py'
-        if not reader.is_file():
-            self.assertNotEqual(os.environ.get('REQUIRE_NATIVE_INSERT_COVERAGE'),'1',
-                                'combined validation requires the actual #539 reader')
+        self.assertTrue(reader.is_file(), 'combined validation requires the merged native INSERT reader')
+        # Keep the missing-dependency negative without allowing the positive replay to be skipped.
+        original_is_file = Path.is_file
+        with unittest.mock.patch.object(Path, 'is_file',
+                                        lambda path: False if path == reader else original_is_file(path)):
             with self.assertRaisesRegex(ValueError,'dependency unavailable'):
                 run(base,pin)
-            return  # Standalone branch verifies dependency refusal; not combined acceptance.
         old = run(base,pin)
         a = old['edgeCoverage']['profiles'][self.inner]
         self.assertAlmostEqual(a['coveredM'],2.)
