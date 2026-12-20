@@ -374,7 +374,7 @@ test('conceptual ventilation remains traceable but grants no operative area or l
  assert.equal(av.effectiveOpeningAreaM2,null);assert.equal(av.naturalFlowM3S,null);assert.equal(av.outdoorAirCreditM3S,null);assert.equal(av.thermalLoadCreditW,null);
  assert.equal(a.rooms[0].thermalTerminal.loadScope,'base-room-load-only');
  v.confirmed=true;
- v.directExchange={confirmed:true,source:S,conditionId:v.conditionId,period:v.period,basis:'untreated-direct-room-exchange-not-in-other-loads',dryAirKgS:.05,outdoorRelativeHumidity:.7,pressurePa:101325,windows:[{openingId:'L01-G',widthM:2,heightM:1.5,effectiveOpeningAreaM2:.6}]};
+ v.directExchange={confirmed:true,source:S,conditionId:v.conditionId,period:v.period,basis:'untreated-direct-room-exchange-not-in-other-loads',dryAirKgS:.05,outdoorRelativeHumidity:.7,pressurePa:101325,indoorC:x.rooms[0].design.temperatureC,outdoorC:x.condition.outdoorC,indoorRelativeHumidity:x.rooms[0].design.relativeHumidity,windows:[{openingId:'L01-G',widthM:2,heightM:1.5,effectiveOpeningAreaM2:.6}]};
  const b=await openingDelivery(x),r=b.rooms[0],q=r.ventilation.directExchange;
  const w=(T,RH)=>{const p=RH*610.94*Math.exp(17.625*T/(243.04+T));return .621945*p/(101325-p);};
  const wo=w(x.condition.outdoorC,.7),wi=w(x.rooms[0].design.temperatureC,x.rooms[0].design.relativeHumidity);
@@ -383,6 +383,17 @@ test('conceptual ventilation remains traceable but grants no operative area or l
  near(r.thermalTerminal.sensibleDemandW,1475+s);near(r.thermalTerminal.moistureDemandKgS,Math.max(0,.00008+m));
  near(r.sensibleW,1475);assert.equal(r.thermalTerminal.loadScope,'base-plus-explicit-direct-outdoor-exchange');
  assert.deepEqual(a.rooms[1],b.rooms[1]);assert.ok(b.equipmentCSV.includes('base-plus-explicit-direct-outdoor-exchange'));assert.ok(b.sheets[0].systemSVG.includes('Direct outdoor exchange'));await verifyOpening(x,b);
+ const raw=createDesignProduction({project:x.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:x.project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=x.rooms.map(r=>r.spaceId);schedule.objectIds=x.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+ const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=x;
+ const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+ const f=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content;
+ near(JSON.parse(f('mechanical.json')).rooms[0].thermalTerminal.sensibleDemandW,1475+s);assert.ok(f('equipment.csv').includes('base-plus-explicit-direct-outdoor-exchange'));assert.ok(f('room-1/system.svg').includes('Direct outdoor exchange'));
+ const files=archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));
+ for(const item of files)assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+ console.log('direct exchange room archive',JSON.stringify({baseW:r.sensibleW,exchangeW:q.sensibleW,moistureKgS:q.moistureKgS,terminalW:r.thermalTerminal.sensibleDemandW,energyResidualW:q.energyResidualW,files:files.length}));
+ const climate=structuredClone(x);climate.condition.outdoorC+=1;const changedClimate=await openingDelivery(climate);
+ assert.equal(changedClimate.rooms[0].ventilation.directExchange.status,'blocked');assert.ok(changedClimate.rooms[0].issues.some(i=>i.code==='stale-or-missing-exchange-temperature-humidity'));assert.equal(changedClimate.rooms[0].thermalTerminal.sensibleDemandW,null);
  const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
  const next={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-2'};
  Object.assign(next.rooms[0].ventilation.windows[0].geometry,{widthM:3,clearAreaM2:1.8});
