@@ -91,6 +91,16 @@ class NativeMetering(unittest.TestCase):
         with self.assertRaises(ValueError): gate.review(self.path,self.pin,[self.other],[self.inner,self.ret])
         with self.assertRaises(ValueError): gate.review(self.path,self.pin,[self.label],[self.inner,self.bad])
 
+    def test_frame_and_hidden_witness(self):
+        r = gate.review(self.path,self.pin,[self.label],[self.inner,self.frame])
+        self.assertEqual(r["profileDifference"]["state"],"multiple-texts-review")
+        self.assertIn(self.other,r["profileDifference"]["competingTextHandles"])
+        self.assertFalse(r["quantityEligible"])
+        d = ezdxf.readfile(self.path)
+        d.entitydb[self.return_line].dxf.invisible = 1
+        p = self.path.with_name("hidden.dxf"); d.saveas(p)
+        with self.assertRaises(ValueError): self.run_review(p,self.digest(p))
+
     def test_reject_unknown_units(self):
         d = ezdxf.readfile(self.path); d.units=0
         p = self.path.with_name('unknown.dxf'); d.saveas(p)
