@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import io
+import importlib.util
 import json
 import math
 from pathlib import Path
@@ -156,8 +157,64 @@ def offset(reference, other):
             "state":"finite-parallel-witness" if parallel and overlap > EPS else "unresolved"}
 
 
-def edge_coverage(points, spans, sources):
-    """Finite collinear LINE witnesses only; intervals are distances along directed edges."""
+def replay_insert_coverage(path, expected, selections, level, frame):
+    """Replay selected native INSERT children; never accept caller-supplied coordinates."""
+    need(isinstance(selections, (list, tuple)) and 0 < len(selections) <= 256,
+         'invalid INSERT coverage selections')
+    need(all(isinstance(v, str) and v.strip() for v in (level, frame)),
+         'explicit INSERT coverage level/frame required')
+    selected = {}
+    handles = []
+    for entry in selections:
+        need(isinstance(entry, (list, tuple)) and len(entry) == 4 and
+             all(isinstance(v, str) and v for v in entry), 'invalid INSERT coverage selection')
+        role, parent, child, index = entry
+        need(role in ('wall', 'column', 'opening', 'frame') and index in {str(i) for i in range(2048)},
+             'invalid INSERT coverage role/index')
+        sid = f'{parent}/{child}:{index}'
+        need(sid not in selected, 'duplicate INSERT coverage selection')
+        selected[sid] = (role, parent, child, int(index))
+        if parent not in handles:
+            handles.append(parent)
+    reader = Path(__file__).with_name('review-native-insert-witnesses.py')
+    need(reader.is_file(), 'native INSERT coverage dependency unavailable')
+    spec = importlib.util.spec_from_file_location('native_insert_coverage_reader', reader)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    # Metering rings use unshifted source WCS metres. No caller translation is applied.
+    native = mod.review(path, expected, handles, level, frame, [0., 0.])
+    need(native['sourceSHA256'] == expected and native['units'] == 'm' and
+         native['offsetM'] == [0., 0.] and native['levelId'] == level and native['frameId'] == frame and
+         native['candidateOnly'] is True and native['quantityEligible'] is False,
+         'INSERT replay identity mismatch')
+    records = {r['insertHandle']: r for r in native['records']}
+    spans, roles, provenance, evidence = {}, {}, {}, []
+    for sid, (role, parent, child, index) in selected.items():
+        record = records[parent]
+        seg = next((s for s in record['segments'] if s['derivedId'] == sid and
+                    s['handlePath'] == [parent, child] and s['segmentIndex'] == index), None)
+        item = {'derivedId': sid, 'handlePath': [parent, child], 'segmentIndex': index,
+                'role': role, 'parentState': record['state'], 'state': 'unresolved',
+                'parentExcluded': record['excluded'], 'quantityEligible': False}
+        evidence.append(item)
+        if seg is None or record['state'] != 'candidate-only':
+            item['reason'] = 'missing eligible segment or unresolved parent'
+            continue
+        endpoints = seg['endpointsM']
+        item.update(state='candidate-only', endpointsM=endpoints)
+        spans[sid] = endpoints
+        roles.setdefault(role, []).append(sid)
+        provenance[sid] = {'sourceType': 'INSERT-child', 'handlePath': [parent, child],
+                           'segmentIndex': index}
+    return spans, roles, provenance, {'sourceSHA256': expected, 'levelId': level, 'frameId': frame,
+                                       'frameStatus': native['frameStatus'], 'offsetM': [0., 0.],
+                                       'selections': evidence, 'candidateOnly': True,
+                                       'quantityEligible': False}
+
+
+def edge_coverage(points, spans, sources, witness_provenance=None):
+    """Finite collinear witnesses only; intervals are distances along directed edges."""
+    witness_provenance = witness_provenance or {}
     def union(intervals):
         out = []
         for lo, hi in sorted(intervals):
@@ -188,7 +245,7 @@ def edge_coverage(points, spans, sources):
                 if hi <= lo:
                     continue
                 hits.append({"handle":h,"role":role,"intervalM":[lo,hi],
-                             "signedEndpointOffsetsM":[p,q]})
+                             "signedEndpointOffsetsM":[p,q], **witness_provenance.get(h,{})})
         all_intervals = union([h['intervalM'] for h in hits])
         gaps = []
         cursor = 0.
@@ -211,7 +268,8 @@ def edge_coverage(points, spans, sources):
             "candidateOnly":True,"quantityEligible":False}
 
 
-def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None):
+def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None,
+           insert_coverage=None, level=None, frame=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES+1)
     need(len(raw) <= MAX_BYTES and hashlib.sha256(raw).hexdigest() == expected, "source pin or size mismatch")
@@ -306,21 +364,36 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
     else:
         need(not witnesses, "reference required")
     coverage = None
-    if coverage_sources is not None:
+    if coverage_sources is not None or insert_coverage is not None:
         need(profiles is not None, "coverage requires selected profiles")
-        need(isinstance(coverage_sources, dict) and
-             set(coverage_sources) <= {'wall','column','opening','frame'}, "invalid coverage roles")
+        direct = {} if coverage_sources is None else coverage_sources
+        need(isinstance(direct, dict) and
+             set(direct) <= {'wall','column','opening','frame'}, "invalid coverage roles")
         need(all(isinstance(hs, (list,tuple)) and all(isinstance(h,str) for h in hs)
-                 for hs in coverage_sources.values()), "invalid coverage handles")
-        chosen = [h for hs in coverage_sources.values() for h in hs]
-        need(0 < len(chosen) <= 256 and len(set(chosen)) == len(chosen) and
-             all(h in spans for h in chosen), "missing, duplicated or ineligible coverage LINE")
-        coverage = {"sources":coverage_sources,"toleranceM":EPS,
-                    "profiles":{h:edge_coverage(rings[h]['verticesM'],spans,coverage_sources) for h in profiles},
-                    "scope":"explicit role labels; direct finite LINE only, not wall or finish approval"}
+                 for hs in direct.values()), "invalid coverage handles")
+        chosen = [h for hs in direct.values() for h in hs]
+        need(insert_coverage is None or isinstance(insert_coverage, (list,tuple)), "invalid INSERT coverage selections")
+        need(0 < len(chosen) + len(insert_coverage or []) <= 256 and len(set(chosen)) == len(chosen) and
+             all(h in spans for h in chosen), "missing, duplicated or ineligible coverage LINE or selection budget")
+        resolved = {role:list(hs) for role,hs in direct.items()}
+        provenance, receipt = {}, None
+        if insert_coverage is not None:
+            inserted, roles, provenance, receipt = replay_insert_coverage(
+                path, expected, insert_coverage, level, frame)
+            spans.update(inserted)
+            for role, hs in roles.items():
+                resolved.setdefault(role, []).extend(hs)
+        coverage = {"sources":direct,"toleranceM":EPS,
+                    "profiles":{h:edge_coverage(rings[h]['verticesM'],spans,resolved,provenance) for h in profiles},
+                    "scope":"explicit role labels; finite LINE and selected replayed INSERT children, not wall or finish approval"}
+        if receipt is not None:
+            coverage.update(insertWitnesses=receipt, resolvedSources=resolved,
+                            state='unresolved' if any(v['state']=='unresolved' for v in receipt['selections']) else 'candidate-only')
+    elif level is not None or frame is not None:
+        raise ValueError("INSERT coverage selection required for level/frame")
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
-            "edgeCoverage":coverage,"excluded":excluded,"scope":"direct modelspace only; no blocks, curves, hatch, region, holes or area-label inference",
+            "edgeCoverage":coverage,"excluded":excluded,"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
 
 
@@ -330,10 +403,12 @@ def main():
     p.add_argument('--profiles',nargs=2); p.add_argument('--reference'); p.add_argument('--witness',action='append',default=[])
     for role in ('wall','column','opening','frame'):
         p.add_argument('--coverage-'+role, action='append')
+    p.add_argument('--coverage-insert', nargs=4, action='append', metavar=('ROLE','INSERT','CHILD','INDEX'))
+    p.add_argument('--level'); p.add_argument('--frame')
     a=p.parse_args()
     coverage = {role:getattr(a,'coverage_'+role) for role in ('wall','column','opening','frame')
                 if getattr(a,'coverage_'+role) is not None}
-    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None),ensure_ascii=False,allow_nan=False))
+    print(json.dumps(review(a.source,a.sha256,a.label,a.profiles,a.reference,a.witness,coverage or None,a.coverage_insert,a.level,a.frame),ensure_ascii=False,allow_nan=False))
 
 
 if __name__=='__main__':

@@ -50,5 +50,26 @@
     "scope": "No holes, self-intersections or curved rings; candidate-only; no quantity/price approval. Integration owner binds source/frame/level to roomCoordination.",
     "sourceBlob": "5817da3063c6d44b0e7d2b0665edfa9395976c82",
     "testBlob": "b1dedb258bc30ca13fa7c140dd5366a8b7b185d7"
+  },
+  "insertCoverageFollowup": {
+    "date": "2026-12-20",
+    "claim": 7884701820,
+    "currentMain": "0f99cde3d54a7f5c180823426ce7607dd6344c43",
+    "parent": "6f9d4601c9415bef794619054ee076857f9b9f3b",
+    "dependency": {
+      "pr": 539,
+      "head": "fa4cc05a2189d0dda105008ea60b0ad7e104cb55",
+      "readerBlob": "4294835e4dc2aff83d8a401f066557654ede99b9"
+    },
+    "helperBlob": "1caf3c144137dabfff71d59646f84e84199bfbc0",
+    "helperBlobNote": "Exact concatenated replay_insert_coverage and edge_coverage functions (including one trailing separator newline) independently hash-matched to locally executed helper.",
+    "entry": "python scripts/project-acceptance/review-native-metering.py SOURCE.dxf SHA256 --label TEXT --profiles INNER RETURN --coverage-wall LINE --coverage-insert frame INSERT_HANDLE CHILD_HANDLE 0 --level L --frame F",
+    "scope": "Explicit selected native INSERT child role/handle/index. Same pin, unshifted source WCS metres; level/frame caller-supplied and unconfirmed. No provided coordinates, inferred near-line, area fitting, confirmed quantities or prices. Unresolved parent or missing child not counted; retain actual parent exclusions and provenance. Separate and combined coverage unions.",
+    "local": "Actual ezdxf 1.4.4 original DXF save/read and isolated edit/save/read using exact #539 reader (Git blob verified) and new replay/edge functions (helper blob verified). Wall 1.5 m, overlapping frame 1->1.5 m, union 2->2.5 m; perimeter 14 m, gap 12->11.5 m, other edges and original unchanged. Missing child/partial parent yield 1.5 m direct-only; stale digest, duplicate selection, invalid role and missing dependency rejected. First local test assertion accessed handlePath on a direct witness, KeyError; corrected assertion to look for actual derived witness and reran successfully. Full metering entry, newly committed full regression, plan not run locally (git ls-remote DNS 128).",
+    "combinedCommand": "REQUIRE_NATIVE_INSERT_COVERAGE=1 python -m unittest discover -s tests/project-acceptance -p test_dxf_native_metering.py -v",
+    "registration": "Existing discovery checks missing dependency refusal on standalone branch; explicit combined command requires real #539 file and full native entry. Integration owner alone selects exact combined tree and binds model/roomCoordination. No shared edits.",
+    "priorFailure": "50605766032 platform-plan job 156150611850 rejected six structural paths relative to older event base; verify skipped; #534 and #537 earlier same-class failures retained.",
+    "sourceBlob": "61120c701624a382b61b76d040ba2843bdbb2d05",
+    "testBlob": "6d33be04414e55d534f208504f7fd8fddb1adbe6"
   }
 }

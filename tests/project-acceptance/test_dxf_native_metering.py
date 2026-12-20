@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -224,5 +225,61 @@ class NativeMetering(unittest.TestCase):
                         total += area
                     self.assertAlmostEqual(total,out[role+'AreaM2'])
                 self.assertFalse(out['quantityEligible'])
+
+    def test_insert_coverage_replay_and_revision(self):
+        d = ezdxf.readfile(self.path)
+        block = d.blocks.new('PUBLIC_TEST'); block.units = 4
+        child = block.add_line((0,0),(1000,0))
+        ins = d.modelspace().add_blockref(block.name,(1000,0))
+        direct = d.modelspace().add_line((0,0),(1500,0))
+        base = self.path.with_name('insert-coverage.dxf'); d.saveas(base)
+        pin = self.digest(base)
+        selected = [('frame',ins.dxf.handle,child.dxf.handle,'0')]
+        def run(file,digest,selection=selected):
+            return gate.review(file,digest,[self.label],[self.inner,self.ret],
+                               coverage_sources={'wall':[direct.dxf.handle]},
+                               insert_coverage=selection,level='L',frame='F')
+        reader = ROOT/'scripts/project-acceptance/review-native-insert-witnesses.py'
+        if not reader.is_file():
+            self.assertNotEqual(os.environ.get('REQUIRE_NATIVE_INSERT_COVERAGE'),'1',
+                                'combined validation requires the actual #539 reader')
+            with self.assertRaisesRegex(ValueError,'dependency unavailable'):
+                run(base,pin)
+            return  # Standalone branch verifies dependency refusal; not combined acceptance.
+        old = run(base,pin)
+        a = old['edgeCoverage']['profiles'][self.inner]
+        self.assertAlmostEqual(a['coveredM'],2.)
+        self.assertAlmostEqual(a['uncoveredM'],12.)
+        self.assertAlmostEqual(a['edges'][0]['byEvidence']['wallColumn']['coveredM'],1.5)
+        self.assertAlmostEqual(a['edges'][0]['byEvidence']['openingFrame']['coveredM'],1.)
+        self.assertTrue(any(w.get('handlePath')==[ins.dxf.handle,child.dxf.handle]
+                            for w in a['edges'][0]['witnesses']))
+        self.assertEqual(old['edgeCoverage']['insertWitnesses']['offsetM'],[0.,0.])
+        edit = ezdxf.readfile(base); edit.entitydb[ins.dxf.handle].dxf.xscale=1.5
+        rev = self.path.with_name('insert-coverage-revision.dxf'); edit.saveas(rev)
+        new = run(rev,self.digest(rev))
+        b = new['edgeCoverage']['profiles'][self.inner]
+        self.assertAlmostEqual(b['coveredM'],2.5)
+        self.assertAlmostEqual(b['uncoveredM'],11.5)
+        self.assertEqual(a['edges'][1:],b['edges'][1:])
+        self.assertEqual(old['texts'],new['texts'])
+        self.assertEqual(old['profileDifference'],new['profileDifference'])
+        self.assertEqual(self.digest(base),pin)
+        self.assertFalse(new['quantityEligible'])
+        for file,digest,selection in [(rev,pin,selected),(base,pin,selected*2),
+                (base,pin,[('unknown',ins.dxf.handle,child.dxf.handle,'0')])]:
+            with self.assertRaises(ValueError):
+                run(file,digest,selection)
+        missing = run(base,pin,[('frame',ins.dxf.handle,'MISSING','0')])['edgeCoverage']
+        self.assertEqual(missing['state'],'unresolved')
+        self.assertAlmostEqual(missing['profiles'][self.inner]['coveredM'],1.5)
+        edit.blocks['PUBLIC_TEST'].add_arc((0,0),100,0,90)
+        partial = self.path.with_name('insert-coverage-partial.dxf'); edit.saveas(partial)
+        unresolved = run(partial,self.digest(partial))['edgeCoverage']
+        self.assertEqual(unresolved['state'],'unresolved')
+        self.assertAlmostEqual(unresolved['profiles'][self.inner]['coveredM'],1.5)
+        self.assertTrue(unresolved['insertWitnesses']['selections'][0]['parentExcluded'])
+        self.assertFalse(unresolved['insertWitnesses']['quantityEligible'])
+
 
 if __name__=='__main__': unittest.main()
