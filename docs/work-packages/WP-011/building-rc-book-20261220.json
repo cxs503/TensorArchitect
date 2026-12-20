@@ -63,5 +63,22 @@
     "Actual BIM entry integration is an additional native regression awaiting execution."
   ],
   "engineeringApproved": false,
-  "readyForConstruction": false
+  "readyForConstruction": false,
+  "nativeCiCorrection": {
+    "date": "2026-12-20",
+    "failedHead": "70679c0a2c368b8222348503bc33b5e3f7826915",
+    "prRun": 50622872987,
+    "jobId": 156204558461,
+    "artifactId": 17365550091,
+    "artifactEntry": "docs/test-results.tap",
+    "tests": 2730,
+    "passed": 2728,
+    "failed": 2,
+    "rootCause": "Duplicate const book in the same async test scope: wall-plate-frame.test.mjs:664. Both specialist registration bundler and structural-advanced root import failed before executing the structural suite.",
+    "actualCorrection": "Rename only the added RC book local binding and its references to buildingRcBook; preserve the pre-existing cage book and every original assertion, threshold and production module.",
+    "correctedTestCommit": "080fd8350262506ead422f0dc7263b7b1006fa51",
+    "correctedTestBlob": "09c8d39bc8a7c3c8d105405a1d4f6451c0d38043",
+    "verification": "V8 parser of test body after removing static imports (no test execution): original rejects duplicate book; corrected parses successfully. Exact corrected test bytes read back. Native complete CI and structural numeric execution remain pending.",
+    "engineeringApproved": false
+  }
 }
