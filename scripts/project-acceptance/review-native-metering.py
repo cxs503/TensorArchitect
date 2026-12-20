@@ -95,6 +95,8 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
     need(not audit.errors and not audit.fixes, "native audit errors or repairs")
     entities = list(doc.modelspace())
     need(len(entities) <= 20000, "entity scope exceeded")
+    raw_rings = [e for e in entities if e.dxftype() == "LWPOLYLINE"]
+    need(len(raw_rings) <= 256 and sum(len(e) for e in raw_rings) <= 8192, "raw ring scan budget exceeded")
     def xy(p):
         x,y,z = (float(k)*scale for k in p)
         need(all(math.isfinite(k) and abs(k)<=1e6 for k in (x,y,z)) and abs(z)<=EPS, "nonplanar or invalid point")
@@ -107,6 +109,7 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
         h = e.dxf.handle
         kind = e.dxftype()
         try:
+            need(kind in ("TEXT", "LWPOLYLINE", "LINE"), "unsupported entity semantics")
             need(visible(e), "hidden entity")
             need(abs(float(e.dxf.get("thickness", 0))) <= EPS/scale, "nonzero thickness")
             normal = e.dxf.get("extrusion", (0,0,1))
@@ -145,7 +148,10 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=()):
         need(len(profiles)==2 and len(set(profiles))==2 and all(h in rings for h in profiles), "two distinct source rings required")
         a,b = (rings[h] for h in profiles)
         need(all(h in a['interiorTextHandles'] and h in b['interiorTextHandles'] for h in labels), "selected label not strictly inside both rings")
+        competing = sorted((set(a["interiorTextHandles"]+b["interiorTextHandles"]+
+                                a["boundaryTextHandles"]+b["boundaryTextHandles"]))-set(labels))
         delta = {"innerHandle":profiles[0],"returnHandle":profiles[1],"areaDeltaM2":b['areaM2']-a['areaM2'],
+                 "competingTextHandles":competing,"state":"multiple-texts-review" if competing or len(labels)>1 else "candidate-only",
                  "perimeterDeltaM":b['perimeterM']-a['perimeterM'],"interpretation":"signed candidate difference; not a Boolean area or approved measurement"}
     offsets = {}
     if reference is not None:
