@@ -1,0 +1,39 @@
+/** WP-012: simultaneous sourced room-side terminal duty screening, not plant sizing. */
+import {plain} from '../production-data.js';
+const label=x=>typeof x==='string'&&!!x.trim()&&x.length<=500&&!/[\x00-\x1f\x7f]/.test(x);
+const num=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
+export function assessThermalTerminal(row,condition,design,raw,placement){
+ const t=plain(raw??{},['confirmed','source','objectId','kind','conditionId','period','indoorC','outdoorC','relativeHumidity','sensibleCapacityW','moistureCapacityKgS','water','coordination'],'thermal terminal');
+ const issues=[],issue=(field,code)=>issues.push({owner:'HVAC',objectId:t.objectId??row.spaceId,field:'thermalTerminal.'+field,code});
+ const kind=['vrf-cooling','radiant-heating'].includes(t.kind)?t.kind:null;
+ if(!kind)issue('kind','missing-or-invalid');
+ const valid=t.confirmed===true&&label(t.source)&&condition.conditionId!=null&&condition.period!=null&&design.temperatureC!=null&&condition.outdoorC!=null&&design.relativeHumidity!=null&&t.conditionId===condition.conditionId&&t.period===condition.period&&t.indoorC===design.temperatureC&&t.outdoorC===condition.outdoorC&&t.relativeHumidity===design.relativeHumidity;
+ if(!valid)issue('source/condition','unconfirmed-or-mismatched-duty');
+ const sensibleDemandW=kind&&row.sensibleW!=null?(kind==='vrf-cooling'?Math.max(0,row.sensibleW):Math.max(0,-row.sensibleW)):null;
+ const moistureDemandKgS=kind==='vrf-cooling'?row.moistureKgS:null;
+ if(sensibleDemandW===null||kind==='vrf-cooling'&&moistureDemandKgS===null)issue('demand','missing-room-load');
+ if(kind==='vrf-cooling'&&row.sensibleW<0||kind==='radiant-heating'&&row.sensibleW>0)issue('kind','opposite-sensible-mode');
+ const read=(v,field,min,max)=>{if(!num(v,min,max)){issue(field,'missing-or-invalid');return null;}return valid?v:null;};
+ const sensibleCapacityW=read(t.sensibleCapacityW,'sensibleCapacityW',0,1e9);
+ const moistureCapacityKgS=kind==='vrf-cooling'?read(t.moistureCapacityKgS,'moistureCapacityKgS',0,100):null;
+ let water=null,availableW=sensibleCapacityW;
+ if(kind==='radiant-heating'){
+  const w=plain(t.water??{},['confirmed','source','supplyC','returnC','cpJKgK','maximumMassFlowKgS','lossW'],'radiant water');
+  const confirmed=w.confirmed===true&&label(w.source)&&valid;
+  if(!confirmed)issue('water.source','unconfirmed');
+  const supply=read(w.supplyC,'water.supplyC',1,95),ret=read(w.returnC,'water.returnC',1,95),cp=read(w.cpJKgK,'water.cpJKgK',3000,5000),max=read(w.maximumMassFlowKgS,'water.maximumMassFlowKgS',0,1000),loss=read(w.lossW,'water.lossW',0,1e9);
+  const delta=supply!=null&&ret!=null&&supply>ret&&design.temperatureC!=null&&ret>design.temperatureC?supply-ret:null;
+  if(delta===null)issue('water.temperature','missing-or-invalid-heating-order');
+  const ready=confirmed&&[delta,cp,max,loss].every(v=>v!=null);
+  const waterCapacityW=ready?Math.max(0,max*cp*delta-loss):null;
+  const requiredMassFlowKgS=ready&&sensibleDemandW!=null?(sensibleDemandW+loss)/(cp*delta):null;
+  availableW=waterCapacityW!=null&&sensibleCapacityW!=null?Math.min(waterCapacityW,sensibleCapacityW):null;
+  water={source:confirmed?w.source:null,supplyC:confirmed?supply:null,returnC:confirmed?ret:null,cpJKgK:confirmed?cp:null,maximumMassFlowKgS:confirmed?max:null,lossW:confirmed?loss:null,waterCapacityW,requiredMassFlowKgS};
+ }
+ if(!placement)issue('objectId','placement-unverified');
+ const sensibleShortfallW=availableW!=null&&sensibleDemandW!=null?Math.max(0,sensibleDemandW-availableW):null;
+ const moistureShortfallKgS=moistureCapacityKgS!=null&&moistureDemandKgS!=null?Math.max(0,moistureDemandKgS-moistureCapacityKgS):null;
+ if(sensibleShortfallW>0)issue('sensibleCapacityW','insufficient-capacity');
+ if(moistureShortfallKgS>0)issue('moistureCapacityKgS','insufficient-capacity');
+ return {kind,source:valid?t.source:null,placement,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
+}
