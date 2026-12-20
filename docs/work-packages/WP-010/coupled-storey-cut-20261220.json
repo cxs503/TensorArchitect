@@ -3,7 +3,7 @@
   "base": "0f99cde3d54a7f5c180823426ce7607dd6344c43",
   "publicSynthetic": true,
   "method": "Actual existing FE solver in V8 with independently checked SHA256 and JSON/UTF8 shims; independent polygon pressure first moments and cumulative gravity; Node CI pending.",
-  "checks": 6,
+  "checks": 11,
   "metrics": {
     "initial": [
       {
@@ -114,5 +114,33 @@
       }
     ]
   },
-  "limits": "Linear pressure revision only, upper free body at explicit elevations, unsplit objects blocked, not independent stiffness solve, window revision or engineering approval."
+  "limits": "Linear pressure revision only, upper free body at explicit elevations, unsplit objects blocked, not independent stiffness solve, window revision or engineering approval.",
+  "priorRegressionChecks": 30,
+  "blocked": {
+    "blockedElevationM": 1.5,
+    "blocked": [
+      {
+        "objectId": "OBJC0",
+        "analysisId": "C0",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "OBJC1",
+        "analysisId": "C1",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "OBJC3",
+        "analysisId": "C3",
+        "reason": "unsplit-object-crosses-cut"
+      },
+      {
+        "objectId": "WALL0",
+        "analysisId": "W0",
+        "reason": "unsplit-object-crosses-cut"
+      }
+    ],
+    "otherCuts": 4
+  },
+  "reference": "Initial cut transfer Fz 24/18/12/6 kN, Mx 16/12/8/4 kNm, My -24/-18/-12/-6 kNm; revised +2 kN, +2 kNm, -2 kNm at each cut, independent raw load resultants. Mid-height explicitly split one column; other unsplit members/wall block only this cut."
 }
