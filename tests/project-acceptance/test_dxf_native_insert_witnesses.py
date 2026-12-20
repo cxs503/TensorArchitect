@@ -116,5 +116,37 @@ class InsertWitnessTest(unittest.TestCase):
             self.assertEqual(partial['state'],'unresolved')
 
 
+    def test_crlf_binary_xdata_keeps_pin_and_unit_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            q, lf, unknown = (Path(tmp)/name for name in ('crlf.dxf','lf.dxf','unknown.dxf'))
+            d = ezdxf.new('R2018'); d.units = 4
+            d.appids.new('PUBLIC_BINARY')
+            block = d.blocks.new('SYNTH'); block.units = 4
+            child = block.add_line((0,0),(1000,0))
+            child.set_xdata('PUBLIC_BINARY', [(1004,b'\x01\x23\x45')])
+            ins = d.modelspace().add_blockref('SYNTH',(3000,4000))
+            d.saveas(lf)
+            lf.write_bytes(lf.read_bytes().replace(b'\r\n',b'\n'))
+            q.write_bytes(lf.read_bytes().replace(b'\n',b'\r\n'))
+            self.assertIn(b'1004\r\n',q.read_bytes())
+            old = pin(q)
+            def run(path, digest):
+                return mod.review(path,digest,[ins.dxf.handle],'L','F',[0.,0.])
+            cr, other = run(q,old),run(lf,pin(lf))
+            self.assertEqual(cr['records'],other['records'])
+            rec, = cr['records']
+            self.assertEqual(rec['state'],'candidate-only')
+            seg, = rec['segments']
+            self.assertEqual(seg['endpointsM'],[[3.,4.],[4.,4.]])
+            self.assertFalse(cr['quantityEligible'])
+            self.assertEqual(pin(q),old)
+            with self.assertRaisesRegex(ValueError,'source pin'):
+                run(q,pin(lf))
+            d.units=0; d.saveas(unknown)
+            unknown.write_bytes(unknown.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+            with self.assertRaisesRegex(ValueError,'explicit mm/cm/m'):
+                run(unknown,pin(unknown))
+
+
 if __name__ == '__main__':
     unittest.main()
