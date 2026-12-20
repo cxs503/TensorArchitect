@@ -252,3 +252,79 @@ test('source revision and opening dimensions govern batch replay and coordinatio
  assert.equal(q.rooms[0].sensibleW,null);assert.equal(q.rooms[0].walls[0].areaM2,null);
  assert.ok(q.rooms[0].issues.some(i=>i.code==='missing-source-dimensions'));assert.equal(q.rooms[1].status,'candidate');
 });
+
+
+function naturalVentilationFixture(){
+ const basis={confirmed:true,source:S},condition={conditionId:'summer',period:'12:00-13:00 local'};
+ return {...basis,...condition,strategy:'natural',windows:[{openingId:'L01-G',geometry:{...basis,widthM:2,heightM:1.5,operableSashCount:2,clearAreaM2:1.2},operation:{...basis,...condition,openingFraction:.5}}],flow:{...basis,...condition,basis:'single-zone-wind-stack-screening',windSpeedMS:1.2,windEffectiveness:.4,dischargeCoefficient:.6,neutralHeightM:.5}};
+}
+test('natural window evidence drives same-version room sheets and equipment CSV, separate from fan supply',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
+ const a=await openingDelivery(x),v=a.rooms[0].ventilation;
+ const reference=Math.sqrt((.4*.6*1.2)**2+(.6*.6*Math.sqrt(9.80665*10/298.15))**2);
+ near(v.effectiveOpeningAreaM2,.6);near(v.naturalFlowM3S,reference);near(v.minimumOutdoorM3S,.031488);
+ assert.equal(v.operableSashCount,2);assert.equal(v.ventilationVerified,false);assert.equal(a.batchReceipt.conditions[0].coverage.handoffReady,1);
+ assert.equal(a.batchFields.conditions[0].rooms[0].terminalId,null);assert.equal(a.rooms[1].status,'candidate');
+ assert.equal(JSON.parse(a.calculationJSON).rooms[0].ventilation.naturalFlowM3S,v.naturalFlowM3S);
+ for(const sheet of [a.sheets[0].planSVG,a.sheets[0].systemSVG])assert.ok(sheet.includes('Effective 0.6 m²')&&sheet.includes(a.association.inputSHA256));
+ assert.ok(a.equipmentCSV.includes('"natural","2","1.2","0.6"'));await verifyOpening(x,a);
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const z={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-2'};
+ const stale=await openingDelivery(z);assert.equal(stale.rooms[0].ventilation.effectiveOpeningAreaM2,null);
+ assert.ok(stale.rooms[0].issues.some(i=>i.code==='stale-opening-dimensions'));assert.deepEqual(stale.rooms[1],a.rooms[1]);
+ await assert.rejects(verifyOpening(z,a),/stale/);
+ Object.assign(z.rooms[0].ventilation.windows[0].geometry,{widthM:3,clearAreaM2:1.8});
+ const fresh=await openingDelivery(z);near(fresh.rooms[0].ventilation.effectiveOpeningAreaM2,.9);near(fresh.rooms[0].ventilation.naturalFlowM3S,reference*1.5);
+ assert.deepEqual(fresh.rooms[1],a.rooms[1]);assert.notEqual(fresh.equipmentCSV,a.equipmentCSV);
+ assert.notEqual(fresh.sheets[0].systemSVG,a.sheets[0].systemSVG);await verifyOpening(z,fresh);
+ console.log('natural opening revision',JSON.stringify({initial:v.naturalFlowM3S,reference,revised:fresh.rooms[0].ventilation.naturalFlowM3S,stale:stale.rooms[0].ventilation.effectiveOpeningAreaM2,fanHandoffReady:a.batchReceipt.conditions[0].coverage.handoffReady}));
+});
+test('natural opening unknown, fixed, closed, missing weather and mechanical strategy remain distinct',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();const run=async()=>{const y=await openingDelivery(x);return y.rooms[0].ventilation;};
+ const req=x.rooms[0].ventilation;const source=structuredClone(req.windows[0]);
+ req.windows=[];let v=await run();assert.equal(v.operableSashCount,null);assert.equal(v.effectiveOpeningAreaM2,null);assert.equal(v.naturalFlowM3S,null);
+ req.windows=[structuredClone(source)];Object.assign(req.windows[0].geometry,{operableSashCount:0,clearAreaM2:0});delete req.windows[0].operation;
+ v=await run();assert.equal(v.operableSashCount,0);assert.equal(v.effectiveOpeningAreaM2,0);assert.equal(v.naturalFlowM3S,0);
+ req.windows=[structuredClone(source)];req.windows[0].operation.openingFraction=0;
+ v=await run();assert.equal(v.operableSashCount,2);assert.equal(v.effectiveOpeningAreaM2,0);assert.equal(v.naturalFlowM3S,0);
+ req.windows=[structuredClone(source)];req.flow=null;v=await run();near(v.effectiveOpeningAreaM2,.6);assert.equal(v.naturalFlowM3S,null);
+ req.strategy='mechanical';v=await run();assert.equal(v.naturalFlowM3S,null);assert.equal((await openingDelivery(x)).batchReceipt.conditions[0].coverage.handoffReady,2);
+ req.strategy='natural';req.confirmed=false;v=await run();assert.equal(v.strategy,null);assert.equal(v.naturalFlowM3S,null);assert.equal((await openingDelivery(x)).batchReceipt.conditions[0].coverage.handoffReady,1);
+ req.confirmed=true;x.rooms[0].geometry.confirmed=false;v=await run();assert.equal(v.effectiveOpeningAreaM2,null);
+ x.rooms[0].geometry.confirmed=true;req.windows[0].openingId='foreign';await assert.rejects(openingDelivery(x),/foreign or duplicate/);
+});
+
+import {createDesignProduction,createProductionTask,normalizeDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
+import {createHash} from 'node:crypto';
+test('actual roomCoordination archive contains same-revision natural ventilation and rejects mixed inputs',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
+ async function workspace(input){
+  const raw=createDesignProduction({project:input.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:input.project});
+  schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};
+  schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=input.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+  const w=normalizeDesignProduction(raw),{project,...mechanical}=input;
+  const request={expectedWorkspaceSHA256:await hashJSON(w),scheduleTaskId:'schedule',mechanical};
+  return {w,request};
+ }
+ const base=await workspace(x),a=await createProductionDelivery(base.w,{roomCoordination:base.request});
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const revised={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-2'};
+ Object.assign(revised.rooms[0].ventilation.windows[0].geometry,{widthM:3,clearAreaM2:1.8});
+ const next=await workspace(revised),b=await createProductionDelivery(next.w,{roomCoordination:next.request});
+ for(const [d,area] of [[a,.6],[b,.9]]){
+  const f=name=>d.files.find(f=>f.name==='room-coordination/'+name).content;
+  const calc=JSON.parse(f('mechanical.json'));near(calc.rooms[0].ventilation.effectiveOpeningAreaM2,area);
+  assert.equal(calc.association.inputSHA256,d.roomCoordination.mechanicalInputSHA256);
+  assert.equal(calc.association.projectSHA256,d.roomCoordination.projectSHA256);
+  assert.ok(f('equipment.csv').includes('"natural","2"'));
+  assert.ok(f('room-1/system.svg').includes('Effective '+area+' m²'));
+  assert.equal(d.roomCoordination.engineeringApproved,false);
+  for(const item of d.manifest.files.filter(f=>f.name.startsWith('room-coordination/'))){
+   assert.equal(createHash('sha256').update(d.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+  }
+ }
+ assert.notEqual(a.roomCoordination.rooms[0].mechanicalDependencySHA256,b.roomCoordination.rooms[0].mechanicalDependencySHA256);
+ assert.equal(a.roomCoordination.rooms[1].mechanicalDependencySHA256,b.roomCoordination.rooms[1].mechanicalDependencySHA256);
+ await assert.rejects(createProductionDelivery(next.w,{roomCoordination:base.request}),/stale workspace/);
+ console.log('natural room archive',JSON.stringify({baseline:a.manifest.files.filter(f=>f.name.startsWith('room-coordination/')).length,revised:b.manifest.files.filter(f=>f.name.startsWith('room-coordination/')).length}));
+});
