@@ -55,18 +55,22 @@ async function route(p,r,raw){
  }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;return fail(e.message);}
 }
 export async function buildRoomTerminalPipeRoute(raw){
- checkJSON(raw);plain(raw,['openingInput','routes'],'thermal route input');const x=structuredClone(raw),p=normalizeBuildingProject(x.openingInput.project),room=await buildRoomOpeningDelivery(x.openingInput),given=new Map(),used=new Set();
+ checkJSON(raw);plain(raw,['openingInput','routes'],'thermal route input');const x=structuredClone(raw),p=normalizeBuildingProject(x.openingInput.project),room=await buildRoomOpeningDelivery(x.openingInput),given=new Map(),used=new Set(),ports=[];
  for(const v of rows(x.routes,'route records',600)){
   plain(v,['spaceId','role','roomDependencySHA256','confirmed','source','remoteId','pipeSystemId','terminalContextSHA256','remoteContextSHA256','terminalPort','remotePort','segments'],'thermal route');
   const rr=room.rooms.find(r=>r.spaceId===v.spaceId),key=v.spaceId+':'+v.role;
   if(!rr||!roles[rr.thermalTerminal?.kind]?.includes(v.role)||given.has(key))throw new RangeError('unknown or duplicate room route');given.set(key,v);
   for(const d of rows(v.segments,'pipe segments',100)){const k=id(d.objectId);if(used.has(k))throw new RangeError('reused pipe segment');used.add(k);}
+  for(const [objectId,port] of [[rr.thermalTerminal?.placement?.objectId,v.terminalPort],[v.remoteId,v.remotePort]])if(objectId&&port?.confirmed===true&&Array.isArray(port.pointM)&&port.pointM.length===3&&port.pointM.every(Number.isFinite)){
+   if(ports.some(q=>q.objectId===objectId&&dist(q.pointM,port.pointM)<=tol))throw new RangeError('reused equipment port');ports.push({objectId,pointM:port.pointM});
+  }
  }
  const output=[];
  for(const r of room.rooms)for(const role of roles[r.thermalTerminal?.kind]??[]){const v=given.get(r.spaceId+':'+role);output.push(v?await route(p,r,v):{spaceId:r.spaceId,role,status:'blocked',issues:['missing-route'],segments:[],lengthM:null,verticalSpanM:null});}
  const association={...room.association,openingInputSHA256:room.association.inputSHA256,routeInputSHA256:await hashJSON(x)};
  const columns=['spaceId','role','terminalId','remoteId','status','lengthM','verticalSpanM','requiredWaterKgS'];
- const report={schema:'tensorarchitect.room-terminal-pipe-route/1',association,rows:output,coverage:{expectedRoutes:output.length,candidateRoutes:output.filter(r=>r.status==='candidate-centerline-port-fit').length,unselectedSpaceIds:room.coverage.unselectedSpaceIds},engineeringApproved:false,readyForConstruction:false,limitations:['Independent room pipe chains from terminal to remote equipment (not flow direction). Shared branches, fittings, refrigerant correction, pressure/thermal losses, pipe support, clash and installation remain unverified. Centerline length is not equivalent length or approved budget quantity.']};
- return {...report,routeCSV:csv([['projectSHA256','routeInputSHA256',...columns],...output.map(r=>[association.projectSHA256,association.routeInputSHA256,...columns.map(k=>r[k]??null)])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
+ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
+ const report={schema:'tensorarchitect.room-terminal-pipe-route/1',association,rows:output,coverage:{expectedRoutes:output.length,candidateRoutes:output.filter(r=>r.status==='candidate-centerline-port-fit').length,selectedWithoutThermalKind:room.rooms.filter(r=>!roles[r.thermalTerminal?.kind]).map(r=>r.spaceId),unselectedSpaceIds:room.coverage.unselectedSpaceIds},engineeringApproved:false,readyForConstruction:false,limitations:['Independent room pipe chains from terminal to remote equipment (not flow direction). Shared branches, fittings, refrigerant correction, pressure/thermal losses, pipe support, clash and installation remain unverified. Centerline length is not equivalent length or approved budget quantity.']};
+ return {...report,routeCSV:csv([['projectSHA256','routeInputSHA256',...columns],...output.map(r=>[association.projectSHA256,association.routeInputSHA256,...columns.map(k=>safe(r[k]??null))])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
 }
 export async function verifyRoomTerminalPipeRoute(raw,receipt){const current=await buildRoomTerminalPipeRoute(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered thermal route');return current;}
