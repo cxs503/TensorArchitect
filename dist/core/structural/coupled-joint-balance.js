@@ -109,5 +109,83 @@ export function reviewCoupledJointBalance(request,result){
  if(!Number.isFinite(maxForceResidual)||!Number.isFinite(maxMomentResidual)||Math.max(maxForceResidual,maxMomentResidual)>tol)fail('Coupled joint equilibrium failed');
  return {modelSHA256:result.modelSHA256,sourceModelSHA256:result.sourceModelSHA256,sourceRevision:result.sourceRevision,caseId:result.caseId,
   units:{force:'N',moment:'N m',position:'m'},forceScaleN,momentScaleNm,referenceLengthM:span,maxForceResidual,maxMomentResidual,
-  rows:out,surfaceRows,maxUnlinkedSurfaceForceResidual,maxUnlinkedSurfaceMomentResidual,scope:'Existing explicitly linked frame joints only; surface residual includes surface load; footing reactions counted once via frame reactions. No inferred physical connections.',engineeringApproved:false,wholeBuildingVerified:false};
+  rows:out,surfaceRows,storeyCuts:reviewStoreyCuts(m,out,surfaceRows,span,tol),maxUnlinkedSurfaceForceResidual,maxUnlinkedSurfaceMomentResidual,scope:'Existing explicitly linked frame joints only; surface residual includes surface load; footing reactions counted once via frame reactions. No inferred physical connections.',engineeringApproved:false,wholeBuildingVerified:false};
+}
+
+/** Upper free-body review immediately above each explicit frame elevation.
+ * Whole objects only. No geometric ties, section interpolation, or inferred supports.
+ * Loads at frame nodes on the cut belong to the lower assembly; loads carried by
+ * upper surface objects stay with those objects, even at their boundary.
+ */
+function reviewStoreyCuts(m,rows,surfaceRows,span,tol){
+ const cuts=[...new Set(rows.map(n=>n.positionM[2]))].sort((a,b)=>a-b).slice(0,-1);
+ const frame=new Map(rows.map(n=>[n.nodeId,n]));
+ const parts=[...m.frame.members.map(e=>({id:e.id,objectId:e.objectId,kind:'frame',nodes:[frame.get(e.from),frame.get(e.to)]})),
+  ...[...m.plates.map(p=>({p,kind:'plate'})),...m.walls.map(p=>({p,kind:'wall'}))].map(({p,kind})=>({id:p.id,objectId:p.objectId,kind,p,nodes:surfaceRows.filter(n=>n.analysisId===p.id&&n.kind===kind)}))];
+ const result=[];
+ for(const elevationM of cuts){
+  const upper=[],blocked=[];
+  for(const p of parts){
+   const zs=p.nodes.map(n=>n.positionM[2]),lo=Math.min(...zs),hi=Math.max(...zs);
+   if(hi<=elevationM+tol)continue;
+   if(lo<elevationM-tol)blocked.push({objectId:p.objectId,analysisId:p.id,reason:'unsplit-object-crosses-cut'});
+   else if(p.kind==='plate'&&p.p.model.foundationModulusNPerM3!==0)blocked.push({objectId:p.objectId,analysisId:p.id,reason:'distributed-foundation-not-in-cut-audit'});
+   else upper.push(p);
+  }
+  if(blocked.length){result.push({elevationM,status:'blocked',blocked,engineeringApproved:false});continue;}
+  const terms=[],origin=[0,0,elevationM];
+  const add=(kind,objectId,nodeId,pos,a)=>{
+   const [x,y,z]=pos.map((v,i)=>v-origin[i]),[fx,fy,fz,mx,my,mz]=a;
+   const wrench=[fx,fy,fz,mx+y*fz-z*fy,my+z*fx-x*fz,mz+x*fy-y*fx];
+   if(!wrench.every(Number.isFinite))throw new RangeError('Nonfinite storey cut action');
+   terms.push({kind,objectId,nodeId,wrench});
+  };
+  const local=(p,v)=>p.kind==='plate'?[0,0,-v[0],-v[2],v[1],0]:
+   [p.p.model.axis==='+X'?v[0]:0,p.p.model.axis==='+Y'?v[0]:0,v[1],0,0,0];
+  for(const n of rows)if(n.positionM[2]>elevationM+tol){
+   add('frame-load',null,n.nodeId,n.positionM,n.rawNodalAction);
+   add('frame-support',null,n.nodeId,n.positionM,n.reaction);
+  }
+  for(const p of upper){
+   if(p.kind==='frame'){
+    for(const n of p.nodes)if(Math.abs(n.positionM[2]-elevationM)<=tol){
+     const c=n.contributions.find(c=>c.kind==='frame'&&c.analysisId===p.id);
+     if(!c)throw new RangeError('Missing storey member action');
+     add('cut-transfer',p.objectId,n.nodeId,n.positionM,c.action);
+    }
+    continue;
+   }
+   if(p.kind==='wall')for(const n of p.nodes)
+    add('wall-load',p.objectId,n.surfaceNodeId,n.positionM,local(p,n.localAppliedLoad));
+   else{
+    // Independent exact polygon pressure integral and first moment; not FE assembled loads.
+    const byId=new Map(p.p.model.nodes.map(n=>[n.id,n]));
+    for(const e of p.p.model.elements){
+     const v=e.nodeIds.map(id=>byId.get(id));
+     for(const [i,j,k] of [[0,1,2],[0,2,3]]){
+      const a=v[i],b=v[j],c=v[k],area=((b.xM-a.xM)*(c.yM-a.yM)-(c.xM-a.xM)*(b.yM-a.yM))/2;
+      if(!(area>0))throw new RangeError('Invalid cut pressure triangle');
+      add('plate-pressure',p.objectId,e.id,[(a.xM+b.xM+c.xM)/3,(a.yM+b.yM+c.yM)/3,p.p.elevationM],[0,0,-area*e.pressurePa,0,0,0]);
+     }
+    }
+   }
+   for(const n of p.nodes){
+    if(n.frameNodeId!==null&&Math.abs(n.positionM[2]-elevationM)<=tol)
+     add('cut-transfer',p.objectId,n.surfaceNodeId,n.positionM,local(p,n.localResidual));
+    if(n.frameNodeId===null&&n.independentSupportReaction!==null)
+     add('surface-support',p.objectId,n.surfaceNodeId,n.positionM,local(p,n.independentSupportReaction.map(v=>v===null?0:v)));
+   }
+  }
+  const sum=ts=>Array.from({length:6},(_,i)=>ts.reduce((s,t)=>s+t.wrench[i],0));
+  const transfer=sum(terms.filter(t=>t.kind==='cut-transfer')),other=sum(terms.filter(t=>t.kind!=='cut-transfer')),residual=sum(terms);
+  const forceScale=Math.max(1e-30,...[0,1,2].map(i=>terms.reduce((s,t)=>s+Math.abs(t.wrench[i]),0)));
+  const momentScale=Math.max(forceScale*span,...[3,4,5].map(i=>terms.reduce((s,t)=>s+Math.abs(t.wrench[i]),0)));
+  const forceResidual=Math.max(...residual.slice(0,3).map(Math.abs))/forceScale,
+   momentResidual=Math.max(...residual.slice(3).map(Math.abs))/momentScale;
+  if(!Number.isFinite(forceResidual)||!Number.isFinite(momentResidual)||Math.max(forceResidual,momentResidual)>tol)
+   throw new RangeError('Storey cut equilibrium failed at '+elevationM);
+  result.push({elevationM,status:'balanced',originM:origin,upperObjects:upper.map(p=>({objectId:p.objectId,analysisId:p.id,kind:p.kind})),
+   transfer,other,residual,forceResidual,momentResidual,terms,engineeringApproved:false});
+ }
+ return result;
 }
