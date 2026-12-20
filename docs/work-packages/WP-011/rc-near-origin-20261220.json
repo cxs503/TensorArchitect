@@ -29,5 +29,92 @@
     "Original two-revision settlement cases not rerun in this session; no proof that prior sixteen failures are resolved.",
     "Not capacity or code compliance, no approved reinforcement or construction."
   ],
-  "acceptance": "node --test tests/structural/wall-plate-frame.test.mjs; full exact native CI and integration review pending"
+  "acceptance": "node --test tests/structural/wall-plate-frame.test.mjs; full exact native CI and integration review pending",
+  "followup": {
+    "date": "2026-12-20",
+    "previousNativeCI": {
+      "head": "25bf4875bc9cc01b8bde951bafb3c9d51be0a9be",
+      "runId": 50556708864,
+      "validationArtifact": 17337801505,
+      "archiveSHA256": "2f515d3dcd5a0bc4414892a531d44a406b60ef0451205139825805d385d1fc84",
+      "tapSHA256": "2cde67a4808b13ff20cf49902b77a74edd2346f71c490db1dfb8f7781b14e297",
+      "archiveCRC": "pass",
+      "tests": 2905,
+      "passed": 2905,
+      "failed": 0,
+      "fourStoreyWitnesses": [
+        256,
+        256
+      ],
+      "shiftedWitnesses": [
+        128,
+        128
+      ],
+      "nearOriginWitnesses": 100,
+      "nearOriginUnproven": 8,
+      "nearOriginMaxIndependent": 0.000023115459521915658
+    },
+    "sourceRecovery": {
+      "workbenchArtifact": 17336998584,
+      "portableSourceArchive": "downloads/TensorArchitect-v0.22.0-source.zip",
+      "sourceArchiveCRC": "pass",
+      "oldThreePrBlobsMatched": true,
+      "gitDnsUnavailable": true
+    },
+    "change": "Retain explicit member/object/section/material inventory from the source-bound case before attempting support motion. Complete cases check inventory against fresh model. Incomplete cases report every source member, actionCount=0, and missingSectionMapping; wrong mappings reject even when no cases can solve. Old packages lacking inventory must be rebuilt. No inferred connections or quantities released.",
+    "exactLocalTestedBlobs": {
+      "dist/core/structural-detailing/footing-net-cut.js": "8ad3592e8ad2e950b2c35e30bb0355c88a9c79da",
+      "dist/core/structural-detailing/rc-multi-surface-frame-replay.js": "2e3d03b681f3744345ae79bcc4c51375e8c905c5",
+      "tests/structural/wall-plate-frame.test.mjs": "dcfd7e1cdb2aaff22aa548a5ea4452d89a4b7747"
+    },
+    "localTarget": {
+      "node": "v22.16.0",
+      "command": "node --test --test-name-pattern='four-storey frame/plate/wall/footing|RC near-origin inverse' tests/structural/wall-plate-frame.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "revisions": [
+        {
+          "revision": 1,
+          "heightM": 3,
+          "witnesses": 256,
+          "shifted": 128,
+          "maxIndependent": 0.00030948496873933886,
+          "maxResidual": 9.766337827746657e-9,
+          "motionReferenceSHA256": "c605106532aa7be027769e5327aff1f0de6a3fdad01422c0d630b928da851207"
+        },
+        {
+          "revision": 2,
+          "heightM": 3.2,
+          "witnesses": 256,
+          "shifted": 128,
+          "maxIndependent": 0.000129000799231131,
+          "maxResidual": 9.535964041684775e-9,
+          "motionReferenceSHA256": "b2a7d65a4c721347c8bb8ffe744f025f260ae72dca242371ee6bcd99a4e13fb5"
+        }
+      ],
+      "partialPerRevision": {
+        "coverage": 64,
+        "missingMotion": 32,
+        "missingSectionAmongBlocked": 31,
+        "calculatedRecords": 4
+      },
+      "fullyBlockedPerRevision": {
+        "coverage": 64,
+        "missingMotion": 64,
+        "missingSectionAmongBlocked": 62,
+        "calculatedRecords": 0
+      },
+      "wrongIdentityAndLegacyRejected": true,
+      "staleAndTamperNegativesRetained": true
+    },
+    "failures": [
+      "Native Git DNS unavailable; source recovered from exact prior CI artifact instead.",
+      "Initial partial source extraction omitted vendor and fixture script; module-not-found failures retained locally. Full local suite first reached 60/61 (one missing fixture), rerun after fixture extraction timed out after subtest 60; targeted final run 2/2 passed. Do not claim new full native CI."
+    ],
+    "limitations": [
+      "Public synthetic four-storey fixed-base quasi-permanent sensitivity only, not ultimate design or real project acceptance.",
+      "Eight manufactured near-origin cases remain unproven; no tolerance or material change.",
+      "New source-bound package requires rebuilding old results; integration owner to run exact native CI, no merge or deployment by structure line."
+    ]
+  }
 }
