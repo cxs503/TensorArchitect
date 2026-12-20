@@ -461,6 +461,25 @@ test('reviewed BIM conditions preserve exact combination request and replay simu
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,stale,sources,members),/Stale engineering conditions/);
  const wrong=structuredClone(members);wrong[0].section.widthMm+=1;
  await assert.rejects(()=>runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,sources,wrong),/gross rectangular geometry/);
+ // Reuse the real current reviewed BIM solve in the building calculation book.
+ const packet={review,conditions,geometrySources:sources,
+   rcReview:{expectedCombinationResultSHA256:coupled.combinationResultSHA256,members:members.slice(0,1)}};
+ const bookReport=await buildBuildingReview(workspace,packet);
+ const buildingRcBook=bookReport.calculationBook.rcBook;
+ assert.equal(buildingRcBook.combinationResultSHA256,coupled.combinationResultSHA256);
+ assert.deepEqual(buildingRcBook.replay.members[0].actions,replay.members[0].actions);
+ assert.equal(buildingRcBook.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,1);
+ assert.equal(buildingRcBook.coverage.filter(o=>o.status==='missing-section-mapping').length,15);
+ assert.ok(buildingRcBook.coverage.some(o=>o.status==='outside-frame-rc-scope'));
+ assert.equal(buildingRcBook.coverage.length,bookReport.structuralObjects.filter(o=>o.phase!=='demolished').length);
+ assert.equal(buildingRcBook.actionsCSV.trimEnd().split('\r\n').length,5);
+ assert.equal(buildingRcBook.coverageCSV.trimEnd().split('\r\n').length,buildingRcBook.coverage.length+1);
+ const {rcBookSHA256,...bookPayload}=buildingRcBook;
+ assert.equal(rcBookSHA256,await hashJSON(bookPayload));
+ assert.equal(buildingRcBook.quantityRelease,false);
+ assert.equal(buildingRcBook.regulatoryComplianceChecked,false);
+ await assert.rejects(()=>buildBuildingReview(workspace,{...packet,rcReview:{...packet.rcReview,expectedCombinationResultSHA256:'0'.repeat(64)}}),/Stale or absent building RC/);
+ await assert.rejects(()=>buildBuildingReview(workspace,{rcReview:packet.rcReview}),/requires current coupled solve/);
  // Reuse the same actual BIM and RC replay rather than re-creating a solver fixture.
  const {runReviewedFloorCoupledHoopsFromConditions}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
  const hoopReview={expectedReplaySHA256:out.replaySHA256,members:replay.members.map(m=>({
@@ -1342,7 +1361,7 @@ test('RC near-origin inverse: manufactured biaxial fields, preserved physical ga
  console.log('near-origin RC independent witness checks',{witnesses,unproven,maxIndependent});
 });
 
-import {buildBuildingReview} from '../../dist/core/structural/building-review.js';
+import {buildBuildingReview,reviewServiceOpenings} from '../../dist/core/structural/building-review.js';
 import {previewStructuralWorkflow as buildingPreview} from '../../dist/core/project-structural-workflow.js';
 
 function coupledBuildingPacket({request,review,frame,sources}){
@@ -1566,18 +1585,159 @@ test('independent global wrench reconstructs skew plate pressure, wall force and
 
 test('calculation book preserves blocked storey cuts and rejects mixed cases',async()=>{
  const {summarizeStoreyCutReview}=await import('../../dist/core/structural/global-wrench-review.js');
- const result={caseId:'L',modelSHA256:'m',sourceModelSHA256:'s',sourceRevision:2};
- const joint={...result,combinationId:'C',storeyCuts:[
-  {elevationM:0,status:'balanced',originM:[0,0,0],upperObjects:[{objectId:'C1',analysisId:'E1',kind:'frame'}],transfer:[0,0,100,0,0,0],other:[0,0,-100,0,0,0],residual:[0,0,0,0,0,0],forceResidual:0,momentResidual:0},
+ const result={caseId:'L',modelSHA256:'m',sourceModelSHA256:'s',sourceRevision:2,frameNodes:[{position:[0,0,0]},{position:[0,0,1.5]},{position:[0,0,3]}]};
+ const joint={...result,combinationId:'C',referenceLengthM:3,storeyCuts:[
+  {elevationM:0,status:'balanced',originM:[0,0,0],upperObjects:[{objectId:'C1',analysisId:'E1',kind:'frame'}],transfer:[0,0,100,0,-200,0],other:[0,0,-100,0,200,0],residual:[0,0,0,0,0,0],forceResidual:0,momentResidual:0,terms:[{kind:'cut-transfer',wrench:[0,0,100,0,-200,0]},{kind:'frame-load',wrench:[0,0,-100,0,200,0]}]},
   {elevationM:1.5,status:'blocked',blocked:[{objectId:'C1',analysisId:'E1',reason:'unsplit-object-crosses-cut'}]}
  ]};
  const s=summarizeStoreyCutReview('C',result,joint);
  assert.deepEqual(s.coverage,{total:2,balanced:1,blocked:1});
- assert.deepEqual(s.cuts[0].transfer,[0,0,100,0,0,0]);
+ assert.deepEqual(s.cuts[0].transfer,[0,0,100,0,-200,0]);
+ assert.deepEqual(s.cuts[0].other,[0,0,-100,0,200,0]);
+ assert.deepEqual(s.cuts[0].residual,[0,0,0,0,0,0]);
  assert.equal(Object.hasOwn(s.cuts[1],'transfer'),false);
  assert.equal(s.engineeringApproved,false);
- for(const mutate of [q=>q.modelSHA256='old',q=>q.sourceRevision=1,q=>q.combinationId='wrong',q=>q.storeyCuts[1].transfer=[0,0,0,0,0,0],q=>q.storeyCuts[1].elevationM=0,q=>q.storeyCuts[0].forceResidual=1e-4,q=>q.storeyCuts[0].transfer[2]=NaN]){
+ for(const mutate of [q=>q.modelSHA256='old',q=>q.sourceRevision=1,q=>q.combinationId='wrong',q=>q.storeyCuts[1].transfer=[0,0,0,0,0,0],q=>q.storeyCuts[1].elevationM=0,q=>q.storeyCuts[0].forceResidual=1e-4,q=>q.storeyCuts[0].transfer[2]=NaN,
+   q=>q.storeyCuts[0].transfer[2]+=1,q=>q.storeyCuts[0].other[4]+=1,q=>q.storeyCuts[0].residual[2]=1,
+   q=>q.storeyCuts[0].terms[1].wrench[4]+=1,q=>q.storeyCuts[0].terms.pop(),
+   q=>q.storeyCuts[0].terms[0].kind='unknown',q=>delete q.storeyCuts[0].terms,
+   q=>q.storeyCuts[0].originM[2]=1,q=>q.storeyCuts.pop(),q=>q.referenceLengthM=300,
+   q=>q.storeyCuts[1].other=[0,0,0,0,0,0],q=>q.storeyCuts.reverse()]){
    const q=structuredClone(joint);mutate(q);
    assert.throws(()=>summarizeStoreyCutReview('C',result,q),/Calculation book storey cut/);
  }
+});
+
+
+test('four-level calculation book RC replay: independent axial series, explicit partial coverage and signed CSV',async()=>{
+ const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
+ const {buildBuildingRcBook,summarizeBuildingRcCoverage}=await import('../../dist/core/structural/building-review.js');
+ const G=await fourStoreyRequest(3,1,1),Q=await fourStoreyRequest(3,1,2);
+ for(const v of [G,Q]){
+  v.model.frame.sections=v.model.frame.sections.map(s=>({...s,A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12}));
+  v.expectedModelSHA256=await hashJSON(v.model);
+ }
+ const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,
+  cases:[{id:'G',source:'Public synthetic',request:G},{id:'Q',source:'Public synthetic',request:Q}],
+  combinations:[{id:'Base',source:'Public synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},
+    {id:'Mixed',source:'Public synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
+ const result=await solveMultiSurfaceLoadCombinations(request);
+ const coupled={sourceRevision:result.sourceRevision,projectSHA256:result.sourceModelSHA256,
+   combinationRequest:request,combinationInputSHA256:await hashJSON(request),combinationResultSHA256:await hashJSON(result)};
+ const inv=[...G.model.frame.members.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:m.id.startsWith('C')?'column':'beam'})),
+   ...G.model.walls.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:'wall'})),
+   ...G.model.plates.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L'+m.id[1],category:'slab'})),
+   ...G.model.footings.map(m=>({objectId:m.objectId,analysisId:m.id,levelId:'L0',category:'foundation'}))];
+ const section={widthMm:400,depthMm:250,source:'Synthetic',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic'},
+   steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:'Synthetic'},
+   patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:'Synthetic'}))};
+ const members=G.model.frame.members.filter(m=>m.id==='C1_0'||m.id==='C4_0').map(m=>({memberId:m.id,objectId:m.objectId,
+   sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:'Synthetic',section:structuredClone(section)}));
+ const review={expectedCombinationResultSHA256:coupled.combinationResultSHA256,members};
+ const book=await buildBuildingRcBook(coupled,inv,review);
+ assert.equal(book.coverage.length,44);
+ assert.equal(book.coverage.filter(o=>o.status==='missing-section-mapping').length,30);
+ assert.equal(book.coverage.filter(o=>o.status==='outside-frame-rc-scope').length,12);
+ assert.equal(book.coverage.filter(o=>o.status==='discrete-equilibrium-witnesses').length,2);
+ assert.equal(book.actionsCSV.trimEnd().split('\r\n').length,9);
+ assert.equal(book.coverageCSV.trimEnd().split('\r\n').length,45);
+ for(const m of book.replay.members)for(const x of m.actions){
+  const c=result.results.find(v=>v.id===x.caseId),e=c.result.frameMembers.find(v=>v.id===m.memberId).localEndForces;
+  near(x.frameActionsSI.N,x.station==='end-i'?-e[0]:e[6],1e-10);
+  near(x.demand.axialKN,(m.memberId==='C1_0'?4:1)*(x.caseId==='Mixed'?1.5:1),1e-8);
+  assert.ok(x.sectionalCheck.maxScaledResidual<=1e-8);
+ }
+ for(const [i,expected] of [24000,36000].entries())near(result.results[i].result.footings.reduce((s,v)=>s+v.centerReaction[0],0),expected,1e-8);
+ const {rcBookSHA256,...payload}=book;assert.equal(rcBookSHA256,await hashJSON(payload));
+ await assert.rejects(()=>buildBuildingRcBook(coupled,inv,{...review,expectedCombinationResultSHA256:'0'.repeat(64)}),/Stale/);
+ for(const mutate of [q=>q.members[0].objectId='wrong',q=>q.members[0].actions=[],q=>q.omittedMemberIds=[],q=>q.omittedMemberIds.push(q.members[0].memberId),
+   q=>q.omittedMemberIds.push('unknown'),q=>q.members.push(q.members[0])]){
+  const q=structuredClone(book.replay);mutate(q);
+  assert.throws(()=>summarizeBuildingRcCoverage(inv,q),/RC book|RC member|RC replay|RC actions/);
+ }
+
+ const hoopReview={expectedReplaySHA256:book.replaySHA256,coverageMode:'selected-members-only',members:book.replay.members.map(m=>({
+  memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,
+  geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},
+  steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},
+  stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},
+  candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))}))};
+ const withHoops=await buildBuildingRcBook(coupled,inv,{...review,hoopReview});
+ assert.equal(withHoops.hoopCandidate.status,'partial-conditional-nominal-candidates');
+ assert.equal(withHoops.hoopCandidate.omittedMemberIds.length,30);
+ assert.equal(withHoops.hoopCandidate.replaySHA256,book.replaySHA256);
+ assert.equal(withHoops.quantityRelease,false);
+ assert.equal(withHoops.hoopCandidate.readyForConstruction,false);
+ assert.equal(withHoops.hoopCoverage.length,44);
+ assert.equal(withHoops.hoopCoverage.filter(o=>o.nominalMassKg===null).length,42);
+ assert.equal(withHoops.hoopCoverageCSV.trimEnd().split('\r\n').length,45);
+ let totalRings=0,totalMass=0;
+ for(const m of withHoops.hoopCandidate.members){
+  assert.equal(m.screened.cases.length,4);
+  const g=m.ring,L=2*((400-40-8)+(250-40-8))-8*(12+4)+2*Math.PI*(12+4);
+  const mass=L*Math.PI*4**2*7850/1e9;
+  near(g.nominalMassKg,mass,1e-8);
+  near(m.totalNominalMassKg,m.rings.length*mass,1e-8);
+  totalRings+=m.rings.length;totalMass+=m.totalNominalMassKg;
+ }
+ assert.equal(withHoops.hoopCSV.trimEnd().split('\r\n').length,totalRings+1);
+ const {rcBookSHA256:hoopBookSHA256,...hoopPayload}=withHoops;
+ assert.equal(hoopBookSHA256,await hashJSON(hoopPayload));
+ for(const mutate of [q=>delete q.coverageMode,q=>q.coverageMode='complete',q=>q.expectedReplaySHA256='0'.repeat(64),
+   q=>q.members.pop(),q=>q.members[0].memberId='unknown',q=>q.members[0].sectionSHA256='0'.repeat(64)]){
+   const q=structuredClone(hoopReview);mutate(q);
+   await assert.rejects(()=>buildBuildingRcBook(coupled,inv,{...review,hoopReview:q}));
+ }
+ console.log('BUILDING_PARTIAL_HOOPS '+JSON.stringify({totalRings,totalMass,omitted:withHoops.hoopCandidate.omittedMemberIds.length,coverage:withHoops.hoopCoverage.length,perMember:withHoops.hoopCandidate.members.map(m=>({id:m.memberId,rings:m.rings.length,mass:m.totalNominalMassKg})),bookSHA256:hoopBookSHA256}));
+});
+
+
+test('service opening screening, declared host and modeled clearance remain independent of structural admission',async()=>{
+  const ring=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]],source='independent synthetic route';
+  const project={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'PUBLIC-SERVICE',revision:1,
+    buildings:[{id:'B',x:12,y:30}],levels:[{id:'L1',buildingId:'B',elevation:7},{id:'L2',buildingId:'B',elevation:10}],
+    bim:{systems:[{id:'SYS',discipline:'plumbing'}],elements:[
+      {id:'P1',category:'pipe',phase:'new',levelId:'L1',systemId:'SYS',geometry:{kind:'segment',section:'circle',start:[4,5,1],end:[6,5,5],diameter:.2,wallThickness:.01}},
+      {id:'S1',category:'slab',phase:'existing',levelId:'L2',geometry:{kind:'extrusion',profile:ring(0,0,10,10),holes:[ring(4.6,4.7,5.5,5.3)],z:0,height:.3}}]}};
+  const objects=project.bim.elements.map((e,i)=>({...e,source:'bim',buildingId:'B',
+    bounds:i?{min:[12,30,10],max:[22,40,10.3]}:{min:[15.9,34.9,7.9],max:[18.1,35.1,12.1]}}));
+  const projectSHA256=await hashJSON(project);
+  const q={projectSHA256,serviceId:'P1',hostId:'S1',routeSource:source,depthSource:source,sectionSource:source,hostSource:source,
+    crossing:{pipeId:'P1',slabId:'S1',geometrySource:source,insulationM:.025,insulationSource:source,radialAllowanceM:.025,allowanceSource:source}};
+  const run=async (r=q,p=project,os=objects,sha=projectSHA256)=>(await reviewServiceOpenings(p,os,sha,[r]))[0];
+  const before=JSON.stringify({project,objects,q}),clear=await run();
+  near(clear.projectedOverlapM2,.44,1e-10);
+  assert.equal(clear.projectionStatus,'bounds-overlap-candidate');
+  assert.equal(clear.hostAssociationStatus,'declared-review-association');
+  assert.equal(clear.modeledClearance.scopeClear,true);
+  near(clear.modeledClearance.check.bestInstallationMarginM,.15,1e-10);
+  assert.equal(clear.physicalPenetrationAdmitted,false);
+  assert.equal(clear.loadTransferVerified,false);
+  assert.equal(clear.solverEligibilityChanged,false);
+  assert.equal(clear.engineeringApproved,false);
+  assert.equal(JSON.stringify({project,objects,q}),before);
+  for(const [field,reason] of [['depthSource','route-depth-source'],['sectionSource','route-section-source'],['hostSource','host-association-source']]){
+    const blocked=await run({...q,[field]:null});
+    assert.ok(blocked.missing.includes(reason));assert.equal(blocked.modeledClearance,null);
+    assert.equal(blocked.physicalPenetrationAdmitted,false);
+  }
+  const candidate=structuredClone(objects);
+  candidate[0].properties=[{set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:false}];
+  const excluded=await run(q,project,candidate);
+  assert.ok(excluded.missing.includes('source-candidate-excluded'));assert.equal(excluded.modeledClearance,null);
+  const unavailable=structuredClone(objects);unavailable[0].bounds=null;
+  assert.equal((await run({...q,crossing:null},project,unavailable)).projectedOverlapM2,null);
+  const bad=structuredClone(project);bad.bim.elements[1].geometry.holes=[ring(4.95,4.96,5.1,5.04)];
+  const newSHA=await hashJSON(bad);
+  await assert.rejects(()=>run(q,bad,objects,newSHA),/Stale service opening evidence/);
+  await assert.rejects(()=>run(q,bad),/Stale service opening project/);
+  const revised=await run({...q,projectSHA256:newSHA},bad,objects,newSHA);
+  assert.equal(revised.modeledClearance.scopeClear,false);
+  assert.equal(revised.modeledClearance.check.status,'bare-pipe-not-contained');
+  assert.equal(revised.physicalPenetrationAdmitted,false);
+  await assert.rejects(()=>run({...q,crossing:{...q.crossing,slabId:'OTHER'}}),/ID mismatch/);
+  await assert.rejects(()=>reviewServiceOpenings(project,objects,projectSHA256,[q,q]),/Duplicate/);
+  const actual=await buildBuildingReview((await reviewedBoundWallsFixture()).workspace,{serviceOpeningReview:[]});
+  assert.deepEqual(actual.serviceOpeningReview,[]);
+  assert.equal(actual.stage,'inventory');assert.equal(actual.wholeBuildingVerified,false);
 });

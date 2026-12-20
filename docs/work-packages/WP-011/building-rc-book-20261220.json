@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-20",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "base": "2c1ae51d33a3669b289602c81c7de15534009750",
+  "executedCandidate": "c2d5091532cac19eb052e65f562a8e948439092a",
+  "scope": "Public synthetic four-storey frame/plate/wall/footing combination solve -> existing simultaneous RC end-station equilibrium replay -> calculation-book coverage and signed CSV. No private project data.",
+  "execution": {
+    "nativeGit": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD failed: Could not resolve host: github.com",
+    "actualRuntime": "Isolated V8: 14 exact remote numerical/data modules, actual original fourStoreyRequest fixture with explicit 400x250 mm gross rectangular sections, actual new buildBuildingRcBook and summarizeBuildingRcCoverage extracted without modification. JSON structuredClone, UTF-8 and SHA-256 runtime adapters; SHA-256 abc vector checked. No substitute stiffness or material solver.",
+    "fourStoreyAssertions": 24,
+    "coverageAssertions": 11,
+    "coverageNegativeAssertionsIncluded": 6,
+    "fullNativeCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "nativeStatus": "New integrated BIM and four-storey regression persisted but native Node/complete exact-source CI not executed here."
+  },
+  "units": {
+    "reaction": "N",
+    "compression": "kN",
+    "residual": "dimensionless"
+  },
+  "reference": {
+    "Base": {
+      "reactionN": 24000,
+      "bottomColumnKN": 4,
+      "topColumnKN": 1
+    },
+    "Mixed": {
+      "reactionN": 36000,
+      "bottomColumnKN": 6,
+      "topColumnKN": 1.5
+    }
+  },
+  "observed": {
+    "Base": {
+      "reactionN": 24000.00000000035,
+      "bottomColumnKN": 4.000000000000029,
+      "topColumnKN": 1.000000000000029
+    },
+    "Mixed": {
+      "reactionN": 36000.000000001026,
+      "bottomColumnKN": 6.000000000000408,
+      "topColumnKN": 1.5
+    },
+    "maxScaledSectionResidual": 7.535838619787171e-11,
+    "coverage": {
+      "live": 44,
+      "discreteEquilibriumWitnesses": 2,
+      "missingSectionMapping": 30,
+      "outsideFrameRcScope": 12
+    },
+    "actionRows": 8,
+    "coverageCsvRows": 44,
+    "bookSHA256": "3a4bb688c8873bf4734864f668a8ac696484660588941b36446de134faddbdbf",
+    "staleDigestRejected": true
+  },
+  "limitations": [
+    "Existing solver and replay, not second independent stiffness solution.",
+    "Discrete section equilibrium witnesses only; not capacity or regulatory compliance, shear/torsion design, continuous length verification, or reinforcement quantity release.",
+    "Manufactured load combinations, not actual window revision or real engineering approval.",
+    "Actual BIM entry integration is an additional native regression awaiting execution."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "nativeCiCorrection": {
+    "date": "2026-12-20",
+    "failedHead": "70679c0a2c368b8222348503bc33b5e3f7826915",
+    "prRun": 50622872987,
+    "jobId": 156204558461,
+    "artifactId": 17365550091,
+    "artifactEntry": "docs/test-results.tap",
+    "tests": 2730,
+    "passed": 2728,
+    "failed": 2,
+    "rootCause": "Duplicate const book in the same async test scope: wall-plate-frame.test.mjs:664. Both specialist registration bundler and structural-advanced root import failed before executing the structural suite.",
+    "actualCorrection": "Rename only the added RC book local binding and its references to buildingRcBook; preserve the pre-existing cage book and every original assertion, threshold and production module.",
+    "correctedTestCommit": "080fd8350262506ead422f0dc7263b7b1006fa51",
+    "correctedTestBlob": "09c8d39bc8a7c3c8d105405a1d4f6451c0d38043",
+    "verification": "V8 parser of test body after removing static imports (no test execution): original rejects duplicate book; corrected parses successfully. Exact corrected test bytes read back. Native complete CI and structural numeric execution remain pending.",
+    "engineeringApproved": false
+  },
+  "partialHoopExtension": {
+    "date": "2026-12-20",
+    "parent": "93ac25d745a47a3556612a7d3b082feccf38ff65",
+    "baseMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "scope": "Optional same-version RC book -> selected-member nominal closed hoop screening and full object coverage; strict complete coverage default preserved.",
+    "execution": {
+      "syntax": "Changed two production modules and existing registered test parse in V8 after removing only static imports and export declarations.",
+      "coverageGate": {
+        "accepted": 2,
+        "rejected": 6,
+        "scope": "Exact changed gate fragment with unchanged production validators and independent synthetic ID fixtures, not a coupled solve."
+      },
+      "independentNominalScreen": {
+        "source": "Actual unchanged rc-closed-hoop-geometry.js, rc-link-stations.js and rc-closed-hoop-shear-torsion.js on independent explicit 3m synthetic member; independent closed form comparisons, not the four-storey member results.",
+        "checks": 3,
+        "nominalMassPerRingKg": 0.42636027055391884,
+        "governingDemandNPerMm": 5.241126005794071,
+        "selected": "P300",
+        "ringCount": 11,
+        "effectivePitchUm": 294000,
+        "nominalMassKg": 4.689962976093107
+      },
+      "fullReplay": "Attempted exact module loader exceeded connector call limit before completing; no new coupled replay claimed. Extended existing four-storey test pending native CI."
+    },
+    "limitations": [
+      "Nominal rounded hoop geometry and conditional truss screen, not a cage, longitudinal clearance, hooks, anchorage, concrete strut, ultimate capacity, code compliance or quantity release.",
+      "Missing mappings retained with null mass, no private project or actual opening change."
+    ]
+  },
+  "storeyCutReceiptReplay": {
+    "date": "2026-12-21",
+    "parent": "52625189f55f2055c64ec2c04d1d6c433dd38875",
+    "baseMain": "74abf98dcd423707d15b728883552d34d567079a",
+    "method": "Re-accumulation of signed wrench terms, reference length from actual frame coordinates, exact elevation inventory, blocked-cut numeric exclusion. Existing 1e-8 equilibrium threshold retained; 1e-12 normalized summary consistency check.",
+    "executedRuntime": "Isolated V8, exact original and changed global-wrench-review.js, JSON clone adapter for plain JSON fixture after initial runtime ReferenceError for missing structuredClone. Independent synthetic 100 N force at 2 m eccentricity, 200 N m moment. No new FE solve.",
+    "validCoverage": {
+      "total": 2,
+      "balanced": 1,
+      "blocked": 1
+    },
+    "transferNandNm": [
+      0,
+      0,
+      100,
+      0,
+      -200,
+      0
+    ],
+    "otherNandNm": [
+      0,
+      0,
+      -100,
+      0,
+      200,
+      0
+    ],
+    "residual": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "originalIncorrectlyAccepted": 12,
+    "changedRejected": 12,
+    "negativeCases": 12,
+    "nativeCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "nativeStatus": "pending exact new head CI",
+    "limitations": "Receipt term consistency only; not independent source or stiffness reconstruction, real project or engineering acceptance."
+  },
+  "serviceOpeningReview20261221": {
+    "scope": "Optional structural packet; explicit selected service/host; model bounds screening separate from source-declared association and actual geometry-only slab replay. No solver admission.",
+    "base": "74abf98dcd423707d15b728883552d34d567079a",
+    "priorHead": "c4ae87d13a531a6b53951a89643190d382541f4c",
+    "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+    "isolatedAssertions": 29,
+    "reference": {
+      "projectedBoundsM2": 0.44,
+      "installationMarginM": 0.15,
+      "modifiedHole": "bare-pipe-not-contained"
+    },
+    "negative": [
+      "missing depth, section or host source",
+      "excluded source candidate",
+      "unknown bounds",
+      "stale project and evidence digests",
+      "mismatched host",
+      "duplicate selection"
+    ],
+    "execution": "Actual exact production-data and existing slab kernel source with JSON clone, UTF-8 and SHA256 runtime adapters (abc known-answer verified); isolated new helper; full native test and full building entry still require CI.",
+    "engineeringApproved": false
+  }
+}

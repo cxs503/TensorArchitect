@@ -10,12 +10,15 @@ const signed=(axis,a)=>(axis[0]==='+'?1:-1)*a[axis[1]==='y'?'Vy':'Vz'];
 const hand=(x,y)=>(x[1]==='y'?1:-1)*(x[0]==='+'?1:-1)*(y[0]==='+'?1:-1);
 export async function selectRcMultiSurfaceHoops(raw){
  checkJSON(raw);
- const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members'],'coupled hoop candidate');
+ const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members','coverageMode'],'coupled hoop candidate');
  if(p.format!=='tensorarchitect-rc-multi-surface-hoop-candidate'||p.schemaVersion!==1)fail('Unsupported format');
  const replay=await replayRcMultiSurfaceFrame(p.replayRequest),replaySHA256=await hashJSON(replay);
  if(replaySHA256!==p.expectedReplaySHA256)fail('Stale replay result');
  const mappings=rows(p.members,'hoop mappings',256);unique(mappings.map(m=>id(m.memberId)),'hoop member IDs');
- if(!mappings.length||mappings.length!==replay.members.length||replay.omittedMemberIds.length)fail('Complete frame member coverage required');
+ const partial=p.coverageMode==='selected-members-only';
+ if(Object.hasOwn(p,'coverageMode')&&!partial)fail('Unsupported hoop coverage mode');
+ if(!mappings.length||mappings.length!==replay.members.length||(!partial&&replay.omittedMemberIds.length))fail('Complete frame member coverage required; explicit selected-member mode permits only declared RC omissions');
+ if(mappings.some(q=>!replay.members.some(m=>m.memberId===q.memberId)))fail('Unknown hoop member mapping');
  const output=[];
  for(const m of replay.members){
   const q=plain(mappings.find(v=>v.memberId===m.memberId),['memberId','objectId','sectionSHA256','geometry','steel','truss','stations','candidates'],'hoop mapping');
@@ -41,7 +44,7 @@ export async function selectRcMultiSurfaceHoops(raw){
   const rings=accepted?selected.layout.stationsUm.map((stationUm,i)=>({id:m.memberId+'-hoop-'+(i+1),stationUm})): [];
   output.push({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,sectionAxes:m.sectionAxes,actionSHA256,sectionEquilibriumDemonstrated,screened,status:accepted?'conditional-nominal-candidate':'blocked',ring:{diameterMm:diameter,outerWidthMm,outerHeightMm,innerRadiusMm:g.innerRadiusMm,centerlineRadiusMm:ring.centerlineRadiusMm,centerlineMm:ring.centerlineMm,centerlineLengthMm:ring.centerlineLengthMm,enclosedCenterlineAreaMm2:ring.enclosedCenterlineAreaMm2,nominalMassKg:ring.nominalMassKg,densityKgM3:g.densityKgM3,geometrySource:g.geometrySource,densitySource:g.densitySource},rings,totalNominalMassKg:rings.length*ring.nominalMassKg});
  }
- return {format:'tensorarchitect-rc-multi-surface-hoop-candidate-result',schemaVersion:1,inputSHA256:await hashJSON(p),replaySHA256,sourceRevision:replay.sourceRevision,sourceModelSHA256:replay.sourceModelSHA256,combinationResultSHA256:replay.combinationResultSHA256,members:output,status:output.every(v=>v.status==='conditional-nominal-candidate')?'conditional-nominal-candidates':'blocked-members-present',engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Nominal closed rounded rings in local section coordinates, not fabricated hooks or a verified cage. No longitudinal bar clearance, joint closure, anchorage, concrete strut or longitudinal torsion checks.','Explicit synthetic or reviewed geometry, truss and material inputs only; no inferred code applicability or capacity. Both nodal-only end actions retained. No actual BIM admission, stability or seismic approval.']};
+ return {format:'tensorarchitect-rc-multi-surface-hoop-candidate-result',schemaVersion:1,inputSHA256:await hashJSON(p),replaySHA256,sourceRevision:replay.sourceRevision,sourceModelSHA256:replay.sourceModelSHA256,combinationResultSHA256:replay.combinationResultSHA256,members:output,status:replay.omittedMemberIds.length?(output.every(v=>v.status==='conditional-nominal-candidate')?'partial-conditional-nominal-candidates':'partial-blocked-members-present'):(output.every(v=>v.status==='conditional-nominal-candidate')?'conditional-nominal-candidates':'blocked-members-present'),...(partial?{coverageMode:p.coverageMode,omittedMemberIds:replay.omittedMemberIds,quantityRelease:false}:{}),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Nominal closed rounded rings in local section coordinates, not fabricated hooks or a verified cage. No longitudinal bar clearance, joint closure, anchorage, concrete strut or longitudinal torsion checks.','Explicit synthetic or reviewed geometry, truss and material inputs only; no inferred code applicability or capacity. Both nodal-only end actions retained. No actual BIM admission, stability or seismic approval.']};
 }
 export function rcMultiSurfaceHoopCSV(r){
  return csv([['sourceRevision','sourceModelSHA256','replaySHA256','memberId','objectId','sectionSHA256','actionSHA256','ringId','stationUm','diameterMm','outerWidthMm','outerHeightMm','innerRadiusMm','nominalLengthMm','nominalMassKg'],...r.members.flatMap(m=>m.rings.map(h=>[r.sourceRevision,r.sourceModelSHA256,r.replaySHA256,m.memberId,m.objectId,m.sectionSHA256,m.actionSHA256,h.id,h.stationUm,m.ring.diameterMm,m.ring.outerWidthMm,m.ring.outerHeightMm,m.ring.innerRadiusMm,m.ring.centerlineLengthMm,m.ring.nominalMassKg]))]);

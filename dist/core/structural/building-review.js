@@ -5,11 +5,15 @@
 import {listBimObjects} from '../bim-model.js';
 import {PRODUCTION_FORMAT,createDesignProduction,normalizeDesignProduction} from '../design-production.js';
 import {previewStructuralWorkflow,buildStructuralObjectMap,buildStructuralObjectConnectivityReview} from '../project-structural-workflow.js';
-import {checkJSON,plain,hashJSON,rows,text,choice} from '../production-data.js';
+import {checkJSON,plain,hashJSON,rows,text,choice,csv} from '../production-data.js';
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
+import {checkSlabPenetrations} from '../mep-layout/slab-penetration.js';
+import {checkRectangularPenetrations} from '../mep-layout/rectangular-penetration.js';
 import {reviewGlobalWrench,summarizeStoreyCutReview} from './global-wrench-review.js';
+import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
+import {selectRcMultiSurfaceHoops,rcMultiSurfaceHoopCSV} from '../structural-detailing/rc-multi-surface-hoop-candidate.js';
 
 const fail=message=>{throw new RangeError(message)};
 const byId=items=>new Map(items.map(o=>[o.id,o]));
@@ -52,6 +56,132 @@ function caseReview({id,request,result},joint){
     independentGlobalWrench:reviewGlobalWrench(m,result),
     storeyCutReview:summarizeStoreyCutReview(id,result,joint),
     execution:result.execution};
+}
+
+/** Complete live-object coverage, without treating missing RC mappings as zero steel.
+ * Existing replay only demonstrates simultaneous discrete sectional equilibrium. */
+export function summarizeBuildingRcCoverage(structuralObjects,replay){
+  const selected=new Map(),omitted=new Set(replay.omittedMemberIds);
+  for(const m of replay.members){
+    if(selected.has(m.memberId)||omitted.has(m.memberId))fail('Ambiguous RC member coverage');
+    selected.set(m.memberId,m);
+  }
+  const seen=new Set(),covered=structuralObjects.filter(live).map(o=>{
+    const row={objectId:o.objectId,levelId:o.levelId,category:o.category,analysisId:o.analysisId};
+    if(!frame(o))return {...row,status:'outside-frame-rc-scope',actionCount:0};
+    if(!o.analysisId)return {...row,status:'unrepresented-frame-object',actionCount:0};
+    if(seen.has(o.analysisId))fail('Duplicate BIM frame binding in RC book');
+    seen.add(o.analysisId);
+    const m=selected.get(o.analysisId);
+    if(!m){
+      if(!omitted.has(o.analysisId))fail('Unknown frame analysis ID in RC book');
+      return {...row,status:'missing-section-mapping',actionCount:0};
+    }
+    if(m.objectId!==o.objectId||m.materialId===undefined||m.sectionId===undefined)fail('RC book member identity mismatch');
+    if(!m.actions.length)fail('Missing RC actions');
+    return {...row,sectionId:m.sectionId,materialId:m.materialId,sectionSHA256:m.sectionSHA256,
+      status:m.actions.every(a=>a.sectionalCheck.converged===true)?'discrete-equilibrium-witnesses':'section-equilibrium-not-demonstrated',
+      actionCount:m.actions.length};
+  });
+  if(seen.size!==selected.size+omitted.size||[...selected.keys(),...omitted].some(k=>!seen.has(k)))fail('RC replay inventory differs from current BIM');
+  return covered;
+}
+
+export async function buildBuildingRcBook(coupled,structuralObjects,review){
+  plain(review,['expectedCombinationResultSHA256','members','hoopReview'],'Building RC review');
+  if(!coupled||review.expectedCombinationResultSHA256!==coupled.combinationResultSHA256)fail('Stale or absent building RC combination result');
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,
+    combinationRequest:coupled.combinationRequest,expectedCombinationInputSHA256:coupled.combinationInputSHA256,
+    expectedCombinationResultSHA256:coupled.combinationResultSHA256,members:review.members};
+  const replay=await replayRcMultiSurfaceFrame(replayRequest);
+  if(replay.sourceRevision!==coupled.sourceRevision||replay.sourceModelSHA256!==coupled.projectSHA256||
+      replay.combinationInputSHA256!==coupled.combinationInputSHA256||replay.combinationResultSHA256!==coupled.combinationResultSHA256)
+    fail('Building RC replay source mismatch');
+  const coverage=summarizeBuildingRcCoverage(structuralObjects,replay);
+  const actionsCSV=rcMultiSurfaceActionsCSV(replay);
+  const coverageCSV=csv([['objectId','levelId','category','analysisId','status','actionCount','sectionId','materialId','sectionSHA256'],
+    ...coverage.map(o=>[o.objectId,o.levelId,o.category,o.analysisId,o.status,o.actionCount,o.sectionId,o.materialId,o.sectionSHA256])]);
+  const replaySHA256=await hashJSON(replay);
+  let hoopOutput={};
+  if(Object.hasOwn(review,'hoopReview')){
+    const q=plain(review.hoopReview,['expectedReplaySHA256','members','coverageMode'],'Building hoop review');
+    if(q.expectedReplaySHA256!==replaySHA256)fail('Stale building hoop replay result');
+    const hoopCandidate=await selectRcMultiSurfaceHoops({format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,
+      replayRequest,expectedReplaySHA256:replaySHA256,members:q.members,
+      ...(Object.hasOwn(q,'coverageMode')?{coverageMode:q.coverageMode}:{})});
+    const selected=new Map(hoopCandidate.members.map(m=>[m.memberId,m]));
+    const hoopCoverage=coverage.map(o=>{
+      const m=['beam','column'].includes(o.category)?selected.get(o.analysisId):null;
+      if(m&&m.objectId!==o.objectId)fail('Hoop coverage host mismatch');
+      return {objectId:o.objectId,levelId:o.levelId,category:o.category,analysisId:o.analysisId,
+        status:m?m.status:o.status,ringCount:m?m.rings.length:null,
+        nominalMassKg:m&&m.status==='conditional-nominal-candidate'?m.totalNominalMassKg:null};
+    });
+    hoopOutput={hoopCandidate,hoopCSV:rcMultiSurfaceHoopCSV(hoopCandidate),hoopCoverage,
+      hoopCoverageCSV:csv([['objectId','levelId','category','analysisId','status','ringCount','nominalMassKg'],
+        ...hoopCoverage.map(o=>[o.objectId,o.levelId,o.category,o.analysisId,o.status,o.ringCount,o.nominalMassKg])])};
+  }
+  const payload={sourceRevision:replay.sourceRevision,projectSHA256:replay.sourceModelSHA256,
+    combinationResultSHA256:replay.combinationResultSHA256,replayRequestSHA256:await hashJSON(replayRequest),
+    replaySHA256,replay,coverage,actionsCSV,coverageCSV,...hoopOutput,
+    engineeringApproved:false,readyForConstruction:false,regulatoryComplianceChecked:false,quantityRelease:false};
+  return {...payload,rcBookSHA256:await hashJSON(payload)};
+}
+
+/** Optional coordination evidence; screening and modeled clearance never admit
+ * a structural penetration or create an analysis connection. Geometry replay
+ * reuses the existing MEP slab kernels against this exact project. */
+export async function reviewServiceOpenings(project,objects,projectSHA256,requests){
+  if(await hashJSON(project)!==projectSHA256)fail('Stale service opening project');
+  const model=byId(objects),seen=new Set(),result=[];
+  const services=['pipe','duct','cabletray'],hosts=['beam','column','wall','slab','foundation','roof'];
+  const boundsValid=b=>b&&Array.isArray(b.min)&&Array.isArray(b.max)&&b.min.length===3&&b.max.length===3&&
+    b.min.every((v,i)=>Number.isFinite(v)&&Number.isFinite(b.max[i])&&v<=b.max[i]);
+  for(const q of rows(requests,'service opening review',200)){
+    plain(q,['projectSHA256','serviceId','hostId','routeSource','depthSource','sectionSource','hostSource','crossing'],'service opening');
+    if(q.projectSHA256!==projectSHA256)fail('Stale service opening evidence');
+    const s=model.get(q.serviceId),h=model.get(q.hostId);
+    if(!s||!h||!live(s)||!live(h)||!services.includes(s.category)||!hosts.includes(h.category)||
+       !s.buildingId||s.buildingId!==h.buildingId)fail('Invalid service opening service or host');
+    const key=JSON.stringify([s.id,h.id]);if(seen.has(key))fail('Duplicate service opening');seen.add(key);
+    const source=(v,label)=>v==null?null:text(v,label,4000);
+    const routeSource=source(q.routeSource,'route source'),depthSource=source(q.depthSource,'depth source'),
+      sectionSource=source(q.sectionSource,'section source'),hostSource=source(q.hostSource,'host source');
+    const projectedOverlapM2=boundsValid(s.bounds)&&boundsValid(h.bounds)?
+      [0,1].reduce((a,i)=>a*Math.max(0,Math.min(s.bounds.max[i],h.bounds.max[i])-Math.max(s.bounds.min[i],h.bounds.min[i])),1):null;
+    const missing=[];
+    if(!routeSource)missing.push('route-source');
+    if(!depthSource)missing.push('route-depth-source');
+    if(!sectionSource)missing.push('route-section-source');
+    if(!hostSource)missing.push('host-association-source');
+    if(isSolverExcludedSourceCandidate(s)||isSolverExcludedSourceCandidate(h))missing.push('source-candidate-excluded');
+    if(h.category!=='slab'||s.source!=='bim'||h.source!=='bim')missing.push('unsupported-modeled-crossing');
+    if(q.crossing==null)missing.push('explicit-crossing-conditions');
+    else{
+      const serviceKey=s.category==='pipe'?'pipeId':'segmentId';
+      if(q.crossing[serviceKey]!==s.id||q.crossing.slabId!==h.id)fail('Service crossing ID mismatch');
+      if(q.crossing.geometrySource!==routeSource)fail('Service crossing route source mismatch');
+    }
+    let modeledClearance=null,geometryFailure=null;
+    if(!missing.length){
+      const request={project,expectedProjectSHA256:projectSHA256,crossings:[q.crossing]};
+      try{
+        const checked=await (s.category==='pipe'?checkSlabPenetrations(request):checkRectangularPenetrations(request));
+        modeledClearance={inputsSHA256:checked.inputsSHA256,scopeClear:checked.scopeClear,check:checked.checks[0]};
+      }catch(e){
+        // Invalid/unsupported geometry must never be promoted to a penetration.
+        if(!(e instanceof RangeError||e instanceof TypeError))throw e;
+        geometryFailure=e.message;
+      }
+    }
+    result.push({serviceId:s.id,hostId:h.id,serviceLevelId:s.levelId,hostLevelId:h.levelId,
+      projectSHA256,routeSource,depthSource,sectionSource,hostSource,
+      projectionStatus:projectedOverlapM2===null?'unavailable':projectedOverlapM2>0?'bounds-overlap-candidate':'bounds-no-positive-area',
+      projectedOverlapM2,hostAssociationStatus:hostSource?'declared-review-association':'unconfirmed',
+      missing,modeledClearance,geometryFailure,physicalPenetrationAdmitted:false,loadTransferVerified:false,
+      solverEligibilityChanged:false,engineeringApproved:false});
+  }
+  return result;
 }
 
 function roomInterfaces(objects,openings,links,projectSHA256){
@@ -179,7 +309,7 @@ async function structuralRows(p,inventory,preview,objects,openings,connectivity,
  */
 export async function buildBuildingReview(input,packet={}){
   input=structuredClone(checkJSON(input));packet=structuredClone(checkJSON(packet));
-  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel'],'building review packet');
+  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel','rcReview','serviceOpeningReview'],'building review packet');
   const workspace=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input):createDesignProduction({project:input});
   const p=workspace.project;
   if(!p)fail('Current BIM required');
@@ -206,10 +336,12 @@ export async function buildBuildingReview(input,packet={}){
     }
     coupled=await runReviewedFloorCoupledFromConditions(workspace,review,packet.conditions,packet.geometrySources);
   }
+  if(Object.hasOwn(packet,'rcReview')&&!coupled)fail('Building RC review requires current coupled solve');
   const geometry=coupled?.geometry;
   const openings=hostedOpenings(p,objects,geometry);
   const rooms=roomInterfaces(objects,openings,packet.roomLinks??[],projectSHA256);
   const structuralObjects=await structuralRows(p,inventory,preview,objects,openings,connectivity,review?.auditInput.supports,geometry);
+  const rcBook=Object.hasOwn(packet,'rcReview')?await buildBuildingRcBook(coupled,structuralObjects,packet.rcReview):null;
   const loadInterfaces=objects.filter(o=>live(o)&&['equipment','covering','pipe','duct','cabletray','stair'].includes(o.category))
     .map(o=>({objectId:o.id,category:o.category,levelId:o.levelId,
       roomReference:o.category==='covering'?o.properties.find(v=>v.name==='RoomId')?.value??null:null,
@@ -234,9 +366,11 @@ export async function buildBuildingReview(input,packet={}){
       unrepresentedLiveObjects:structuralObjects.filter(o=>live(o)&&!o.analysisId).length,
       liveOpenings:openings.filter(live).length,matchedOpenings:openings.filter(o=>o.meshMatched).length},
     structuralObjects,openings,rooms,loadInterfaces,missing,connectivity,
+    ...(Object.hasOwn(packet,'serviceOpeningReview')?{serviceOpeningReview:await reviewServiceOpenings(p,objects,projectSHA256,packet.serviceOpeningReview)}:{}),
     ...(Object.hasOwn(packet,'crossLevel')?{crossLevelTransfer:buildCrossLevelTransfer(p.levels,structuralObjects,projectSHA256,packet.crossLevel)}:{}),
     calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
-      cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id)))}:null,coupled,
+      cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id))),
+      ...(rcBook?{rcBook}:{})}:null,coupled,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
   return {...result,reviewSHA256:await hashJSON(result)};
 }
