@@ -87,3 +87,52 @@ function runUnmappedWallChecks(build,ok){
   return {independentAreaM2:independent,sourceOnlyBeforeM2:s.sourceOnlyUnionM2,sourceOnlyAfterM2:row(run([revised],next,'r2')).sourceOnlyUnionM2,mappedAreaM2:mapped.unionPairedFaceIntersectionM2,duplicateIncrementM2:mapped.sourceOnlyUnionM2};
 }
 test('unmapped wall source frames, competing candidates and mapping isolation',()=>runUnmappedWallChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runSourceMappingChecks(build,ok){
+  const levels=[{id:'L',buildingId:'A',elevation:-4,height:4},{id:'U',buildingId:'A',elevation:0,height:3}];
+  const wall=(id,x0,x1,rev='w1')=>({objectId:id,levelId:'L',category:'wall',phase:'new',dependencySHA256:rev,boundsM:{min:[x0,0,-4],max:[x1,1,0]}});
+  const slab={objectId:'S',levelId:'U',category:'slab',phase:'new',dependencySHA256:'s1',boundsM:{min:[0,0,0],max:[1,1,.2]}};
+  const frame={id:'F',levelId:'L',elevationM:-4,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const frag=(id,x0,x1,y)=>({id,source:'Synthetic '+id,startM:[x0,y],endM:[x1,y]});
+  const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[frag('a',0,6,0)],sideB:[frag('b',0,2,1),frag('c',4,6,1)]};
+  const witness=(id,x1,rev='w1')=>({objectId:id,dependencySHA256:rev,axis:'X',sideA:[frag(id+'a',0,x1,0)],sideB:[frag(id+'b',0,x1,1)]});
+  const packet={projectSHA256:'p1',unmappedWallFaces:{projectSHA256:'p1',frames:[frame],pairs:[pair]}};
+  const run=(objects,p=packet,rev='p1')=>build(levels,objects,rev,p);
+  const proposal=r=>r.sourceWallMappingProposals[0];
+  const missing=proposal(run([slab]));
+  let area=0;for(let x=.25;x<6;x+=.5)for(let y=.25;y<1;y+=.5)if(x<2||x>4)area+=.25;
+  ok(area===4&&missing.pairedAreaM2===area,'independent full pair area');
+  ok(missing.status==='missing-wall-object'&&missing.sectionHeightM===null&&missing.material===null&&missing.structuralRole===null,'no height or role inferred');
+  const partial=run([slab,wall('W',0,2)],{...packet,wallPairs:[witness('W',2)]});
+  ok(partial.rows.find(x=>x.upperId==='S').sourceWallCandidates[0].status==='covered-by-current-wall-face-geometry','upper overlap fully covered');
+  ok(proposal(partial).status==='partial-or-bounds-only'&&proposal(partial).candidates[0].fullPairFaceOverlapM2===2,'full pair cannot be inferred from upper overlap');
+  const fullPacket={...packet,wallPairs:[witness('W',6)]},objects=[slab,wall('W',0,6)];
+  const full=proposal(run(objects,fullPacket));
+  ok(full.status==='review-required'&&full.candidates[0].fullPairFaceOverlapM2===area,'full geometry, still needs review');
+  const review={pairId:'P',witnessKey:full.witnessKey,targetObjectId:'W',targetDependencySHA256:'w1',reviewSource:'Synthetic explicit mapping declaration'};
+  const withReviews=(p,rs)=>({...p,unmappedWallFaces:{...p.unmappedWallFaces,mappingReviews:rs}});
+  const approved=proposal(run(objects,withReviews(fullPacket,[review])));
+  ok(approved.status==='review-declared'&&approved.reviewDeclaration.targetObjectId==='W','explicit review recorded');
+  ok(!approved.solverEligible&&!approved.physicalTransferVerified&&!approved.objectMappingConfirmed&&approved.sectionHeightM===null,'review not physics or identity proof');
+  const rejects=(fn,label)=>{let threw=false;try{fn()}catch{threw=true}ok(threw,label)};
+  rejects(()=>run([slab,wall('W',0,2)],withReviews({...packet,wallPairs:[witness('W',2)]},[review])),'partial mapping rejected');
+  rejects(()=>run(objects,withReviews(packet,[review])),'bounding box mapping rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,witnessKey:'changed'}])),'changed witness rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,targetDependencySHA256:'old'}])),'stale target rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[{...review,pairId:'unknown'}])),'unknown pair rejected');
+  rejects(()=>run(objects,withReviews(fullPacket,[review,review])),'duplicate review rejected');
+  const competing={...pair,id:'Q',sideB:[frag('d',0,6,1.5)]};
+  const comp={...fullPacket,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[pair,competing]}};
+  ok(proposal(run(objects,comp)).status==='ambiguous','competing interpretation retained');
+  rejects(()=>run(objects,withReviews(comp,[review])),'competing source pairs reject declaration');
+  const twice={...fullPacket,wallPairs:[witness('W',6),witness('V',6)]};
+  ok(proposal(run([...objects,wall('V',0,6)],twice)).status==='ambiguous','two full target candidates');
+  rejects(()=>run([...objects,wall('V',0,6)],withReviews(twice,[review])),'ambiguous target rejected');
+  const newPair={...pair,sideB:[frag('b',0,1,1),frag('c',4,6,1)]};
+  const revised={...fullPacket,projectSHA256:'p2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'p2',pairs:[newPair]}};
+  ok(proposal(run(objects,revised,'p2')).pairedAreaM2===3,'new pair recalculated');
+  rejects(()=>run(objects,withReviews(revised,[review]),'p2'),'old witness rejected even with same source file digest');
+  ok(proposal(run([wall('W',0,6)],fullPacket)).pairedAreaM2===area,'proposal available without upper object');
+  return {fullPairAreaM2:area,partialFaceOverlapM2:2,revisedPairAreaM2:3};
+}
+test('source wall full-pair mapping proposals and declared geometry reviews',()=>runSourceMappingChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
