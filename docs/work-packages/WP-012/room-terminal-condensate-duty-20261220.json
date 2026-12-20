@@ -1,0 +1,97 @@
+{
+  "schema": "tensorarchitect.wp012-terminal-condensate-evidence/1",
+  "date": "2026-12-20",
+  "scope": "Independent public synthetic two-storey fixture, no actual project inputs or approval.",
+  "observedMain": "5f6d63d3bbdc5c730dc04e077bd26f9fe150574a",
+  "priorHead": "02a87fc58775e0e2dfe4b207edc8051ee6f3cbfd",
+  "executedSourceAndTestsCommit": "ed7081a1196391e2edab5aea786410636863846b",
+  "sourceBlob": "e1a90d384e91b30b0f8f0c6267a75b37114fa6ec",
+  "testBlob": "194b68afa071907564059495d8a7947aa6e75448",
+  "testAppendBytes": 6161,
+  "testAppendFNV1a": "a83c82d2",
+  "workbench": {
+    "artifactId": 17357268466,
+    "artifactMain": "db126540ee993fa00ae112ee307b1b04b42ec2ae",
+    "verifiedOuterSHA256": "3e3ed3239fa863e59a9f0fa7307a44f927f8e593bc0a1c45c91f0ef2ff2c0480",
+    "sourceArchive": "downloads/TensorArchitect-v0.22.0-source.zip",
+    "matchingDependencyBlobs": {
+      "roomOpeningDelivery": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+      "drainageContinuity": "1756d158c47ae235f5196f37f33e7febfce482d5",
+      "drainageBatch": "7076156ec6153e126b6b837850fec95316d97902",
+      "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "buildingProject": "edbffbbba8bce6331c88f47537e9c2d96595d794"
+    }
+  },
+  "execution": {
+    "command": "node --test tests/hvac/condensate-local-harness.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "localHarness": "Existing openingFixture from workbench room-condition-batch test and exact new test append; not full draft regression. Existing fixture equivalent to draft openingFixture. earcut restored from same artifact.",
+    "runs": [
+      {
+        "tests": 4,
+        "pass": 4,
+        "durationMs": 203.694704
+      },
+      {
+        "tests": 5,
+        "pass": 5,
+        "durationMs": 283.584589
+      },
+      {
+        "tests": 5,
+        "pass": 5,
+        "durationMs": 326.731224
+      }
+    ],
+    "planningChecks": "npm run plan:check and npm run plan:render -- --check passed before final small insufficient-rate guard; no local PR scope check",
+    "gitFailure": "git ls-remote: Could not resolve host: github.com"
+  },
+  "inputs": {
+    "openingInput": "existing sourced steady room and current model contract",
+    "densityKgM3": 1000,
+    "requiredRemovalKgS": 0.00008,
+    "designCondensateKgS": 0.00012,
+    "diameterOuterM": 0.032,
+    "wallThicknessM": 0.002,
+    "netDiameterM": 0.028,
+    "slope": 0.02,
+    "manningN": 0.013,
+    "maxFillRatio": 0.5,
+    "bindings": "roomDependencySHA256, confirmed terminal and junction IDs, explicit rate and connection source, connectionSHA256 via terminalCondensateConnectionSHA256; background inflow source including explicit zero; units kg/s, kg/m3, m3/s, m"
+  },
+  "results": {
+    "selectedCoolingRooms": 2,
+    "calculatedRooms": 2,
+    "perRoomFlowM3s": 1.2000000000000002e-7,
+    "totalOutletM3s": 2.4000000000000003e-7,
+    "globalResidualM3s": 0,
+    "independentHalfFullCapacityM3s": 0.00012255930435750172,
+    "terminalCSVBytes": 636,
+    "nodeCSVBytes": 1417
+  },
+  "negativeChecks": [
+    "Window width edit invalidates affected room and dependent drain, other floor unchanged; refresh restores 2/2.",
+    "Declared zero with positive required removal is insufficient and downstream flow unknown, not an approved zero design.",
+    "Unconfirmed mapped source yields unknown; unmapped device withholds network; forged receipt rejected.",
+    "Drain pipe slope edit independently invalidates connection; refresh restores solved branch and increases capacity."
+  ],
+  "integration": {
+    "reproduce": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "sharedRegistration": "Existing test appended. Integration owner handles unified archive registration, exact full CI and merge.",
+    "priorExactCIFailure": {
+      "run": 50611342741,
+      "job": 156168193076,
+      "step": 7,
+      "base": "42a0d296d1a1e2ef9aba0d073290fa8419864b90",
+      "checkoutMerge": "66dce1e3368587a3f38db5e9cfeef949fd918071",
+      "checkoutBase": "0f99cde3d54a7f5c180823426ce7607dd6344c43",
+      "outsideScopeWP010Paths": 7,
+      "compareCurrentMainToPriorHead": "15 ahead, 4 behind; ten files including existing owner root registration, no WP-010 files"
+    }
+  },
+  "limits": [
+    "Steady explicit design drain rate, not actual delivered coil condensate or peak inferred from load.",
+    "Connection is a declared terminal/junction association with geometry evidence, not actual installed equipment port fit or full drain routing/vent/trap/pump/backwater.",
+    "Independent two branch demand ledger; no whole-building service or formal reception.",
+    "No shared files, private data, merge or deployment. #535 is separate and unchanged."
+  ]
+}
