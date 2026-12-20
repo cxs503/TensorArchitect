@@ -8,6 +8,7 @@ import {elementGeometry} from '../bim-geometry.js';
 import {polygonArea} from '../geometry.js';
 import {checkJSON,plain,id,text,rows,unique,hashJSON,csv,escapeHTML} from '../production-data.js';
 import {buildRoomConditionBatch} from './room-condition-batch.js';
+import {assessNaturalOpeningService} from './room-natural-opening-service.js';
 
 const present=x=>x!=null;
 const sum=(list,key)=>list.reduce((n,o)=>n+o[key],0);
@@ -164,7 +165,7 @@ function locateTerminal(ctx,r,record,row){
 }
 
 function prepareRoom(ctx,record){
- plain(record,['spaceId','exteriorWallIds','geometry','envelope','design','use','terminal'],'room');
+ plain(record,['spaceId','exteriorWallIds','geometry','envelope','design','use','terminal','ventilation'],'room');
  const {p,a,active}=ctx,spaceId=id(record.spaceId),r=a.rooms.find(v=>v.id===spaceId&&active(v));
  if(!r||ctx.selected.has(spaceId))throw new RangeError('duplicate or unknown active authored room '+spaceId);
  ctx.selected.add(spaceId);
@@ -181,9 +182,17 @@ function prepareRoom(ctx,record){
  const use=group(row,'use',record.use,{purpose:label,occupants:x=>Number.isInteger(x)&&number(1e5)(x),
   sensibleWPerPerson:number(1e4),moistureKgSPerPerson:number(.001),otherSensibleW:number(1e8),otherMoistureKgS:number(100)});
  const boundaries=exterior(ctx,r,record,row,geometry,condition,design);
- row.terminal=locateTerminal(ctx,r,record,row);
  row.minimumOutdoorM3S=geometry.source&&[use.occupants,design.outdoorM3SPerPerson,design.outdoorM3SPerM2].every(present)?
   use.occupants*design.outdoorM3SPerPerson+row.areaM2*design.outdoorM3SPerM2:null;
+ if(Object.hasOwn(record,'ventilation')){
+  // Use current exterior hosts, including windows whose source dimensions were missing.
+  const hosts=new Set(row.walls.map(w=>w.wallId)),resolved=new Map(row.windows.map(w=>[w.openingId,w]));
+  const windows=a.openings.filter(o=>o.kind==='window'&&active(o)&&hosts.has(o.wallId)).map(o=>resolved.get(o.id)??{openingId:o.id,widthM:null,heightM:null});
+  const inventoryComplete=hosts.size>0&&!row.issues.some(i=>i.field==='exteriorWallIds'||i.code==='demolished');
+  row.ventilation=assessNaturalOpeningService({windows,inventoryComplete,geometryConfirmed:!!geometry.source,conditionId:condition.conditionId,period:condition.period,indoorC:design.temperatureC,outdoorC:condition.outdoorC,minimumOutdoorM3S:row.minimumOutdoorM3S},record.ventilation);
+  row.issues.push(...row.ventilation.issues.map(i=>({...i,objectId:i.objectId??spaceId})));
+ }
+ row.terminal=record.terminal==null&&Object.hasOwn(record,'ventilation')&&row.ventilation.strategy==='natural'?null:locateTerminal(ctx,r,record,row);
  const identified=!!(condition.conditionId&&condition.period);
  row.internalW=identified&&[use.purpose,use.occupants,use.sensibleWPerPerson,use.otherSensibleW].every(present)?
   use.occupants*use.sensibleWPerPerson+use.otherSensibleW:null;
@@ -191,7 +200,9 @@ function prepareRoom(ctx,record){
   use.occupants*use.moistureKgSPerPerson+use.otherMoistureKgS:null;
  row.conductionW=boundaries&&design.temperatureC!=null?sum([...row.walls,...row.windows,...row.doors],'conductionW'):null;
  row.sensibleW=[row.internalW,row.conductionW,row.solarW].every(present)?row.internalW+row.conductionW+row.solarW:null;
- const available=row.terminal?.maximumFlowM3S!=null&&row.minimumOutdoorM3S!=null;
+ // A natural or unconfirmed ventilation strategy cannot stand in for an outdoor-air fan handoff.
+ const fanEligible=row.ventilation===undefined||['mechanical','mixed'].includes(row.ventilation.strategy);
+ const available=fanEligible&&row.terminal?.maximumFlowM3S!=null&&row.minimumOutdoorM3S!=null;
  const fields={spaceId,temperatureC:design.temperatureC,relativeHumidity:design.relativeHumidity,stateSource:design.source,
   internalSensibleW:row.internalW!=null&&row.solarW!=null?row.internalW+row.solarW:null,moistureKgS:row.moistureKgS,
   loadSource:use.source,boundaries,minimumSupplyM3S:design.minimumSupplyM3S,minimumSupplySource:design.source,
@@ -206,7 +217,8 @@ function review(row,a){
  const header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" data-project-sha256="'+a.projectSHA256+'" data-input-sha256="'+stamp+'">'+
   '<rect width="760" height="460" fill="#fff"/><g font-family="sans-serif" fill="#153350">'+
   '<text x="24" y="30" font-size="16">'+escapeHTML(levelId+' / '+spaceId)+' · REV '+a.revision+' · REVIEW ONLY</text>';
- const footer='<text x="24" y="408" font-size="14">'+display(row.sensibleW)+' W sensible · '+display(row.requiredFlowM3S)+' m³/s supply · '+row.status+'</text>'+
+ const ventilation=row.ventilation===undefined?'':'<text x="24" y="344" font-size="13">Ventilation: '+(row.ventilation.strategy??'pending')+' · Operable clear area '+display(row.ventilation.clearAreaM2)+' m² · Effective '+display(row.ventilation.effectiveOpeningAreaM2)+' m²</text><text x="24" y="366" font-size="13">Natural screening '+display(row.ventilation.naturalFlowM3S)+' m³/s · Not installed or code verified</text>';
+ const footer=ventilation+'<text x="24" y="408" font-size="14">'+display(row.sensibleW)+' W sensible · '+display(row.requiredFlowM3S)+' m³/s supply · '+row.status+'</text>'+
   '<text x="24" y="436" font-family="monospace" font-size="10">Input SHA256 '+stamp+'</text></g></svg>';
  const points=[...profileM,...row.walls.flatMap(w=>w.segmentM)],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
  const x0=Math.min(...xs),y0=Math.max(...ys),scale=Math.min(680/(Math.max(...xs)-x0),282/(y0-Math.min(...ys)));
@@ -275,12 +287,13 @@ export async function buildRoomOpeningDelivery(raw){
  const coverage={activeRooms:inventory.length,selected:rooms.length,unselectedSpaceIds:inventory.filter(v=>!ctx.selected.has(v.id)).map(v=>v.id),
   sensibleCalculated:rooms.filter(r=>r.sensibleW!=null).length,airflowCalculated:rooms.filter(r=>r.requiredFlowM3S!=null).length,
   incompleteSpaceIds:rooms.filter(r=>r.status!=='candidate').map(r=>r.spaceId)};
- const equipmentCSV=csv([['projectSHA256','inputSHA256','levelId','spaceId','systemId','terminalId','quantity','bottomElevationM','topElevationM','ratedFlowM3S','requiredFlowM3S','sensibleW','minimumOutdoorM3S','status','mountingLoadN','serviceClearanceM','reservationWallId','coordinationIssues'],
+ const equipmentCSV=csv([['projectSHA256','inputSHA256','levelId','spaceId','systemId','terminalId','quantity','bottomElevationM','topElevationM','ratedFlowM3S','requiredFlowM3S','sensibleW','minimumOutdoorM3S','status','mountingLoadN','serviceClearanceM','reservationWallId','coordinationIssues','ventilationStrategy','operableSashCount','operableClearAreaM2','effectiveOpeningAreaM2','naturalScreeningM3S','screeningShortfallM3S'],
   ...rooms.map(r=>[projectSHA256,association.inputSHA256,r.levelId,r.spaceId,r.terminal?.systemId,r.terminal?.objectId,r.terminal?.quantity,
    r.terminal?.bottomElevationM,r.terminal?.topElevationM,r.terminal?.maximumFlowM3S,r.requiredFlowM3S,r.sensibleW,r.minimumOutdoorM3S,r.status,
-   r.terminal?.mountingLoadN,r.terminal?.serviceClearanceM,r.terminal?.penetration?.wallId,r.terminal?.coordinationIssues.join(' | ')])]);
+   r.terminal?.mountingLoadN,r.terminal?.serviceClearanceM,r.terminal?.penetration?.wallId,r.terminal?.coordinationIssues.join(' | '),r.ventilation?.strategy,r.ventilation?.operableSashCount,r.ventilation?.clearAreaM2,r.ventilation?.effectiveOpeningAreaM2,r.ventilation?.naturalFlowM3S,r.ventilation?.screeningShortfallM3S])]);
  const limitations=['Steady centre-line exterior wall area, opaque doors and whole-window solar gain. Other loads must be supplied explicitly. No transient, heating, plant or annual result.',
-  'Outdoor air is a separate requirement. No mixing, network capacity, installation, maintenance access, structural reaction or penetration approval.'];
+  'Outdoor air is a separate requirement. No mixing, network capacity, installation, maintenance access, structural reaction or penetration approval.',
+  'Opt-in natural ventilation is a separate source-bound screening calculation. No inference from frame symbols or nominal window area, no reduction in thermal or outdoor-air requirements; VRF and radiant heating are not demonstrated by a fan mapping.'];
  const report={schema:'tensorarchitect.room-opening-delivery/1',association,coverage,rooms,limitations,engineeringApproved:false,readyForConstruction:false};
  const calculationJSON=JSON.stringify({...report,condition:input.condition??null,parameters:input.rooms},null,2)+'\n';
  const result={...report,batchFields,batchReceipt,equipmentCSV,calculationJSON,sheets:rooms.map(r=>review(r,association))};
