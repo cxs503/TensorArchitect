@@ -455,4 +455,22 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   const b=structuredClone(x);b.accounting.steps.splice(1,1);const z=await energy(b);assert.equal(z.summary.accountedHours,3);near(z.summary.completeSelectedDeviceElectricKWh,r.summary.completeSelectedDeviceElectricKWh);assert.equal(z.summary.completeSelectedOperationalKgCO2e,null);
   const bad=structuredClone(x);bad.accounting.steps[0].electricLoadsKW.other=1;await assert.rejects(energy(bad),/reserved/);const area=structuredClone(x);area.accounting.boundary.floorAreaM2++;await assert.rejects(energy(area),/area/);const tampered=structuredClone(r);tampered.roomRows[0].latentElectricKWh=0;await assert.rejects(energySchedule(x,tampered),/stale or altered/);console.log('dynamic coil energy gaps',JSON.stringify({physical:g.summary,electric:u.summary,base:z.summary}));
  });
+ // WP-012 selected single-room leap-year replay; no time partition or state reset.
+ test('dynamic coil energy selected room leap-year continuous replay',async()=>{
+  const x=await energyFixture(),m=x.coilInput.moistureInput,j=m.jointInput,d=j.dynamicInput,t=d.thermalInput,N=8784,zone=t.nodes[0].id;
+  t.nodes=t.nodes.slice(0,1);t.conductances=t.conductances.filter(v=>v.fromNodeId===zone);t.airflows=t.airflows.filter(v=>v.zoneId===zone);d.roomBindings=d.roomBindings.slice(0,1);j.heatingTerminals=j.heatingTerminals.slice(0,1);j.coolingTerminals=j.coolingTerminals.slice(0,1);m.rooms=m.rooms.slice(0,1);x.coilInput.devices=x.coilInput.devices.slice(0,1);
+  const at=i=>new Date(Date.UTC(2024,0,1)+i*3600000).toISOString(),hours=fn=>Array.from({length:N},(_,i)=>fn(i));
+  const step=t.steps[0],base=x.accounting.steps[0],humidity=m.weather[0],schedule=m.rooms[0].schedule[0];
+  t.period={start:at(0),end:at(N)};t.solver.maximumStepSeconds=3600;
+  t.steps=hours(i=>({...structuredClone(step),id:'hour-'+i,start:at(i),end:at(i+1),nodeGains:step.nodeGains.filter(v=>v.nodeId===zone),airflowConditions:step.airflowConditions.filter(v=>v.airflowId===t.airflows[0].id),zoneControls:step.zoneControls.filter(v=>v.zoneId===zone)}));
+  d.weather.records=hours(i=>({hourUTC:at(i),temperatureC:20}));m.weather=hours(i=>({...humidity,hourUTC:at(i)}));m.rooms[0].schedule=hours(i=>({...schedule,hourUTC:at(i)}));
+  x.accounting.period={...t.period};x.accounting.boundary.floorAreaM2=t.nodes[0].floorAreaM2;x.accounting.steps=hours(i=>({...structuredClone(base),id:'hour-'+i,start:at(i),end:at(i+1)}));
+  const started=performance.now(),r=await energy(x),elapsed=performance.now()-started,v=r.summary;
+  const a=Math.exp(-1),out=w(.8),target=w(.6),q1=100*(out+.002+(.008-out-.002)*a-target)/(1-a),q2=100*(out+.002-target);
+  const electric=(start,end,q)=>{const wi=start+(end-start)*(1/(1-a)-1),wo=wi-q/360,pv=101325*wo/(.621945+wo),l=Math.log(pv/610.94),tc=243.04*l/(17.625-l),h=(t,w)=>1006*t+w*(2501000+1860*t);return (.1*(h(20,wi)-h(tc,wo))-q/3600*4180*tc)/3000+.1*(1006+1860*wo)*(20-tc)/950+.02+.02;};
+  const reference=electric(.008,target,q1)+(N-1)*electric(target,target,q2);
+  assert.equal(v.expectedBuildingRooms,44);assert.equal(v.selectedRooms,1);assert.equal(v.knownDeviceRoomHours,N);assert.equal(v.accountedHours,N);assert.equal(v.completeCalendarYear,true);assert.equal(v.allSelectedHumidityEndpointsMet,true);assert.equal(v.allSelectedSensibleServiceMet,true);assert.equal(v.buildingEnergyVerified,false);near(v.completeSelectedDeviceElectricKWh,reference,1e-5);near(v.completeSelectedGridImportKWh,reference+N*.5,1e-5);near(v.completeSelectedOperationalKgCO2e,.6*(reference+N*.5),1e-5);near(r.roomRows.reduce((s,h)=>s+h.condensateKg,0),q1+(N-1)*q2,1e-6);assert.equal(r.roomRows.at(-1).hourUTC,at(N-1));
+  const files=await energySchedule(x,r);assert.equal(files.roomCSV.trim().split('\n').length,N+1);assert.equal(files.hourlyCSV.trim().split('\n').length,N+1);
+  console.log('leap year coil ledger',JSON.stringify({elapsedMs:elapsed,inputBytes:Buffer.byteLength(JSON.stringify(x)),receiptBytes:Buffer.byteLength(JSON.stringify(r)),roomCSVBytes:Buffer.byteLength(files.roomCSV),hourlyCSVBytes:Buffer.byteLength(files.hourlyCSV),summary:v,reference,condensateKg:q1+(N-1)*q2}));
+ });
 }
