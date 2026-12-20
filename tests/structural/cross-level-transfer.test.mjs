@@ -20,7 +20,9 @@ function runCrossLevelChecks(build,ok) {
   ok(d.candidates[0].axisAligned===true&&d.candidates[0].verticalRelation==='touching-bounds','axis vs contact');
   ok(e.levelGapM>0.19&&e.candidates.every(x=>x.verticalRelation==='gap-or-offset'),'offset separated');
   ok(!s.physicalTransferVerified&&!s.solverEligible&&s.candidates.every(x=>!x.solverEligible),'no inferred support');
-  ok(build(levels,objects,'P1').rows.find(x=>x.upperId==='S').unionPairedFaceIntersectionM2===0,'no invented source faces');
+  ok(build(levels,objects,'P1').rows.find(x=>x.upperId==='S').unionPairedFaceIntersectionM2===null,'no invented source faces');
+  const partial=build(levels,objects,'P1',{...packet,wallPairs:packet.wallPairs.slice(0,1)}).rows.find(x=>x.upperId==='S');
+  ok(partial.unionPairedFaceIntersectionM2===null&&partial.witnessedUnionM2===3&&partial.unwitnessedWallIds[0]==='V','missing faces remain unknown');
   const revised=JSON.parse(JSON.stringify(objects));revised.find(x=>x.objectId==='S').dependencySHA256='rev2-S';
   const rejects=(fn,label)=>{let threw=false;try{fn()}catch{threw=true}ok(threw,label)};
   rejects(()=>build(levels,revised,'P1',packet),'stale footprint');
