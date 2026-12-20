@@ -217,7 +217,7 @@ function review(row,a){
  const header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" data-project-sha256="'+a.projectSHA256+'" data-input-sha256="'+stamp+'">'+
   '<rect width="760" height="460" fill="#fff"/><g font-family="sans-serif" fill="#153350">'+
   '<text x="24" y="30" font-size="16">'+escapeHTML(levelId+' / '+spaceId)+' · REV '+a.revision+' · REVIEW ONLY</text>';
- const ventilation=row.ventilation===undefined?'':'<text x="24" y="344" font-size="13">Ventilation: '+(row.ventilation.strategy??'pending')+' · Operable clear area '+display(row.ventilation.clearAreaM2)+' m² · Effective '+display(row.ventilation.effectiveOpeningAreaM2)+' m²</text><text x="24" y="366" font-size="13">Natural screening '+display(row.ventilation.naturalFlowM3S)+' m³/s · Not installed or code verified</text>';
+ const ventilation=row.ventilation===undefined?'':'<text x="24" y="381" font-size="12">Ventilation: '+(row.ventilation.strategy??'pending')+' · Operable clear area '+display(row.ventilation.clearAreaM2)+' m² · Effective '+display(row.ventilation.effectiveOpeningAreaM2)+' m²</text><text x="24" y="395" font-size="12">Natural screening '+display(row.ventilation.naturalFlowM3S)+' m³/s · Not installed or code verified</text>';
  const footer=ventilation+'<text x="24" y="408" font-size="14">'+display(row.sensibleW)+' W sensible · '+display(row.requiredFlowM3S)+' m³/s supply · '+row.status+'</text>'+
   '<text x="24" y="436" font-family="monospace" font-size="10">Input SHA256 '+stamp+'</text></g></svg>';
  const points=[...profileM,...row.walls.flatMap(w=>w.segmentM)],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
