@@ -1,0 +1,93 @@
+{
+  "schema": "tensorarchitect.work-package-execution/1",
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7893571203,
+  "followUp": 7892585448,
+  "base": "74abf98dcd423707d15b728883552d34d567079a",
+  "priorHead": "e6445b709f2c3531e9a7e234f6adbdbed25a992b",
+  "priorExactCIRun": 50628367818,
+  "scope": "Public synthetic two-storey fixture only. Provisional geometry does not create confirmed aperture, exchange, room volume or thermal duty. Existing solver is unchanged; no volume model or new shared contract.",
+  "provenance": {
+    "artifact": 17367506471,
+    "sha256": "7e529bc314e9014b51ef7215bc78bf7be03693b8317fb4cab518358a074dd171",
+    "outerAndInnerZipCRC": "pass",
+    "verifiedGitBlobs": {
+      "dist/core/hvac/room-natural-opening-service.js": "41a72cc7296bc2199a1684c2a930429f38d99c7c",
+      "dist/core/hvac/room-opening-delivery.js": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+      "dist/core/hvac/room-thermal-terminal-service.js": "5d6c41bbdccd42d0f0b79159341d5f557629a56d",
+      "dist/core/design-production.js": "d7bfb4ea85b0c32ebbf54de37db706f323c79e6b"
+    },
+    "deltaBytes": 5519,
+    "localDeltaGitBlob": "37ebdba0fde9147f854f2b7949b68866efffc7a3"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "actualCommand": "node --test tests/hvac/local-provisional.mjs",
+    "actualScope": "isolated copied fixture and new regression against recovered original runtime; full registered suite and root not run locally",
+    "registeredCommand": "node --test --test-name-pattern='provisional geometry revisions' tests/hvac/room-condition-batch.test.mjs",
+    "pass": 1,
+    "fail": 0,
+    "durationMs": 723.392316,
+    "subtestMs": 473.160348
+  },
+  "inputs": {
+    "openingWidthM": [
+      2,
+      3
+    ],
+    "heightM": 1.5,
+    "clearOperableAreaM2": [
+      1.2,
+      1.8
+    ],
+    "operationFraction": 0.5,
+    "windSpeedMS": 1.2,
+    "windEffectiveness": 0.4,
+    "dischargeCoefficient": 0.6,
+    "neutralHeightM": 0.5,
+    "indoorC": 25,
+    "outdoorC": 35,
+    "explicitDryAirKgS": 0.05
+  },
+  "result": {
+    "baselineAreaM2": 0.6,
+    "baselineFlowM3S": 0.3543608304946119,
+    "independentReferenceM3S": 0.3543608304946119,
+    "provisionalAreaM2": null,
+    "provisionalFlowM3S": null,
+    "provisionalRoomAreaM2": 37.44000000000001,
+    "provisionalClearHeightM": 3.35,
+    "confirmedVolumeM3": null,
+    "provisionalTerminalW": null,
+    "archiveFiles": 9,
+    "reboundAreaM2": 0.9,
+    "reboundFlowM3S": 0.5315412457419181,
+    "confirmedFixedAreaM2": 0,
+    "confirmedFixedFlowM3S": 0
+  },
+  "checks": [
+    "matching fresh numeric sash witness cannot approve provisional room",
+    "direct exchange blocked",
+    "sensible, supply and outdoor requirements withheld",
+    "unrelated room deep equality",
+    "old opening receipt rejected",
+    "nine archive hashes independently recomputed",
+    "archive review sheet shows pending",
+    "explicit fixed opening produces zero"
+  ],
+  "limitations": [
+    "Confirmed room volume and ACH are not provided by this adapter; geometric area and level clear height are not an independently verified volume.",
+    "Single-zone wind/stack screening is not a pressure-network or outdoor-air compliance result.",
+    "No actual project, whole-building result, engineering approval, merge, deployment or receiver acceptance.",
+    "Exact current-base CI and integration owner review still required."
+  ]
+}

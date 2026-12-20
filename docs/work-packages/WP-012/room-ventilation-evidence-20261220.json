@@ -1,0 +1,176 @@
+{
+  "schema": "tensorarchitect.wp012-verification/1",
+  "date": "2026-12-20",
+  "base": "175b47d8f40f6b29903b7bc673ebc2ebeafcb3db",
+  "claim": 7880907412,
+  "scope": "Independent synthetic, one steady design condition. No real project, no approval. Source and condition witnesses only; not a measured field result.",
+  "method": "Existing psychrometricState; dry-air mass exchange; signed sensible using outdoor humidity ratio and latent enthalpy at indoor temperature. No inferred ventilation credit; direct source explicitly excludes exchange already in other loads. Zero flow only explicitly confirmed. No below-zero psychrometric coverage.",
+  "sourceReference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/variable-refrigerant-flow-heat-pumps.html (VRF capacity is separate from network and plant corrections)",
+  "executed": {
+    "runtime": "V8 exact source, module exports/imports adapted in-memory; actual fetched psychrometricState and plain function, no physical mocks",
+    "assertions": 24,
+    "reference": {
+      "sensibleW": 526.3536623607388,
+      "moistureKgS": 0.0007627056750382725
+    },
+    "naturalScreening": 0.3543608304946119,
+    "actual": {
+      "status": "candidate-direct-exchange",
+      "source": "independent synthetic",
+      "dryAirKgS": 0.05,
+      "sensibleW": 526.3536623607388,
+      "moistureKgS": 0.0007627056750382725,
+      "latentEnthalpyW": 1942.992707159999,
+      "totalEnthalpyW": 2469.3463695207374,
+      "energyResidualW": -4.547473508864641e-13,
+      "moistureResidualKgS": 1.0842021724855044e-19
+    },
+    "terminal": {
+      "sensibleDemandW": 2001.3536623607388,
+      "moistureDemandKgS": 0.0008427056750382725,
+      "sensibleShortfallW": 401.3536623607388,
+      "moistureShortfallKgS": 0.0007427056750382724
+    },
+    "scope": "Initial draft pure-function verification, before the later temperature/RH witness and full archive regression; native verification below is authoritative for refined source."
+  },
+  "fixture": {
+    "context": {
+      "windows": [
+        {
+          "openingId": "A",
+          "widthM": 2,
+          "heightM": 1.5
+        }
+      ],
+      "inventoryComplete": true,
+      "geometryConfirmed": true,
+      "conditionId": "summer",
+      "period": "p",
+      "indoorC": 25,
+      "outdoorC": 35,
+      "indoorRelativeHumidity": 0.5,
+      "minimumOutdoorM3S": 0.03
+    },
+    "request": {
+      "confirmed": true,
+      "source": "independent synthetic",
+      "conditionId": "summer",
+      "period": "p",
+      "strategy": "natural",
+      "windows": [
+        {
+          "openingId": "A",
+          "geometry": {
+            "confirmed": true,
+            "source": "independent synthetic",
+            "widthM": 2,
+            "heightM": 1.5,
+            "operableSashCount": 2,
+            "clearAreaM2": 1.2
+          },
+          "operation": {
+            "confirmed": true,
+            "source": "independent synthetic",
+            "conditionId": "summer",
+            "period": "p",
+            "openingFraction": 0.5
+          }
+        }
+      ],
+      "flow": {
+        "confirmed": true,
+        "source": "independent synthetic",
+        "conditionId": "summer",
+        "period": "p",
+        "basis": "single-zone-wind-stack-screening",
+        "windSpeedMS": 1.2,
+        "windEffectiveness": 0.4,
+        "dischargeCoefficient": 0.6,
+        "neutralHeightM": 0.5
+      },
+      "directExchange": {
+        "confirmed": true,
+        "source": "independent synthetic",
+        "conditionId": "summer",
+        "period": "p",
+        "basis": "untreated-direct-room-exchange-not-in-other-loads",
+        "dryAirKgS": 0.05,
+        "outdoorRelativeHumidity": 0.7,
+        "pressurePa": 101325,
+        "windows": [
+          {
+            "openingId": "A",
+            "widthM": 2,
+            "heightM": 1.5,
+            "effectiveOpeningAreaM2": 0.6
+          }
+        ],
+        "indoorC": 25,
+        "outdoorC": 35,
+        "indoorRelativeHumidity": 0.5
+      }
+    },
+    "thermal": {
+      "confirmed": true,
+      "source": "independent synthetic",
+      "conditionId": "summer",
+      "period": "p",
+      "objectId": "T",
+      "kind": "vrf-cooling",
+      "indoorC": 25,
+      "outdoorC": 35,
+      "relativeHumidity": 0.5,
+      "sensibleCapacityW": 1600,
+      "moistureCapacityKgS": 0.0001
+    }
+  },
+  "negativeCases": [
+    "unconfirmed strategy retains conceptual source, null operational area and credits",
+    "stale period",
+    "stale window size despite refreshed sash area",
+    "closed aperture positive direct exchange blocked; explicit zero accepted",
+    "legacy base load preserved",
+    "same conditionId and period but changed outdoor temperature blocks old direct exchange evidence"
+  ],
+  "nativeRegression": {
+    "command": "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
+    "status": "33/33 passed, no failures or skips",
+    "durationMs": 13035.282916,
+    "initialDraftRun": {
+      "passed": 33,
+      "durationMs": 12793.569844
+    },
+    "sourceBlobs": {
+      "dist/core/hvac/room-natural-opening-service.js": "41a72cc7296bc2199a1684c2a930429f38d99c7c",
+      "tests/hvac/room-condition-batch.test.mjs": "3a3fc6729c16034ce26fec04f2e3d6cd4e6093bf",
+      "dist/core/hvac/room-opening-delivery.js": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+      "dist/core/hvac/room-thermal-terminal-service.js": "5d6c41bbdccd42d0f0b79159341d5f557629a56d"
+    },
+    "archive": {
+      "files": 9,
+      "baseW": 1475,
+      "exchangeW": 526.3536623607388,
+      "moistureKgS": 0.0007125582809367292,
+      "terminalW": 2001.3536623607388,
+      "energyResidualW": -2.2737367544323206e-13,
+      "checks": "actual production archive, JSON, CSV, SVG, all nine SHA256, stale replay and unrelated room"
+    },
+    "baselineRecovery": {
+      "runId": 50578862432,
+      "artifactId": 17346952036,
+      "sha256": "3cb9edcc8aedb8923222d50487ee07a3e479c782b1f94ee9bc89b1745e3e4b8d",
+      "outerAndInnerCRC": "passed",
+      "baseSourceBlobs": "four original files exactly matched baseline",
+      "initialFailure": "git ls-remote: Could not resolve host: github.com"
+    },
+    "planning": {
+      "status": "both npm run plan:check and npm run plan:render -- --check passed on initial draft; full root and PR scope not locally run"
+    },
+    "exactCI": "pending for final head"
+  },
+  "limitations": [
+    "No pressure-network or airflow measurement verification, no combined plant capacity or selection, no actual installed service; exchange limited to psychrometric state domain 0–60 C.",
+    "Only optional direct exchange affects terminal demand. Base batch and independent fan handoff are not silently modified; no automatic subtraction from minimum outdoor air.",
+    "Source confirmation is caller evidence, not professional sign-off."
+  ]
+}
