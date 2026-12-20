@@ -107,4 +107,64 @@ class NativeMetering(unittest.TestCase):
         with self.assertRaises(ValueError): self.run_review(p,self.digest(p))
 
 
+    def test_explicit_edge_coverage_revision(self):
+        d = ezdxf.readfile(self.path)
+        m = d.modelspace()
+        def line(a,b): return m.add_line(a,b).dxf.handle
+        w = line((-1000,0),(1500,0))
+        col = line((2000,0),(1000,0))
+        op = line((2500,0),(3500,0))
+        frame = line((3000,0),(4500,0))
+        off = line((2000,.001),(2500,.001))
+        skew = line((2000,0),(2500,.001))
+        touch = line((4000,0),(4000,-500))
+        p = self.path.with_name('coverage.dxf')
+        d.saveas(p)
+        pin = self.digest(p)
+        sources = {'wall':[w,off,skew,touch],'column':[col],'opening':[op],'frame':[frame]}
+        def run(path, digest):
+            return gate.review(path,digest,[self.label],[self.inner,self.ret],coverage_sources=sources)
+        old = run(p,pin)
+        a = old['edgeCoverage']['profiles'][self.inner]
+        e = a['edges'][0]
+        self.assertEqual(e['coveredIntervalsM'],[[0.,2.],[2.5,4.]])
+        self.assertEqual(e['uncoveredIntervalsM'],[[2.,2.5]])
+        self.assertEqual(e['byEvidence']['wallColumn']['coveredM'],2.)
+        self.assertEqual(e['byEvidence']['openingFrame']['coveredM'],1.5)
+        self.assertEqual({h['handle'] for h in e['witnesses']},{w,col,op,frame})
+        # Independent endpoint-partition reference, not the production merge routine.
+        bounds = [0,1,1.5,2,2.5,3,3.5,4]
+        raw = [(0,1.5),(1,2),(2.5,3.5),(3,4)]
+        ref = sum(b-a for a,b in zip(bounds,bounds[1:]) if any(x <= (a+b)/2 <= y for x,y in raw))
+        self.assertEqual(a['coveredM'],ref)
+        self.assertEqual(a['coveredM']+a['uncoveredM'],a['perimeterM'])
+        self.assertFalse(old['quantityEligible'])
+        d = ezdxf.readfile(p)
+        d.entitydb[op].dxf.start=(2250,0,0)
+        rev = self.path.with_name('coverage-revised.dxf')
+        d.saveas(rev)
+        with self.assertRaises(ValueError): run(rev,pin)
+        new = run(rev,self.digest(rev))
+        b = new['edgeCoverage']['profiles'][self.inner]
+        self.assertEqual(b['coveredM'],3.75)
+        self.assertEqual(b['uncoveredM'],10.25)
+        self.assertEqual(a['edges'][1:],b['edges'][1:])
+        self.assertEqual(old['texts'],new['texts'])
+        self.assertEqual(old['profileDifference'],new['profileDifference'])
+        self.assertEqual(self.digest(p),pin)
+
+    def test_coverage_rejects_ineligible_selection(self):
+        for sources in ({'wall':[self.arc]}, {'frame':[self.label]}, {'wall':['BAD']},
+                        {'wall':[self.ref],'column':[self.ref]}, {'unknown':[self.ref]}, {}):
+            with self.subTest(sources=sources), self.assertRaises(ValueError):
+                gate.review(self.path,self.pin,[self.label],[self.inner,self.ret],coverage_sources=sources)
+        with self.assertRaises(ValueError):
+            gate.review(self.path,self.pin,[self.label],coverage_sources={'wall':[self.ref]})
+        d = ezdxf.readfile(self.path)
+        d.entitydb[self.ref].dxf.invisible = 1
+        p = self.path.with_name('coverage-hidden.dxf')
+        d.saveas(p)
+        with self.assertRaises(ValueError):
+            gate.review(p,self.digest(p),[self.label],[self.inner,self.ret],coverage_sources={'wall':[self.ref]})
+
 if __name__=='__main__': unittest.main()
