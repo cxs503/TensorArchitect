@@ -1,0 +1,119 @@
+{
+  "before": {
+    "projectSHA256": "f0fbd7c5b96cd7287e65d608bed528ca9cab1f1b388518e3c08f8d79ae5fb786",
+    "thermalW": 1981.3536623607388,
+    "openingM2": 0.6,
+    "pipe": {
+      "expectedRoutes": 4,
+      "candidateRoutes": 4,
+      "selectedWithoutThermalKind": [],
+      "unselectedSpaceIds": []
+    },
+    "drain": {
+      "selectedCoolingRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 2,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "electric": {
+      "selectedRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 2,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "sourceW": 12030.42163241467,
+    "lossW": 30.421632414675457,
+    "protection": false,
+    "archiveFiles": [
+      "room-coordination/request.json",
+      "room-coordination/index.json",
+      "room-coordination/structure.json",
+      "room-coordination/mechanical.json",
+      "room-coordination/equipment.csv",
+      "room-coordination/room-1/plan.svg",
+      "room-coordination/room-1/system.svg",
+      "room-coordination/room-2/plan.svg",
+      "room-coordination/room-2/system.svg"
+    ]
+  },
+  "stale": {
+    "projectSHA256": "2a7125941e15dbe40d081a322283fdc18e3aef8fb5bba805c471c3e0edca1aac",
+    "thermalW": null,
+    "openingM2": 0.9,
+    "pipe": {
+      "expectedRoutes": 4,
+      "candidateRoutes": 2,
+      "selectedWithoutThermalKind": [],
+      "unselectedSpaceIds": []
+    },
+    "drain": {
+      "selectedCoolingRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 1,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "electric": {
+      "selectedRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 1,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "sourceW": null,
+    "lossW": null,
+    "protection": null,
+    "archiveFiles": [
+      "room-coordination/request.json",
+      "room-coordination/index.json",
+      "room-coordination/structure.json",
+      "room-coordination/mechanical.json",
+      "room-coordination/equipment.csv",
+      "room-coordination/room-1/plan.svg",
+      "room-coordination/room-1/system.svg",
+      "room-coordination/room-2/plan.svg",
+      "room-coordination/room-2/system.svg"
+    ]
+  },
+  "reconfirmed": {
+    "projectSHA256": "2a7125941e15dbe40d081a322283fdc18e3aef8fb5bba805c471c3e0edca1aac",
+    "thermalW": 2213.853662360739,
+    "openingM2": 0.9,
+    "pipe": {
+      "expectedRoutes": 4,
+      "candidateRoutes": 4,
+      "selectedWithoutThermalKind": [],
+      "unselectedSpaceIds": []
+    },
+    "drain": {
+      "selectedCoolingRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 2,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "electric": {
+      "selectedRooms": 2,
+      "boundRooms": 2,
+      "calculatedRooms": 2,
+      "unselectedSpaceIds": [],
+      "otherSelectedSpaceIds": []
+    },
+    "sourceW": 13033.567596055434,
+    "lossW": 33.56759605544318,
+    "protection": false,
+    "archiveFiles": [
+      "room-coordination/request.json",
+      "room-coordination/index.json",
+      "room-coordination/structure.json",
+      "room-coordination/mechanical.json",
+      "room-coordination/equipment.csv",
+      "room-coordination/room-1/plan.svg",
+      "room-coordination/room-1/system.svg",
+      "room-coordination/room-2/plan.svg",
+      "room-coordination/room-2/system.svg"
+    ]
+  }
+}
