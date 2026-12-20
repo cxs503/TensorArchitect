@@ -1,0 +1,93 @@
+{
+  "schema": "tensorarchitect.wp-evidence/1",
+  "date": "2026-12-20",
+  "scope": "Independent public synthetic two-level fixture only; no project data",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "bbb4772003d73a0c7221e5c77f91e09dde652acd",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7880099820",
+  "baselineRecovery": {
+    "gitFailure": "Could not resolve host: github.com",
+    "artifactId": 17344599664,
+    "sha256": "eb5240631f7e781c7338fc1a28178488bb6bb2e0f07c4b68827280f42c1e0f6f",
+    "outerAndInnerZipCRC": "pass",
+    "sourceHead": "4ec855431c6670edeaf35a14957b290cbd349d19",
+    "baseBlobMatch": [
+      "02eace7612fd28fda66ee43408c01be87f41320d",
+      "fb73b369de42c95235989182cfe589d03cb35a77",
+      "70b98511a3f7ce2b15a2615e9b6552588ebf2867"
+    ],
+    "vendor": "restored actual earcut from same artifact"
+  },
+  "productionBlobs": {
+    "dist/core/hvac/room-opening-delivery.js": "6fb032166dceeb3204c1ba8a362506472ab46d1e",
+    "dist/core/hvac/room-thermal-terminal-service.js": "caa2e8c3ee074cf105de7b92f3f6f88f08193edf",
+    "tests/hvac/room-condition-batch.test.mjs": "164c523c8866bb3fa811e8b6a5fc5e00c6d5a0b0"
+  },
+  "execution": {
+    "command": "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
+    "node": "22.16.0",
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "durationMs": 11890.342317,
+    "planCheck": "pass; PR scope not checked",
+    "planRender": "pass",
+    "rootCI": "not run locally"
+  },
+  "results": {
+    "vrf": {
+      "baselineDemandW": 1475,
+      "revisedDemandW": 1707.5,
+      "capacityW": 1600,
+      "revisedShortfallW": 107.5,
+      "internalMoistureDemandKgS": 0.00008,
+      "simultaneousMoistureCapacityKgS": 0.0001,
+      "windowWidthM": [
+        2,
+        3
+      ],
+      "oldOpeningEvidence": "unknown until reconfirmed",
+      "otherRoom": "identical",
+      "archiveFiles": 9,
+      "archiveDigestChecks": "pass",
+      "oldReceipt": "rejected",
+      "basis": "Independent previously exercised exterior load formula; no outside air credit"
+    },
+    "radiant": {
+      "demandW": 537.5,
+      "waterCapacityW": 1572,
+      "requiredMassFlowKgS": 0.030502392344497607,
+      "supplyC": 40,
+      "returnC": 35,
+      "cpJKgK": 4180,
+      "lossW": 100,
+      "maxMassFlowKgS": [
+        0.08,
+        0.01
+      ],
+      "revisedAvailableW": 109,
+      "revisedShortfallW": 428.5,
+      "independentReference": "UA*25-600; m*cp*(40-35)-100; (demand+100)/(cp*5)",
+      "missingWaterConfirmation": "null capacity",
+      "mismatchedOutdoorTemperature": "null capacity",
+      "otherRoom": "identical"
+    }
+  },
+  "interface": "Existing buildRoomOpeningDelivery / createProductionDelivery roomCoordination.mechanical.rooms[].thermalTerminal: confirmed/source/objectId/kind (vrf-cooling or radiant-heating), conditionId/period/indoorC/outdoorC/relativeHumidity, sensibleCapacityW, simultaneous moistureCapacityKgS (VRF); water {confirmed,source,supplyC,returnC,cpJKgK,maximumMassFlowKgS,lossW} (radiant); optional existing coordination. Source must establish condition-matched capacity; placement is existing authored box and mechanical system. Read thermalTerminal in mechanical.json, thermal columns in equipment.csv and plan/system SVG.",
+  "limitations": [
+    "One active thermal terminal per room and condition; summer/winter separate runs",
+    "Screening of supplied simultaneous capacity, not manufacturer selection or installed delivery; room load excludes unmodeled outdoor exchange",
+    "No outdoor-unit diversity, refrigerant routing, radiant surface temperature/hydraulic network, condensate routing, electrical demand, annual or compliance approval",
+    "Mounting load, service clearance and penetration are source-bound reservations, not verified installation",
+    "No shared changes, merge or deployment; exact CI and real project private review required"
+  ],
+  "reference": "https://energyplus.readthedocs.io/en/v26.2.0/guides/engineering-reference/variable-refrigerant-flow-heat-pumps.html"
+}
