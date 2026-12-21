@@ -771,3 +771,48 @@ function runMultiStoreyProjectionChecks(build,ok){
   return {intermediateNativeFillM2:m.nativeFillKnownUnionM2,intermediatePairedFaceM2:m.pairedFaceKnownUnionM2,afterFillDeletionM2:c.levels[0].nativeFillKnownUnionM2,basementNativeFillM2:b.nativeFillKnownUnionM2,completeCoverageM2:null,solverEligible:false};
 }
 test('multi-storey source-only projection separates interrupted pairs and native fill across missing intermediate member',()=>runMultiStoreyProjectionChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runCurvedEnvelopeChecks(build,ok){
+ const levels=[{id:'L',buildingId:'B',elevation:-3,height:3},{id:'U',buildingId:'B',elevation:0,height:3}];
+ const column={objectId:'C',category:'column',levelId:'U',phase:'new',dependencySHA256:'c1',boundsM:{min:[0,0,0],max:[1,1,3]}};
+ const frame={id:'F',levelId:'L',elevationM:-3,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const arc={arcEdgeId:'arc-1',chordEdgeId:'line-2',centerM:[0,0],radiusM:1,startRad:0,sweepRad:Math.PI,segments:16,maxSagittaM:.005};
+ const registration={sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,validationSHA256:'d'.repeat(64),status:'confirmed',source:'Independent synthetic rigid registration'};
+ const e={id:'E',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-arc-outline',validationSHA256:'c'.repeat(64),ringM:null,circularSegment:arc,registration,localToGlobal:{cos:1,sin:0,translationM:[0,0],source:'Synthetic transform'},translationUncertaintyM:0};
+ const run=(v=e,o=column,rev='r1')=>build(levels,[o],rev,{projectSHA256:rev,diagnosticUpperIds:['C'],unmappedWallFaces:{projectSHA256:rev,frames:[frame],pairs:[],buildingEnvelopes:[v]}});
+ const check=r=>r.rows[0].columnContinuationReview.lowerSupportEvidence.buildingEnvelopeProjection.checks[0];
+ const a=check(run()),exact=Math.PI/4,poly=8*Math.sin(Math.PI/16)/2;
+ ok(Math.abs(a.nominalM2-poly)<1e-12,'independent clipped quarter segment polygon area');
+ ok(a.lowerM2<=exact&&a.upperM2>=exact,'analytic clipped circle lies inside bounds');
+ ok(Math.abs(a.curvedGeometry.capAreaM2-(Math.PI-16*Math.sin(Math.PI/16))/2)<1e-12,'independent cap area');
+ ok(a.curvedGeometry.sagittaM<=.005&&a.curvedGeometry.arcEdgeId==='arc-1'&&a.curvedGeometry.chordEdgeId==='line-2','explicit native edge and error');
+ ok(!a.solverEligible&&!a.physicalTransferVerified&&!a.nativeValidationReplay,'no structural support or native replay');
+ const fine=check(run({...e,circularSegment:{...arc,segments:32}}));
+ ok(fine.lowerM2>a.lowerM2&&fine.upperM2< a.upperM2&&fine.lowerM2<=exact&&fine.upperM2>=exact,'mesh refinement tightens bounds');
+ const rot=check(run({...e,localToGlobal:{...e.localToGlobal,cos:0,sin:1,translationM:[1,0]}}));
+ ok(rot.lowerM2<=exact&&rot.upperM2>=exact&&Math.abs(rot.nominalM2-poly)<1e-12,'rigid rotation and translation');
+ const half=check(run(e,{...column,dependencySHA256:'c2',boundsM:{min:[-1,0,0],max:[1,1,3]}},'r2'));
+ ok(half.lowerM2<=Math.PI/2&&half.upperM2>=Math.PI/2&&Math.abs(half.nominalM2-2*poly)<1e-12,'revised footprint full semicircle');
+ const uncertain=check(run({...e,translationUncertaintyM:null}));
+ ok(uncertain.nominalM2!==null&&uncertain.lowerM2===null&&uncertain.upperM2===null,'missing registration uncertainty not zero');
+ const unregistered=check(run({...e,registration:null}));
+ ok(unregistered.nominalM2===null&&unregistered.lowerM2===null&&unregistered.upperM2===null,'missing confirmed registration not projected');
+ const shifted=check(run({...e,translationUncertaintyM:.1}));
+ // Independent exact clipped area via midpoint integration of vertical slices
+ // for translated semicircle; one-dimensional quadrature error bounded by
+ // monotone upper/lower Riemann sums on each side of the centre.
+ for(const dx of [-.1,0,.1])for(const dy of [-.1,0,.1]){
+   let integral=0;const n=10000;
+   for(let i=0;i<n;i++){const x=(i+.5)/n,rad=1-(x-dx)**2;if(rad>0)integral+=Math.max(0,Math.min(1,dy+Math.sqrt(rad))-Math.max(0,dy))/n;}
+   ok(integral>=shifted.lowerM2-1e-4&&integral<=shifted.upperM2+1e-4,'translated analytic slice area bounds');
+ }
+ const reject=(v)=>{try{run(v);return false}catch{return true}};
+ ok(reject({...e,registration:{...registration,frameSHA256:'e'.repeat(64)}}),'wrong registration frame');
+ ok(reject({...e,registration:{...registration,status:'provisional'}}),'unconfirmed registration claim rejected');
+ ok(reject({...e,circularSegment:{...arc,maxSagittaM:.0001}}),'excess sagitta rejected');
+ ok(reject({...e,circularSegment:{...arc,chordEdgeId:arc.arcEdgeId}}),'duplicate edge rejected');
+ ok(reject({...e,circularSegment:{...arc,sweepRad:Math.PI*1.1}}),'unsupported major arc rejected');
+ ok(reject({...e,ringM:[[0,0],[1,0],[0,1],[0,0]]}),'mixed geometry rejected');
+ return {exactClippedM2:exact,nominalM2:a.nominalM2,lowerM2:a.lowerM2,upperM2:a.upperM2,sagittaM:a.curvedGeometry.sagittaM,capAreaM2:a.curvedGeometry.capAreaM2,fineLowerM2:fine.lowerM2,fineUpperM2:fine.upperM2,fullSemicircle:half.nominalM2,translationLowerM2:shifted.lowerM2,translationUpperM2:shifted.upperM2};
+}
+test('native circular segment envelope clipped area bounds and source registration',()=>runCurvedEnvelopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
