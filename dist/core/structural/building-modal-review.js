@@ -25,7 +25,7 @@ export async function reviewBuildingModal(coupled,raw){
  if(result.modelSHA256!==request.expectedModelSHA256||result.sourceModelSHA256!==c.sourceModelSHA256||
     result.sourceRevision!==c.sourceRevision||result.inputSHA256!==await hashJSON(requestModal))
    fail('Modal result does not match selected current case');
- const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,p.spectrumReview):null;
+ const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,p.spectrumReview,request.model):null;
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
    combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(spectrumReview?{spectrumReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};

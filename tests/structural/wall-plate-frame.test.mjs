@@ -1808,15 +1808,64 @@ function independentSpectrumChecks(run,check){
  return {correlation:rho,relativeDisplacementM:a.driftPairs[0].peakRelativeDisplacementM,expectedDriftM:expectedDrift,driftRatio:a.driftPairs[0].peakDriftRatio,inertiaN:a.equivalentDirectionalInertiaPeakN,expectedInertiaN:expectedInertia,negatives};
 }
 test('coupled spectrum analytical signed CQC response and invalid source negatives',()=>independentSpectrumChecks(reviewCoupledSpectrum,(name,pass)=>assert.ok(pass,name)));
+
+function independentModalMemberActions(a,b,model,check){
+ const spec=a.spectrumReview,rec=spec.memberForceReview,twice=b.spectrumReview.memberForceReview,modal=a.result;
+ const dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0),byId=new Map(model.frame.nodes.map((n,i)=>[n.id,{n,i}]));
+ const byDof=new Map(modal.freeDofIndices.map((d,i)=>[d,i]));
+ const rel=(x,y)=>Math.abs(x-y)/Math.max(1,Math.abs(x),Math.abs(y));
+ let maxActionError=0,maxScalingError=0,maxCqcError=0,maxEquilibriumError=0,checked=0,maxPeak=0;
+ check('all frame members',rec.frameMemberCount===model.frame.members.length&&rec.members.length===model.frame.members.length);
+ check('surface/footing exclusions',rec.excludedWallObjectIds.length===model.walls.length&&rec.excludedPlateObjectIds.length===model.plates.length&&rec.excludedFootingObjectIds.length===model.footings.length);
+ check('no signed design approval',rec.simultaneousSignedState===false&&rec.designActionsApproved===false);
+ for(const [j,m] of rec.members.entries()){
+  const member=model.frame.members.find(v=>v.id===m.memberId),mat=model.frame.materials.find(v=>v.id===member.materialId),sec=model.frame.sections.find(v=>v.id===member.sectionId);
+  const ni=byId.get(member.from),nj=byId.get(member.to),L=Math.hypot(...nj.n.position.map((v,i)=>v-ni.n.position[i]));
+  check('identity '+m.memberId,m.objectId===member.objectId&&m.from===member.from&&m.to===member.to&&Math.abs(m.lengthM-L)<1e-12);
+  const signed=[];
+  for(const [i,mode] of modal.modes.entries()){
+   const q=mode.participationFactorsKgSqrt[0]*spec.modes[i].spectralAccelerationMPerS2/mode.eigenvaluePerS2;
+   const u=[ni.i,nj.i].flatMap(k=>Array.from({length:6},(_,d)=>byDof.has(6*k+d)?q*mode.freeMassNormalizedVector[byDof.get(6*k+d)]:0));
+   const local=[0,3,6,9].flatMap(k=>m.localAxes.map(axis=>dot(axis,u.slice(k,k+3))));
+   const N=mat.E*sec.A*(local[6]-local[0])/L,T=mat.G*sec.J*(local[9]-local[3])/L;
+   // Independent slope-deflection/beam equilibrium equations (no matrix multiplication).
+   const mzI=2*mat.E*sec.Iz/L*(2*local[5]+local[11]-3*(local[7]-local[1])/L);
+   const mzJ=2*mat.E*sec.Iz/L*(local[5]+2*local[11]-3*(local[7]-local[1])/L);
+   const myI=2*mat.E*sec.Iy/L*(2*local[4]+local[10]+3*(local[8]-local[2])/L);
+   const myJ=2*mat.E*sec.Iy/L*(local[4]+2*local[10]+3*(local[8]-local[2])/L);
+   const vy=(mzI+mzJ)/L,vz=-(myI+myJ)/L,expected=[-N,vy,vz,-T,myI,mzI,N,-vy,-vz,T,myJ,mzJ];
+   signed.push(expected);const got=m.modalActions[i].localEndActions;
+   const scale=Math.max(1,...expected.map(Math.abs));
+   maxActionError=Math.max(maxActionError,...got.map((v,k)=>Math.abs(v-expected[k])/scale));
+   maxEquilibriumError=Math.max(maxEquilibriumError,Math.abs(got[0]+got[6])/scale,Math.abs(got[1]+got[7])/scale,Math.abs(got[2]+got[8])/scale,Math.abs(got[3]+got[9])/scale,Math.abs(got[4]+got[10]-L*got[8])/Math.max(1,scale*L),Math.abs(got[5]+got[11]+L*got[7])/Math.max(1,scale*L));
+   checked+=12;
+  }
+  for(let k=0;k<12;k++){
+   let sum=0;for(let i=0;i<signed.length;i++)for(let h=0;h<signed.length;h++)sum+=signed[i][k]*spec.correlationMatrix[i][h]*signed[h][k];
+   const expected=Math.sqrt(Math.max(0,sum)),got=m.peakAbsoluteLocalEndActions[k];
+   maxCqcError=Math.max(maxCqcError,rel(got,expected));maxScalingError=Math.max(maxScalingError,rel(twice.members[j].peakAbsoluteLocalEndActions[k],2*got));maxPeak=Math.max(maxPeak,got);
+  }
+ }
+ check('independent action recovery',maxActionError<1e-9);
+ check('per-mode element equilibrium',maxEquilibriumError<1e-9);
+ check('independent CQC',maxCqcError<1e-8);
+ check('double spectrum scaling',maxScalingError<1e-9);
+ check('nonzero actions',maxPeak>0);
+ return {members:rec.members.length,modes:modal.modes.length,signedComponentsChecked:checked,maxActionError,maxEquilibriumError,maxCqcError,maxScalingError,maxPeak};
+}
+
 test('four-storey current coupled combination executes optional CQC spectrum and scales linearly',async()=>{
  const p=await fourStoreyRequest(3,1,1);p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
  const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
  const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
  const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
  const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),
-  spectrumReview:{direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[1,2,3,4].map(i=>({id:'L'+i,lowerNodeId:'N'+(i-1)+'_0',upperNodeId:'N'+i+'_0',source:src}))}};
+  spectrumReview:{direction:'X',minimumModeledMassRatio:.9,memberForceReview:{source:src},spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[1,2,3,4].map(i=>({id:'L'+i,lowerNodeId:'N'+(i-1)+'_0',upperNodeId:'N'+i+'_0',source:src}))}};
  const a=await reviewBuildingModal(coupled,packet),b=await reviewBuildingModal(coupled,{...packet,spectrumReview:{...packet.spectrumReview,spectrum:{...packet.spectrumReview.spectrum,points:[{period:0,acceleration:4},{period:4,acceleration:4}]}}});
  const s=a.spectrumReview,d=b.spectrumReview;
+ const actionEvidence=independentModalMemberActions(a,b,p.model,(name,pass)=>assert.ok(pass,name));
+ console.log('COUPLED_MODAL_MEMBER_ACTIONS '+JSON.stringify(actionEvidence));
+ await assert.rejects(()=>reviewBuildingModal(coupled,{...packet,spectrumReview:{...packet.spectrumReview,memberForceReview:{source:''}}}));
  assert.equal(s.driftPairs.length,4);assert.equal(s.massCheck.passed,false);assert.equal(s.wholeBuildingVerified,false);
  near(s.massCheck.cumulativeEffectiveKg,a.result.mass.cumulativeKg[0],1e-10);
  near(d.equivalentDirectionalInertiaPeakN,2*s.equivalentDirectionalInertiaPeakN,1e-10);
