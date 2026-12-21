@@ -131,3 +131,50 @@ export function reviewCoupledSpectrum(modal,frameNodes,raw,currentModel=null){
   engineeringApproved:false,wholeBuildingVerified:false,readyForConstruction:false,
   limitations:['Candidate elastic response only for the supplied direction, equal damping and modeled DOFs. CQC peak components are not simultaneous signed states.','Selected aligned frame node pairs are explicit witnesses, not automatic whole-floor drift coverage. Equivalent directional modal inertia is not the total foundation reaction.','No missing-mass or rigid response correction, full-spectrum convergence guarantee, orthogonal direction combination, approved member design forces, code spectrum selection or seismic approval. Directional represented mass excludes unmodeled structural/nonstructural mass.']};
 }
+
+/** Element-center elastic surface actions of the same solved coupled modes.
+ * Wall CST in-plane only; plate MITC4 bending/shear only; no inferred support or design state. */
+export function reviewCoupledSurfaceActions(modal,spectrum,assembly,raw){
+ const p=plain(checkJSON(raw),['source'],'surface force review'),source=text(p.source,'surface action source',4000);
+ if(!assembly||assembly.sha!==modal.modelSHA256||assembly.p.expectedSourceModelSHA256!==modal.sourceModelSHA256||
+    assembly.p.expectedSourceRevision!==modal.sourceRevision||spectrum?.modalInputSHA256!==modal.inputSHA256||
+    spectrum.modelSHA256!==modal.modelSHA256||spectrum.sourceRevision!==modal.sourceRevision||
+    spectrum.sourceModelSHA256!==modal.sourceModelSHA256)fail('Stale coupled surface action binding');
+ const free=modal.freeDofIndices,index=new Map(free.map((d,i)=>[d,i])),n=modal.modes.length;
+ if(index.size!==free.length||assembly.free.length!==free.length||assembly.free.some((d,i)=>d!==free[i])||
+    !n||spectrum.modes.length!==n||spectrum.modes.some((m,i)=>m.mode!==modal.modes[i].mode)||
+    spectrum.correlationMatrix.length!==n||spectrum.correlationMatrix.some(row=>row.length!==n))fail('Coupled surface action DOF or mode order mismatch');
+ const count=assembly.parts.reduce((sum,v)=>sum+v.a.elements.length,0);
+ if(count*n>15000)fail('Surface mode-element review budget exceeded; reduce requested scope only with explicit review');
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ const modeDisplacements=modal.modes.map((m,i)=>{
+  if(m.freeMassNormalizedVector.length!==free.length)fail('Surface modal vector length mismatch');
+  const c=finite(spectrum.modes[i].modalCoordinate,'surface modal coordinate');
+  return m.freeMassNormalizedVector.map(v=>finite(v,'surface modal vector')*c);
+ });
+ const surfaces=assembly.parts.map(v=>{
+  const {a,map,dim,sign}=v,isWall=v.type==='wall';
+  if(!isWall&&v.type!=='plate')fail('Unsupported modal surface type');
+  const componentOrder=isWall?['sigmaU','sigmaZ','tauUZ','Nu','Nz','Nuz']:['Mu','Mv','Muv','Qu','Qv'];
+  const componentUnits=isWall?['Pa','Pa','Pa','N/m','N/m','N/m']:['N·m/m','N·m/m','N·m/m','N/m','N/m'];
+  const local=modeDisplacements.map(u=>map.map((d,j)=>(index.has(d)?u[index.get(d)]:0)*(v.links.has(Math.floor(j/dim))?sign[j%dim]:1)));
+  const elements=a.elements.map(e=>{
+   const modalActions=local.map((q,i)=>{
+    const ue=e.dof.map(j=>q[j]);let values;
+    if(isWall){const strain=e.B.map(row=>dot(row,ue)),stress=e.D.map(row=>dot(row,strain));values=[...stress,...stress.map(x=>x*a.parameters.thicknessM)];}
+    else{const {B,g}=a.matrix(e,0,0),curvature=B.map(row=>dot(row,ue));values=[...a.Db.map(row=>dot(row,curvature)),...g.map(row=>a.S*dot(row,ue))];}
+    if(!values.every(Number.isFinite))fail('Nonfinite modal surface action');
+    return {mode:modal.modes[i].mode,components:values};
+   });
+   return {elementId:e.id,nodeIds:isWall?e.nodeIds:e.ids.map(i=>a.nodes[i].id),modalActions,
+    peakAbsoluteComponents:componentOrder.map((_,j)=>combine(modalActions.map(m=>m.components[j]),spectrum.correlationMatrix))};
+  });
+  return {surfaceId:v.id,objectId:v.objectId,type:v.type,localAxes:isWall?[(a.axis===0?'X':'Y'),'Z']:['X','Y'],componentOrder,componentUnits,
+   sampling:isWall?'constant-CST':'Q4-center-MITC4',elements};
+ });
+ return {format:'tensorarchitect-coupled-surface-spectrum-review',schemaVersion:1,source,modelSHA256:modal.modelSHA256,
+  sourceModelSHA256:modal.sourceModelSHA256,sourceRevision:modal.sourceRevision,modalInputSHA256:modal.inputSHA256,direction:spectrum.direction,
+  method:'signed-elastic-element-actions-then-component-CQC',surfaceCount:surfaces.length,elementCount:count,surfaces,
+  surfaceConvergenceVerified:false,simultaneousSignedState:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['Wall in-plane elastic constant stress and membrane resultants only; no out-of-plane wall response. Plate bending/shear at element center only; no in-plane diaphragm response or design envelope.','No distributed dynamic equilibrium, missing-mass correction, surface modal truncation or mesh convergence verification, seismic load combinations or design approval. CQC peaks are not simultaneous signed actions.']};
+}
