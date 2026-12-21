@@ -39,6 +39,7 @@ export async function buildRoomTerminalElectricalDuty(raw){
   const t=r.thermalTerminal,b=map.get(r.spaceId),base={spaceId:r.spaceId,levelId:r.levelId,objectId:t.placement?.objectId??null,electricalObjectId:b?.electricalObjectId??null,nodeId:b?.nodeId??null,thermalStatus:t.status,sensibleDemandW:t.sensibleDemandW,realPowerW:null,reactivePowerVar:null,connectionSource:null,powerSource:null,status:'blocked',issue:null};
   try{
    if(!b||b.confirmed!==true||!t.placement||!t.source||b.objectId!==t.placement.objectId||b.roomDependencySHA256!==r.dependencySHA256)throw new RangeError('missing or stale terminal power evidence');
+   if(t.sensibleDemandW==null||(t.kind==='vrf-cooling'&&t.moistureDemandKgS==null))throw new RangeError('unknown room thermal demand');
    text(b.connectionSource,'connection source');text(b.powerSource,'electrical operating duty source');
    if(b.electricalConnectionSHA256!==await terminalElectricalConnectionSHA256(p,x.radialInput.routeInput,b.nodeId))throw new RangeError('stale electrical connection context');
    return {...base,realPowerW:finite(b.realPowerW,'terminal real power W',0,1e9),reactivePowerVar:finite(b.reactivePowerVar,'terminal reactive power var',0,1e9),connectionSource:b.connectionSource,powerSource:b.powerSource,status:'candidate-declared-duty'};
