@@ -487,7 +487,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     const witnessed=wallCandidates.length-missingFaces.length;
     const sameLevelFoundationReview=foundationAudit(upper,b);
     const boundsCoverageIncomplete=unavailableLowerGeometryIds.length>0;
-    result.push({upperId:upper.objectId,upperDependencySHA256:upper.dependencySHA256,upperLevelId:upper.levelId,lowerLevelId:lowerLevel?.id??null,
+    const row={upperId:upper.objectId,upperDependencySHA256:upper.dependencySHA256,upperLevelId:upper.levelId,lowerLevelId:lowerLevel?.id??null,
       levelBelowElevationM:lowerLevel?.elevation??null,levelGapM:lowerLevel?level.elevation-lowerLevel.elevation-lowerLevel.height:null,
       upperFootprintBasis:fp?'source-rectangles':upperRects.length?'bounding-box-only':'unavailable',upperFootprintSource:fp?.source??null,
       lowerBeamCount:below.filter(o=>o.category==='beam').length,lowerExplicitSlabCount:below.filter(o=>o.category==='slab'&&o.source!=='base').length,
@@ -499,7 +499,31 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       coverageIncomplete:incomplete||boundsCoverageIncomplete||!!sameLevelFoundationReview?.coverageIncomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
       ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below):{}),
       ...(sourcePacket?.solidFills!==undefined?fillRow(lowerLevel,upperRects):{}),
-      physicalTransferVerified:false,solverEligible:false});
+      physicalTransferVerified:false,solverEligible:false};
+    // Diagnose continuity against the supplied live inventory, not an assumed
+    // column layout. A lower wall can be geometrically coincident without
+    // supplying a column or an approved load path.
+    if(upper.category==='column'){
+      const columns=below.filter(o=>o.category==='column');
+      const columnRows=candidates.filter(c=>c.category==='column');
+      const columnGeometryUnknown=columns.length>0&&(incomplete||!b||columnRows.some(c=>c.boundsOverlapM2===null));
+      const geometricColumnIds=columnRows.filter(c=>c.axisAligned===true||c.boundsOverlapM2>0).map(c=>c.lowerId);
+      row.columnContinuationReview={
+        lowerLevelResolved:!!lowerLevel,
+        lowerColumnInventoryStatus:!lowerLevel?'lower-level-unresolved':columns.length?'live-lower-columns-present':'no-live-lower-column',
+        lowerColumnIds:columns.map(o=>o.objectId),
+        lowerColumnAnalysisMappings:columns.map(o=>({objectId:o.objectId,status:!Object.hasOwn(o,'analysisId')?'not-reported':o.analysisId==null?'unmapped':'mapped',analysisId:o.analysisId??null})),
+        geometricColumnCandidateIds:geometricColumnIds,
+        columnGeometryStatus:!lowerLevel?'lower-level-unresolved':!columns.length?'no-live-lower-column':columnGeometryUnknown?'coverage-incomplete':geometricColumnIds.length?'axis-or-overlap-candidate':'checked-no-axis-or-overlap-candidate',
+        mappedWallFaceEvidence:wallCandidates.map(c=>({objectId:c.lowerId,pairedFaceWitnessId:c.pairedFaceWitnessId,intersectionM2:c.pairedFaceIntersectionM2})),
+        mappedWallFaceUnionM2:row.unionPairedFaceIntersectionM2,
+        sourceWallProjectionStatus:row.sourceWallProjectionStatus??'no-source-packet',
+        sourceWallProjectedUnionM2:row.sourceWallProjectedUnionM2??null,
+        sourceOnlyWallPairIds:(row.sourceWallCandidates??[]).filter(c=>c.status==='missing-current-wall-object').map(c=>c.pairId),
+        transferDeclarations:candidates.filter(c=>c.transferDeclaration).map(c=>({lowerId:c.lowerId,category:c.category,status:c.transferDeclaration.status,missing:c.transferDeclaration.missing})),
+        expectedLowerColumnVerified:false,physicalTransferVerified:false,solverEligible:false};
+    }
+    result.push(row);
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
     diagnosticScope,rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:omittedUpperIds.length>0||result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
