@@ -458,3 +458,32 @@ test('window-only replay rejects impossible native topology even when net area a
   else await assert.rejects(compare(x),/native room (profile|hole)/,name);
  }
 });
+
+test('actual paired geometry difference rejects false but scalar-conserved overlap',async()=>{
+ for(const [kind,common,vertices] of [
+   ['shifted',23.4,null],
+   ['false-shifted',22,null],
+   ['disjoint',0,[[8,.2],[14,.2],[14,4.2],[8,4.2]]],
+   ['false-disjoint',5,[[8,.2],[14,.2],[14,4.2],[8,4.2]]],
+ ]){
+   const x=await dualProfileFixture('shifted');
+   for(const s of ['before','after']){
+     const e=x.metering[s],m=e.review;
+     if(vertices)m.rings.R.verticesM=structuredClone(vertices);
+     m.profileDifference.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,commonAreaM2:common,innerOnlyAreaM2:24-common,returnOnlyAreaM2:24-common,symmetricDifferenceM2:48-2*common};
+     e.expectedSHA256=await hashJSON(m);e.physicalBoundary.reviewSHA256=e.expectedSHA256;
+   }
+   const r=await compare(x),p=r.after.metering.profilePair;
+   close(p.recomputedDifference.commonAreaM2,kind.includes('disjoint')?0:23.4);
+   close(p.recomputedDifference.signedAreaDeltaM2,0);
+   assert.equal(p.state,kind.startsWith('false')?'missing-or-conflicting':'distinct-unresolved');
+   assert.equal(r.after.metering.confirmationBlocked,true);close(r.netFaceDeltaM2,-.6);
+ }
+ const x=await distinctFixture();
+ for(const s of ['before','after']){
+   const e=x.metering[s];
+   Object.assign(e.review.profileDifference.geometricDifference,{commonAreaM2:23,innerOnlyAreaM2:1,returnOnlyAreaM2:5,symmetricDifferenceM2:6});
+   e.expectedSHA256=await hashJSON(e.review);
+ }
+ await assert.rejects(compare(x),/room area evidence mismatch/);
+});
