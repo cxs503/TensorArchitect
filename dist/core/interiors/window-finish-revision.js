@@ -19,6 +19,56 @@ function matchingSpan(a,b,offset){a=span(a).map(p=>p.map((v,i)=>v+offset[i]));b=
 // Both source and normalized room coordinates are compared in building-local metres,
 // the same frame as the replayed opening segments. Equal area is insufficient.
 // Allow cyclic ordering, reversal and redundant collinear subdivisions only.
+// Native receipts describe planar simple rings in metres. An area checksum and
+// equal before/after coordinates alone cannot prove valid polygon topology.
+const RING_EPS=1e-8;
+const ringSamePoint=(a,b)=>a.every((v,i)=>near(v,b[i]));
+const openRing=r=>ringSamePoint(r[0],r[r.length-1])?r.slice(0,-1):r;
+function signedLineDistance(a,b,p){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  return (dx*(p[1]-a[1])-dy*(p[0]-a[0]))/L;
+}
+function onRingSegment(a,b,p){
+  return p.every((v,i)=>v>=Math.min(a[i],b[i])-RING_EPS&&v<=Math.max(a[i],b[i])+RING_EPS)&&
+    Math.abs(signedLineDistance(a,b,p))<=RING_EPS;
+}
+function ringSegmentsMeet(a,b,c,d){
+  if([0,1].some(i=>Math.max(a[i],b[i])+RING_EPS<Math.min(c[i],d[i])||
+    Math.max(c[i],d[i])+RING_EPS<Math.min(a[i],b[i])))return false;
+  if(onRingSegment(a,b,c)||onRingSegment(a,b,d)||onRingSegment(c,d,a)||onRingSegment(c,d,b))return true;
+  const x=signedLineDistance(a,b,c),y=signedLineDistance(a,b,d),
+    u=signedLineDistance(c,d,a),v=signedLineDistance(c,d,b);
+  const opposite=(m,n)=>(m>RING_EPS&&n< -RING_EPS)||(n>RING_EPS&&m< -RING_EPS);
+  return opposite(x,y)&&opposite(u,v);
+}
+function simpleNativeRing(p){
+  for(let i=0;i<p.length;i++){
+    const a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length];
+    // Adjacent edges may share the vertex, but must not double back.
+    if(onRingSegment(a,b,c)||onRingSegment(b,c,a))return false;
+    for(let j=i+1;j<p.length;j++){
+      if(j===i+1||(i===0&&j===p.length-1))continue;
+      if(ringSegmentsMeet(b,c,p[j],p[(j+1)%p.length]))return false;
+    }
+  }
+  return true;
+}
+function ringBounds(p){return [0,1].map(i=>[Math.min(...p.map(v=>v[i])),Math.max(...p.map(v=>v[i]))]);}
+function ringBoundsDisjoint(a,b){return a.some(([lo,hi],i)=>hi+RING_EPS<b[i][0]||b[i][1]+RING_EPS<lo);}
+function ringBoundariesMeet(a,b){
+  if(ringBoundsDisjoint(ringBounds(a),ringBounds(b)))return false;
+  return a.some((p,i)=>b.some((q,j)=>ringSegmentsMeet(p,a[(i+1)%a.length],q,b[(j+1)%b.length])));
+}
+function strictlyInsideRing(p,r){
+  let inside=false;
+  for(let i=0;i<r.length;i++){
+    const a=r[i],b=r[(i+1)%r.length];
+    if(onRingSegment(a,b,p))return false;
+    if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]))inside=!inside;
+  }
+  return inside;
+}
+
 function profileMatch(native,model,offset,area){
   const valid=p=>Array.isArray(p)&&p.length>=3&&p.length<=256&&p.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite));
   if(!valid(native)||!valid(model))return false;
@@ -41,7 +91,7 @@ function profileMatch(native,model,offset,area){
     const [x,y]=p[0];
     const computed=Math.abs(p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+(a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x);},0))/2;
     if(!near(computed,area)||computed<=0)return null;
-    if(p.some((a,i)=>p.slice(i+1).some(b=>equal(a,b))))return null;
+    if(p.some((a,i)=>p.slice(i+1).some(b=>equal(a,b)))||!simpleNativeRing(p))return null;
     return p;
   }
   const a=simplify(native.map(p=>p.map((v,i)=>v+offset[i]))),b=simplify(model);
@@ -302,6 +352,15 @@ function nativeProfileLineage(before,after){
   function inspect(s){
     need(Array.isArray(s.holes)&&s.holes.length<=256,'missing or invalid native room holes');
     const gross=area(s.roomRingM),holes=s.holes.map(r=>({ring:r,area:area(r)}));
+    const outer=openRing(s.roomRingM),rings=holes.map(h=>openRing(h.ring));
+    for(let i=0;i<rings.length;i++){
+      const h=rings[i];
+      need(!ringBoundariesMeet(outer,h)&&strictlyInsideRing(h[0],outer),'native room hole outside or touching outer profile');
+      for(let j=0;j<i;j++){
+        const q=rings[j];
+        need(!ringBoundariesMeet(q,h)&&!strictlyInsideRing(h[0],q)&&!strictlyInsideRing(q[0],h),'native room holes overlap, touch or nest');
+      }
+    }
     need(near(gross-holes.reduce((sum,h)=>sum+h.area,0),s.netAreaM2),'native room profile net area mismatch');
     return {gross,holes};
   }
