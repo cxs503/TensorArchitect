@@ -73,7 +73,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   for(const l of levels){const v=ordered.get(l.buildingId)??[];v.push(l);ordered.set(l.buildingId,v)}
   const previous=new Map();for(const v of ordered.values()){v.sort((a,b)=>a.elevation-b.elevation);for(let i=1;i<v.length;i++)if(v[i].elevation>v[i-1].elevation&&v.filter(l=>l.elevation===v[i].elevation).length===1&&v.filter(l=>l.elevation===v[i-1].elevation).length===1)previous.set(v[i].id,v[i-1])}
   if(packet!==null){
-    fields(packet,['projectSHA256','wallPairs','footprints','transfers','unmappedWallFaces']);
+    fields(packet,['projectSHA256','wallPairs','footprints','transfers','unmappedWallFaces','diagnosticUpperIds']);
     if(packet.projectSHA256!==projectSHA256)fail('Stale cross-level evidence');
     for(const p of list(packet.wallPairs??[],'Wall pairs',1000)){
       fields(p,['objectId','dependencySHA256','axis','sideA','sideB']);
@@ -435,8 +435,31 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       missing:['explicit-foundation-connection','load-support-and-geotechnical-source'],
       physicalTransferVerified:false,solverEligible:false};
   };
+  // Narrow only the projection rows. All source and lower-object validation above
+  // still sees the complete supplied inventory, even outside the requested scope.
+  const eligibleUpper=live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category));
+  const eligibleIds=new Set(eligibleUpper.map(o=>o.objectId));
+  const explicitScope=packet!==null&&Object.hasOwn(packet,'diagnosticUpperIds');
+  const requested=new Set();
+  if(explicitScope){
+    const ids=list(packet.diagnosticUpperIds,'Diagnostic upper IDs');
+    if(!ids.length)fail('Diagnostic upper selection cannot be empty');
+    for(const id of ids){
+      str(id,'Diagnostic upper ID');
+      if(!eligibleIds.has(id)||requested.has(id))fail('Unknown, ineligible or duplicate diagnostic upper ID '+id);
+      requested.add(id);
+    }
+  }else for(const id of eligibleIds)requested.add(id);
+  const omittedUpperIds=[...eligibleIds].filter(id=>!requested.has(id));
+  const diagnosticScope={mode:explicitScope?'explicit-upper-selection':'all-live-eligible-upper-objects',
+    eligibleUpperIds:[...eligibleIds],requestedUpperIds:[...requested],omittedUpperIds,
+    allEligibleUpperObjectsRequested:omittedUpperIds.length===0,
+    suppliedWitnessInventory:{wallPairObjectIds:[...walls.keys()],footprintObjectIds:[...footprints.keys()],
+      transferDeclarations:[...transfers.values()].map(p=>({upperId:p.upperId,lowerId:p.lowerId})),
+      sourceFrameIds:[...sourceFrames.keys()],sourcePairIds:sourcePairs.map(p=>p.id),sourceSolidFillIds:[...sourceFills.keys()],
+      nativeSourceCensusVerified:false}};
   const result=[];let comparisons=0,omitted=0,stripChecks=0;
-  for(const upper of live.filter(o=>['column','beam','wall','slab','roof'].includes(o.category))){
+  for(const upper of eligibleUpper.filter(o=>requested.has(o.objectId))){
     const level=lm.get(upper.levelId),lowerLevel=previous.get(upper.levelId);
     if(!level)fail('Unknown level');
     const below=lowerLevel?(byLevel.get(lowerLevel.id)??[]):[],b=rect(upper),fp=footprints.get(upper.objectId);
@@ -479,6 +502,6 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       physicalTransferVerified:false,solverEligible:false});
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
-    rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
+    diagnosticScope,rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:omittedUpperIds.length>0||result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
     scope:'adjacent strictly ordered levels; separate same-lowest-level foundation bounds audit; rectangular paired-face XY witnesses; optional supplied simple straight-edged closed fill rings; independent declared outline correlation only; native validation not replayed; bounds and declared sources are not physical load transfer',wholeBuildingVerified:false};
 }
