@@ -487,3 +487,29 @@ test('actual paired geometry difference rejects false but scalar-conserved overl
  }
  await assert.rejects(compare(x),/room area evidence mismatch/);
 });
+
+
+test('coordinate proximity cannot bypass independent paired area replay or confirm a false zero difference',async()=>{
+ const dy=5e-9,area=24,exclusive=6*dy;
+ for(const [kind,shift,declared,state] of [
+   ['same',0,0,'equivalent-candidate'],
+   ['honest-thin-offset',dy,exclusive,'distinct-unresolved'],
+   ['false-zero',dy,0,'missing-or-conflicting'],
+ ]){
+   const x=await dualProfileFixture('equivalent');
+   for(const s of ['before','after']){
+     const e=x.metering[s],m=e.review;
+     m.rings.R.verticesM=m.rings.I.verticesM.map(([u,v])=>[u,v+shift]);
+     m.profileDifference.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,
+       commonAreaM2:area-declared,innerOnlyAreaM2:declared,returnOnlyAreaM2:declared,symmetricDifferenceM2:2*declared};
+     e.expectedSHA256=await hashJSON(m);e.physicalBoundary.reviewSHA256=e.expectedSHA256;
+   }
+   const r=await compare(x),p=r.after.metering.profilePair;
+   assert.equal(p.state,state,kind);close(p.recomputedDifference.symmetricDifferenceM2,12*shift);
+   close(p.recomputedDifference.commonAreaM2,area-6*shift);close(r.netFaceDeltaM2,-.6);
+   assert.equal(r.after.metering.confirmationBlocked,shift!==0);
+   x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
+   if(shift)await assert.rejects(compare(x),/resolved metering/);
+   else close((await compare(x)).budget.totalDelta,-18);
+ }
+});

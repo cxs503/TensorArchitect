@@ -223,11 +223,13 @@ function pairedMeteringProfiles(m,d){
       return sum+Math.hypot(q[0]-p[0],q[1]-p[1]);
     },0));
   const both=!!(valid(inner)&&valid(ret));
-  const equivalent=both&&near(inner.areaM2,ret.areaM2)&&
-    profileMatch(inner.verticesM,ret.verticesM,[0,0],inner.areaM2);
   const areaDeltaM2=both?ret.areaM2-inner.areaM2:null;
   const perimeterDeltaM=both?ret.perimeterM-inner.perimeterM:null;
-  const recomputedDifference=both?(equivalent?{commonAreaM2:inner.areaM2,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0,signedAreaDeltaM2:areaDeltaM2}:replayProfileDifference(inner,ret)):null;
+  // A coordinate-wise match is not a bound on accumulated area error.
+  // Even near-coincident rings require independent geometric replay.
+  const recomputedDifference=both?replayProfileDifference(inner,ret):null;
+  const equivalent=!!(both&&recomputedDifference&&near(recomputedDifference.symmetricDifferenceM2,0)&&
+    near(inner.areaM2,ret.areaM2)&&profileMatch(inner.verticesM,ret.verticesM,[0,0],inner.areaM2));
   const values=[g?.commonAreaM2,g?.innerOnlyAreaM2,g?.returnOnlyAreaM2,g?.symmetricDifferenceM2];
   const consistent=!!(both&&g?.state==='candidate-only'&&g.candidateOnly!==false&&g.quantityEligible!==true&&
     recomputedDifference&&['commonAreaM2','innerOnlyAreaM2','returnOnlyAreaM2','symmetricDifferenceM2'].every(k=>near(g[k],recomputedDifference[k]))&&
