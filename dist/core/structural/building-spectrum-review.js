@@ -33,8 +33,39 @@ function recoverMemberActions(model,frameNodes,modes,index,c,raw){
   simultaneousSignedState:false,designActionsApproved:false,
   limitations:['Elastic restoring nodal actions only; distributed inertia, geometric stiffness, missing mass, wall/plate actions and foundation reactions are not recovered here.','CQC component peaks are not simultaneous signed design force vectors; no seismic load combinations or RC design approval.']};
 }
+// Nested prefixes of one mass-normalized eigenbasis: diagnostic, not a proof of full-spectrum convergence.
+function reviewModeTruncation(raw,modes,c,channels,represented,threshold){
+ const p=plain(raw,['source','modeCounts','relativeTolerance','absoluteTolerances'],'mode truncation review');
+ text(p.source,'mode truncation source',4000);
+ const counts=rows(p.modeCounts,'mode truncation counts',8);
+ if(counts.length<2||counts.some((n,i)=>!Number.isInteger(n)||n<1||n>modes.length||(i>0&&n<=counts[i-1]))||counts.at(-1)!==modes.length)
+  fail('Mode truncation counts must increase and end at the solved mode count');
+ const rel=finite(p.relativeTolerance,'mode truncation relative tolerance',0,1);
+ const a=plain(p.absoluteTolerances,['displacementM','driftRatio','forceN','momentNm'],'absolute response tolerances');
+ for(const k of ['displacementM','driftRatio','forceN','momentNm'])finite(a[k],k+' absolute tolerance',1e-15,1e6);
+ const prefixes=counts.map(n=>{
+  const corr=c.slice(0,n).map(row=>row.slice(0,n));
+  const mass=modes.slice(0,n).reduce((s,m)=>s+m.effectiveMassKg,0);
+  return {modeCount:n,effectiveMassKg:mass,representedMassRatio:mass/represented,
+   peaks:channels.map(v=>combine(v.signed.slice(0,n),corr))};
+ });
+ const comparisons=prefixes.slice(1).map((cur,i)=>{
+  const prev=prefixes[i],checks=channels.map((v,j)=>{
+   const x=prev.peaks[j],y=cur.peaks[j],delta=Math.abs(y-x),limit=a[v.kind]+rel*Math.max(Math.abs(x),Math.abs(y));
+   return {channel:v.id,kind:v.kind,previousPeak:x,currentPeak:y,absoluteChange:delta,tolerance:limit,passed:delta<=limit,utilization:delta/limit};
+  });
+  const worst=checks.reduce((x,y)=>y.utilization>x.utilization?y:x);
+  return {fromModeCount:prev.modeCount,toModeCount:cur.modeCount,checkedChannelCount:checks.length,
+   failedChannelCount:checks.filter(v=>!v.passed).length,worstChannel:worst,failedChannels:checks.filter(v=>!v.passed),passed:checks.every(v=>v.passed)};
+ });
+ const final=prefixes.at(-1),responsePassed=comparisons.at(-1).passed,massPassed=final.representedMassRatio+1e-10>=threshold;
+ return {source:p.source,method:'nested-prefix-CQC-same-solved-basis',relativeTolerance:rel,absoluteTolerances:a,
+  prefixes:prefixes.map(({peaks,...v})=>v),comparisons,channelCount:channels.length,responsePassed,massPassed,
+  passed:responsePassed&&massPassed,completeSpectrumVerified:false,engineeringApproved:false,
+  limitations:['Only the last two explicitly requested prefixes determine responsePassed; earlier failures remain recorded.','Convergence covers the returned response channels and represented directional mass only. Unmodeled mass, omitted higher modes, missing-mass correction and engineering approval are not established.']};
+}
 export function reviewCoupledSpectrum(modal,frameNodes,raw,currentModel=null){
- const p=plain(checkJSON(raw),['direction','spectrum','minimumModeledMassRatio','driftPairs','memberForceReview'],'coupled spectrum review');
+ const p=plain(checkJSON(raw),['direction','spectrum','minimumModeledMassRatio','driftPairs','memberForceReview','modeTruncationReview'],'coupled spectrum review');
  if(!['X','Y'].includes(p.direction))fail('Explicit horizontal X or Y direction required');
  const axis=p.direction==='X'?0:1,threshold=finite(p.minimumModeledMassRatio,'modeled mass threshold',.01,1);
  const s=plain(p.spectrum,['kind','units','source','dampingRatio','interpolation','outOfRange','points'],'spectrum');
@@ -86,11 +117,17 @@ export function reviewCoupledSpectrum(modal,frameNodes,raw,currentModel=null){
  if(cumulative>projected*(1+1e-9)||projected>represented*(1+1e-9))fail('Inconsistent directional mass coverage');
  const ratio=cumulative/represented;
  const memberForceReview=Object.hasOwn(p,'memberForceReview')?recoverMemberActions(currentModel,frameNodes,modes,index,c,p.memberForceReview):null;
+ const truncation=Object.hasOwn(p,'modeTruncationReview')?reviewModeTruncation(p.modeTruncationReview,modes,c,[
+  {id:'directional-inertia',kind:'forceN',signed:modes.map(m=>m.equivalentDirectionalInertiaN)},
+  ...frameNodes.map((n,i)=>({id:'node:'+n.id,kind:'displacementM',signed:modes.map(m=>u(m,i))})),
+  ...drift.flatMap(v=>[{id:'relative:'+v.id,kind:'displacementM',signed:v.modalRelativeDisplacementM},{id:'drift:'+v.id,kind:'driftRatio',signed:v.modalRelativeDisplacementM.map(x=>x/v.heightM)}]),
+  ...(memberForceReview?memberForceReview.members.flatMap(m=>memberForceReview.localEndActionOrder.map((key,j)=>({id:'member:'+m.memberId+':'+key,kind:j%6<3?'forceN':'momentNm',signed:m.modalActions.map(x=>x.localEndActions[j])}))):[])
+ ],represented,threshold):null;
  return {format:'tensorarchitect-coupled-spectrum-review',schemaVersion:1,sourceRevision:modal.sourceRevision,sourceModelSHA256:modal.sourceModelSHA256,modelSHA256:modal.modelSHA256,modalInputSHA256:modal.inputSHA256,
   direction:p.direction,spectrum:s,combination:'CQC',correlationMatrix:c,modes:modes.map(({vector,...v})=>v),frameNodes:nodes,driftPairs:drift,
   equivalentDirectionalInertiaPeakN:combine(modes.map(m=>m.equivalentDirectionalInertiaN),c),
   massCheck:{representedKg:represented,projectedKg:projected,cumulativeEffectiveKg:cumulative,omittedRepresentedKg:Math.max(0,represented-cumulative),ratio,minimumModeledMassRatio:threshold,passed:ratio+1e-10>=threshold},
-  ...(memberForceReview?{memberForceReview}:{}),
+  ...(memberForceReview?{memberForceReview}:{}),...(truncation?{modeTruncationReview:truncation}:{}),
   engineeringApproved:false,wholeBuildingVerified:false,readyForConstruction:false,
-  limitations:['Candidate elastic response only for the supplied direction, equal damping and modeled DOFs. CQC peak components are not simultaneous signed states.','Selected aligned frame node pairs are explicit witnesses, not automatic whole-floor drift coverage. Equivalent directional modal inertia is not the total foundation reaction.','No missing-mass or rigid response correction, modal truncation convergence, orthogonal direction combination, approved member design forces, code spectrum selection or seismic approval. Directional represented mass excludes unmodeled structural/nonstructural mass.']};
+  limitations:['Candidate elastic response only for the supplied direction, equal damping and modeled DOFs. CQC peak components are not simultaneous signed states.','Selected aligned frame node pairs are explicit witnesses, not automatic whole-floor drift coverage. Equivalent directional modal inertia is not the total foundation reaction.','No missing-mass or rigid response correction, full-spectrum convergence guarantee, orthogonal direction combination, approved member design forces, code spectrum selection or seismic approval. Directional represented mass excludes unmodeled structural/nonstructural mass.']};
 }

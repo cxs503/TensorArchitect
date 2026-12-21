@@ -29,7 +29,8 @@ export async function assembleMultiSurfaceModalSystem(raw){
   components.push({id:v.id,objectId:v.objectId,type:v.type,massKg:a.physicalMassKg,...byId.get(v.id)});
  }
  const free=s.free;if(free.length>250)fail('Modal free DOF limit exceeded');
- const count=finite(p.modeCount,'modeCount',1,Math.min(24,free.length));if(!Number.isInteger(count))fail('Integer mode count required');
+ // The dense eigensolver already computes the entire reduced basis; retain the existing 250-DOF budget.
+ const count=finite(p.modeCount,'modeCount',1,free.length);if(!Number.isInteger(count))fail('Integer mode count required');
  const reduce=A=>free.map(i=>Float64Array.from(free,j=>A[i][j])),K=reduce(s.S),Mr=reduce(M);
  const influence=[0,1,2].map(d=>s.dofs.map(v=>v.d===d?v.sign:0)),b=influence.map(v=>free.map(i=>dot(M[i],v))),partition=influence.map(v=>dot(v,mul(M,v)));
  const partitionError=Math.max(...partition.map((x,i)=>Math.abs(x/represented[i]-1)));

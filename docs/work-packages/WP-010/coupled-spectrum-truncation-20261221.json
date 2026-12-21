@@ -1,0 +1,284 @@
+{
+  "format": "tensorarchitect-public-validation",
+  "base": "c5880f74750eb4e44cac326ef1d6495f470bc605",
+  "scope": "Independent synthetic nested CQC prefix diagnostic; no engineering approval",
+  "priorFailure": {
+    "pr": 560,
+    "run": 50725241296,
+    "reason": "Missing five mandatory PR declarations, verify skipped",
+    "mainRun": 50728022937,
+    "mainFailure": "Native DWG validator KeyError role (outside owned scope)"
+  },
+  "execution": {
+    "runtime": "Isolated V8 exact source modules; JSON clone, UTF-8, SHA-256 host adapters (abc verified)",
+    "oldRejectedNewPacket": true,
+    "checks": 225,
+    "analytic": {
+      "channelCount": 5,
+      "failedChannelCount": 4,
+      "expectedRelativeDisplacementM": 0.5131414946440545,
+      "actualRelativeDisplacementM": 0.5131414946440545,
+      "negativeCases": [
+        "missing source",
+        "duplicate prefix",
+        "missing final prefix",
+        "out of range",
+        "zero absolute tolerance",
+        "missing moment tolerance",
+        "invalid relative tolerance"
+      ]
+    },
+    "full": {
+      "freeDofs": 108,
+      "channels": 413,
+      "frameMembers": 32,
+      "representedKg": 26000,
+      "modeCounts": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "effectiveMassKg": [
+        21733.49063514777,
+        23881.025290129837,
+        24229.784228629724,
+        24741.62302603352
+      ],
+      "representedMassRatio": [
+        0.8359034859672219,
+        0.9185009726973015,
+        0.9319147780242202,
+        0.9516008856166739
+      ],
+      "comparisons": [
+        {
+          "from": 6,
+          "to": 12,
+          "failed": 138,
+          "worst": {
+            "channel": "member:B2_2:MyI",
+            "previousPeak": 32.360131276143846,
+            "currentPeak": 351.3715394746002,
+            "tolerance": 7.037430789492004,
+            "utilization": 45.33066366702899
+          }
+        },
+        {
+          "from": 12,
+          "to": 18,
+          "failed": 42,
+          "worst": {
+            "channel": "member:B3_2:MyJ",
+            "previousPeak": 186.74038278099488,
+            "currentPeak": 229.2610941960035,
+            "tolerance": 4.59522188392007,
+            "utilization": 9.253244454593185
+          }
+        },
+        {
+          "from": 18,
+          "to": 24,
+          "failed": 10,
+          "worst": {
+            "channel": "member:B4_2:FxI",
+            "previousPeak": 1.1908683137810478,
+            "currentPeak": 12.987616821396509,
+            "tolerance": 0.2697523364279302,
+            "utilization": 43.73177509351139
+          }
+        }
+      ],
+      "maxPeakError": 1.1215976539837684e-15,
+      "relativeTolerance": 0.02,
+      "absoluteTolerances": {
+        "displacementM": 1e-8,
+        "driftRatio": 1e-8,
+        "forceN": 0.01,
+        "momentNm": 0.01
+      },
+      "responsePassed": false,
+      "massPassed": true,
+      "passed": false
+    }
+  },
+  "commands": [
+    "node --test tests/structural/wall-plate-frame.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "limitations": [
+    "Native full CI not run in isolated V8; no missing mass correction, wall/plate/footing actions or real project acceptance.",
+    "Final two nested prefixes only; high-mode response has not converged even when represented mass gate passes."
+  ],
+  "completeReducedBasisExtension": {
+    "source": "Independent public synthetic four-storey fixture only",
+    "previousHead": "4f74c2eff1480d2a478bed234b8a8641adf7496b",
+    "base": "c5880f74750eb4e44cac326ef1d6495f470bc605",
+    "method": "Existing dense inverse eigensolver returns all reduced eigenpairs; extend selectable mode count to free DOF count under unchanged 250 free DOF ceiling.",
+    "actualExecution": "Exact remote modules executed in isolated V8 with JSON clone, UTF-8 and SHA256 host adapters; known abc hash verified. Native node and complete CI not executed here.",
+    "checks": 51,
+    "priorPrefixReplay": {
+      "prefixes": [
+        {
+          "modeCount": 6,
+          "effectiveMassKg": 21733.49063514777,
+          "representedMassRatio": 0.8359034859672219
+        },
+        {
+          "modeCount": 12,
+          "effectiveMassKg": 23881.025290129837,
+          "representedMassRatio": 0.9185009726973015
+        },
+        {
+          "modeCount": 18,
+          "effectiveMassKg": 24229.784228629724,
+          "representedMassRatio": 0.9319147780242202
+        },
+        {
+          "modeCount": 24,
+          "effectiveMassKg": 24741.62302603352,
+          "representedMassRatio": 0.9516008856166739
+        }
+      ],
+      "failedChannels": [
+        138,
+        42,
+        10
+      ]
+    },
+    "result": {
+      "execution": {
+        "freeDofs": 108,
+        "maxRelativeResidual": 2.97826381488884e-11,
+        "maxMassOrthogonalityError": 1.803822325882609e-11,
+        "massPartitionRelativeError": 0,
+        "massClosureRelativeError": 2.056962862925148e-14
+      },
+      "projectedKg": [
+        25291.218368148337,
+        19772.96574940089,
+        30000.000000000004
+      ],
+      "representedKg": [
+        26000,
+        20000,
+        30000
+      ],
+      "cumulativeKg": [
+        25291.218368147816,
+        19772.965749400515,
+        29999.999999999996
+      ],
+      "maxFrequencyHz": 971.2636957802438,
+      "freeDofs": 108,
+      "channels": 413,
+      "prefixes": [
+        {
+          "modeCount": 24,
+          "effectiveMassKg": 24741.62302603352,
+          "representedMassRatio": 0.9516008856166739
+        },
+        {
+          "modeCount": 48,
+          "effectiveMassKg": 25155.473320877536,
+          "representedMassRatio": 0.967518204649136
+        },
+        {
+          "modeCount": 72,
+          "effectiveMassKg": 25230.595411822036,
+          "representedMassRatio": 0.9704075158393091
+        },
+        {
+          "modeCount": 96,
+          "effectiveMassKg": 25265.394302686367,
+          "representedMassRatio": 0.9717459347187064
+        },
+        {
+          "modeCount": 108,
+          "effectiveMassKg": 25291.218368147816,
+          "representedMassRatio": 0.9727391680056853
+        }
+      ],
+      "comparisons": [
+        {
+          "fromModeCount": 24,
+          "toModeCount": 48,
+          "checkedChannelCount": 413,
+          "failedChannelCount": 20,
+          "worstChannel": {
+            "channel": "member:B3_2:FxI",
+            "kind": "forceN",
+            "previousPeak": 16.677364701133552,
+            "currentPeak": 10.22455010917,
+            "absoluteChange": 6.452814591963552,
+            "tolerance": 0.34354729402267103,
+            "passed": false,
+            "utilization": 18.78290035821887
+          },
+          "passed": false
+        },
+        {
+          "fromModeCount": 48,
+          "toModeCount": 72,
+          "checkedChannelCount": 413,
+          "failedChannelCount": 14,
+          "worstChannel": {
+            "channel": "member:B3_2:FxI",
+            "kind": "forceN",
+            "previousPeak": 10.22455010917,
+            "currentPeak": 10.896111885443188,
+            "absoluteChange": 0.6715617762731885,
+            "tolerance": 0.22792223770886377,
+            "passed": false,
+            "utilization": 2.946451311745224
+          },
+          "passed": false
+        },
+        {
+          "fromModeCount": 72,
+          "toModeCount": 96,
+          "checkedChannelCount": 413,
+          "failedChannelCount": 2,
+          "worstChannel": {
+            "channel": "member:B4_2:FxI",
+            "kind": "forceN",
+            "previousPeak": 8.663683267962986,
+            "currentPeak": 9.522369187240022,
+            "absoluteChange": 0.8586859192770362,
+            "tolerance": 0.20044738374480045,
+            "passed": false,
+            "utilization": 4.283846978867392
+          },
+          "passed": false
+        },
+        {
+          "fromModeCount": 96,
+          "toModeCount": 108,
+          "checkedChannelCount": 413,
+          "failedChannelCount": 0,
+          "worstChannel": {
+            "channel": "member:B4_2:FxI",
+            "kind": "forceN",
+            "previousPeak": 9.522369187240022,
+            "currentPeak": 9.491427422016999,
+            "absoluteChange": 0.030941765223023054,
+            "tolerance": 0.20044738374480045,
+            "passed": true,
+            "utilization": 0.15436352745025875
+          },
+          "passed": true
+        }
+      ],
+      "responsePassed": true,
+      "massPassed": true,
+      "passed": true,
+      "maxPeakError": 3.730913608727912e-15
+    },
+    "limitations": [
+      "Full reduced mathematical basis is not whole building mass coverage, rigid-response correction, seismic code compliance or simultaneous signed member design actions.",
+      "Native DWG verify step 14 KeyError role on previous run 50732766018, outside professional scope; retained.",
+      "Sequential source upload initially reached tool call limit after the first file; exact readback before resuming."
+    ]
+  }
+}

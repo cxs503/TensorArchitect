@@ -1873,3 +1873,76 @@ test('four-storey current coupled combination executes optional CQC spectrum and
  for(const m of a.result.modes)near(m.participationFactorsKgSqrt[0]**2,m.effectiveMassKg[0],1e-12);
  await assert.rejects(()=>reviewBuildingModal({...coupled,combinationResultSHA256:'0'.repeat(64)},packet),/Stale modal/);
 });
+
+// Independent prefix witness: each mode is a different mass-normalized DOF.
+function independentTruncationChecks(run,check){
+ const modal={format:'tensorarchitect-multi-surface-modal-result',sourceRevision:1,sourceModelSHA256:'a'.repeat(64),modelSHA256:'b'.repeat(64),inputSHA256:'c'.repeat(64),freeDofIndices:[0,6],mass:{representedKg:[6,6,6],projectedKg:[6,6,6]},modes:[
+  {mode:1,eigenvaluePerS2:4,periodS:Math.PI,participationFactorsKgSqrt:[Math.sqrt(2),0,0],effectiveMassKg:[2,0,0],freeMassNormalizedVector:[1/Math.sqrt(2),0]},
+  {mode:2,eigenvaluePerS2:16,periodS:Math.PI/2,participationFactorsKgSqrt:[2,0,0],effectiveMassKg:[4,0,0],freeMassNormalizedVector:[0,.5]}]};
+ const nodes=[{id:'A',position:[0,0,0]},{id:'B',position:[0,0,3]}],p={direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:'Independent synthetic curve',dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[{id:'AB',lowerNodeId:'A',upperNodeId:'B',source:'Synthetic pair'}],modeTruncationReview:{source:'Synthetic comparison',modeCounts:[1,2],relativeTolerance:.01,absoluteTolerances:{displacementM:1e-8,driftRatio:1e-8,forceN:1e-8,momentNm:1e-8}}};
+ const before=JSON.stringify({modal,nodes,p}),a=run(modal,nodes,p),t=a.modeTruncationReview,c=t.comparisons[0],rho=8*.05**2*1.5*.5**1.5/((1-.5**2)**2+4*.05**2*.5*1.5**2);
+ const expected=Math.sqrt(.5**2+.125**2-2*rho*.5*.125);
+ check('mass gate independent',t.massPassed&&t.prefixes[0].effectiveMassKg===2&&t.prefixes[1].effectiveMassKg===6);
+ check('response failure retained',!t.responsePassed&&!t.passed&&c.failedChannelCount>0);
+ check('scope',t.channelCount===5&&c.checkedChannelCount===5);
+ const drift=c.failedChannels.find(v=>v.channel==='drift:AB');
+ check('independent signed drift',Math.abs(drift.currentPeak-expected/3)<1e-12&&Math.abs(drift.previousPeak-1/6)<1e-12);
+ check('non simultaneous and non approval',t.completeSpectrumVerified===false&&t.engineeringApproved===false&&a.wholeBuildingVerified===false);
+ check('input unchanged',JSON.stringify({modal,nodes,p})===before);
+ const loose=JSON.parse(JSON.stringify(p));loose.modeTruncationReview.relativeTolerance=1;
+ check('response passes explicit loose diagnostic tolerance',run(modal,nodes,loose).modeTruncationReview.passed);
+ const partial=JSON.parse(JSON.stringify(modal));partial.mass.representedKg[0]=12;
+ check('mass fails despite response passes',!run(partial,nodes,loose).modeTruncationReview.passed&&run(partial,nodes,loose).modeTruncationReview.responsePassed);
+ const negatives=[];
+ for(const [name,mut] of [['missing source',q=>q.source=''],['duplicate prefix',q=>q.modeCounts=[1,1]],['missing final prefix',q=>q.modeCounts=[1]],['out of range',q=>q.modeCounts=[1,3]],['zero absolute tolerance',q=>q.absoluteTolerances.forceN=0],['missing moment tolerance',q=>delete q.absoluteTolerances.momentNm],['invalid relative tolerance',q=>q.relativeTolerance=-1]]){
+  const q=JSON.parse(JSON.stringify(p));mut(q.modeTruncationReview);let err;try{run(modal,nodes,q)}catch(e){err=e.message}
+  check(name,!!err);negatives.push({name,error:err});
+ }
+ return {channelCount:t.channelCount,failedChannelCount:c.failedChannelCount,expectedRelativeDisplacementM:expected,actualRelativeDisplacementM:a.driftPairs[0].peakRelativeDisplacementM,negatives};
+}
+test('nested CQC truncation checks signed drift and independent mass gate',()=>independentTruncationChecks(reviewCoupledSpectrum,(name,pass)=>assert.ok(pass,name)));
+
+async function fourStoreyTruncationWitness(check,counts=[6,12,18,24]){
+ const p=await fourStoreyRequest(3,1,1);p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
+ const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
+ const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
+ const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:counts.at(-1),surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),
+ spectrumReview:{direction:'X',minimumModeledMassRatio:.9,memberForceReview:{source:src},spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[1,2,3,4].map(i=>({id:'L'+i,lowerNodeId:'N'+(i-1)+'_0',upperNodeId:'N'+i+'_0',source:src})),
+ modeTruncationReview:{source:src,modeCounts:counts,relativeTolerance:.02,absoluteTolerances:{displacementM:1e-8,driftRatio:1e-8,forceN:.01,momentNm:.01}}}};
+ const a=await reviewBuildingModal(coupled,packet),s=a.spectrumReview,t=s.modeTruncationReview;
+ check('requested modes and 108 free DOFs',a.result.modes.length===counts.at(-1)&&a.result.execution.freeDofs===108);
+ check('all 32 members and 413 channels',s.memberForceReview.members.length===32&&t.channelCount===413);
+ const modeVectors=a.result.modes,free=new Map(a.result.freeDofIndices.map((v,i)=>[v,i]));
+ const idx=new Map(s.frameNodes.map((v,i)=>[v.nodeId,i]));
+ const disp=(id,m,i)=>{const j=free.get(6*idx.get(id));return j===undefined?0:m.freeMassNormalizedVector[j]*s.modes[i].modalCoordinate};
+ const channels=[{id:'directional-inertia',kind:'forceN',signed:s.modes.map(m=>m.equivalentDirectionalInertiaN)},...s.frameNodes.map(v=>({id:'node:'+v.nodeId,kind:'displacementM',signed:modeVectors.map((m,i)=>disp(v.nodeId,m,i))})),
+ ...s.driftPairs.flatMap(v=>{const values=modeVectors.map((m,i)=>disp(v.upperNodeId,m,i)-disp(v.lowerNodeId,m,i));return [{id:'relative:'+v.id,kind:'displacementM',signed:values},{id:'drift:'+v.id,kind:'driftRatio',signed:values.map(x=>x/v.heightM)}]}),
+ ...s.memberForceReview.members.flatMap(m=>s.memberForceReview.localEndActionOrder.map((key,j)=>({id:'member:'+m.memberId+':'+key,kind:j%6<3?'forceN':'momentNm',signed:m.modalActions.map(x=>x.localEndActions[j])})))];
+ // Independent upper-triangle CQC, not the production full double sum.
+ const peak=(v,n)=>{let q=0;for(let i=0;i<n;i++){q+=v[i]**2;for(let j=i+1;j<n;j++)q+=2*v[i]*v[j]*s.correlationMatrix[i][j]}return Math.sqrt(Math.max(0,q))};
+ let maxPeakError=0;
+ for(const c of t.comparisons){let failed=0;const observed=new Map(c.failedChannels.map(v=>[v.channel,v]));for(const v of channels){
+  const x=peak(v.signed,c.fromModeCount),y=peak(v.signed,c.toModeCount),limit=t.absoluteTolerances[v.kind]+t.relativeTolerance*Math.max(x,y),bad=Math.abs(y-x)>limit;
+  if(bad){failed++;const row=observed.get(v.id);check('independent failed channel '+v.id,!!row);maxPeakError=Math.max(maxPeakError,Math.abs(row.previousPeak-x)/Math.max(1,x),Math.abs(row.currentPeak-y)/Math.max(1,y));}
+ }check('independent failure count',failed===c.failedChannelCount);}
+ check('independent CQC peaks',maxPeakError<1e-8);
+ check('mass from eigenvector effective masses',t.prefixes.every(v=>Math.abs(v.effectiveMassKg-modeVectors.slice(0,v.modeCount).reduce((sum,m)=>sum+m.effectiveMassKg[0],0))<1e-8));
+ check('not approved',!t.completeSpectrumVerified&&!a.engineeringApproved&&!a.wholeBuildingVerified);
+ if(counts.at(-1)===108){
+  check('complete reduced mass closure',Math.abs(a.result.mass.cumulativeKg[0]-a.result.mass.projectedKg[0])/a.result.mass.projectedKg[0]<1e-10);
+  check('all three directional projected masses close',a.result.mass.cumulativeKg.every((v,i)=>Math.abs(v-a.result.mass.projectedKg[i])/a.result.mass.projectedKg[i]<1e-10));
+  check('full reduced basis not engineering approval',a.result.engineeringApproved===false&&s.wholeBuildingVerified===false);
+  for(const n of [109,0,24.5]){let rejected=false;try{await solveMultiSurfaceModal({...a.request,modeCount:n});}catch(e){rejected=true;}check('invalid requested mode count '+n,rejected);}
+ }
+ return {execution:a.result.execution,projectedKg:a.result.mass.projectedKg,representedKg:a.result.mass.representedKg,cumulativeKg:a.result.mass.cumulativeKg,maxFrequencyHz:a.result.modes.at(-1).frequencyHz,freeDofs:a.result.execution.freeDofs,channels:t.channelCount,prefixes:t.prefixes,comparisons:t.comparisons.map(({failedChannels,...v})=>v),responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxPeakError};
+}
+test('four-storey coupled spectrum truncation covers all returned frame responses',async()=>{
+ const evidence=await fourStoreyTruncationWitness((name,pass)=>assert.ok(pass,name));
+ console.log('COUPLED_SPECTRUM_TRUNCATION '+JSON.stringify(evidence));
+});
+
+ test('four-storey complete reduced basis retains high-mode response and invalid count guards',async()=>{
+ const evidence=await fourStoreyTruncationWitness((name,pass)=>assert.ok(pass,name),[24,48,72,96,108]);
+ console.log('COUPLED_SPECTRUM_FULL_REDUCED_BASIS '+JSON.stringify(evidence));
+});
