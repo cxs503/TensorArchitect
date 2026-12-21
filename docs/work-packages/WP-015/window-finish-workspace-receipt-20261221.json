@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-21",
+  "base": "ea054e74c054003bdead20214afb4c09959df50c",
+  "claim": 7898210027,
+  "scope": "Public synthetic archive interface fixture; exact remote production archive/finish/STORE functions exercised in isolated V8, SHA-256 implementation verified on empty and abc vectors. Not native CAD replay or full Node suite.",
+  "oldAccepted": [
+    "missing",
+    "stale",
+    "foreign-project"
+  ],
+  "passed": [
+    "finish delivery binds current production ZIP inventory and preserves unknown budget",
+    "finish delivery rejects tampered bytes, detached manifest, repacked stale index and mixed revision",
+    "fresh ZIP digest cannot hide missing, stale or foreign archived editable model"
+  ],
+  "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+  "limitations": [
+    "Native git DNS exit 128; no full Node or native CAD execution in this run.",
+    "Shared archive registration remains integration-owned; no engineering approval or actual project data."
+  ]
+}
