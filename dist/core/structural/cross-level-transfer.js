@@ -425,7 +425,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         incomplete?'coverage-incomplete':unsupportedFills.length?'unsupported-source-fills':missing.length||independent.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
   };
   let sourceChecks=0;
-  const sourceRow=(lowerLevel,upperRects,below)=>{
+  const sourceRow=(lowerLevel,upperRects,below,upper)=>{
     const candidates=[],unique=[],projectionChecks=[],projectedParts=[];let incomplete=!upperRects.length&&sourcePairs.some(p=>p.levelId===lowerLevel?.id),unresolved=false;
     for(const p of sourcePairs){
       if(p.levelId!==lowerLevel?.id)continue;
@@ -470,6 +470,28 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       candidates.push({pairId:p.id,levelId:p.levelId,sourceFrameId:p.frameId,intersectionM2:total,overlappingCurrentWallIds:ids,mappedFaceOverlapM2:mapped,competingPairIds:p.competingPairIds,status,objectMappingConfirmed:false,physicalTransferVerified:false,solverEligible:false});
     }
     if(incomplete)for(const c of candidates){c.intersectionM2=null;c.mappedFaceOverlapM2=null;c.status='coverage-incomplete';}
+    // Keep source plane datum, projected coverage and model bounds evidence separate.
+    // Source-only wall strips have no confirmed top, role, contact or mapping.
+    for(const c of candidates){
+      const frame=sourceFrames.get(c.sourceFrameId);
+      Object.assign(c,{sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,
+        sourceLevelDatumM:frame.elevationM,
+        upperBottomToSourceDatumM:rect(upper)?upper.boundsM.min[2]-frame.elevationM:null,
+        sourceWallTopM:null,sourceWallZGapM:null,sourceWallVerticalRelation:'unknown',
+        sourceStructuralRole:'unconfirmed',sourcePhysicalConnectivity:'unverified',
+        projectedUncoveredM2:c.intersectionM2===null||c.mappedFaceOverlapM2===null?null:Math.max(0,c.intersectionM2-c.mappedFaceOverlapM2),
+        currentWallChecks:c.overlappingCurrentWallIds.map(id=>{
+          const w=map.get(id),zGapM=rect(upper)&&rect(w)?upper.boundsM.min[2]-w.boundsM.max[2]:null;
+          const declaration=transfers.get(JSON.stringify([upper.objectId,id]))??null;
+          return {objectId:id,dependencySHA256:w.dependencySHA256??null,analysisId:w.analysisId??null,sourceExcluded:w.sourceExcluded===true,
+            zGapM,verticalRelation:zGapM===null?'unknown':Math.abs(zGapM)<=tol?'touching-bounds':zGapM>0?'gap-or-offset':'overlapping-height',
+            transferDeclarationStatus:declaration?.status??'not-supplied',
+            structuralRoleSource:declaration?.structuralRoleSource??null,connectionSource:declaration?.connectionSource??null,
+            loadSupportSource:declaration?.loadSupportSource??null,
+            missingPhysicalSources:declaration?.missing??['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'],
+            physicalTransferVerified:false,solverEligible:false};
+        })});
+    }
     // Never present a zero-overlap conclusion from a truncated comparison.
     if(incomplete&&upperRects.length)for(const c of projectionChecks){c.status='coverage-incomplete';c.intersectionM2=null;c.clippedRectanglesM=null;}
     const projectionUnionM2=!incomplete&&upperRects.length&&projectionChecks.length?unionArea(projectedParts):null;
@@ -572,7 +594,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       unavailableLowerGeometryIds,boundsCoverageIncomplete,
       ...(sameLevelFoundationReview?{sameLevelFoundationReview}:{}),
       coverageIncomplete:incomplete||boundsCoverageIncomplete||!!sameLevelFoundationReview?.coverageIncomplete,missing:!lowerLevel?['no-unambiguous-lower-level']:!candidates.length?['no-cross-level-candidate','support-and-load-source']:['physical-connection-and-load-review'],
-      ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below):{}),
+      ...(sourcePacket!==undefined?sourceRow(lowerLevel,upperRects,below,upper):{}),
       ...(sourcePacket?.solidFills!==undefined?fillRow(lowerLevel,upperRects):{}),
       physicalTransferVerified:false,solverEligible:false};
     // Diagnose continuity against the supplied live inventory, not an assumed
@@ -618,7 +640,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         const mapping=(row.sourceWallCandidates??[]).find(m=>m.pairId===c.pairId);
         return {...c,mappingStatus:mapping?.status??(c.intersectionM2===0?'checked-disjoint':'mapping-unresolved'),
           overlappingCurrentWallIds:mapping?.overlappingCurrentWallIds??[],
-          mappedFaceOverlapM2:mapping?.mappedFaceOverlapM2??null,
+          mappedFaceOverlapM2:mapping?.mappedFaceOverlapM2??null,sourceWallCandidate:mapping??null,
           missingPhysicalSources:['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'],
           physicalTransferVerified:false,solverEligible:false};
       });
@@ -706,7 +728,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       const lowerRows=[];let cursor=level;
       while(previous.has(cursor.id)){
         const lower=previous.get(cursor.id),below=byLevel.get(lower.id)??[];
-        const source=sourceRow(lower,upperRects,below),fill=fillRow(lower,upperRects);
+        const source=sourceRow(lower,upperRects,below,upper),fill=fillRow(lower,upperRects);
         const objects=below.filter(o=>['column','beam','wall','slab','foundation'].includes(o.category)&&!(o.category==='slab'&&o.source==='base'));
         const checks=[];let truncated=false;
         for(const o of objects){
@@ -746,7 +768,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
             numericalClassificationOnly:true,physicalTransferVerified:false,solverEligible:false},
           adjacentToUpper:lowerRows.length===0,sourceFrames:[...sourceFrames.values()].filter(f=>f.levelId===lower.id),
           pairedFaceKnownUnionM2:source.sourceWallProjectedUnionM2,pairedFaceStatus:source.sourceWallProjectionStatus,
-          pairedFaceChecks:source.sourceWallProjectionChecks,unmatchedPairIds:source.sourceWallCandidates.filter(c=>c.status==='missing-current-wall-object').map(c=>c.pairId),
+          pairedFaceChecks:source.sourceWallProjectionChecks,sourceWallCandidates:source.sourceWallCandidates,unmatchedPairIds:source.sourceWallCandidates.filter(c=>c.status==='missing-current-wall-object').map(c=>c.pairId),
           nativeFillKnownUnionM2:fill.sourceSolidFillKnownUnionM2,nativeFillSuppliedStatus:fill.sourceSolidFillSuppliedStatus,
           independentNativeFillIds:fill.sourceSolidFillIndependentIds,missingFillPairIds:fill.sourceSolidFillMissingPairIds,
           unsupportedFillIds:fill.sourceSolidFillUnsupportedIds,nativeFillChecks:fill.sourceSolidFillChecks,
