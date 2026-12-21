@@ -1,0 +1,464 @@
+{
+  "base": "33fb00a553f5c9970e1d4a3f1047445bd3ae8df4",
+  "method": "Actual fixed-source isolated V8 coupled static/modal/spectrum solve; JSON clone and UTF-8/SHA-256 adapter checked against abc; independent upper-triangle CQC from frequencies; native CI pending",
+  "assertions": 535,
+  "fixture": "Existing independent synthetic modalFixture extended to four storeys, no private geometry",
+  "relativeTolerance": 0.02,
+  "absoluteTolerances": {
+    "stressPa": 0.1,
+    "membraneForceNPerM": 0.01,
+    "plateMomentNmPerM": 0.01,
+    "transverseShearNPerM": 0.01
+  },
+  "freeDofs": 108,
+  "surfaces": 8,
+  "elements": 12,
+  "channels": 68,
+  "comparisons": [
+    {
+      "fromModeCount": 6,
+      "toModeCount": 12,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 22,
+      "worstChannel": {
+        "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+        "kind": "transverseShearNPerM",
+        "previousPeak": 1.1691782519667762,
+        "currentPeak": 5.023922310215433,
+        "absoluteChange": 3.8547440582486567,
+        "tolerance": 0.11047844620430865,
+        "passed": false,
+        "utilization": 34.89136741767755
+      },
+      "passed": false,
+      "failedChannels": [
+        {
+          "channel": "[\"P1\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 9.591489689013853,
+          "currentPeak": 12.236522180157195,
+          "tolerance": 0.2547304436031439
+        },
+        {
+          "channel": "[\"P2\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 5.685725474890916,
+          "currentPeak": 15.204179638543271,
+          "tolerance": 0.31408359277086545
+        },
+        {
+          "channel": "[\"P3\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 3.703258094544092,
+          "currentPeak": 13.209385268202798,
+          "tolerance": 0.27418770536405596
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 1.1691782519667762,
+          "currentPeak": 5.023922310215433,
+          "tolerance": 0.11047844620430865
+        },
+        {
+          "channel": "[\"W1\",\"T1\",\"tauUZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 78291.81860311268,
+          "currentPeak": 81531.45661356578,
+          "tolerance": 1630.7291322713156
+        },
+        {
+          "channel": "[\"W1\",\"T1\",\"Nuz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 7829.1818603112715,
+          "currentPeak": 8153.145661356582,
+          "tolerance": 163.07291322713164
+        },
+        {
+          "channel": "[\"W2\",\"T1\",\"sigmaU\"]",
+          "kind": "stressPa",
+          "previousPeak": 11743.190435379613,
+          "currentPeak": 12023.01125405057,
+          "tolerance": 240.56022508101142
+        },
+        {
+          "channel": "[\"W2\",\"T1\",\"tauUZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 13392.398902664761,
+          "currentPeak": 18157.046048101085,
+          "tolerance": 363.24092096202173
+        },
+        {
+          "channel": "[\"W2\",\"T1\",\"Nu\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 1174.3190435379615,
+          "currentPeak": 1202.3011254050573,
+          "tolerance": 24.056022508101147
+        },
+        {
+          "channel": "[\"W2\",\"T1\",\"Nuz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 1339.2398902664763,
+          "currentPeak": 1815.704604810109,
+          "tolerance": 36.32409209620218
+        },
+        {
+          "channel": "[\"W3\",\"T1\",\"sigmaU\"]",
+          "kind": "stressPa",
+          "previousPeak": 885.8592296081418,
+          "currentPeak": 1013.4344282249562,
+          "tolerance": 20.368688564499124
+        },
+        {
+          "channel": "[\"W3\",\"T1\",\"Nu\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 88.58592296081419,
+          "currentPeak": 101.34344282249567,
+          "tolerance": 2.0368688564499133
+        },
+        {
+          "channel": "[\"W4\",\"T0\",\"sigmaZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 14016.808400015723,
+          "currentPeak": 14753.485411669675,
+          "tolerance": 295.1697082333935
+        },
+        {
+          "channel": "[\"W4\",\"T0\",\"tauUZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 38757.38521959376,
+          "currentPeak": 40270.444529239416,
+          "tolerance": 805.5088905847883
+        },
+        {
+          "channel": "[\"W4\",\"T0\",\"Nz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 1401.6808400015725,
+          "currentPeak": 1475.3485411669665,
+          "tolerance": 29.51697082333933
+        },
+        {
+          "channel": "[\"W4\",\"T0\",\"Nuz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 3875.7385219593752,
+          "currentPeak": 4027.0444529239403,
+          "tolerance": 80.55088905847882
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"sigmaU\"]",
+          "kind": "stressPa",
+          "previousPeak": 1346.2769870883058,
+          "currentPeak": 1462.047532575849,
+          "tolerance": 29.34095065151698
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"sigmaZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 12278.366524247504,
+          "currentPeak": 13006.640711095677,
+          "tolerance": 260.23281422191354
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"tauUZ\"]",
+          "kind": "stressPa",
+          "previousPeak": 21869.450245321746,
+          "currentPeak": 22555.4702862219,
+          "tolerance": 451.209405724438
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"Nu\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 134.6276987088306,
+          "currentPeak": 146.204753257585,
+          "tolerance": 2.9340950651516997
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"Nz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 1227.8366524247501,
+          "currentPeak": 1300.6640711095674,
+          "tolerance": 26.02328142219135
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"Nuz\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 2186.9450245321746,
+          "currentPeak": 2255.54702862219,
+          "tolerance": 45.12094057244379
+        }
+      ]
+    },
+    {
+      "fromModeCount": 12,
+      "toModeCount": 18,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 5,
+      "worstChannel": {
+        "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+        "kind": "transverseShearNPerM",
+        "previousPeak": 5.023922310215433,
+        "currentPeak": 5.810004941962862,
+        "absoluteChange": 0.786082631747429,
+        "tolerance": 0.12620009883925723,
+        "passed": false,
+        "utilization": 6.228859081550111
+      },
+      "passed": false,
+      "failedChannels": [
+        {
+          "channel": "[\"P1\",\"Q0:0\",\"Mv\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.022565157936262046,
+          "currentPeak": 0.036157817978049886,
+          "tolerance": 0.010723156359560998
+        },
+        {
+          "channel": "[\"P1\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 12.236522180157195,
+          "currentPeak": 12.725100501194857,
+          "tolerance": 0.26450201002389717
+        },
+        {
+          "channel": "[\"P2\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 15.204179638543271,
+          "currentPeak": 15.721307874662452,
+          "tolerance": 0.32442615749324905
+        },
+        {
+          "channel": "[\"P3\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 13.209385268202798,
+          "currentPeak": 13.924066920335324,
+          "tolerance": 0.2884813384067065
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 5.023922310215433,
+          "currentPeak": 5.810004941962862,
+          "tolerance": 0.12620009883925723
+        }
+      ]
+    },
+    {
+      "fromModeCount": 18,
+      "toModeCount": 24,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 10,
+      "worstChannel": {
+        "channel": "[\"P4\",\"Q0:0\",\"Mu\"]",
+        "kind": "plateMomentNmPerM",
+        "previousPeak": 0.09555016848873368,
+        "currentPeak": 0.19638025514559398,
+        "absoluteChange": 0.1008300866568603,
+        "tolerance": 0.01392760510291188,
+        "passed": false,
+        "utilization": 7.239585406954101
+      },
+      "passed": false,
+      "failedChannels": [
+        {
+          "channel": "[\"P1\",\"Q0:0\",\"Mu\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.10802499405215545,
+          "currentPeak": 0.1253535793440264,
+          "tolerance": 0.012507071586880528
+        },
+        {
+          "channel": "[\"P2\",\"Q0:0\",\"Mv\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.028617798294217445,
+          "currentPeak": 0.0444826777027491,
+          "tolerance": 0.010889653554054982
+        },
+        {
+          "channel": "[\"P3\",\"Q0:0\",\"Mu\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.11730047362078566,
+          "currentPeak": 0.18850248428625987,
+          "tolerance": 0.013770049685725198
+        },
+        {
+          "channel": "[\"P3\",\"Q0:0\",\"Mv\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.02504347704262928,
+          "currentPeak": 0.06235979029090632,
+          "tolerance": 0.011247195805818127
+        },
+        {
+          "channel": "[\"P3\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 13.924066920335324,
+          "currentPeak": 14.872154334167625,
+          "tolerance": 0.3074430866833525
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Mu\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.09555016848873368,
+          "currentPeak": 0.19638025514559398,
+          "tolerance": 0.01392760510291188
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Mv\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.030402968282386148,
+          "currentPeak": 0.06126499065059006,
+          "tolerance": 0.011225299813011801
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 5.810004941962862,
+          "currentPeak": 6.841793066166254,
+          "tolerance": 0.1468358613233251
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"sigmaU\"]",
+          "kind": "stressPa",
+          "previousPeak": 1466.831904838277,
+          "currentPeak": 1502.2730002289989,
+          "tolerance": 30.14546000457998
+        },
+        {
+          "channel": "[\"W4\",\"T1\",\"Nu\"]",
+          "kind": "membraneForceNPerM",
+          "previousPeak": 146.6831904838279,
+          "currentPeak": 150.22730002290012,
+          "tolerance": 3.0145460004580023
+        }
+      ]
+    },
+    {
+      "fromModeCount": 24,
+      "toModeCount": 48,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 3,
+      "worstChannel": {
+        "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+        "kind": "transverseShearNPerM",
+        "previousPeak": 6.841793066166254,
+        "currentPeak": 7.098213626785194,
+        "absoluteChange": 0.25642056061894003,
+        "tolerance": 0.15196427253570388,
+        "passed": false,
+        "utilization": 1.6873739882424945
+      },
+      "passed": false,
+      "failedChannels": [
+        {
+          "channel": "[\"P2\",\"Q0:0\",\"Mu\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.13394324594157175,
+          "currentPeak": 0.1475523620035739,
+          "tolerance": 0.012951047240071479
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Mu\"]",
+          "kind": "plateMomentNmPerM",
+          "previousPeak": 0.19638025514559398,
+          "currentPeak": 0.17324914723693022,
+          "tolerance": 0.01392760510291188
+        },
+        {
+          "channel": "[\"P4\",\"Q0:0\",\"Qv\"]",
+          "kind": "transverseShearNPerM",
+          "previousPeak": 6.841793066166254,
+          "currentPeak": 7.098213626785194,
+          "tolerance": 0.15196427253570388
+        }
+      ]
+    },
+    {
+      "fromModeCount": 48,
+      "toModeCount": 72,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 0,
+      "worstChannel": {
+        "channel": "[\"P4\",\"Q0:0\",\"Mv\"]",
+        "kind": "plateMomentNmPerM",
+        "previousPeak": 0.05969888311309296,
+        "currentPeak": 0.06098901625081189,
+        "absoluteChange": 0.0012901331377189323,
+        "tolerance": 0.011219780325016238,
+        "passed": true,
+        "utilization": 0.11498737946253552
+      },
+      "passed": true,
+      "failedChannels": []
+    },
+    {
+      "fromModeCount": 72,
+      "toModeCount": 96,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 0,
+      "worstChannel": {
+        "channel": "[\"P1\",\"Q0:0\",\"Qv\"]",
+        "kind": "transverseShearNPerM",
+        "previousPeak": 12.86334002579132,
+        "currentPeak": 12.933735725970209,
+        "absoluteChange": 0.07039570017888863,
+        "tolerance": 0.26867471451940417,
+        "passed": true,
+        "utilization": 0.2620108866768872
+      },
+      "passed": true,
+      "failedChannels": []
+    },
+    {
+      "fromModeCount": 96,
+      "toModeCount": 108,
+      "checkedChannelCount": 68,
+      "failedChannelCount": 0,
+      "worstChannel": {
+        "channel": "[\"P1\",\"Q0:0\",\"Qv\"]",
+        "kind": "transverseShearNPerM",
+        "previousPeak": 12.933735725970209,
+        "currentPeak": 12.962934276835119,
+        "absoluteChange": 0.02919855086491019,
+        "tolerance": 0.2692586855367024,
+        "passed": true,
+        "utilization": 0.10844051625190809
+      },
+      "passed": true,
+      "failedChannels": []
+    }
+  ],
+  "massRatio": 0.9727391680056854,
+  "responsePassed": true,
+  "massPassed": true,
+  "passed": true,
+  "maxError": 8.289258795472545e-15,
+  "negatives": [
+    {
+      "name": "missing source",
+      "error": "mode truncation source 文本无效"
+    },
+    {
+      "name": "missing stress tolerance",
+      "error": "stressPa absolute tolerance 须为范围内的有限数值"
+    },
+    {
+      "name": "negative moment tolerance",
+      "error": "plateMomentNmPerM absolute tolerance 须为范围内的有限数值"
+    },
+    {
+      "name": "duplicate mode count",
+      "error": "Mode truncation counts must increase and end at the solved mode count"
+    },
+    {
+      "name": "missing last mode",
+      "error": "Mode truncation counts must increase and end at the solved mode count"
+    },
+    {
+      "name": "wrong units",
+      "error": "absolute response tolerances 包含未知字段 forceN"
+    }
+  ],
+  "oldFailure": "surface force review 包含未知字段 modeTruncationReview",
+  "engineeringApproved": false,
+  "surfaceMeshConvergenceVerified": false,
+  "command": "node --test tests/structural/wall-plate-frame-modal.test.mjs"
+}

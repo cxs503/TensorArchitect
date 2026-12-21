@@ -30,3 +30,73 @@ test('coupled modes include internal plate/wall DOFs and reject missing mass, no
  const p=modalFixture('+X',true),r=solveWallPlateFrameModal(p);check(r);assert.ok(r.execution.freeDofs>24);assert.equal(r.execution.completeModalBasis,false);console.log('refined',r.execution,r.modes.map(x=>x.frequencyHz));
  for(const mutate of [x=>x.mass.componentMassBasisSource='',x=>x.mass.plate.source='',x=>x.mass.wall.densityKgPerM3=0,x=>x.model.frame.materials[0].density=0,x=>x.model.plate.elements[0].pressurePa=100,x=>x.model.wall.nodes[0].force=[1,0],x=>x.model.frame.loadCases[0].nodalLoads=[{nodeId:'T0',forces:[1,0,0],moments:[0,0,0]}],x=>x.model.connections.pop(),x=>x.model.wallConnections.pop(),x=>x.model.plate.foundationModulusNPerM3=100,x=>x.modeCount=25]){const q=modalFixture();mutate(q);assert.throws(()=>solveWallPlateFrameModal(q));}
 });
+
+ 
+import {hashJSON} from '../../dist/core/production-data.js';
+import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+import {assembleMultiSurfaceModalSystem} from '../../dist/core/structural/multi-surface-modal.js';
+import {reviewBuildingModal} from '../../dist/core/structural/building-modal-review.js';
+import {reviewCoupledSurfaceActions} from '../../dist/core/structural/building-spectrum-review.js';
+
+// Use the existing public fixture to construct a four-level coupled model.
+async function surfaceTruncationWitness(check,oldReview=null){
+ const v=modalFixture().model,frame=structuredClone(v.frame),node=(i,k)=>'N'+i+'_'+k;
+ frame.sourceModelHash='a'.repeat(64);frame.sourceRevision=1;
+ frame.nodes=[];frame.members=[];frame.loadCases[0].nodalLoads=[];
+ const plates=[],walls=[],footings=[];
+ for(let i=0;i<=4;i++){
+  for(let k=0;k<4;k++){
+   const b=v.frame.nodes.find(x=>x.id==='B'+k);
+   frame.nodes.push({id:node(i,k),position:[b.position[0],b.position[1],i*H],restraints:Array(6).fill(i===0)});
+   if(i){
+    frame.members.push({...structuredClone(v.frame.members[k]),id:'C'+i+'_'+k,objectId:'OC'+i+'_'+k,from:node(i-1,k),to:node(i,k)});
+    frame.members.push({id:'B'+i+'_'+k,objectId:'OB'+i+'_'+k,from:node(i,k),to:node(i,(k+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});
+    if(k<2)frame.loadCases[0].nodalLoads.push({nodeId:node(i,k),forces:[0,0,-1000],moments:[0,0,0]});
+   }else footings.push({id:'F'+k,objectId:'OF'+k,nodeId:node(0,k),centerM:b.position,lengthM:1,widthM:1,subgradeModulusNPerM3:k<2?40e6:20e6,source:src});
+  }
+  if(!i)continue;
+  const plate=structuredClone(v.plate);plate.elements.forEach(e=>e.pressurePa=1000);
+  plates.push({id:'P'+i,objectId:'OP'+i,model:plate,elevationM:i*H,elevationSource:src,connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:node(i,+l.frameNodeId.slice(1)),source:src}))});
+  const wall=structuredClone(v.wall);wall.originM[2]=(i-1)*H;
+  if(i>1)wall.nodes.forEach(n=>n.fixed=[false,false]);
+  walls.push({id:'W'+i,objectId:'OW'+i,model:wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:node(l.frameNodeId.startsWith('B')?i-1:i,+l.frameNodeId.slice(1)),source:src}))});
+ }
+ const model={frame,plates,walls,footings},request={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:1,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
+ const combinations=await solveMultiSurfaceLoadCombinations({format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]});
+ const combinationResultSHA256=await hashJSON(combinations),coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+ const counts=[6,12,18,24,48,72,96,108],spec={source:src,modeCounts:counts,relativeTolerance:.02,absoluteTolerances:{stressPa:.1,membraneForceNPerM:.01,plateMomentNmPerM:.01,transverseShearNPerM:.01}};
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:108,surfaceMass:[...plates,...walls].map(s=>({id:s.id,densityKgPerM3:rho,source:src})),spectrumReview:{direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[]},surfaceForceReview:{source:src,modeTruncationReview:spec}};
+ const a=await reviewBuildingModal(coupled,packet),out=a.surfaceForceReview,t=out.modeTruncationReview,s=a.spectrumReview;
+ check('108 DOFs, eight surfaces, twelve elements',a.result.execution.freeDofs===108&&out.surfaceCount===8&&out.elementCount===12);
+ check('68 channels, 7 prefixes compared',t.channelCount===68&&t.comparisons.length===7);
+ check('no full-spectrum, mesh or construction approval',!out.surfaceConvergenceVerified&&!out.engineeringApproved&&!out.simultaneousSignedState&&!t.completeSpectrumVerified&&!t.engineeringApproved);
+ const channels=out.surfaces.flatMap(v=>v.elements.flatMap(e=>v.componentOrder.map((key,j)=>({
+  id:JSON.stringify([v.surfaceId,e.elementId,key]),unit:v.type==='wall'?(j<3?'stressPa':'membraneForceNPerM'):(j<3?'plateMomentNmPerM':'transverseShearNPerM'),signed:e.modalActions.map(m=>m.components[j]),full:e.peakAbsoluteComponents[j]}))));
+ // Independently form upper-triangle CQC from frequencies, not production correlation/combiner.
+ const z=.05,peak=(v,n)=>{let q=0;for(let i=0;i<n;i++){q+=v[i]**2;for(let j=i+1;j<n;j++){const b=s.modes[i].omega/s.modes[j].omega,cor=8*z*z*(1+b)*b**1.5/((1-b*b)**2+4*z*z*b*(1+b)**2);q+=2*v[i]*v[j]*cor;}}return Math.sqrt(Math.max(0,q));};
+ let maxError=0;
+ for(const c of t.comparisons){
+  const observed=new Map(c.failedChannels.map(x=>[x.channel,x]));let failures=0;
+  for(const v of channels){
+   const x=peak(v.signed,c.fromModeCount),y=peak(v.signed,c.toModeCount),lim=spec.absoluteTolerances[v.unit]+spec.relativeTolerance*Math.max(x,y),bad=Math.abs(y-x)>lim;
+   check('channel classification '+c.toModeCount+' '+v.id,observed.has(v.id)===bad);
+   if(bad){failures++;const row=observed.get(v.id);check('unit '+v.id,row.kind===v.unit);maxError=Math.max(maxError,Math.abs(x-row.previousPeak)/Math.max(1,x),Math.abs(y-row.currentPeak)/Math.max(1,y));}
+   if(c.toModeCount===108)maxError=Math.max(maxError,Math.abs(y-v.full)/Math.max(1,y));
+  }
+  check('independent count',c.failedChannelCount===failures&&c.passed===(failures===0));
+ }
+ check('independent peaks',maxError<1e-8);
+ check('separate mass gate',t.massPassed===s.massCheck.passed&&t.passed===(t.responsePassed&&t.massPassed));
+ const assembly=(await assembleMultiSurfaceModalSystem(a.request)).s;
+ let oldFailure=null;if(oldReview){try{oldReview(a.result,s,assembly,packet.surfaceForceReview);}catch(e){oldFailure=e.message;}check('old version rejects requested review',!!oldFailure);}
+ const negatives=[];
+ for(const [name,mut] of [['missing source',v=>v.source=''],['missing stress tolerance',v=>delete v.absoluteTolerances.stressPa],['negative moment tolerance',v=>v.absoluteTolerances.plateMomentNmPerM=-1],['duplicate mode count',v=>v.modeCounts=[6,6,108]],['missing last mode',v=>v.modeCounts=[6,96]],['wrong units',v=>v.absoluteTolerances.forceN=.01]]){
+  const q=structuredClone(spec);mut(q);let error=null;try{reviewCoupledSurfaceActions(a.result,s,assembly,{source:src,modeTruncationReview:q});}catch(e){error=e.message;}
+  check('reject '+name,!!error);negatives.push({name,error});
+ }
+ return {freeDofs:a.result.execution.freeDofs,surfaces:out.surfaceCount,elements:out.elementCount,channels:t.channelCount,comparisons:t.comparisons.map(({failedChannels,...v})=>({...v,failedChannels:failedChannels.map(x=>({channel:x.channel,kind:x.kind,previousPeak:x.previousPeak,currentPeak:x.currentPeak,tolerance:x.tolerance}))})),massRatio:s.massCheck.ratio,responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxError,negatives,oldFailure};
+}
+test('four-level coupled wall/plate modal truncation retains all signed response channels and unit-specific failures',async()=>{
+ const result=await surfaceTruncationWitness((name,ok)=>assert.ok(ok,name));
+ console.log('COUPLED_SURFACE_TRUNCATION '+JSON.stringify(result));
+});
