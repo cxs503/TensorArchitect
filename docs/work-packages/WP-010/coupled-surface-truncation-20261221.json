@@ -460,5 +460,64 @@
   "oldFailure": "surface force review 包含未知字段 modeTruncationReview",
   "engineeringApproved": false,
   "surfaceMeshConvergenceVerified": false,
-  "command": "node --test tests/structural/wall-plate-frame-modal.test.mjs"
+  "command": "node --test tests/structural/wall-plate-frame-modal.test.mjs",
+  "spectrumReplayIntegrity": {
+    "date": "2026-12-21",
+    "baseHead": "3274f8d7c974a759c4ce4cc7a5ab4dd41b021a3e",
+    "method": "Deterministic scalar spectrum replay on current modal basis before consuming returned coordinates, CQC coefficients and mass gate; no proof of external source authenticity",
+    "runtime": "isolated V8 exact dependency source; JSON clone, UTF-8 and SHA-256 adapters (SHA known-answer passed); native node CI pending",
+    "baselineFailure": "reject altered result scaled modal coordinate",
+    "assertions": 544,
+    "freeDofs": 108,
+    "channels": 68,
+    "previousPrefixFailureCounts": [
+      22,
+      5,
+      10,
+      3,
+      0,
+      0,
+      0
+    ],
+    "independentCQCMaxRelativeError": 8.289258795472545e-15,
+    "negativeCases": [
+      {
+        "name": "scaled modal coordinate",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed spectral acceleration",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed signed participation",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed CQC correlation",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed effective mass",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed represented mass",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed mass gate",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed direction",
+        "error": "Coupled surface spectrum replay mismatch"
+      },
+      {
+        "name": "changed spectrum points",
+        "error": "Coupled surface spectrum replay mismatch"
+      }
+    ],
+    "engineeringApproved": false
+  }
 }
