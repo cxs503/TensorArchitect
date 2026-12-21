@@ -481,3 +481,47 @@ test('room coordination exports distinguish conceptual strategy, unknown credits
  assert.deepEqual(a.report.rooms[1],b.report.rooms[1]);assert.deepEqual(a.report.rooms[1],c.report.rooms[1]);assert.notEqual(a.index.rooms[0].mechanicalDependencySHA256,c.index.rooms[0].mechanicalDependencySHA256);
  console.log('ventilation export evidence',JSON.stringify({unknownSash:rv.operableSashCount,unknownWater:r.thermalTerminal.water.requiredMassFlowKgS,staleStrategy:b.report.rooms[0].ventilation.strategy,fixedArea:c.report.rooms[0].ventilation.effectiveOpeningAreaM2,fixedFlow:c.report.rooms[0].ventilation.naturalFlowM3S,thermalCredit:c.report.rooms[0].ventilation.thermalLoadCreditW,radiantDemandW:ct.sensibleDemandW,radiantWaterKgS:ct.water.requiredMassFlowKgS}));
 });
+
+test('repeated planar window type labels and width-only revision cannot authorize natural opening',async()=>{
+ const x=await openingFixture();
+ // Repeated scaled plan symbols are represented only as nominal hosted openings and a common type label.
+ // No elevation, schedule approval or sash/operation witness is supplied by this label.
+ const p=structuredClone(x.project),typeId='PLAN-WINDOW-LABEL';
+ p.bim.types.push({id:typeId,name:'W-SYNTHETIC-PLAN',category:'window',description:'Nominal plan symbol only'});
+ for(const o of p.bim.authoring.openings.filter(o=>o.kind==='window'))Object.assign(o,{name:'W-SYNTHETIC-PLAN',typeId});
+ x.project=normalizeBuildingProject(p);x.expectedProjectSHA256=await hashJSON(x.project);
+ for(const r of x.rooms){r.ventilation=naturalVentilationFixture();r.ventilation.windows=[];}
+ x.rooms[0].geometry.confirmed=false;x.rooms[0].use.confirmed=false;x.rooms[0].ventilation.confirmed=false;
+ const saved=structuredClone(x),a=await openingDelivery(x);
+ const pending=r=>{for(const key of ['operableSashCount','clearAreaM2','effectiveOpeningAreaM2','naturalFlowM3S','outdoorAirCreditM3S','thermalLoadCreditW'])assert.equal(r.ventilation[key],null,key);assert.equal(r.ventilation.ventilationVerified,false);};
+ pending(a.rooms[0]);pending(a.rooms[1]);near(a.rooms[0].windows[0].areaM2,2*1.5);
+ assert.equal(a.rooms[0].minimumOutdoorM3S,null);assert.equal(a.rooms[0].internalW,null);
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const next={...x,project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-plan-symbol-width-only'};
+ const b=await openingDelivery(next),r=b.rooms[0];near(r.windows[0].areaM2,3*1.5);near(r.windows[0].areaM2-a.rooms[0].windows[0].areaM2,1.5);
+ pending(r);assert.equal(r.geometryStatus,'provisional');assert.equal(r.minimumOutdoorM3S,null);assert.equal(r.internalW,null);assert.equal(r.ventilation.strategy,null);
+ assert.ok(r.issues.some(i=>i.field==='use.confirmed'&&i.code==='unconfirmed'));assert.deepEqual(b.rooms[1],a.rooms[1]);assert.deepEqual(x,saved);
+ await assert.rejects(verifyOpening(next,a),/stale/);await verifyOpening(next,b);
+ // Confirm exterior geometry and use separately: the repeated type still supplies no sash evidence.
+ const reviewed=structuredClone(next),rr=reviewed.rooms[0];rr.geometry.confirmed=true;rr.use.confirmed=true;rr.ventilation.confirmed=true;
+ const c=await openingDelivery(reviewed);pending(c.rooms[0]);near(c.rooms[0].minimumOutdoorM3S,6*.004+7.8*4.8*.0002);
+ assert.ok(c.rooms[0].issues.some(i=>i.objectId==='L01-G'&&i.code==='unconfirmed-operable-sash'));
+ // A source-confirmed fixed sash is a known zero, not a missing record or ventilation compliance.
+ rr.ventilation.windows=[{openingId:'L01-G',geometry:{source:S,confirmed:true,widthM:3,heightM:1.5,operableSashCount:0,clearAreaM2:0}}];
+ const d=await openingDelivery(reviewed),v=d.rooms[0].ventilation;
+ for(const key of ['operableSashCount','clearAreaM2','effectiveOpeningAreaM2','naturalFlowM3S'])assert.equal(v[key],0,key);
+ assert.equal(v.outdoorAirCreditM3S,null);assert.equal(v.thermalLoadCreditW,null);assert.equal(v.ventilationVerified,false);near(v.screeningShortfallM3S,c.rooms[0].minimumOutdoorM3S);
+ assert.deepEqual(d.rooms[1],a.rooms[1]);await verifyOpening(reviewed,d);
+ const raw=createDesignProduction({project:reviewed.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:reviewed.project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=reviewed.rooms.map(r=>r.spaceId);schedule.objectIds=reviewed.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+ const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=reviewed;
+ const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+ const f=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content,report=JSON.parse(f('mechanical.json'));
+ assert.equal(report.rooms[0].ventilation.effectiveOpeningAreaM2,0);assert.equal(report.rooms[1].ventilation.effectiveOpeningAreaM2,null);
+ const [header,...records]=f('equipment.csv').trim().split('\r\n').map(line=>line.slice(1,-1).split('\",\"'));
+ const col=header.indexOf('effectiveOpeningAreaM2');assert.ok(col>=0);assert.equal(records[0][col],'0');assert.equal(records[1][col],'');
+ assert.ok(f('room-1/system.svg').includes('Effective 0 m²'));assert.ok(f('room-2/system.svg').includes('Effective pending m²'));
+ const files=archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));for(const item of files)assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+ assert.equal(archive.roomCoordination.engineeringApproved,false);
+ console.log('plan symbol witness',JSON.stringify({nominalBeforeM2:a.rooms[0].windows[0].areaM2,nominalAfterM2:r.windows[0].areaM2,unconfirmedAfterM2:r.ventilation.effectiveOpeningAreaM2,reviewedButUnknownM2:c.rooms[0].ventilation.effectiveOpeningAreaM2,fixedM2:v.effectiveOpeningAreaM2,fixedFlowM3S:v.naturalFlowM3S,shortfallM3S:v.screeningShortfallM3S,otherRoomUnchanged:true,archiveFiles:files.length}));
+});
