@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "c5880f74750eb4e44cac326ef1d6495f470bc605",
+  "sourceRecovery": {
+    "artifactId": 17402984512,
+    "artifactBaseline": "b2c945ef39e04685beac062ddddd9398160a3121",
+    "sha256": "9a9c0b3697ad906e5981b95b8c81cf47b55306956a09875a9a35a275f873ec04",
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "method": "Replayed #562 exact source/test delta on recovered artifact; remote main blobs matched for installation, route tests, thermal terminal, opening delivery and water duty.",
+    "thermalTerminalBlob": "5d6c41bbdccd42d0f0b79159341d5f557629a56d",
+    "openingBlob": "e081650c8ab910b3a1170f60c062182850979f28",
+    "waterBlob": "a048beb47ed31f72bc4cf0baebdb4a5e948b4029",
+    "installationBlob": "5b03da1680367e73c3e33e4b5106d3b19ca19649",
+    "routeTestBlob": "ada309ff3bcb7fd5dd5ceec3aa16cc844d40314a"
+  },
+  "fixture": "Existing independent public synthetic two-level winter fixture; change one room's explicitly sourced internal gains by 1000 W. Rebind current room and pair receipts; retain other room.",
+  "command": "node --test --test-name-pattern='opposite sensible mode' tests/hvac/room-terminal-pipe-route.test.mjs",
+  "before": {
+    "exit": 1,
+    "netSensibleW": 462.5,
+    "incorrectRequiredMassFlowKgS": 0.004784688995215311,
+    "status": "candidate-prescribed-flow",
+    "totalLossPa": 1200.3923894371628,
+    "assertion": "Expected null, actual 0.004784688995215311 (ERR_ASSERTION)"
+  },
+  "after": {
+    "exit": 0,
+    "netSensibleW": 462.5,
+    "sensibleHeatingDemandW": 0,
+    "requiredMassFlowKgS": null,
+    "status": "blocked",
+    "totalLossPa": null,
+    "independentRoomLossPa": 1204.015763111474,
+    "unaffectedRoomDeepEqual": true,
+    "archiveWaterRowsMatch": true,
+    "oldReceiptRejected": true
+  },
+  "exactZero": {
+    "netSensibleW": 0,
+    "explicitLossW": 0,
+    "requiredMassFlowKgS": 0,
+    "status": "candidate-prescribed-flow",
+    "totalLossPa": 0,
+    "unaffectedRoomDeepEqual": true
+  },
+  "independentReference": {
+    "method": "Python math: m=(roomHeatingW+distributionLossW)/(4180*5); q=m/1000; v=q/(pi*0.036^2/4); pairLossPa=2*(128*0.001*1.5*q/(pi*0.036^4)+1000*v^2)+1200. Former result is numerically consistent with loss-only flow but inadmissible as active radiant heating duty under opposite sensible mode.",
+    "baselineHeatingW": 537.5,
+    "distributionLossW": 100,
+    "baselineMassFlowKgS": 0.030502392344497607,
+    "baselineTotalLossPa": 1204.015763111474,
+    "formerMassFlowKgS": 0.004784688995215311,
+    "formerTotalLossPa": 1200.3923894371628
+  },
+  "regression": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/hvac/room-condition-batch.test.mjs tests/electrical/radial-load-route-delivery.test.mjs",
+    "passed": 60,
+    "failed": 0,
+    "planCheckExit": 0,
+    "planRenderCheckExit": 0,
+    "localDeclaredScopeCheck": {
+      "passed": true,
+      "changedFilesChecked": 3,
+      "method": "verifyPlatformPlan API with proposed PR declaration and explicit three-file list; no remote PR event"
+    },
+    "crossArchiveCommand": "node docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs",
+    "crossArchiveExit": 0,
+    "crossArchiveNegativeCases": 8,
+    "sharedRoomCoordinationFiles": 9
+  },
+  "changed": {
+    "sourceBlob": "648cbb3b93393d76490c46cc7dd7f142d0775cbc",
+    "sourceDeltaBytes": 134,
+    "testBlob": "52e8759732f0bae1edf204121bf3a3f2fbdbb6c2",
+    "testDeltaBytes": 2823
+  },
+  "ciAudit": {
+    "priorPR": 562,
+    "priorPRRun": 50725736065,
+    "priorPRPlanFailure": "WP-013 lacks an associated declared requirement; REQ-018 is assigned to WP-014, not declared work packages. Original evidence and CI retained; do not reinterpret previous local planning checks as exact PR success.",
+    "mainRun": 50728022937,
+    "mainFailure": "test_dxf_window_finish_native_replay.py:136 KeyError 'role' (receiving owner's scope)",
+    "cancelledRun": 50731112129
+  },
+  "limitations": [
+    "No full root verify, actual project acceptance, shared changes or deployment.",
+    "Only blocks calculated required radiant water flow for opposite sensible mode, preserving explicit known zero and independent geometry diagnostics. Does not design standby circulation or prove cooling or electrical equipment suitability.",
+    "Local test reconstruction uses exact matched relevant blobs, not full current-main tree; exact remote CI remains required."
+  ]
+}
