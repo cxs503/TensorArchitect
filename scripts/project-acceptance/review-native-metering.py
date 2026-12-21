@@ -448,6 +448,92 @@ def nested_insert_diagnostics(doc, entities, expected, contexts, xy):
             'candidateOnly':True, 'quantityEligible':False, 'engineeringApproved':False}
 
 
+def profile_scope_diagnostics(entities, rings, excluded, labels, scale):
+    """Direct modelspace provenance and bounded strict geometric nesting; never room admission."""
+    records = {}
+    rejected = {v['handle']: v['reason'] for v in excluded}
+    for e in entities:
+        if e.dxftype() != 'LWPOLYLINE':
+            continue
+        h = e.dxf.handle
+        # A native open/unsupported entity remains a witness, never a repaired ring.
+        normal = [float(v) for v in e.dxf.extrusion]
+        elevation = float(e.dxf.elevation)
+        transform = None
+        norm = math.hypot(*normal)
+        if all(math.isfinite(v) for v in normal + [elevation, norm]) and norm > 0:
+            try:
+                ocs = e.ocs()
+                origin = [v*scale for v in ocs.to_wcs((0, 0, elevation))]
+                x, y = list(ocs.to_wcs((1, 0, 0))), list(ocs.to_wcs((0, 1, 0)))
+                if all(math.isfinite(v) for v in origin + x + y):
+                    transform = {'originM': origin, 'axisXWCS': x, 'axisYWCS': y, 'sourceScaleM': scale}
+            except (ValueError, OverflowError, ZeroDivisionError):
+                pass  # Preserve the source record, but do not claim a usable transform.
+        rec = {'sourceHandle': h, 'sourceOwnerHandle': e.dxf.owner, 'handlePath': [h],
+               'blockNestingDepth': 0, 'sourceScope': 'direct-modelspace',
+               'layer': e.dxf.layer, 'sourceClosed': bool(e.closed),
+               'sourceElevation': elevation if math.isfinite(elevation) else None,
+               'sourceExtrusion': [v if math.isfinite(v) else None for v in normal],
+               'ocsToWCSM': transform, 'containingProfileHandles': [], 'containedProfileHandles': [],
+               'candidateOnly': True, 'quantityEligible': False, 'engineeringApproved': False}
+        if h in rings:
+            ring = rings[h]
+            rec.update(areaM2=ring['areaM2'], interiorTextHandles=ring['interiorTextHandles'],
+                       boundaryTextHandles=ring['boundaryTextHandles'],
+                       selectedTextHandles=sorted(set(labels) & set(ring['interiorTextHandles'])))
+        else:
+            rec.update(areaM2=None, scopeClass='excluded-open-outline' if not e.closed else 'excluded-outline',
+                       reason=rejected.get(h, 'not an admitted direct ring'))
+        records[h] = rec
+    # Strict interior containment, not bbox-only: concave re-entry and touching edges
+    # are excluded. No annotation text is interpreted as an area or room identifier.
+    bounds = {h: tuple((min(p[i] for p in r['verticesM']), max(p[i] for p in r['verticesM']))
+                       for i in (0, 1)) for h, r in rings.items()}
+    points = {h: [Vec2(p) for p in r['verticesM']] for h, r in rings.items()}
+    edges = {h: list(zip(r['verticesM'], r['verticesM'][1:]+r['verticesM'][:1])) for h, r in rings.items()}
+    budget, used, complete = 250000, 0, True
+    for outer, ob in bounds.items():
+        for inner, ib in bounds.items():
+            if outer == inner or not all(ob[i][0]+EPS < ib[i][0] and ib[i][1] < ob[i][1]-EPS for i in (0, 1)):
+                continue
+            cost = len(edges[outer]) * (1 + len(edges[inner]))
+            if used + cost > budget:
+                complete = False
+                break
+            used += cost
+            if is_point_in_polygon_2d(points[inner][0], points[outer], abs_tol=EPS) != 1:
+                continue
+            if any(intersects(a, b, c, d) for a, b in edges[outer] for c, d in edges[inner]):
+                continue
+            records[outer]['containedProfileHandles'].append(inner)
+            records[inner]['containingProfileHandles'].append(outer)
+        if not complete:
+            break
+    for h, ring in rings.items():
+        rec = records[h]
+        rec['containingProfileHandles'].sort()
+        rec['containedProfileHandles'].sort()
+        distinct = {rings[c]['interiorTextHandles'][0] for c in rec['containedProfileHandles']
+                    if len(rings[c]['interiorTextHandles']) == 1 and not rings[c]['boundaryTextHandles']}
+        rec['distinctContainedTextHandles'] = sorted(distinct & set(ring['interiorTextHandles']))
+        if not complete:
+            scope = 'scope-unresolved-budget'
+        elif len(rec['distinctContainedTextHandles']) >= 2:
+            scope = 'enclosing-multiple-labelled-outlines'
+        elif len(ring['interiorTextHandles']) > 1 or ring['boundaryTextHandles']:
+            scope = 'ambiguous-text-scope'
+        elif len(rec['selectedTextHandles']) == 1:
+            scope = 'selected-label-outline-candidate'
+        else:
+            scope = 'other-outline-candidate'
+        rec['scopeClass'] = scope
+    return {'state': 'candidate-only' if complete else 'unresolved', 'nestingComplete': complete,
+            'edgeCheckBudget': budget, 'edgeCheckBoundUsed': used, 'records': records,
+            'interpretation': 'Geometric nesting and label evidence only; enclosing outline may be a plot/frame or aggregate. No room identity, diagnostic closure, area-label fitting or metering approval.',
+            'candidateOnly': True, 'quantityEligible': False, 'engineeringApproved': False}
+
+
 def review(path, expected, labels, profiles=None, reference=None, witnesses=(), coverage_sources=None,
            insert_coverage=None, level=None, frame=None, hatch_handles=None, nested_contexts=None):
     with Path(path).open('rb') as stream:
@@ -596,6 +682,7 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
             "edgeCoverage":coverage,"excluded":excluded,
+            "profileScopeDiagnostics":profile_scope_diagnostics(entities,rings,excluded,labels,scale),
             **({"nestedInsertWitnesses":nested_receipt} if nested_receipt is not None else {}),
             **({"hatchWitnesses":hatch_receipt} if hatch_receipt is not None else {}),"scope":"direct modelspace profiles; optional explicitly selected replayed block-child coverage; no curves, hatch, region, holes or area-label inference in metering rings or coverage; optional HATCH loop diagnostics are separate",
             "candidateOnly":True,"quantityEligible":False,"engineeringApproved":False}
