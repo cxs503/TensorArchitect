@@ -34,15 +34,15 @@ function recoverMemberActions(model,frameNodes,modes,index,c,raw){
   limitations:['Elastic restoring nodal actions only; distributed inertia, geometric stiffness, missing mass, wall/plate actions and foundation reactions are not recovered here.','CQC component peaks are not simultaneous signed design force vectors; no seismic load combinations or RC design approval.']};
 }
 // Nested prefixes of one mass-normalized eigenbasis: diagnostic, not a proof of full-spectrum convergence.
-function reviewModeTruncation(raw,modes,c,channels,represented,threshold){
+function reviewModeTruncation(raw,modes,c,channels,represented,threshold,toleranceKeys=['displacementM','driftRatio','forceN','momentNm']){
  const p=plain(raw,['source','modeCounts','relativeTolerance','absoluteTolerances'],'mode truncation review');
  text(p.source,'mode truncation source',4000);
  const counts=rows(p.modeCounts,'mode truncation counts',8);
  if(counts.length<2||counts.some((n,i)=>!Number.isInteger(n)||n<1||n>modes.length||(i>0&&n<=counts[i-1]))||counts.at(-1)!==modes.length)
   fail('Mode truncation counts must increase and end at the solved mode count');
  const rel=finite(p.relativeTolerance,'mode truncation relative tolerance',0,1);
- const a=plain(p.absoluteTolerances,['displacementM','driftRatio','forceN','momentNm'],'absolute response tolerances');
- for(const k of ['displacementM','driftRatio','forceN','momentNm'])finite(a[k],k+' absolute tolerance',1e-15,1e6);
+ const a=plain(p.absoluteTolerances,toleranceKeys,'absolute response tolerances');
+ for(const k of toleranceKeys)finite(a[k],k+' absolute tolerance',1e-15,1e6);
  const prefixes=counts.map(n=>{
   const corr=c.slice(0,n).map(row=>row.slice(0,n));
   const mass=modes.slice(0,n).reduce((s,m)=>s+m.effectiveMassKg,0);
@@ -135,7 +135,7 @@ export function reviewCoupledSpectrum(modal,frameNodes,raw,currentModel=null){
 /** Element-center elastic surface actions of the same solved coupled modes.
  * Wall CST in-plane only; plate MITC4 bending/shear only; no inferred support or design state. */
 export function reviewCoupledSurfaceActions(modal,spectrum,assembly,raw){
- const p=plain(checkJSON(raw),['source'],'surface force review'),source=text(p.source,'surface action source',4000);
+ const p=plain(checkJSON(raw),['source','modeTruncationReview'],'surface force review'),source=text(p.source,'surface action source',4000);
  if(!assembly||assembly.sha!==modal.modelSHA256||assembly.p.expectedSourceModelSHA256!==modal.sourceModelSHA256||
     assembly.p.expectedSourceRevision!==modal.sourceRevision||spectrum?.modalInputSHA256!==modal.inputSHA256||
     spectrum.modelSHA256!==modal.modelSHA256||spectrum.sourceRevision!==modal.sourceRevision||
@@ -144,6 +144,20 @@ export function reviewCoupledSurfaceActions(modal,spectrum,assembly,raw){
  if(index.size!==free.length||assembly.free.length!==free.length||assembly.free.some((d,i)=>d!==free[i])||
     !n||spectrum.modes.length!==n||spectrum.modes.some((m,i)=>m.mode!==modal.modes[i].mode)||
     spectrum.correlationMatrix.length!==n||spectrum.correlationMatrix.some(row=>row.length!==n))fail('Coupled surface action DOF or mode order mismatch');
+ // The source/model hashes identify the solved basis, not mutable spectrum result fields.
+ // Replay only the scalar spectrum (no member or drift recovery) before consuming it.
+ // Exact comparisons are intentional for the same deterministic calculation and JSON roundtrip.
+ if(spectrum.format!=='tensorarchitect-coupled-spectrum-review'||spectrum.schemaVersion!==1||spectrum.combination!=='CQC')
+  fail('Invalid coupled spectrum result');
+ const replay=reviewCoupledSpectrum(modal,assembly.m.frame.nodes,{
+  direction:spectrum.direction,spectrum:spectrum.spectrum,
+  minimumModeledMassRatio:spectrum.massCheck?.minimumModeledMassRatio,driftPairs:[]
+ });
+ const scalarKeys=['mode','omega','periodS','spectralAccelerationMPerS2','participationKgSqrt','effectiveMassKg','modalCoordinate','equivalentDirectionalInertiaN'];
+ if(replay.modes.some((m,i)=>scalarKeys.some(k=>m[k]!==spectrum.modes[i][k]))||
+    replay.correlationMatrix.some((row,i)=>row.some((v,j)=>v!==spectrum.correlationMatrix[i][j]))||
+    Object.keys(replay.massCheck).some(k=>replay.massCheck[k]!==spectrum.massCheck[k]))
+  fail('Coupled surface spectrum replay mismatch');
  const count=assembly.parts.reduce((sum,v)=>sum+v.a.elements.length,0);
  if(count*n>15000)fail('Surface mode-element review budget exceeded; reduce requested scope only with explicit review');
  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -172,9 +186,23 @@ export function reviewCoupledSurfaceActions(modal,spectrum,assembly,raw){
   return {surfaceId:v.id,objectId:v.objectId,type:v.type,localAxes:isWall?[(a.axis===0?'X':'Y'),'Z']:['X','Y'],componentOrder,componentUnits,
    sampling:isWall?'constant-CST':'Q4-center-MITC4',elements};
  });
+ // Separate modal truncation of actual signed element responses from the frame gate.
+ const toleranceKeys=['stressPa','membraneForceNPerM','plateMomentNmPerM','transverseShearNPerM'];
+ let truncation=null;
+ if(Object.hasOwn(p,'modeTruncationReview')){
+  if(!count)fail('Surface truncation requires recovered element responses');
+  const channels=surfaces.flatMap(s=>s.elements.flatMap(e=>s.componentOrder.map((key,j)=>({
+   id:JSON.stringify([s.surfaceId,e.elementId,key]),kind:s.type==='wall'?(j<3?'stressPa':'membraneForceNPerM'):(j<3?'plateMomentNmPerM':'transverseShearNPerM'),
+   signed:e.modalActions.map(m=>m.components[j])
+  }))));
+  const represented=finite(spectrum.massCheck?.representedKg,'surface represented mass',Number.MIN_VALUE);
+  const threshold=finite(spectrum.massCheck?.minimumModeledMassRatio,'surface mass threshold',.01,1);
+  truncation=reviewModeTruncation(p.modeTruncationReview,spectrum.modes,spectrum.correlationMatrix,channels,represented,threshold,toleranceKeys);
+ }
  return {format:'tensorarchitect-coupled-surface-spectrum-review',schemaVersion:1,source,modelSHA256:modal.modelSHA256,
   sourceModelSHA256:modal.sourceModelSHA256,sourceRevision:modal.sourceRevision,modalInputSHA256:modal.inputSHA256,direction:spectrum.direction,
   method:'signed-elastic-element-actions-then-component-CQC',surfaceCount:surfaces.length,elementCount:count,surfaces,
+  ...(truncation?{modeTruncationReview:truncation}:{}),
   surfaceConvergenceVerified:false,simultaneousSignedState:false,engineeringApproved:false,readyForConstruction:false,
-  limitations:['Wall in-plane elastic constant stress and membrane resultants only; no out-of-plane wall response. Plate bending/shear at element center only; no in-plane diaphragm response or design envelope.','No distributed dynamic equilibrium, missing-mass correction, surface modal truncation or mesh convergence verification, seismic load combinations or design approval. CQC peaks are not simultaneous signed actions.']};
+  limitations:['Wall in-plane elastic constant stress and membrane resultants only; no out-of-plane wall response. Plate bending/shear at element center only; no in-plane diaphragm response or design envelope.','No distributed dynamic equilibrium, missing-mass correction, full-spectrum or mesh convergence guarantee, seismic load combinations or design approval. CQC peaks are not simultaneous signed actions.']};
 }
