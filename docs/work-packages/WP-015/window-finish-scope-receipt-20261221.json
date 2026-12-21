@@ -1,0 +1,28 @@
+{
+  "base": "1b6f4fd3080ddfac3b150cb0bd031ff8803e4d8a",
+  "claim": 7899235985,
+  "scope": "public synthetic interface tests only; no private project",
+  "method": "exact production finish, STORE archive, revision and candidate adapter executed in isolated V8; independently implemented SHA256 verified against empty/abc; JSON clone",
+  "executedCallbacks": 19,
+  "passed": 19,
+  "failed": 0,
+  "skippedFilesystemCallbacks": 1,
+  "negativeScopeCases": [
+    "whole building flag",
+    "missing request scope",
+    "foreign room",
+    "duplicate room",
+    "changed selected rooms across revision"
+  ],
+  "preserved": [
+    "stale/missing/foreign workspace negatives",
+    "candidate and confirmed subset separation",
+    "missing source gate in detached CSV"
+  ],
+  "remaining": [
+    "full Node regression",
+    "native CAD joint replay",
+    "shared registration and real receipt by integration owner"
+  ],
+  "deliveryLimitation": "git DNS exit 128; GitHub fetch_commit response did not expose base tree; normal contents API on isolated branch instead"
+}
