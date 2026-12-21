@@ -447,3 +447,37 @@ test('provisional geometry revisions cannot become confirmed natural opening or 
  const zero=(await openingDelivery(fixed)).rooms[0];assert.equal(zero.ventilation.effectiveOpeningAreaM2,0);assert.equal(zero.ventilation.naturalFlowM3S,0);
  console.log('provisional geometry replay',JSON.stringify({baselineAreaM2:a.ventilation.effectiveOpeningAreaM2,baselineFlowM3S:a.ventilation.naturalFlowM3S,reference:windStack,provisionalAreaM2:b.ventilation.effectiveOpeningAreaM2,provisionalFlowM3S:b.ventilation.naturalFlowM3S,provisionalRoomAreaM2:b.areaM2,provisionalClearHeightM:b.clearHeightM,confirmedVolumeM3:null,provisionalTerminalW:b.thermalTerminal.sensibleDemandW,archiveFiles:files.length,reboundAreaM2:c.ventilation.effectiveOpeningAreaM2,reboundFlowM3S:c.ventilation.naturalFlowM3S,confirmedFixedAreaM2:zero.ventilation.effectiveOpeningAreaM2,confirmedFixedFlowM3S:zero.ventilation.naturalFlowM3S}));
 });
+
+test('room coordination exports distinguish conceptual strategy, unknown credits and radiant water from known zero sash',async()=>{
+ const x=await openingFixture();x.condition.outdoorC=0;x.condition.conditionId='winter';x.rooms[0].envelope.components[4].irradianceWM2=0;thermalFixture(x,'radiant-heating');
+ const v=x.rooms[0].ventilation=naturalVentilationFixture();v.conditionId='winter';v.confirmed=false;v.windows[0].geometry.confirmed=false;v.windows[0].operation.conditionId='winter';v.flow.conditionId='winter';x.rooms[0].thermalTerminal.water.confirmed=false;
+ async function replay(input){
+  const raw=createDesignProduction({project:input.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:input.project});
+  schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=input.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+  const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=input;
+  const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+  const f=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content;
+  const report=JSON.parse(f('mechanical.json')),index=JSON.parse(f('index.json'));
+  const [header,...rows]=f('equipment.csv').trim().split('\r\n').map(line=>line.slice(1,-1).split('\",\"'));
+  const record=Object.fromEntries(header.map((h,i)=>[h,rows[0][i]]));
+  for(const item of archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/')))assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+  assert.equal(index.rooms[0].mechanicalDependencySHA256,report.rooms[0].dependencySHA256);assert.equal(index.engineeringApproved,false);
+  return {report,index,record,plan:f('room-1/plan.svg'),system:f('room-1/system.svg')};
+ }
+ const a=await replay(x),r=a.report.rooms[0],rv=r.ventilation;
+ assert.equal(rv.strategy,null);assert.equal(rv.strategyEvidence.strategy,'natural');assert.equal(rv.strategyEvidence.confirmed,false);
+ for(const key of ['operableSashCount','effectiveOpeningAreaM2','naturalFlowM3S','outdoorAirCreditM3S','thermalLoadCreditW'])assert.equal(rv[key],null,key);
+ assert.equal(r.thermalTerminal.water.requiredMassFlowKgS,null);
+ for(const key of ['ventilationStrategy','operableSashCount','effectiveOpeningAreaM2','naturalScreeningM3S','outdoorAirCreditM3S','thermalLoadCreditW','thermalRequiredWaterKgS'])assert.equal(a.record[key],'',key);
+ assert.equal(a.record.conceptualVentilationStrategy,'natural');assert.equal(a.record.conceptualVentilationConfirmed,'false');assert.equal(a.record.conceptualVentilationConditionMatches,'true');assert.equal(a.record.conceptualVentilationGeometryConfirmed,'true');assert.equal(a.record.ventilationVerified,'false');
+ for(const sheet of [a.plan,a.system]){assert.ok(sheet.includes('Ventilation: pending'));assert.ok(sheet.includes('Concept: natural (unconfirmed)'));assert.ok(sheet.includes('Thermal credit pending W'));assert.ok(sheet.includes('Water duty pending kg/s'));}
+ const stale=structuredClone(x);stale.rooms[0].ventilation.confirmed=true;stale.rooms[0].ventilation.period='other';stale.rooms[0].ventilation.windows[0].geometry.confirmed=true;
+ const b=await replay(stale);assert.equal(b.record.ventilationStrategy,'');assert.equal(b.record.operableSashCount,'2');assert.equal(b.record.effectiveOpeningAreaM2,'');assert.equal(b.record.conceptualVentilationConfirmed,'true');assert.equal(b.record.conceptualVentilationConditionMatches,'false');assert.ok(b.system.includes('Concept: natural (condition mismatch)'));
+ const fixed=structuredClone(stale),fv=fixed.rooms[0].ventilation;fv.period=x.condition.period;Object.assign(fv.windows[0].geometry,{operableSashCount:0,clearAreaM2:0});delete fv.windows[0].operation;fixed.rooms[0].thermalTerminal.water.confirmed=true;
+ const c=await replay(fixed),ct=c.report.rooms[0].thermalTerminal;
+ for(const key of ['operableSashCount','effectiveOpeningAreaM2','naturalScreeningM3S'])assert.equal(c.record[key],'0',key);
+ for(const key of ['outdoorAirCreditM3S','thermalLoadCreditW'])assert.equal(c.record[key],'',key);
+ near(Number(c.record.thermalRequiredWaterKgS),(ct.sensibleDemandW+100)/(4180*5));assert.ok(c.system.includes('Ventilation: natural (candidate)'));assert.ok(c.system.includes('Effective 0 m²'));
+ assert.deepEqual(a.report.rooms[1],b.report.rooms[1]);assert.deepEqual(a.report.rooms[1],c.report.rooms[1]);assert.notEqual(a.index.rooms[0].mechanicalDependencySHA256,c.index.rooms[0].mechanicalDependencySHA256);
+ console.log('ventilation export evidence',JSON.stringify({unknownSash:rv.operableSashCount,unknownWater:r.thermalTerminal.water.requiredMassFlowKgS,staleStrategy:b.report.rooms[0].ventilation.strategy,fixedArea:c.report.rooms[0].ventilation.effectiveOpeningAreaM2,fixedFlow:c.report.rooms[0].ventilation.naturalFlowM3S,thermalCredit:c.report.rooms[0].ventilation.thermalLoadCreditW,radiantDemandW:ct.sensibleDemandW,radiantWaterKgS:ct.water.requiredMassFlowKgS}));
+});
