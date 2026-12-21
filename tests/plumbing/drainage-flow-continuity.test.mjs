@@ -69,3 +69,56 @@ function profileChecks(assess,review,check){
  return {baseline:r,revised:rev,shifted:bad,fixture:f};
 }
 test('outlet-relative 1:1 native CAD profiles and blocked-route register',()=>{profileChecks(assessDrainageContinuity,drainageContinuityReviewFiles,(ok,label)=>assert.ok(ok,label));});
+
+import * as drainage from '../../dist/core/plumbing/drainage-flow-continuity.js';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
+async function scopedFixture(){
+ const s='Independent synthetic drainage system, not project approval';
+ const project=createBuildingProject({floorCount:4});project.schemaVersion=2;project.bim=emptyBimData();
+ for(const id of ['D-A','D-B','D-C'])project.bim.systems.push({id,name:id,discipline:'plumbing',description:s});
+ const pipe=(id,systemId,levelId,start,end)=>{project.bim.elements.push({id,name:id,systemId,levelId,category:'pipe',geometry:{kind:'segment',section:'circle',start,end,diameter:.22,wallThickness:.01}});};
+ const scopes=[];
+ for(const [index,systemId] of ['D-A','D-B'].entries()){
+  const prefix=index?'B':'A',levelId=index?'L01':'L03',elev=project.levels.find(l=>l.id===levelId).elevation,y=2+5*index;
+  pipe(prefix+'-1',systemId,levelId,[0,y,.2],[10,y,.1]);
+  pipe(prefix+'-2',systemId,levelId,[10,y,.1],[20,y,0]);
+  const nodes=[['s',0,.2],['j',10,.1],['o',20,0]].map(([nodeId,x,z])=>({nodeId,buildingId:'B01',positionM:[12+x,12+y,elev+z],kind:nodeId==='o'?'outlet':'junction',source:s}));
+  const pipes=[['s','j'],['j','o']].map(([from,to],i)=>({objectId:prefix+'-'+(i+1),from,to,direction:'start-to-end',geometrySource:s,serviceSource:s}));
+  const conditions=[['normal',index?.003:.006],['peak',index?.004:.02]].map(([conditionId,q])=>({conditionId,conditionSource:s,inflows:nodes.map(n=>({nodeId:n.nodeId,flowM3s:n.nodeId==='s'?q:0,source:s})),hydraulics:pipes.map(p=>({objectId:p.objectId,manningN:.013,roughnessSource:s,maxFillRatio:.5,fillLimitSource:s}))}));
+  scopes.push({systemId,topology:{source:s,endpointToleranceM:.002,nodes,pipes},conditions});
+ }
+ pipe('A-unmapped','D-A','L03',[0,8,.2],[10,8,.1]);pipe('C-unsubmitted','D-C','L02',[0,9,.2],[10,9,.1]);pipe('unassigned',null,'L04',[0,10,.2],[10,10,.1]);
+ return {project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),scopes};
+}
+test('scoped drainage reuses continuity with isolated node IDs, coverage and editable review files',async()=>{
+ const raw=await scopedFixture(),original=JSON.stringify(raw),r=await drainage.buildScopedDrainageContinuity(raw);
+ const a=r.scopes[0],b=r.scopes[1],q=(v,i=0)=>v.ledgers[i].totalOutletM3s,cap=Math.PI*.2**2/8*(.2/4)**(2/3)*Math.sqrt(.01)/.013;
+ const row=(v,cond,id)=>v.batch.conditions.find(c=>c.conditionId===cond).rows.find(p=>p.objectId===id);
+ assert.equal(r.association.projectSHA256,raw.expectedProjectSHA256);assert.equal(r.association.inputSHA256,await hashJSON(raw));assert.equal(JSON.stringify(raw),original);
+ assert.deepEqual(r.localNodeIdCollisions.map(x=>x.nodeId),['s','j','o']);
+ assert.deepEqual(r.unsubmittedSystemIds,['D-C']);assert.deepEqual(r.unassignedPipeIds,['unassigned']);
+ assert.deepEqual(r.unsubmittedPipeIds,['C-unsubmitted']);assert.equal(r.scopedPipeCount,5);assert.equal(r.expectedPipeCount,7);
+ assert.deepEqual(a.batch.conditions[0].rows.map(x=>x.objectId),['A-1','A-2','A-unmapped']);assert.equal(row(a,'normal','A-unmapped').status,'blocked-service');
+ assert.deepEqual(b.batch.conditions[0].rows.map(x=>x.objectId),['B-1','B-2']);
+ assert.ok(Math.abs(q(a)-.006)<1e-12);assert.ok(Math.abs(q(b)-.003)<1e-12);assert.ok(Math.abs(q(a,1)-.02)<1e-12);assert.ok(Math.abs(q(b,1)-.004)<1e-12);
+ assert.ok(Math.abs(row(a,'normal','A-2').capacityM3s-cap)<1e-12);assert.equal(row(a,'peak','A-2').status,'capacity-exceeded');assert.equal(row(b,'peak','B-2').status,'solved');
+ assert.ok(r.scopes.every(x=>x.ledgers.every(l=>Math.abs(l.globalDemandResidualM3s)<1e-12)));
+ const changed=structuredClone(raw);changed.scopes[0].conditions[0].inflows=changed.scopes[0].conditions[0].inflows.filter(x=>x.nodeId!=='s');
+ const rr=await drainage.buildScopedDrainageContinuity(changed);assert.equal(q(rr.scopes[0]),null);assert.equal(row(rr.scopes[0],'normal','A-2').demandM3s,null);assert.deepEqual(rr.scopes[1],b);
+ const rev=structuredClone(raw);rev.project.bim.elements.find(x=>x.id==='A-2').geometry.diameter=.26;rev.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(rev.project));
+ const upgraded=await drainage.buildScopedDrainageContinuity(rev);assert.equal(row(upgraded.scopes[0],'peak','A-2').status,'solved');assert.ok(Math.abs(row(upgraded.scopes[0],'peak','A-2').capacityM3s-cap*1.2**(8/3))<1e-12);assert.deepEqual(upgraded.scopes[1].ledgers,b.ledgers);assert.deepEqual(upgraded.scopes[1].batch,b.batch);
+ const review=await drainage.buildScopedDrainageReviewFiles(raw,r);assert.equal(review.files.length,7);assert.equal(new Set(review.files.map(f=>f.name)).size,7);
+ for(const f of review.files)assert.equal(review.fileIndex.find(v=>v.name===f.name).sha256,await sha256(f.content));
+ const profile=review.files.find(f=>f.name==='scope-1/condition-1-outlet-1.dxf');assert.equal(dxfLines(profile.content).length,2);assert.ok(dxfLines(profile.content).some(x=>+x['10']===20000&&+x['11']===10000));
+ assert.ok(review.files.find(f=>f.name==='scope-coverage.csv').content.includes('C-unsubmitted'));assert.ok(review.files.find(f=>f.name==='scope-coverage.csv').content.includes('unassigned'));
+ await assert.rejects(()=>drainage.buildScopedDrainageReviewFiles(rev,r),/stale|altered/);
+ const fake=structuredClone(r);fake.scopes[0].ledgers[0].totalOutletM3s=0;await assert.rejects(()=>drainage.buildScopedDrainageReviewFiles(raw,fake),/stale|altered/);
+ const foreign=structuredClone(raw);foreign.scopes[0].topology.pipes[0].objectId='B-1';await assert.rejects(()=>drainage.buildScopedDrainageContinuity(foreign),/foreign/);
+ const other=structuredClone(raw);other.scopes[0].topology.otherServices=[{objectId:'B-1',source:'synthetic'}];await assert.rejects(()=>drainage.buildScopedDrainageContinuity(other),/foreign/);
+ const duplicate=structuredClone(raw);duplicate.scopes.push(duplicate.scopes[0]);await assert.rejects(()=>drainage.buildScopedDrainageContinuity(duplicate),/duplicate/);
+ const stale=structuredClone(rev);stale.expectedProjectSHA256=raw.expectedProjectSHA256;await assert.rejects(()=>drainage.buildScopedDrainageContinuity(stale),/stale/);
+ assert.equal(review.readyForConstruction,false);assert.equal(r.engineeringApproved,false);
+ console.log('scoped-drainage',JSON.stringify({pipeCount:r.expectedPipeCount,scoped:r.scopedPipeCount,unsubmitted:r.unsubmittedPipeIds,unassigned:r.unassignedPipeIds,localCollisions:r.localNodeIdCollisions.length,normal:[q(a),q(b)],peak:[q(a,1),q(b,1)],capacity:row(a,'normal','A-2').capacityM3s,revisedCapacity:row(upgraded.scopes[0],'peak','A-2').capacityM3s,referenceCapacity:cap,missingA:q(rr.scopes[0]),unchangedB:q(rr.scopes[1]),fileCount:review.files.length,files:review.fileIndex}));
+});

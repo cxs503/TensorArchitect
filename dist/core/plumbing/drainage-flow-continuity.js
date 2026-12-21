@@ -1,6 +1,6 @@
 /** WP-013: explicit directed drainage design-demand ledger, not hydraulic network solution. */
 import {normalizeBuildingProject} from '../building-project.js';
-import {checkJSON,plain,id,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,id,hashJSON,csv,sha256,validateFileNames} from '../production-data.js';
 import {inspectDrainageSegment} from '../project-tasks/gravity-drainage-production.js';
 import {assessDrainageBatch} from './drainage-batch-schedule.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
@@ -163,4 +163,56 @@ export async function buildDrainageContinuityReviewFiles(raw,receipt){
  checkJSON(receipt);const current=await buildDrainageContinuity(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered continuity receipt');
  return drainageContinuityReviewFiles(current);
+}
+
+/** Explicit BIM-system partitions of the existing continuity workflow. Local node
+ * IDs and condition IDs are only meaningful inside their declared system. */
+export async function buildScopedDrainageContinuity(raw){
+ checkJSON(raw);plain(raw,['project','expectedProjectSHA256','scopes'],'scoped drainage input');raw=structuredClone(raw);
+ const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
+ if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
+ if(!Array.isArray(raw.scopes)||!raw.scopes.length||raw.scopes.length>20)throw new RangeError('one to twenty explicit drainage scopes required');
+ const systems=new Map(project.bim.systems.map(s=>[s.id,s])),active=project.bim.elements.filter(e=>e.category==='pipe'&&e.phase!=='demolished'&&(!systems.has(e.systemId)||systems.get(e.systemId).discipline==='plumbing'));
+ const seen=new Set(),scopes=[],localNames=new Map(),coverage=[];
+ for(const scope of raw.scopes){
+  plain(scope,['systemId','topology','conditions'],'drainage scope');const systemId=id(scope.systemId,'systemId');
+  if(seen.has(systemId)||systems.get(systemId)?.discipline!=='plumbing')throw new RangeError('duplicate or invalid drainage scope');seen.add(systemId);
+  const members=active.filter(e=>e.systemId===systemId),ids=new Set(members.map(e=>e.id));
+  if(!ids.size)throw new RangeError('empty BIM pipe scope');
+  plain(scope.topology,['source','nodes','pipes','endpointToleranceM','otherServices'],'topology');
+  const pipes=list(scope.topology.pipes,'pipes'),others=scope.topology.otherServices===undefined?[]:list(scope.topology.otherServices,'other services');
+  for(const p of [...pipes,...others])if(!ids.has(p?.objectId))throw new RangeError('foreign pipe in drainage scope '+systemId);
+  // Restrict only the internal computational view. The output binds the original
+  // full model, not a synthetic project digest for the restricted view.
+  const view={...project,bim:{...project.bim,elements:members}};
+  const result=assessDrainageContinuity(view,scope.topology,scope.conditions);
+  const mapped=new Set(pipes.map(p=>p.objectId)),excluded=new Set(others.map(p=>p.objectId));
+  const unmappedPipeIds=members.filter(e=>!mapped.has(e.id)&&!excluded.has(e.id)).map(e=>e.id);
+  for(const e of members)coverage.push({systemId,objectId:e.id,levelId:e.levelId,status:mapped.has(e.id)?'declared-gravity':excluded.has(e.id)?'declared-other':'unmapped-service'});
+  for(const node of scope.topology.nodes){if(!localNames.has(node.nodeId))localNames.set(node.nodeId,[]);localNames.get(node.nodeId).push({systemId,nodeId:node.nodeId});}
+  scopes.push({systemId,unmappedPipeIds,declaredTopologyOnly:true,...result});
+ }
+ const unassignedPipeIds=[],unsubmittedPipeIds=[];
+ for(const e of active.filter(e=>!seen.has(e.systemId))){
+  const assigned=systems.has(e.systemId);(assigned?unsubmittedPipeIds:unassignedPipeIds).push(e.id);
+  coverage.push({systemId:e.systemId??null,objectId:e.id,levelId:e.levelId,status:assigned?'unsubmitted-system':'unassigned-system'});
+ }
+ return {schema:'tensorarchitect.scoped-drainage-continuity/1',association:{projectSHA256,inputSHA256:await hashJSON(raw)},scopes,coverage,expectedPipeCount:active.length,scopedPipeCount:active.length-unassignedPipeIds.length-unsubmittedPipeIds.length,unassignedPipeIds,unsubmittedPipeIds,unsubmittedSystemIds:[...systems.values()].filter(s=>s.discipline==='plumbing'&&!seen.has(s.id)).map(s=>s.id),localNodeIdCollisions:[...localNames].filter(([,bindings])=>bindings.length>1).map(([nodeId,bindings])=>({nodeId,bindings})),engineeringApproved:false,readyForConstruction:false,limitations:['Each declared system is independent; repeated local IDs do not connect systems. Ledger totals cover declared topology only, not unmapped pipes or whole-building discharge. No cross-system hydraulic junction, vertical stack, vent, backwater, outlet capacity, actual installation or code verification.']};
+}
+/** Recompute against current input before exporting existing native profile files.
+ * The prefixed paths keep identical local condition/outlet names independent. */
+export async function buildScopedDrainageReviewFiles(raw,receipt){
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildScopedDrainageContinuity(raw);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered scoped drainage receipt');
+ const files=[],scopeIndex=[];
+ for(const [i,scope] of current.scopes.entries()){
+  const prefix='scope-'+(i+1)+'/',review=drainageContinuityReviewFiles({...scope,association:current.association});
+  files.push(...review.files.map(f=>({...f,name:prefix+f.name})));
+  if(files.length>500)throw new RangeError('scoped review file limit exceeded');
+  scopeIndex.push({systemId:scope.systemId,prefix,profiles:review.index.map(p=>({...p,name:prefix+p.name})),registerFile:prefix+'pipe-profile-register.csv'});
+ }
+ const {projectSHA256,inputSHA256}=current.association,cols=['systemId','objectId','levelId','status'];
+ files.push({name:'scope-coverage.csv',mime:'text/csv',content:csv([['projectSHA256','inputSHA256',...cols],...current.coverage.map(r=>[projectSHA256,inputSHA256,...cols.map(k=>safe(r[k]))])])});
+ validateFileNames(files);
+ return {schema:'tensorarchitect.scoped-drainage-review/1',association:current.association,scopeIndex,files,fileIndex:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:current.limitations};
 }
