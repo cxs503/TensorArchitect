@@ -1,0 +1,27 @@
+{
+  "format": "public-synthetic-verification-handoff/1",
+  "base": "b2c945ef39e04685beac062ddddd9398160a3121",
+  "previousPR": 557,
+  "previousPRCI": 50718221528,
+  "baselinePushCI": 50719201587,
+  "claim": 7901142538,
+  "scope": "Native CAD edit/reopen through existing real production delivery and finish replay, independently open output ZIP and DXF. No whole-building or professional acceptance.",
+  "test": "tests/project-acceptance/test_dxf_window_finish_native_replay.py",
+  "testBlob": "881add264f9300cf8cbc24025c34486840b92b2e",
+  "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_window_finish_native_replay.py' -v",
+  "existingCI": "verify.yml discovers test_dxf*.py with pinned CAD dependencies and Node; no shared gate edit",
+  "checks": [
+    "subprocess must return zero; no skip",
+    "source DXF hashes, units and reopen",
+    "manifest and all ZIP payload hashes and sizes, duplicate/inventory checks",
+    "archived model and coordination revision, structural and mechanical pins",
+    "width delta 0.375 m, face delta -0.5625 m2, candidate known amount delta -28.125; complete budgets unknown",
+    "detached CSV, same opening and source pins, no confirmed amount or approval"
+  ],
+  "execution": {
+    "newTest": "not yet executed; exact CI required",
+    "localGit": "exit 128 Could not resolve host: github.com",
+    "sourceReadback": "test byte-for-byte matched submitted text"
+  },
+  "integration": "Verify actual native replay on exact proposed source before merge; registration of supplement and private receiving remain integration-owned."
+}
