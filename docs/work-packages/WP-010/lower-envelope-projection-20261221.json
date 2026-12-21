@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-010",
+  "synthetic": true,
+  "base": "c598ef6922120ac5a83eee5fa459944b9669700b",
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "execution": "isolated V8 synchronous test functions; native Node and four async coupled groups not executed",
+  "oldRejected": true,
+  "old": {
+    "count": 220,
+    "groups": 12,
+    "skipped": 4
+  },
+  "actual": {
+    "count": 248,
+    "groups": 13,
+    "skipped": 4
+  },
+  "values": {
+    "nominalM2": 0.125,
+    "lowerM2": 0,
+    "upperM2": 0.5625,
+    "actualTranslationMaximumM2": 0.375,
+    "revisedM2": 0,
+    "disjointM2": 0,
+    "unknownM2": null
+  },
+  "method": "independent rectangle interval intersection and 9 uniform-translation samples; eroded/dilated upper rectangles provide conservative bounds, not exact extrema",
+  "scope": "source-bound per-level simple straight-edged outline, explicit rigid transform, global XY uniform translation uncertainty; no native source replay or structural support inference",
+  "failures": [
+    "initial local edit assembly anchor mismatch",
+    "initial unrelated-level assertion incorrectly selected the adjacent dependent storey; fixed fixture to check a truly nonadjacent unchanged row"
+  ],
+  "limitations": [
+    "No source census, uncertain rotation/scale, holes/curves, whole-building solve or engineering approval."
+  ]
+}
