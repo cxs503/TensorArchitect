@@ -1,0 +1,17 @@
+{
+  "scope": "Public synthetic four-storey shared stability, gross bearing and RC end-station reference; not an engineering acceptance",
+  "date": "2026-12-22",
+  "mainBase": "25385e68fc418cac3c3bccf009858fd11340fccd",
+  "testedDependencyHead": "f80e2a83eb558a49699c20f35270068dcfda19b1",
+  "dependencyArtifact": {"runId": 50887096795, "artifactId": 17477040537, "sha256": "add1acc1124c93a0986e20a531a08f6baa04e208dc318c953650e93fc3338fea"},
+  "verifiedDependencyBlobs": {"coupled-frame-stability.js":"f672a524e3fbb84c2b981d01855810de9ddb7b93","multi-surface-load-combinations.js":"53b1bd94b95f1c6d23e182f90c334f46e324c6d8","footing-net-cut.js":"8ad3592e8ad2e950b2c35e30bb0355c88a9c79da","rc-multi-surface-frame-replay.js":"b802684b89d0a4415eb0ba6fc87664f24860c6a4"},
+  "sourceBlob": "049aab5c6795c4f2a23836a50b74fb4069439377",
+  "testBlob": "5c14ec39d022b3ada07821f7c2fa5f7e92cfaa47",
+  "command": "node --test tests/structural-detailing/multi-surface-design-reference.test.mjs",
+  "node": "v22.16.0",
+  "tests": {"passed":2,"failed":0,"initialFailure":"Unsupported reinforcement area: fixture initially omitted explicit steel patches; corrected synthetic input, no production threshold changed"},
+  "revision1": {"levels":4,"freeDofs":108,"columns":16,"plateComponents":4,"wallComponents":4,"footings":4,"combinations":2,"rcEndStationWitnesses":64,"unproven":0,"characteristicFactor":31.08689796924591,"strengthFactor":15.543448984622955,"bearingMeanPa":[81216.27260820956,81216.27260820969,81005.94961401242],"bearingMaxPa":[81847.24159080234,81847.2415908024,81636.91859660519],"selectedBearingRows":["exceeds-bearing-limit","within-two-bearing-limits","within-two-bearing-limits","missing-reviewed-bearing-conditions"],"strengthBearingRows":"not-selected-for-bearing"},
+  "revision2": {"changedSyntheticNodalLoadsFactor":1.2,"firstFootingMeanPa":95459.52712985194,"characteristicFactor":25.90574848651886,"rcEndStationWitnesses":64,"unproven":0,"unchangedSectionDigest":true},
+  "independentChecks": ["Global vertical force balance against explicit nodal loads","Eight footing corner means times area against resultant","64 signed axial demands and model digest against corresponding actual combination end forces","Changed source revision and load: old stability digest rejected, changed pressure and factor, unchanged section digest","Missing bearing scope preserves one member replay; missing RC mappings preserve bearing result","Condition outside selected characteristic case rejected; wrong member object identity rejected"],
+  "limitations": ["First-order end-station RC equilibrium only; equivalent rectangular trial steel patches, no physical bars or code capacity","Frame axial initial stress only, frozen fully compressed footing tangent; not complete second-order stability","Explicit synthetic bearing conditions; no real geotechnical approval or inferred inputs","Native source recovered from CI asset archive; no native Git checkout (DNS 128); local complete plan/root checks not executed; new test needs root registration by integration owner","Not a window modification, actual project calculation, CAD/IFC, quantity release or construction approval"]
+}
