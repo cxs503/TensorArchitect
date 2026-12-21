@@ -146,6 +146,54 @@ class NativeWindowFinishReplay(unittest.TestCase):
             self.assertAlmostEqual(result["candidateBudget"]["knownSubtotalDelta"], -28.125, places=8)
             self.assertIsNone(result["budget"]["totalDelta"])
             self.assertIsNone(result["candidateBudget"]["totalDelta"])
+            # The strict receiver now includes real A3 DXF review drawings.
+            # Read their native LINE entities, verify source-to-paper mapping,
+            # independently compare dimensions and area, then edit/save/reopen a copy.
+            for side in ("before", "after"):
+                sheet_index = read_json(output / (side + "-sheets.json"))
+                self.assertEqual(sheet_index["projectSHA256"], binding[side]["projectSHA256"])
+                self.assertEqual(sheet_index["sourceSHA256"], binding[side]["sourceSHA256"])
+                self.assertEqual(sheet_index["projectRevision"], projects[side]["revision"])
+                self.assertFalse(sheet_index["engineeringApproved"])
+                self.assertFalse(sheet_index["targetClientReceivingVerified"])
+                self.assertEqual(len(sheet_index["sheets"]), 5)
+                aperture = selected(side)
+                elevation = sheet_index["sheets"][0]
+                self.assertAlmostEqual(elevation["sourceReferences"][0]["dimensions"][1]["lengthMm"],
+                                       aperture["widthM"] * 1000, places=7)
+                self.assertAlmostEqual(sum(v["diagram"]["areaM2"] for v in sheet_index["sheets"][1:]),
+                                       sum(p["areaM2"] for p in result[side]["finish"]["patches"]
+                                           if p["role"] == "reveal" and p["openingId"] == opening_id), places=8)
+                for view in sheet_index["sheets"]:
+                    path = output / (view["id"] + ".dxf")
+                    original = path.read_bytes()
+                    doc = ezdxf.readfile(path)
+                    self.assertEqual(doc.units, 4)
+                    entities = [e for e in doc.modelspace().query("LINE")
+                                if e.dxf.layer == "TA_GEOMETRY"]
+                    ref = view["sourceReferences"][0]
+                    lines = view["diagram"]["lines"]
+                    self.assertEqual(len(entities), len(lines))
+                    def paper(point):
+                        return [(point[i] - ref["sourceOrigin"][i]) * 1000 / ref["scale"]
+                                + ref["paperOriginMm"][i] for i in range(2)]
+                    for entity, segment in zip(entities, lines):
+                        for actual, expected in zip(entity.dxf.start, paper(segment["a"])):
+                            self.assertAlmostEqual(actual, expected, places=6)
+                        for actual, expected in zip(entity.dxf.end, paper(segment["b"])):
+                            self.assertAlmostEqual(actual, expected, places=6)
+                    if view is elevation:
+                        first = entities[0]
+                        new_x = first.dxf.end.x + 1.0
+                        first.dxf.end = (new_x, first.dxf.end.y, first.dxf.end.z)
+                        edited = output / (side + "-edited-sheet.dxf")
+                        doc.saveas(edited)
+                        again = ezdxf.readfile(edited)
+                        reread = [e for e in again.modelspace().query("LINE")
+                                  if e.dxf.layer == "TA_GEOMETRY"]
+                        self.assertAlmostEqual(reread[0].dxf.end.x, new_x, places=7)
+                        self.assertNotEqual(digest(edited.read_bytes()), digest(original))
+                        self.assertEqual(path.read_bytes(), original)
             quantities = output / "quantities.csv"
             # The production CSV writer intentionally emits a UTF-8 BOM for CAD/office receivers.
             self.assertTrue(quantities.read_bytes().startswith(codecs.BOM_UTF8))
