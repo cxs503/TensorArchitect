@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-016",
+    "SCN-018"
+  ],
+  "claim": 7904414324,
+  "request": 7904307385,
+  "base": "cca44d3d91be86f00f06c1ddc8fdbfe42542d2fa",
+  "sourceAndTestHead": "0cea4f71c95b33a4629e62e8174715ae8dd44301",
+  "fixture": "Independent synthetic three-level column and source-face strip; no customer data.",
+  "entrypoint": "buildCrossLevelTransfer(levels,objects,projectSHA256,packet).rows[].columnContinuationReview",
+  "units": "global XY m, area m2; +Z",
+  "originalFailure": "Exact base rejected new regression: explicit lower column diagnostic required (field absent).",
+  "verification": {
+    "runtime": "Isolated V8 exact JavaScript source and synchronous test callbacks, no substitute numerical kernel",
+    "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+    "syncTestsPassed": 11,
+    "assertions": 207,
+    "syncFailures": 0,
+    "asyncTestsNotExecuted": 4,
+    "independentAnalyticOverlapM2": 0.5,
+    "actualOverlapM2": 0.5,
+    "offsetM2": 0,
+    "unknownM2": null,
+    "unaffectedLevelRowIdentical": true,
+    "explicitConfirmedTransferStillNotPhysicalVerification": true,
+    "staleRevisionRejected": true,
+    "absentColumnDistinctFromDisjointAndUnknown": true
+  },
+  "files": [
+    {
+      "path": "dist/core/structural/cross-level-transfer.js",
+      "sha": "12e0bf8de6e3397182c30dee6607b83ec9941177",
+      "bytes": 42098
+    },
+    {
+      "path": "tests/structural/cross-level-transfer.test.mjs",
+      "sha": "0fa0b3c76912c2f724ed91c80ac97d19f81a8e19",
+      "bytes": 66076
+    }
+  ],
+  "priorCI": {
+    "pr": 564,
+    "run": 50740199018,
+    "conclusion": "failure",
+    "failedStep": "Verify bounded native DWG delivery validator",
+    "otherFourRequiredJobs": "success",
+    "merged": true
+  },
+  "limitations": [
+    "No actual expected column layout, approved structural role, native source census, vertical connection, bearing or loading inferred.",
+    "No new structural solve; only diagnostic classification using existing inventory and projection calculations.",
+    "Native Node tests, plan checks and exact full CI not executed locally: GitHub DNS failed. Four asynchronous structural tests deferred to CI.",
+    "No shared registry change, merge, deployment or engineering acceptance."
+  ]
+}
