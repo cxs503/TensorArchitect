@@ -17,7 +17,8 @@ export function assessThermalTerminal(row,condition,design,raw,placement){
  const sensibleDemandW=kind&&netSensibleW!=null?(kind==='vrf-cooling'?Math.max(0,netSensibleW):Math.max(0,-netSensibleW)):null;
  const moistureDemandKgS=kind==='vrf-cooling'&&netMoistureKgS!=null?Math.max(0,netMoistureKgS):null;
  if(sensibleDemandW===null||kind==='vrf-cooling'&&moistureDemandKgS===null)issue('demand','missing-room-load');
- if(kind==='vrf-cooling'&&netSensibleW<0||kind==='radiant-heating'&&netSensibleW>0)issue('kind','opposite-sensible-mode');
+ const oppositeMode=kind==='vrf-cooling'&&netSensibleW<0||kind==='radiant-heating'&&netSensibleW>0;
+ if(oppositeMode)issue('kind','opposite-sensible-mode');
  const read=(v,field,min,max)=>{if(!num(v,min,max)){issue(field,'missing-or-invalid');return null;}return valid?v:null;};
  const sensibleCapacityW=read(t.sensibleCapacityW,'sensibleCapacityW',0,1e9);
  const moistureCapacityKgS=kind==='vrf-cooling'?read(t.moistureCapacityKgS,'moistureCapacityKgS',0,100):null;
@@ -31,7 +32,8 @@ export function assessThermalTerminal(row,condition,design,raw,placement){
   if(delta===null)issue('water.temperature','missing-or-invalid-heating-order');
   const ready=confirmed&&[delta,cp,max,loss].every(v=>v!=null);
   const waterCapacityW=ready?Math.max(0,max*cp*delta-loss):null;
-  const requiredMassFlowKgS=ready&&sensibleDemandW!=null?(sensibleDemandW+loss)/(cp*delta):null;
+  // A confirmed loss is not proof of active heating when the room requires cooling.
+  const requiredMassFlowKgS=ready&&!oppositeMode&&sensibleDemandW!=null?(sensibleDemandW+loss)/(cp*delta):null;
   availableW=waterCapacityW!=null&&sensibleCapacityW!=null?Math.min(waterCapacityW,sensibleCapacityW):null;
   water={source:confirmed?w.source:null,supplyC:confirmed?supply:null,returnC:confirmed?ret:null,cpJKgK:confirmed?cp:null,maximumMassFlowKgS:confirmed?max:null,lossW:confirmed?loss:null,waterCapacityW,requiredMassFlowKgS};
  }

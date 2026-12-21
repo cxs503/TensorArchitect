@@ -462,3 +462,34 @@ test('source symbol witnesses cannot stand in for current live pipe, terminal or
  near(again.rows[0].terminalPort.openingAreaM2,Math.PI*.018**2);
  console.log('source symbol witnesses',JSON.stringify({witnesses:witnesses.length,blockedNonLive:4,positiveRoutes:again.coverage.candidateRoutes,unconfirmedPort:p.rows[0].status,unconfirmedRoute:u.rows[0].status,independentLengthM:1.5,engineeringApproved:false}));
 });
+
+test('opposite sensible mode cannot authorize radiant water duty from distribution loss alone',async()=>{
+ const original=await waterFixture(),initial=await waterDuty(original),o=original.routeInput.openingInput;
+ const baseRoom=(await buildRoomOpeningDelivery(o)).rooms[0],baseNet=baseRoom.thermalTerminal.netSensibleW;
+ near(baseNet,-537.5);
+ const rebind=async x=>{
+  const room=(await buildRoomOpeningDelivery(x.routeInput.openingInput)).rooms[0];
+  for(const r of x.routeInput.routes.slice(0,2))r.roomDependencySHA256=room.dependencySHA256;
+  const routes=await solve(x.routeInput);assert.equal(routes.coverage.candidateRoutes,4);
+  x.pairs[0].routePairSHA256=await hashJSON(routes.rows.slice(0,2));
+  return room.thermalTerminal;
+ };
+ // Winter design condition unchanged; one room's confirmed internal gains increase.
+ const changed=structuredClone(original);changed.routeInput.openingInput.rooms[0].use.otherSensibleW+=1000;
+ const wrong=await rebind(changed);near(wrong.netSensibleW,462.5);assert.equal(wrong.sensibleDemandW,0);
+ assert.ok(wrong.issues.some(i=>i.code==='opposite-sensible-mode'));
+ changed.pairs[0].massFlowKgS=100/(4180*5); // explicit, but not a valid active heating duty
+ const result=await waterDuty(changed),archive=await installation({routeInput:changed.routeInput,water:{pairs:changed.pairs}});
+ console.log('opposite mode water',JSON.stringify({netSensibleW:wrong.netSensibleW,requiredMassFlowKgS:wrong.water.requiredMassFlowKgS,status:result.rows[0].status,lossPa:result.rows[0].totalLossPa,unaffected:result.rows[1].totalLossPa}));
+ assert.equal(wrong.water.requiredMassFlowKgS,null);assert.equal(result.rows[0].status,'blocked');assert.equal(result.rows[0].totalLossPa,null);
+ assert.deepEqual(result.rows[1],initial.rows[1]);assert.deepEqual(installationReport(archive,'water').rows,result.rows);
+ await assert.rejects(verifyWater(changed,initial),/stale/);
+ // Exactly balanced sensible gains are a known zero demand, not an opposite mode.
+ const balanced=structuredClone(original);balanced.routeInput.openingInput.rooms[0].use.otherSensibleW-=baseNet;
+ balanced.routeInput.openingInput.rooms[0].thermalTerminal.water.lossW=0;
+ const zero=await rebind(balanced);near(zero.netSensibleW,0);assert.equal(zero.sensibleDemandW,0);
+ assert.ok(!zero.issues.some(i=>i.code==='opposite-sensible-mode'));assert.equal(zero.water.requiredMassFlowKgS,0);
+ balanced.pairs[0].massFlowKgS=0;balanced.pairs[0].equipmentLossPa=0;
+ const z=await waterDuty(balanced);assert.equal(z.rows[0].status,'candidate-prescribed-flow');assert.equal(z.rows[0].totalLossPa,0);assert.deepEqual(z.rows[1],initial.rows[1]);
+ console.log('balanced zero water',JSON.stringify({netSensibleW:zero.netSensibleW,requiredMassFlowKgS:zero.water.requiredMassFlowKgS,status:z.rows[0].status,lossPa:z.rows[0].totalLossPa}));
+});
