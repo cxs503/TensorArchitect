@@ -636,3 +636,37 @@ function runLowerColumnContinuityChecks(build,ok){
   return {independentM2:independent,initialM2:d.sourceWallProjectedUnionM2,offsetM2:diag(changed).sourceWallProjectedUnionM2,unknownM2:missingBounds.sourceWallProjectedUnionM2,unaffectedLevel:true,confirmedDeclarationSeparate:true};
 }
 test('lower column continuity separates live inventory, source wall area and declared transfer',()=>runLowerColumnContinuityChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runLowerSupportEvidenceChecks(build,ok){
+  const levels=[{id:'L',buildingId:'B',elevation:-2,height:2},{id:'U',buildingId:'B',elevation:0,height:3}];
+  const obj=(id,category,min,max)=>({objectId:id,levelId:id==='C'?'U':'L',category,phase:'new',source:'bim',dependencySHA256:'rev-'+id,boundsM:{min,max}});
+  const column=obj('C','column',[0,0,0],[4,2,3]),w=obj('W','wall',[0,0,-2],[1,2,0]),slab=obj('S','slab',[0,0,-.2],[2,2,0]),slab2=obj('T','slab',[1,0,-.2],[3,2,0]),beam=obj('B1','beam',[8,0,-.3],[9,1,0]);
+  const frame={id:'F',levelId:'L',elevationM:-2,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const f=(id,y)=>({id,source:'Synthetic fragment '+id,startM:[3,y],endM:[4,y]});
+  const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[f('a',0)],sideB:[f('b',1)]};
+  const packet={projectSHA256:'r1',diagnosticUpperIds:['C'],unmappedWallFaces:{projectSHA256:'r1',frames:[frame],pairs:[pair]}};
+  const run=(o=[column,w,slab,slab2,beam],p=packet,rev='r1')=>build(levels,o,rev,p).rows[0];
+  const row=run(),review=row.columnContinuationReview.lowerSupportEvidence,n=review.nativeSupportProjections;
+  let wallArea=0,slabArea=0,stripArea=0;for(let x=.125;x<4;x+=.25)for(let y=.125;y<2;y+=.25){if(x<1)wallArea+=.0625;if(x<3)slabArea+=.0625;if(x>3&&y<1)stripArea+=.0625}
+  ok(n.wall.projectedUnionM2===wallArea&&wallArea===2,'native wall area');
+  ok(n.slab.projectedUnionM2===slabArea&&slabArea===6,'overlapping slab union not sum');
+  ok(n.beam.projectedUnionM2===0&&n.beam.checks[0].status==='checked-disjoint','disjoint beam');
+  ok(review.sourceOnlyProjectedUnionM2===stripArea&&stripArea===1,'independent source strip');
+  ok(review.unrepresentedWallPairCount===1&&review.unrepresentedWallPairIds[0]==='P','source-only identity');
+  ok(review.sourceWallChecks[0].sourceFrameId==='F'&&review.sourceWallChecks[0].frameSHA256===frame.frameSHA256,'source frame retained');
+  ok(n.wall.checks[0].missingPhysicalSources.length===5&&n.wall.checks[0].zGapM===0,'explicit physical gaps');
+  ok(!review.solverEligible&&!review.nativeSourceCensusVerified&&Object.values(n).every(v=>!v.solverEligible),'no inferred support');
+  const unknown=run([column,w,{...slab,boundsM:null},slab2,beam]).columnContinuationReview.lowerSupportEvidence.nativeSupportProjections.slab;
+  ok(unknown.projectedUnionM2===null&&unknown.unknownIds[0]==='S'&&unknown.coverageIncomplete,'unknown not zero');
+  const missing=run([column,w,beam]).columnContinuationReview.lowerSupportEvidence.nativeSupportProjections.slab;
+  ok(missing.inventoryCount===0&&missing.projectedUnionM2===null,'missing not disjoint');
+  const changed={...column,dependencySHA256:'rev2-C',boundsM:{min:[0,0,0],max:[3.5,2,3]}};
+  const next={...packet,projectSHA256:'r2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'r2'}};
+  const after=run([changed,w,slab,slab2,beam],next,'r2').columnContinuationReview.lowerSupportEvidence;
+  ok(after.sourceOnlyProjectedUnionM2===.5&&after.nativeSupportProjections.slab.projectedUnionM2===6,'revision isolation');
+  let rejected=false;try{run([changed,w,slab,slab2,beam],packet,'r2')}catch{rejected=true}ok(rejected,'stale source refused');
+  const overlap=run([column,w,slab,slab2,beam,obj('W2','wall',[3,0,-2],[4,1,0])]).columnContinuationReview.lowerSupportEvidence;
+  ok(overlap.unrepresentedWallPairCount===0&&overlap.uncertainWallPairIds[0]==='P'&&overlap.sourceOnlyProjectedUnionM2===null,'unconfirmed current wall mapping');
+  return {wallArea,slabArea,stripArea,revisedStripArea:after.sourceOnlyProjectedUnionM2};
+}
+test('lower support evidence separates native projection, source strips, unknown and disjoint',()=>runLowerSupportEvidenceChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
