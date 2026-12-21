@@ -1,0 +1,17 @@
+{
+  "scope": "Independent public synthetic four-storey static reference; no commission data or engineering approval",
+  "baseMain": "25385e68fc418cac3c3bccf009858fd11340fccd",
+  "priorHead": "bdedfa41b9d354bf15f90e92cc6cc16c8569250b",
+  "priorExactCI": 50910858876,
+  "priorTAP": {"tests":3035,"pass":3035,"fail":0,"skip":0},
+  "sourceArchive": {"artifactId":17485872425,"sha256":"66530532f135e57befd150d2ee63f4406767f329d30cf45abe0f6f968a2ada62"},
+  "validationArchive": {"artifactId":17487265124,"sha256":"d6dbd47555c4aa35fa98d344f25cadf610dbfa9e2d01fbacf261657500fb8cf9"},
+  "changedBlobs": {"production":"13d64d8716760590becce43e2ac849e8335323a4","test":"830d150aba633609d2ab754cba2bb4c44da948f1"},
+  "verifiedDependencyBlobs": {"coupled-frame-stability.js":"f672a524e3fbb84c2b981d01855810de9ddb7b93","multi-surface-frame.js":"66c8780f662f76ba6d063067240d9647942c7db3","rectangular-wall-membrane.js":"87eb4e9258281dffe967d8b0ae7109f18bf96b02","mesh-mindlin-plate.js":"bd147a505a726d562b0bd572a0e79a6677c9bd43"},
+  "native": {"node":"v22.16.0","command":"node --test tests/structural-detailing/multi-surface-design-reference.test.mjs","tests":3,"pass":3,"fail":0,"skip":0},
+  "oldRegression": {"command":"node --test --test-name-pattern='simultaneous surface actions' tests/structural-detailing/multi-surface-design-reference.test.mjs","exitCode":1,"failure":"Cannot read properties of undefined (reading 'length'): surfaceRows absent"},
+  "loadedFixture": {"floors":4,"freeDofs":108,"platePressurePa":1000,"additionalTopNodalForceXN":2000,"combinations":2,"wallComponentsPerCase":4,"plateComponentsPerCase":4,"wallElementsPerCase":8,"plateElementsPerCase":4},
+  "independentReference": {"method":"CST edge-difference displacement gradient at nu=0, independent rectangular Q4 opposite-edge means and center shear; same signed case also doubled","normalizedErrorLimit":1e-9,"maxNormalizedError":1.1008563958847994e-12,"totalElementSamples":24,"maxAbsBendingNmPerM":11.33935957474209,"maxAbsMembraneNPerM":123345.16632998796,"maxAbsShearNPerM":87.98263871905195,"caseObjectRows":16,"caseRowsMissingExplicitSurfaceDesign":16},
+  "previousRevisionReplay": {"oldMeanPa":81216.27260820956,"newMeanPa":95459.52712985194,"oldFactor":31.08689796924591,"newFactor":25.90574848651886,"unprovenRc":0},
+  "limits": ["Per-element sampled actions only; Q4 center samples are not full spatial envelopes. No plate membrane or wall bending.","Explicit surface design mapping and required reinforcement, full stability and code checks, geometry and quantities are still missing; incompleteInputs now reports this missing scope.","Load-change regression, not a window-change test. No real project, shared registration, main merge, deployment or release. Full local repository planning checks not executed; require new exact CI."]
+}
