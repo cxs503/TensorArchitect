@@ -1946,3 +1946,26 @@ test('four-storey coupled spectrum truncation covers all returned frame response
  const evidence=await fourStoreyTruncationWitness((name,pass)=>assert.ok(pass,name),[24,48,72,96,108]);
  console.log('COUPLED_SPECTRUM_FULL_REDUCED_BASIS '+JSON.stringify(evidence));
 });
+
+test('four-storey residual inertia from current reduced model remains separate from spectrum and constrained mass',async()=>{
+ const p=await fourStoreyRequest(3,1,1);p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
+ const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
+ const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
+ const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),residualMassReview:{direction:'X',zeroPeriodAccelerationMPerS2:2,source:src}};
+ const a=await reviewBuildingModal(coupled,packet),f=await reviewBuildingModal(coupled,{...packet,modeCount:108}),z=await reviewBuildingModal(coupled,{...packet,residualMassReview:{...packet.residualMassReview,zeroPeriodAccelerationMPerS2:4}});
+ const ra=a.result.residualMassReview,rf=f.result.residualMassReview,rz=z.result.residualMassReview;
+ assert.equal(ra.omittedModeCount,102);assert.equal(rf.omittedModeCount,0);
+ assert.ok(ra.mass.omittedReducedKg>0);assert.equal(rf.mass.omittedReducedKg,0);
+ assert.ok(rf.mass.representedMinusProjectedKg>0);assert.equal(ra.combinedWithSpectrum,false);assert.equal(ra.engineeringApproved,false);
+ const independent=ra.freeDofIndices.map((_,j)=>-2*f.result.modes.slice(6).reduce((sum,v)=>sum+v.participationFactorsKgSqrt[0]*v.freeMassNormalizedVector[j]/v.eigenvaluePerS2,0));
+ const norm=v=>Math.max(...v.map(Math.abs)),err=(x,y)=>norm(x.map((v,i)=>v-y[i]))/Math.max(1e-15,norm(y));
+ assert.ok(norm(ra.residualGeneralizedDisplacement)>0);assert.ok(err(ra.residualGeneralizedDisplacement,independent)<1e-7);
+ assert.ok(err(rz.residualGeneralizedDisplacement,ra.residualGeneralizedDisplacement.map(v=>2*v))<1e-10);
+ assert.ok(norm(rf.residualGeneralizedDisplacement)<norm(ra.residualGeneralizedDisplacement)*1e-7);
+ for(const bad of [{source:''},{direction:'Z'},{zeroPeriodAccelerationMPerS2:-1}]){
+  await assert.rejects(()=>reviewBuildingModal(coupled,{...packet,residualMassReview:{...packet.residualMassReview,...bad}}));
+ }
+ await assert.rejects(()=>reviewBuildingModal({...coupled,combinationResultSHA256:'0'.repeat(64)},packet),/Stale modal/);
+ console.log('COUPLED_RESIDUAL_INERTIA '+JSON.stringify({six:ra.mass,full:rf.mass,checks:ra.checks,fullChecks:rf.checks,independentError:err(ra.residualGeneralizedDisplacement,independent),fullResidualNorm:norm(rf.residualGeneralizedDisplacement)}));
+});
