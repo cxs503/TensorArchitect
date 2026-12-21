@@ -160,8 +160,52 @@ function physicalFaceReceipt(entry,c,roles,host,offset){
   return {state:'caller-verified-source-receipt',receipt:p,hostFaceM:face,engineeringApproved:false};
 }
 
-// Keep both independently identified source rings. Scalar conservation is a
-// receipt consistency check, not an independent polygon intersection replay.
+// Independent overlap replay for already validated, bounded simple rings.
+ // Vertical slabs split at all vertex abscissae and proper cross-ring edge
+ // intersections. Between cuts the overlap width is affine, so midpoint
+ // integration is exact in real arithmetic. No polygon repair or area fitting.
+function replayProfileDifference(a,b){
+  const origin=a.verticesM[0];
+  const rings=[a,b].map(r=>openRing(r.verticesM).map(p=>p.map((v,i)=>v-origin[i])));
+  if(rings.some(r=>r.some(p=>p.some(v=>!Number.isFinite(v)))))return null;
+  const edges=r=>r.map((p,i)=>[p,r[(i+1)%r.length]]).filter(([p,q])=>p[0]!==q[0]).map(([p,q])=>p[0]<q[0]?[p,q]:[q,p]);
+  const [A,B]=rings.map(edges),cuts=new Set(rings.flat().map(p=>p[0]));
+  const yAt=([p,q],x)=>p[1]+(q[1]-p[1])*((x-p[0])/(q[0]-p[0]));
+  for(const e of A)for(const f of B){
+    const lo=Math.max(e[0][0],f[0][0]),hi=Math.min(e[1][0],f[1][0]);
+    if(!(hi>lo))continue;
+    const u=yAt(e,lo)-yAt(f,lo),v=yAt(e,hi)-yAt(f,hi);
+    if(!Number.isFinite(u)||!Number.isFinite(v))return null;
+    if((u<0&&v>0)||(u>0&&v<0)){
+      const t=Math.abs(u)/(Math.abs(u)+Math.abs(v)),x=lo+(hi-lo)*t;
+      if(!Number.isFinite(x)||!(x>lo&&x<hi))return null;
+      cuts.add(x);
+    }
+  }
+  const xs=[...cuts].sort((p,q)=>p-q);
+  const section=(es,x)=>es.filter(e=>e[0][0]<x&&x<e[1][0]).map(e=>yAt(e,x)).sort((p,q)=>p-q);
+  let common=0;
+  for(let k=1;k<xs.length;k++){
+    const lo=xs[k-1],hi=xs[k],x=lo+(hi-lo)/2;
+    if(!(x>lo&&x<hi))return null;
+    const s=section(A,x),t=section(B,x);
+    if(s.length%2||t.length%2||[...s,...t].some(v=>!Number.isFinite(v)))return null;
+    let i=0,j=0,width=0;
+    while(i<s.length&&j<t.length){
+      width+=Math.max(0,Math.min(s[i+1],t[j+1])-Math.max(s[i],t[j]));
+      if(s[i+1]<t[j+1])i+=2;else j+=2;
+    }
+    common+=width*(hi-lo);
+  }
+  if(!Number.isFinite(common)||common<0||common>Math.min(a.areaM2,b.areaM2)+RING_EPS)return null;
+  common=Math.min(common,a.areaM2,b.areaM2);
+  const innerOnly=a.areaM2-common,returnOnly=b.areaM2-common;
+  return {commonAreaM2:common,innerOnlyAreaM2:innerOnly,returnOnlyAreaM2:returnOnly,
+    symmetricDifferenceM2:innerOnly+returnOnly,signedAreaDeltaM2:b.areaM2-a.areaM2};
+}
+
+// Keep both independently identified source rings. Verify actual overlap as
+// well as scalar conservation; never infer a physical boundary from either.
 // Distinct plausible profiles never establish adoption by text-area proximity.
 function pairedMeteringProfiles(m,d){
   const get=handle=>{
@@ -183,8 +227,10 @@ function pairedMeteringProfiles(m,d){
     profileMatch(inner.verticesM,ret.verticesM,[0,0],inner.areaM2);
   const areaDeltaM2=both?ret.areaM2-inner.areaM2:null;
   const perimeterDeltaM=both?ret.perimeterM-inner.perimeterM:null;
+  const recomputedDifference=both?(equivalent?{commonAreaM2:inner.areaM2,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0,signedAreaDeltaM2:areaDeltaM2}:replayProfileDifference(inner,ret)):null;
   const values=[g?.commonAreaM2,g?.innerOnlyAreaM2,g?.returnOnlyAreaM2,g?.symmetricDifferenceM2];
   const consistent=!!(both&&g?.state==='candidate-only'&&g.candidateOnly!==false&&g.quantityEligible!==true&&
+    recomputedDifference&&['commonAreaM2','innerOnlyAreaM2','returnOnlyAreaM2','symmetricDifferenceM2'].every(k=>near(g[k],recomputedDifference[k]))&&
     values.every(v=>Number.isFinite(v)&&v>=0)&&
     near(g.commonAreaM2+g.innerOnlyAreaM2,inner.areaM2)&&
     near(g.commonAreaM2+g.returnOnlyAreaM2,ret.areaM2)&&
@@ -194,7 +240,7 @@ function pairedMeteringProfiles(m,d){
     (equivalent?near(g.symmetricDifferenceM2,0):g.symmetricDifferenceM2>1e-8));
   return {state:!both||!consistent?'missing-or-conflicting':equivalent?'equivalent-candidate':'distinct-unresolved',
     sourceSHA256:m.sourceSHA256,inner,return:ret,areaDeltaM2,perimeterDeltaM,
-    differenceReceiptConsistent:consistent,geometricDifference:g??null,candidateOnly:true,quantityEligible:false};
+    differenceReceiptConsistent:consistent,recomputedDifference,geometricDifference:g??null,candidateOnly:true,quantityEligible:false};
 }
 
 async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
@@ -269,7 +315,7 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
     const alternate=m.rings?.[alternateHandle],g=d.geometricDifference;
     const inner=m.rings?.[d.innerHandle],ret=m.rings?.[d.returnHandle];
     const areas=[g?.commonAreaM2,g?.innerOnlyAreaM2,g?.returnOnlyAreaM2,g?.symmetricDifferenceM2];
-    need(profileMatched&&Array.isArray(side.holes)&&side.holes.length===0&&
+    need(profilePair.differenceReceiptConsistent&&profileMatched&&Array.isArray(side.holes)&&side.holes.length===0&&
       alternate&&near(alternate.areaM2,side.netAreaM2)&&profileMatch(alternate.verticesM,side.roomRingM,[0,0],side.netAreaM2)&&
       g?.state==='candidate-only'&&g.candidateOnly===true&&g.quantityEligible===false&&
       areas.every(v=>Number.isFinite(v)&&v>=0)&&near(g.commonAreaM2+g.innerOnlyAreaM2,inner?.areaM2)&&
