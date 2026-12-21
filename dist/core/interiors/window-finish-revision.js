@@ -240,6 +240,32 @@ function candidateBudgetDifference(b,a){
   return {currency:a.budget.currency,knownSubtotalDelta,totalDelta:unknownRoles.length?null:knownSubtotalDelta,unknownRoles,candidateOnly:true};
 }
 
+// The native producer already proves simple rings and containment. Recheck the
+// downstream receipt's geometry and net area, not just its declared scalar.
+// Hole rings may be reordered/reversed; never equate distinct equal-area holes.
+function nativeProfileLineage(before,after){
+  const present=s=>s.roomRingM!==undefined||s.holes!==undefined;
+  if(!present(before)&&!present(after))return; // legacy interface-only candidate inputs
+  function area(r){
+    need(Array.isArray(r)&&r.length>=3&&r.length<=256&&r.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)),'invalid native room profile');
+    const [x,y]=r[0],a=Math.abs(r.reduce((sum,p,i)=>{const q=r[(i+1)%r.length];return sum+(p[0]-x)*(q[1]-y)-(p[1]-y)*(q[0]-x);},0))/2;
+    need(profileMatch(r,r,[0,0],a),'invalid native room profile');return a;
+  }
+  function inspect(s){
+    need(Array.isArray(s.holes)&&s.holes.length<=256,'missing or invalid native room holes');
+    const gross=area(s.roomRingM),holes=s.holes.map(r=>({ring:r,area:area(r)}));
+    need(near(gross-holes.reduce((sum,h)=>sum+h.area,0),s.netAreaM2),'native room profile net area mismatch');
+    return {gross,holes};
+  }
+  const b=inspect(before),a=inspect(after);
+  need(near(b.gross,a.gross)&&profileMatch(before.roomRingM,after.roomRingM,[0,0],b.gross)&&b.holes.length===a.holes.length,'native room profile changed across window-only revision');
+  const remaining=a.holes.slice();
+  for(const h of b.holes){
+    const i=remaining.findIndex(q=>near(h.area,q.area)&&profileMatch(h.ring,q.ring,[0,0],h.area));
+    need(i>=0,'native room hole changed across window-only revision');remaining.splice(i,1);
+  }
+}
+
 export async function compareWindowFinishRevision(input){
   input=structuredClone(checkJSON(input));plain(input,['beforeProject','afterProject','beforeCoordination','afterCoordination','nativeReview','expectedNativeReviewSHA256','expectedBeforeCoordinationSHA256','expectedAfterCoordinationSHA256','nativeToModelOffsetM','frameSource','finish','confirmations','metering'],'window finish revision');
   const {beforeProject:p0,afterProject:p1,beforeCoordination:c0,afterCoordination:c1,nativeReview:w,finish:f,nativeToModelOffsetM:offset}=input;
@@ -288,6 +314,7 @@ export async function compareWindowFinishRevision(input){
   if(before.metering.distinctAreaBasis||after.metering.distinctAreaBasis){
     need(before.metering.distinctAreaBasis&&after.metering.distinctAreaBasis&&near(w.before.netAreaM2,w.after.netAreaM2)&&profileMatch(w.before.roomRingM,w.after.roomRingM,[0,0],w.before.netAreaM2),'distinct native room profile changed across window-only revision');
   }
+  nativeProfileLineage(w.before,w.after);
   need(near(before.roomAreaM2,after.roomAreaM2)&&near(b.grossFaceM2,a.grossFaceM2),'window-only gross face or room area changed');
   const candidateBudget=candidateBudgetDifference(b,a);
   await applyBudgetEvidence(rows,input);
