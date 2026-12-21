@@ -1,0 +1,209 @@
+{
+  "base": "b2c945ef39e04685beac062ddddd9398160a3121",
+  "scope": "Independent public four-storey frame/plate/wall/elastic footing synthetic fixture, existing static/modal kernels actually executed in isolated V8",
+  "metrics": {
+    "members": 32,
+    "modes": 6,
+    "signedComponentsChecked": 2304,
+    "maxActionError": 6.594480390544968e-12,
+    "maxEquilibriumError": 5.98249884345038e-13,
+    "maxCqcError": 2.665575871141357e-9,
+    "maxScalingError": 0,
+    "maxPeak": 50616.055752961445
+  },
+  "checks": [
+    {
+      "name": "all frame members",
+      "pass": true
+    },
+    {
+      "name": "surface/footing exclusions",
+      "pass": true
+    },
+    {
+      "name": "no signed design approval",
+      "pass": true
+    },
+    {
+      "name": "identity C1_0",
+      "pass": true
+    },
+    {
+      "name": "identity B1_0",
+      "pass": true
+    },
+    {
+      "name": "identity C1_1",
+      "pass": true
+    },
+    {
+      "name": "identity B1_1",
+      "pass": true
+    },
+    {
+      "name": "identity C1_2",
+      "pass": true
+    },
+    {
+      "name": "identity B1_2",
+      "pass": true
+    },
+    {
+      "name": "identity C1_3",
+      "pass": true
+    },
+    {
+      "name": "identity B1_3",
+      "pass": true
+    },
+    {
+      "name": "identity C2_0",
+      "pass": true
+    },
+    {
+      "name": "identity B2_0",
+      "pass": true
+    },
+    {
+      "name": "identity C2_1",
+      "pass": true
+    },
+    {
+      "name": "identity B2_1",
+      "pass": true
+    },
+    {
+      "name": "identity C2_2",
+      "pass": true
+    },
+    {
+      "name": "identity B2_2",
+      "pass": true
+    },
+    {
+      "name": "identity C2_3",
+      "pass": true
+    },
+    {
+      "name": "identity B2_3",
+      "pass": true
+    },
+    {
+      "name": "identity C3_0",
+      "pass": true
+    },
+    {
+      "name": "identity B3_0",
+      "pass": true
+    },
+    {
+      "name": "identity C3_1",
+      "pass": true
+    },
+    {
+      "name": "identity B3_1",
+      "pass": true
+    },
+    {
+      "name": "identity C3_2",
+      "pass": true
+    },
+    {
+      "name": "identity B3_2",
+      "pass": true
+    },
+    {
+      "name": "identity C3_3",
+      "pass": true
+    },
+    {
+      "name": "identity B3_3",
+      "pass": true
+    },
+    {
+      "name": "identity C4_0",
+      "pass": true
+    },
+    {
+      "name": "identity B4_0",
+      "pass": true
+    },
+    {
+      "name": "identity C4_1",
+      "pass": true
+    },
+    {
+      "name": "identity B4_1",
+      "pass": true
+    },
+    {
+      "name": "identity C4_2",
+      "pass": true
+    },
+    {
+      "name": "identity B4_2",
+      "pass": true
+    },
+    {
+      "name": "identity C4_3",
+      "pass": true
+    },
+    {
+      "name": "identity B4_3",
+      "pass": true
+    },
+    {
+      "name": "independent action recovery",
+      "pass": true
+    },
+    {
+      "name": "per-mode element equilibrium",
+      "pass": true
+    },
+    {
+      "name": "independent CQC",
+      "pass": true
+    },
+    {
+      "name": "double spectrum scaling",
+      "pass": true
+    },
+    {
+      "name": "nonzero actions",
+      "pass": true
+    }
+  ],
+  "rejected": [
+    {
+      "name": "missing source",
+      "error": "member action source 文本无效"
+    },
+    {
+      "name": "stale result",
+      "error": "Stale modal combination result binding"
+    }
+  ],
+  "freeDofs": 108,
+  "frequencyHz": [
+    1.4957995299232365,
+    1.5533217964554298,
+    8.12729211775917,
+    9.904746321916324,
+    13.422720120284536,
+    22.36903979721204
+  ],
+  "massCheck": {
+    "representedKg": 26000,
+    "projectedKg": 25291.218368148337,
+    "cumulativeEffectiveKg": 21733.49063514777,
+    "omittedRepresentedKg": 4266.509364852231,
+    "ratio": 0.8359034859672219,
+    "minimumModeledMassRatio": 0.9,
+    "passed": false
+  },
+  "limitations": [
+    "No native Node suite or full CI in this isolate.",
+    "JSON structuredClone and standard UTF-8/SHA-256 host adapters; SHA-256 abc selfchecked.",
+    "Elastic nodal restoring actions only, not simultaneous or approved design actions."
+  ]
+}
