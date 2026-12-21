@@ -1,0 +1,7 @@
+# Equal-area native and metering profile association
+
+WP-015 / REQ-024 / SCN-008; base 634cd0046ede3ea0de365a435aa2e59317e9e37b. Independent public synthetic receipt-shaped fixture, not actual CAD replay or project approval.
+
+Before: both explicit native replay rings translated 0.5 m, net area unchanged; selected metering ring and authored room unchanged. The previous receiver accepted caller-confirmed -18 CNY delta. After: same candidate wall-face delta -0.6 m²; confirmation blocked for contradictory equal-area geometry. Matched and reversed rings preserve -18 CNY caller-confirmed synthetic subset. Missing legacy explicit geometry remains unchanged; distinct-area candidate path unchanged.
+
+Actual execution: exact production-data.js, wall-finish-detail.js and patched window-finish-revision.js plus existing confirmedFixture helper in isolated V8, JSON clone / UTF-8 / SHA-256 runtime adapters, SHA-256 abc known vector checked. Results: [{"kind":"matched","delta":-0.5999999999999996,"budget":-17.999999999999915},{"kind":"reversed","delta":-0.5999999999999996,"budget":-17.999999999999915},{"kind":"shifted","delta":-0.5999999999999996,"err":"RangeError: Window finish: quantity confirmation requires resolved metering evidence"}]. No substitute quantity algorithm. Node filesystem tests, full native replay and plan checks require CI (native git DNS failed). Reproduce: node --test tests/interiors/window-finish-revision.test.mjs. No shared registration, merge, deployment or private data.
