@@ -144,6 +144,20 @@ export function reviewCoupledSurfaceActions(modal,spectrum,assembly,raw){
  if(index.size!==free.length||assembly.free.length!==free.length||assembly.free.some((d,i)=>d!==free[i])||
     !n||spectrum.modes.length!==n||spectrum.modes.some((m,i)=>m.mode!==modal.modes[i].mode)||
     spectrum.correlationMatrix.length!==n||spectrum.correlationMatrix.some(row=>row.length!==n))fail('Coupled surface action DOF or mode order mismatch');
+ // The source/model hashes identify the solved basis, not mutable spectrum result fields.
+ // Replay only the scalar spectrum (no member or drift recovery) before consuming it.
+ // Exact comparisons are intentional for the same deterministic calculation and JSON roundtrip.
+ if(spectrum.format!=='tensorarchitect-coupled-spectrum-review'||spectrum.schemaVersion!==1||spectrum.combination!=='CQC')
+  fail('Invalid coupled spectrum result');
+ const replay=reviewCoupledSpectrum(modal,assembly.m.frame.nodes,{
+  direction:spectrum.direction,spectrum:spectrum.spectrum,
+  minimumModeledMassRatio:spectrum.massCheck?.minimumModeledMassRatio,driftPairs:[]
+ });
+ const scalarKeys=['mode','omega','periodS','spectralAccelerationMPerS2','participationKgSqrt','effectiveMassKg','modalCoordinate','equivalentDirectionalInertiaN'];
+ if(replay.modes.some((m,i)=>scalarKeys.some(k=>m[k]!==spectrum.modes[i][k]))||
+    replay.correlationMatrix.some((row,i)=>row.some((v,j)=>v!==spectrum.correlationMatrix[i][j]))||
+    Object.keys(replay.massCheck).some(k=>replay.massCheck[k]!==spectrum.massCheck[k]))
+  fail('Coupled surface spectrum replay mismatch');
  const count=assembly.parts.reduce((sum,v)=>sum+v.a.elements.length,0);
  if(count*n>15000)fail('Surface mode-element review budget exceeded; reduce requested scope only with explicit review');
  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
