@@ -35,7 +35,7 @@ export async function accountRoomFanGridCarbon(raw){
 }
 export async function buildRoomFanCarbonPackage(input){
  const {summary,rows}=await accountRoomFanGridCarbon(input),a=summary.association;
- const files=[{name:'hourly-room-fan-carbon.csv',content:csv([['projectSHA256','annualInputSHA256','fanObjectId','hourUTC','conditionId','status','reason','fanKWh','baseInterval','accounted','ledgerReason','gridImportKWh','operationalKgCO2e'],...rows.map(r=>[a.projectSHA256,a.annualInputSHA256,a.fanObjectId,r.startUTC,r.conditionId,r.status,r.reason,r.fanKWh,r.baseIntervalId,r.accounted,r.ledgerReason,r.gridImportKWh,r.operationalKgCO2e])])},{name:'summary.json',content:json(summary)}];
+ const files=[{name:'hourly-room-fan-carbon.csv',content:csv([['projectSHA256','annualInputSHA256','fanObjectId','hourUTC','conditionId','status','reason','fanKWh','baseInterval','accounted','ledgerReason','gridImportKWh','operationalKgCO2e','inputSHA256'],...rows.map(r=>[a.projectSHA256,a.annualInputSHA256,a.fanObjectId,r.startUTC,r.conditionId,r.status,r.reason,r.fanKWh,r.baseIntervalId,r.accounted,r.ledgerReason,r.gridImportKWh,r.operationalKgCO2e,a.inputSHA256])])},{name:'summary.json',content:json(summary)}];
  const manifest={schema:'tensorarchitect.room-fan-carbon-package/1',association:a,files:await Promise.all(files.map(async f=>({name:f.name,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false};
  files.push({name:'manifest.json',content:json(manifest)});return {manifest,files};
 }
