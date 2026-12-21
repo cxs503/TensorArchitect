@@ -359,3 +359,64 @@ test('installation cooling archive: current crossing, clearance and gravity drai
  const zero=structuredClone(x);zero.condensate.bindings[0].designCondensateKgS=0;const zd=installationReport(await installation(zero),'condensate');assert.equal(zd.rows[0].designFlowM3s,0);assert.equal(zd.rows[0].status,'insufficient-design-rate');assert.equal(zd.drainage.ledgers[0].pipes[0].designDemandM3s,null);
  console.log('cooling installation archive',JSON.stringify({files:a.files.length,manifestBytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),hashes:a.manifest.files.length,route:[4,2,4],crossings:[1,0,1],clearance:[2,1,2],condensate:[d.coverage.calculatedRooms,bd.coverage.calculatedRooms,cd.coverage.calculatedRooms],outletM3s:d.drainage.ledgers[0].totalOutletM3s,residualM3s:d.drainage.ledgers[0].globalDemandResidualM3s,capacityM3s:cap,hydraulicCoverage:hc.coverage,unknownServicePipeIds:hc.unknownServicePipeIds,crossingMarginM:pen.rows[0].crossings[0].bestInstallationMarginM,clearanceMarginM:clr.rows[0].calculation.marginM,unknown:ud.rows[0].designFlowM3s,zero:zd.rows[0].status}));
 });
+
+test('source symbol witnesses cannot stand in for current live pipe, terminal or port evidence',async()=>{
+ const x=await fixture(),a=await solve(x);
+ assert.equal(a.coverage.candidateRoutes,4);
+ // Synthetic drawing witnesses only, deliberately matching the plan coordinates of a real pipe.
+ // A drawing handle/path is not a BIM object ID or a reviewer confirmation.
+ const witnesses=[
+  {id:'SRC-L01-A',levelId:'L01',handlePath:['A1','B1'],endpointsM:[[5.5,3.1],[7,3.1]],candidateOnly:true},
+  {id:'SRC-L02-A',levelId:'L02',handlePath:['A2','B1'],endpointsM:[[5.5,3.1],[7,3.1]],candidateOnly:true},
+  {id:'SRC-L01-B',levelId:'L01',handlePath:['A3','B1'],endpointsM:[[5.5,3.1],[7,3.1]],candidateOnly:true},
+  {id:'SRC-L01-TEXT',levelId:'L01',handlePath:['C1'],text:'DN40 / 2 kW',candidateOnly:true}
+ ];
+ assert.deepEqual(witnesses[0].endpointsM,witnesses[1].endpointsM);
+ assert.deepEqual(witnesses[0].endpointsM,witnesses[2].endpointsM);
+ assert.notDeepEqual(witnesses[0].handlePath,witnesses[2].handlePath);
+ for(const w of witnesses){
+  const bad=structuredClone(x);
+  const s=bad.routes[0].segments[0];
+  s.objectId=w.id;s.contextSHA256=await hashJSON(w);
+  // Even a caller-provided confirmation cannot turn a non-existent live object into a pipe.
+  await assert.rejects(context(bad.openingInput.project,w.id,'pipe'),/missing or invalid live pipe/);
+  const b=await solve(bad);
+  assert.equal(b.coverage.candidateRoutes,3);
+  assert.equal(b.rows[0].status,'blocked');
+  assert.match(b.rows[0].issues[0],/missing or invalid live pipe/);
+  assert.equal(b.rows[0].lengthM,null);assert.deepEqual(b.rows[0].segments,[]);
+  assert.equal(b.rows[0].terminalPort,null);assert.equal(b.rows[0].remotePort,null);
+  assert.deepEqual(b.rows.slice(1),a.rows.slice(1));
+  assert.equal(b.engineeringApproved,false);assert.equal(b.readyForConstruction,false);
+  await verify(bad,b);await assert.rejects(verify(bad,a),/stale/);
+ }
+ const equipment=structuredClone(x);
+ equipment.routes[0].remoteId=witnesses[0].id;
+ equipment.routes[0].remoteContextSHA256=await hashJSON(witnesses[0]);
+ const e=await solve(equipment);
+ assert.equal(e.rows[0].status,'blocked');assert.match(e.rows[0].issues[0],/missing or invalid live equipment/);
+ assert.deepEqual(e.rows.slice(1),a.rows.slice(1));
+ // Text cannot override the live pipe dimensions through an unknown segment property.
+ const dimension=structuredClone(x);dimension.routes[0].segments[0].diameterM=.04;
+ const d=await solve(dimension);
+ assert.equal(d.rows[0].status,'blocked');assert.match(d.rows[0].issues[0],/diameterM/);
+ assert.equal(d.rows[0].lengthM,null);assert.deepEqual(d.rows.slice(1),a.rows.slice(1));
+ // Geometry and a valid hash still do not replace a confirmed port.
+ const port=structuredClone(x);port.routes[0].terminalPort.confirmed=false;
+ port.routes[0].terminalPort.source='Synthetic unassociated dimension text DN40';
+ const p=await solve(port);
+ assert.equal(p.rows[0].status,'requires-correction');assert.ok(p.rows[0].issues.includes('missing-port:from'));
+ assert.equal(p.rows[0].terminalPort,null);assert.deepEqual(p.rows.slice(1),a.rows.slice(1));
+ const unconfirmed=structuredClone(x);unconfirmed.routes[0].confirmed=false;
+ const u=await solve(unconfirmed);
+ assert.equal(u.rows[0].status,'blocked');assert.deepEqual(u.rows[0].issues,['unconfirmed-route-source']);
+ assert.deepEqual(u.rows.slice(1),a.rows.slice(1));
+ // A different floor's actual segment is not interchangeable with the lower-floor route.
+ const cross=structuredClone(x);cross.routes[0].segments=structuredClone(cross.routes[2].segments);
+ await assert.rejects(solve(cross),/reused pipe segment/);
+ // Positive control: independently confirmed live segments and ports, actual geometry.
+ const again=await solve(x);assert.deepEqual(again,a);
+ near(again.rows[0].lengthM,1.5);near(again.rows[0].segments[0].outerDiameterM,.04);
+ near(again.rows[0].terminalPort.openingAreaM2,Math.PI*.018**2);
+ console.log('source symbol witnesses',JSON.stringify({witnesses:witnesses.length,blockedNonLive:4,positiveRoutes:again.coverage.candidateRoutes,unconfirmedPort:p.rows[0].status,unconfirmedRoute:u.rows[0].status,independentLengthM:1.5,engineeringApproved:false}));
+});

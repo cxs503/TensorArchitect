@@ -1,0 +1,100 @@
+{
+  "kind": "public synthetic regression and merged-main replay",
+  "date": "2026-12-21",
+  "base": "9a30da656931c220f4e2920c6b192d498b39335f",
+  "testedCommit": "b111e857cd9e7e4bee880aab67288ce27bffe5f3",
+  "sourceArtifact": {
+    "runId": 50696163997,
+    "artifactId": 17395157252,
+    "outerSHA256": "6da3c06851f93981a59045d9f9d72d9ad7898b7c2a955b236abd88f1fb5e4022",
+    "sourceSHA256": "4a11f1311eabc8a894dc4a09989c766bdce406a48cd249c09cbc64c3c9db0ccc",
+    "outerAssetsAndSourceCRC": "pass"
+  },
+  "verifiedBlobs": {
+    "dist/core/hvac/room-opening-delivery.js": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+    "dist/core/hvac/room-terminal-pipe-route.js": "6865255b59d02a435ffc41aa4b86254e0e72c4bd",
+    "dist/core/hvac/room-terminal-installation-delivery.js": "17cbc4308b34bb11685dc6eb5f2854bd866b3723",
+    "dist/core/electrical/room-terminal-electrical-duty.js": "9e10c6da77f56ea2c0c651cb760a4eabc5a3197b",
+    "docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs": "0e0bff2f6200f58862507c623fed6ccc319c7257",
+    "tests/hvac/room-terminal-pipe-route.test.mjs": "fb503c2f439071ee5aad2b63b2ca6c6b64830dc6"
+  },
+  "node": "22.16.0",
+  "initialFailure": {
+    "command": "node --test --test-name-pattern='source symbol witnesses' tests/hvac/room-terminal-pipe-route.test.mjs",
+    "error": "ERR_MODULE_NOT_FOUND: Cannot find module 'dist/vendor/earcut.js' imported from dist/core/bim-geometry.js",
+    "pass": 0,
+    "fail": 1,
+    "logSHA256": "4157ee25a0183702574ff10ef5048d65225960d88876b1dc56749dc0bb683220",
+    "resolution": "Restored real vendor/earcut.js from the same validated CI assets ZIP, no source or test relaxation."
+  },
+  "specialist": {
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs",
+    "pass": 16,
+    "fail": 0,
+    "durationMs": 12436.507006,
+    "logSHA256": "fab2f7c18e9a1a31903cff5543339ced822dbe155c5e6326ed2a74b480c15135",
+    "witnessResult": {
+      "witnesses": 4,
+      "blockedNonLive": 4,
+      "positiveRoutes": 4,
+      "unconfirmedPort": "requires-correction",
+      "unconfirmedRoute": "blocked",
+      "independentLengthM": 1.5,
+      "engineeringApproved": false
+    },
+    "independentPortAreaM2": 0.0010178760197630929,
+    "units": {
+      "length": "m",
+      "area": "m2"
+    }
+  },
+  "planning": {
+    "commands": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "pass": true,
+    "prScopeChecked": false
+  },
+  "combined": {
+    "command": "node docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs",
+    "exit": 0,
+    "installationFiles": [
+      9,
+      9,
+      9
+    ],
+    "electricalFiles": [
+      17,
+      6,
+      17
+    ],
+    "independentHashes": [
+      24,
+      13,
+      24
+    ],
+    "negativeCases": 8,
+    "lossW": [
+      30.421632414675457,
+      null,
+      33.56759605544318
+    ],
+    "electricalAllDeclaredChecksPassed": [
+      false,
+      null,
+      false
+    ],
+    "sharedRoomCoordinationFiles": [
+      9,
+      9,
+      9
+    ],
+    "sharedRegistration": false,
+    "logSHA256": "107a3ad465fa64f08047f2c3e0238e588eeece560cd5c9fe7813aa8987c40c00"
+  },
+  "limitations": [
+    "Source witness objects are independent synthetic DTOs, not extraction of native DXF or approval of mapping. Current solver requires live references and explicit confirmations; it cannot independently authenticate a human confirmation.",
+    "Exact new PR full CI and root tests pending; no shared registration, private project data, project engineering approval or deployment."
+  ]
+}
