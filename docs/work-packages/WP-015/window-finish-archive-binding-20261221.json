@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-21",
+  "base": "9a30da656931c220f4e2920c6b192d498b39335f",
+  "claim": 7897209559,
+  "scope": "Public synthetic interface-only archive supplement; actual main modules and exact STORE writer executed in JS isolate with real SHA256 and JSON clone. Not native CAD replay or signed acceptance.",
+  "tests": [
+    {
+      "name": "finish delivery binds current production ZIP inventory and preserves unknown budget",
+      "result": "pass"
+    },
+    {
+      "name": "finish delivery rejects tampered bytes, detached manifest, repacked stale index and mixed revision",
+      "result": "pass"
+    }
+  ],
+  "negatives": [
+    "ZIP byte corruption",
+    "detached changed file",
+    "manifest mismatch",
+    "repacked order with new ZIP digest",
+    "mixed before/after",
+    "missing manifest file"
+  ],
+  "independentSHA256Vectors": [
+    "empty",
+    "abc"
+  ],
+  "results": {
+    "candidateWallDeltaM2": -0.6,
+    "candidateKnownSubtotalDelta": -30,
+    "candidateTotalDelta": null,
+    "sourceArchivesUnchanged": true
+  },
+  "command": "node --test tests/interiors/window-finish-revision.test.mjs",
+  "nativeReplay": "python docs/work-packages/WP-015/window-finish-native-replay-20261221.py /tmp/new-public-replay-directory",
+  "limitations": [
+    "Git DNS failure; full Node and native production replay not run locally",
+    "Integration owns shared registration and combined exact CI",
+    "No private data or project approval"
+  ]
+}

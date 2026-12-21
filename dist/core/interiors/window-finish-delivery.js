@@ -1,0 +1,58 @@
+/** Professional handoff for the existing production ZIP receiver.
+ * Does not modify either source archive, register a shared schema, or approve work.
+ * Use the current production delivery objects and independently pinned ZIP digests.
+ */
+import {canonicalJSON,hashJSON,sha256,utf8,json,csv,validateFileNames} from '../production-data.js';
+import {createDesignArchive} from '../bim-exchange.js';
+import {compareWindowFinishRevision} from './window-finish-revision.js';
+const need=(v,why)=>{if(!v)throw new RangeError('Window finish archive: '+why);};
+const prefix='room-coordination/';
+const outputPrefix=prefix+'window-finish/';
+const validHash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+const same=(a,b)=>canonicalJSON(a)===canonicalJSON(b);
+const bytes=v=>typeof v==='string'?utf8.encode(v):v;
+const equalBytes=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordination){
+  need(validHash(expectedZIP)&&delivery?.zipSHA256===expectedZIP&&delivery.bytes instanceof Uint8Array,'missing or foreign ZIP pin');
+  need(await sha256(delivery.bytes)===expectedZIP,'ZIP digest mismatch');
+  const files=delivery.files,m=delivery.manifest;
+  need(Array.isArray(files)&&m?.format==='tensorarchitect-production-delivery'&&m.schemaVersion===1&&m.engineeringApproved===false&&m.readyForConstruction===false&&Array.isArray(m.files),'invalid production manifest');
+  validateFileNames(files);validateFileNames(m.files);
+  const actual=new Map(files.map(f=>[f.name,f]));
+  need(actual.size===m.files.length+1&&actual.has('manifest.json')&&!m.files.some(f=>f.name==='manifest.json')&&!files.some(f=>f.name.startsWith(outputPrefix)),'manifest inventory mismatch or supplement already present');
+  const manifestFile=actual.get('manifest.json');
+  need(typeof manifestFile.content==='string'&&same(JSON.parse(manifestFile.content),m),'manifest bytes mismatch');
+  for(const f of m.files){
+    const a=actual.get(f.name),body=a&&bytes(a.content);
+    need(body instanceof Uint8Array&&a.mime===f.mime&&body.length===f.bytes&&await sha256(body)===f.sha256,'file digest or inventory mismatch '+f.name);
+  }
+  // The shared writer uses deterministic STORE; compare exact archive bytes,
+  // not merely a detached manifest or a ZIP filename found as a substring.
+  need(equalBytes(createDesignArchive(files),delivery.bytes),'ZIP differs from verified file inventory');
+  const read=name=>{const f=actual.get(prefix+name);need(f&&typeof f.content==='string','missing coordination file '+name);return JSON.parse(f.content);};
+  const index=read('index.json'),request=read('request.json');
+  need(validHash(expectedCoordination)&&await hashJSON(index)===expectedCoordination&&same(index,coordination)&&same(delivery.roomCoordination,index),'stale coordination index');
+  need(validHash(index.workspaceSHA256)&&index.workspaceSHA256===m.workspaceSHA256&&request.expectedWorkspaceSHA256===index.workspaceSHA256&&await hashJSON(request)===index.requestSHA256,'stale coordination request or workspace');
+  need(Array.isArray(index.rooms)&&index.rooms.length>0,'missing coordinated rooms');
+  for(const name of ['structure.json','mechanical.json','equipment.csv',...index.rooms.flatMap((_,i)=>['room-'+(i+1)+'/plan.svg','room-'+(i+1)+'/system.svg'])])need(actual.has(prefix+name),'missing coordination file '+name);
+  return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision};
+}
+/** Recompute the existing finish result from the same two independently verified
+ * archives. Return file descriptors for integration-owned archive registration.
+ * All quantities, prices, gaps and status are preserved from the production result.
+ */
+export async function buildWindowFinishDelivery(input,{before,after,expectedBeforeZIP,expectedAfterZIP}){
+  need(expectedBeforeZIP!==expectedAfterZIP,'distinct revision archives required');
+  const b=await verifiedArchive(before,expectedBeforeZIP,input.expectedBeforeCoordinationSHA256,input.beforeCoordination);
+  const a=await verifiedArchive(after,expectedAfterZIP,input.expectedAfterCoordinationSHA256,input.afterCoordination);
+  const revision=await compareWindowFinishRevision(input);
+  need(revision.before.projectSHA256===b.projectSHA256&&revision.after.projectSHA256===a.projectSHA256&&revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false,'foreign finish result');
+  const files=[
+    {name:outputPrefix+'revision.json',mime:'application/json',content:json(revision)},
+    {name:outputPrefix+'quantities.csv',mime:'text/csv',content:csv([['role','unit','before','after','delta','candidate_amount_delta','confirmed_subset_amount_delta'],...revision.quantities.map(q=>[q.role,q.unit,q.beforeM2,q.afterM2,q.deltaM2,q.candidateAmountDelta,q.amountDelta])])}
+  ];
+  const binding={format:'tensorarchitect-window-finish-delivery/1',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,openingId:revision.openingId,wallId:revision.wallId,frameId:revision.frameId,nativeReviewSHA256:revision.nativeReviewSHA256,before:{...b,sourceSHA256:revision.before.sourceSHA256},after:{...a,sourceSHA256:revision.after.sourceSHA256},files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false};
+  files.push({name:outputPrefix+'binding.json',mime:'application/json',content:json(binding)});
+  validateFileNames(files);
+  return {binding,revision,files};
+}

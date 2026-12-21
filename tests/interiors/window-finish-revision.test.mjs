@@ -200,3 +200,47 @@ test('complete candidate wall roles need a pinned physical face receipt',async()
  }
  const x=await confirmedFixture(),r=await compare(x);assert.equal(r.before.metering.physicalBoundary.state,'caller-verified-source-receipt');assert.deepEqual(r.before.metering.physicalBoundary.hostFaceM,[[0,.1],[6,.1]]);
 });
+
+import {json,sha256,utf8} from '../../dist/core/production-data.js';
+import {createDesignArchive} from '../../dist/core/bim-exchange.js';
+import {buildWindowFinishDelivery} from '../../dist/core/interiors/window-finish-delivery.js';
+
+/** Interface-level public fixture using the actual production ZIP writer; not
+ * a native source replay. The existing WP-015 Python replay separately runs the
+ * real createProductionDelivery entry before calling the same adapter. */
+async function archiveFixture(c){
+ const workspaceSHA256=await hashJSON({revision:c.projectRevision}),request={expectedWorkspaceSHA256:workspaceSHA256};
+ Object.assign(c,{workspaceSHA256,requestSHA256:await hashJSON(request)});
+ const names=['index.json','request.json','structure.json','mechanical.json','equipment.csv','room-1/plan.svg','room-1/system.svg'];
+ const files=names.map((name,i)=>({name:'room-coordination/'+name,mime:'application/json',content:i===0?json(c):i===1?json(request):json({publicSyntheticFixture:true,name})}));
+ const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,workspaceSHA256,engineeringApproved:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})))};
+ files.push({name:'manifest.json',mime:'application/json',content:json(manifest)});
+ const bytes=createDesignArchive(files);
+ return {roomCoordination:c,manifest,files,bytes,zipSHA256:await sha256(bytes)};
+}
+async function deliveryFixture(){
+ const input=await fixture(),before=await archiveFixture(input.beforeCoordination),after=await archiveFixture(input.afterCoordination);
+ await pin(input);
+ return {input,archives:{before,after,expectedBeforeZIP:before.zipSHA256,expectedAfterZIP:after.zipSHA256}};
+}
+test('finish delivery binds current production ZIP inventory and preserves unknown budget',async()=>{
+ const {input,archives}=await deliveryFixture(),before=archives.before.bytes.slice(),after=archives.after.bytes.slice();
+ const d=await buildWindowFinishDelivery(input,archives);
+ close(d.revision.netFaceDeltaM2,-.6);close(d.revision.candidateBudget.knownSubtotalDelta,-30);
+ assert.equal(d.revision.candidateBudget.totalDelta,null);assert.equal(d.binding.engineeringApproved,false);
+ assert.equal(d.binding.before.zipSHA256,archives.expectedBeforeZIP);assert.equal(d.binding.after.zipSHA256,archives.expectedAfterZIP);
+ assert.equal(d.files.length,3);for(const f of d.binding.files)assert.equal(f.sha256,await sha256(d.files.find(x=>x.name===f.name).content));
+ assert.deepEqual(archives.before.bytes,before);assert.deepEqual(archives.after.bytes,after);
+});
+test('finish delivery rejects tampered bytes, detached manifest, repacked stale index and mixed revision',async()=>{
+ for(const kind of ['zip','file','manifest','repack','mix','missing']){
+  const {input,archives}=await deliveryFixture(),a=archives.after;
+  if(kind==='zip')a.bytes[0]^=1;
+  if(kind==='file')a.files[0].content+=' ';
+  if(kind==='manifest')a.manifest.workspaceSHA256='0'.repeat(64);
+  if(kind==='repack'){a.bytes=createDesignArchive(a.files.slice().reverse());a.zipSHA256=archives.expectedAfterZIP=await sha256(a.bytes);}
+  if(kind==='mix'){archives.after=archives.before;archives.expectedAfterZIP=archives.expectedBeforeZIP;}
+  if(kind==='missing'){a.files.pop();}
+  await assert.rejects(buildWindowFinishDelivery(input,archives),/Window finish archive/);
+ }
+});
