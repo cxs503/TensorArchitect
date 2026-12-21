@@ -350,3 +350,31 @@ test('finish binding preserves current discipline receipt hashes without claimin
  assert.deepEqual(d.binding.after.disciplineReceipts.mechanicalRoomDependencies,[{spaceId:'R',levelId:'L',sha256:input.afterCoordination.rooms[0].mechanicalDependencySHA256}]);
  assert.equal(d.binding.engineeringApproved,false);close(d.revision.netFaceDeltaM2,-.6);
 });
+
+test('explicit native profiles remain geometrically identical through a window-only edit, even with equal net area',async()=>{
+  async function explicit(withHole=false){
+    const x=await fixture(),outer=withHole?[[0,0],[7,0],[7,4],[0,4],[0,0]]:[[0,0],[6,0],[6,4],[0,4],[0,0]];
+    for(const side of ['before','after']){
+      x.nativeReview[side].roomRingM=structuredClone(outer);
+      x.nativeReview[side].holes=withHole?[[[1,1],[3,1],[3,3],[1,3],[1,1]]]:[];
+    }
+    return pin(x);
+  }
+  for(const withHole of [false,true]){
+    const x=await explicit(withHole);
+    x.nativeReview.after.roomRingM.reverse();
+    for(const h of x.nativeReview.after.holes)h.reverse();
+    await pin(x);
+    const result=await compare(x);close(result.netFaceDeltaM2,-.6);assert.equal(result.quantityEligible,false);
+  }
+  for(const [withHole,mutate] of [
+    [false,x=>{x.nativeReview.after.roomRingM=x.nativeReview.after.roomRingM.map(([a,b])=>[a+1,b]);}],
+    [false,x=>{delete x.nativeReview.after.roomRingM;}],
+    [false,x=>{x.nativeReview.after.roomRingM=[[0,0],[7,0],[7,4],[0,4],[0,0]];}],
+    [true,x=>{x.nativeReview.after.holes[0]=x.nativeReview.after.holes[0].map(([a,b])=>[a+1,b]);}],
+    [true,x=>{x.nativeReview.after.holes=[];}],
+  ]){
+    const x=await explicit(withHole);mutate(x);await pin(x);
+    await assert.rejects(compare(x),/native room (profile|hole)/);
+  }
+});
