@@ -1902,16 +1902,16 @@ function independentTruncationChecks(run,check){
 }
 test('nested CQC truncation checks signed drift and independent mass gate',()=>independentTruncationChecks(reviewCoupledSpectrum,(name,pass)=>assert.ok(pass,name)));
 
-async function fourStoreyTruncationWitness(check){
+async function fourStoreyTruncationWitness(check,counts=[6,12,18,24]){
  const p=await fourStoreyRequest(3,1,1);p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
  const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
  const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
  const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
- const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:24,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:counts.at(-1),surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),
  spectrumReview:{direction:'X',minimumModeledMassRatio:.9,memberForceReview:{source:src},spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[1,2,3,4].map(i=>({id:'L'+i,lowerNodeId:'N'+(i-1)+'_0',upperNodeId:'N'+i+'_0',source:src})),
- modeTruncationReview:{source:src,modeCounts:[6,12,18,24],relativeTolerance:.02,absoluteTolerances:{displacementM:1e-8,driftRatio:1e-8,forceN:.01,momentNm:.01}}}};
+ modeTruncationReview:{source:src,modeCounts:counts,relativeTolerance:.02,absoluteTolerances:{displacementM:1e-8,driftRatio:1e-8,forceN:.01,momentNm:.01}}}};
  const a=await reviewBuildingModal(coupled,packet),s=a.spectrumReview,t=s.modeTruncationReview;
- check('24 modes and 108 free DOFs',a.result.modes.length===24&&a.result.execution.freeDofs===108);
+ check('requested modes and 108 free DOFs',a.result.modes.length===counts.at(-1)&&a.result.execution.freeDofs===108);
  check('all 32 members and 413 channels',s.memberForceReview.members.length===32&&t.channelCount===413);
  const modeVectors=a.result.modes,free=new Map(a.result.freeDofIndices.map((v,i)=>[v,i]));
  const idx=new Map(s.frameNodes.map((v,i)=>[v.nodeId,i]));
@@ -1929,9 +1929,20 @@ async function fourStoreyTruncationWitness(check){
  check('independent CQC peaks',maxPeakError<1e-8);
  check('mass from eigenvector effective masses',t.prefixes.every(v=>Math.abs(v.effectiveMassKg-modeVectors.slice(0,v.modeCount).reduce((sum,m)=>sum+m.effectiveMassKg[0],0))<1e-8));
  check('not approved',!t.completeSpectrumVerified&&!a.engineeringApproved&&!a.wholeBuildingVerified);
- return {freeDofs:a.result.execution.freeDofs,channels:t.channelCount,prefixes:t.prefixes,comparisons:t.comparisons.map(({failedChannels,...v})=>v),responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxPeakError};
+ if(counts.at(-1)===108){
+  check('complete reduced mass closure',Math.abs(a.result.mass.cumulativeKg[0]-a.result.mass.projectedKg[0])/a.result.mass.projectedKg[0]<1e-10);
+  check('all three directional projected masses close',a.result.mass.cumulativeKg.every((v,i)=>Math.abs(v-a.result.mass.projectedKg[i])/a.result.mass.projectedKg[i]<1e-10));
+  check('full reduced basis not engineering approval',a.result.engineeringApproved===false&&s.wholeBuildingVerified===false);
+  for(const n of [109,0,24.5]){let rejected=false;try{await solveMultiSurfaceModal({...a.request,modeCount:n});}catch(e){rejected=true;}check('invalid requested mode count '+n,rejected);}
+ }
+ return {execution:a.result.execution,projectedKg:a.result.mass.projectedKg,representedKg:a.result.mass.representedKg,cumulativeKg:a.result.mass.cumulativeKg,maxFrequencyHz:a.result.modes.at(-1).frequencyHz,freeDofs:a.result.execution.freeDofs,channels:t.channelCount,prefixes:t.prefixes,comparisons:t.comparisons.map(({failedChannels,...v})=>v),responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxPeakError};
 }
 test('four-storey coupled spectrum truncation covers all returned frame responses',async()=>{
  const evidence=await fourStoreyTruncationWitness((name,pass)=>assert.ok(pass,name));
  console.log('COUPLED_SPECTRUM_TRUNCATION '+JSON.stringify(evidence));
+});
+
+ test('four-storey complete reduced basis retains high-mode response and invalid count guards',async()=>{
+ const evidence=await fourStoreyTruncationWitness((name,pass)=>assert.ok(pass,name),[24,48,72,96,108]);
+ console.log('COUPLED_SPECTRUM_FULL_REDUCED_BASIS '+JSON.stringify(evidence));
 });
