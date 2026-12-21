@@ -399,3 +399,39 @@ test('equal-area explicit native window and metering rings must match for caller
    }else close((await compare(x)).budget.totalDelta,-18);
  }
 });
+
+async function dualProfileFixture(kind){
+ const x=await confirmedFixture();
+ for(const s of ['before','after']){
+   const entry=x.metering[s],m=entry.review,d=m.profileDifference,selected=m.rings.I;
+   x.nativeReview[s].roomRingM=structuredClone(selected.verticesM);x.nativeReview[s].holes=[];
+   if(kind==='missing')delete m.rings.R;
+   else if(kind==='shifted'||kind==='forged-zero'){
+     // Independent parallel candidate faces 0.1 m apart, equal 6 x 4 m areas.
+     // Analytic overlap 6 x 3.9 = 23.4 m²; each exclusive strip 0.6 m².
+     m.rings.R.verticesM=selected.verticesM.map(([u,v])=>[u,v+.1]);
+     m.rings.R.layer='alternate-synthetic-face';m.rings.I.layer='selected-synthetic-face';
+     if(kind==='shifted')d.geometricDifference={state:'candidate-only',candidateOnly:true,quantityEligible:false,
+       commonAreaM2:23.4,innerOnlyAreaM2:.6,returnOnlyAreaM2:.6,symmetricDifferenceM2:1.2};
+   }else if(kind==='bad-perimeter')m.rings.R.perimeterM=21;
+   else if(kind==='reversed')m.rings.R.verticesM.reverse();
+   d.areaDeltaM2=0;d.perimeterDeltaM=0;
+   entry.expectedSHA256=await hashJSON(m);entry.physicalBoundary.reviewSHA256=entry.expectedSHA256;
+ }
+ return pin(x);
+}
+test('paired source-ring evidence retains equal-area alternate geometry and blocks unresolved adoption',async()=>{
+ for(const kind of ['equivalent','reversed','shifted','forged-zero','missing','bad-perimeter']){
+   const x=await dualProfileFixture(kind),r=await compare(x),pair=r.after.metering.profilePair;
+   const accepted=['equivalent','reversed'].includes(kind);
+   assert.equal(r.after.metering.profileMatched,true);close(r.netFaceDeltaM2,-.6);
+   assert.equal(pair.inner.handle,'I');assert.equal(pair.return?.handle??null,kind==='missing'?null:'R');
+   assert.equal(pair.state,accepted?'equivalent-candidate':kind==='shifted'?'distinct-unresolved':'missing-or-conflicting');
+   assert.equal(r.after.metering.confirmationBlocked,!accepted);
+   if(kind==='shifted'){close(pair.areaDeltaM2,0);close(pair.geometricDifference.symmetricDifferenceM2,1.2);
+     assert.notDeepEqual(pair.inner.verticesM,pair.return.verticesM);}
+   x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
+   if(accepted)close((await compare(x)).budget.totalDelta,-18);
+   else await assert.rejects(compare(x),/resolved metering/);
+ }
+});

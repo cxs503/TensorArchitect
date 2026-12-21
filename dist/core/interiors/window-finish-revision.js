@@ -110,6 +110,43 @@ function physicalFaceReceipt(entry,c,roles,host,offset){
   return {state:'caller-verified-source-receipt',receipt:p,hostFaceM:face,engineeringApproved:false};
 }
 
+// Keep both independently identified source rings. Scalar conservation is a
+// receipt consistency check, not an independent polygon intersection replay.
+// Distinct plausible profiles never establish adoption by text-area proximity.
+function pairedMeteringProfiles(m,d){
+  const get=handle=>{
+    const r=m.rings?.[handle];
+    if(!r)return null;
+    return {handle,verticesM:r.verticesM??null,areaM2:r.areaM2??null,
+      perimeterM:r.perimeterM??null,layer:r.layer??null};
+  };
+  const inner=get(d.innerHandle),ret=get(d.returnHandle),g=d.geometricDifference;
+  const valid=r=>r&&Number.isFinite(r.areaM2)&&r.areaM2>0&&
+    Number.isFinite(r.perimeterM)&&r.perimeterM>0&&
+    profileMatch(r.verticesM,r.verticesM,[0,0],r.areaM2)&&
+    near(r.perimeterM,r.verticesM.reduce((sum,p,i)=>{
+      const q=r.verticesM[(i+1)%r.verticesM.length];
+      return sum+Math.hypot(q[0]-p[0],q[1]-p[1]);
+    },0));
+  const both=!!(valid(inner)&&valid(ret));
+  const equivalent=both&&near(inner.areaM2,ret.areaM2)&&
+    profileMatch(inner.verticesM,ret.verticesM,[0,0],inner.areaM2);
+  const areaDeltaM2=both?ret.areaM2-inner.areaM2:null;
+  const perimeterDeltaM=both?ret.perimeterM-inner.perimeterM:null;
+  const values=[g?.commonAreaM2,g?.innerOnlyAreaM2,g?.returnOnlyAreaM2,g?.symmetricDifferenceM2];
+  const consistent=!!(both&&g?.state==='candidate-only'&&g.candidateOnly!==false&&g.quantityEligible!==true&&
+    values.every(v=>Number.isFinite(v)&&v>=0)&&
+    near(g.commonAreaM2+g.innerOnlyAreaM2,inner.areaM2)&&
+    near(g.commonAreaM2+g.returnOnlyAreaM2,ret.areaM2)&&
+    near(g.innerOnlyAreaM2+g.returnOnlyAreaM2,g.symmetricDifferenceM2)&&
+    (d.areaDeltaM2===undefined||near(d.areaDeltaM2,areaDeltaM2))&&
+    (d.perimeterDeltaM===undefined||near(d.perimeterDeltaM,perimeterDeltaM))&&
+    (equivalent?near(g.symmetricDifferenceM2,0):g.symmetricDifferenceM2>1e-8));
+  return {state:!both||!consistent?'missing-or-conflicting':equivalent?'equivalent-candidate':'distinct-unresolved',
+    sourceSHA256:m.sourceSHA256,inner,return:ret,areaDeltaM2,perimeterDeltaM,
+    differenceReceiptConsistent:consistent,geometricDifference:g??null,candidateOnly:true,quantityEligible:false};
+}
+
 async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   if(entry===undefined||entry===null)return {state:'missing',confirmationBlocked:true,reasons:['missing native metering receipt']};
   plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource','physicalBoundary'],'metering basis');
@@ -124,6 +161,9 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   need(Array.isArray(m.selectedTextHandles)&&m.selectedTextHandles.length>0&&new Set(m.selectedTextHandles).size===m.selectedTextHandles.length&&Array.isArray(d.competingTextHandles),'invalid metering text evidence');
   const texts=m.selectedTextHandles.map(h=>{const t=m.texts?.[h];need(t&&typeof t.text==='string'&&typeof t.questionMark==='boolean','missing selected text evidence');return {handle:h,text:t.text,questionMark:t.questionMark};});
   const reasons=[];
+  const profilePair=pairedMeteringProfiles(m,d);
+  if(profilePair.state==='missing-or-conflicting')reasons.push('missing or conflicting paired metering geometry');
+  if(profilePair.state==='distinct-unresolved')reasons.push('distinct metering profiles require boundary-role confirmation');
   if(texts.some(t=>t.questionMark||/[?？]/.test(t.text)))reasons.push('question-mark text');
   if(d.state!=='candidate-only'||d.competingTextHandles.length||texts.length!==1)reasons.push('ambiguous space evidence');
   if(!near(ring.areaM2,room.areaM2))reasons.push('selected area differs from coordinated room');
@@ -190,7 +230,7 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
       netMinusNativeM2:room.areaM2-side.netAreaM2,candidateOnly:true,quantityEligible:false};
     reasons.push('distinct native window and authored net area profiles require boundary-role confirmation');
   }
-  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,roleLengthsM,physicalBoundary,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,profilePair,roleLengthsM,physicalBoundary,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
 }
 
 /** Separate candidate estimates from a caller-verified, exact-version evidence
