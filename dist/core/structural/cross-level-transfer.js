@@ -121,10 +121,10 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   const byLevel=new Map();for(const o of live){const a=byLevel.get(o.levelId)??[];a.push(o);byLevel.set(o.levelId,a)}
   // Source-only geometry is independently versioned. The manifest describes
   // the supplied source/frame; it is not a claim that original bytes were read.
-  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[], sourceFills=new Map();
+  const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[], sourceFills=new Map(), sourceEnvelopes=new Map();
   const sourcePacket=packet?.unmappedWallFaces;
   if(sourcePacket!==undefined){
-    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills']);
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills','buildingEnvelopes']);
     if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
     const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
     for(const f of list(sourcePacket.frames,'Source frames',64)){
@@ -133,6 +133,28 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       if(sourceFrames.has(id)||!l||num(f.elevationM,'Source level elevation')!==l.elevation||
          !digest(f.sourceSHA256)||!digest(f.frameSHA256)||f.units!=='m'||f.coordinates!=='global-XY')fail('Invalid source frame');
       sourceFrames.set(id,{...f});
+    }
+    // A declared exterior outline is not a slab, foundation, or connection.
+    for(const e of list(sourcePacket.buildingEnvelopes??[],'Building envelopes',64)){
+      fields(e,['id','frameId','sourceSHA256','frameSHA256','nativeEntityId','validationSHA256','ringM','localToGlobal','translationUncertaintyM']);
+      const id=str(e.id,'Envelope ID'),frame=sourceFrames.get(e.frameId);
+      if(sourceEnvelopes.has(id)||!frame||e.sourceSHA256!==frame.sourceSHA256||
+         e.frameSHA256!==frame.frameSHA256||!digest(e.validationSHA256))fail('Invalid or stale building envelope');
+      str(e.nativeEntityId,'Envelope native entity ID');
+      const uncertainty=e.translationUncertaintyM;
+      if(uncertainty!==null&&num(uncertainty,'Envelope translation uncertainty')<0)fail('Negative envelope uncertainty');
+      let piecesM=null;
+      if(e.ringM!==null)closedRingPieces(e.ringM);
+      if(e.localToGlobal!==null){
+        const tr=fields(e.localToGlobal,['cos','sin','translationM','source']);
+        const c=num(tr.cos,'Envelope rotation cosine'),q=num(tr.sin,'Envelope rotation sine');
+        if(Math.abs(c*c+q*q-1)>1e-12)fail('Nonrigid envelope transform');
+        const v=list(tr.translationM,'Envelope translation',2);
+        if(v.length!==2)fail('2D envelope translation required');
+        v.forEach(x=>num(x,'Envelope translation coordinate'));str(tr.source,'Envelope transform source');
+        if(e.ringM!==null)piecesM=closedRingPieces(e.ringM.map(([x,y])=>[c*x-q*y+v[0],q*x+c*y+v[1]]));
+      }
+      sourceEnvelopes.set(id,{...e,levelId:frame.levelId,elevationM:frame.elevationM,piecesM});
     }
     const ids=new Set();
     for(const p of list(sourcePacket.pairs,'Source pairs',64)){
@@ -274,7 +296,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       }vs=out;
     }return polyArea(vs)>0?vs:null;
   };
-  let fillBudget=250000;
+  let fillBudget=250000, envelopeBudget=250000;
   const polyUnion=polys=>{
     if(!polys.length)return 0;
     const edges=[],xs=new Set();
@@ -456,7 +478,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     allEligibleUpperObjectsRequested:omittedUpperIds.length===0,
     suppliedWitnessInventory:{wallPairObjectIds:[...walls.keys()],footprintObjectIds:[...footprints.keys()],
       transferDeclarations:[...transfers.values()].map(p=>({upperId:p.upperId,lowerId:p.lowerId})),
-      sourceFrameIds:[...sourceFrames.keys()],sourcePairIds:sourcePairs.map(p=>p.id),sourceSolidFillIds:[...sourceFills.keys()],
+      sourceFrameIds:[...sourceFrames.keys()],sourcePairIds:sourcePairs.map(p=>p.id),sourceSolidFillIds:[...sourceFills.keys()],...(sourcePacket?.buildingEnvelopes!==undefined?{sourceEnvelopeIds:[...sourceEnvelopes.keys()]}:{}),
       nativeSourceCensusVerified:false}};
   const result=[];let comparisons=0,omitted=0,stripChecks=0,supportProjectionChecks=0;
   for(const upper of eligibleUpper.filter(o=>requested.has(o.objectId))){
@@ -549,9 +571,51 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       });
       const unrepresentedWallPairIds=sourceWallChecks.filter(c=>c.mappingStatus==='missing-current-wall-object').map(c=>c.pairId);
       const uncertainWallPairIds=sourceWallChecks.filter(c=>!['missing-current-wall-object','checked-disjoint','covered-by-current-wall-face-geometry'].includes(c.mappingStatus)).map(c=>c.pairId);
+      // Eroded/dilated upper rectangles bound intersection for uniform
+      // translation in [-u,u] on each global axis. Not rotation/scale uncertainty.
+      const envelopeChecks=[];
+      for(const e of sourceEnvelopes.values()){
+        if(e.levelId!==lowerLevel?.id)continue;
+        const project=(rects)=>{
+          if(!e.piecesM||!upperRects.length)return null;
+          const pieces=[];
+          for(const p of e.piecesM)for(const r of rects){
+            if(--envelopeBudget<0||pieces.length>=128)return null;
+            const c=clipPolygon(p,r);if(c)pieces.push(c);
+          }
+          // Reuse the exact piecewise-linear union with a separate budget.
+          const saved=fillBudget;fillBudget=envelopeBudget;
+          try{return polyUnion(pieces);}finally{envelopeBudget=fillBudget;fillBudget=saved;}
+        };
+        const nominalM2=project(upperRects),u=e.translationUncertaintyM;
+        let lowerM2=null,upperM2=null;
+        if(nominalM2!==null&&u!==null){
+          if(u===0){lowerM2=nominalM2;upperM2=nominalM2;}
+          else{
+            const adjusted=k=>upperRects.map(r=>[r[0]-k*u,r[1]+k*u,r[2]-k*u,r[3]+k*u])
+              .filter(r=>r.every(Number.isFinite)&&r[1]>r[0]&&r[3]>r[2]);
+            const expanded=adjusted(1);
+            if(expanded.length===upperRects.length){
+              lowerM2=project(adjusted(-1));upperM2=project(expanded);
+              if(lowerM2!==null)lowerM2=Math.min(lowerM2,nominalM2);
+              if(upperM2!==null)upperM2=Math.max(upperM2,nominalM2);
+            }
+          }
+        }
+        envelopeChecks.push({id:e.id,levelId:e.levelId,elevationM:e.elevationM,frameId:e.frameId,
+          sourceSHA256:e.sourceSHA256,frameSHA256:e.frameSHA256,nativeEntityId:e.nativeEntityId,
+          validationSHA256:e.validationSHA256,localToGlobal:e.localToGlobal,translationUncertaintyM:u,
+          nominalM2,lowerM2,upperM2,
+          nominalStatus:nominalM2===null?'unknown':nominalM2>0?'overlap-geometry-only':'checked-disjoint',
+          uncertaintyStatus:lowerM2===null||upperM2===null?'unknown':upperM2===0?'bounded-disjoint':lowerM2>0?'bounded-positive-overlap':'edge-uncertain',
+          sourceOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+      }
+      const buildingEnvelopeProjection={checks:envelopeChecks,status:!lowerLevel?'lower-level-unresolved':!envelopeChecks.length?'no-source-envelope':
+        envelopeChecks.some(e=>e.nominalM2===null||e.lowerM2===null||e.upperM2===null)?'coverage-incomplete':'source-geometry-reviewed',
+        physicalTransferVerified:false,solverEligible:false};
       row.coverageIncomplete ||= Object.values(nativeSupportProjections).some(v=>v.coverageIncomplete);
       row.columnContinuationReview={
-        lowerSupportEvidence:{nativeSupportProjections,sourceWallChecks,
+        lowerSupportEvidence:{nativeSupportProjections,sourceWallChecks,...(sourcePacket?.buildingEnvelopes!==undefined?{buildingEnvelopeProjection}:{}),
           sourceOnlyProjectedUnionM2:row.sourceOnlyUnionM2??null,
           unrepresentedWallPairIds,unrepresentedWallPairCount:unrepresentedWallPairIds.length,uncertainWallPairIds,
           nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false},
