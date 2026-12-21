@@ -200,5 +200,30 @@
     ],
     "command": "node --test tests/structural/cross-level-transfer.test.mjs",
     "limitations": "Source-only fixed upper footprint projections, no physical load path, no native source census/replay, no structural solver approval."
+  },
+  "circularSegmentFollowup": {
+    "date": "2026-12-21",
+    "fixedParent": "1477643835acda1de9a21ebeca56c0453a485557",
+    "oldFailure": "RangeError: Unknown or invalid witness fields",
+    "method": "Exact source isolated V8 synchronous regression; independent analytic clipped circle and translated vertical slice integration",
+    "assertions": 291,
+    "groups": 15,
+    "skipped": 4,
+    "results": {
+      "exactClippedM2": 0.7853981633974483,
+      "nominalM2": 0.7803612880645131,
+      "lowerM2": 0.7803612880645131,
+      "upperM2": 0.7904350387303837,
+      "sagittaM": 0.004815273327803114,
+      "capAreaM2": 0.010073750665870573,
+      "fineLowerM2": 0.7841371226364849,
+      "fineUpperM2": 0.7866592041584118,
+      "fullSemicircle": 1.560722576129026,
+      "translationLowerM2": 0.5543906025234588,
+      "translationUpperM2": 0.8899425817135979
+    },
+    "limitations": [
+      "Minor or semicircular segment with one closing chord only; no arbitrary arc chains, holes, uncertain rotation or scale; native edges and registration are declared evidence, not original CAD replay; no physical support or design approval; native CI required."
+    ]
   }
 }
