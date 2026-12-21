@@ -3,6 +3,7 @@
 The existing verify.yml discovers test_dxf*.py. Do not skip when a producer,
 dependency or receiver fails. This is not a private-project receipt.
 """
+import codecs
 import csv
 import hashlib
 import json
@@ -131,7 +132,10 @@ class NativeWindowFinishReplay(unittest.TestCase):
             self.assertAlmostEqual(result["candidateBudget"]["knownSubtotalDelta"], -28.125, places=8)
             self.assertIsNone(result["budget"]["totalDelta"])
             self.assertIsNone(result["candidateBudget"]["totalDelta"])
-            with (output / "quantities.csv").open(encoding="utf-8", newline="") as stream:
+            quantities = output / "quantities.csv"
+            # The production CSV writer intentionally emits a UTF-8 BOM for CAD/office receivers.
+            self.assertTrue(quantities.read_bytes().startswith(codecs.BOM_UTF8))
+            with quantities.open(encoding="utf-8-sig", newline="") as stream:
                 rows = list(csv.DictReader(stream))
             by_role = {r["role"]: r for r in rows}
             self.assertEqual(len(rows), 3)
