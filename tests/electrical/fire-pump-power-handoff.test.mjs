@@ -52,3 +52,29 @@ test('wrong scene identity, missing duty and uncommanded safe state never pass',
 test('CSV has four explicit scene rows and missing power is never zero',()=>{
  const x=fixture();delete x.scenes[0].duty;const r=run(x),s=csv(r);check(s.split('\n').length===6);check(s.includes('"F1","synthetic-r1","blocked",false,,,,,'));check(!s.includes('undefined'));
 });
+
+
+const emergency=(s,availableContinuousW,availableEnergyWh)=>({basis:'full-event-constant-background-source-budget',sourceId:s.electrical.source.id,availableContinuousW,availableEnergyWh,additionalLossUpperBoundW:200,source:S,backgroundSource:S,lossSource:S});
+test('emergency source budget keeps whole-event simultaneous load and stated loss bounds separate',()=>{
+ const x=fixture(),original=run(x),p=x.scenes.map(reference);
+ x.scenes[0].emergencySupply=emergency(x.scenes[0],p[0].W+1400,p[0].Wh+50);
+ x.scenes[1].emergencySupply=emergency(x.scenes[1],p[1].W+999,1e6);
+ x.scenes[2].emergencySupply=emergency(x.scenes[2],p[2].W+1100,p[2].Wh+35);
+ const r=run(x);
+ for(let i=0;i<3;i++){const b=r.rows[i].emergencySupply;near(b.backgroundW,1000);near(b.lowerW,p[i].W+1000);near(b.upperW,p[i].W+1200);near(b.lowerWh,p[i].Wh+1000*120/3600);near(b.upperWh,p[i].Wh+1200*120/3600);near(r.rows[i].peakRunningW,original.rows[i].peakRunningW);}
+ check(r.rows[0].status==='pass-given-inputs');check(r.rows[1].status==='fail');check(r.rows[2].status==='requires-review');
+ check(r.rows[2].emergencySupply.eventEnergy==='requires-review');check(JSON.stringify(r.rows[3])===JSON.stringify(original.rows[3]));
+ check(csv(r).includes('eventEnergyUpperWh')&&csv(r).includes('not-requested'));check(!r.rows[0].emergencySupply.installedSourceVerified&&!r.rows[0].emergencySupply.startTransferChecked);
+});
+test('emergency budget does not certify mismatched sources, discounted loads or interrupted pump service',()=>{
+ const x=fixture(),a=run(x);for(const s of x.scenes.slice(0,3))s.emergencySupply=emergency(s,1e5,1e6);
+ x.scenes[0].emergencySupply.sourceId='different-source';
+ x.scenes[1].electrical.circuits[2].loads[0].coincidentFactor=.5;
+ x.scenes[2].duty.drawdown.durationS=3600;
+ const r=run(x);check(r.rows[0].status==='blocked'&&r.rows[0].emergencySupply===null);
+ check(r.rows[1].status==='blocked'&&r.rows[1].emergencySupply===null);
+ check(r.rows[2].status==='fail');check(r.rows[2].emergencySupply.lowerWh===null&&r.rows[2].emergencySupply.eventEnergy==='unknown');
+ check(JSON.stringify(r.rows[3])===JSON.stringify(a.rows[3]));
+ const y=fixture(),p=reference(y.scenes[0]);y.scenes[0].emergencySupply=emergency(y.scenes[0],1e5,p.Wh+30);
+ const z=run(y);check(z.rows[0].emergencySupply.eventEnergy==='fail'&&z.rows[0].status==='fail');
+});

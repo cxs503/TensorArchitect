@@ -15,6 +15,31 @@ function safeJSON(v,depth=0){
  }
  if(Array.isArray(v)&&Object.keys(v).length!==v.length)throw new TypeError('sparse input');
 }
+// A declared source-side bound is not a generator/UPS selection or installed-source proof.
+// Keep the known load-only lower bound distinct from the supplied loss/auxiliary upper bound.
+function emergencySourceBudget(s,duty,electrical){
+ const b=s.emergencySupply,keys=['basis','sourceId','availableContinuousW','availableEnergyWh','additionalLossUpperBoundW','source','backgroundSource','lossSource'];
+ if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).length!==keys.length||keys.some(k=>!Object.hasOwn(b,k))||
+    b.basis!=='full-event-constant-background-source-budget'||!id(b.sourceId)||
+    ![b.availableContinuousW,b.availableEnergyWh,b.additionalLossUpperBoundW].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e18)||
+    ![b.source,b.backgroundSource,b.lossSource].every(nonempty))throw new TypeError('explicit emergency source, constant background and additional loss bound required');
+ if(!electrical||electrical.input.source.id!==b.sourceId||!duty?.peak||!duty.energy)throw new TypeError('same-scene electrical source and numeric pump duty required');
+ const loads=electrical.input.circuits.flatMap(c=>c.loads);
+ if(loads.some(l=>l.coincidentFactor!==1))throw new TypeError('emergency budget requires explicit simultaneous constant loads, no coincidence discount');
+ const backgroundW=loads.filter(l=>l.id!==s.mapping.loadId).reduce((a,l)=>a+l.installedRealPowerW,0);
+ const pumpW=duty.peak.totalRunningW,pumpWh=duty.energy.totalRunningWh,durationS=duty.drawdown.input.durationS;
+ const lowerW=pumpW+backgroundW,upperW=lowerW+b.additionalLossUpperBoundW;
+ if(Math.abs(lowerW-electrical.results.source.realPowerW)>1e-9*Math.max(1,lowerW))throw new RangeError('distribution real-power boundary mismatch');
+ const fullDuration=duty.activeDurationS===durationS,lowerWh=fullDuration?pumpWh+backgroundW*durationS/3600:null,
+  upperWh=lowerWh===null?null:lowerWh+b.additionalLossUpperBoundW*durationS/3600;
+ const gate=(lo,hi,limit)=>lo===null?'unknown':lo>limit?'fail':hi<limit?'pass-given-inputs':'requires-review';
+ const continuousPower=gate(lowerW,upperW,b.availableContinuousW),eventEnergy=gate(lowerWh,upperWh,b.availableEnergyWh);
+ const status=[continuousPower,eventEnergy].includes('fail')?'fail':eventEnergy==='unknown'?'blocked':
+  [continuousPower,eventEnergy].includes('requires-review')?'requires-review':'pass-given-inputs';
+ return {basis:b.basis,sourceId:b.sourceId,source:b.source,backgroundSource:b.backgroundSource,lossSource:b.lossSource,durationS,activePumpDurationS:duty.activeDurationS,
+  backgroundW,pumpW,pumpWh,additionalLossUpperBoundW:b.additionalLossUpperBoundW,lowerW,upperW,lowerWh,upperWh,
+  availableContinuousW:b.availableContinuousW,availableEnergyWh:b.availableEnergyWh,continuousPower,eventEnergy,status,installedSourceVerified:false,startTransferChecked:false};
+}
 export function runFirePumpPowerHandoff(raw){
  safeJSON(raw);
  if(!raw||!id(raw.revisionId)||!Array.isArray(raw.scenes)||raw.scenes.length<1||raw.scenes.length>24)throw new TypeError('explicit revision and 1-24 scenes required');
@@ -45,17 +70,21 @@ export function runFirePumpPowerHandoff(raw){
     circuit=electrical.results.circuits.find(c=>c.id===m.circuitId)??null;
    }catch(e){mark('electrical',String(e.message));}
   }else if(validMapping)mark('electrical','verified numeric pump peak unavailable; no inferred load');
-  const statuses={pump:duty?.status??'unknown',control:command?.status??'unknown',electrical:electrical?.status??'unknown'};
-  const failed=statuses.pump==='fail'||statuses.control==='fail'||statuses.electrical==='requires-correction';
-  const complete=!!(duty?.peak&&command&&circuit)&&issues.length===0;
-  const status=failed?'fail':!complete?'blocked':statuses.pump==='pass-given-inputs'&&statuses.control==='pass-given-inputs'&&statuses.electrical==='calculated'?'pass-given-inputs':'requires-review';
-  return {id:s.id,revisionId:raw.revisionId,mapping:m??null,status,complete,statuses,issues,command,peakRunningW:duty?.peak?.totalRunningW??null,runningEnergyWh:duty?.energy?.totalRunningWh??null,circuitCurrentA:circuit?.currentA??null,circuitReceivingVoltageV:circuit?.receivingVoltageV??null,duty,control,electrical};
+  let emergencySupply=null;
+  const emergencyRequested=Object.hasOwn(s,'emergencySupply');
+  if(emergencyRequested){try{emergencySupply=emergencySourceBudget(s,duty,electrical);}catch(e){mark('emergency-source',String(e.message));}}
+  const statuses={pump:duty?.status??'unknown',control:command?.status??'unknown',electrical:electrical?.status??'unknown',...(emergencyRequested?{emergencySource:emergencySupply?.status??'unknown'}:{})};
+  const failed=statuses.pump==='fail'||statuses.control==='fail'||statuses.electrical==='requires-correction'||statuses.emergencySource==='fail';
+  const complete=!!(duty?.peak&&command&&circuit)&&issues.length===0&&(!emergencyRequested||emergencySupply&&emergencySupply.status!=='blocked');
+  const status=failed?'fail':!complete?'blocked':statuses.pump==='pass-given-inputs'&&statuses.control==='pass-given-inputs'&&statuses.electrical==='calculated'&&(!emergencyRequested||statuses.emergencySource==='pass-given-inputs')?'pass-given-inputs':'requires-review';
+  return {id:s.id,revisionId:raw.revisionId,mapping:m??null,status,complete,statuses,issues,command,peakRunningW:duty?.peak?.totalRunningW??null,runningEnergyWh:duty?.energy?.totalRunningWh??null,circuitCurrentA:circuit?.currentA??null,circuitReceivingVoltageV:circuit?.receivingVoltageV??null,duty,control,electrical,...(emergencyRequested?{emergencySupply}: {})};
  });
  return {revisionId:raw.revisionId,rows,coverage:{declared:rows.length,complete:rows.filter(r=>r.complete).length,passed:rows.filter(r=>r.status==='pass-given-inputs').length},status:rows.some(r=>r.status==='fail')?'fail':rows.some(r=>r.status==='blocked')?'blocked':rows.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',modelDigestVerified:false,feedbackVerified:false,startAndStandbyChecked:false,protectionCoordinationChecked:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent alternative scenes, no cross-scene sum.','Electrical load assumes requested steady running even if the command fails; no physical start or power-limited hydraulic coupling.','Explicit aggregate pump/auxiliary power factor, no manufacturer inference.','Revision label only, no BIM digest, actual feedback, fault calculation or professional acceptance.']};
 }
 export function firePumpPowerCSV(result){
- const keys=['id','revisionId','status','complete','peakRunningW','runningEnergyWh','circuitCurrentA','circuitReceivingVoltageV','pump','control','electrical','issues'];
+ const emergency=result.rows.some(r=>Object.hasOwn(r,'emergencySupply')),extra=['emergencySourceId','emergencyStatus','sourcePeakLowerW','sourcePeakUpperW','eventEnergyLowerWh','eventEnergyUpperWh','availableContinuousW','availableEnergyWh','backgroundSource','lossSource','sourceEvidence'];
+ const keys=['id','revisionId','status','complete','peakRunningW','runningEnergyWh','circuitCurrentA','circuitReceivingVoltageV','pump','control','electrical','issues',...(emergency?extra:[])];
  const csv=v=>{if(v===null||v===undefined)return '';if(typeof v==='number'||typeof v==='boolean')return String(v);
   let s=String(v);if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
- return [keys.join(','),...result.rows.map(r=>[r.id,r.revisionId,r.status,r.complete,r.peakRunningW,r.runningEnergyWh,r.circuitCurrentA,r.circuitReceivingVoltageV,r.statuses.pump,r.statuses.control,r.statuses.electrical,r.issues.map(x=>x.component+': '+x.reason).join('; ')].map(csv).join(','))].join('\n')+'\n';
+ return [keys.join(','),...result.rows.map(r=>[r.id,r.revisionId,r.status,r.complete,r.peakRunningW,r.runningEnergyWh,r.circuitCurrentA,r.circuitReceivingVoltageV,r.statuses.pump,r.statuses.control,r.statuses.electrical,r.issues.map(x=>x.component+': '+x.reason).join('; '),...(emergency?[r.emergencySupply?.sourceId,r.statuses.emergencySource??'not-requested',r.emergencySupply?.lowerW,r.emergencySupply?.upperW,r.emergencySupply?.lowerWh,r.emergencySupply?.upperWh,r.emergencySupply?.availableContinuousW,r.emergencySupply?.availableEnergyWh,r.emergencySupply?.backgroundSource,r.emergencySupply?.lossSource,r.emergencySupply?.source]:[])].map(csv).join(','))].join('\n')+'\n';
 }
