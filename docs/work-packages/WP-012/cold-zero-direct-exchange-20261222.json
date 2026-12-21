@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-22",
+  "scope": "Independent public synthetic two-level BIM only; sourced zero direct window exchange and radiant room duty; no actual project or installed/annual approval.",
+  "base": "25385e68fc418cac3c3bccf009858fd11340fccd",
+  "productionArchive": {
+    "runId": 50886555017,
+    "artifactId": 17476680762,
+    "zipSHA256": "1203dd65c15ce81395306d85c77067c738305f041865622538fd5a15a2e8f104",
+    "crc": "pass",
+    "baseBlobs": {
+      "room-natural-opening-service.js": "ad7071c17b32efc8027c142d72f4655836087608",
+      "room-opening-delivery.js": "e081650c8ab910b3a1170f60c062182850979f28",
+      "room-thermal-terminal-service.js": "648cbb3b93393d76490c46cc7dd7f142d0775cbc",
+      "psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "design-production.js": "d7bfb4ea85b0c32ebbf54de37db706f323c79e6b"
+    }
+  },
+  "sourceBlob": "54961d305e963ccd4c44dd40750915079506a969",
+  "testBlob": "cbbb5e29dd7b241c18cd08d65ce2af5162a748ba",
+  "testDeltaSHA256": "8c86b9171aa53e13ee5968cd599ca7cda1a4faa00a09b8454adbf951a7aa9cb4",
+  "runtime": "Node v22.16.0",
+  "command": "node --test --test-name-pattern='confirmed zero direct exchange preserves cold-weather radiant duty' tests/hvac/room-condition-batch.test.mjs",
+  "localExecution": "Native Node selected regression body with existing public fixture helpers and production modules recovered from fixed-main CI workbench. Full registered test file and exact-head CI not executed locally.",
+  "originalFailure": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "assertion": "Expected values to be strictly equal: actual 'blocked', expected 'candidate-direct-exchange'",
+    "code": "ERR_ASSERTION",
+    "cause": "Outdoor temperature -5 C was outside liquid-water psychrometric state validation before explicit zero mass transport could be evaluated."
+  },
+  "after": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "condition": {
+      "outdoorC": -5,
+      "indoorC": 25,
+      "outdoorRelativeHumidity": 0.7,
+      "pressurePa": 101325,
+      "windowOpeningFraction": 0,
+      "confirmedDirectDryAirKgS": 0,
+      "cpJKgK": 4180,
+      "waterSupplyC": 40,
+      "waterReturnC": 35,
+      "explicitLossW": 100
+    },
+    "initial": {
+      "windowWidthM": 2,
+      "windowHeightM": 1.5,
+      "roomDemandW": 765,
+      "waterRequiredKgS": 0.04138755980861244
+    },
+    "revised": {
+      "windowWidthM": 3,
+      "windowHeightM": 1.5,
+      "roomDemandW": 832.5,
+      "waterRequiredKgS": 0.04461722488038278
+    },
+    "reference": "Base UA = (78-3-2)*0.5 + 3*2 + 2*1.5 = 45.5 W/K. Demand = UA*30-600 = 765 W. Revised delta UA = 1.5*(2-0.5) = 2.25 W/K, demand = 832.5 W. Water m = (Q+100)/(4180*5). For explicitly confirmed zero dry air exchange, advective sensible, moisture and enthalpy transport are identically zero, not inferred from closing alone.",
+    "exchangeW": 0,
+    "moistureKgS": 0,
+    "energyResidualW": 0,
+    "moistureResidualKgS": 0,
+    "negativeCases": [
+      "unconfirmed exchange",
+      "unknown outdoor RH",
+      "stale witness width",
+      "stale period",
+      "positive mass flow at closed sash",
+      "positive mass flow with cold air outside model range"
+    ],
+    "staleRevisedWindowWitnessBlocked": true,
+    "oldReceiptRejected": true,
+    "unrelatedRoomUnchanged": true,
+    "archiveFilesHashChecked": 9,
+    "engineeringApproved": false
+  },
+  "limitations": [
+    "This does not validate positive subzero exchange or extend the psychrometric air-state model.",
+    "A closed window is not inferred to have zero infiltration; separate explicitly confirmed current exchange record still required, and all existing witness/RH/pressure checks retained.",
+    "No mechanical air credit, real geometry or device performance verification, hydraulic network, installed service or whole building/annual result."
+  ]
+}

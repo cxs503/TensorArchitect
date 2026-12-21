@@ -597,3 +597,40 @@ test('positive operable sash count requires nonzero geometric clear area indepen
   assert.deepEqual(result.rooms[1],valid.rooms[1]);await assert.rejects(verifyOpening(input,valid),/stale/);await verifyOpening(input,result);
  }
 });
+
+test('confirmed zero direct exchange preserves cold-weather radiant duty without extending psychrometrics',async()=>{
+ const x=await openingFixture();x.condition.outdoorC=-5;x.condition.conditionId='winter';x.rooms[0].envelope.components[4].irradianceWM2=0;thermalFixture(x,'radiant-heating');
+ const v=x.rooms[0].ventilation=naturalVentilationFixture();v.conditionId='winter';v.windows[0].operation.conditionId='winter';v.windows[0].operation.openingFraction=0;v.flow.conditionId='winter';
+ const base=await openingDelivery(x),baseline=base.rooms[0].thermalTerminal;
+ v.directExchange={confirmed:true,source:S,conditionId:v.conditionId,period:v.period,basis:'untreated-direct-room-exchange-not-in-other-loads',dryAirKgS:0,outdoorRelativeHumidity:.7,pressurePa:101325,indoorC:x.rooms[0].design.temperatureC,outdoorC:x.condition.outdoorC,indoorRelativeHumidity:x.rooms[0].design.relativeHumidity,windows:[{openingId:'L01-G',widthM:2,heightM:1.5,effectiveOpeningAreaM2:0}]};
+ const a=await openingDelivery(x),r=a.rooms[0],q=r.ventilation.directExchange,t=r.thermalTerminal;
+ assert.equal(q.status,'candidate-direct-exchange');assert.equal(r.ventilation.effectiveOpeningAreaM2,0);assert.equal(r.ventilation.naturalFlowM3S,0);
+ for(const k of ['dryAirKgS','sensibleW','moistureKgS','latentEnthalpyW','totalEnthalpyW','energyResidualW','moistureResidualKgS'])assert.equal(q[k],0,k);
+ near(t.sensibleDemandW,765);near(t.sensibleDemandW,baseline.sensibleDemandW);near(t.water.requiredMassFlowKgS,(765+100)/(4180*5));assert.equal(t.loadScope,'base-plus-explicit-direct-outdoor-exchange');assert.equal(t.status,'candidate-room-duty');assert.deepEqual(a.rooms[1],base.rooms[1]);
+ for(const mutate of [
+  z=>z.rooms[0].ventilation.directExchange.confirmed=false,
+  z=>z.rooms[0].ventilation.directExchange.outdoorRelativeHumidity=null,
+  z=>z.rooms[0].ventilation.directExchange.windows[0].widthM=3,
+  z=>z.rooms[0].ventilation.directExchange.period='stale',
+  z=>z.rooms[0].ventilation.directExchange.dryAirKgS=.05,
+  z=>{z.rooms[0].ventilation.windows[0].operation.openingFraction=.5;z.rooms[0].ventilation.directExchange.windows[0].effectiveOpeningAreaM2=.6;z.rooms[0].ventilation.directExchange.dryAirKgS=.05;}
+ ]){
+  const z=structuredClone(x);mutate(z);const b=await openingDelivery(z);
+  assert.equal(b.rooms[0].ventilation.directExchange.status,'blocked');assert.equal(b.rooms[0].ventilation.directExchange.sensibleW,null);assert.equal(b.rooms[0].thermalTerminal.sensibleDemandW,null);assert.deepEqual(b.rooms[1],a.rooms[1]);
+ }
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const next={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-cold-zero-revision'};
+ Object.assign(next.rooms[0].ventilation.windows[0].geometry,{widthM:3,clearAreaM2:1.8});
+ const stale=await openingDelivery(next);assert.equal(stale.rooms[0].ventilation.directExchange.status,'blocked');assert.equal(stale.rooms[0].thermalTerminal.sensibleDemandW,null);await assert.rejects(verifyOpening(next,a),/stale/);
+ next.rooms[0].ventilation.directExchange.windows[0].widthM=3;
+ const fresh=await openingDelivery(next),f=fresh.rooms[0];near(f.thermalTerminal.sensibleDemandW,832.5);near(f.thermalTerminal.water.requiredMassFlowKgS,(832.5+100)/(4180*5));assert.equal(f.ventilation.directExchange.sensibleW,0);assert.deepEqual(fresh.rooms[1],a.rooms[1]);await verifyOpening(next,fresh);
+ const raw=createDesignProduction({project:next.project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:next.project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=next.rooms.map(r=>r.spaceId);schedule.objectIds=next.project.bim.authoring.openings.map(o=>o.id);raw.tasks.push(schedule);
+ const work=normalizeDesignProduction(raw),{project:unused,...mechanical}=next;
+ const archive=await createProductionDelivery(work,{roomCoordination:{expectedWorkspaceSHA256:await hashJSON(work),scheduleTaskId:'schedule',mechanical}});
+ const file=name=>archive.files.find(f=>f.name==='room-coordination/'+name).content,report=JSON.parse(file('mechanical.json'));
+ near(report.rooms[0].thermalTerminal.sensibleDemandW,832.5);assert.equal(report.rooms[0].ventilation.directExchange.sensibleW,0);assert.ok(file('equipment.csv').includes('base-plus-explicit-direct-outdoor-exchange'));assert.ok(file('room-1/system.svg').includes('Direct outdoor exchange'));
+ const files=archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));for(const item of files)assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
+ assert.equal(archive.roomCoordination.engineeringApproved,false);
+ console.log('cold zero exchange',JSON.stringify({beforeDemandW:t.sensibleDemandW,afterDemandW:f.thermalTerminal.sensibleDemandW,beforeWaterKgS:t.water.requiredMassFlowKgS,afterWaterKgS:f.thermalTerminal.water.requiredMassFlowKgS,exchangeW:q.sensibleW,moistureKgS:q.moistureKgS,energyResidualW:q.energyResidualW,negativeCases:6,staleWindowBlocked:true,otherRoomUnchanged:true,archiveFiles:files.length}));
+});
