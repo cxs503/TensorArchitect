@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-012",
+  "base": "5dec522bb2530cf992975536aa19882d291cc514",
+  "previousHead": "53da50225f484c6cfb904bb3b60bb7533bcbff26",
+  "previousBlob": "d0ebe5970602dc014a04ac6a2e5c6e44e2c3c10b",
+  "claim": 7908409075,
+  "syntheticOnly": true,
+  "execution": "Exact fetched production function executed in V8; unused psychrometric import omitted, direct exchange not called. Full registered Node regression and root CI not run locally.",
+  "context": {
+    "windows": [
+      {
+        "openingId": "W",
+        "widthM": 1,
+        "heightM": 2
+      }
+    ],
+    "inventoryComplete": true,
+    "geometryConfirmed": true,
+    "conditionId": "C",
+    "period": "day",
+    "indoorC": 22,
+    "outdoorC": 12,
+    "minimumOutdoorM3S": 0.05,
+    "indoorRelativeHumidity": 0.5
+  },
+  "baseRequest": {
+    "confirmed": true,
+    "source": "independent synthetic fixture",
+    "conditionId": "C",
+    "period": "day",
+    "strategy": "natural",
+    "windows": [
+      {
+        "openingId": "W",
+        "geometry": {
+          "confirmed": true,
+          "source": "independent synthetic fixture",
+          "widthM": 1,
+          "heightM": 2,
+          "operableSashCount": 0,
+          "clearAreaM2": 0
+        }
+      }
+    ],
+    "flow": {
+      "confirmed": true,
+      "source": "independent synthetic fixture",
+      "conditionId": "C",
+      "period": "day",
+      "basis": "single-zone-wind-stack-screening",
+      "windSpeedMS": 1,
+      "windEffectiveness": 0.5,
+      "dischargeCoefficient": 0.6,
+      "neutralHeightM": 1
+    }
+  },
+  "results": [
+    {
+      "name": "no operation",
+      "operation": null,
+      "expected": 0,
+      "before": 0,
+      "after": 0,
+      "flow": 0,
+      "conflict": false,
+      "shortfall": 0.05
+    },
+    {
+      "name": "confirmed zero",
+      "operation": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day",
+        "openingFraction": 0
+      },
+      "expected": 0,
+      "before": 0,
+      "after": 0,
+      "flow": 0,
+      "conflict": false,
+      "shortfall": 0.05
+    },
+    {
+      "name": "confirmed positive",
+      "operation": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day",
+        "openingFraction": 0.5
+      },
+      "expected": null,
+      "before": 0,
+      "after": null,
+      "flow": null,
+      "conflict": true,
+      "shortfall": null
+    },
+    {
+      "name": "confirmed invalid",
+      "operation": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day",
+        "openingFraction": 1.2
+      },
+      "expected": null,
+      "before": 0,
+      "after": null,
+      "flow": null,
+      "conflict": true,
+      "shortfall": null
+    },
+    {
+      "name": "confirmed missing",
+      "operation": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day"
+      },
+      "expected": null,
+      "before": 0,
+      "after": null,
+      "flow": null,
+      "conflict": true,
+      "shortfall": null
+    },
+    {
+      "name": "stale positive",
+      "operation": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "OLD",
+        "period": "day",
+        "openingFraction": 0.5
+      },
+      "expected": 0,
+      "before": 0,
+      "after": 0,
+      "flow": 0,
+      "conflict": false,
+      "shortfall": 0.05
+    },
+    {
+      "name": "unconfirmed positive",
+      "operation": {
+        "confirmed": false,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day",
+        "openingFraction": 0.5
+      },
+      "expected": 0,
+      "before": 0,
+      "after": 0,
+      "flow": 0,
+      "conflict": false,
+      "shortfall": 0.05
+    }
+  ],
+  "positiveControl": {
+    "request": {
+      "confirmed": true,
+      "source": "independent synthetic fixture",
+      "conditionId": "C",
+      "period": "day",
+      "strategy": "natural",
+      "windows": [
+        {
+          "openingId": "W",
+          "geometry": {
+            "confirmed": true,
+            "source": "independent synthetic fixture",
+            "widthM": 1,
+            "heightM": 2,
+            "operableSashCount": 1,
+            "clearAreaM2": 1,
+            "openingLimitFraction": 0.5,
+            "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+          },
+          "operation": {
+            "confirmed": true,
+            "source": "independent synthetic fixture",
+            "conditionId": "C",
+            "period": "day",
+            "openingFraction": 0.4
+          }
+        }
+      ],
+      "flow": {
+        "confirmed": true,
+        "source": "independent synthetic fixture",
+        "conditionId": "C",
+        "period": "day",
+        "basis": "single-zone-wind-stack-screening",
+        "windSpeedMS": 1,
+        "windEffectiveness": 0.5,
+        "dischargeCoefficient": 0.6,
+        "neutralHeightM": 1
+      }
+    },
+    "effective": 0.4,
+    "flow": 0.27977908566922854,
+    "independentExpected": 0.27977908566922854,
+    "unchanged": true
+  },
+  "originalFailure": "Current sourced positive/invalid/missing fixed-sash operation was silently ignored and yielded effective area and natural flow zero.",
+  "reproduce": "node --test --test-name-pattern='current fixed sash operation conflict' tests/hvac/room-condition-batch.test.mjs",
+  "engineeringApproved": false
+}
