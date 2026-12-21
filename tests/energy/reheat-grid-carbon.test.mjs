@@ -110,3 +110,28 @@ fanCarbonTest('fleet entirely unknown subtotal is not a known zero; explicit off
  const p=await buildTerminalFanFleetCarbonPackage(x);
  fanAssert.equal((await verifyTerminalFanFleetCarbonPackage({input:x,files:p.files})).fileCount,4);
 });
+
+fanCarbonTest('fan ledger provenance revisions reject mixed single and fleet hourly delivery files',async t=>{
+ const cases=[
+  {x:fanCarbonFixture(2025),build:buildTerminalFanCarbonPackage,verify:verifyTerminalFanCarbonPackage,solve:accountTerminalFanGridCarbon,fleet:false},
+  {x:fleetFixture(2025),build:buildTerminalFanFleetCarbonPackage,verify:verifyTerminalFanFleetCarbonPackage,solve:accountTerminalFanFleetGridCarbon,fleet:true}
+ ];
+ for(const {x,build,verify,solve,fleet} of cases){
+  const a=await build(x),y=structuredClone(x);y.accounting.steps[0].carbonFactorSource+='; revised evidence';
+  const b=await build(y),sa=JSON.parse(a.files.find(f=>f.name==='summary.json').content),sb=JSON.parse(b.files.find(f=>f.name==='summary.json').content);
+  fanAssert.notEqual(a.manifest.inputSHA256,b.manifest.inputSHA256);fanAssert.deepEqual(sa.annualTotals,sb.annualTotals);
+  const k=85/9,kw=p=>{const q=2*p/(p/6+Math.sqrt((p/6)**2+4*k*p));return k*q**3/400;};
+  let fan=0,grid=0,carbon=0;for(let i=0;i<x.accounting.steps.length;i++){const s=x.accounting.steps[i],p=[.01,kw(30),kw(100)][i%3]+(fleet?kw(100):0),g=Math.max(13+p-s.pvGenerationKW,0);fan+=p;grid+=g;carbon+=g*s.gridCarbonKgCO2ePerKWh;}
+  fanNear(sa.annualTotals.fansElectricityKWh,fan);fanNear(sa.annualTotals.gridImportKWh,grid);fanNear(sa.annualTotals.operationalKgCO2e,carbon);
+  const result=await solve(y);fanNear(result.ledger.results.balances.electricityResidualKWh,0);fanNear(result.ledger.results.balances.photovoltaicResidualKWh,0);
+  const checks=[];
+  for(const f of a.files.filter(f=>f.name.endsWith('.csv'))){
+   const revised=b.files.find(v=>v.name===f.name),mixed=b.files.map(v=>v.name===f.name?f:v);let rejected=false;
+   try{await verify({input:y,files:mixed});}catch(e){if(!/differs from exact replay/.test(e.message))throw e;rejected=true;}
+   const lines=revised.content.trim().split('\r\n');checks.push({name:f.name,rejected,identical:f.content===revised.content,rows:lines.length-1});
+  }
+  t.diagnostic(JSON.stringify({fleet,hours:sa.accountedHours,fanKWh:sa.annualTotals.fansElectricityKWh,gridKWh:sa.annualTotals.gridImportKWh,carbonKgCO2e:sa.annualTotals.operationalKgCO2e,balances:result.ledger.results.balances,checks}));
+  for(const c of checks){fanAssert.equal(c.rejected,true,'mixed revision '+c.name+' must be rejected');const lines=b.files.find(f=>f.name===c.name).content.trim().split('\r\n');fanAssert.equal(c.rows,c.name==='hourly-fan-duty.csv'?17520:8760);fanAssert.ok(lines[0].endsWith('"inputSHA256"'));fanAssert.ok(lines.slice(1).every(l=>l.endsWith('"'+b.manifest.inputSHA256+'"')));}
+  fanAssert.equal((await verify({input:y,files:b.files})).fileCount,b.files.length);
+ }
+});
