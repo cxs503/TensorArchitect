@@ -2,12 +2,13 @@
  * No automatic mass assignment, spectrum or approval. SI.
  */
 import {checkJSON,plain,hashJSON,id,text} from '../production-data.js';
-import {reviewCoupledSpectrum} from './building-spectrum-review.js';
-import {solveMultiSurfaceModal} from './multi-surface-modal.js';
+import {reviewCoupledSpectrum,reviewCoupledSurfaceActions} from './building-spectrum-review.js';
+import {assembleMultiSurfaceModalSystem,solveMultiSurfaceModal} from './multi-surface-modal.js';
 
 export async function reviewBuildingModal(coupled,raw){
- const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview'],'building modal review');
+ const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview'],'building modal review');
  const fail=message=>{throw new RangeError(message);};
+ if(Object.hasOwn(p,'surfaceForceReview')&&!Object.hasOwn(p,'spectrumReview'))fail('Surface actions require current spectrum review');
  id(p.caseId,'modal combination ID');text(p.source,'modal review source',4000);
  if(!coupled||coupled.stageCalculated!==true||coupled.combinations?.format!=='tensorarchitect-multi-surface-load-combinations-result')fail('Current coupled calculation required for modal review');
  const c=structuredClone(checkJSON(coupled.combinations)),sha=await hashJSON(c);
@@ -26,7 +27,8 @@ export async function reviewBuildingModal(coupled,raw){
     result.sourceRevision!==c.sourceRevision||result.inputSHA256!==await hashJSON(requestModal))
    fail('Modal result does not match selected current case');
  const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,p.spectrumReview,request.model):null;
+ const surfaceForceReview=Object.hasOwn(p,'surfaceForceReview')?reviewCoupledSurfaceActions(result,spectrumReview,(await assembleMultiSurfaceModalSystem(requestModal)).s,p.surfaceForceReview):null;
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
-   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(spectrumReview?{spectrumReview}:{}),
+   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
