@@ -1741,3 +1741,48 @@ test('service opening screening, declared host and modeled clearance remain inde
   assert.deepEqual(actual.serviceOpeningReview,[]);
   assert.equal(actual.stage,'inventory');assert.equal(actual.wholeBuildingVerified,false);
 });
+
+import {reviewBuildingModal} from '../../dist/core/structural/building-modal-review.js';
+test('four-storey modal review uses freshly solved combination, independent mass scaling and rejects stale bindings',async()=>{
+ const make=async density=>{
+  const p=await fourStoreyRequest(3,1,1);
+  p.model.frame.materials[0].density=density;p.expectedModelSHA256=await hashJSON(p.model);
+  const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],
+    combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
+  const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
+  const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+  const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:6,
+    surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:density,source:src}))};
+  return {coupled,packet};
+ };
+ const a=await make(2500),b=await make(5000),r=await reviewBuildingModal(a.coupled,a.packet),s=await reviewBuildingModal(b.coupled,b.packet);
+ assert.equal(r.result.execution.freeDofs,108);
+ assert.deepEqual(r.result.mass.representedKg,[26000,20000,30000]);
+ assert.equal(r.result.modes.length,6);
+ for(const [i,m] of r.result.modes.entries())near(s.result.modes[i].frequencyHz,m.frequencyHz/Math.sqrt(2),1e-7);
+ assert.ok(r.result.execution.maxRelativeResidual<=1e-7);
+ assert.ok(r.result.execution.maxMassOrthogonalityError<=1e-8);
+ assert.equal(r.readyForConstruction,false);assert.equal(r.wholeBuildingVerified,false);
+ await assert.rejects(()=>reviewBuildingModal(b.coupled,a.packet),/Stale modal/);
+ await assert.rejects(()=>reviewBuildingModal(a.coupled,{...a.packet,caseId:'absent'}),/unique solved combination/);
+ await assert.rejects(()=>reviewBuildingModal(a.coupled,{...a.packet,surfaceMass:a.packet.surfaceMass.slice(1)}),/mass required/);
+ await assert.rejects(()=>reviewBuildingModal(null,a.packet),/Current coupled/);
+ const corrupted=structuredClone(a.coupled);corrupted.combinations.results[0].request.model.frame.materials[0].density*=2;
+ await assert.rejects(()=>reviewBuildingModal(corrupted,a.packet),/Stale modal/);
+});
+test('building review executes optional current-case modal calculation and retains seismic limitations',async()=>{
+ const f=await fourLevelBuilding(),packet=coupledBuildingPacket(f);
+ const initial=await buildBuildingReview(f.workspace,packet);
+ const c=initial.coupled.combinations.results[0];
+ const modalReview={caseId:c.id,expectedCombinationResultSHA256:initial.coupled.combinationResultSHA256,source:src,modeCount:4,
+   surfaceMass:[...c.request.model.plates,...c.request.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src}))};
+ const r=await buildBuildingReview(f.workspace,{...packet,modalReview});
+ assert.equal(r.calculationBook.modalReview.result.modelSHA256,c.request.expectedModelSHA256);
+ assert.equal(r.calculationBook.modalReview.result.sourceModelSHA256,r.project.sha256);
+ assert.equal(r.calculationBook.modalReview.result.modes.length,4);
+ assert.equal(r.calculationBook.modalReview.engineeringApproved,false);
+ assert.equal(r.wholeBuildingVerified,false);
+ assert.ok(r.missing.some(v=>v.needs.includes('stability-seismic-and-design-checks')));
+ assert.equal(r.coverage.unrepresentedLiveObjects,0);
+ assert.equal(initial.calculationBook.modalReview,undefined);
+});

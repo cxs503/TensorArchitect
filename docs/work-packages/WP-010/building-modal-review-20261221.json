@@ -1,0 +1,87 @@
+{
+  "format": "tensorarchitect-public-synthetic-validation",
+  "base": "ea054e74c054003bdead20214afb4c09959df50c",
+  "workPackage": "WP-010",
+  "scope": "Four-storey frame/plate/wall/footing explicit load combination and actual modal review; no building approval",
+  "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+  "execution": "Actual fixed-base production modules plus new review helper executed in isolated V8 with JSON clone, UTF-8 and SHA256 known-answer-checked adapters. Full native test and building review entry smoke pending CI.",
+  "result": {
+    "frequencyHz": [
+      1.4957995299232365,
+      1.5533217964554298,
+      8.12729211775917,
+      9.904746321916324,
+      13.422720120284536,
+      22.36903979721204
+    ],
+    "doubleDensityFrequencyHz": [
+      1.0576899909043707,
+      1.0983643756385044,
+      5.7468633691514865,
+      7.003713290159547,
+      9.491296419022307,
+      15.817299729240384
+    ],
+    "densityKgPerM3": [
+      2500,
+      5000
+    ],
+    "massScalingRelativeError": 2.220446049250313e-16,
+    "mass": {
+      "representedKg": [
+        26000,
+        20000,
+        30000
+      ],
+      "projectedKg": [
+        25291.218368148337,
+        19772.96574940089,
+        30000.000000000004
+      ],
+      "cumulativeKg": [
+        21733.49063514777,
+        19173.88176374072,
+        29994.856462776566
+      ],
+      "cumulativeRatio": [
+        0.8593295237416811,
+        0.969701864998258,
+        0.9998285487592188
+      ]
+    },
+    "execution": {
+      "freeDofs": 108,
+      "maxRelativeResidual": 2.97826381488884e-11,
+      "maxMassOrthogonalityError": 1.803822325882609e-11,
+      "massPartitionRelativeError": 0,
+      "massClosureRelativeError": 2.056962862925148e-14
+    },
+    "negativeCases": [
+      {
+        "name": "stale",
+        "error": "Stale modal combination result binding"
+      },
+      {
+        "name": "missing case",
+        "error": "Explicit unique solved combination required for modal review"
+      },
+      {
+        "name": "missing mass",
+        "error": "Explicit mass required for every surface"
+      },
+      {
+        "name": "no solve",
+        "error": "Current coupled calculation required for modal review"
+      },
+      {
+        "name": "corrupt",
+        "error": "Stale modal combination result binding"
+      }
+    ]
+  },
+  "limitations": [
+    "Small amplitude undeformed elastic tangent; positive static contact only, no geometric prestress or loss of contact under dynamic response.",
+    "Frame centerline inertia, plate bending only, wall in-plane only; no footing/soil inertia, nonstructural mass, in-plane plate inertia or wall out-of-plane inertia. Directional represented and projected masses are not total building mass.",
+    "No seismic spectrum, code compliance or construction approval."
+  ]
+}
