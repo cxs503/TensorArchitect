@@ -718,3 +718,141 @@ function runBuildingEnvelopeChecks(build,ok){
  return {nominalM2:a.nominalM2,lowerM2:a.lowerM2,upperM2:a.upperM2,actualTranslationMaximumM2:exact(.25),revisedM2:b.nominalM2,disjointM2:disjoint.nominalM2,unknownM2:unknown.nominalM2};
 }
 test('source envelope remains separate from physical supports with explicit frame and edge uncertainty',()=>runBuildingEnvelopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+
+function runMultiStoreyProjectionChecks(build,ok){
+  const levels=[{id:'B',buildingId:'S',elevation:-4,height:4},{id:'M',buildingId:'S',elevation:0,height:4},{id:'U',buildingId:'S',elevation:4,height:4},{id:'X',buildingId:'T',elevation:0,height:4}];
+  const column={objectId:'C',category:'column',levelId:'U',phase:'new',dependencySHA256:'c1',boundsM:{min:[0,0,4],max:[4,4,8]}};
+  const basement={objectId:'W',category:'wall',levelId:'B',phase:'new',dependencySHA256:'w1',boundsM:{min:[0,0,-4],max:[1,2,0]}};
+  const foreign={...basement,objectId:'F',levelId:'X',dependencySHA256:'f1'};
+  const frame=(id,levelId,elevationM,tag)=>({id,levelId,elevationM,sourceSHA256:tag.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'});
+  const fm=frame('FM','M',0,'a'),fb=frame('FB','B',-4,'d');
+  const fragment=(id,a,b,y)=>({id,source:'Synthetic public face '+id,startM:[a,y],endM:[b,y]});
+  const pair={id:'P',frameId:fm.id,sourceSHA256:fm.sourceSHA256,frameSHA256:fm.frameSHA256,axis:'X',
+    sideA:[fragment('p1',0,4,0)],sideB:[fragment('p2',0,1,1),fragment('p3',3,4,1)]};
+  const fill=(id,f,ringM)=>({id,pairId:null,frameId:f.id,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
+    nativeEntityId:'synthetic-'+id,validationSHA256:'c'.repeat(64),ringM});
+  const l=fill('L',fm,[[0,0],[4,0],[4,1],[1,1],[1,3],[0,3],[0,0]]);
+  const t=fill('T',fm,[[2,0],[3,0],[3,3],[2,3],[2,0]]);
+  const z=fill('Z',fb,[[0,0],[1,0],[1,2],[0,2],[0,0]]);
+  const packet={projectSHA256:'r1',diagnosticUpperIds:['C'],unmappedWallFaces:{projectSHA256:'r1',frames:[fm,fb],pairs:[pair],solidFills:[l,t,z],multiStoreyProjectionUpperIds:['C']}};
+  const run=(p=packet,o=[column,basement,foreign],ls=levels)=>build(ls,o,'r1',p);
+  const row=r=>r.rows[0], review=r=>row(r).sourceOnlyMultiStoreyProjection;
+  const base=run(),a=review(base),m=a.levels[0],b=a.levels[1];
+  let independentL=0,independentUnion=0,independentPairs=0;
+  for(let i=0;i<16;i++)for(let j=0;j<16;j++){const x=(i+.5)/4,y=(j+.5)/4,insideL=y<1||x<1&&y<3,insideT=x>2&&x<3&&y<3;
+    if(insideL)independentL+=1/16;if(insideL||insideT)independentUnion+=1/16;if(y<1&&(x<1||x>3))independentPairs+=1/16;}
+  ok(a.levels.map(q=>q.levelId).join(',')==='M,B'&&a.levelChainStatus==='ordered-lower-levels-reviewed','same building lower levels only');
+  ok(Math.abs(m.nativeFillKnownUnionM2-independentUnion)<1e-9&&independentUnion===8,'independent union of L and T fills');
+  ok(m.pairedFaceKnownUnionM2===independentPairs&&independentPairs===2,'interrupted paired faces kept separate');
+  ok(m.liveMemberInventoryStatus==='no-live-member'&&m.unmatchedPairIds[0]==='P','intermediate missing member');
+  ok(m.independentNativeFillIds.join(',')==='L,T'&&m.missingFillPairIds[0]==='P','independent fills not paired face confirmation');
+  ok(b.nativeFillKnownUnionM2===2&&b.pairedFaceKnownUnionM2===null&&b.liveMemberInventoryStatus==='geometry-candidate-present','basement witness does not bridge missing intermediate');
+  ok(m.sourceFrames[0].frameSHA256===fm.frameSHA256&&b.sourceFrames[0].sourceSHA256===fb.sourceSHA256&&b.relativeDepthM===8,'frame and elevation trace');
+  ok([a,m,b].every(q=>q.completeNativeSourceCoverageM2===null&&!q.nativeSourceCensusVerified&&!q.physicalTransferVerified&&!q.solverEligible),'unknown census and no physical approval');
+  const removed={...packet,unmappedWallFaces:{...packet.unmappedWallFaces,solidFills:[l,z]}};
+  const changed=run(removed),c=review(changed);
+  ok(Math.abs(c.levels[0].nativeFillKnownUnionM2-independentL)<1e-9&&independentL===6,'delete fill recomputes subset only');
+  ok(c.levels[0].pairedFaceKnownUnionM2===m.pairedFaceKnownUnionM2&&c.levels[0].liveMemberInventoryStatus===m.liveMemberInventoryStatus,'pair and model unchanged');
+  ok(JSON.stringify(c.levels[1])===JSON.stringify(b)&&row(changed).solverEligible===row(base).solverEligible&&!c.solverEligible,'unrelated basement and solver gate unchanged');
+  const absent=review(run({...packet,unmappedWallFaces:{...packet.unmappedWallFaces,solidFills:[]}}));
+  ok(absent.levels[0].nativeFillKnownUnionM2===null&&absent.levels[1].nativeFillKnownUnionM2===null,'missing source fills not zero');
+  const unknown=review(run(packet,[column,{...basement,boundsM:null},foreign]));
+  ok(unknown.levels[1].liveMemberInventoryStatus==='coverage-incomplete','unknown model bounds not disjoint');
+  const ambiguous=review(run(packet,undefined,[...levels,{id:'M2',buildingId:'S',elevation:0,height:4}]));
+  ok(!ambiguous.levels.length&&ambiguous.levelChainStatus==='ambiguous-level-order'&&ambiguous.unvisitedLowerLevelIds.includes('B'),'no leap across ambiguous intermediate');
+  const legacy=JSON.parse(JSON.stringify(packet));delete legacy.unmappedWallFaces.multiStoreyProjectionUpperIds;
+  const before=row(run(legacy)),after={...row(base)};delete after.sourceOnlyMultiStoreyProjection;
+  ok(JSON.stringify(before)===JSON.stringify(after),'legacy adjacent diagnostic identical');
+  const reject=p=>{try{run(p);return false}catch{return true}};
+  ok(reject({...packet,unmappedWallFaces:{...packet.unmappedWallFaces,multiStoreyProjectionUpperIds:['F']}}),'reject unrequested foreign selection');
+  ok(reject({...packet,unmappedWallFaces:{...packet.unmappedWallFaces,multiStoreyProjectionUpperIds:['C','C']}}),'reject duplicate selection');
+  ok(reject({...packet,unmappedWallFaces:{...packet.unmappedWallFaces,solidFills:[{...l,frameSHA256:'e'.repeat(64)},t,z]}}),'reject stale fill frame');
+  return {intermediateNativeFillM2:m.nativeFillKnownUnionM2,intermediatePairedFaceM2:m.pairedFaceKnownUnionM2,afterFillDeletionM2:c.levels[0].nativeFillKnownUnionM2,basementNativeFillM2:b.nativeFillKnownUnionM2,completeCoverageM2:null,solverEligible:false};
+}
+test('multi-storey source-only projection separates interrupted pairs and native fill across missing intermediate member',()=>runMultiStoreyProjectionChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runCurvedEnvelopeChecks(build,ok){
+ const levels=[{id:'L',buildingId:'B',elevation:-3,height:3},{id:'U',buildingId:'B',elevation:0,height:3}];
+ const column={objectId:'C',category:'column',levelId:'U',phase:'new',dependencySHA256:'c1',boundsM:{min:[0,0,0],max:[1,1,3]}};
+ const frame={id:'F',levelId:'L',elevationM:-3,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const arc={arcEdgeId:'arc-1',chordEdgeId:'line-2',centerM:[0,0],radiusM:1,startRad:0,sweepRad:Math.PI,segments:16,maxSagittaM:.005};
+ const registration={sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,validationSHA256:'d'.repeat(64),status:'confirmed',source:'Independent synthetic rigid registration'};
+ const e={id:'E',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-arc-outline',validationSHA256:'c'.repeat(64),ringM:null,circularSegment:arc,registration,localToGlobal:{cos:1,sin:0,translationM:[0,0],source:'Synthetic transform'},translationUncertaintyM:0};
+ const run=(v=e,o=column,rev='r1')=>build(levels,[o],rev,{projectSHA256:rev,diagnosticUpperIds:['C'],unmappedWallFaces:{projectSHA256:rev,frames:[frame],pairs:[],buildingEnvelopes:[v]}});
+ const check=r=>r.rows[0].columnContinuationReview.lowerSupportEvidence.buildingEnvelopeProjection.checks[0];
+ const a=check(run()),exact=Math.PI/4,poly=8*Math.sin(Math.PI/16)/2;
+ ok(Math.abs(a.nominalM2-poly)<1e-12,'independent clipped quarter segment polygon area');
+ ok(a.lowerM2<=exact&&a.upperM2>=exact,'analytic clipped circle lies inside bounds');
+ ok(Math.abs(a.curvedGeometry.capAreaM2-(Math.PI-16*Math.sin(Math.PI/16))/2)<1e-12,'independent cap area');
+ ok(a.curvedGeometry.sagittaM<=.005&&a.curvedGeometry.arcEdgeId==='arc-1'&&a.curvedGeometry.chordEdgeId==='line-2','explicit native edge and error');
+ ok(!a.solverEligible&&!a.physicalTransferVerified&&!a.nativeValidationReplay,'no structural support or native replay');
+ const fine=check(run({...e,circularSegment:{...arc,segments:32}}));
+ ok(fine.lowerM2>a.lowerM2&&fine.upperM2< a.upperM2&&fine.lowerM2<=exact&&fine.upperM2>=exact,'mesh refinement tightens bounds');
+ const rot=check(run({...e,localToGlobal:{...e.localToGlobal,cos:0,sin:1,translationM:[1,0]}}));
+ ok(rot.lowerM2<=exact&&rot.upperM2>=exact&&Math.abs(rot.nominalM2-poly)<1e-12,'rigid rotation and translation');
+ const half=check(run(e,{...column,dependencySHA256:'c2',boundsM:{min:[-1,0,0],max:[1,1,3]}},'r2'));
+ ok(half.lowerM2<=Math.PI/2&&half.upperM2>=Math.PI/2&&Math.abs(half.nominalM2-2*poly)<1e-12,'revised footprint full semicircle');
+ const uncertain=check(run({...e,translationUncertaintyM:null}));
+ ok(uncertain.nominalM2!==null&&uncertain.lowerM2===null&&uncertain.upperM2===null,'missing registration uncertainty not zero');
+ const unregistered=check(run({...e,registration:null}));
+ ok(unregistered.nominalM2===null&&unregistered.lowerM2===null&&unregistered.upperM2===null,'missing confirmed registration not projected');
+ const shifted=check(run({...e,translationUncertaintyM:.1}));
+ // Independent exact clipped area via midpoint integration of vertical slices
+ // for translated semicircle; one-dimensional quadrature error bounded by
+ // monotone upper/lower Riemann sums on each side of the centre.
+ for(const dx of [-.1,0,.1])for(const dy of [-.1,0,.1]){
+   let integral=0;const n=10000;
+   for(let i=0;i<n;i++){const x=(i+.5)/n,rad=1-(x-dx)**2;if(rad>0)integral+=Math.max(0,Math.min(1,dy+Math.sqrt(rad))-Math.max(0,dy))/n;}
+   ok(integral>=shifted.lowerM2-1e-4&&integral<=shifted.upperM2+1e-4,'translated analytic slice area bounds');
+ }
+ const reject=(v)=>{try{run(v);return false}catch{return true}};
+ ok(reject({...e,registration:{...registration,frameSHA256:'e'.repeat(64)}}),'wrong registration frame');
+ ok(reject({...e,registration:{...registration,status:'provisional'}}),'unconfirmed registration claim rejected');
+ ok(reject({...e,circularSegment:{...arc,maxSagittaM:.0001}}),'excess sagitta rejected');
+ ok(reject({...e,circularSegment:{...arc,chordEdgeId:arc.arcEdgeId}}),'duplicate edge rejected');
+ ok(reject({...e,circularSegment:{...arc,sweepRad:Math.PI*1.1}}),'unsupported major arc rejected');
+ ok(reject({...e,ringM:[[0,0],[1,0],[0,1],[0,0]]}),'mixed geometry rejected');
+ return {exactClippedM2:exact,nominalM2:a.nominalM2,lowerM2:a.lowerM2,upperM2:a.upperM2,sagittaM:a.curvedGeometry.sagittaM,capAreaM2:a.curvedGeometry.capAreaM2,fineLowerM2:fine.lowerM2,fineUpperM2:fine.upperM2,fullSemicircle:half.nominalM2,translationLowerM2:shifted.lowerM2,translationUpperM2:shifted.upperM2};
+}
+test('native circular segment envelope clipped area bounds and source registration',()=>runCurvedEnvelopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runDuplicateSourceCoverageChecks(build,ok){
+ const levels=[{id:'B',buildingId:'H',elevation:-2,height:2},{id:'M',buildingId:'H',elevation:0,height:2},{id:'U',buildingId:'H',elevation:2,height:2}];
+ const obj=(objectId,levelId,category,min,max)=>({objectId,levelId,category,phase:'new',dependencySHA256:'r-'+objectId,boundsM:{min,max}});
+ const upper=obj('U1','U','column',[0,0,2],[2,2,4]);
+ const wall=obj('W1','M','wall',[2-1e-10,0,0],[3,1,2]);
+ const frame={id:'F',levelId:'M',elevationM:0,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const fill=(id,ringM)=>({id,pairId:null,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-'+id,validationSHA256:'c'.repeat(64),ringM});
+ const l=[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,0]];
+ const reversed=[[1,1],[2,1],[2,0],[0,0],[0,2],[1,2],[1,1]];
+ const duplicates=Array.from({length:40},(_,i)=>fill('D'+i,i%2?reversed:l));
+ const small=fill('S',[[2-1e-10,1],[3,1],[3,2],[2-1e-10,2],[2-1e-10,1]]);
+ const disjoint=fill('Z',[[2,0],[3,0],[3,.5],[2,.5],[2,0]]);
+ const run=(fills,objects=[upper,wall],frames=[frame])=>build(levels,objects,'r1',{projectSHA256:'r1',diagnosticUpperIds:['U1'],unmappedWallFaces:{projectSHA256:'r1',frames,pairs:[],solidFills:fills,multiStoreyProjectionUpperIds:['U1']}});
+ const review=r=>r.rows[0].sourceOnlyMultiStoreyProjection;
+ const base=review(run([duplicates[0],small,disjoint])), dup=review(run([...duplicates,small,disjoint])),m=dup.levels[0],b=dup.levels[1],c=m.sourceCoverageReview;
+ const expected=3+1e-10; // three unit squares plus a disjoint narrow rectangular strip.
+ ok(Math.abs(m.nativeFillKnownUnionM2-expected)<1e-12,'independent area with 40 exact duplicates');
+ ok(m.nativeFillKnownUnionM2===base.levels[0].nativeFillKnownUnionM2,'duplicate count does not alter union');
+ ok(c.duplicateFillGroups.length===1&&c.duplicateFillGroups[0].length===40,'all duplicate provenance retained');
+ ok(new Set(c.duplicateFillGroups[0].map(x=>x.nativeEntityId)).size===40,'distinct source entities retained');
+ ok(m.nativeFillChecks.length===42,'all individual checks preserved');
+ ok(c.fillOverlapClasses.find(x=>x.fillId==='S').status==='numerical-near-zero','positive near-zero area separately classified');
+ ok(m.nativeFillChecks.find(x=>x.fillId==='S').intersectionM2>0,'near-zero raw value not clamped');
+ ok(c.fillOverlapClasses.find(x=>x.fillId==='Z').status==='computed-zero','edge contact computed zero');
+ ok(c.memberOverlapClasses[0].status==='numerical-near-zero','member near-zero distinct');
+ ok(c.coverageGaps.includes('no-member-overlap-above-reporting-threshold'),'near-zero does not close coverage gap');
+ ok(b.sourceCoverageReview.coverageGaps.includes('no-source-frame')&&b.sourceCoverageReview.coverageGaps.includes('no-live-member'),'missing basement sources and members explicit');
+ ok(b.nativeFillKnownUnionM2===null&&dup.coverageReview.gapLevelIds.join(',')==='M,B','unknown lower area and chain gaps');
+ ok(!dup.solverEligible&&!m.solverEligible&&!c.solverEligible&&!dup.coverageReview.solverEligible,'no physical authorization');
+ const change=review(run([duplicates[0],disjoint]));
+ ok(change.levels[0].nativeFillKnownUnionM2===3&&JSON.stringify(change.levels[1])===JSON.stringify(b),'isolated removal keeps basement unchanged');
+ const almost=fill('A',l.map(([x,y])=>[x+1e-9,y]));
+ const shifted=review(run([duplicates[0],almost]));
+ ok(shifted.levels[0].sourceCoverageReview.duplicateFillGroups.length===0,'near-coincident not deduplicated');
+ const missing=review(run([], [upper], []));
+ ok(missing.levels.every(x=>x.nativeFillKnownUnionM2===null&&x.sourceCoverageReview.coverageGaps.includes('no-source-frame')),'no source is unknown not zero');
+ return {duplicateCount:40,knownUnionM2:m.nativeFillKnownUnionM2,smallIntersectionM2:m.nativeFillChecks.find(x=>x.fillId==='S').intersectionM2,removedM2:change.levels[0].nativeFillKnownUnionM2,basementM2:b.nativeFillKnownUnionM2,gapLevels:dup.coverageReview.gapLevelIds};
+}
+test('multi-storey coincident source provenance, numerical sliver, incomplete census and revision isolation',()=>runDuplicateSourceCoverageChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));

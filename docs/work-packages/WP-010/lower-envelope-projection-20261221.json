@@ -33,5 +33,197 @@
   ],
   "limitations": [
     "No source census, uncertain rotation/scale, holes/curves, whole-building solve or engineering approval."
-  ]
+  ],
+  "multiStoreyProjectionFollowup": {
+    "date": "2026-12-21",
+    "fixedParent": "ae384e6cf538c1a13bede6d0ee062adbe5df5917",
+    "method": "Exact production source isolated V8 synchronous tests; native node and asynchronous coupled solver groups not run in this environment",
+    "oldFailure": "RangeError: Unknown or invalid witness fields",
+    "groups": 14,
+    "assertions": 266,
+    "skipped": 4,
+    "results": [
+      {
+        "name": "cross-level source face union and transfer declarations",
+        "result": {
+          "independentUnionM2": 5,
+          "individualAreasM2": [
+            3,
+            3
+          ],
+          "revisedUnionM2": 3
+        }
+      },
+      {
+        "name": "unmapped wall source frames, competing candidates and mapping isolation",
+        "result": {
+          "independentAreaM2": 3,
+          "sourceOnlyBeforeM2": 3,
+          "sourceOnlyAfterM2": 1,
+          "mappedAreaM2": 3,
+          "duplicateIncrementM2": 0
+        }
+      },
+      {
+        "name": "source wall full-pair mapping proposals and declared geometry reviews",
+        "result": {
+          "fullPairAreaM2": 4,
+          "partialFaceOverlapM2": 2,
+          "revisedPairAreaM2": 3
+        }
+      },
+      {
+        "name": "source wall projection: disjoint, unknown and missing partner are distinct",
+        "result": {
+          "independentOverlapM2": 4,
+          "translatedOverlapM2": 0,
+          "touchingOverlapM2": 0,
+          "unknownOverlapM2": null
+        }
+      },
+      {
+        "name": "column footprint spanning adjoining and competing source wall intervals",
+        "result": {
+          "adjacentM2": 1,
+          "overlapM2": 1,
+          "overlapNaiveSumM2": 1.25,
+          "gappedM2": 0.75,
+          "revisedM2": 0.75,
+          "checkedZeroM2": 0,
+          "unknownM2": null
+        }
+      },
+      {
+        "name": "source solid fill miter union independent of paired faces",
+        "result": {
+          "directM2": 0,
+          "fillM2": 1,
+          "partialKnownM2": 0.5,
+          "partialTotalM2": null,
+          "clippedM2": 0.5,
+          "overlapNaiveM2": 1.5,
+          "overlapUnionM2": 1,
+          "gridUnionM2": 1
+        }
+      },
+      {
+        "name": "missing lower bounds and same-lowest-level foundation audit",
+        "result": {
+          "knownOverlapM2": 1,
+          "revisionOverlapM2": 0.5,
+          "gapM": 1,
+          "disjointM2": 0,
+          "unknownM2": null,
+          "missingLowerIds": [
+            "W",
+            "F-missing"
+          ]
+        }
+      },
+      {
+        "name": "concave source fill, independent outline correlation, and unsupported evidence",
+        "result": {
+          "fillOnlyM2": 3,
+          "referenceGridM2": 3.0000000000019065,
+          "notchM2": 0,
+          "partialM2": 0.75,
+          "correlatedM2": 3
+        }
+      },
+      {
+        "name": "independent native fills and multiple fills per source pair",
+        "result": {
+          "independentUnionM2": 3,
+          "pairedUnionM2": 3,
+          "disjointKnownM2": 0,
+          "disjointFullM2": null,
+          "revisionM2": 1
+        }
+      },
+      {
+        "name": "explicit diagnostic scope retains full supplied source inventory and omitted objects",
+        "result": {
+          "eligible": 4,
+          "selected": 1,
+          "omitted": [
+            "W",
+            "B",
+            "C"
+          ],
+          "sourceFills": 2,
+          "areaM2": 1
+        }
+      },
+      {
+        "name": "lower column continuity separates live inventory, source wall area and declared transfer",
+        "result": {
+          "independentM2": 0.5,
+          "initialM2": 0.5,
+          "offsetM2": 0,
+          "unknownM2": null,
+          "unaffectedLevel": true,
+          "confirmedDeclarationSeparate": true
+        }
+      },
+      {
+        "name": "lower support evidence separates native projection, source strips, unknown and disjoint",
+        "result": {
+          "wallArea": 2,
+          "slabArea": 6,
+          "stripArea": 1,
+          "revisedStripArea": 0.5
+        }
+      },
+      {
+        "name": "source envelope remains separate from physical supports with explicit frame and edge uncertainty",
+        "result": {
+          "nominalM2": 0.125,
+          "lowerM2": 0,
+          "upperM2": 0.5625,
+          "actualTranslationMaximumM2": 0.375,
+          "revisedM2": 0,
+          "disjointM2": 0,
+          "unknownM2": null
+        }
+      },
+      {
+        "name": "multi-storey source-only projection separates interrupted pairs and native fill across missing intermediate member",
+        "result": {
+          "intermediateNativeFillM2": 8,
+          "intermediatePairedFaceM2": 2,
+          "afterFillDeletionM2": 6,
+          "basementNativeFillM2": 2,
+          "completeCoverageM2": null,
+          "solverEligible": false
+        }
+      }
+    ],
+    "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+    "limitations": "Source-only fixed upper footprint projections, no physical load path, no native source census/replay, no structural solver approval."
+  },
+  "circularSegmentFollowup": {
+    "date": "2026-12-21",
+    "fixedParent": "1477643835acda1de9a21ebeca56c0453a485557",
+    "oldFailure": "RangeError: Unknown or invalid witness fields",
+    "method": "Exact source isolated V8 synchronous regression; independent analytic clipped circle and translated vertical slice integration",
+    "assertions": 291,
+    "groups": 15,
+    "skipped": 4,
+    "results": {
+      "exactClippedM2": 0.7853981633974483,
+      "nominalM2": 0.7803612880645131,
+      "lowerM2": 0.7803612880645131,
+      "upperM2": 0.7904350387303837,
+      "sagittaM": 0.004815273327803114,
+      "capAreaM2": 0.010073750665870573,
+      "fineLowerM2": 0.7841371226364849,
+      "fineUpperM2": 0.7866592041584118,
+      "fullSemicircle": 1.560722576129026,
+      "translationLowerM2": 0.5543906025234588,
+      "translationUpperM2": 0.8899425817135979
+    },
+    "limitations": [
+      "Minor or semicircular segment with one closing chord only; no arbitrary arc chains, holes, uncertain rotation or scale; native edges and registration are declared evidence, not original CAD replay; no physical support or design approval; native CI required."
+    ]
+  }
 }

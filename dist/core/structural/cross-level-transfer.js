@@ -26,8 +26,8 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   // convex pieces, so clipping a concavity cannot bridge an exterior gap.
   const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
   const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
-  const closedRingPieces=ring=>{
-    list(ring,'Closed solid fill ring',17);
+  const closedRingPieces=(ring,maxVertices=17)=>{
+    list(ring,'Closed solid fill ring',maxVertices);
     for(const v of ring){if(!Array.isArray(v)||v.length!==2)fail('2D solid fill vertex required');v.forEach(x=>num(x,'Solid fill coordinate'));}
     if(ring.length<4||!eq(ring[0],ring.at(-1)))fail('Explicit closed fill ring required');
     const vs=ring.slice(0,-1),n=vs.length;
@@ -124,7 +124,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[], sourceFills=new Map(), sourceEnvelopes=new Map();
   const sourcePacket=packet?.unmappedWallFaces;
   if(sourcePacket!==undefined){
-    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills','buildingEnvelopes']);
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills','buildingEnvelopes','multiStoreyProjectionUpperIds']);
     if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
     const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
     for(const f of list(sourcePacket.frames,'Source frames',64)){
@@ -136,15 +136,45 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
     // A declared exterior outline is not a slab, foundation, or connection.
     for(const e of list(sourcePacket.buildingEnvelopes??[],'Building envelopes',64)){
-      fields(e,['id','frameId','sourceSHA256','frameSHA256','nativeEntityId','validationSHA256','ringM','localToGlobal','translationUncertaintyM']);
+      fields(e,['id','frameId','sourceSHA256','frameSHA256','nativeEntityId','validationSHA256','ringM','localToGlobal','translationUncertaintyM','circularSegment','registration']);
       const id=str(e.id,'Envelope ID'),frame=sourceFrames.get(e.frameId);
       if(sourceEnvelopes.has(id)||!frame||e.sourceSHA256!==frame.sourceSHA256||
          e.frameSHA256!==frame.frameSHA256||!digest(e.validationSHA256))fail('Invalid or stale building envelope');
       str(e.nativeEntityId,'Envelope native entity ID');
       const uncertainty=e.translationUncertaintyM;
       if(uncertainty!==null&&num(uncertainty,'Envelope translation uncertainty')<0)fail('Negative envelope uncertainty');
-      let piecesM=null;
-      if(e.ringM!==null)closedRingPieces(e.ringM);
+      let piecesM=null, localRing=e.ringM, curve=null, registrationConfirmed=false;
+      // Supported native curve subset: a minor or semicircular arc closed by
+      // one chord. The inscribed polygon is a subset of the exact segment.
+      // The sum of circular cap areas bounds any clipped-area deficit.
+      if(e.circularSegment!==undefined){
+        if(e.ringM!==null)fail('Mixed straight and curved envelope geometry');
+        const a=fields(e.circularSegment,['arcEdgeId','chordEdgeId','centerM','radiusM','startRad','sweepRad','segments','maxSagittaM']);
+        const arcEdgeId=str(a.arcEdgeId,'Native arc edge ID'),chordEdgeId=str(a.chordEdgeId,'Native chord edge ID');
+        if(arcEdgeId===chordEdgeId)fail('Duplicate native envelope edge');
+        const center=list(a.centerM,'Arc center',2);
+        if(center.length!==2)fail('2D arc center required');
+        center.forEach(x=>num(x,'Arc center coordinate'));
+        const radius=num(a.radiusM,'Arc radius'),start=num(a.startRad,'Arc start'),sweep=num(a.sweepRad,'Arc sweep'),n=num(a.segments,'Arc tessellation count'),limit=num(a.maxSagittaM,'Arc sagitta limit');
+        if(radius<=0||Math.abs(start)>2*Math.PI||Math.abs(sweep)<1e-4||Math.abs(sweep)>Math.PI||!Number.isInteger(n)||n<2||n>64||limit<=0)fail('Unsupported circular segment');
+        const step=Math.abs(sweep)/n,sagitta=2*radius*Math.sin(step/4)**2;
+        // Stable cap formula: theta-sin(theta) via series near zero.
+        const x=step, deficit=x<.01?x**3*(1/6-x*x/120+x**4/5040):x-Math.sin(x);
+        const capAreaM2=n*radius*radius*deficit/2;
+        if(!Number.isFinite(sagitta)||!Number.isFinite(capAreaM2)||sagitta>limit||capAreaM2<=0)fail('Arc tessellation exceeds error limit');
+        localRing=Array.from({length:n+1},(_,i)=>[center[0]+radius*Math.cos(start+sweep*i/n),center[1]+radius*Math.sin(start+sweep*i/n)]);
+        localRing.push(localRing[0]);
+        closedRingPieces(localRing,66);
+        curve={arcEdgeId,chordEdgeId,radiusM:radius,segments:n,sweepRad:sweep,sagittaM:sagitta,capAreaM2,method:'inscribed-circular-segment'};
+        if(e.registration!==undefined&&e.registration!==null){
+          const g=fields(e.registration,['sourceSHA256','frameSHA256','validationSHA256','status','source']);
+          if(g.sourceSHA256!==e.sourceSHA256||g.frameSHA256!==e.frameSHA256||!digest(g.validationSHA256)||g.status!=='confirmed')fail('Invalid or stale curved envelope registration');
+          str(g.source,'Curved envelope registration source');registrationConfirmed=true;
+        }
+      }else{
+        if(e.registration!==undefined)fail('Unexpected curved envelope registration');
+        if(localRing!==null)closedRingPieces(localRing);
+      }
       if(e.localToGlobal!==null){
         const tr=fields(e.localToGlobal,['cos','sin','translationM','source']);
         const c=num(tr.cos,'Envelope rotation cosine'),q=num(tr.sin,'Envelope rotation sine');
@@ -152,9 +182,9 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         const v=list(tr.translationM,'Envelope translation',2);
         if(v.length!==2)fail('2D envelope translation required');
         v.forEach(x=>num(x,'Envelope translation coordinate'));str(tr.source,'Envelope transform source');
-        if(e.ringM!==null)piecesM=closedRingPieces(e.ringM.map(([x,y])=>[c*x-q*y+v[0],q*x+c*y+v[1]]));
+        if(localRing!==null&&(!curve||registrationConfirmed))piecesM=closedRingPieces(localRing.map(([x,y])=>[c*x-q*y+v[0],q*x+c*y+v[1]]),curve?66:17);
       }
-      sourceEnvelopes.set(id,{...e,levelId:frame.levelId,elevationM:frame.elevationM,piecesM});
+      sourceEnvelopes.set(id,{...e,levelId:frame.levelId,elevationM:frame.elevationM,piecesM,curve,registrationConfirmed});
     }
     const ids=new Set();
     for(const p of list(sourcePacket.pairs,'Source pairs',64)){
@@ -326,6 +356,22 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
     return Number.isFinite(total)?total:null;
   };
+  // Exact coordinate identity only, independent of vertex order and winding.
+  // Do not snap near-coincident sources or discard their native provenance.
+  const ringKey=ring=>{
+    const v=ring.slice(0,-1);
+    let first=0;
+    for(let i=1;i<v.length;i++)if(v[i][0]<v[first][0]||v[i][0]===v[first][0]&&v[i][1]<v[first][1])first=i;
+    const ordered=step=>JSON.stringify(v.map((_,i)=>v[(first+step*i+v.length)%v.length]));
+    const a=ordered(1),b=ordered(-1);return a<b?a:b;
+  };
+  const coincidentGroups=(items,key,provenance)=>{
+    const groups=new Map();
+    for(const item of items){const k=key(item);if(k===null)continue;const g=groups.get(k)??[];g.push(provenance(item));groups.set(k,g);}
+    return [...groups.values()].filter(g=>g.length>1);
+  };
+  const nearZeroAreaM2=1e-8; // Numerical reporting threshold only, not a structural tolerance.
+  const overlapClass=a=>a===null?'unknown':a===0?'computed-zero':a<=nearZeroAreaM2?'numerical-near-zero':'positive-above-reporting-threshold';
   const fillRow=(lowerLevel,upperRects)=>{
     const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id);
     const fills=[...sourceFills.values()].filter(f=>f.levelId===lowerLevel?.id),checks=[],pieces=[],unsupported=[];
@@ -335,6 +381,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     // Coverage of supplied evidence never establishes completeness of native source.
     // Preserve the legacy paired-only projected result for existing consumers.
     let incomplete=false;
+    const projectedByRing=new Map();
     for(const f of fills){
       if(f.geometryKind!=='linear-single-loop'){
         if(f.pairId!==null&&!unsupported.includes(f.pairId))unsupported.push(f.pairId);
@@ -344,14 +391,20 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
           outlineCorrelation:null,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
         continue;
       }
-      const parts=[];
-      for(const u of upperRects)for(const ring of f.piecesM){
-        if(--fillBudget<0||pieces.length+parts.length>=128){incomplete=true;break;}
-        const q=clipPolygon(ring,u);if(q)parts.push(q);
+      const key=ringKey(f.ringM),prior=projectedByRing.get(key);
+      let parts,a;
+      if(prior){({parts,a}=prior);}
+      else{
+        parts=[];
+        for(const u of upperRects)for(const ring of f.piecesM){
+          if(--fillBudget<0||pieces.length+parts.length>=128){incomplete=true;break;}
+          const q=clipPolygon(ring,u);if(q)parts.push(q);
+        }
+        a=upperRects.length&&!incomplete?polyUnion(parts):null;
+        if(a===null&&upperRects.length)incomplete=true;
+        projectedByRing.set(key,{parts,a});
+        pieces.push(...parts);
       }
-      const a=upperRects.length&&!incomplete?polyUnion(parts):null;
-      if(a===null&&upperRects.length)incomplete=true;
-      pieces.push(...parts);
       checks.push({pairId:f.pairId,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
         validationSHA256:f.validationSHA256,geometryKind:f.geometryKind,evidenceStatus:a===null?'unavailable':a===0?'checked-disjoint':f.outlineCorrelation?'outline-correlated':'fill-only',outlineCorrelation:f.outlineCorrelation,intersectionM2:a,clippedPolygonsM:a===null?null:parts,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
     }
@@ -602,11 +655,15 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
             }
           }
         }
+        // Registration and translation uncertainty are separate from arc
+        // polygonization. An inscribed nominal area is NOT the exact curved area.
+        if(e.curve&&upperM2!==null)upperM2=Math.min(unionArea(upperRects),upperM2+e.curve.capAreaM2);
         envelopeChecks.push({id:e.id,levelId:e.levelId,elevationM:e.elevationM,frameId:e.frameId,
           sourceSHA256:e.sourceSHA256,frameSHA256:e.frameSHA256,nativeEntityId:e.nativeEntityId,
           validationSHA256:e.validationSHA256,localToGlobal:e.localToGlobal,translationUncertaintyM:u,
+          ...(e.curve?{curvedGeometry:{...e.curve,registrationConfirmed:e.registrationConfirmed,registration:e.registration??null,nominalIsInscribedApproximation:true}}:{}),
           nominalM2,lowerM2,upperM2,
-          nominalStatus:nominalM2===null?'unknown':nominalM2>0?'overlap-geometry-only':'checked-disjoint',
+          nominalStatus:nominalM2===null?'unknown':nominalM2>0?'overlap-geometry-only':e.curve?'inscribed-projection-disjoint':'checked-disjoint',
           uncertaintyStatus:lowerM2===null||upperM2===null?'unknown':upperM2===0?'bounded-disjoint':lowerM2>0?'bounded-positive-overlap':'edge-uncertain',
           sourceOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
       }
@@ -634,6 +691,79 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         expectedLowerColumnVerified:false,physicalTransferVerified:false,solverEligible:false};
     }
     result.push(row);
+  }
+  // Opt-in source-only diagnostic. Project the same reference footprint at
+  // each ordered lower plane; no inferred load path or skipped ambiguous level.
+  // Run after legacy rows with independent bounded diagnostic budgets.
+  if(sourcePacket?.multiStoreyProjectionUpperIds!==undefined){
+    const ids=list(sourcePacket.multiStoreyProjectionUpperIds,'Multi-storey projection upper IDs',64);
+    if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!requested.has(id)))fail('Invalid multi-storey projection selection');
+    sourceChecks=0;fillBudget=250000;
+    let inventoryBudget=250000;
+    for(const id of ids){
+      const upper=map.get(id),row=result.find(q=>q.upperId===id),level=lm.get(upper.levelId),b=rect(upper),fp=footprints.get(id);
+      const upperRects=fp?.rectanglesM??(b&&area(b)>0?[b]:[]);
+      const lowerRows=[];let cursor=level;
+      while(previous.has(cursor.id)){
+        const lower=previous.get(cursor.id),below=byLevel.get(lower.id)??[];
+        const source=sourceRow(lower,upperRects,below),fill=fillRow(lower,upperRects);
+        const objects=below.filter(o=>['column','beam','wall','slab','foundation'].includes(o.category)&&!(o.category==='slab'&&o.source==='base'));
+        const checks=[];let truncated=false;
+        for(const o of objects){
+          if(--inventoryBudget<0){truncated=true;break;}
+          const bounds=rect(o),pieces=[];
+          for(const u of upperRects){
+            if(--inventoryBudget<0){truncated=true;break;}
+            const p=bounds&&clip(bounds,u);if(p)pieces.push(p);
+          }
+          const intersectionM2=!truncated&&bounds&&upperRects.length?unionArea(pieces):null;
+          checks.push({objectId:o.objectId,category:o.category,dependencySHA256:o.dependencySHA256??null,analysisId:o.analysisId??null,
+            boundsIntersectionM2:intersectionM2,status:intersectionM2===null?'unknown':intersectionM2>0?'overlap-geometry-only':'checked-disjoint'});
+          if(truncated)break;
+        }
+        const unknown=truncated||checks.some(c=>c.boundsIntersectionM2===null);
+        const inventoryStatus=!objects.length?'no-live-member':unknown?'coverage-incomplete':
+          checks.some(c=>c.boundsIntersectionM2>0)?'geometry-candidate-present':'checked-disjoint';
+        const frames=[...sourceFrames.values()].filter(f=>f.levelId===lower.id);
+        const levelFills=[...sourceFills.values()].filter(f=>f.levelId===lower.id&&f.geometryKind==='linear-single-loop');
+        const levelPairs=sourcePairs.filter(p=>p.levelId===lower.id&&p.pairedStripsM.length);
+        const duplicateFillGroups=coincidentGroups(levelFills,f=>ringKey(f.ringM),f=>({fillId:f.id,frameId:f.frameId,nativeEntityId:f.nativeEntityId,pairId:f.pairId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,validationSHA256:f.validationSHA256}));
+        const duplicatePairGroups=coincidentGroups(levelPairs,p=>JSON.stringify([...new Set(p.pairedStripsM.map(r=>JSON.stringify(r)))].sort()),p=>({pairId:p.id,frameId:p.frameId,sourceSHA256:p.sourceSHA256,frameSHA256:p.frameSHA256}));
+        const coverageGaps=[];
+        if(!frames.length)coverageGaps.push('no-source-frame');
+        if(!source.sourceWallProjectionChecks.length)coverageGaps.push('no-paired-face-evidence');
+        if(!fill.sourceSolidFillChecks.length)coverageGaps.push('no-native-fill-evidence');
+        if(source.sourceWallCoverageIncomplete||fill.sourceSolidFillCoverageIncomplete||fill.sourceSolidFillSuppliedStatus==='incomplete')coverageGaps.push('source-subset-incomplete');
+        if(!objects.length)coverageGaps.push('no-live-member');
+        else if(unknown)coverageGaps.push('member-geometry-incomplete');
+        else if(!checks.some(c=>overlapClass(c.boundsIntersectionM2)==='positive-above-reporting-threshold'))coverageGaps.push('no-member-overlap-above-reporting-threshold');
+        lowerRows.push({levelId:lower.id,elevationM:lower.elevation,relativeDepthM:level.elevation-lower.elevation,
+          sourceCoverageReview:{coverageGaps,nativeCensusStatus:'unverified',duplicateFillGroups,duplicatePairGroups,
+            nearZeroAreaM2,pairedFaceUnionClass:overlapClass(source.sourceWallProjectedUnionM2),nativeFillUnionClass:overlapClass(fill.sourceSolidFillKnownUnionM2),
+            fillOverlapClasses:fill.sourceSolidFillChecks.map(c=>({fillId:c.fillId,status:overlapClass(c.intersectionM2)})),
+            pairedFaceOverlapClasses:source.sourceWallProjectionChecks.map(c=>({pairId:c.pairId,status:overlapClass(c.intersectionM2)})),
+            memberOverlapClasses:checks.map(c=>({objectId:c.objectId,status:overlapClass(c.boundsIntersectionM2)})),
+            numericalClassificationOnly:true,physicalTransferVerified:false,solverEligible:false},
+          adjacentToUpper:lowerRows.length===0,sourceFrames:[...sourceFrames.values()].filter(f=>f.levelId===lower.id),
+          pairedFaceKnownUnionM2:source.sourceWallProjectedUnionM2,pairedFaceStatus:source.sourceWallProjectionStatus,
+          pairedFaceChecks:source.sourceWallProjectionChecks,unmatchedPairIds:source.sourceWallCandidates.filter(c=>c.status==='missing-current-wall-object').map(c=>c.pairId),
+          nativeFillKnownUnionM2:fill.sourceSolidFillKnownUnionM2,nativeFillSuppliedStatus:fill.sourceSolidFillSuppliedStatus,
+          independentNativeFillIds:fill.sourceSolidFillIndependentIds,missingFillPairIds:fill.sourceSolidFillMissingPairIds,
+          unsupportedFillIds:fill.sourceSolidFillUnsupportedIds,nativeFillChecks:fill.sourceSolidFillChecks,
+          liveMemberInventoryCount:objects.length,liveMemberChecks:checks,liveMemberInventoryStatus:inventoryStatus,
+          completeNativeSourceCoverageM2:null,nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false});
+        cursor=lower;
+      }
+      const unvisited=(ordered.get(level.buildingId)??[]).filter(l=>l.elevation<level.elevation&&!lowerRows.some(q=>q.levelId===l.id));
+      const ambiguous=(ordered.get(level.buildingId)??[]).filter(l=>l.elevation===level.elevation).length!==1;
+      row.sourceOnlyMultiStoreyProjection={upperId:id,upperDependencySHA256:upper.dependencySHA256??null,
+        upperFootprintBasis:row.upperFootprintBasis,upperFootprintSource:row.upperFootprintSource,upperReferenceAreaM2:upperRects.length?unionArea(upperRects):null,
+        levels:lowerRows,unvisitedLowerLevelIds:unvisited.map(l=>l.id),levelChainStatus:ambiguous||unvisited.length?'ambiguous-level-order':lowerRows.length?'ordered-lower-levels-reviewed':'no-lower-level',
+        coverageReview:{status:ambiguous||unvisited.length||lowerRows.some(q=>q.sourceCoverageReview.coverageGaps.length)?'known-gaps':'native-census-unverified',
+          gapLevelIds:lowerRows.filter(q=>q.sourceCoverageReview.coverageGaps.length).map(q=>q.levelId),
+          unvisitedLowerLevelIds:unvisited.map(l=>l.id),nativeCensusVerified:false,physicalTransferVerified:false,solverEligible:false},
+        completeNativeSourceCoverageM2:null,nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false};
+    }
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
     diagnosticScope,rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:omittedUpperIds.length>0||result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-22",
+  "claim": "7921796810",
+  "fixedParent": "a12df0a5d1bf3785acb4c3cab5056aa287ff5b54",
+  "observedMain": "859eea86a2628fb50563aadddffcb0869311b2fd",
+  "method": "isolated V8 synchronous test callbacks against exact fetched production source; independent rectangular analytic area",
+  "oldFailure": "Error: multi-storey coincident source provenance, numerical sliver, incomplete census and revision isolation: independent area with 40 exact duplicates",
+  "result": {
+    "count": 307,
+    "groups": 16,
+    "skipped": 4,
+    "results": [
+      {
+        "name": "multi-storey coincident source provenance, numerical sliver, incomplete census and revision isolation",
+        "result": {
+          "duplicateCount": 40,
+          "knownUnionM2": 3.0000000001,
+          "smallIntersectionM2": 1.000000082740371e-10,
+          "removedM2": 3,
+          "basementM2": null,
+          "gapLevels": [
+            "M",
+            "B"
+          ]
+        }
+      }
+    ]
+  },
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "limitations": [
+    "native CI pending; async tests not executed here",
+    "exact equal rings only; no snapping or general topological equivalence",
+    "1e-8 m2 numerical reporting threshold, not design tolerance or certified floating-point error bound",
+    "native source census unverified, no physical support or load/solver approval"
+  ]
+}
