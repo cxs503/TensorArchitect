@@ -1,0 +1,188 @@
+{
+  "schema": "tensorarchitect.engineering-evidence/1",
+  "date": "2026-12-21",
+  "base": "5dec522bb2530cf992975536aa19882d291cc514",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "syntheticOnly": true,
+  "baselineBlob": "41a72cc7296bc2199a1684c2a930429f38d99c7c",
+  "testBaselineBlob": "79c8641f87e100f4879b2a9118edf0dfe9d02527",
+  "execution": "Exact production modules executed in isolated V8; only ESM import/export adapted. No substitute solver. Full Node room delivery regression added but not executed in this runtime; exact CI required. Git DNS failed.",
+  "before": {
+    "areaM2": 0.4,
+    "flowM3S": 0.21110658068827223,
+    "missing": [
+      "openingLimitFraction",
+      "effectiveOpeningMethod"
+    ]
+  },
+  "after": [
+    {
+      "name": "legacy missing limit and method",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-invalid-opening-limit",
+        "missing-or-unsupported-effective-opening-method"
+      ]
+    },
+    {
+      "name": "missing limit",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-invalid-opening-limit"
+      ]
+    },
+    {
+      "name": "missing method",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-unsupported-effective-opening-method"
+      ]
+    },
+    {
+      "name": "unsupported method",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-unsupported-effective-opening-method"
+      ]
+    },
+    {
+      "name": "over limit",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "opening-fraction-exceeds-confirmed-limit"
+      ]
+    },
+    {
+      "name": "confirmed",
+      "areaM2": 0.4,
+      "flowM3S": 0.21110658068827223,
+      "reference": 0.21110658068827223,
+      "issues": []
+    },
+    {
+      "name": "closed",
+      "areaM2": 0,
+      "flowM3S": 0,
+      "reference": 0,
+      "issues": []
+    },
+    {
+      "name": "fixed",
+      "areaM2": 0,
+      "flowM3S": 0,
+      "reference": 0,
+      "issues": []
+    },
+    {
+      "name": "stale condition",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-unconfirmed-opening-fraction"
+      ]
+    },
+    {
+      "name": "width change",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "stale-opening-dimensions"
+      ]
+    },
+    {
+      "name": "reconfirmed width but no method",
+      "areaM2": null,
+      "flowM3S": null,
+      "reference": null,
+      "issues": [
+        "missing-or-unsupported-effective-opening-method"
+      ]
+    }
+  ],
+  "inputs": {
+    "context": {
+      "windows": [
+        {
+          "openingId": "W-A",
+          "widthM": 1.6,
+          "heightM": 1.25
+        }
+      ],
+      "inventoryComplete": true,
+      "geometryConfirmed": true,
+      "conditionId": "case",
+      "period": "steady",
+      "indoorC": 24,
+      "outdoorC": 32,
+      "minimumOutdoorM3S": 0.08,
+      "indoorRelativeHumidity": 0.5
+    },
+    "request": {
+      "confirmed": true,
+      "source": "Independent public synthetic fixture",
+      "conditionId": "case",
+      "period": "steady",
+      "strategy": "mixed",
+      "windows": [
+        {
+          "openingId": "W-A",
+          "geometry": {
+            "confirmed": true,
+            "source": "Independent public synthetic fixture",
+            "widthM": 1.6,
+            "heightM": 1.25,
+            "operableSashCount": 1,
+            "clearAreaM2": 0.8,
+            "openingLimitFraction": 0.65,
+            "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+          },
+          "operation": {
+            "confirmed": true,
+            "source": "Independent public synthetic fixture",
+            "conditionId": "case",
+            "period": "steady",
+            "openingFraction": 0.5
+          }
+        }
+      ],
+      "flow": {
+        "confirmed": true,
+        "source": "Independent public synthetic fixture",
+        "conditionId": "case",
+        "period": "steady",
+        "basis": "single-zone-wind-stack-screening",
+        "windSpeedMS": 1.5,
+        "windEffectiveness": 0.3,
+        "dischargeCoefficient": 0.6,
+        "neutralHeightM": 0.4
+      }
+    }
+  },
+  "commands": [
+    "node --test tests/hvac/room-condition-batch.test.mjs"
+  ],
+  "limitations": [
+    "Only explicit effective free-area fraction, not inferred angle, travel or cross ventilation.",
+    "No actual engineering acceptance or mechanical credit; shared registration remains integration owner."
+  ]
+}

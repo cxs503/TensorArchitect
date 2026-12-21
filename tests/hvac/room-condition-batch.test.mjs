@@ -255,7 +255,7 @@ test('source revision and opening dimensions govern batch replay and coordinatio
 
 function naturalVentilationFixture(){
  const basis={confirmed:true,source:S},condition={conditionId:'summer',period:'12:00-13:00 local'};
- return {...basis,...condition,strategy:'natural',windows:[{openingId:'L01-G',geometry:{...basis,widthM:2,heightM:1.5,operableSashCount:2,clearAreaM2:1.2},operation:{...basis,...condition,openingFraction:.5}}],flow:{...basis,...condition,basis:'single-zone-wind-stack-screening',windSpeedMS:1.2,windEffectiveness:.4,dischargeCoefficient:.6,neutralHeightM:.5}};
+ return {...basis,...condition,strategy:'natural',windows:[{openingId:'L01-G',geometry:{...basis,widthM:2,heightM:1.5,operableSashCount:2,clearAreaM2:1.2,openingLimitFraction:.65,effectiveOpeningMethod:'clear-area-times-opening-fraction'},operation:{...basis,...condition,openingFraction:.5}}],flow:{...basis,...condition,basis:'single-zone-wind-stack-screening',windSpeedMS:1.2,windEffectiveness:.4,dischargeCoefficient:.6,neutralHeightM:.5}};
 }
 test('natural window evidence drives same-version room sheets and equipment CSV, separate from fan supply',async()=>{
  const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
@@ -524,4 +524,31 @@ test('repeated planar window type labels and width-only revision cannot authoriz
  const files=archive.manifest.files.filter(f=>f.name.startsWith('room-coordination/'));for(const item of files)assert.equal(createHash('sha256').update(archive.files.find(f=>f.name===item.name).content).digest('hex'),item.sha256);
  assert.equal(archive.roomCoordination.engineeringApproved,false);
  console.log('plan symbol witness',JSON.stringify({nominalBeforeM2:a.rooms[0].windows[0].areaM2,nominalAfterM2:r.windows[0].areaM2,unconfirmedAfterM2:r.ventilation.effectiveOpeningAreaM2,reviewedButUnknownM2:c.rooms[0].ventilation.effectiveOpeningAreaM2,fixedM2:v.effectiveOpeningAreaM2,fixedFlowM3S:v.naturalFlowM3S,shortfallM3S:v.screeningShortfallM3S,otherRoomUnchanged:true,archiveFiles:files.length}));
+});
+
+test('confirmed sash limit and free-area method gate natural flow independently of mechanical rooms',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
+ const baseline=await openingDelivery(x);near(baseline.rooms[0].ventilation.effectiveOpeningAreaM2,.6);
+ const baseRequest=x.rooms[0].ventilation;
+ for(const mutate of [
+  r=>delete r.windows[0].geometry.openingLimitFraction,
+  r=>delete r.windows[0].geometry.effectiveOpeningMethod,
+  r=>r.windows[0].geometry.effectiveOpeningMethod='sash-angle',
+  r=>r.windows[0].operation.openingFraction=.8
+ ]){
+  const input=structuredClone(x);mutate(input.rooms[0].ventilation);
+  const result=await openingDelivery(input),v=result.rooms[0].ventilation;
+  assert.equal(v.operableSashCount,2);near(v.clearAreaM2,1.2);
+  assert.equal(v.effectiveOpeningAreaM2,null);assert.equal(v.naturalFlowM3S,null);
+  assert.equal(v.outdoorAirCreditM3S,null);assert.deepEqual(result.rooms[1],baseline.rooms[1]);
+  assert.equal(result.batchReceipt.conditions[0].coverage.handoffReady,1);
+  await assert.rejects(verifyOpening(input,baseline),/stale/);
+ }
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+ const revised={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-method-revision'};
+ const g=revised.rooms[0].ventilation.windows[0].geometry;Object.assign(g,{widthM:3,clearAreaM2:1.8});delete g.effectiveOpeningMethod;
+ const pending=await openingDelivery(revised);assert.equal(pending.rooms[0].ventilation.effectiveOpeningAreaM2,null);
+ g.effectiveOpeningMethod=baseRequest.windows[0].geometry.effectiveOpeningMethod;
+ const confirmed=await openingDelivery(revised);near(confirmed.rooms[0].ventilation.effectiveOpeningAreaM2,.9);
+ assert.deepEqual(confirmed.rooms[1],baseline.rooms[1]);await verifyOpening(revised,confirmed);
 });
