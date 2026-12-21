@@ -856,3 +856,44 @@ function runDuplicateSourceCoverageChecks(build,ok){
  return {duplicateCount:40,knownUnionM2:m.nativeFillKnownUnionM2,smallIntersectionM2:m.nativeFillChecks.find(x=>x.fillId==='S').intersectionM2,removedM2:change.levels[0].nativeFillKnownUnionM2,basementM2:b.nativeFillKnownUnionM2,gapLevels:dup.coverageReview.gapLevelIds};
 }
 test('multi-storey coincident source provenance, numerical sliver, incomplete census and revision isolation',()=>runDuplicateSourceCoverageChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runSourceWallVerticalRoleChecks(build,ok){
+  const levels=[{id:'B',buildingId:'H',elevation:-6,height:3},{id:'M',buildingId:'H',elevation:-3,height:3},{id:'U',buildingId:'H',elevation:0,height:3}];
+  const obj=(id,levelId,category,min,max,extra={})=>({objectId:id,levelId,category,phase:'new',dependencySHA256:'rev-'+id,boundsM:{min,max},...extra});
+  const upper=obj('C','U','column',[0,0,0],[4,1,3]),wall=obj('W','M','wall',[0,0,-3],[2,1,-.25],{analysisId:'wall-W'});
+  const frame=(id,levelId,elevationM)=>({id,levelId,elevationM,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'});
+  const frames=[frame('FM','M',-3),frame('FB','B',-6)];
+  const f=(id,a,b,y)=>({id,source:'Independent synthetic segment '+id,startM:[a,y],endM:[b,y]});
+  const pair=(id,fr,a,b,y=0)=>({id,frameId:fr.id,sourceSHA256:fr.sourceSHA256,frameSHA256:fr.frameSHA256,axis:'X',sideA:[f(id+'a',b,a,y)],sideB:[f(id+'b',a,b,y+1)]});
+  const pairs=[pair('P',frames[0],0,4),pair('Q',frames[1],0,4)];
+  const packet={projectSHA256:'r1',unmappedWallFaces:{projectSHA256:'r1',frames,pairs,multiStoreyProjectionUpperIds:['C']},
+    wallPairs:[{objectId:'W',dependencySHA256:'rev-W',axis:'X',sideA:[f('wa',2,0,0)],sideB:[f('wb',0,2,1)]}]};
+  const run=(objects,p=packet,rev='r1')=>build(levels,objects,rev,p).rows.find(x=>x.upperId==='C');
+  const missing=run([upper],{...packet,wallPairs:[]}),c=missing.sourceWallCandidates[0];
+  ok(c.intersectionM2===4&&c.projectedUncoveredM2===4&&c.currentWallChecks.length===0,'analytic missing wall strip, reversed segments');
+  ok(c.sourceLevelDatumM===-3&&c.upperBottomToSourceDatumM===3&&c.sourceWallZGapM===null&&c.sourceWallTopM===null,'datum distance is not support gap');
+  ok(c.sourceStructuralRole==='unconfirmed'&&c.sourcePhysicalConnectivity==='unverified'&&missing.candidateCount===0,'source-only not an approved transfer');
+  const row=run([upper,wall]),m=row.sourceWallCandidates[0],w=m.currentWallChecks[0];
+  ok(m.intersectionM2===4&&m.mappedFaceOverlapM2===2&&m.projectedUncoveredM2===2,'independent partial strip length 2 times width 1');
+  ok(w.zGapM===.25&&w.verticalRelation==='gap-or-offset','model top gap independent of source plane');
+  ok(w.analysisId==='wall-W'&&w.structuralRoleSource===null&&w.connectionSource===null&&!w.solverEligible,'mapped analysis identity is not a role');
+  ok(row.columnContinuationReview.lowerSupportEvidence.sourceWallChecks[0].sourceWallCandidate===m,'column interface retains complete candidate');
+  const declaration={upperId:'C',lowerId:'W',upperDependencySHA256:'rev-C',lowerDependencySHA256:'rev-W',status:'confirmed'};
+  for(const k of ['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'])declaration[k]='Independent synthetic declaration '+k;
+  const declared=run([upper,wall],{...packet,transfers:[declaration]}).sourceWallCandidates[0],dw=declared.currentWallChecks[0];
+  ok(dw.transferDeclarationStatus==='confirmed'&&dw.missingPhysicalSources.length===0&&dw.structuralRoleSource===declaration.structuralRoleSource,'explicit declaration separate');
+  ok(!dw.physicalTransferVerified&&!declared.objectMappingConfirmed&&!declared.solverEligible&&dw.zGapM===.25,'declaration cannot erase geometry gap or map source identity');
+  const basement=row.sourceOnlyMultiStoreyProjection.levels[1].sourceWallCandidates[0];
+  ok(basement.sourceLevelDatumM===-6&&basement.sourceWallZGapM===null&&basement.projectedUncoveredM2===4,'basement projection does not skip intermediate support');
+  const off={...packet,unmappedWallFaces:{...packet.unmappedWallFaces,pairs:[pair('P',frames[0],0,4,2),pairs[1]]}};
+  const disjoint=run([upper,wall],off);
+  ok(disjoint.sourceWallProjectionChecks[0].intersectionM2===0&&disjoint.sourceWallCandidates.length===0,'offset strip computed disjoint');
+  ok(JSON.stringify(disjoint.sourceOnlyMultiStoreyProjection.levels[1])===JSON.stringify(row.sourceOnlyMultiStoreyProjection.levels[1]),'unrelated basement unchanged');
+  const moved={...upper,boundsM:{min:[0,0,0],max:[1,1,3]},dependencySHA256:'rev2-C'};
+  const next={...packet,projectSHA256:'r2',unmappedWallFaces:{...packet.unmappedWallFaces,projectSHA256:'r2'}};
+  ok(run([moved,wall],next,'r2').sourceWallCandidates[0].projectedUncoveredM2===0,'revision recomputes partial coverage');
+  let rejected=false;try{run([moved,wall],packet,'r2')}catch{rejected=true}
+  ok(rejected,'stale packet rejected');
+  return {missingM2:c.projectedUncoveredM2,partialUncoveredM2:m.projectedUncoveredM2,modelGapM:w.zGapM,sourceGapM:c.sourceWallZGapM,offsetM2:disjoint.sourceWallProjectionChecks[0].intersectionM2};
+}
+test('source wall candidate retains separate role, connection, datum and partial strip coverage',()=>runSourceWallVerticalRoleChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));

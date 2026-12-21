@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-22",
+  "base": "25385e68fc418cac3c3bccf009858fd11340fccd",
+  "claim": "7924851950",
+  "scope": "Independent synthetic source wall candidate diagnostic only; no physical support, role or solver admission.",
+  "method": "Exact production module executed in isolated V8; independent rectangular strip area = length times width; explicit model top gap from signed bounds. Reversed endpoints, offset, partial coverage, old packet rejection and independent basement.",
+  "before": {
+    "assertions": 1,
+    "passed": 0,
+    "failures": [
+      {
+        "name": "source wall candidate retains separate role, connection, datum and partial strip coverage",
+        "error": "Error: analytic missing wall strip, reversed segments"
+      }
+    ],
+    "skipped": [
+      "explicit two-storey coupled joint actions and pressure revision",
+      "four-storey coupled surface node coverage and pressure revision",
+      "four-storey upper free body pressure revision",
+      "unsplit wall and column cut retains localized missing section"
+    ]
+  },
+  "after": {
+    "assertions": 321,
+    "passed": 17,
+    "failures": [],
+    "skipped": [
+      "explicit two-storey coupled joint actions and pressure revision",
+      "four-storey coupled surface node coverage and pressure revision",
+      "four-storey upper free body pressure revision",
+      "unsplit wall and column cut retains localized missing section"
+    ],
+    "detail": {
+      "missingM2": 4,
+      "partialUncoveredM2": 2,
+      "modelGapM": 0.25,
+      "sourceGapM": null,
+      "offsetM2": 0
+    }
+  },
+  "nativeCommand": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "limitations": [
+    "Source planes supply no wall top elevation or structural role.",
+    "Coverage is geometric, not identity or contact.",
+    "Async coupled tests and native full CI not run locally."
+  ]
+}
