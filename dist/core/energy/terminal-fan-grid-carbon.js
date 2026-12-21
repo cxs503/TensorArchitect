@@ -44,7 +44,7 @@ export async function accountTerminalFanGridCarbon(raw){
 
 export async function buildTerminalFanCarbonPackage(input){
  const {summary,rows}=await accountTerminalFanGridCarbon(input);
- const files=[{name:'hourly-carbon.csv',content:csv([['hour_utc','mode','fan_status','fan_kWh','base_interval','accounted','reason','grid_import_kWh','operational_kgCO2e'],...rows.map(r=>[r.startUTC,r.modeId,r.fanStatus,r.fanKWh,r.baseIntervalId,r.accounted,r.reason,r.gridImportKWh,r.operationalKgCO2e])])},{name:'summary.json',content:json(summary)}];
+ const files=[{name:'hourly-carbon.csv',content:csv([['hour_utc','mode','fan_status','fan_kWh','base_interval','accounted','reason','grid_import_kWh','operational_kgCO2e','inputSHA256'],...rows.map(r=>[r.startUTC,r.modeId,r.fanStatus,r.fanKWh,r.baseIntervalId,r.accounted,r.reason,r.gridImportKWh,r.operationalKgCO2e,summary.inputSHA256])])},{name:'summary.json',content:json(summary)}];
  const manifest={format:'tensorarchitect-terminal-fan-carbon-package',schemaVersion:1,inputSHA256:summary.inputSHA256,files:await Promise.all(files.map(async f=>({name:f.name,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false};
  files.push({name:'manifest.json',content:json(manifest)});return {manifest,files};
 }
@@ -95,7 +95,7 @@ export async function accountTerminalFanFleetGridCarbon(raw){
 }
 export async function buildTerminalFanFleetCarbonPackage(input){
  const {summary,rows}=await accountTerminalFanFleetGridCarbon(input);
- const files=[{name:'hourly-carbon.csv',content:csv([['hour_utc','known_fan_kWh','all_fan_kWh','unknown_equipment','base_interval','accounted','reason','grid_import_kWh','operational_kgCO2e'],...rows.map(r=>[r.startUTC,r.knownFanKWh,r.fanKWh,r.unknownEquipmentIds.join(';'),r.baseIntervalId,r.accounted,r.reason,r.gridImportKWh,r.operationalKgCO2e])])},{name:'hourly-fan-duty.csv',content:csv([['hour_utc','equipment_id','fan_id','mode','status','kWh'],...rows.flatMap(r=>r.fans.map(f=>[r.startUTC,f.equipmentId,f.fanId,f.modeId,f.status,f.kWh]))])},{name:'summary.json',content:json(summary)}];
+ const files=[{name:'hourly-carbon.csv',content:csv([['hour_utc','known_fan_kWh','all_fan_kWh','unknown_equipment','base_interval','accounted','reason','grid_import_kWh','operational_kgCO2e','inputSHA256'],...rows.map(r=>[r.startUTC,r.knownFanKWh,r.fanKWh,r.unknownEquipmentIds.join(';'),r.baseIntervalId,r.accounted,r.reason,r.gridImportKWh,r.operationalKgCO2e,summary.inputSHA256])])},{name:'hourly-fan-duty.csv',content:csv([['hour_utc','equipment_id','fan_id','mode','status','kWh','inputSHA256'],...rows.flatMap(r=>r.fans.map(f=>[r.startUTC,f.equipmentId,f.fanId,f.modeId,f.status,f.kWh,summary.inputSHA256]))])},{name:'summary.json',content:json(summary)}];
  const manifest={format:'tensorarchitect-terminal-fan-fleet-carbon-package',schemaVersion:1,inputSHA256:summary.inputSHA256,files:await Promise.all(files.map(async f=>({name:f.name,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false};
  files.push({name:'manifest.json',content:json(manifest)});return {manifest,files};
 }

@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-012 / REQ-016, REQ-022, REQ-032 / SCN-009; independent public synthetic single/fleet annual delivery replay",
+  "claim": 7923412990,
+  "base": "14ea2896dd37715d6c708d73279452b7960113b6",
+  "sourceBefore": "07703a626e6050fb2c7014b0cce1670ac4232215",
+  "sourceAfterLocal": "2dd41f9372848c241fceb8e0bb9779f8c60cb6a7",
+  "fixtureTestBefore": "03933c83b405900e397ecf2e3c9a312845048eaf",
+  "environment": {
+    "node": "v22.16.0",
+    "artifactId": 17466647708,
+    "artifactHead": "a8941b5dc20a22fcb07d3e949cd68f572e004ecc",
+    "artifactSHA256": "b9c0e8da372d55126846283326121a304a54d5fa547c0c9ebb910308398ca33a",
+    "archiveCRC": "passed",
+    "sourceBlobMatched": true,
+    "scope": "Native Node replay on extracted CI source with existing fixture and identical new test body; compare to current main identified no changed dependencies of this module. Not full current main checkout or full registered suite."
+  },
+  "command": "node --test --test-name-pattern='fan ledger provenance revisions' tests/energy/reheat-grid-carbon.test.mjs",
+  "localExecution": "node --test tests/energy/fan-ledger-binding-replay.test.mjs (extracted existing fixture, identical new test body); separate fleet-only extraction before patch",
+  "before": {
+    "single": {
+      "passed": 0,
+      "failed": 1,
+      "reason": "mixed revision hourly-carbon.csv must be rejected; false !== true",
+      "checks": [
+        {
+          "name": "hourly-carbon.csv",
+          "rejected": false,
+          "identical": true,
+          "rows": 8760
+        }
+      ]
+    },
+    "fleet": {
+      "passed": 0,
+      "failed": 1,
+      "reason": "mixed revision hourly-carbon.csv must be rejected; false !== true",
+      "checks": [
+        {
+          "name": "hourly-carbon.csv",
+          "rejected": false,
+          "identical": true,
+          "rows": 8760
+        },
+        {
+          "name": "hourly-fan-duty.csv",
+          "rejected": false,
+          "identical": true,
+          "rows": 17520
+        }
+      ]
+    }
+  },
+  "after": {
+    "passed": 1,
+    "failed": 0,
+    "cases": [
+      {
+        "fleet": false,
+        "hours": 8760,
+        "fanKWh": 1342.8325755324292,
+        "gridKWh": 39023.244316780176,
+        "carbonKgCO2e": 31218.595453424146,
+        "balances": {
+          "electricityResidualKWh": 0,
+          "photovoltaicResidualKWh": 0
+        },
+        "checks": [
+          {
+            "name": "hourly-carbon.csv",
+            "rejected": true,
+            "identical": false,
+            "rows": 8760
+          }
+        ]
+      },
+      {
+        "fleet": true,
+        "hours": 8760,
+        "fanKWh": 4532.56552587297,
+        "gridKWh": 40816.121209092795,
+        "carbonKgCO2e": 32434.00719461451,
+        "balances": {
+          "electricityResidualKWh": 1.4551915228366852e-11,
+          "photovoltaicResidualKWh": 3.637978807091713e-12
+        },
+        "checks": [
+          {
+            "name": "hourly-carbon.csv",
+            "rejected": true,
+            "identical": false,
+            "rows": 8760
+          },
+          {
+            "name": "hourly-fan-duty.csv",
+            "rejected": true,
+            "identical": false,
+            "rows": 17520
+          }
+        ]
+      }
+    ]
+  },
+  "independentReference": "Tree resistance 85/9; analytic fan curve intersection, separate interval PV import and supplied carbon factor; relative 1e-10 checks. Numeric results exactly unchanged after provenance-only change. New column inputSHA256 in all three CSV variants. Both current packages exact replay passes. Existing old CSV must be regenerated, not approved.",
+  "limitations": "Declared independent fan systems and exclusive accounting boundary; not complete dynamic building or installation/approval. Full registered suite and precise CI pending. No private project data."
+}
