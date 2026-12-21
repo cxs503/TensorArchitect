@@ -70,7 +70,17 @@ export async function buildRoomTerminalInstallationDelivery(raw){
   if(section.conflictingInsulationPipeIds.length)section.status='replayed-with-conflicting-basis';
   else if(section.incompleteInsulationPipeIds.length)section.status='replayed-with-incomplete-basis';
  }
- const manifest={schema:'tensorarchitect.room-terminal-installation-delivery/1',association,sections,insulationReconciliation,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Specialist candidate reports only; replayed means executed, not passed. Inspect individual results and unrequested sections. Insulation reconciliation is limited to declared thickness and current replay; conflicting or incomplete cross-section bases must not be used for installation decisions. Individual reports remain diagnostic. No full coverage, electrical integration, approved quantities, drawings or construction acceptance.']};
+ // Individual geometry and drainage solvers do not establish exclusive system ownership.
+ // Reconcile explicit declarations even if a route is stale or its demand is blocked.
+ const drainIds=new Set((Array.isArray(input.condensate?.topology?.pipes)?input.condensate.topology.pipes:[]).map(p=>p?.objectId));
+ const serviceConflicts=routeInput.routes.flatMap(r=>r.segments.filter(s=>drainIds.has(s.objectId)).map(s=>({pipeId:s.objectId,spaceId:r.spaceId,role:r.role,routeStatus:route.rows.find(v=>v.spaceId===r.spaceId&&v.role===r.role)?.status??null}))).sort((a,b)=>a.pipeId<b.pipeId?-1:a.pipeId>b.pipeId?1:0);
+ const serviceReconciliation={conflictingPipeIds:serviceConflicts.map(r=>r.pipeId),rows:serviceConflicts,scope:'Explicit thermal route and gravity topology declarations only; overlap blocks combined service/installation decisions, even if both independent calculations replay. No inference from names or geometry; individual reports are diagnostics, not approval.'};
+ for(const section of sections){
+  if(section.status==='not-requested'||!['pipe-route','condensate','water'].includes(section.section))continue;
+  section.conflictingServicePipeIds=serviceConflicts.filter(r=>section.section!=='water'||r.role.startsWith('heating-')).map(r=>r.pipeId);
+  if(section.conflictingServicePipeIds.length)section.status='replayed-with-conflicting-service';
+ }
+ const manifest={schema:'tensorarchitect.room-terminal-installation-delivery/1',association,sections,insulationReconciliation,serviceReconciliation,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Specialist candidate reports only; replayed means executed, not passed. Inspect individual results and unrequested sections. Insulation reconciliation is limited to declared thickness and current replay; conflicting or incomplete cross-section bases must not be used for installation decisions. Conflicting thermal/gravity service declarations prohibit combined installation decisions. Individual reports remain diagnostic. No full coverage, electrical integration, approved quantities, drawings or construction acceptance.']};
  add('index.json',json(manifest));validateFileNames(files);return {manifest,files};
 }
 export async function verifyRoomTerminalInstallationDelivery(raw,receipt){const current=await buildRoomTerminalInstallationDelivery(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered installation delivery');return current;}
