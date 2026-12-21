@@ -244,3 +244,37 @@ test('fresh room digest cannot authorize unknown thermal duty for electrical arc
  const zero=structuredClone(original);zero.bindings[0].realPowerW=zero.radialInput.normalInput.nodes[0].realPowerW=0;
  const z=await buildRoomTerminalElectricalDuty(zero);assert.ok(z.radial);assert.equal(z.rows[0].realPowerW,0);
 });
+
+test('scoped radial coverage separates local names, missing terminals and declared ports',async()=>{
+ const {buildRadialRouteCoverage:cover,verifyRadialRouteCoverage:verify}=await import('../../dist/core/electrical/radial-route-delivery.js');
+ const a=await sample(),p=a.project;
+ // Place both pairs of terminals within distinct synthetic office spaces on two levels.
+ for(const e of p.bim.elements){if(e.geometry.kind==='box')e.geometry.y+=1;else for(const k of ['start','end'])e.geometry[k][1]+=1;}
+ for(const r of a.routes){r.fromPortM[1]+=1;r.toPortM[1]+=1;}
+ const b=structuredClone(a);
+ p.bim.systems.push({...p.bim.systems[0],id:'EL2',name:'Independent synthetic radial'});
+ for(const old of [...p.bim.elements]){
+  const e=structuredClone(old);e.id+='-other';e.name=e.id;e.systemId='EL2';
+  if(e.geometry.kind==='box')e.geometry.x+=10;else for(const k of ['start','end'])e.geometry[k][0]+=10;
+  p.bim.elements.push(e);
+ }
+ // Explicit collinear continuation, not a new fitting or physical port.
+ const first=p.bim.elements.find(e=>e.id==='tray-a'),continuation=structuredClone(first);
+ continuation.id='tray-a-cont';continuation.name=continuation.id;continuation.geometry.start=[3,1.5,1.5];first.geometry.end=[3,1.5,1.5];p.bim.elements.push(continuation);
+ a.routes[0].segments.push({objectId:continuation.id,direction:'start-to-end'});
+ b.systemId='EL2';for(const n of b.nodes)n.objectId+='-other';
+ for(const r of b.routes){r.fromPortM[0]+=10;r.toPortM[0]+=10;for(const s of r.segments)s.objectId+='-other';}
+ const roomIds=['eq-a','eq-b','eq-a-other','eq-b-other'].map(id=>{const e=p.bim.elements.find(e=>e.id===id),g=e.geometry;return p.spaces.find(s=>s.levelId===e.levelId&&s.kind==='office'&&g.x>=s.x&&g.x+g.width<=s.x+s.width&&g.y>=s.y&&g.y+g.depth<=s.y+s.depth)?.id;});
+ assert.ok(roomIds.every(Boolean));assert.equal(new Set(roomIds).size,4);
+ const bind=async()=>{for(const r of [a,b]){r.project=structuredClone(p);r.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(p));}};
+ await bind();const old=await cover([a,b]);assert.equal(old.localNodeIdCollisions.length,3);assert.ok(old.localNodeIdCollisions.every(c=>c.bindings.length===2));
+ assert.ok(old.scopes.every(s=>s.logicalTreeValidated&&s.routeStatus==='declared-route-replayed'));
+ assert.equal(old.scopes[0].routeGeometry[0].lengthM,4);assert.equal(old.scopes[0].routeGeometry[0].segments.length,2);
+ assert.ok(old.scopes.flatMap(s=>s.equipment).every(e=>!e.physicalPortVerified&&!e.dutyConfirmed&&e.normalPowerW===null));
+ const missing=structuredClone(b.routes.pop());const gap=await cover([a,b]);assert.equal(gap.scopes[1].routeStatus,'blocked');assert.deepEqual(gap.scopes[1].missingBranchIds,['2']);assert.deepEqual(gap.scopes[1].unroutedEquipmentIds,['eq-b-other']);assert.deepEqual(gap.scopes[0],old.scopes[0]);assert.equal(gap.scopes[1].routeGeometry,null);await assert.rejects(()=>verify([a,b],old),/stale/);
+ b.routes.push(missing);p.bim.elements.find(e=>e.id==='tray-a-other').geometry.end[0]+=.02;await bind();const moved=await cover([a,b]);assert.match(moved.scopes[1].routeError,/disconnected route/);assert.deepEqual(moved.scopes[0],old.scopes[0]);assert.equal(moved.scopes[1].routeGeometry,null);assert.equal(moved.physicalCollisionChecked,false);await assert.rejects(()=>verify([a,b],old),/stale/);
+ p.bim.elements.push(equipment('extra-unbound','L02',9,3,1));p.bim.elements.at(-1).systemId='EL2';await bind();const extra=await cover([a,b]);assert.deepEqual(extra.scopes[1].unroutedEquipmentIds,['extra-unbound']);
+ const stale=structuredClone(b);stale.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>cover([a,stale]),/stale/);await assert.rejects(()=>cover([a,a]),/duplicate/);
+ assert.deepEqual(await verify([a,b],extra),extra);assert.equal(extra.readyForConstruction,false);
+ console.log('scoped-route-coverage',JSON.stringify({roomCount:roomIds.length,collisionNames:old.localNodeIdCollisions.map(x=>x.nodeId),collinearLengthM:old.scopes[0].routeGeometry[0].lengthM,missing:gap.scopes[1].unroutedEquipmentIds,displacedError:moved.scopes[1].routeError,extra:extra.scopes[1].unroutedEquipmentIds}));
+});

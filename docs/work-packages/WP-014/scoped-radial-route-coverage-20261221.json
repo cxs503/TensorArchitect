@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7903293514,
+  "request": 7903081829,
+  "base": "c5880f74750eb4e44cac326ef1d6495f470bc605",
+  "fixture": "Independent synthetic two-level building, two electrically isolated scopes with four distinct office spaces verified by terminal box containment; no customer data.",
+  "recovery": {
+    "artifactId": 17402984512,
+    "artifactBase": "b2c945ef39e04685beac062ddddd9398160a3121",
+    "sha256": "9a9c0b3697ad906e5981b95b8c81cf47b55306956a09875a9a35a275f873ec04",
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "exactCurrentMainBlobs": {
+      "dist/core/electrical/radial-route-delivery.js": "f7769fe817406447e1159cf1fe6ee6dcbac3be4f",
+      "tests/electrical/radial-load-route-delivery.test.mjs": "2ada56a3feb8a7d3879333e7629562564c495225",
+      "dist/core/plumbing/drainage-flow-continuity.js": "1875c83f708d218465499c46be8c8d3b0a13905f",
+      "tests/plumbing/drainage-flow-continuity.test.mjs": "67276a4c6385418e3ccf0d5058b091b29a5604a5"
+    },
+    "initialFailure": "Native Git could not resolve github.com; initial isolated test failed with absent dist/vendor/earcut.js, restored actual earcut.js from the same artifact; no replacement or tolerance change."
+  },
+  "entrypoints": [
+    "buildRadialRouteCoverage(inputs)",
+    "verifyRadialRouteCoverage(inputs,receipt)"
+  ],
+  "input": "Array of existing buildRadialRouteDelivery inputs with one normalized project digest and distinct systemId per scope. World xyz, length and tolerances in metres; no inferred normal power (W), physical port or duty.",
+  "verification": {
+    "command": "node --test --test-name-pattern='scoped radial coverage' tests/electrical/radial-load-route-delivery.test.mjs",
+    "exit": 0,
+    "roomCount": 4,
+    "logicalScopes": 2,
+    "repeatedLocalNames": [
+      "s",
+      "a",
+      "b"
+    ],
+    "bindingsPerRepeatedName": 2,
+    "collinearSegments": 2,
+    "collinearLengthM": 4,
+    "independentLengthReferenceM": 4,
+    "missingBranchIds": [
+      "2"
+    ],
+    "unroutedOnMissing": [
+      "eq-b-other"
+    ],
+    "displacedEndpointM": 0.02,
+    "displacedError": "disconnected route 0.019999999999999574 m",
+    "existingToleranceM": 0.002,
+    "unboundEquipment": [
+      "extra-unbound"
+    ],
+    "unaffectedScopeDeepEqual": true,
+    "unknownPortAndDutyPreserved": true,
+    "staleReceiptRejected": true,
+    "staleDigestRejected": true,
+    "duplicateScopeRejected": true,
+    "physicalCollisionChecked": false
+  },
+  "regression": {
+    "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "passed": 25,
+    "failed": 0,
+    "drainageExistingTests": 2,
+    "planCheck": "pass on recovered source tree, not exact full current main",
+    "planRender": "pass on recovered source tree",
+    "fullRootVerify": "not run locally"
+  },
+  "changed": {
+    "sourceBlob": "2892ba4aafaf1a6fa119e96ced3530446b7ca2c4",
+    "sourceDeltaBytes": 4270,
+    "testBlob": "7da161a3105c81f7fef6ddc4580d47840e3797be",
+    "testDeltaBytes": 4126
+  },
+  "ci": {
+    "priorPR": 565,
+    "run": 50732799065,
+    "failedJob": 156550689993,
+    "failedStep": "Verify bounded native DWG delivery validator",
+    "error": "test_dxf_window_finish_native_replay.NativeWindowFinishReplay.test_actual_native_replay_and_independent_receiving: KeyError 'role'; 251 tests, 1 error",
+    "otherFourRequiredJobs": "success",
+    "receivingFixPR": 563
+  },
+  "limitations": [
+    "Strict radial route solver is unchanged; this is diagnostic preflight plus exact replay, not independently verified equipment ports, actual installed conductor, collision clearance, protection or normal power approval.",
+    "Repeated local names retained by system scope; actual spatial collision records still belong to existing cross-service coordination and are not calculated here. Drainage existing independent continuity tests replayed; no new shared drainage adapter or unified production registration.",
+    "Recovered dependency tree was older than current main; exact selected file blobs matched; require exact PR CI. No private data, merge, deployment or actual engineering acceptance."
+  ]
+}

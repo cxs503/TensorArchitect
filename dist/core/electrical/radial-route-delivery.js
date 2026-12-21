@@ -83,3 +83,46 @@ export async function buildRadialRouteDelivery(raw){
  const checksPassed=backup.allDeclaredPrimaryAndBackupTimeChecksPassed&&thermal.allDeclaredChecksPassed;
  return {toolId:'electrical.radial-route-delivery.bim',discipline:'electrical',version:'1.0.0',status:'requires-correction',results:{association,routes,backup,thermal,checksPassed,backupThermalDutyChecked:false},tables,diagrams,issues:[...(!checksPassed?[{id:'radial-route-checks',severity:'error',message:'One or more declared protection or primary thermal checks not demonstrated.'}]:[]),{id:'radial-route-incomplete',severity:'error',message:'Backup thermal duty, normal-load sizing, actual cable geometry and approval remain missing.'}],limitations:['Single building, exclusive straight carrier paths and declared ports. No shared carrier, cable fill, conductor geometry, fittings or installation certification.','Declared conductor lengths, impedance envelopes, device curves and thermal properties are not inferred or independently qualified.','Normal load, backup thermal duty, fire coordination, quantities pricing and engineering approval remain incomplete.'],engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }
+
+/** Diagnostic coverage across explicitly scoped radial systems. Never joins
+ * repeated local node names, infers ports, or certifies installed routes. */
+export async function buildRadialRouteCoverage(inputs){
+ checkJSON(inputs);inputs=structuredClone(rows(inputs,'scoped route inputs',20));
+ if(!inputs.length)throw new RangeError('explicit route scopes required');
+ const scopes=[],seen=new Set(),localNames=new Map();let projectSHA256=null;
+ for(const raw of inputs){
+  exact(raw,['project','expectedProjectSHA256','systemId','geometrySource','topologySource','protectionInput','thermalInput','nodes','routes'],'route delivery');
+  const project=normalizeBuildingProject(raw.project),digest=await hashJSON(project),systemId=id(raw.systemId);
+  if(digest!==raw.expectedProjectSHA256||projectSHA256!==null&&digest!==projectSHA256)throw new RangeError('stale or mixed project digest');
+  projectSHA256=digest;
+  if(seen.has(systemId)||project.bim.systems.find(s=>s.id===systemId)?.discipline!=='electrical')throw new RangeError('duplicate or invalid electrical scope');seen.add(systemId);
+  // The existing protection kernel validates the declared logical tree, not its installation.
+  screenRadialBackupProtection(raw.protectionInput);
+  const network=raw.protectionInput.network,expected=[network.sending.id,...network.branches.map(b=>b.to)],nodeIds=new Set(expected);
+  const bindings=new Map(),routes=new Map(),members=project.bim.elements.filter(e=>e.systemId===systemId&&e.phase!=='demolished'&&e.category==='equipment');
+  for(const n of rows(raw.nodes,'node bindings',101)){
+   if(!nodeIds.has(n.nodeId)||bindings.has(n.nodeId))throw new RangeError('ambiguous local node binding');bindings.set(n.nodeId,n);
+  }
+  const branchIds=new Set(network.branches.map(b=>b.id));
+  for(const r of rows(raw.routes,'route bindings',100)){
+   if(!branchIds.has(r.branchId)||routes.has(r.branchId))throw new RangeError('ambiguous route binding');routes.set(r.branchId,r);
+  }
+  let replay=null,routeError=null;
+  try{replay=await buildRadialRouteDelivery(raw);}catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;routeError=e.message;}
+  const bound=new Map();for(const n of bindings.values()){if(!bound.has(n.objectId))bound.set(n.objectId,[]);bound.get(n.objectId).push(n.nodeId);}
+  const equipment=members.map(e=>{
+   const names=bound.get(e.id)??[],n=names.length===1?names[0]:null;
+   const incident=n===network.sending.id?network.branches.filter(b=>b.from===n):network.branches.filter(b=>b.to===n);
+   const missing=incident.filter(b=>!routes.has(b.id)).map(b=>b.id);
+   const status=names.length!==1?(names.length?'ambiguous-binding':'unbound-equipment'):!incident.length||missing.length?'missing-terminal-route':replay?'declared-route-replayed':'route-unverified';
+   return {objectId:e.id,levelId:e.levelId,nodeId:n,status,missingBranchIds:missing,declaredPortGeometryChecked:!!replay,physicalPortVerified:false,normalPowerW:null,dutyConfirmed:false};
+  });
+  for(const nodeId of expected){if(!localNames.has(nodeId))localNames.set(nodeId,[]);localNames.get(nodeId).push({systemId,nodeId,objectId:bindings.get(nodeId)?.objectId??null});}
+  scopes.push({systemId,logicalNodeCount:expected.length,logicalBranchCount:network.branches.length,logicalTreeValidated:true,missingNodeIds:expected.filter(n=>!bindings.has(n)),missingBranchIds:network.branches.filter(b=>!routes.has(b.id)).map(b=>b.id),equipment,unroutedEquipmentIds:equipment.filter(e=>['unbound-equipment','missing-terminal-route'].includes(e.status)).map(e=>e.objectId),routeStatus:replay?'declared-route-replayed':'blocked',routeError,routeGeometry:replay?.results.routes??null});
+ }
+ return {schema:'tensorarchitect.radial-route-coverage/1',association:{projectSHA256,inputSHA256:await hashJSON(inputs)},scopes,localNodeIdCollisions:[...localNames].filter(([,v])=>v.length>1).map(([nodeId,bindings])=>({nodeId,bindings})),physicalCollisionChecked:false,engineeringApproved:false,readyForConstruction:false};
+}
+export async function verifyRadialRouteCoverage(inputs,receipt){
+ checkJSON(receipt);const current=await buildRadialRouteCoverage(inputs);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered route coverage receipt');return current;
+}
