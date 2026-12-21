@@ -1,0 +1,460 @@
+{
+  "date": "2026-12-21",
+  "scope": "Independent public synthetic fixed-head loop only, no engineering approval or regulatory sizing",
+  "base": "33fb00a553f5c9970e1d4a3f1047445bd3ae8df4",
+  "dependencies": [
+    {
+      "path": "dist/core/building-stairs.js",
+      "blob": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "blob": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "blob": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "blob": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "blob": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    },
+    {
+      "path": "dist/core/fire/fire-water-scenarios.js",
+      "blob": "e461014f85bc12db3e053440cdb0464ec21a8e69"
+    }
+  ],
+  "runtime": "Exact source evaluated in V8, named imports bound to actual fetched modules; standard TextEncoder and structuredClone compatibility shims for plain data only. No hydraulic solver replacement. Full native Node suite and plan checks not run locally.",
+  "initialFailures": [
+    "ReferenceError: TextEncoder is not defined",
+    "ReferenceError: structuredClone is not defined",
+    "Old capacity screen passes supply and storage despite local deficient outlet; overall scenario already fails."
+  ],
+  "fixture": {
+    "network": {
+      "basis": {
+        "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+      },
+      "fluid": {
+        "densityKgM3": 1000,
+        "dynamicViscosityPaS": 0.001,
+        "gravityMS2": 9.81,
+        "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+      },
+      "solver": {
+        "maximumIterations": 150,
+        "flowToleranceM3S": 1e-12,
+        "headToleranceM": 1e-8
+      },
+      "nodes": [
+        {
+          "id": "R",
+          "name": "R",
+          "kind": "reservoir",
+          "elevationM": 0,
+          "headM": 38,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        {
+          "id": "A",
+          "name": "A",
+          "kind": "junction",
+          "elevationM": 2,
+          "demandM3S": 0,
+          "minimumPressurePa": 0,
+          "maximumPressurePa": 1000000,
+          "limitSource": "PUBLIC SYNTHETIC: mathematical reference, not a code limit",
+          "emitter": null,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "kind": "junction",
+          "elevationM": 2,
+          "demandM3S": 0,
+          "minimumPressurePa": 0,
+          "maximumPressurePa": 1000000,
+          "limitSource": "PUBLIC SYNTHETIC: mathematical reference, not a code limit",
+          "emitter": null,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        }
+      ],
+      "links": [
+        {
+          "id": "RA",
+          "name": "RA",
+          "kind": "resistance",
+          "from": "R",
+          "to": "A",
+          "coefficientHeadPerFlowPower": 200000,
+          "exponent": 2,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        {
+          "id": "RB",
+          "name": "RB",
+          "kind": "resistance",
+          "from": "R",
+          "to": "B",
+          "coefficientHeadPerFlowPower": 200000,
+          "exponent": 2,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        {
+          "id": "AB",
+          "name": "AB",
+          "kind": "resistance",
+          "from": "A",
+          "to": "B",
+          "coefficientHeadPerFlowPower": 300000,
+          "exponent": 2,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        }
+      ]
+    },
+    "supply": {
+      "nodeId": "R",
+      "availableUsableVolumeM3": 22,
+      "maximumSupplyFlowM3S": 0.012,
+      "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+    },
+    "outlets": [
+      {
+        "id": "O1",
+        "nodeId": "A",
+        "emitter": {
+          "coefficientM3SPerHeadPower": 0.001,
+          "exponent": 0.5,
+          "thresholdHeadM": 0,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        "minimumFlowM3S": 0.008,
+        "minimumPressurePa": 100000,
+        "limitSource": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+      },
+      {
+        "id": "O2",
+        "nodeId": "B",
+        "emitter": {
+          "coefficientM3SPerHeadPower": 0.001,
+          "exponent": 0.5,
+          "thresholdHeadM": 0,
+          "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+        },
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "limitSource": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "both",
+        "activeOutletIds": [
+          "O1",
+          "O2"
+        ],
+        "durationS": 1800,
+        "source": "PUBLIC SYNTHETIC: mathematical reference, not a code limit"
+      }
+    ]
+  },
+  "reference": {
+    "flowEachM3S": 0.005477225575051661,
+    "pressurePa": 294300.00000000006,
+    "flowScreenM3S": 0.013477225575051661,
+    "volumeScreenM3": 24.25900603509299,
+    "formula": "H-z=(k+1/C^2)q^2; conservative screen retains each actual discharge or minimum, whichever is larger; not a solution after rebalancing"
+  },
+  "before": {
+    "status": "fail",
+    "converged": true,
+    "actual": 0.010954451149856537,
+    "minimum": 0.01,
+    "actualWithdrawal": 19.718012069741768,
+    "required": 0.01095445115015268,
+    "volume": 19.718012070274824,
+    "reserve": null,
+    "outlets": [
+      {
+        "flow": 0.00547722557507634,
+        "pressure": 294300.00000265206,
+        "status": "fail"
+      },
+      {
+        "flow": 0.00547722557507634,
+        "pressure": 294300.00000265206,
+        "status": "pass"
+      }
+    ],
+    "storage": "pass",
+    "supply": "pass",
+    "mass": -2.961433182013806e-13,
+    "continuity": 1.480716591006903e-13,
+    "energy": 1.7763568394002505e-15
+  },
+  "after": {
+    "status": "fail",
+    "converged": true,
+    "actual": 0.010954451149856537,
+    "minimum": 0.01,
+    "actualWithdrawal": 19.718012069741768,
+    "required": 0.01347722557507634,
+    "volume": 24.25900603513741,
+    "reserve": 0.00252277442492366,
+    "outlets": [
+      {
+        "flow": 0.00547722557507634,
+        "pressure": 294300.00000265206,
+        "status": "fail"
+      },
+      {
+        "flow": 0.00547722557507634,
+        "pressure": 294300.00000265206,
+        "status": "pass"
+      }
+    ],
+    "storage": "fail",
+    "supply": "fail",
+    "mass": -2.961433182013806e-13,
+    "continuity": 1.480716591006903e-13,
+    "energy": 1.7763568394002505e-15
+  },
+  "controls": [
+    {
+      "name": "all met",
+      "before": {
+        "status": "pass-given-inputs",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.004,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.01095445115015268,
+        "volume": 19.718012070274824,
+        "reserve": null,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          }
+        ],
+        "storage": "pass",
+        "supply": "pass",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      },
+      "after": {
+        "status": "pass-given-inputs",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.004,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.01095445115015268,
+        "volume": 19.718012070274824,
+        "reserve": 0,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          }
+        ],
+        "storage": "pass",
+        "supply": "pass",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "all deficient",
+      "before": {
+        "status": "fail",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.016,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.016,
+        "volume": 28.8,
+        "reserve": null,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          }
+        ],
+        "storage": "fail",
+        "supply": "fail",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      },
+      "after": {
+        "status": "fail",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.016,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.016,
+        "volume": 28.8,
+        "reserve": 0.00504554884984732,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          }
+        ],
+        "storage": "fail",
+        "supply": "fail",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "nonconverged",
+      "before": {
+        "status": "fail",
+        "converged": false,
+        "actual": null,
+        "minimum": 0.01,
+        "actualWithdrawal": null,
+        "required": null,
+        "volume": null,
+        "reserve": null,
+        "outlets": [
+          {
+            "flow": 0.005999955278807115,
+            "pressure": 353154.7354407935,
+            "status": null
+          },
+          {
+            "flow": 0.005999955278807115,
+            "pressure": 353154.7354407935,
+            "status": null
+          }
+        ],
+        "storage": null,
+        "supply": null,
+        "mass": -0.011896310141145058,
+        "continuity": 0.005948155070572529,
+        "energy": 0
+      },
+      "after": {
+        "status": "fail",
+        "converged": false,
+        "actual": null,
+        "minimum": 0.01,
+        "actualWithdrawal": null,
+        "required": null,
+        "volume": null,
+        "reserve": null,
+        "outlets": [
+          {
+            "flow": 0.005999955278807115,
+            "pressure": 353154.7354407935,
+            "status": null
+          },
+          {
+            "flow": 0.005999955278807115,
+            "pressure": 353154.7354407935,
+            "status": null
+          }
+        ],
+        "storage": null,
+        "supply": null,
+        "mass": -0.011896310141145058,
+        "continuity": 0.005948155070572529,
+        "energy": 0
+      }
+    },
+    {
+      "name": "alternative scenario",
+      "before": {
+        "status": "fail",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.01,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.01095445115015268,
+        "volume": 19.718012070274824,
+        "reserve": null,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          }
+        ],
+        "storage": "pass",
+        "supply": "pass",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      },
+      "after": {
+        "status": "fail",
+        "converged": true,
+        "actual": 0.010954451149856537,
+        "minimum": 0.01,
+        "actualWithdrawal": 19.718012069741768,
+        "required": 0.01347722557507634,
+        "volume": 24.25900603513741,
+        "reserve": 0.00252277442492366,
+        "outlets": [
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "fail"
+          },
+          {
+            "flow": 0.00547722557507634,
+            "pressure": 294300.00000265206,
+            "status": "pass"
+          }
+        ],
+        "storage": "fail",
+        "supply": "fail",
+        "mass": -2.961433182013806e-13,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15
+      }
+    }
+  ],
+  "verified": "5/5 V8 scenarios, actual hydraulic outputs unchanged, no input mutation; compare analytical Q and pressure and continuity/energy tolerances",
+  "nodeCommand": "node --test tests/fire/fire-water-scenarios.test.mjs",
+  "remaining": "Native Node full regression, exact CI, shared output registration and engineering review; no actual project sizing."
+}

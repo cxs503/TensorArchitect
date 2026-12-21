@@ -53,7 +53,11 @@ export function runFireWaterScenarios(raw){
     // Nonconverged iterations are retained but cannot produce a required volume.
     const actualSupplyM3S=h.converged?h.totalBoundarySupplyM3S:null;
     const actualWithdrawalM3=h.converged?actualSupplyM3S*scenario.durationS:null;
-    const requiredSupplyM3S=h.converged?Math.max(actualSupplyM3S,h.totalPrescribedDemandM3S+h.totalEmitterFlowM3S,minimumDemandM3S):null;
+    // Conservative capacity screen: retain existing discharge and reserve each
+    // deficient outlet's shortfall separately; another outlet's surplus is not a credit.
+    // This is not the hydraulic flow of a rebalanced network.
+    const outletShortfallReserveM3S=h.converged?sum(active.map(o=>Math.max(0,o.minimumFlowM3S-byId.get(o.nodeId).emitterFlowM3S))):null;
+    const requiredSupplyM3S=h.converged?Math.max(actualSupplyM3S,h.totalPrescribedDemandM3S+h.totalEmitterFlowM3S+outletShortfallReserveM3S,minimumDemandM3S):null;
     const requiredVolumeM3=requiredSupplyM3S===null?null:requiredSupplyM3S*scenario.durationS;
     const supplyCheck=requiredSupplyM3S===null?null:check(requiredSupplyM3S,supply.maximumSupplyFlowM3S,'lte',supply.source);
     const storageCheck=requiredVolumeM3===null?null:check(requiredVolumeM3,supply.availableUsableVolumeM3,'lte',supply.source);
@@ -61,9 +65,9 @@ export function runFireWaterScenarios(raw){
     const minimumStorageCheck=check(minimumVolumeM3,supply.availableUsableVolumeM3,'lte',supply.source);
     const numericFailure=!h.converged||!h.hydraulicallyAdmissible||actualSupplyM3S<0||[minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,...outletChecks.flatMap(o=>[o.flowCheck,o.pressureCheck])].some(c=>c?.status==='fail');
     const status=numericFailure?'fail':hydraulic.status==='calculated'?'pass-given-inputs':'requires-review';
-    return {scenario,status,minimumDemandM3S,minimumVolumeM3,actualSupplyM3S,actualWithdrawalM3,requiredSupplyM3S,requiredVolumeM3,outletChecks,minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,hydraulic};
+    return {scenario,status,minimumDemandM3S,minimumVolumeM3,actualSupplyM3S,actualWithdrawalM3,outletShortfallReserveM3S,requiredSupplyM3S,requiredVolumeM3,outletChecks,minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,hydraulic};
   });
   function governing(key){if(results.some(r=>r[key]===null))return null;return results.reduce((a,b)=>b[key]>a[key]?b:a).scenario.id;}
   const governingFlowScenarioId=governing('requiredSupplyM3S'),governingVolumeScenarioId=governing('requiredVolumeM3');
-  return {model:'explicit-simultaneous-fire-water-fixed-head-budget',supply,outlets,results,untestedOutletIds,governingFlowScenarioId,governingVolumeScenarioId,maximumRequiredSupplyM3S:governingFlowScenarioId===null?null:Math.max(...results.map(r=>r.requiredSupplyM3S)),maximumRequiredVolumeM3:governingVolumeScenarioId===null?null:Math.max(...results.map(r=>r.requiredVolumeM3)),status:results.some(r=>r.status==='fail')?'fail':untestedOutletIds.length||results.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',sourceEvidenceVerified:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.','One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.','Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.']};
+  return {model:'explicit-simultaneous-fire-water-fixed-head-budget',supply,outlets,results,untestedOutletIds,governingFlowScenarioId,governingVolumeScenarioId,maximumRequiredSupplyM3S:governingFlowScenarioId===null?null:Math.max(...results.map(r=>r.requiredSupplyM3S)),maximumRequiredVolumeM3:governingVolumeScenarioId===null?null:Math.max(...results.map(r=>r.requiredVolumeM3)),status:results.some(r=>r.status==='fail')?'fail':untestedOutletIds.length||results.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',sourceEvidenceVerified:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.','One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.','Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.','Required supply and volume are conservative capacity screens retaining current discharge plus individual outlet shortfalls; not a hydraulic solution after rebalancing or a normative sizing result.']};
 }

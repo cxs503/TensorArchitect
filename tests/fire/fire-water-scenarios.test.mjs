@@ -47,3 +47,25 @@ test('reject invalid or unsupported input rather than invent fire design paramet
   for(const change of changes){const x=fixture();change(x);assert.throws(()=>runFireWaterScenarios(x));}
   const g=runFireWaterScenarios(fixture());assert.equal(g.regulatoryComplianceChecked,false);assert.equal(g.engineeringApproved,false);assert.equal(g.readyForConstruction,false);
 });
+
+test('mixed deficient and surplus fire outlets cannot offset the conservative capacity reserve',()=>{
+  const x=fixture();x.scenarios=[event('both',['O1','O2'],1800)];x.outlets[0].minimumFlowM3S=.008;
+  x.supply.availableUsableVolumeM3=22;x.supply.maximumSupplyFlowM3S=.012;
+  const original=JSON.stringify(x),q=Math.sqrt(36/(200000+1e6)),required=.008+q;
+  const r=runFireWaterScenarios(x).results[0];massEnergy(r);
+  close(r.outletChecks[0].flowM3S,q,1e-9);close(r.outletChecks[1].flowM3S,q,1e-9);
+  close(r.actualSupplyM3S,2*q,1e-9);close(r.minimumDemandM3S,.010,1e-9);
+  close(r.outletShortfallReserveM3S,.008-q,1e-9);close(r.requiredSupplyM3S,required,1e-9);
+  close(r.requiredVolumeM3,required*1800,1e-6);
+  assert.equal(r.outletChecks[0].flowCheck.status,'fail');assert.equal(r.outletChecks[1].flowCheck.status,'pass');
+  assert.equal(r.minimumSupplyCheck.status,'pass');assert.equal(r.minimumStorageCheck.status,'pass');
+  assert.equal(r.supplyCheck.status,'fail');assert.equal(r.storageCheck.status,'fail');assert.equal(r.status,'fail');
+  assert.equal(JSON.stringify(x),original);
+  const met=fixture();met.scenarios=x.scenarios;const a=runFireWaterScenarios(met).results[0];
+  close(a.outletShortfallReserveM3S,0,1e-12);close(a.requiredSupplyM3S,2*q,1e-9);assert.equal(a.status,'pass-given-inputs');
+  x.outlets[1].minimumFlowM3S=.008;const d=runFireWaterScenarios(x).results[0];
+  close(d.requiredSupplyM3S,.016,1e-9);close(d.outletShortfallReserveM3S,.016-2*q,1e-9);
+  x.network.solver.maximumIterations=1;const n=runFireWaterScenarios(x).results[0];
+  assert.equal(n.outletShortfallReserveM3S,null);assert.equal(n.requiredSupplyM3S,null);assert.equal(n.storageCheck,null);
+  console.log('mixed outlet capacity',JSON.stringify({actual:r.actualSupplyM3S,minimum:r.minimumDemandM3S,reserve:r.outletShortfallReserveM3S,screen:r.requiredSupplyM3S,volume:r.requiredVolumeM3}));
+});
