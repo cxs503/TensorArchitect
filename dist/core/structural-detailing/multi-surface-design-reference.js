@@ -32,7 +32,7 @@ export async function buildMultiSurfaceDesignReference(raw){
    return {memberId:m.id,objectId:m.objectId,status:!a.length?'missing-explicit-section-mapping':a.length!==2||a.some(v=>!v.sectionalCheck.converged)?'section-equilibrium-not-demonstrated':'discrete-equilibrium-witnesses',actionCount:a.length};
   });
   return {caseId:e.id,caseModelSHA256:e.result.modelSHA256,stabilityStatus:s.status,criticalLoadFactorEstimate:s.criticalLoadFactorEstimate,
-   bearingRows,memberRows,referenceOnly:true,requiresCorrection:!s.stableAtReference||bearingRows.some(v=>v.status==='exceeds-bearing-limit')||memberRows.some(v=>v.status==='section-equilibrium-not-demonstrated')};
+   bearingRows,memberRows,referenceOnly:true,incompleteInputs:bearingRows.some(v=>v.status.startsWith('missing-'))||memberRows.some(v=>v.status==='missing-explicit-section-mapping'),requiresCorrection:!s.stableAtReference||bearingRows.some(v=>v.status==='exceeds-bearing-limit')||memberRows.some(v=>v.status==='section-equilibrium-not-demonstrated')};
  });
  return {format:'tensorarchitect-multi-surface-design-reference-result',schemaVersion:1,inputSHA256:await hashJSON(p),...expected,stabilitySHA256,selectedBearingCases,caseReviews,stability,bearing,rc,
   engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,quantityRelease:false,
