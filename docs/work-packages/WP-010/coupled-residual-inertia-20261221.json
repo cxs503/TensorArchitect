@@ -1,0 +1,121 @@
+{
+  "baseline": "634cd0046ede3ea0de365a435aa2e59317e9e37b",
+  "scope": "Independent synthetic four-storey shear benchmark, not a project condition.",
+  "execution": "Exact new helper and existing solvePositiveDefinite extracted from source, isolated V8; full coupled 108-DOF regression added, native execution pending. Native Git DNS failed. Two initial harness extraction syntax failures corrected by extracting entire validator functions. No engineering approval.",
+  "checks": 9,
+  "oneMode": {
+    "method": "reduced-pseudostatic-residual-inertia",
+    "direction": "X",
+    "source": "Independent public synthetic four-storey shear benchmark",
+    "zeroPeriodAccelerationMPerS2": 2,
+    "retainedModeCount": 1,
+    "omittedModeCount": 3,
+    "freeDofIndices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "units": {
+      "translation": "m",
+      "rotation": "rad",
+      "force": "N",
+      "moment": "N·m",
+      "mass": "kg"
+    },
+    "residualGeneralizedLoad": [
+      -2275.828781523637,
+      -759.6180580526279,
+      365.75478027535337,
+      964.5531604237358
+    ],
+    "residualGeneralizedDisplacement": [
+      -0.0017051388988771766,
+      -0.0011344490162307158,
+      0.00019585892446837306,
+      0.001160412084892109
+    ],
+    "mass": {
+      "representedKg": 8500,
+      "projectedKg": 8000,
+      "retainedKg": 7147.430550561411,
+      "omittedReducedKg": 852.5694494385876,
+      "representedMinusProjectedKg": 500
+    },
+    "checks": {
+      "maxBackwardError": 5.684341886080802e-17,
+      "omittedLoadClosure": 2.842170943040401e-16,
+      "omittedStaticClosure": 1.6263032587282562e-16,
+      "retainedOrthogonality": 1.0923150274288001e-16
+    },
+    "combinedWithSpectrum": false,
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Reduced linear pseudostatic residual candidate only; omitted modes must independently qualify as rigid response before use.",
+      "No correction for constrained or unmodeled mass, foundation reaction, CQC combination or design approval."
+    ]
+  },
+  "allModes": {
+    "method": "reduced-pseudostatic-residual-inertia",
+    "direction": "X",
+    "source": "Independent public synthetic four-storey shear benchmark",
+    "zeroPeriodAccelerationMPerS2": 2,
+    "retainedModeCount": 4,
+    "omittedModeCount": 0,
+    "freeDofIndices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "units": {
+      "translation": "m",
+      "rotation": "rad",
+      "force": "N",
+      "moment": "N·m",
+      "mass": "kg"
+    },
+    "residualGeneralizedLoad": [
+      0,
+      -9.094947017729282e-13,
+      9.094947017729282e-13,
+      -9.094947017729282e-13
+    ],
+    "residualGeneralizedDisplacement": [
+      -9.09494701772929e-19,
+      -1.818989403545858e-18,
+      -1.818989403545858e-18,
+      -2.7284841053187863e-18
+    ],
+    "mass": {
+      "representedKg": 8500,
+      "projectedKg": 8000,
+      "retainedKg": 7999.999999999998,
+      "omittedReducedKg": 0,
+      "representedMinusProjectedKg": 500
+    },
+    "checks": {
+      "maxBackwardError": 2.0194839173657903e-31,
+      "omittedLoadClosure": 2.2737367544323206e-16,
+      "omittedStaticClosure": 6.821210263296964e-17,
+      "retainedOrthogonality": 1.6619903818554384e-16
+    },
+    "combinedWithSpectrum": false,
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Reduced linear pseudostatic residual candidate only; omitted modes must independently qualify as rigid response before use.",
+      "No correction for constrained or unmodeled mass, foundation reaction, CQC combination or design approval."
+    ]
+  },
+  "referenceDisplacementM": [
+    -0.001705138898877176,
+    -0.0011344490162307147,
+    0.0001958589244683744,
+    0.0011604120848921103
+  ],
+  "independentMaxErrorM": 1.328147661294743e-18,
+  "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+  "source": "https://docs.software.vt.edu/abaqusv2026/English/SIMACAEANLRefMap/simaanl-c-responsespectrum.htm"
+}
