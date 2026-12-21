@@ -34,7 +34,8 @@ export function assessNaturalOpeningService(context,request) {
   else if(!Number.isInteger(g.operableSashCount)||!num(g.operableSashCount,0,1000))issue(w.openingId,'ventilation.operableSashCount','missing-or-invalid','architecture');
   else {
    count=g.operableSashCount;
-   if(num(g.clearAreaM2,0,w.widthM*w.heightM)&&(count!==0||g.clearAreaM2===0))clear=g.clearAreaM2;
+   // Geometric clear area is the available aperture before operation; a closed or limited sash uses a zero fraction.
+   if(num(g.clearAreaM2,0,w.widthM*w.heightM)&&(count===0?g.clearAreaM2===0:g.clearAreaM2>0))clear=g.clearAreaM2;
    else issue(w.openingId,'ventilation.clearAreaM2','missing-or-invalid','architecture');
   }
   if(count!==null&&count>0){

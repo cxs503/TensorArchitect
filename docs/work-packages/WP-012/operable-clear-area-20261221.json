@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-21",
+  "base": "33fb00a553f5c9970e1d4a3f1047445bd3ae8df4",
+  "scope": "Independent public synthetic inputs only; source-defined geometric clear area is distinct from effective area in a particular operation. A physically blocked operable sash must be expressed via a confirmed zero operation/limit or a reviewed geometry correction, not inferred.",
+  "sourceBlob": "c1d4296caa39d5203acdfe7521f34b871bdd44a3",
+  "psychrometricsBlob": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+  "execution": "Exact production module and actual psychrometrics dependency evaluated in V8 with ESM binding syntax adapted only; no substitute algorithm. Seven cases executed; before/after values retained. Native Node room coordination regression and planning/CI not executed here.",
+  "context": {
+    "windows": [
+      {
+        "openingId": "SYN-A",
+        "widthM": 2,
+        "heightM": 1
+      }
+    ],
+    "inventoryComplete": true,
+    "geometryConfirmed": true,
+    "conditionId": "summer",
+    "period": "test",
+    "indoorC": 25,
+    "outdoorC": 35,
+    "indoorRelativeHumidity": 0.5,
+    "minimumOutdoorM3S": 0.04
+  },
+  "referenceFlowM3S": 0.2362405536630747,
+  "results": [
+    {
+      "name": "valid",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "clearAreaM2": 0.8,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0.5
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0.4,
+        "flow": 0.2362405536630747,
+        "issues": []
+      },
+      "after": {
+        "area": 0.4,
+        "flow": 0.2362405536630747,
+        "issues": []
+      }
+    },
+    {
+      "name": "contradictory",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "clearAreaM2": 0,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0.5
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      },
+      "after": {
+        "area": null,
+        "flow": null,
+        "issues": [
+          {
+            "objectId": "SYN-A",
+            "field": "ventilation.clearAreaM2",
+            "code": "missing-or-invalid",
+            "owner": "architecture"
+          }
+        ]
+      }
+    },
+    {
+      "name": "contradictory-closed",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "clearAreaM2": 0,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      },
+      "after": {
+        "area": null,
+        "flow": null,
+        "issues": [
+          {
+            "objectId": "SYN-A",
+            "field": "ventilation.clearAreaM2",
+            "code": "missing-or-invalid",
+            "owner": "architecture"
+          }
+        ]
+      }
+    },
+    {
+      "name": "closed",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "clearAreaM2": 0.8,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      },
+      "after": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero-limit",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "clearAreaM2": 0.8,
+              "openingLimitFraction": 0,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      },
+      "after": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 0,
+              "clearAreaM2": 0,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      },
+      "after": {
+        "area": 0,
+        "flow": 0,
+        "issues": [
+          {
+            "objectId": null,
+            "field": "ventilation.flow",
+            "code": "window-screening-shortfall",
+            "owner": "HVAC"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "input": {
+        "source": "Independent synthetic fixture",
+        "confirmed": true,
+        "conditionId": "summer",
+        "period": "test",
+        "strategy": "natural",
+        "windows": [
+          {
+            "openingId": "SYN-A",
+            "geometry": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "widthM": 2,
+              "heightM": 1,
+              "operableSashCount": 1,
+              "openingLimitFraction": 0.5,
+              "effectiveOpeningMethod": "clear-area-times-opening-fraction"
+            },
+            "operation": {
+              "source": "Independent synthetic fixture",
+              "confirmed": true,
+              "conditionId": "summer",
+              "period": "test",
+              "openingFraction": 0.5
+            }
+          }
+        ],
+        "flow": {
+          "source": "Independent synthetic fixture",
+          "confirmed": true,
+          "conditionId": "summer",
+          "period": "test",
+          "basis": "single-zone-wind-stack-screening",
+          "windSpeedMS": 1.2,
+          "windEffectiveness": 0.4,
+          "dischargeCoefficient": 0.6,
+          "neutralHeightM": 0.5
+        }
+      },
+      "before": {
+        "area": null,
+        "flow": null,
+        "issues": [
+          {
+            "objectId": "SYN-A",
+            "field": "ventilation.clearAreaM2",
+            "code": "missing-or-invalid",
+            "owner": "architecture"
+          }
+        ]
+      },
+      "after": {
+        "area": null,
+        "flow": null,
+        "issues": [
+          {
+            "objectId": "SYN-A",
+            "field": "ventilation.clearAreaM2",
+            "code": "missing-or-invalid",
+            "owner": "architecture"
+          }
+        ]
+      }
+    }
+  ],
+  "run": "node --test --test-name-pattern='positive operable sash count' tests/hvac/room-condition-batch.test.mjs",
+  "engineeringApproved": false
+}
