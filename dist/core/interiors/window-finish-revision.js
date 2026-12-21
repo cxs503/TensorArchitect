@@ -160,6 +160,14 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   }
   const physicalBoundary=physicalFaceReceipt(entry,coverage,roleLengthsM,host,offset);
   if(physicalBoundary.state==='unresolved')reasons.push(physicalBoundary.reason);
+  // Equal scalar areas do not establish a common physical boundary. The
+  // explicit replay ring must agree with the selected metering ring before
+  // caller-confirmed quantities can be associated with it. Legacy receipts
+  // without explicit geometry keep their existing interface-only behavior.
+  if(near(room.areaM2,side.netAreaM2)&&side.roomRingM!==undefined&&
+    (!Array.isArray(side.holes)||side.holes.length!==0||
+      !profileMatch(side.roomRingM,ring.verticesM,[0,0],room.areaM2)))
+    reasons.push('equal-area native window and selected metering profiles differ');
   // The window replay ring and BIM clear-area ring need not be the same
   // measurement convention. Never infer the other ring from the area delta.
   // Require actual coordinate matches to both pinned native profiles and
