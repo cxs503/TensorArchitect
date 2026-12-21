@@ -383,6 +383,19 @@ test('installation cooling archive: current crossing, clearance and gravity drai
  assert.deepEqual(mixed.manifest.serviceReconciliation?.conflictingPipeIds,[id]);
  for(const section of mixed.manifest.sections.filter(s=>['pipe-route','condensate'].includes(s.section))){assert.equal(section.status,'replayed-with-conflicting-service');assert.deepEqual(section.conflictingServicePipeIds,[id]);}
  assert.deepEqual(ca.manifest.serviceReconciliation.conflictingPipeIds,[]);
+ // A current crossing inventory and clearance check cannot promote a dual-service route.
+ const coordinated=structuredClone(conflict);
+ coordinated.penetration=structuredClone(classified.penetration);coordinated.clearance=structuredClone(classified.clearance);
+ for(const i of coordinated.penetration.inventories)i.routeRowSHA256=await hashJSON(mr.rows.find(r=>r.spaceId===i.spaceId&&r.role===i.role));
+ for(const check of coordinated.clearance.checks)for(const v of check.pipes){const row=mr.rows.find(r=>r.segments.some(s=>s.objectId===v.objectId));v.routeRowSHA256=await hashJSON(row);v.contextSHA256=row.segments.find(s=>s.objectId===v.objectId).contextSHA256;}
+ const coordinatedArchive=await installation(coordinated),cp=installationReport(coordinatedArchive,'penetration'),cl=installationReport(coordinatedArchive,'clearance');
+ const section=name=>coordinatedArchive.manifest.sections.find(s=>s.section===name);
+ const affected=cl.rows.find(r=>r.pipeIds.includes(id));assert.equal(affected.status,'clear-for-declared-envelope');
+ assert.deepEqual(cl.rows[0],clr.rows[0]);assert.deepEqual(cp.rows[0],pen.rows[0]);
+ console.log('dependent service coordination',JSON.stringify({pipeId:id,clearanceMarginM:affected.calculation.marginM,crossingMarginM:cp.rows[0].crossings[0].bestInstallationMarginM,penetrationStatus:section('penetration').status,clearanceStatus:section('clearance').status,independentUnchanged:true}));
+ for(const name of ['penetration','clearance']){assert.equal(section(name).status,'replayed-with-conflicting-service');assert.deepEqual(section(name).conflictingServicePipeIds,[id]);}
+ assert.deepEqual(section('clearance').conflictingServiceCheckIds,[affected.checkId]);
+ assert.equal(coordinatedArchive.manifest.readyForConstruction,false);await verifyInstallation(coordinated,coordinatedArchive);
  const staleConflict=structuredClone(conflict);staleConflict.routeInput.routes.find(r=>r.segments.some(s=>s.objectId===id)).roomDependencySHA256='0'.repeat(64);
  const staleArchive=await installation(staleConflict);assert.deepEqual(staleArchive.manifest.serviceReconciliation.conflictingPipeIds,[id]);assert.equal(staleArchive.manifest.serviceReconciliation.rows[0].routeStatus,'blocked');
  await verifyInstallation(conflict,mixed);await assert.rejects(verifyInstallation(conflict,ca),/stale/);
