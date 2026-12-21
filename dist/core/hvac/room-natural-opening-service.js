@@ -25,9 +25,9 @@ export function assessNaturalOpeningService(context,request) {
   indexed.set(entry.openingId,entry);
  }
  const apertures=windows.map(w=>{
-  const e=indexed.get(w.openingId),g=fields(e?.geometry,['confirmed','source','widthM','heightM','operableSashCount','clearAreaM2'],'sash geometry');
+  const e=indexed.get(w.openingId),g=fields(e?.geometry,['confirmed','source','widthM','heightM','operableSashCount','clearAreaM2','openingLimitFraction','effectiveOpeningMethod'],'sash geometry');
   const o=fields(e?.operation,['confirmed','source','conditionId','period','openingFraction'],'sash operation');
-  let count=null,clear=null,fraction=null,effective=null;
+  let count=null,clear=null,fraction=null,effective=null,limit=null,method=null;
   if(!geometryConfirmed||!num(w.widthM,Number.MIN_VALUE,1e4)||!num(w.heightM,Number.MIN_VALUE,1e4))issue(w.openingId,'ventilation.geometry','missing-current-opening-dimensions','architecture');
   else if(!sourced(g))issue(w.openingId,'ventilation.geometry','unconfirmed-operable-sash','architecture');
   else if(!near(g.widthM,w.widthM)||!near(g.heightM,w.heightM))issue(w.openingId,'ventilation.geometry','stale-opening-dimensions','architecture');
@@ -37,11 +37,20 @@ export function assessNaturalOpeningService(context,request) {
    if(num(g.clearAreaM2,0,w.widthM*w.heightM)&&(count!==0||g.clearAreaM2===0))clear=g.clearAreaM2;
    else issue(w.openingId,'ventilation.clearAreaM2','missing-or-invalid','architecture');
   }
+  if(count!==null&&count>0){
+   if(num(g.openingLimitFraction,0,1))limit=g.openingLimitFraction;
+   else issue(w.openingId,'ventilation.openingLimitFraction','missing-or-invalid-opening-limit','architecture');
+   if(g.effectiveOpeningMethod==='clear-area-times-opening-fraction')method=g.effectiveOpeningMethod;
+   else issue(w.openingId,'ventilation.effectiveOpeningMethod','missing-or-unsupported-effective-opening-method','architecture');
+  }
   if(count===0&&clear===0)effective=0;
-  else if(sourced(o)&&same(o)&&num(o.openingFraction,0,1)){fraction=o.openingFraction;if(clear!==null)effective=clear*fraction;}
-  else issue(w.openingId,'ventilation.operation','missing-or-unconfirmed-opening-fraction','operator');
+  else if(sourced(o)&&same(o)&&num(o.openingFraction,0,1)){
+   fraction=o.openingFraction;
+   if(limit!==null&&fraction>limit)issue(w.openingId,'ventilation.operation','opening-fraction-exceeds-confirmed-limit','operator');
+   else if(clear!==null&&limit!==null&&method!==null)effective=clear*fraction;
+  }else issue(w.openingId,'ventilation.operation','missing-or-unconfirmed-opening-fraction','operator');
   if(strategy===null)effective=null;
-  return {openingId:w.openingId,widthM:w.widthM??null,heightM:w.heightM??null,operableSashCount:count,clearAreaM2:clear,openingFraction:fraction,effectiveOpeningAreaM2:effective,geometrySource:count===null?null:g.source,operationSource:fraction===null?null:o.source};
+  return {openingId:w.openingId,widthM:w.widthM??null,heightM:w.heightM??null,operableSashCount:count,clearAreaM2:clear,openingFraction:fraction,openingLimitFraction:limit,effectiveOpeningMethod:method,effectiveOpeningAreaM2:effective,geometrySource:count===null?null:g.source,operationSource:fraction===null?null:o.source};
  });
  const complete=inventoryComplete===true&&geometryConfirmed===true;
  if(!complete)issue(null,'ventilation.inventory','unconfirmed-exterior-window-inventory','architecture');
@@ -62,7 +71,7 @@ export function assessNaturalOpeningService(context,request) {
  const knownMinimum=num(minimumOutdoorM3S,0,1e6)?minimumOutdoorM3S:null;
  if(strategy==='natural'&&naturalFlowM3S!==null&&knownMinimum!==null&&naturalFlowM3S<knownMinimum)issue(null,'ventilation.flow','window-screening-shortfall');
  const directExchange=Object.hasOwn(r,'directExchange')?assessDirectExchange(r.directExchange):null;
- return {strategy,strategyEvidence,strategySource:strategy===null?null:r.source,outdoorAirCreditM3S:null,thermalLoadCreditW:null,directExchange,conditionId:conditionId??null,period:period??null,apertures,operableSashCount,clearAreaM2,effectiveOpeningAreaM2,knownEffectiveOpeningAreaM2:apertures.some(a=>a.effectiveOpeningAreaM2!==null)?apertures.reduce((s,a)=>s+(a.effectiveOpeningAreaM2??0),0):null,windFlowM3S,stackFlowM3S,naturalFlowM3S,minimumOutdoorM3S:knownMinimum,screeningShortfallM3S:naturalFlowM3S===null||knownMinimum===null?null:Math.max(0,knownMinimum-naturalFlowM3S),flowSource:naturalFlowM3S===null||effectiveOpeningAreaM2===0?null:f.source,issues,ventilationVerified:false,engineeringApproved:false,limitations:['Clear usable operable area is a source quantity, not nominal aperture area. Opening fraction describes the current use condition.','Single-zone wind/stack screening only; no pressure network, cross-ventilation, air quality, regulation or installed performance proof. No credit against mechanical outdoor air or thermal load without a separate verified system strategy.','Optional direct untreated outdoor exchange uses a separate explicit mass-flow witness, not the wind/stack screening estimate.']};
+ return {strategy,strategyEvidence,strategySource:strategy===null?null:r.source,outdoorAirCreditM3S:null,thermalLoadCreditW:null,directExchange,conditionId:conditionId??null,period:period??null,apertures,operableSashCount,clearAreaM2,effectiveOpeningAreaM2,knownEffectiveOpeningAreaM2:apertures.some(a=>a.effectiveOpeningAreaM2!==null)?apertures.reduce((s,a)=>s+(a.effectiveOpeningAreaM2??0),0):null,windFlowM3S,stackFlowM3S,naturalFlowM3S,minimumOutdoorM3S:knownMinimum,screeningShortfallM3S:naturalFlowM3S===null||knownMinimum===null?null:Math.max(0,knownMinimum-naturalFlowM3S),flowSource:naturalFlowM3S===null||effectiveOpeningAreaM2===0?null:f.source,issues,ventilationVerified:false,engineeringApproved:false,limitations:['Clear usable operable area is a source quantity, not nominal aperture area. Opening fraction is an explicitly sourced effective free-area fraction (not sash angle or travel), bounded by the confirmed geometry limit; unsupported methods and missing evidence block effective area.','Single-zone wind/stack screening only; no pressure network, cross-ventilation, air quality, regulation or installed performance proof. No credit against mechanical outdoor air or thermal load without a separate verified system strategy.','Optional direct untreated outdoor exchange uses a separate explicit mass-flow witness, not the wind/stack screening estimate.']};
 
  function assessDirectExchange(raw){
   const x=fields(raw,['confirmed','source','conditionId','period','basis','dryAirKgS','outdoorRelativeHumidity','pressurePa','indoorC','outdoorC','indoorRelativeHumidity','windows'],'direct outdoor exchange');
