@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-21",
+  "scope": "Public synthetic two-level building; source-bound room coordination review exports; not engineering acceptance.",
+  "workPackage": "WP-012",
+  "baseline": "f8e0b192763d84e4bb04a53cd6d5497ccb71f0da",
+  "baselineCI": {
+    "runId": 50712863971,
+    "conclusion": "success"
+  },
+  "sourceRecovery": {
+    "artifactId": 17401647608,
+    "sha256": "772ebf43b26ebe01689a00fbf04d25d11879e781319cfdd05e000ccdb4b994cc",
+    "outerCRC": "pass",
+    "innerSourceCRC": "pass",
+    "nativeGit": "Could not resolve host: github.com",
+    "earcut": "Restored from same workbench artifact"
+  },
+  "blobs": {
+    "sourceBefore": "93c01e8cc80452cf8b5536fc657e419d5911d6ab",
+    "sourceAfter": "e081650c8ab910b3a1170f60c062182850979f28",
+    "testBefore": "42ab5105cfe412a633b2fd7248ac1f59a71c3428",
+    "testAfter": "28c83258c89128b261102c32358a34ff112438fc"
+  },
+  "runtime": "Node 22.16.0",
+  "before": {
+    "command": "node --test --test-name-pattern='room coordination exports distinguish' tests/hvac/room-condition-batch.test.mjs",
+    "exit": 1,
+    "actual": "outdoorAirCreditM3S: undefined !== ''",
+    "expected": "Column exists with blank unknown value"
+  },
+  "after": {
+    "exit": 0,
+    "tests": 1,
+    "pass": 1,
+    "unknownSash": null,
+    "unknownWater": null,
+    "staleStrategy": null,
+    "fixedAreaM2": 0,
+    "fixedFlowM3S": 0,
+    "thermalCreditW": null,
+    "radiantDemandW": 537.5,
+    "radiantWaterKgS": 0.030502392344497607,
+    "independentReference": "(537.5 W + 100 W)/(4180 J/(kg K) * 5 K)",
+    "manifest": "All room-coordination file hashes checked in three replays",
+    "unrelatedRoom": "deep equal",
+    "index": "mechanicalDependencySHA256 matches report; changes on new room inputs; engineeringApproved false"
+  },
+  "regressions": [
+    {
+      "command": "node --test tests/hvac/room-condition-batch.test.mjs",
+      "pass": 21,
+      "fail": 0
+    },
+    {
+      "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/electrical/radial-load-route-delivery.test.mjs",
+      "pass": 38,
+      "fail": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "result": "pass"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "result": "pass"
+    }
+  ],
+  "changes": {
+    "existingCSVColumns": "unchanged order; append five fields",
+    "appended": [
+      "conceptualVentilationConditionMatches",
+      "conceptualVentilationGeometryConfirmed",
+      "outdoorAirCreditM3S",
+      "thermalLoadCreditW",
+      "ventilationVerified"
+    ],
+    "reviewSheets": "separate candidate operation and conceptual status, sash count, credits and radiant duty; pending values remain pending",
+    "numericalKernel": "unchanged"
+  },
+  "integrationGap": "Shared room-coordination/index.json exposes dependency digest, sensible and supply data, not ventilation/thermal status summary. Integration owner should expose an explicit source-bound summary; shared files and registration not edited. Shared production archive still includes only existing room supplement; no installation archive registration.",
+  "limits": [
+    "Local registered suites run, not full root verification; exact PR CI required.",
+    "SVG content assertions, not visual receiving or CAD construction acceptance.",
+    "No private project, confirmed operating ventilation strategy, code compliance, actual engineering acceptance, merge or deployment."
+  ]
+}
