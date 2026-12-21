@@ -1,0 +1,107 @@
+{
+  "schema": "tensorarchitect.public-synthetic-evidence/1",
+  "date": "2026-12-22",
+  "claim": "7924833616",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-009"
+  ],
+  "base": "14ea2896dd37715d6c708d73279452b7960113b6",
+  "sourceArchive": {
+    "artifactId": 17471292079,
+    "sha256": "91cf70260e46465df299f6a4767c1e73caff503b63fc6a2a1dcea30a9fefe61e",
+    "outerCRC": "passed"
+  },
+  "production": {
+    "path": "dist/core/energy/room-dynamic-coil-energy-account.js",
+    "beforeBlob": "242653d0f4b308c63528ea2ec6bd13e05471dddc",
+    "afterBlob": "94e6c4b42541d5c5ced946a427a76c5210e44a85",
+    "bytes": 15064
+  },
+  "test": {
+    "path": "tests/energy/dynamic-partition-energy.test.mjs",
+    "blob": "d4f0f53b092726aad16f4af8fcce7ba91c779c0a",
+    "bytes": 9573,
+    "command": "node --test tests/energy/dynamic-partition-energy.test.mjs",
+    "node": "v22.16.0",
+    "passed": 1,
+    "failed": 0,
+    "elapsedMs": 5513.79497
+  },
+  "scope": {
+    "syntheticOnly": true,
+    "levels": 4,
+    "rooms": 44,
+    "partitions": 4,
+    "hours": 4,
+    "roomHours": 176,
+    "declaredIndependentThermalPartitions": true,
+    "actualSharedFanPowerVerified": false,
+    "wholeBuildingAnnualVerified": false
+  },
+  "reference": {
+    "method": "Independent constant-temperature dry-air exponential balance, coil enthalpy including condensate sensible enthalpy, COP and resistance reheat; add shared 3 kW once, allocate PV once per hour.",
+    "perRoomDeviceKWh": [
+      1.688616072343394,
+      1.6462211695536801,
+      1.6462211695536801,
+      1.6462211695536801
+    ],
+    "hourlyGridImportKWh": [
+      75.29910718310931,
+      0,
+      73.43373146036193,
+      0
+    ]
+  },
+  "result": {
+    "deviceElectricKWh": 291.6003015641951,
+    "fanElectricKWh": 8,
+    "lightingElectricKWh": 4,
+    "totalElectricKWh": 303.6003015641951,
+    "pvAvailableKWh": 204,
+    "pvSelfUseKWh": 154.86746292072385,
+    "pvCurtailedKWh": 49.13253707927615,
+    "gridImportKWh": 148.73283864347124,
+    "operationalKgCO2e": 89.23970318608275,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0
+  },
+  "negativeCases": [
+    "33 of 44 rooms: no complete total, known independent subtotal retained",
+    "duplicate room rejected",
+    "project revision mismatch rejected",
+    "local fan load overlap rejected",
+    "changed provenance rejects old receipt",
+    "missing base hour: 3 of 4 hours accounted, no complete total",
+    "unknown coil reheat efficiency: no complete total, known components retained"
+  ],
+  "editableOutput": {
+    "hourlyCSVRowsIncludingHeader": 5,
+    "partitionCSVRowsIncludingHeader": 17,
+    "inputSHA256Bound": true
+  },
+  "failuresRetained": [
+    {
+      "stage": "initial archive extraction",
+      "error": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js",
+      "resolution": "restore vendor directory from same archive; no mock"
+    },
+    {
+      "stage": "first native test",
+      "error": "AssertionError undefined != 0: test used pvResidualKWh instead of photovoltaicResidualKWh",
+      "resolution": "correct field name in assertion, unchanged production"
+    }
+  ],
+  "limitations": [
+    "Existing RC kernel MAX_ZONES=32 and zone-hours<=60000, plus original JSON input/work guards unchanged.",
+    "Only declared independent thermal partitions; no inferred inter-partition conductance, shared plant, physical ventilation or power protection.",
+    "Only 4 hours of full synthetic room coverage; not annual or actual project evidence.",
+    "Full registered suite and planning checks not executed locally; integration owner must register test in root suite and run exact CI."
+  ]
+}

@@ -45,3 +45,35 @@ export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
  const r=await verifyRoomDynamicCoilEnergy(raw,receipt),fields=['hourUTC','spaceId','zoneId','levelId','heatingObjectId','coolingObjectId','latentObjectId','heatingElectricKWh','coolingElectricKWh','latentElectricKWh','deviceElectricKWh','sensibleServiceMet','humidityEndpointMet','condensateKg'],hours=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e'];
  const table=(fields,rows)=>csv([['projectSHA256','inputSHA256','coilSHA256',...fields],...rows.map(v=>[r.association.projectSHA256,r.association.inputSHA256,r.association.coilSHA256,...fields.map(k=>v[k])])]);return {association:r.association,summary:r.summary,roomCSV:table(fields,r.roomRows),hourlyCSV:table(hours,r.hourly),engineeringApproved:false};
 }
+
+/** Bounded composition only: independently sourced partitions, one shared electricity/PV ledger. */
+export async function accountIndependentDynamicPartitions(raw){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['basis','source','expectedProjectSHA256','partitions','accounting'],'independent dynamic partitions');
+ if(x.basis!=='declared-independent-thermal-partitions-disjoint-devices-one-shared-ledger')throw new RangeError('explicit independent partition boundary required');text(x.source,'partition independence source');
+ if(!Array.isArray(x.partitions)||!x.partitions.length||x.partitions.length>64)throw new RangeError('bounded partition count required');
+ const a=normalizeOperationalEnergyInput(x.accounting);if(a.systems.heating.carrier!=='none'||a.systems.cooling.carrier!=='none')throw new RangeError('direct electricity only');
+ const start=Date.parse(a.period.start),n=(Date.parse(a.period.end)-start)/3600000,stamp=i=>new Date(start+i*3600000).toISOString();
+ if(!Number.isInteger(n)||n<1||n>8784||a.period.start!==stamp(0))throw new RangeError('exact UTC hourly period required');
+ const base=new Map();for(const s of a.steps){const i=(Date.parse(s.start)-start)/3600000;if(!Number.isInteger(i)||i<0||i>=n||s.start!==stamp(i)||s.end!==stamp(i+1)||s.electricLoadsKW.other!==0)throw new RangeError('exact hourly base; other electricity reserved');base.set(i,s);}
+ const ids=new Set(),devices=new Set(),parts=[];let expected=null,area=0;
+ for(const p of x.partitions){
+  const m=p.coilInput.moistureInput,j=m.jointInput,d=j.dynamicInput;
+  for(const b of d.roomBindings){if(ids.has(b.spaceId))throw new RangeError('duplicate partition room');ids.add(b.spaceId);}
+  for(const id of [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)]){if(devices.has(id))throw new RangeError('duplicate partition device');devices.add(id);}
+  if(p.expectedProjectSHA256!==x.expectedProjectSHA256)throw new RangeError('partition project revision differs');
+  if(p.accounting.steps.some(s=>s.pvGenerationKW!==0||Object.values(s.electricLoadsKW).some(v=>v!==0)))throw new RangeError('partition ledger cannot own shared loads or PV');
+  const r=await accountRoomDynamicCoilEnergy(p);
+  if(r.period.start!==a.period.start||r.period.end!==a.period.end)throw new RangeError('partition period differs');
+  if(expected!==null&&expected!==r.summary.expectedBuildingRooms)throw new RangeError('partition inventory differs');expected=r.summary.expectedBuildingRooms;area+=r.summary.selectedAreaM2;
+  parts.push({association:r.association,roomIds:d.roomBindings.map(b=>b.spaceId),summary:r.summary,hourly:r.hourly.map(h=>({hourUTC:h.hourUTC,deviceElectricKWh:h.deviceElectricKWh,knownDeviceElectricKWh:h.knownDeviceElectricKWh}))});
+ }
+ const allRooms=ids.size===expected;if(allRooms&&!close(a.boundary.floorAreaM2,area))throw new RangeError('whole inventory area differs');
+ const steps=[],hourly=Array.from({length:n},(_,i)=>{const s=base.get(i),v=parts.map(p=>p.hourly[i]);if(v.some(h=>h.hourUTC!==stamp(i)))throw new RangeError('partition hour differs');const deviceElectricKWh=allRooms?completeSum(v.map(h=>h.deviceElectricKWh)):null,accounted=!!s&&deviceElectricKWh!==null;if(accounted)steps.push({...s,electricLoadsKW:{...s.electricLoadsKW,other:deviceElectricKWh}});return {hourUTC:stamp(i),baseIntervalId:s?.id??null,accounted,reason:!allRooms?'incomplete-room-inventory':!s?'missing-base-hour':deviceElectricKWh===null?'unknown-device-electricity':null,deviceElectricKWh,knownDeviceElectricKWh:nullableSum(v.map(h=>h.knownDeviceElectricKWh).filter(known)),gridImportKWh:null,operationalKgCO2e:null};});
+ const ledger=steps.length?calculateOperationalEnergy({...a,steps}):null,byId=new Map((ledger?.results.steps??[]).map(s=>[s.id,s]));for(const h of hourly){if(!h.accounted)continue;const s=byId.get(h.baseIntervalId);if(!close(s.otherElectricityKWh,h.deviceElectricKWh))throw new RangeError('partition electricity and shared ledger differ');h.gridImportKWh=s.gridImportKWh;h.operationalKgCO2e=s.operationalKgCO2e;}
+ const complete=steps.length===n;return {schema:'tensorarchitect.independent-dynamic-partition-energy/1',association:{projectSHA256:x.expectedProjectSHA256,inputSHA256:await hashJSON(x)},summary:{expectedRooms:expected,boundRooms:ids.size,selectedAreaM2:area,expectedHours:n,accountedHours:steps.length,completeRoomInventory:allRooms,completePeriod:complete,completeCalendarYear:complete&&ledger.coverage.periodStatus==='annual',completeTotals:complete?ledger.results.totals:null,knownTotals:ledger?.results.totals??null,thermalCouplingVerified:false,buildingEnergyVerified:false,engineeringApproved:false},partitions:parts,hourly,ledger,limitations:['Independent thermal partitions and disjoint electrical boundaries are declared by source, not inferred or independently verified; no inter-partition heat transfer or shared plant coupling. Shared fan/pump/lighting/equipment loads remain explicitly supplied, not independently verified. No annualization, no capacity limit relaxation, no engineering approval.']};
+}
+export async function verifyIndependentDynamicPartitionEnergy(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountIndependentDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered partition energy receipt');return r;}
+export async function buildIndependentDynamicPartitionEnergySchedule(raw,receipt){
+ const r=await verifyIndependentDynamicPartitionEnergy(raw,receipt),a=r.association,fields=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e'];
+ return {association:a,summary:r.summary,hourlyCSV:csv([['projectSHA256','inputSHA256',...fields],...r.hourly.map(h=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>h[k])])]),partitionCSV:csv([['projectSHA256','inputSHA256','partitionInputSHA256','roomIds','hourUTC','deviceElectricKWh','knownDeviceElectricKWh'],...r.partitions.flatMap(p=>p.hourly.map(h=>[a.projectSHA256,a.inputSHA256,p.association.inputSHA256,p.roomIds.join(';'),h.hourUTC,h.deviceElectricKWh,h.knownDeviceElectricKWh]))]),engineeringApproved:false};
+}

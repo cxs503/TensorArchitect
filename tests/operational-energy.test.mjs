@@ -236,3 +236,6 @@ import './energy/hourly-terminal-fan-duty.test.mjs';
 
 // Integration: register the terminal fan mode optimization regression.
 import './energy/terminal-fan-mode-optimization.test.mjs';
+
+// Integration: include independent dynamic partition energy regression in root verification.
+import './energy/dynamic-partition-energy.test.mjs';

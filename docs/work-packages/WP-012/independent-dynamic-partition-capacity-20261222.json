@@ -1,0 +1,76 @@
+{
+  "schema": "public-synthetic-capacity-probe/1",
+  "date": "2026-12-22",
+  "testedHead": "24a2ed9ac5d5338bcfb422e0a93ef787ca7ff00f",
+  "productionBlob": "94e6c4b42541d5c5ced946a427a76c5210e44a85",
+  "sourceArtifact": {
+    "id": 17485317137,
+    "sha256": "5476ee0d904e33b9473fedb2b393bd8954b30af97966fba60ccbdc3b70ac62d3"
+  },
+  "command": "node scripts/thermal/independent-dynamic-partition-capacity.mjs 4 24 168 8760",
+  "node": "22.16.0",
+  "fixture": "44 independent synthetic rooms, 4 levels, constant weather and moisture generation, no shared thermal plant or cross-partition transfer, one-hour continuous intervals, no time-block restarts",
+  "units": {
+    "energy": "kWh",
+    "carbon": "kgCO2e",
+    "inputSize": "UTF-8 bytes",
+    "duration": "h"
+  },
+  "results": [
+    {
+      "hours": 4,
+      "inputBytes": 833015,
+      "roomHours": 176,
+      "electricDemandKWh": 303.6003015641951,
+      "gridImportKWh": 148.73283864347124,
+      "carbonKgCO2e": 89.23970318608275,
+      "electricityResidualKWh": 0,
+      "pvResidualKWh": 0
+    },
+    {
+      "hours": 24,
+      "inputBytes": 1586541,
+      "roomHours": 1056,
+      "electricDemandKWh": 1812.2749307714337,
+      "gridImportKWh": 883.0701532470905,
+      "carbonKgCO2e": 529.8420919482543,
+      "electricityResidualKWh": 0,
+      "pvResidualKWh": -5.684341886080802e-14
+    },
+    {
+      "hours": 168,
+      "inputBytes": 7012929,
+      "roomHours": 7392,
+      "electricDemandKWh": 12674.732261063551,
+      "gridImportKWh": 6170.298818393149,
+      "carbonKgCO2e": 3702.1792910358895,
+      "electricityResidualKWh": 0,
+      "pvResidualKWh": 0
+    }
+  ],
+  "maxHourlyDeviceAndGridErrorKWh": 2.842170943040401e-14,
+  "annualAttempt": {
+    "hours": 8760,
+    "requestedRoomHours": 385440,
+    "inputBytes": 330898065,
+    "error": "RangeError: 输入数量或嵌套层级超限",
+    "where": "production-data.js:11 checkJSON visit",
+    "annualCalculated": false
+  },
+  "limits": {
+    "inputMaxBytes": 16777216,
+    "inputMaxItems": 1200000,
+    "zoneHourCap": 60000
+  },
+  "priorCI": {
+    "run": 50908954639,
+    "tests": 3032,
+    "pass": 3032,
+    "fail": 0
+  },
+  "limitations": [
+    "The probe independently checks hourly device electricity and grid import with the analytic steady-temperature moisture/coil reference already used by the four-hour fixture. Constant synthetic conditions are not annual weather or full building service.",
+    "The 8760-hour input is intentionally rejected before solving; no guard relaxation or extrapolation. The large opt-in probe needs sufficient memory to build its input. The script emits JSON lines, not a registered root test; the local result checks required all hours, hourly errors and balance residuals below 1e-7, plus the exact annual rejection.",
+    "No new production core code, no project inputs, no installed-system acceptance, no engineering approval."
+  ]
+}
