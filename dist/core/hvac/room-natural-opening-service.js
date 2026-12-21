@@ -43,7 +43,14 @@ export function assessNaturalOpeningService(context,request) {
    if(g.effectiveOpeningMethod==='clear-area-times-opening-fraction')method=g.effectiveOpeningMethod;
    else issue(w.openingId,'ventilation.effectiveOpeningMethod','missing-or-unsupported-effective-opening-method','architecture');
   }
-  if(count===0&&clear===0)effective=0;
+  if(count===0&&clear===0){
+   // A current sourced operation contradicting fixed geometry is not a confirmed zero.
+   if(sourced(o)&&same(o)){
+    if(num(o.openingFraction,0,1))fraction=o.openingFraction;
+    if(fraction!==0)issue(w.openingId,'ventilation.operation','fixed-sash-operation-conflict','operator');
+    else effective=0;
+   }else effective=0;
+  }
   else if(sourced(o)&&same(o)&&num(o.openingFraction,0,1)){
    fraction=o.openingFraction;
    if(limit!==null&&fraction>limit)issue(w.openingId,'ventilation.operation','opening-fraction-exceeds-confirmed-limit','operator');

@@ -552,3 +552,28 @@ test('confirmed sash limit and free-area method gate natural flow independently 
  const confirmed=await openingDelivery(revised);near(confirmed.rooms[0].ventilation.effectiveOpeningAreaM2,.9);
  assert.deepEqual(confirmed.rooms[1],baseline.rooms[1]);await verifyOpening(revised,confirmed);
 });
+
+test('current fixed sash operation conflict blocks effective opening without changing unrelated rooms',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
+ const w=x.rooms[0].ventilation.windows[0],op=structuredClone(w.operation);
+ Object.assign(w.geometry,{operableSashCount:0,clearAreaM2:0});delete w.operation;
+ const fixed=await openingDelivery(x);
+ assert.equal(fixed.rooms[0].ventilation.effectiveOpeningAreaM2,0);
+ assert.equal(fixed.rooms[0].ventilation.naturalFlowM3S,0);
+ for(const [operation,expected] of [
+  [{...op,openingFraction:0},0],
+  [{...op,openingFraction:.5},null],
+  [{...op,openingFraction:1.2},null],
+  [{...op,openingFraction:undefined},null],
+  [{...op,conditionId:'STALE-PUBLIC-CONDITION',openingFraction:.5},0],
+  [{...op,confirmed:false,openingFraction:.5},0]
+ ]){
+  const input=structuredClone(x);const candidate=JSON.parse(JSON.stringify(operation));input.rooms[0].ventilation.windows[0].operation=candidate;
+  const receipt=await openingDelivery(input),v=receipt.rooms[0].ventilation;
+  assert.equal(v.operableSashCount,0);assert.equal(v.clearAreaM2,0);
+  assert.equal(v.effectiveOpeningAreaM2,expected);assert.equal(v.naturalFlowM3S,expected);
+  assert.equal(v.issues.some(i=>i.code==='fixed-sash-operation-conflict'),expected===null);
+  assert.equal(v.outdoorAirCreditM3S,null);assert.deepEqual(receipt.rooms[1],fixed.rooms[1]);
+  await assert.rejects(verifyOpening(input,fixed),/stale/);await verifyOpening(input,receipt);
+ }
+});
