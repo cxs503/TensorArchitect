@@ -1,0 +1,23 @@
+{
+  "baseline": "33fb00a553f5c9970e1d4a3f1047445bd3ae8df4",
+  "sourceBlob": "12e0bf8de6e3397182c30dee6607b83ec9941177",
+  "method": "Exact source isolated V8 synchronous regression; independent midpoint integration of rectangular synthetic fixtures",
+  "baselineFailed": true,
+  "groups": 12,
+  "assertions": 220,
+  "skippedAsyncGroups": 4,
+  "independent": {
+    "wallArea": 2,
+    "slabArea": 6,
+    "stripArea": 1,
+    "revisedStripArea": 0.5
+  },
+  "units": "m, m2",
+  "limits": [
+    "No physical support inferred",
+    "Native projection is bounds or declared rectangular footprint, not solid contact",
+    "No native Node or coupled async replay in this run",
+    "No private data"
+  ],
+  "nativeCommand": "node --test tests/structural/cross-level-transfer.test.mjs"
+}
