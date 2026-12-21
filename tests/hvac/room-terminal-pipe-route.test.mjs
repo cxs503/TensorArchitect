@@ -357,6 +357,35 @@ test('installation cooling archive: current crossing, clearance and gravity drai
  const c=await installation(changed),cd=installationReport(c,'condensate');assert.equal(installationReport(c,'pipe-route').coverage.candidateRoutes,4);assert.equal(installationReport(c,'penetration').coverage.declaredClearRoutes,1);assert.equal(installationReport(c,'clearance').coverage.clearChecks,2);assert.equal(cd.coverage.calculatedRooms,2);assert.deepEqual(cd.rows[1],d.rows[1]);await verifyInstallation(changed,c);
  const unknown=structuredClone(x);unknown.condensate.bindings[0].confirmed=false;const ud=installationReport(await installation(unknown),'condensate');assert.equal(ud.rows[0].designFlowM3s,null);assert.equal(ud.drainage.ledgers[0].pipes[0].designDemandM3s,null);
  const zero=structuredClone(x);zero.condensate.bindings[0].designCondensateKgS=0;const zd=installationReport(await installation(zero),'condensate');assert.equal(zd.rows[0].designFlowM3s,0);assert.equal(zd.rows[0].status,'insufficient-design-rate');assert.equal(zd.drainage.ledgers[0].pipes[0].designDemandM3s,null);
+ // One physical pipe cannot carry refrigerant and gravity condensate simultaneously.
+ const conflict=structuredClone(classified),ci=conflict.routeInput.openingInput,ct=conflict.condensate.topology;
+ delete conflict.penetration;delete conflict.clearance;
+ const id='L02-PIPE0',pipe=ci.project.bim.elements.find(e=>e.id===id),level=ci.project.levels.find(l=>l.id===pipe.levelId),building=ci.project.buildings.find(b=>b.id===level.buildingId);
+ pipe.geometry.end[2]-=.001;
+ ci.project=normalizeBuildingProject(ci.project);ci.expectedProjectSHA256=await hashJSON(ci.project);
+ const world=v=>v.map((n,i)=>n+[building.x,building.y,level.elevation][i]);
+ const livePipe=ci.project.bim.elements.find(e=>e.id===id),routeClaim=conflict.routeInput.routes.find(r=>r.segments.some(s=>s.objectId===id));
+ routeClaim.remotePort.pointM=world(livePipe.geometry.end);routeClaim.segments[0].contextSHA256=await context(ci.project,id,'pipe');
+ ct.nodes.find(n=>n.nodeId==='L02-J').positionM=world(livePipe.geometry.start);
+ ct.nodes.find(n=>n.nodeId==='L02-O').positionM=world(livePipe.geometry.end);
+ ct.pipes.find(p=>p.objectId==='L02-DRAIN').objectId=id;
+ ct.otherServices=ct.otherServices.filter(p=>p.objectId!==id);ct.otherServices.push({objectId:'L02-DRAIN',source:S});
+ conflict.condensate.hydraulics.find(p=>p.objectId==='L02-DRAIN').objectId=id;
+ const refreshed=await buildRoomOpeningDelivery(ci);
+ for(const r of conflict.routeInput.routes)r.roomDependencySHA256=refreshed.rooms.find(v=>v.spaceId===r.spaceId).dependencySHA256;
+ for(const b of conflict.condensate.bindings){b.roomDependencySHA256=refreshed.rooms.find(v=>v.spaceId===b.spaceId).dependencySHA256;b.connectionSHA256=await terminalCondensateConnectionSHA256(ci.project,ct,b.nodeId);}
+ const mixed=await installation(conflict),mr=installationReport(mixed,'pipe-route'),md=installationReport(mixed,'condensate');
+ const routeRow=mr.rows.find(r=>r.segments.some(s=>s.objectId===id)),drainRow=md.drainage.batch.conditions[0].rows.find(r=>r.objectId===id);
+ assert.equal(routeRow.status,'candidate-centerline-port-fit');assert.equal(drainRow.status,'solved');
+ const mixedCapacity=Math.PI*.036**2/8*(.036/4)**(2/3)*Math.sqrt(.001/1.5)/.013;assert.ok(Math.abs(drainRow.capacityM3s-mixedCapacity)<1e-12);
+ assert.deepEqual(md.rows[0],cr.rows[0]);assert.deepEqual(md.drainage.batch.conditions[0].rows.find(r=>r.objectId==='L01-DRAIN'),drains.find(r=>r.objectId==='L01-DRAIN'));
+ console.log('dual-service conflict',JSON.stringify({pipeId:id,routeStatus:routeRow.status,drainStatus:drainRow.status,drainCapacityM3s:drainRow.capacityM3s,sectionStatuses:mixed.manifest.sections.filter(s=>['pipe-route','condensate'].includes(s.section)).map(s=>s.status),reconciliation:mixed.manifest.serviceReconciliation??null}));
+ assert.deepEqual(mixed.manifest.serviceReconciliation?.conflictingPipeIds,[id]);
+ for(const section of mixed.manifest.sections.filter(s=>['pipe-route','condensate'].includes(s.section))){assert.equal(section.status,'replayed-with-conflicting-service');assert.deepEqual(section.conflictingServicePipeIds,[id]);}
+ assert.deepEqual(ca.manifest.serviceReconciliation.conflictingPipeIds,[]);
+ const staleConflict=structuredClone(conflict);staleConflict.routeInput.routes.find(r=>r.segments.some(s=>s.objectId===id)).roomDependencySHA256='0'.repeat(64);
+ const staleArchive=await installation(staleConflict);assert.deepEqual(staleArchive.manifest.serviceReconciliation.conflictingPipeIds,[id]);assert.equal(staleArchive.manifest.serviceReconciliation.rows[0].routeStatus,'blocked');
+ await verifyInstallation(conflict,mixed);await assert.rejects(verifyInstallation(conflict,ca),/stale/);
  console.log('cooling installation archive',JSON.stringify({files:a.files.length,manifestBytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),hashes:a.manifest.files.length,route:[4,2,4],crossings:[1,0,1],clearance:[2,1,2],condensate:[d.coverage.calculatedRooms,bd.coverage.calculatedRooms,cd.coverage.calculatedRooms],outletM3s:d.drainage.ledgers[0].totalOutletM3s,residualM3s:d.drainage.ledgers[0].globalDemandResidualM3s,capacityM3s:cap,hydraulicCoverage:hc.coverage,unknownServicePipeIds:hc.unknownServicePipeIds,crossingMarginM:pen.rows[0].crossings[0].bestInstallationMarginM,clearanceMarginM:clr.rows[0].calculation.marginM,unknown:ud.rows[0].designFlowM3s,zero:zd.rows[0].status}));
 });
 
