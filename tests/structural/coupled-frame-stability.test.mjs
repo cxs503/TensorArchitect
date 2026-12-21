@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assembleCoupledFrameInitialStress,solveCoupledFrameStability} from '../../dist/core/structural/coupled-frame-stability.js';
+import {assembleCoupledFrameInitialStress,solveCoupledFrameStability,solveMultiSurfaceFrameStability} from '../../dist/core/structural/coupled-frame-stability.js';
 const src='Public synthetic stability reference',E=30e9;
 export function fixture(scale=1,axis='+X',mixed=false){
  const xy=[[0,0],[2,0],[2,2],[0,2]],nodes=[],members=[],H=3,other=axis==='+X'?1:3;
@@ -33,3 +33,78 @@ test('reject invalid limits, omitted source, unsupported load and missing connec
 });
 
 import './coupled-residual-mass.test.mjs';
+
+import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+async function multiStabilityFixture(scale=1,soil=false){
+ const seed=fixture(scale).model,frame=structuredClone(seed.frame),sha='c'.repeat(64),n=4;
+ frame.sourceModelHash=sha;frame.sourceRevision=1;frame.nodes=[];frame.members=[];frame.loadCases[0].nodalLoads=[];
+ const plates=[],walls=[],xy=[[0,0],[2,0],[2,2],[0,2]];
+ for(let j=0;j<=n;j++)for(let i=0;i<4;i++)frame.nodes.push({id:'N'+j+'_'+i,position:[...xy[i],3*j],restraints:Array(6).fill(j===0)});
+ for(let j=1;j<=n;j++){
+  for(let i=0;i<4;i++){
+   const id='C'+j+'_'+i;
+   frame.members.push({...seed.frame.members[i],id,objectId:'OBJ'+id,from:'N'+(j-1)+'_'+i,to:'N'+j+'_'+i});
+   frame.loadCases[0].nodalLoads.push({nodeId:'N'+j+'_'+i,forces:[0,0,-scale*1e5],moments:[0,0,0]});
+  }
+  const plate=structuredClone(seed.plate),wall=structuredClone(seed.wall);
+  wall.originM[2]=3*(j-1);wall.nodes.forEach((v,i)=>v.fixed=[j===1&&i<2,j===1&&i<2]);
+  plates.push({id:'P'+j,objectId:'SLAB'+j,model:plate,elevationM:3*j,elevationSource:src,connections:xy.map((_,i)=>({surfaceNodeId:'P'+i,frameNodeId:'N'+j+'_'+i,source:src}))});
+  walls.push({id:'W'+j,objectId:'WALL'+j,model:wall,connections:[[0,0],[0,1],[1,0],[1,1]].map(([h,i])=>({surfaceNodeId:'W'+i+':'+h,frameNodeId:'N'+(j-1+h)+'_'+i,source:src}))});
+ }
+ const footings=soil?xy.map(([x,y],i)=>({id:'F'+i,objectId:'BASE'+i,nodeId:'N0_'+i,centerM:[x,y,0],lengthM:1,widthM:1,subgradeModulusNPerM3:i<2?2e9:1e9,source:src})):[];
+ const model={frame,plates,walls,footings},staticRequest={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:1,expectedSourceModelSHA256:sha,expectedModelSHA256:await hashJSON(model)};
+ return {format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest,referenceSource:src,maxLoadFactor:1e5};
+}
+// Independent 3-point Gauss slope integration, followed by diagonally scaled LDL pivots.
+function independentGeometric(a,reference){
+ const G=Array.from({length:a.nd},()=>Array(a.nd).fill(0));
+ for(let k=0;k<a.f.prepared.length;k++){
+  const e=a.f.prepared[k],L=e.L,P=reference.frameMembers[k].localEndForces[0];
+  for(const [x,w] of [[.5-Math.sqrt(3/5)/2,5/18],[.5,4/9],[.5+Math.sqrt(3/5)/2,5/18]]){
+   const slope=[6*(x*x-x)/L,1-4*x+3*x*x,6*(x-x*x)/L,3*x*x-2*x];
+   for(const [d,sign] of [[[1,5,7,11],[1,1,1,1]],[[2,4,8,10],[1,-1,1,-1]]]){
+    const v=Array.from({length:12},(_,i)=>d.reduce((sum,j,h)=>sum+slope[h]*sign[h]*e.T[j][i],0));
+    for(let i=0;i<12;i++)for(let j=0;j<12;j++)G[e.dofs[i]][e.dofs[j]]+=P*L*w*v[i]*v[j];
+   }
+  }
+ }
+ return G;
+}
+function independentFactor(a,G,max){
+ const free=a.free,sc=a.A.map((r,i)=>1/Math.sqrt(r[i]));
+ function stable(l){
+  const M=a.A.map((r,i)=>r.map((v,j)=>(v-l*G[free[i]][free[j]])*sc[i]*sc[j]));
+  for(let k=0;k<M.length;k++){if(!(M[k][k]>0))return false;for(let i=k+1;i<M.length;i++)for(let j=i;j<M.length;j++){M[j][i]-=M[i][k]*M[j][k]/M[k][k];M[i][j]=M[j][i];}}
+  return true;
+ }
+ let lo=0,hi=max;assert.ok(stable(lo)&&!stable(hi));
+ for(let i=0;i<70;i++){const m=(lo+hi)/2;if(stable(m))lo=m;else hi=m;}
+ return (lo+hi)/2;
+}
+test('four-storey initial-stress stability reuses bound coupled static reference and matches independent LDL/Gauss',async()=>{
+ for(const soil of [false,true]){
+  const p=await multiStabilityFixture(1,soil),r=await solveMultiSurfaceFrameStability(p),a=await assembleMultiSurfaceFrameSystem(p.staticRequest),staticResult=await solveMultiSurfaceFrame(p.staticRequest);
+  verify(r);assert.equal(r.referenceScope.plateComponents,4);assert.equal(r.referenceScope.wallComponents,4);assert.equal(r.referenceAxialForces.length,16);
+  assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);assert.equal(r.sourceRevision,1);assert.ok(r.stableAtReference);
+  const ref=independentFactor(a,independentGeometric(a,staticResult),p.maxLoadFactor);
+  assert.ok(rel(r.criticalLoadFactorEstimate,ref)<1e-6);
+  assert.ok(r.referenceAxialForces.every(v=>v.compressionN>0));
+  const double=await solveMultiSurfaceFrameStability(await multiStabilityFixture(2,soil));
+  assert.ok(rel(r.criticalLoadFactorEstimate,2*double.criticalLoadFactorEstimate)<1e-7);
+  assert.notEqual(double.modelSHA256,r.modelSHA256);
+  assert.ok(Math.max(r.referenceStaticExecution.forceResidual,r.referenceStaticExecution.momentResidual,r.referenceStaticExecution.energyResidual)<=1e-8);
+  if(soil)assert.ok(r.referenceFootingContact.every(f=>f.minPressurePa>0));
+  const capped=await solveMultiSurfaceFrameStability({...p,maxLoadFactor:1});assert.equal(capped.status,'not-detected-within-search');assert.equal(capped.bracket,null);
+  console.log('MULTI_STABILITY '+JSON.stringify({soil,freeDofs:r.execution.freeDofs,factor:r.criticalLoadFactorEstimate,independent:ref,double:double.criticalLoadFactorEstimate,bracket:r.bracket,staticExecution:r.referenceStaticExecution,contact:r.referenceFootingContact}));
+ }
+});
+test('multi-storey stability rejects missing source, stale geometry or invalid support and noncompressive contact',async()=>{
+ const p=await multiStabilityFixture();
+ await assert.rejects(()=>solveMultiSurfaceFrameStability({...p,referenceSource:''}));
+ const q=structuredClone(p);q.staticRequest.model.frame.sections[0].Iy*=2;
+ await assert.rejects(()=>solveMultiSurfaceFrameStability(q),/binding/);
+ const missing=structuredClone(p);missing.staticRequest.model.plates[1].connections.pop();missing.staticRequest.expectedModelSHA256=await hashJSON(missing.staticRequest.model);
+ await assert.rejects(()=>solveMultiSurfaceFrameStability(missing));
+ const zero=await multiStabilityFixture(0,true);await assert.rejects(()=>solveMultiSurfaceFrameStability(zero),/contact/);
+});

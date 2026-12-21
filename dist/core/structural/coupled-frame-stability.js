@@ -2,6 +2,7 @@
  * Wall and plate supply elastic stiffness only; this is NOT whole-structure buckling.
  */
 import {assembleWallPlateFrameSystem,solveWallPlateFrameCoupling} from './plate-frame-coupling.js';
+import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame} from './multi-surface-frame.js';
 import {solvePositiveDefinite} from '../bim-engineering-math.js';
 import {checkJSON,plain,finite,text} from '../production-data.js';
 const zeros=n=>Array.from({length:n},()=>new Float64Array(n));
@@ -10,7 +11,11 @@ export function assembleCoupledFrameInitialStress(model){
  const a=assembleWallPlateFrameSystem(model);
  if(a.free.length>250)fail('Coupled stability limited to 250 free DOFs');
  // Use the COUPLED reference solution, not the frame-only axial forces.
- const reference=solveWallPlateFrameCoupling(model),G=zeros(a.nd),axial=[];
+ const reference=solveWallPlateFrameCoupling(model);
+ return {...a,...assembleFrameAxialGeometricStiffness(a,reference),reference};
+}
+function assembleFrameAxialGeometricStiffness(a,reference){
+ const G=zeros(a.nd),axial=[];
  for(let n=0;n<a.f.prepared.length;n++){
   const e=a.f.prepared[n],r=reference.frameMembers[n],P=r.localEndForces[0],Q=-r.localEndForces[6],L=e.L;
   if(r.id!==e.member.id||!Number.isFinite(P)||Math.abs(P-Q)>1e-10*Math.max(1,Math.abs(P),Math.abs(Q)))fail('Reference member axial equilibrium failed');
@@ -25,13 +30,18 @@ export function assembleCoupledFrameInitialStress(model){
   }
  }
  if(G.some(r=>r.some(v=>!Number.isFinite(v))))fail('Nonfinite geometric stiffness');
- return {...a,G,axial,reference};
+ return {G,axial};
 }
 export function solveCoupledFrameStability(input){
  checkJSON(input);const p=plain(input,['format','schemaVersion','model','referenceSource','maxLoadFactor'],'coupled frame stability');
  if(p.format!=='tensorarchitect-coupled-frame-stability'||p.schemaVersion!==1)fail('Unsupported stability format');
  const source=text(p.referenceSource,'reference source',4000),max=finite(p.maxLoadFactor,'maxLoadFactor',1,1e9),a=assembleCoupledFrameInitialStress(p.model),{free}=a;
  const K=free.map(i=>free.map(j=>a.K[i][j])),G=free.map(i=>free.map(j=>a.G[i][j])),rhs=free.map(()=>0);
+ const {stableAtReference,found,bracket,estimate,evaluations}=bracketFrameStability(K,G,rhs,max);
+ return {format:'tensorarchitect-coupled-frame-stability-result',schemaVersion:1,scope:'frame-axial-initial-stress-with-elastic-wall-plate',referenceSource:source,frameBasis:a.f.model.basis,frameSourceModelHash:a.f.model.sourceModelHash,plateSources:a.b.sources,wallSources:a.wall.sources,connections:p.model.connections,wallConnections:p.model.wallConnections,referenceAxialForces:a.axial,referenceStaticExecution:a.reference.execution,stableAtReference,criticalLoadFactorEstimate:estimate,bracket,searchLimit:max,status:!stableAtReference?'requires-correction':!found?'not-detected-within-search':'calculated',execution:{freeDofs:free.length,positiveDefiniteEvaluations:evaluations,relativeBracketTolerance:1e-8,scaledPivotTolerance:1e-12},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Ideal linearized frame axial initial stress only. Wall and plate contribute elastic stiffness and transfer reference loads; their own geometric stiffness, membrane plate action and wall out-of-plane bending are omitted.','No second-order equilibrium, imperfections, nonlinear materials, code stability checks or load safety factor. A numerical loss of positive definiteness may also reflect conditioning; no detection is not infinite capacity.']};
+}
+
+function bracketFrameStability(K,G,rhs,max){
  // Same diagonal equilibration and pivot threshold as existing elastic solver.
  // For K SPD, positive definiteness along K-lambda*G is an interval, even if
  // G is indefinite. A bracket is numerical, not a certified exact eigenvalue.
@@ -50,5 +60,34 @@ export function solveCoupledFrameStability(input){
   const width=(hi-lo)/hi;if(!(lo>0)||width>1e-8||!stable(lo)||stable(hi))fail('Failed numerical stability bracket');
   bracket={positiveDefiniteThrough:lo,notPositiveDefiniteAt:hi,relativeWidth:width};estimate=(lo+hi)/2;
  }
- return {format:'tensorarchitect-coupled-frame-stability-result',schemaVersion:1,scope:'frame-axial-initial-stress-with-elastic-wall-plate',referenceSource:source,frameBasis:a.f.model.basis,frameSourceModelHash:a.f.model.sourceModelHash,plateSources:a.b.sources,wallSources:a.wall.sources,connections:p.model.connections,wallConnections:p.model.wallConnections,referenceAxialForces:a.axial,referenceStaticExecution:a.reference.execution,stableAtReference,criticalLoadFactorEstimate:estimate,bracket,searchLimit:max,status:!stableAtReference?'requires-correction':!found?'not-detected-within-search':'calculated',execution:{freeDofs:free.length,positiveDefiniteEvaluations:evaluations,relativeBracketTolerance:1e-8,scaledPivotTolerance:1e-12},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Ideal linearized frame axial initial stress only. Wall and plate contribute elastic stiffness and transfer reference loads; their own geometric stiffness, membrane plate action and wall out-of-plane bending are omitted.','No second-order equilibrium, imperfections, nonlinear materials, code stability checks or load safety factor. A numerical loss of positive definiteness may also reflect conditioning; no detection is not infinite capacity.']};
+ return {stableAtReference,found,bracket,estimate,evaluations};
+}
+
+/** Multi-storey extension: actual source-bound reference solve and shared DOF assembly.
+ * Elastic wall, plate and foundation stiffness only; no wall/plate initial stress.
+ */
+export async function solveMultiSurfaceFrameStability(input){
+ checkJSON(input);
+ const p=plain(structuredClone(input),['format','schemaVersion','staticRequest','referenceSource','maxLoadFactor'],'multi surface frame stability');
+ if(p.format!=='tensorarchitect-multi-surface-frame-stability'||p.schemaVersion!==1)fail('Unsupported multi surface stability format');
+ const source=text(p.referenceSource,'reference source',4000),max=finite(p.maxLoadFactor,'maxLoadFactor',1,1e9);
+ const a=await assembleMultiSurfaceFrameSystem(p.staticRequest);
+ if(a.free.length>250)fail('Coupled stability limited to 250 free DOFs');
+ const reference=await solveMultiSurfaceFrame(p.staticRequest);
+ // A positive contact margin is necessary for the frozen full-contact tangent.
+ if(reference.footings.some(f=>f.pressurePa.some(v=>!(v>0))))fail('Strict positive reference footing contact required');
+ const {G,axial}=assembleFrameAxialGeometricStiffness(a,reference),K=a.A,g=a.free.map(i=>a.free.map(j=>G[i][j]));
+ const {stableAtReference,found,bracket,estimate,evaluations}=bracketFrameStability(K,g,a.free.map(()=>0),max);
+ return {format:'tensorarchitect-multi-surface-frame-stability-result',schemaVersion:1,
+  scope:'multi-storey-frame-axial-initial-stress-with-elastic-wall-plate-foundation',
+  modelSHA256:reference.modelSHA256,sourceModelSHA256:reference.sourceModelSHA256,sourceRevision:reference.sourceRevision,caseId:reference.caseId,
+  referenceSource:source,referenceScope:reference.scope,referenceAxialForces:axial,referenceStaticExecution:reference.execution,
+  referenceFootingContact:reference.footings.map(f=>({id:f.id,objectId:f.objectId,minPressurePa:Math.min(...f.pressurePa)})),
+  stableAtReference,criticalLoadFactorEstimate:estimate,bracket,searchLimit:max,
+  status:!stableAtReference?'requires-correction':!found?'not-detected-within-search':'calculated',
+  execution:{freeDofs:a.free.length,positiveDefiniteEvaluations:evaluations,relativeBracketTolerance:1e-8,scaledPivotTolerance:1e-12},
+  engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,
+  limitations:['Frame axial initial-stress bifurcation candidate only; wall and plate geometric stiffness, material nonlinearity, imperfections and second-order equilibrium omitted.',
+   'Reference full-contact elastic soil tangent is frozen; no contact-change stability or geotechnical capacity. Proportional reference load factor is not a regulatory safety factor.',
+   'Numerical positive-definiteness loss can reflect conditioning. No detected loss within the finite search is not infinite capacity.']};
 }

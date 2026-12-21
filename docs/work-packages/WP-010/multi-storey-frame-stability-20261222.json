@@ -1,0 +1,105 @@
+{
+  "format": "tensorarchitect-wp010-synthetic-stability-evidence",
+  "schemaVersion": 1,
+  "base": "ae384e6cf538c1a13bede6d0ee062adbe5df5917",
+  "claim": 7919923370,
+  "scope": "Four-storey frame axial initial stress with elastic wall plate and positive-contact foundation; candidate only",
+  "nativeCommand": "node --test tests/structural/coupled-frame-stability.test.mjs",
+  "execution": "Isolated V8 exact fixed production source and proposed edit, UTF-8/JSON clone and SHA-256 known-answer adapter; native Git DNS exit 128; side-effect imported residual-mass tests not executed; complete CI pending",
+  "groups": 6,
+  "assertions": 111,
+  "results": [
+    {
+      "soil": false,
+      "freeDofs": 96,
+      "factor": 9.74796000123024,
+      "independent": 9.747959999870591,
+      "double": 4.87398000061512,
+      "bracket": {
+        "positiveDefiniteThrough": 9.747959971427917,
+        "notPositiveDefiniteAt": 9.747960031032562,
+        "relativeWidth": 6.1145762380682375e-9
+      },
+      "staticExecution": {
+        "freeDofs": 96,
+        "freeBackwardError": 4.332640948725425e-15,
+        "forceResidual": 3.637978807091714e-16,
+        "momentResidual": 6.548361852765084e-16,
+        "energyResidual": 1.2019964982336168e-15,
+        "structuralEnergyJ": 449.26293876167364,
+        "soilEnergyJ": 0,
+        "externalWorkJ": 898.5258775233494,
+        "globalForceErrorN": [
+          1.0401466420292922e-11,
+          1.8189894035458565e-12,
+          -1.1641532182693481e-9
+        ],
+        "globalMomentErrorNm": [
+          -2.0954757928848267e-9,
+          0,
+          2.728484105318783e-12
+        ]
+      },
+      "contact": []
+    },
+    {
+      "soil": true,
+      "freeDofs": 108,
+      "factor": 8.678758352994919,
+      "independent": 8.678758366578919,
+      "double": 4.339379176497459,
+      "bracket": {
+        "positiveDefiniteThrough": 8.678758323192596,
+        "notPositiveDefiniteAt": 8.678758382797241,
+        "relativeWidth": 6.867876964236849e-9
+      },
+      "staticExecution": {
+        "freeDofs": 108,
+        "freeBackwardError": 5.155656366136647e-14,
+        "forceResidual": 8.731149137020119e-16,
+        "momentResidual": 1.0186298565140516e-15,
+        "energyResidual": 8.258049730959357e-16,
+        "structuralEnergyJ": 449.4437074825987,
+        "soilEnergyJ": 238.895800182298,
+        "externalWorkJ": 1376.6790153297957,
+        "globalForceErrorN": [
+          1.3979017943199779e-10,
+          -5.002220859751105e-11,
+          -2.7939677238464355e-9
+        ],
+        "globalMomentErrorNm": [
+          -3.259629011154175e-9,
+          -6.984919309616089e-10,
+          -1.0871659128497413e-10
+        ]
+      },
+      "contact": [
+        {
+          "id": "F0",
+          "objectId": "BASE0",
+          "minPressurePa": 383290.10795156116
+        },
+        {
+          "id": "F1",
+          "objectId": "BASE1",
+          "minPressurePa": 383290.10944593826
+        },
+        {
+          "id": "F2",
+          "objectId": "BASE2",
+          "minPressurePa": 377309.04930826137
+        },
+        {
+          "id": "F3",
+          "objectId": "BASE3",
+          "minPressurePa": 377309.05031389906
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No wall or plate geometric stiffness, nonlinear equilibrium, imperfections or code design",
+    "Frozen full-contact soil tangent only",
+    "No private inputs or engineering approval"
+  ]
+}
