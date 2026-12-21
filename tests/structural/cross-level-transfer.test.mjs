@@ -481,3 +481,51 @@ function runConcaveFillEvidenceChecks(build,ok){
  return {fillOnlyM2:c.intersectionM2,referenceGridM2:ref,notchM2:disjoint.intersectionM2,partialM2:run(fill,small).sourceSolidFillProjectedUnionM2,correlatedM2:correlated.intersectionM2};
 }
 test('concave source fill, independent outline correlation, and unsupported evidence',()=>runConcaveFillEvidenceChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+
+function runIndependentFillChecks(build,ok){
+ const levels=[{id:'L',buildingId:'A',elevation:-2,height:2},{id:'U',buildingId:'A',elevation:0,height:3}];
+ const upper={objectId:'U1',levelId:'U',category:'column',phase:'new',dependencySHA256:'u1',boundsM:{min:[0,0,0],max:[2,2,3]}};
+ const frame={id:'F',levelId:'L',elevationM:-2,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const source={projectSHA256:'r1',frames:[frame],pairs:[]};
+ const fill=(id,ringM)=>({id,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-'+id,validationSHA256:'c'.repeat(64),ringM});
+ const a=fill('a',[[0,0],[2,0],[0,2],[0,0]]);
+ const b=fill('b',[[0,0],[2,0],[2,2],[0,0]]);
+ const run=(fs,o=upper,s=source)=>build(levels,[o],'r1',{projectSHA256:'r1',unmappedWallFaces:{...s,solidFills:fs}}).rows[0];
+ const near=(x,y)=>typeof x==='number'&&Math.abs(x-y)<1e-10;
+ const row=run([a,b]);
+ ok(near(row.sourceSolidFillKnownUnionM2,3),'independent oblique triangle union');
+ ok(row.sourceSolidFillChecks.every(c=>near(c.intersectionM2,2)&&c.pairId===null),'two separately pinned native fills');
+ ok(row.sourceSolidFillProjectedUnionM2===null&&!row.sourceSolidFillFullSourceCoverageKnown&&row.sourceSolidFillSuppliedStatus==='supplied-subset-overlap','known subset not full source');
+ ok(row.sourceSolidFillIndependentIds.length===2&&row.sourceSolidFillCoverageIncomplete,'independent evidence retained');
+ ok(row.sourceSolidFillChecks.every(c=>!c.nativeValidationReplay&&!c.solverEligible&&!c.physicalTransferVerified),'no admission');
+ const shifted=run([a,b],{...upper,boundsM:{min:[3,3,0],max:[4,4,3]}});
+ ok(shifted.sourceSolidFillKnownUnionM2===0&&shifted.sourceSolidFillProjectedUnionM2===null&&shifted.sourceSolidFillSuppliedStatus==='supplied-subset-disjoint','subset disjoint not full source disjoint');
+ const frag=(id,startM,endM)=>({id,source:'Synthetic '+id,startM,endM});
+ const pair={id:'P',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,axis:'X',sideA:[frag('x',[0,0],[2,0])],sideB:[frag('y',[0,1],[2,1])]};
+ const pairedSource={...source,pairs:[pair]};
+ const witness=build(levels,[upper],'r1',{projectSHA256:'r1',unmappedWallFaces:pairedSource}).sourceWallMappingProposals[0].witnessKey;
+ const bind=f=>({...f,pairId:'P',pairWitnessKey:witness});
+ const multi=run([bind(a),bind(b)],upper,pairedSource);
+ ok(near(multi.sourceSolidFillProjectedUnionM2,3)&&multi.sourceSolidFillChecks.length===2,'multiple distinct fills for same pair');
+ ok(!multi.sourceSolidFillFullSourceCoverageKnown,'paired union not source census');
+ const partial=run([a],upper,pairedSource);
+ ok(partial.sourceSolidFillMissingPairIds[0]==='P'&&partial.sourceSolidFillProjectedUnionM2===null,'independent fill not substitute for missing pair');
+ const unsupported=run([a,{...b,geometryKind:'curved',ringM:undefined}].map(f=>Object.fromEntries(Object.entries(f).filter(([k,v])=>v!==undefined))));
+ ok(unsupported.sourceSolidFillUnsupportedIds[0]==='b'&&near(unsupported.sourceSolidFillKnownUnionM2,2)&&unsupported.sourceSolidFillSuppliedStatus==='incomplete','unsupported native fill preserved');
+ const rejects=(f,label)=>{let rejected=false;try{f()}catch(e){rejected=true}ok(rejected,label)};
+ rejects(()=>run([a,{...b,nativeEntityId:a.nativeEntityId}]),'duplicate native entity');
+ rejects(()=>run([a,{...b,id:a.id}]),'duplicate fill ID');
+ rejects(()=>run([{...a,frameSHA256:'d'.repeat(64)}]),'stale independent frame');
+ rejects(()=>run([{...a,sourceSHA256:'d'.repeat(64)}]),'stale independent source');
+ rejects(()=>run([{...a,frameId:'missing'}]),'missing independent frame');
+ rejects(()=>run([{...a,pairWitnessKey:'fake'}]),'no invented pair witness');
+ rejects(()=>run([{...bind(a),pairWitnessKey:'old'}],upper,pairedSource),'stale paired witness');
+ rejects(()=>run(Array.from({length:65},(_,i)=>fill('n'+i,a.ringM))),'input budget');
+ const concave=fill('c',[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,0]]);
+ ok(near(run([concave]).sourceSolidFillKnownUnionM2,3),'independent concave union');
+ const revision=run([a,b],{...upper,dependencySHA256:'u2',boundsM:{min:[0,0,0],max:[1,1,3]}});
+ ok(near(revision.sourceSolidFillKnownUnionM2,1),'revised upper footprint recomputed');
+ return {independentUnionM2:row.sourceSolidFillKnownUnionM2,pairedUnionM2:multi.sourceSolidFillProjectedUnionM2,disjointKnownM2:shifted.sourceSolidFillKnownUnionM2,disjointFullM2:shifted.sourceSolidFillProjectedUnionM2,revisionM2:revision.sourceSolidFillKnownUnionM2};
+}
+test('independent native fills and multiple fills per source pair',()=>runIndependentFillChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));

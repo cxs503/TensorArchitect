@@ -230,10 +230,15 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     for(const f of list(sourcePacket.solidFills??[],'Source solid fills',64)){
       fields(f,['id','pairId','frameId','sourceSHA256','frameSHA256','pairWitnessKey','nativeEntityId','validationSHA256','ringM','geometryKind','memberOutline']);
       const id=str(f.id,'Fill ID'),entity=str(f.nativeEntityId,'Native fill entity ID');
-      const p=sourcePairs.find(p=>p.id===f.pairId),proposal=mappingProposals.find(p=>p.pairId===f.pairId);
-      const entityKey=JSON.stringify([f.sourceSHA256,f.frameSHA256,entity]);
-      if(fillIds.has(id)||entityIds.has(entityKey)||sourceFills.has(f.pairId)||!p||f.frameId!==p.frameId||
-         f.sourceSHA256!==p.sourceSHA256||f.frameSHA256!==p.frameSHA256||f.pairWitnessKey!==proposal?.witnessKey||
+      const paired=f.pairId!==undefined&&f.pairId!==null;
+      const p=paired?sourcePairs.find(p=>p.id===f.pairId):null;
+      const proposal=paired?mappingProposals.find(p=>p.pairId===f.pairId):null;
+      const frame=sourceFrames.get(f.frameId);
+      const entityKey=JSON.stringify([f.sourceSHA256,entity]);
+      if(fillIds.has(id)||entityIds.has(entityKey)||!frame||
+         f.sourceSHA256!==frame.sourceSHA256||f.frameSHA256!==frame.frameSHA256||
+         (paired?(!p||p.frameId!==frame.id||f.pairWitnessKey!==proposal?.witnessKey):
+           f.pairWitnessKey!==undefined&&f.pairWitnessKey!==null)||
          !digest(f.validationSHA256))fail('Duplicate, invalid or stale solid fill');
       const kind=f.geometryKind??'linear-single-loop';
       if(!['linear-single-loop','curved','multi-loop'].includes(kind))fail('Unknown fill geometry kind');
@@ -244,7 +249,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       if(f.memberOutline!==undefined){
         const o=fields(f.memberOutline,['objectId','dependencySHA256','nativeEntityId','sourceSHA256','frameSHA256','validationSHA256','reviewSource','ringM']);
         const member=map.get(o.objectId),bounds=rect(member),eid=str(o.nativeEntityId,'Outline native entity ID');
-        if(!member||!bounds||!['column','wall'].includes(member.category)||member.levelId!==p.levelId||
+        if(!member||!bounds||!['column','wall'].includes(member.category)||member.levelId!==frame.levelId||
           !member.dependencySHA256||member.dependencySHA256!==o.dependencySHA256||o.sourceSHA256!==f.sourceSHA256||o.frameSHA256!==f.frameSHA256||
           !digest(o.validationSHA256)||eid===entity||!str(o.reviewSource,'Outline review source'))fail('Invalid or stale member outline');
         closedRingPieces(o.ringM);
@@ -252,7 +257,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         outlineCorrelation={...o,geometryOnly:true,nativeValidationReplay:false,objectMappingConfirmed:false};
       }
       fillIds.add(id);entityIds.add(entityKey);
-      sourceFills.set(f.pairId,{...f,geometryKind:kind,piecesM,outlineCorrelation,levelId:p.levelId,geometryOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
+      sourceFills.set(id,{...f,pairId:paired?p.id:null,geometryKind:kind,piecesM,outlineCorrelation,levelId:frame.levelId,geometryOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
     }
   }
   // Convex ring / axis-aligned rectangle clipping, followed by an exact-in-
@@ -300,14 +305,19 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     return Number.isFinite(total)?total:null;
   };
   const fillRow=(lowerLevel,upperRects)=>{
-    const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id),checks=[],pieces=[],missing=[],unsupported=[];
+    const pairs=sourcePairs.filter(p=>p.levelId===lowerLevel?.id);
+    const fills=[...sourceFills.values()].filter(f=>f.levelId===lowerLevel?.id),checks=[],pieces=[],unsupported=[];
+    const missing=pairs.filter(p=>!fills.some(f=>f.pairId===p.id)).map(p=>p.id);
+    const independent=fills.filter(f=>f.pairId===null).map(f=>f.id);
+    const unsupportedFills=[];
+    // Coverage of supplied evidence never establishes completeness of native source.
+    // Preserve the legacy paired-only projected result for existing consumers.
     let incomplete=false;
-    for(const p of pairs){
-      const f=sourceFills.get(p.id);
-      if(!f){missing.push(p.id);continue;}
+    for(const f of fills){
       if(f.geometryKind!=='linear-single-loop'){
-        unsupported.push(p.id);
-        checks.push({pairId:p.id,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
+        if(f.pairId!==null&&!unsupported.includes(f.pairId))unsupported.push(f.pairId);
+        unsupportedFills.push(f.id);
+        checks.push({pairId:f.pairId,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
           validationSHA256:f.validationSHA256,geometryKind:f.geometryKind,evidenceStatus:'unsupported',intersectionM2:null,clippedPolygonsM:null,
           outlineCorrelation:null,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
         continue;
@@ -320,17 +330,24 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       const a=upperRects.length&&!incomplete?polyUnion(parts):null;
       if(a===null&&upperRects.length)incomplete=true;
       pieces.push(...parts);
-      checks.push({pairId:p.id,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
+      checks.push({pairId:f.pairId,fillId:f.id,nativeEntityId:f.nativeEntityId,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,
         validationSHA256:f.validationSHA256,geometryKind:f.geometryKind,evidenceStatus:a===null?'unavailable':a===0?'checked-disjoint':f.outlineCorrelation?'outline-correlated':'fill-only',outlineCorrelation:f.outlineCorrelation,intersectionM2:a,clippedPolygonsM:a===null?null:parts,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
     }
-    const supportedCount=checks.length-unsupported.length;
+    const supportedCount=checks.length-unsupportedFills.length;
     let known=supportedCount&&upperRects.length&&!incomplete?polyUnion(pieces):null;
     if(known===null&&supportedCount&&upperRects.length)incomplete=true;
     if(incomplete){known=null;for(const c of checks){c.intersectionM2=null;c.clippedPolygonsM=null;if(c.evidenceStatus!=='unsupported')c.evidenceStatus='unavailable';}}
+    const suppliedComplete=!!checks.length&&!!upperRects.length&&!incomplete&&!unsupportedFills.length;
     return {sourceSolidFillChecks:checks,sourceSolidFillMissingPairIds:missing,sourceSolidFillKnownUnionM2:known,
-      sourceSolidFillUnsupportedPairIds:unsupported,sourceSolidFillProjectedUnionM2:missing.length||unsupported.length?null:known,sourceSolidFillCoverageIncomplete:incomplete||!!missing.length||!!unsupported.length||(!upperRects.length&&!!pairs.length),
-      sourceSolidFillStatus:!pairs.length?'no-source-pairs':!checks.length?'no-source-fills':!upperRects.length?'upper-footprint-unavailable':
-        incomplete?'coverage-incomplete':unsupported.length?'unsupported-source-fills':missing.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
+      sourceSolidFillIndependentIds:independent,sourceSolidFillUnsupportedIds:unsupportedFills,
+      sourceSolidFillFullSourceCoverageKnown:false,
+      sourceSolidFillSuppliedStatus:!checks.length?'not-supplied':!suppliedComplete?'incomplete':
+        known===0?'supplied-subset-disjoint':'supplied-subset-overlap',
+      sourceSolidFillUnsupportedPairIds:unsupported,
+      sourceSolidFillProjectedUnionM2:missing.length||unsupportedFills.length||independent.length?null:known,
+      sourceSolidFillCoverageIncomplete:incomplete||!!missing.length||!!unsupportedFills.length||!!independent.length||(!upperRects.length&&!!(pairs.length||fills.length)),
+      sourceSolidFillStatus:!pairs.length&&!fills.length?'no-source-pairs':!checks.length?'no-source-fills':!upperRects.length?'upper-footprint-unavailable':
+        incomplete?'coverage-incomplete':unsupportedFills.length?'unsupported-source-fills':missing.length||independent.length?'partial-source-fills':known===0?'no-positive-area-overlap':'overlap-geometry-only'};
   };
   let sourceChecks=0;
   const sourceRow=(lowerLevel,upperRects,below)=>{
