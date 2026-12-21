@@ -72,6 +72,20 @@ class NativeWindowFinishReplay(unittest.TestCase):
                 [{"spaceId": r["spaceId"], "levelId": r["levelId"],
                   "sha256": r["mechanicalDependencySHA256"]} for r in index["rooms"]],
             )
+            derived = receipt["derivedFiles"]
+            self.assertEqual(derived["state"], "producer-replayed-exact-bytes")
+            self.assertEqual(derived["projectSHA256"], index["projectSHA256"])
+            self.assertEqual(derived["inputSHA256"], index["mechanicalInputSHA256"])
+            expected = {"room-coordination/mechanical.json", "room-coordination/equipment.csv"}
+            for i in range(len(index["rooms"])):
+                expected.update({f"room-coordination/room-{i + 1}/plan.svg",
+                                 f"room-coordination/room-{i + 1}/system.svg"})
+            self.assertEqual(len(derived["files"]), len(expected))
+            self.assertEqual({f["name"] for f in derived["files"]}, expected)
+            for f in derived["files"]:
+                body = z.read(f["name"])
+                self.assertEqual(digest(body), f["sha256"])
+                self.assertEqual(len(body), f["bytes"])
             return index
 
     def test_actual_native_replay_and_independent_receiving(self):
