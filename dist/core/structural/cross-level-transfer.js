@@ -124,7 +124,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   const sourcePairs=[], sourceFrames=new Map(), mappingProposals=[], sourceFills=new Map(), sourceEnvelopes=new Map();
   const sourcePacket=packet?.unmappedWallFaces;
   if(sourcePacket!==undefined){
-    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills','buildingEnvelopes']);
+    fields(sourcePacket,['projectSHA256','frames','pairs','mappingReviews','solidFills','buildingEnvelopes','multiStoreyProjectionUpperIds']);
     if(sourcePacket.projectSHA256!==projectSHA256)fail('Stale unmapped wall project');
     const digest=(x)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
     for(const f of list(sourcePacket.frames,'Source frames',64)){
@@ -634,6 +634,57 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         expectedLowerColumnVerified:false,physicalTransferVerified:false,solverEligible:false};
     }
     result.push(row);
+  }
+  // Opt-in source-only diagnostic. Project the same reference footprint at
+  // each ordered lower plane; no inferred load path or skipped ambiguous level.
+  // Run after legacy rows with independent bounded diagnostic budgets.
+  if(sourcePacket?.multiStoreyProjectionUpperIds!==undefined){
+    const ids=list(sourcePacket.multiStoreyProjectionUpperIds,'Multi-storey projection upper IDs',64);
+    if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!requested.has(id)))fail('Invalid multi-storey projection selection');
+    sourceChecks=0;fillBudget=250000;
+    let inventoryBudget=250000;
+    for(const id of ids){
+      const upper=map.get(id),row=result.find(q=>q.upperId===id),level=lm.get(upper.levelId),b=rect(upper),fp=footprints.get(id);
+      const upperRects=fp?.rectanglesM??(b&&area(b)>0?[b]:[]);
+      const lowerRows=[];let cursor=level;
+      while(previous.has(cursor.id)){
+        const lower=previous.get(cursor.id),below=byLevel.get(lower.id)??[];
+        const source=sourceRow(lower,upperRects,below),fill=fillRow(lower,upperRects);
+        const objects=below.filter(o=>['column','beam','wall','slab','foundation'].includes(o.category)&&!(o.category==='slab'&&o.source==='base'));
+        const checks=[];let truncated=false;
+        for(const o of objects){
+          if(--inventoryBudget<0){truncated=true;break;}
+          const bounds=rect(o),pieces=[];
+          for(const u of upperRects){
+            if(--inventoryBudget<0){truncated=true;break;}
+            const p=bounds&&clip(bounds,u);if(p)pieces.push(p);
+          }
+          const intersectionM2=!truncated&&bounds&&upperRects.length?unionArea(pieces):null;
+          checks.push({objectId:o.objectId,category:o.category,dependencySHA256:o.dependencySHA256??null,analysisId:o.analysisId??null,
+            boundsIntersectionM2:intersectionM2,status:intersectionM2===null?'unknown':intersectionM2>0?'overlap-geometry-only':'checked-disjoint'});
+          if(truncated)break;
+        }
+        const unknown=truncated||checks.some(c=>c.boundsIntersectionM2===null);
+        const inventoryStatus=!objects.length?'no-live-member':unknown?'coverage-incomplete':
+          checks.some(c=>c.boundsIntersectionM2>0)?'geometry-candidate-present':'checked-disjoint';
+        lowerRows.push({levelId:lower.id,elevationM:lower.elevation,relativeDepthM:level.elevation-lower.elevation,
+          adjacentToUpper:lowerRows.length===0,sourceFrames:[...sourceFrames.values()].filter(f=>f.levelId===lower.id),
+          pairedFaceKnownUnionM2:source.sourceWallProjectedUnionM2,pairedFaceStatus:source.sourceWallProjectionStatus,
+          pairedFaceChecks:source.sourceWallProjectionChecks,unmatchedPairIds:source.sourceWallCandidates.filter(c=>c.status==='missing-current-wall-object').map(c=>c.pairId),
+          nativeFillKnownUnionM2:fill.sourceSolidFillKnownUnionM2,nativeFillSuppliedStatus:fill.sourceSolidFillSuppliedStatus,
+          independentNativeFillIds:fill.sourceSolidFillIndependentIds,missingFillPairIds:fill.sourceSolidFillMissingPairIds,
+          unsupportedFillIds:fill.sourceSolidFillUnsupportedIds,nativeFillChecks:fill.sourceSolidFillChecks,
+          liveMemberInventoryCount:objects.length,liveMemberChecks:checks,liveMemberInventoryStatus:inventoryStatus,
+          completeNativeSourceCoverageM2:null,nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false});
+        cursor=lower;
+      }
+      const unvisited=(ordered.get(level.buildingId)??[]).filter(l=>l.elevation<level.elevation&&!lowerRows.some(q=>q.levelId===l.id));
+      const ambiguous=(ordered.get(level.buildingId)??[]).filter(l=>l.elevation===level.elevation).length!==1;
+      row.sourceOnlyMultiStoreyProjection={upperId:id,upperDependencySHA256:upper.dependencySHA256??null,
+        upperFootprintBasis:row.upperFootprintBasis,upperFootprintSource:row.upperFootprintSource,upperReferenceAreaM2:upperRects.length?unionArea(upperRects):null,
+        levels:lowerRows,unvisitedLowerLevelIds:unvisited.map(l=>l.id),levelChainStatus:ambiguous||unvisited.length?'ambiguous-level-order':lowerRows.length?'ordered-lower-levels-reviewed':'no-lower-level',
+        completeNativeSourceCoverageM2:null,nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false};
+    }
   }
   return {format:'tensorarchitect-cross-level-transfer-review',schemaVersion:1,projectSHA256,units:'m, m2; global XY, +Z',
     diagnosticScope,rows:result,wallFaceWitnesses:[...walls.values()],...(sourcePacket!==undefined?{sourceWallFaceWitnesses:sourcePairs,sourceFrameManifest:[...sourceFrames.values()],sourceWallMappingProposals:mappingProposals,...(sourcePacket.solidFills!==undefined?{sourceSolidFillWitnesses:[...sourceFills.values()]}:{})}:{}),omittedComparisons:omitted,coverageIncomplete:omittedUpperIds.length>0||result.some(x=>x.coverageIncomplete||x.sourceWallCoverageIncomplete||x.sourceSolidFillCoverageIncomplete)||mappingProposals.some(x=>x.coverageIncomplete),
