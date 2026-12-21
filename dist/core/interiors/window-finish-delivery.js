@@ -5,6 +5,7 @@
 import {canonicalJSON,hashJSON,sha256,utf8,json,csv,validateFileNames} from '../production-data.js';
 import {createDesignArchive} from '../bim-exchange.js';
 import {compareWindowFinishRevision} from './window-finish-revision.js';
+import {createWindowFinishSheets} from './window-finish-sheets.js';
 import {buildRoomOpeningDelivery} from '../hvac/room-opening-delivery.js';
 const need=(v,why)=>{if(!v)throw new RangeError('Window finish archive: '+why);};
 const prefix='room-coordination/';
@@ -160,6 +161,13 @@ async function buildFinishDelivery(input,{before,after,expectedBeforeZIP,expecte
     {name:outputPrefix+'revision.json',mime:'application/json',content:json(revision)},
     {name:outputPrefix+'quantities.csv',mime:'text/csv',content:csv([['role','unit','before','after','delta','candidate_amount_delta','confirmed_subset_amount_delta','scope','project_id','level_id','room_id','wall_id','opening_id','before_source_sha256','after_source_sha256','before_metering_state','after_metering_state','before_confirmation_blocked','after_confirmation_blocked','before_metering_sha256','after_metering_sha256','candidate_only','whole_building_verified','engineering_approved'],...revision.quantities.map(q=>[q.role,q.unit,q.beforeM2,q.afterM2,q.deltaM2,q.candidateAmountDelta,q.amountDelta,scope.kind,scope.projectId,scope.levelId,scope.roomId,scope.wallId,scope.openingId,revision.before.sourceSHA256,revision.after.sourceSHA256,quantityGate.before.state,quantityGate.after.state,quantityGate.before.confirmationBlocked,quantityGate.after.confirmationBlocked,quantityGate.before.reviewSHA256,quantityGate.after.reviewSHA256,true,false,false])])}
   ];
+  if(replayDerived){
+    for(const side of ['before','after']){
+      const inputSHA256=await hashJSON({kind:'window-finish-sheets/1',side,revision});
+      const drawing=createWindowFinishSheets(revision,input[side+'Project'],side,inputSHA256);
+      files.push(...drawing.files,{name:outputPrefix+side+'-sheets.json',mime:'application/json',content:json(drawing.index)});
+    }
+  }
   const binding={format:'tensorarchitect-window-finish-delivery/1',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,openingId:revision.openingId,wallId:revision.wallId,frameId:revision.frameId,nativeReviewSHA256:revision.nativeReviewSHA256,scope,quantityGate,before:{...b,sourceSHA256:revision.before.sourceSHA256},after:{...a,sourceSHA256:revision.after.sourceSHA256},files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false};
   files.push({name:outputPrefix+'binding.json',mime:'application/json',content:json(binding)});
   validateFileNames(files);
