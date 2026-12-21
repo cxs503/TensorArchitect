@@ -435,3 +435,26 @@ test('paired source-ring evidence retains equal-area alternate geometry and bloc
    else await assert.rejects(compare(x),/resolved metering/);
  }
 });
+
+test('window-only replay rejects impossible native topology even when net area and revision rings agree',async()=>{
+ const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ const cases=[
+  ['simple',rect(0,0,7,4),[rect(1,1,2,2)],true],
+  ['disjoint',rect(0,0,8,4),[rect(1,1,2,2),rect(5,1,2,2)],true],
+  ['collinear',[[0,0],[3,0],[6,0],[6,4],[0,4],[0,0]],[],true],
+  ['crossed',[[0,0],[6,6],[0,6],[14,0]],[],false],
+  ['outside',rect(0,0,7,4),[rect(8,1,2,2)],false],
+  ['touch',rect(0,0,7,4),[rect(0,1,2,2)],false],
+  ['overlap',rect(0,0,8,4),[rect(1,1,2,2),rect(2,1,2,2)],false],
+  ['hole-touch',rect(0,0,8,4),[rect(1,1,2,2),rect(3,1,2,2)],false],
+  ['nested',rect(0,0,7.25,4),[rect(1,1,2,2),rect(1.5,1.5,1,1)]],false],
+ ];
+ for(const [name,outer,holes,valid] of cases){
+  const x=await fixture();
+  Object.assign(x.nativeReview.before,{roomRingM:outer,holes});
+  Object.assign(x.nativeReview.after,{roomRingM:outer.slice().reverse(),holes:holes.map(h=>h.slice().reverse()).reverse()});
+  await pin(x);
+  if(valid){const result=await compare(x);close(result.netFaceDeltaM2,-.6);assert.equal(result.quantityEligible,false);}
+  else await assert.rejects(compare(x),/native room (profile|hole)/,name);
+ }
+});
