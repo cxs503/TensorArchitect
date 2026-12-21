@@ -458,7 +458,7 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       transferDeclarations:[...transfers.values()].map(p=>({upperId:p.upperId,lowerId:p.lowerId})),
       sourceFrameIds:[...sourceFrames.keys()],sourcePairIds:sourcePairs.map(p=>p.id),sourceSolidFillIds:[...sourceFills.keys()],
       nativeSourceCensusVerified:false}};
-  const result=[];let comparisons=0,omitted=0,stripChecks=0;
+  const result=[];let comparisons=0,omitted=0,stripChecks=0,supportProjectionChecks=0;
   for(const upper of eligibleUpper.filter(o=>requested.has(o.objectId))){
     const level=lm.get(upper.levelId),lowerLevel=previous.get(upper.levelId);
     if(!level)fail('Unknown level');
@@ -508,7 +508,53 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
       const columnRows=candidates.filter(c=>c.category==='column');
       const columnGeometryUnknown=columns.length>0&&(incomplete||!b||columnRows.some(c=>c.boundsOverlapM2===null));
       const geometricColumnIds=columnRows.filter(c=>c.axisAligned===true||c.boundsOverlapM2>0).map(c=>c.lowerId);
+      // Keep native object projections separate from source-only wall strips.
+      // A bounding rectangle or declared footprint is not a bearing surface.
+      const nativeSupportProjections={};
+      for(const category of ['wall','beam','slab']){
+        const inventory=below.filter(o=>o.category===category&&!(category==='slab'&&o.source==='base'));
+        const parts=[],checks=[];let truncated=false;
+        for(const o of inventory){
+          const bounds=rect(o),footprint=footprints.get(o.objectId),candidate=candidates.find(c=>c.lowerId===o.objectId);
+          const lowerRects=footprint?.rectanglesM??(bounds&&area(bounds)>0?[bounds]:[]);
+          const pieces=[];let limited=false;
+          for(const l of lowerRects)for(const u of upperRects){
+            if(++supportProjectionChecks>250000||pieces.length>=2048||parts.length+pieces.length>=4096){limited=true;break;}
+            const c=clip(l,u);if(c)pieces.push(c);
+          }
+          if(limited)truncated=true;
+          const intersectionM2=upperRects.length&&lowerRects.length&&!limited?unionArea(pieces):null;
+          if(intersectionM2!==null)parts.push(...pieces);
+          const declaration=candidate?.transferDeclaration??null;
+          checks.push({objectId:o.objectId,dependencySHA256:o.dependencySHA256??null,
+            geometryBasis:footprint?'source-rectangles':lowerRects.length?'bounding-box-only':'unavailable',
+            footprintSource:footprint?.source??null,analysisId:o.analysisId??null,
+            intersectionM2,status:intersectionM2===null?'unknown':intersectionM2>0?'overlap-geometry-only':'checked-disjoint',
+            zGapM:b&&bounds?upper.boundsM.min[2]-o.boundsM.max[2]:null,
+            missingPhysicalSources:declaration?.missing??['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'],
+            transferDeclarationStatus:declaration?.status??'not-supplied',physicalTransferVerified:false,solverEligible:false});
+        }
+        const unknownIds=checks.filter(c=>c.intersectionM2===null).map(c=>c.objectId);
+        nativeSupportProjections[category]={inventoryCount:inventory.length,checks,unknownIds,
+          projectedUnionM2:inventory.length&&upperRects.length&&!unknownIds.length&&!truncated?unionArea(parts):null,
+          coverageIncomplete:truncated||unknownIds.length>0,physicalTransferVerified:false,solverEligible:false};
+      }
+      const sourceWallChecks=(row.sourceWallProjectionChecks??[]).map(c=>{
+        const mapping=(row.sourceWallCandidates??[]).find(m=>m.pairId===c.pairId);
+        return {...c,mappingStatus:mapping?.status??(c.intersectionM2===0?'checked-disjoint':'mapping-unresolved'),
+          overlappingCurrentWallIds:mapping?.overlappingCurrentWallIds??[],
+          mappedFaceOverlapM2:mapping?.mappedFaceOverlapM2??null,
+          missingPhysicalSources:['sectionHeightSource','structuralRoleSource','materialSource','connectionSource','loadSupportSource'],
+          physicalTransferVerified:false,solverEligible:false};
+      });
+      const unrepresentedWallPairIds=sourceWallChecks.filter(c=>c.mappingStatus==='missing-current-wall-object').map(c=>c.pairId);
+      const uncertainWallPairIds=sourceWallChecks.filter(c=>!['missing-current-wall-object','checked-disjoint','covered-by-current-wall-face-geometry'].includes(c.mappingStatus)).map(c=>c.pairId);
+      row.coverageIncomplete ||= Object.values(nativeSupportProjections).some(v=>v.coverageIncomplete);
       row.columnContinuationReview={
+        lowerSupportEvidence:{nativeSupportProjections,sourceWallChecks,
+          sourceOnlyProjectedUnionM2:row.sourceOnlyUnionM2??null,
+          unrepresentedWallPairIds,unrepresentedWallPairCount:unrepresentedWallPairIds.length,uncertainWallPairIds,
+          nativeSourceCensusVerified:false,physicalTransferVerified:false,solverEligible:false},
         lowerLevelResolved:!!lowerLevel,
         lowerColumnInventoryStatus:!lowerLevel?'lower-level-unresolved':columns.length?'live-lower-columns-present':'no-live-lower-column',
         lowerColumnIds:columns.map(o=>o.objectId),
