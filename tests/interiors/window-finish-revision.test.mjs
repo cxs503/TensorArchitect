@@ -447,7 +447,7 @@ test('window-only replay rejects impossible native topology even when net area a
   ['touch',rect(0,0,7,4),[rect(0,1,2,2)],false],
   ['overlap',rect(0,0,8,4),[rect(1,1,2,2),rect(2,1,2,2)],false],
   ['hole-touch',rect(0,0,8,4),[rect(1,1,2,2),rect(3,1,2,2)],false],
-  ['nested',rect(0,0,7.25,4),[rect(1,1,2,2),rect(1.5,1.5,1,1)]],false],
+  ['nested',rect(0,0,7.25,4),[rect(1,1,2,2),rect(1.5,1.5,1,1)],false],
  ];
  for(const [name,outer,holes,valid] of cases){
   const x=await fixture();
