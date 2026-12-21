@@ -1,0 +1,39 @@
+{
+  "baseline": "b2795ccee5cbfdecb0ec620a0a163cafc5ffc4da",
+  "scope": "Independent public synthetic four-storey coupled surface recovery. Newly reconstructed regression, not recovered original missing bytes.",
+  "execution": "Exact production modules fetched at fixed baseline, executed in isolated V8 with JSON clone and known-answer SHA-256 adapter; native full CI pending.",
+  "checks": 99,
+  "result": {
+    "freeDofs": 108,
+    "surfaces": 8,
+    "elements": 12,
+    "signedCount": 408,
+    "maxActionError": 7.76716636418441e-13,
+    "maxCqcError": 7.761899711315676e-13,
+    "maxScalingError": 0,
+    "maxPeak": 315995.6979757589
+  },
+  "sourceBlobs": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural/building-modal-review.js": "6ea2806449f219cbf098341af32ce39949823dad",
+    "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+    "dist/core/structural/building-spectrum-review.js": "79a65ac2834b61ef7830b545122f6a19dce267b2",
+    "dist/core/structural/multi-surface-frame.js": "66c8780f662f76ba6d063067240d9647942c7db3",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/structural-advanced.js": "d16b68b8ff0484818f56be1b34248bcd132ac4b3",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural/multi-surface-modal.js": "669ac95d5522a1fff290144ee8636f42149ed4f1",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+    "dist/core/structural/component-inertia.js": "1f3f7f1b60e2a4285da8ab8d7ca65cc34c7f9888",
+    "dist/core/structural/mesh-plate-modal.js": "3215f62c256c3d49c457a28ec2936b95dfd1150b"
+  },
+  "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+  "limitations": [
+    "Rectangular fixture only; wall membrane and plate center actions, no mesh or truncation convergence approval.",
+    "No private project data or engineering acceptance."
+  ]
+}
