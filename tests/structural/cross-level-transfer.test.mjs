@@ -816,3 +816,43 @@ function runCurvedEnvelopeChecks(build,ok){
  return {exactClippedM2:exact,nominalM2:a.nominalM2,lowerM2:a.lowerM2,upperM2:a.upperM2,sagittaM:a.curvedGeometry.sagittaM,capAreaM2:a.curvedGeometry.capAreaM2,fineLowerM2:fine.lowerM2,fineUpperM2:fine.upperM2,fullSemicircle:half.nominalM2,translationLowerM2:shifted.lowerM2,translationUpperM2:shifted.upperM2};
 }
 test('native circular segment envelope clipped area bounds and source registration',()=>runCurvedEnvelopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runDuplicateSourceCoverageChecks(build,ok){
+ const levels=[{id:'B',buildingId:'H',elevation:-2,height:2},{id:'M',buildingId:'H',elevation:0,height:2},{id:'U',buildingId:'H',elevation:2,height:2}];
+ const obj=(objectId,levelId,category,min,max)=>({objectId,levelId,category,phase:'new',dependencySHA256:'r-'+objectId,boundsM:{min,max}});
+ const upper=obj('U1','U','column',[0,0,2],[2,2,4]);
+ const wall=obj('W1','M','wall',[2-1e-10,0,0],[3,1,2]);
+ const frame={id:'F',levelId:'M',elevationM:0,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const fill=(id,ringM)=>({id,pairId:null,frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-'+id,validationSHA256:'c'.repeat(64),ringM});
+ const l=[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,0]];
+ const reversed=[[1,1],[2,1],[2,0],[0,0],[0,2],[1,2],[1,1]];
+ const duplicates=Array.from({length:40},(_,i)=>fill('D'+i,i%2?reversed:l));
+ const small=fill('S',[[2-1e-10,1],[3,1],[3,2],[2-1e-10,2],[2-1e-10,1]]);
+ const disjoint=fill('Z',[[2,0],[3,0],[3,.5],[2,.5],[2,0]]);
+ const run=(fills,objects=[upper,wall],frames=[frame])=>build(levels,objects,'r1',{projectSHA256:'r1',diagnosticUpperIds:['U1'],unmappedWallFaces:{projectSHA256:'r1',frames,pairs:[],solidFills:fills,multiStoreyProjectionUpperIds:['U1']}});
+ const review=r=>r.rows[0].sourceOnlyMultiStoreyProjection;
+ const base=review(run([duplicates[0],small,disjoint])), dup=review(run([...duplicates,small,disjoint])),m=dup.levels[0],b=dup.levels[1],c=m.sourceCoverageReview;
+ const expected=3+1e-10; // three unit squares plus a disjoint narrow rectangular strip.
+ ok(Math.abs(m.nativeFillKnownUnionM2-expected)<1e-12,'independent area with 40 exact duplicates');
+ ok(m.nativeFillKnownUnionM2===base.levels[0].nativeFillKnownUnionM2,'duplicate count does not alter union');
+ ok(c.duplicateFillGroups.length===1&&c.duplicateFillGroups[0].length===40,'all duplicate provenance retained');
+ ok(new Set(c.duplicateFillGroups[0].map(x=>x.nativeEntityId)).size===40,'distinct source entities retained');
+ ok(m.nativeFillChecks.length===42,'all individual checks preserved');
+ ok(c.fillOverlapClasses.find(x=>x.fillId==='S').status==='numerical-near-zero','positive near-zero area separately classified');
+ ok(m.nativeFillChecks.find(x=>x.fillId==='S').intersectionM2>0,'near-zero raw value not clamped');
+ ok(c.fillOverlapClasses.find(x=>x.fillId==='Z').status==='computed-zero','edge contact computed zero');
+ ok(c.memberOverlapClasses[0].status==='numerical-near-zero','member near-zero distinct');
+ ok(c.coverageGaps.includes('no-member-overlap-above-reporting-threshold'),'near-zero does not close coverage gap');
+ ok(b.sourceCoverageReview.coverageGaps.includes('no-source-frame')&&b.sourceCoverageReview.coverageGaps.includes('no-live-member'),'missing basement sources and members explicit');
+ ok(b.nativeFillKnownUnionM2===null&&dup.coverageReview.gapLevelIds.join(',')==='M,B','unknown lower area and chain gaps');
+ ok(!dup.solverEligible&&!m.solverEligible&&!c.solverEligible&&!dup.coverageReview.solverEligible,'no physical authorization');
+ const change=review(run([duplicates[0],disjoint]));
+ ok(change.levels[0].nativeFillKnownUnionM2===3&&JSON.stringify(change.levels[1])===JSON.stringify(b),'isolated removal keeps basement unchanged');
+ const almost=fill('A',l.map(([x,y])=>[x+1e-9,y]));
+ const shifted=review(run([duplicates[0],almost]));
+ ok(shifted.levels[0].sourceCoverageReview.duplicateFillGroups.length===0,'near-coincident not deduplicated');
+ const missing=review(run([], [upper], []));
+ ok(missing.levels.every(x=>x.nativeFillKnownUnionM2===null&&x.sourceCoverageReview.coverageGaps.includes('no-source-frame')),'no source is unknown not zero');
+ return {duplicateCount:40,knownUnionM2:m.nativeFillKnownUnionM2,smallIntersectionM2:m.nativeFillChecks.find(x=>x.fillId==='S').intersectionM2,removedM2:change.levels[0].nativeFillKnownUnionM2,basementM2:b.nativeFillKnownUnionM2,gapLevels:dup.coverageReview.gapLevelIds};
+}
+test('multi-storey coincident source provenance, numerical sliver, incomplete census and revision isolation',()=>runDuplicateSourceCoverageChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
