@@ -58,6 +58,37 @@ async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordin
   for(const name of ['structure.json','mechanical.json','equipment.csv',...index.rooms.flatMap((_,i)=>['room-'+(i+1)+'/plan.svg','room-'+(i+1)+'/system.svg'])])need(actual.has(prefix+name),'missing coordination file '+name);
   return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision,scope};
 }
+// The independently pinned index already names the discipline receipts. A
+// freshly repacked ZIP must not substitute old calculation payloads for them.
+async function verifyDisciplineReceipts(delivery,index,project){
+  const read=name=>{const f=delivery.files.find(x=>x.name===prefix+name);need(f?.mime==='application/json'&&typeof f.content==='string','invalid discipline file '+name);return JSON.parse(f.content);};
+  const request=read('request.json'),structure=read('structure.json'),mechanical=read('mechanical.json');
+  const {reviewSHA256,...review}=structure;
+  need(validHash(index.structuralReviewSHA256)&&reviewSHA256===index.structuralReviewSHA256&&
+    await hashJSON(review)===reviewSHA256,'structural receipt digest mismatch');
+  need(structure.format==='tensorarchitect-building-structural-review'&&structure.schemaVersion===1&&
+    structure.project?.id===index.projectId&&structure.project.revision===index.projectRevision&&
+    structure.project.sha256===index.projectSHA256&&structure.stage===index.structuralStage&&same(structure.coverage,index.coverage)&&
+    structure.packetSHA256===await hashJSON(request.structuralPacket??{})&&structure.wholeBuildingVerified===false&&
+    structure.engineeringApproved===false&&structure.readyForConstruction===false,'structural receipt association mismatch');
+  const association=mechanical.association,expectedInput=await hashJSON({...request.mechanical,project});
+  need(mechanical.schema==='tensorarchitect.room-opening-delivery/1'&&mechanical.engineeringApproved===false&&mechanical.readyForConstruction===false&&
+    association?.projectId===index.projectId&&association.revision===index.projectRevision&&association.projectSHA256===index.projectSHA256&&
+    validHash(index.mechanicalInputSHA256)&&association.inputSHA256===index.mechanicalInputSHA256&&association.inputSHA256===expectedInput&&
+    same(mechanical.condition,request.mechanical.condition??null)&&same(mechanical.parameters,request.mechanical.rooms),'mechanical receipt association mismatch');
+  need(Array.isArray(mechanical.rooms)&&mechanical.rooms.length===index.rooms.length,'mechanical receipt room scope mismatch');
+  for(const [i,row] of mechanical.rooms.entries()){
+    const {dependencySHA256,...room}=row,selected=index.rooms[i];
+    need(validHash(selected.mechanicalDependencySHA256)&&dependencySHA256===selected.mechanicalDependencySHA256&&
+      await hashJSON({condition:mechanical.condition,parameters:mechanical.parameters[i],room})===dependencySHA256,'mechanical room receipt digest mismatch');
+    need(row.spaceId===selected.spaceId&&row.levelId===selected.levelId&&row.areaM2===selected.areaM2&&
+      row.geometryStatus===selected.geometryStatus&&same(row.wallBinding,selected.wallBinding)&&
+      row.sensibleW===selected.sensibleW&&row.requiredFlowM3S===selected.requiredFlowM3S&&
+      Array.isArray(row.issues)&&row.issues.length===selected.mechanicalIssueCount,'mechanical room receipt association mismatch');
+  }
+  return {structuralReviewSHA256:reviewSHA256,mechanicalInputSHA256:expectedInput,
+    mechanicalRoomDependencies:index.rooms.map(r=>({spaceId:r.spaceId,levelId:r.levelId,sha256:r.mechanicalDependencySHA256}))};
+}
 /** Recompute the existing finish result from the same two independently verified
  * archives. Return file descriptors for integration-owned archive registration.
  * All quantities, prices, gaps and status are preserved from the production result.
@@ -67,6 +98,11 @@ export async function buildWindowFinishDelivery(input,{before,after,expectedBefo
   const b=await verifiedArchive(before,expectedBeforeZIP,input.expectedBeforeCoordinationSHA256,input.beforeCoordination);
   const a=await verifiedArchive(after,expectedAfterZIP,input.expectedAfterCoordinationSHA256,input.afterCoordination);
   need(same(b.scope,a.scope),'changed coordination room scope');
+  // Use the actual verified editable projects; compareWindowFinishRevision also
+  // checks these supplied projects against the same independent index pins.
+  need(await hashJSON(input.beforeProject)===b.projectSHA256&&await hashJSON(input.afterProject)===a.projectSHA256,'foreign finish input project');
+  b.disciplineReceipts=await verifyDisciplineReceipts(before,input.beforeCoordination,input.beforeProject);
+  a.disciplineReceipts=await verifyDisciplineReceipts(after,input.afterCoordination,input.afterProject);
   const revision=await compareWindowFinishRevision(input);
   need(revision.before.projectSHA256===b.projectSHA256&&revision.after.projectSHA256===a.projectSHA256&&revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false,'foreign finish result');
   const scope={kind:'single-window-host-wall-finish',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,wallId:revision.wallId,openingId:revision.openingId,wholeBuildingVerified:false};
