@@ -1,0 +1,156 @@
+{
+  "schema": "synthetic-fleet-unknown-energy-witness/1",
+  "base": "ae384e6cf538c1a13bede6d0ee062adbe5df5917",
+  "claim": 7918459092,
+  "sourceBlobs": {
+    "dist/core/energy/terminal-fan-grid-carbon.js": "bf7e69f463c5a56d9571c78cb5a4a40d9dee410d",
+    "tests/energy/reheat-grid-carbon.test.mjs": "b56699645346cccc25b138da6747c6aed5380a17",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/energy/hourly-terminal-fan-duty.js": "c41dd5a96a017501c845f5afaeced412da7b6f08",
+    "dist/core/hvac/fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+    "dist/core/hvac/fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+    "dist/core/hvac/pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254",
+    "dist/core/energy/terminal-fan-mode-optimization.js": "2c02a62d574eda26d86b1cad4ac94d6cfa6d3368"
+  },
+  "method": "Actual exact-source V8 module evaluation with ESM binding adaptation, standard JSON clone, UTF-8 and SHA-256 compatibility (abc digest verified). No mock solver. Independent public synthetic fixtures. Full native Node CI pending.",
+  "before": {
+    "hours": 8760,
+    "accounted": 0,
+    "unknown": 8760,
+    "annual": null,
+    "member": {
+      "equipmentId": "level-2-fan",
+      "fanId": "fan-b",
+      "bindingSource": "public synthetic hourly fan and independent electricity boundary",
+      "selection": "optimized",
+      "knownHours": 0,
+      "knownKWh": 0,
+      "unmetOrUnverifiedHours": 8760
+    },
+    "rows": [
+      {
+        "known": 0,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-2-fan"
+        ],
+        "fan": [
+          0,
+          null
+        ],
+        "grid": null
+      },
+      {
+        "known": 0.08574940368227704,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-2-fan"
+        ],
+        "fan": [
+          0.08574940368227704,
+          null
+        ],
+        "grid": null
+      },
+      {
+        "known": 0,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-1-fan",
+          "level-2-fan"
+        ],
+        "fan": [
+          null,
+          null
+        ],
+        "grid": null
+      }
+    ],
+    "inputSHA256": "4beab35392ee3c4e5868c764ada9f4b1cbe530dfe3b92c2ce306dcedeea8ec03"
+  },
+  "after": {
+    "hours": 8760,
+    "accounted": 0,
+    "unknown": 8760,
+    "annual": null,
+    "member": {
+      "equipmentId": "level-2-fan",
+      "fanId": "fan-b",
+      "bindingSource": "public synthetic hourly fan and independent electricity boundary",
+      "selection": "optimized",
+      "knownHours": 0,
+      "knownKWh": null,
+      "unmetOrUnverifiedHours": 8760
+    },
+    "rows": [
+      {
+        "known": 0,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-2-fan"
+        ],
+        "fan": [
+          0,
+          null
+        ],
+        "grid": null
+      },
+      {
+        "known": 0.08574940368227704,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-2-fan"
+        ],
+        "fan": [
+          0.08574940368227704,
+          null
+        ],
+        "grid": null
+      },
+      {
+        "known": null,
+        "total": null,
+        "accounted": false,
+        "unknown": [
+          "level-1-fan",
+          "level-2-fan"
+        ],
+        "fan": [
+          null,
+          null
+        ],
+        "grid": null
+      }
+    ],
+    "inputSHA256": "4beab35392ee3c4e5868c764ada9f4b1cbe530dfe3b92c2ce306dcedeea8ec03"
+  },
+  "normal": {
+    "hours": 8760,
+    "reference": {
+      "fan": 4532.565525873397,
+      "grid": 40816.12120909078,
+      "carbon": 32434.00719461654
+    },
+    "actual": {
+      "fan": 4532.56552587297,
+      "grid": 40816.121209092795,
+      "carbon": 32434.00719461451
+    },
+    "balances": {
+      "electricityResidualKWh": 1.4551915228366852e-11,
+      "photovoltaicResidualKWh": 3.637978807091713e-12
+    }
+  },
+  "limitations": [
+    "An empty known subset is unknown, not known zero. A nonempty zero subtotal remains zero. Whole-hour totals remain withheld with any unknown member.",
+    "Independent fan trees and declared base boundary, not measured equipment, BIM coverage or whole-building acceptance."
+  ]
+}
