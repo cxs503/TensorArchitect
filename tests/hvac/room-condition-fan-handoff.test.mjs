@@ -269,3 +269,25 @@ test('room fan ledger isolates missing and unmet hours, rejects stale and duplic
  y.accounting.steps[0].electricLoadsKW.fans=0;y.expectedProjectSHA256='wrong';await assert.rejects(accountRoomFanGridCarbon(y),/revision differs/);
  t.diagnostic(JSON.stringify({partial:partial.summary.accountedHours,unmet:unmet.summary.fanCoverage.unmetHours,knownUnmetFanKWh:unmet.summary.annualFanKWh}));
 });
+
+test('room fan carbon ledger provenance revision invalidates numerically identical old hourly CSV',async t=>{
+ const x=await roomFanCarbonFixture(2025),a=await buildRoomFanCarbonPackage(x);
+ const y=structuredClone(x);y.accounting.steps[0].carbonFactorSource+='; revised evidence';
+ const b=await buildRoomFanCarbonPackage(y),sa=JSON.parse(a.files[1].content),sb=JSON.parse(b.files[1].content);
+ assert.deepEqual(sa.annualTotals,sb.annualTotals);
+ const parallel=ks=>1/ks.reduce((sum,k)=>sum+1/Math.sqrt(k),0)**2;
+ let k=2000/121;for(let i=0;i<3;i++)k=parallel([2000/121,3+k]);k+=5;
+ const base=100*Math.sqrt(100/k)/(.6*.8)/1000,peak=64*Math.sqrt(64/k)/(.6*.9)/1000;
+ const fan=(base+peak)*4380,grid=(4+base-1)*4380,carbon=grid*.5;
+ for(const [actual,expected] of [[sa.annualFanKWh,fan],[sa.annualTotals.gridImportKWh,grid],[sa.annualTotals.operationalKgCO2e,carbon]])assert.ok(Math.abs(actual-expected)<=1e-9*Math.max(1,Math.abs(expected)));
+ assert.equal(sa.annualBuildingEnergyVerified,false);
+ assert.equal(sa.association.projectSHA256,sb.association.projectSHA256);
+ assert.equal(sa.association.annualInputSHA256,sb.association.annualInputSHA256);
+ assert.notEqual(sa.association.inputSHA256,sb.association.inputSHA256);
+ const mixed=[a.files[0],...b.files.slice(1)];
+ let rejected=false;try{await verifyRoomFanCarbonPackage({input:y,files:mixed});}catch(e){if(!/exact replay/.test(e.message))throw e;rejected=true;}
+ t.diagnostic(JSON.stringify({hours:sa.accountedHours,fanKWh:sa.annualFanKWh,gridKWh:sa.annualTotals.gridImportKWh,carbon:sa.annualTotals.operationalKgCO2e,oldCSVIdentical:a.files[0].content===b.files[0].content,mixedRejected:rejected,priorCombinedSHA256:sa.association.inputSHA256,newCombinedSHA256:sb.association.inputSHA256}));
+ assert.equal(rejected,true,'mixed old hourly CSV and new ledger package must be rejected');
+ for(const p of [a,b]){const lines=p.files[0].content.trim().split('\r\n');assert.equal(lines.length,8761);assert.ok(lines[0].endsWith('"inputSHA256"'));assert.ok(lines.slice(1).every(l=>l.endsWith('"'+p.manifest.association.inputSHA256+'"')));}
+ assert.equal((await verifyRoomFanCarbonPackage({input:y,files:b.files})).fileCount,3);
+});
