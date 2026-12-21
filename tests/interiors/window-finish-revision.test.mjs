@@ -209,11 +209,26 @@ import {buildWindowFinishDelivery} from '../../dist/core/interiors/window-finish
  * a native source replay. The existing WP-015 Python replay separately runs the
  * real createProductionDelivery entry before calling the same adapter. */
 async function archiveFixture(c,project){
- const workspace={revision:c.projectRevision,project},workspaceSHA256=await hashJSON(workspace),request={expectedWorkspaceSHA256:workspaceSHA256,mechanical:{expectedProjectSHA256:c.projectSHA256,rooms:c.rooms.map(r=>({spaceId:r.spaceId}))}};
+ const workspace={revision:c.projectRevision,project},workspaceSHA256=await hashJSON(workspace),request={expectedWorkspaceSHA256:workspaceSHA256,mechanical:{expectedProjectSHA256:c.projectSHA256,sourceRevision:'public fixture',rooms:c.rooms.map(r=>({spaceId:r.spaceId}))}};
  c.wholeBuildingVerified=false;
  Object.assign(c,{workspaceSHA256,requestSHA256:await hashJSON(request)});
+ // Explicit synthetic discipline receipts following the existing producer contract.
+ // No structural calculation or service design is claimed by this fixture.
+ const structure={format:'tensorarchitect-building-structural-review',schemaVersion:1,project:{id:project.id,revision:project.revision,sha256:c.projectSHA256},
+   packetSHA256:await hashJSON({}),stage:'inventory',coverage:{active:1},wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
+ structure.reviewSHA256=await hashJSON(structure);
+ Object.assign(c,{structuralReviewSHA256:structure.reviewSHA256,structuralStage:structure.stage,coverage:structure.coverage});
+ const association={projectId:project.id,revision:project.revision,projectSHA256:c.projectSHA256,inputSHA256:await hashJSON({...request.mechanical,project})};
+ const mechanical={schema:'tensorarchitect.room-opening-delivery/1',association,condition:null,parameters:request.mechanical.rooms,rooms:[],engineeringApproved:false,readyForConstruction:false};
+ for(const [i,selected] of c.rooms.entries()){
+   const row={spaceId:selected.spaceId,levelId:selected.levelId,areaM2:selected.areaM2,geometryStatus:selected.geometryStatus,wallBinding:null,sensibleW:null,requiredFlowM3S:null,issues:[{code:'synthetic missing condition'}]};
+   row.dependencySHA256=await hashJSON({condition:null,parameters:mechanical.parameters[i],room:row});
+   mechanical.rooms.push(row);
+   Object.assign(selected,{wallBinding:row.wallBinding,sensibleW:row.sensibleW,requiredFlowM3S:row.requiredFlowM3S,mechanicalIssueCount:row.issues.length,mechanicalDependencySHA256:row.dependencySHA256});
+ }
+ c.mechanicalInputSHA256=association.inputSHA256;
  const names=['index.json','request.json','structure.json','mechanical.json','equipment.csv','room-1/plan.svg','room-1/system.svg'];
- const files=names.map((name,i)=>({name:'room-coordination/'+name,mime:'application/json',content:i===0?json(c):i===1?json(request):json({publicSyntheticFixture:true,name})}));
+ const files=names.map((name,i)=>({name:'room-coordination/'+name,mime:'application/json',content:i===0?json(c):i===1?json(request):i===2?json(structure):i===3?json(mechanical):json({publicSyntheticFixture:true,name})}));
  files.push({name:'design-production.json',mime:'application/json',content:json(workspace)});
  const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,workspaceSHA256,engineeringApproved:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})))};
  files.push({name:'manifest.json',mime:'application/json',content:json(manifest)});
@@ -308,4 +323,30 @@ test('detached finish table and binding preserve narrow scope and missing source
  const parse=line=>line.split(',').map(v=>v.replace(/^"|"$/g,''));
  const keys=parse(header);assert.equal(lines.length,3);
  for(const line of lines){const q=Object.fromEntries(parse(line).map((v,i)=>[keys[i],v]));assert.equal(q.scope,d.binding.scope.kind);assert.equal(q.room_id,'R');assert.equal(q.after_source_sha256,input.nativeReview.after.sourceSHA256);assert.equal(q.after_confirmation_blocked,'true');assert.equal(q.whole_building_verified,'false');assert.equal(q.engineering_approved,'false');assert.equal(q.confirmed_subset_amount_delta,'');}
+});
+
+test('fresh ZIP and manifest pins cannot substitute stale structural or mechanical receipts',async()=>{
+ for(const [kind,error] of [['old-structure',/structural receipt digest/],['structure-rehash',/structural receipt digest/],['old-mechanical',/mechanical receipt association/],['room-modified',/mechanical room receipt digest/],['room-rehash',/mechanical room receipt digest/],['parameters',/mechanical receipt association/]]){
+  const {input,archives}=await deliveryFixture(),a=archives.after;
+  const name='room-coordination/'+(kind.includes('structure')?'structure.json':'mechanical.json'),f=a.files.find(x=>x.name===name),body=JSON.parse(f.content);
+  if(kind.startsWith('old-'))f.content=archives.before.files.find(x=>x.name===name).content;
+  else {
+   if(kind==='structure-rehash'){body.stage='topology-review';delete body.reviewSHA256;body.reviewSHA256=await hashJSON(body);}
+   if(kind==='room-modified'||kind==='room-rehash'){const row=body.rooms[0];row.sensibleW=200;if(kind==='room-rehash'){delete row.dependencySHA256;row.dependencySHA256=await hashJSON({condition:body.condition,parameters:body.parameters[0],room:row});}}
+   if(kind==='parameters')body.parameters[0].spaceId='OTHER';
+   f.content=json(body);
+  }
+  a.manifest.files=await Promise.all(a.files.filter(x=>x.name!=='manifest.json').map(x=>({name:x.name,mime:x.mime,bytes:utf8.encode(x.content).length,sha256:null})));
+  for(const item of a.manifest.files)item.sha256=await sha256(a.files.find(x=>x.name===item.name).content);
+  a.files.find(x=>x.name==='manifest.json').content=json(a.manifest);
+  a.bytes=createDesignArchive(a.files);a.zipSHA256=archives.expectedAfterZIP=await sha256(a.bytes);
+  await assert.rejects(buildWindowFinishDelivery(input,archives),error);
+ }
+});
+test('finish binding preserves current discipline receipt hashes without claiming approval',async()=>{
+ const {input,archives}=await deliveryFixture(),d=await buildWindowFinishDelivery(input,archives);
+ assert.equal(d.binding.after.disciplineReceipts.structuralReviewSHA256,input.afterCoordination.structuralReviewSHA256);
+ assert.equal(d.binding.after.disciplineReceipts.mechanicalInputSHA256,input.afterCoordination.mechanicalInputSHA256);
+ assert.deepEqual(d.binding.after.disciplineReceipts.mechanicalRoomDependencies,[{spaceId:'R',levelId:'L',sha256:input.afterCoordination.rooms[0].mechanicalDependencySHA256}]);
+ assert.equal(d.binding.engineeringApproved,false);close(d.revision.netFaceDeltaM2,-.6);
 });
