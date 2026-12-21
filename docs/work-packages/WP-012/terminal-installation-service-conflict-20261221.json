@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-21",
+  "base": "1b6f4fd3080ddfac3b150cb0bd031ff8803e4d8a",
+  "claim": 7899121406,
+  "scope": "Public independent synthetic two-level fixture, explicit overlap of thermal route and gravity topology object IDs only; no project data or approval.",
+  "artifact": {
+    "id": 17399196754,
+    "sha256": "f1e88ecdb29556c0ba2e78ff1aa64893c549c240ca1f3d36d48c3e5c0dc8670b",
+    "sourceZipCRC": "pass",
+    "sourceBlobBefore": "17cbc4308b34bb11685dc6eb5f2854bd866b3723",
+    "testBlobBefore": "fb503c2f439071ee5aad2b63b2ca6c6b64830dc6",
+    "sourceBlobAfter": "c7a5c9208049f5a65230e090f714afa84d1ee016",
+    "testBlobAfter": "1d1359a5c91ed2ac4cd7931df0113e8c89bcbc1d",
+    "node": "22.16.0"
+  },
+  "before": {
+    "exit": 1,
+    "initialFixtureFailure": "0.03 m fall exceeded existing port normal tolerance; corrected fixture to 0.001 m without changing tolerance.",
+    "actualNegative": "Both independent reports replayed-not-approved, serviceReconciliation undefined; expected conflict ID.",
+    "pipeId": "L02-PIPE0",
+    "role": "refrigerant-liquid",
+    "routeStatus": "candidate-centerline-port-fit",
+    "drainStatus": "solved",
+    "capacityM3s": 0.00004373585070161081
+  },
+  "after": {
+    "exit": 0,
+    "sectionStatuses": [
+      "replayed-with-conflicting-service",
+      "replayed-with-conflicting-service"
+    ],
+    "conflictingPipeIds": [
+      "L02-PIPE0"
+    ],
+    "noConflictPositive": [],
+    "staleRouteConflictRetained": true,
+    "unrelatedRoomAndDrainRowDeepEqual": true,
+    "receiptReplay": true,
+    "staleArchiveRejected": true,
+    "capacityReference": {
+      "innerDiameterM": 0.036,
+      "fallM": 0.001,
+      "horizontalRunM": 1.5,
+      "manningN": 0.013,
+      "formula": "pi*d^2/8*(d/4)^(2/3)*sqrt(fall/run)/n",
+      "absoluteToleranceM3s": 1e-12
+    }
+  },
+  "commands": [
+    {
+      "command": "node --test --test-name-pattern='installation cooling archive' tests/hvac/room-terminal-pipe-route.test.mjs",
+      "beforeExit": 1
+    },
+    {
+      "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs",
+      "pass": 16,
+      "fail": 0
+    },
+    {
+      "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs",
+      "pass": 22,
+      "fail": 0
+    },
+    {
+      "command": "node docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs",
+      "exit": 0,
+      "negativeCases": 8,
+      "sharedRoomCoordinationFiles": 9
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "limitations": [
+    "Conflicting raw individual solver rows remain diagnostic. Consumers must inspect manifest serviceReconciliation and section statuses; shared production registration remains integration-owned.",
+    "No new heating conflict positive, full root verify, native CAD, actual engineering or approved installation."
+  ]
+}
