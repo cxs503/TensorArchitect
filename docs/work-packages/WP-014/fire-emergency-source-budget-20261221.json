@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-21",
+  "base": "33fb00a553f5c9970e1d4a3f1047445bd3ae8df4",
+  "claim": 7914523330,
+  "scope": "Public independent synthetic fixtures; same existing conditional pump, distribution and control solvers. Source-side lower and declared upper bounds, not physical start/transfer or installed source approval.",
+  "execution": "Exact GitHub source evaluated with actual synchronous module implementations in isolated V8. Compatibility only: plain JSON structuredClone, UTF8 encoder, synchronous node:test registration adapter. Native Node and root CI not executed.",
+  "baselineBlobs": {
+    "dist/core/electrical/fire-pump-power-handoff.js": "dbbc986b48e8e4e53059465acb82f56da0bb04a3",
+    "dist/core/fire/tank-pump-electric-duty.js": "d0800eeb6566f4c1e35ab47ae7790d023f3309d7",
+    "dist/core/fire/tank-pump-drawdown.js": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "dist/core/mep-system-design.js": "8c3b808952164b9637cc3ade6d4f3b08b31a4016",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+  },
+  "baseTestBlob": "8b26f03edefb737778f46e6da3a90c5ee8fbc2ee",
+  "before": [
+    {
+      "name": "four alternate floors: independent cubic peak, Simpson energy, balanced current and drop",
+      "passed": true
+    },
+    {
+      "name": "changed running power and low source capacity only affect selected scene",
+      "passed": true
+    },
+    {
+      "name": "late alarm command does not hide required running electrical load",
+      "passed": true
+    },
+    {
+      "name": "missing load, duplicate existing load power and discounted coincidence block only their scenes",
+      "passed": true
+    },
+    {
+      "name": "wrong scene identity, missing duty and uncommanded safe state never pass",
+      "passed": true
+    },
+    {
+      "name": "CSV has four explicit scene rows and missing power is never zero",
+      "passed": true
+    },
+    {
+      "name": "emergency source budget keeps whole-event simultaneous load and stated loss bounds separate",
+      "passed": false,
+      "error": "TypeError: Cannot read properties of undefined (reading 'backgroundW')",
+      "stack": "TypeError: Cannot read properties of undefined (reading 'backgroundW')\n    at eval (eval at suite (exec_main.mjs:70:46), <anonymous>:66:64)\n    at exec_main.mjs:70:265\n    at eval (eval at suite (exec_main.mjs:70:46), <anonymous>:60:1)"
+    },
+    {
+      "name": "emergency budget does not certify mismatched sources, discounted loads or interrupted pump service",
+      "passed": false,
+      "error": "Error: assertion failed",
+      "stack": "Error: assertion failed\n    at check (eval at suite (exec_main.mjs:70:46), <anonymous>:7:52)\n    at eval (eval at suite (exec_main.mjs:70:46), <anonymous>:76:17)\n    at exec_main.mjs:70:265"
+    }
+  ],
+  "after": [
+    {
+      "name": "four alternate floors: independent cubic peak, Simpson energy, balanced current and drop",
+      "passed": true
+    },
+    {
+      "name": "changed running power and low source capacity only affect selected scene",
+      "passed": true
+    },
+    {
+      "name": "late alarm command does not hide required running electrical load",
+      "passed": true
+    },
+    {
+      "name": "missing load, duplicate existing load power and discounted coincidence block only their scenes",
+      "passed": true
+    },
+    {
+      "name": "wrong scene identity, missing duty and uncommanded safe state never pass",
+      "passed": true
+    },
+    {
+      "name": "CSV has four explicit scene rows and missing power is never zero",
+      "passed": true
+    },
+    {
+      "name": "emergency source budget keeps whole-event simultaneous load and stated loss bounds separate",
+      "passed": true
+    },
+    {
+      "name": "emergency budget does not certify mismatched sources, discounted loads or interrupted pump service",
+      "passed": true
+    }
+  ],
+  "summary": [
+    {
+      "scene": "F1",
+      "oldStatus": "pass-given-inputs",
+      "newStatus": "pass-given-inputs",
+      "budget": {
+        "basis": "full-event-constant-background-source-budget",
+        "sourceId": "SUPPLY",
+        "source": "public synthetic input, no statutory or project values",
+        "backgroundSource": "public synthetic input, no statutory or project values",
+        "lossSource": "public synthetic input, no statutory or project values",
+        "durationS": 120,
+        "activePumpDurationS": 120,
+        "backgroundW": 1000,
+        "pumpW": 7241.442754374462,
+        "pumpWh": 202.31243555147114,
+        "additionalLossUpperBoundW": 200,
+        "lowerW": 8241.442754374462,
+        "upperW": 8441.442754374462,
+        "lowerWh": 235.64576888480448,
+        "upperWh": 242.31243555147114,
+        "availableContinuousW": 8641.442754374462,
+        "availableEnergyWh": 252.31243555147105,
+        "continuousPower": "pass-given-inputs",
+        "eventEnergy": "pass-given-inputs",
+        "status": "pass-given-inputs",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "reference": {
+        "W": 7241.442754374462,
+        "Wh": 202.31243555147105,
+        "A": 13.065152886123002,
+        "V": 398.47197046633994
+      }
+    },
+    {
+      "scene": "F2",
+      "oldStatus": "pass-given-inputs",
+      "newStatus": "fail",
+      "budget": {
+        "basis": "full-event-constant-background-source-budget",
+        "sourceId": "SUPPLY",
+        "source": "public synthetic input, no statutory or project values",
+        "backgroundSource": "public synthetic input, no statutory or project values",
+        "lossSource": "public synthetic input, no statutory or project values",
+        "durationS": 120,
+        "activePumpDurationS": 120,
+        "backgroundW": 1000,
+        "pumpW": 9367.2609740814,
+        "pumpWh": 282.73032118104106,
+        "additionalLossUpperBoundW": 200,
+        "lowerW": 10367.2609740814,
+        "upperW": 10567.2609740814,
+        "lowerWh": 316.0636545143744,
+        "upperWh": 322.73032118104106,
+        "availableContinuousW": 10366.2609740814,
+        "availableEnergyWh": 1000000,
+        "continuousPower": "fail",
+        "eventEnergy": "pass-given-inputs",
+        "status": "fail",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "reference": {
+        "W": 9367.2609740814,
+        "Wh": 282.73032118104106,
+        "A": 16.90059576548554,
+        "V": 398.06009318627173
+      }
+    },
+    {
+      "scene": "F3",
+      "oldStatus": "pass-given-inputs",
+      "newStatus": "requires-review",
+      "budget": {
+        "basis": "full-event-constant-background-source-budget",
+        "sourceId": "SUPPLY",
+        "source": "public synthetic input, no statutory or project values",
+        "backgroundSource": "public synthetic input, no statutory or project values",
+        "lossSource": "public synthetic input, no statutory or project values",
+        "durationS": 120,
+        "activePumpDurationS": 120,
+        "backgroundW": 1000,
+        "pumpW": 10981.91960445254,
+        "pumpWh": 346.0756387064365,
+        "additionalLossUpperBoundW": 200,
+        "lowerW": 11981.91960445254,
+        "upperW": 12181.91960445254,
+        "lowerWh": 379.4089720397698,
+        "upperWh": 386.0756387064365,
+        "availableContinuousW": 12081.91960445254,
+        "availableEnergyWh": 381.07563870643656,
+        "continuousPower": "requires-review",
+        "eventEnergy": "requires-review",
+        "status": "requires-review",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "reference": {
+        "W": 10981.91960445254,
+        "Wh": 346.07563870643656,
+        "A": 19.813794499529696,
+        "V": 397.7472530766373
+      }
+    },
+    {
+      "scene": "F4",
+      "oldStatus": "pass-given-inputs",
+      "newStatus": "pass-given-inputs",
+      "budget": null,
+      "reference": {
+        "W": 12008.310514709921,
+        "Wh": 389.76832824498774,
+        "A": 21.665629088063707,
+        "V": 397.54838983777495
+      }
+    }
+  ],
+  "csv": "id,revisionId,status,complete,peakRunningW,runningEnergyWh,circuitCurrentA,circuitReceivingVoltageV,pump,control,electrical,issues,emergencySourceId,emergencyStatus,sourcePeakLowerW,sourcePeakUpperW,eventEnergyLowerWh,eventEnergyUpperWh,availableContinuousW,availableEnergyWh,backgroundSource,lossSource,sourceEvidence\n\"F1\",\"synthetic-r1\",\"pass-given-inputs\",true,7241.442754374462,202.31243555147114,13.065152886123,398.47197046633994,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\",\"SUPPLY\",\"pass-given-inputs\",8241.442754374462,8441.442754374462,235.64576888480448,242.31243555147114,8641.442754374462,252.31243555147105,\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\"\n\"F2\",\"synthetic-r1\",\"fail\",true,9367.2609740814,282.73032118104106,16.900595765485537,398.06009318627173,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\",\"SUPPLY\",\"fail\",10367.2609740814,10567.2609740814,316.0636545143744,322.73032118104106,10366.2609740814,1000000,\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\"\n\"F3\",\"synthetic-r1\",\"requires-review\",true,10981.91960445254,346.0756387064365,19.813794499529692,397.7472530766373,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\",\"SUPPLY\",\"requires-review\",11981.91960445254,12181.91960445254,379.4089720397698,386.0756387064365,12081.91960445254,381.07563870643656,\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\",\"public synthetic input, no statutory or project values\"\n\"F4\",\"synthetic-r1\",\"pass-given-inputs\",true,12008.310514709921,389.76832824498746,21.665629088063707,397.54838983777495,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\",,\"not-requested\",,,,,,,,,\n",
+  "limitations": [
+    "Additional loss bound must explicitly include non-overlapping source-side loss/auxiliaries; not derived from approximate voltage drop.",
+    "Constant simultaneous background loads at unity coincidence, full pump duty needed for complete event energy. No starting, transfer, standby or physical feedback. Existing apparent-power check is conditional at declared peak pump running point, not transient/source sizing. No private data."
+  ]
+}
