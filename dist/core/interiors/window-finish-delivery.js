@@ -5,6 +5,7 @@
 import {canonicalJSON,hashJSON,sha256,utf8,json,csv,validateFileNames} from '../production-data.js';
 import {createDesignArchive} from '../bim-exchange.js';
 import {compareWindowFinishRevision} from './window-finish-revision.js';
+import {buildRoomOpeningDelivery} from '../hvac/room-opening-delivery.js';
 const need=(v,why)=>{if(!v)throw new RangeError('Window finish archive: '+why);};
 const prefix='room-coordination/';
 const outputPrefix=prefix+'window-finish/';
@@ -56,7 +57,7 @@ async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordin
     await hashJSON(project)===index.projectSHA256,'archived project differs from coordination');
   const scope=coordinationScope(index,request);
   for(const name of ['structure.json','mechanical.json','equipment.csv',...index.rooms.flatMap((_,i)=>['room-'+(i+1)+'/plan.svg','room-'+(i+1)+'/system.svg'])])need(actual.has(prefix+name),'missing coordination file '+name);
-  return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision,scope};
+  return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision,scope,derivedFiles:{state:'not-replayed',files:[]}};
 }
 // The independently pinned index already names the discipline receipts. A
 // freshly repacked ZIP must not substitute old calculation payloads for them.
@@ -89,11 +90,50 @@ async function verifyDisciplineReceipts(delivery,index,project){
   return {structuralReviewSHA256:reviewSHA256,mechanicalInputSHA256:expectedInput,
     mechanicalRoomDependencies:index.rooms.map(r=>({spaceId:r.spaceId,levelId:r.levelId,sha256:r.mechanicalDependencySHA256}))};
 }
+// The request and editable project have already been checked against the
+// independently retained coordination pin. Reuse the producer, rather than
+// trusting a refreshed ZIP/manifest or the stamps printed on stale sheets.
+function checkedDerivedRoomFiles(delivery,index,replayed){
+  need(replayed?.association?.projectId===index.projectId&&replayed.association.revision===index.projectRevision&&
+    replayed.association.projectSHA256===index.projectSHA256&&
+    replayed.association.inputSHA256===index.mechanicalInputSHA256,'derived replay association mismatch');
+  need(Array.isArray(replayed.sheets)&&replayed.sheets.length===index.rooms.length,'derived replay room scope mismatch');
+  const expected=[
+    {name:prefix+'mechanical.json',mime:'application/json',content:replayed.calculationJSON},
+    {name:prefix+'equipment.csv',mime:'text/csv',content:replayed.equipmentCSV}
+  ];
+  for(const [i,sheet] of replayed.sheets.entries()){
+    const room=index.rooms[i],folder=prefix+'room-'+(i+1)+'/';
+    need(sheet.spaceId===room.spaceId&&sheet.levelId===room.levelId,'derived replay sheet association mismatch');
+    expected.push({name:folder+'plan.svg',mime:'image/svg+xml',content:sheet.planSVG},
+      {name:folder+'system.svg',mime:'image/svg+xml',content:sheet.systemSVG});
+  }
+  const base=new Set(['request.json','index.json','structure.json'].map(n=>prefix+n));
+  const actual=delivery.files.filter(f=>f.name.startsWith(prefix)&&!base.has(f.name));
+  need(actual.length===expected.length&&new Set(actual.map(f=>f.name)).size===expected.length,'derived room file inventory mismatch');
+  const map=new Map(actual.map(f=>[f.name,f]));
+  for(const f of expected){
+    const a=map.get(f.name);
+    need(typeof f.content==='string'&&f.content.length>0&&a?.mime===f.mime&&
+      a.content===f.content,'derived room file differs from producer replay '+f.name);
+  }
+  return expected;
+}
+async function replayDerivedRoomFiles(delivery,index,project){
+  const request=JSON.parse(delivery.files.find(f=>f.name===prefix+'request.json').content);
+  const replayed=await buildRoomOpeningDelivery({...request.mechanical,project});
+  const files=checkedDerivedRoomFiles(delivery,index,replayed);
+  return {state:'producer-replayed-exact-bytes',projectSHA256:index.projectSHA256,
+    inputSHA256:index.mechanicalInputSHA256,
+    files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,
+      bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})))};
+}
+
 /** Recompute the existing finish result from the same two independently verified
  * archives. Return file descriptors for integration-owned archive registration.
  * All quantities, prices, gaps and status are preserved from the production result.
  */
-export async function buildWindowFinishDelivery(input,{before,after,expectedBeforeZIP,expectedAfterZIP}){
+async function buildFinishDelivery(input,{before,after,expectedBeforeZIP,expectedAfterZIP},replayDerived){
   need(expectedBeforeZIP!==expectedAfterZIP,'distinct revision archives required');
   const b=await verifiedArchive(before,expectedBeforeZIP,input.expectedBeforeCoordinationSHA256,input.beforeCoordination);
   const a=await verifiedArchive(after,expectedAfterZIP,input.expectedAfterCoordinationSHA256,input.afterCoordination);
@@ -103,6 +143,10 @@ export async function buildWindowFinishDelivery(input,{before,after,expectedBefo
   need(await hashJSON(input.beforeProject)===b.projectSHA256&&await hashJSON(input.afterProject)===a.projectSHA256,'foreign finish input project');
   b.disciplineReceipts=await verifyDisciplineReceipts(before,input.beforeCoordination,input.beforeProject);
   a.disciplineReceipts=await verifyDisciplineReceipts(after,input.afterCoordination,input.afterProject);
+  if(replayDerived){
+    b.derivedFiles=await replayDerivedRoomFiles(before,input.beforeCoordination,input.beforeProject);
+    a.derivedFiles=await replayDerivedRoomFiles(after,input.afterCoordination,input.afterProject);
+  }
   const revision=await compareWindowFinishRevision(input);
   need(revision.before.projectSHA256===b.projectSHA256&&revision.after.projectSHA256===a.projectSHA256&&revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false,'foreign finish result');
   const scope={kind:'single-window-host-wall-finish',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,wallId:revision.wallId,openingId:revision.openingId,wholeBuildingVerified:false};
@@ -120,4 +164,15 @@ export async function buildWindowFinishDelivery(input,{before,after,expectedBefo
   files.push({name:outputPrefix+'binding.json',mime:'application/json',content:json(binding)});
   validateFileNames(files);
   return {binding,revision,files};
+}
+
+/** Legacy candidate calculation handoff. Derived drawings/table are not replayed;
+ * never treat this entry's archive inventory as a verified coordinated delivery. */
+export async function buildWindowFinishDelivery(input,archives){
+  return buildFinishDelivery(input,archives,false);
+}
+/** Strict receiving path: actual pinned producer replay on both revisions.
+ * Still review-only; no professional approval or complete engineering claim. */
+export async function buildReplayedWindowFinishDelivery(input,archives){
+  return buildFinishDelivery(input,archives,true);
 }
