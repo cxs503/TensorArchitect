@@ -1,0 +1,64 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-009"
+  ],
+  "basis": "Independent public synthetic existing four-floor fixture; no project data or professional approval.",
+  "baseCommit": "859eea86a2628fb50563aadddffcb0869311b2fd",
+  "localArtifact": {
+    "headSHA": "ae384e6cf538c1a13bede6d0ee062adbe5df5917",
+    "runId": 50828059767,
+    "artifactId": 17453055045,
+    "sha256": "2bd0e0b44792748821dd325882de8750b30294d5bb8db98ca85e38686c832959",
+    "zipCRC": "pass",
+    "node": "v22.16.0",
+    "sourceBlobBefore": "ac3a4fcf25999ac22f7a69e0b085c39bf5467ec3",
+    "sourceBlobAfter": "d1a383a845e5e94d3317850fe2d8ac7beff76e4e",
+    "testBaseBlob": "8cd6a74ad033a52658f1772991a05f9a4d7dea31",
+    "scope": "Native standalone extraction of existing fixture and new test body, production module graph and vendor earcut from verified artifact. No mocked solver. Main moved by #577 finish-only; scoped blobs identical; full new-base CI pending."
+  },
+  "command": "node --test --test-name-pattern='room fan carbon ledger provenance revision' tests/hvac/room-condition-fan-handoff.test.mjs",
+  "localCommand": "node --test tests/hvac/room-fan-ledger-binding.test.mjs (temporary extracted fixture and new test; registered suite not run locally)",
+  "case": {
+    "year": 2025,
+    "hours": 8760,
+    "rooms": 44,
+    "edit": "Revise one declared carbonFactorSource string, leaving the model and all numerical inputs unchanged",
+    "fanKWh": 4929.22983065901,
+    "gridKWh": 16527.528136524994,
+    "operationalKgCO2e": 8263.764068262497,
+    "priorCombinedSHA256": "67ac986741673d32e2a1ee8725396d8421de2705880f8c1b4e7f4c0937739859",
+    "newCombinedSHA256": "246a3e5abd0611c210ee325788e944aa55d1f203c3c3165033350d5c436bd6cc"
+  },
+  "before": {
+    "tests": 1,
+    "passed": 0,
+    "failed": 1,
+    "oldCSVIdentical": true,
+    "mixedRejected": false,
+    "error": "ERR_ASSERTION mixed old hourly CSV and new ledger package must be rejected; false !== true",
+    "durationMs": 4230.280621
+  },
+  "after": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "oldCSVIdentical": false,
+    "mixedRejected": true,
+    "all8760RowsBound": true,
+    "currentPackageReplayFileCount": 3,
+    "numericTotalsUnchanged": true,
+    "independentQuadraticReference": "k=2000/121; repeat k=1/(1/sqrt(2000/121)+1/sqrt(3+k))^2 three times; k+=5; base=100 sqrt(100/k)/(.6*.8)/1000 kW; peak=64 sqrt(64/k)/(.6*.9)/1000 kW; fan=(base+peak)*4380; grid=(4+base-1)*4380; carbon=grid*.5; relative tolerance 1e-9",
+    "durationMs": 4885.281787
+  },
+  "limitations": [
+    "One current BIM fan and system; independent base energy boundary is explicitly declared. No verified whole-building dynamic thermal or carbon conclusion.",
+    "Existing CSV consumers must accept an appended column; old packages intentionally fail new replay. No shared registration changed.",
+    "No complete native registered test suite, exact new-head root CI, real project or formal receiving acceptance in this run."
+  ]
+}
