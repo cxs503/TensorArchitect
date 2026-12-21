@@ -1969,3 +1969,72 @@ test('four-storey residual inertia from current reduced model remains separate f
  await assert.rejects(()=>reviewBuildingModal({...coupled,combinationResultSHA256:'0'.repeat(64)},packet),/Stale modal/);
  console.log('COUPLED_RESIDUAL_INERTIA '+JSON.stringify({six:ra.mass,full:rf.mass,checks:ra.checks,fullChecks:rf.checks,independentError:err(ra.residualGeneralizedDisplacement,independent),fullResidualNorm:norm(rf.residualGeneralizedDisplacement)}));
 });
+
+
+/** Independent rectangular surface witness for current coupled response; no production B/g operators. */
+async function recoveredSurfaceWitness(check){
+ const p=await fourStoreyRequest(3,1,1);
+ p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
+ const combinations=await solveMultiSurfaceLoadCombinations({format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]});
+ const combinationResultSHA256=await hashJSON(combinations),coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),surfaceForceReview:{source:src},spectrumReview:{direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[]}};
+ const a=await reviewBuildingModal(coupled,packet),b=await reviewBuildingModal(coupled,{...packet,spectrumReview:{...packet.spectrumReview,spectrum:{...packet.spectrumReview.spectrum,points:[{period:0,acceleration:4},{period:4,acceleration:4}]}}});
+ const out=a.surfaceForceReview,twice=b.surfaceForceReview,modal=a.result;
+ check('coupled 108 free DOFs',modal.execution.freeDofs===108);
+ check('all eight surfaces and twelve elements',out.surfaceCount===8&&out.elementCount===12);
+ check('no approval or convergence claim',!out.engineeringApproved&&!out.readyForConstruction&&!out.surfaceConvergenceVerified&&!out.simultaneousSignedState);
+ const frame=p.model.frame.nodes,fi=new Map(frame.map((n,i)=>[n.id,i])),free=new Map(modal.freeDofIndices.map((d,i)=>[d,i]));
+ const peak=(v)=>{let q=0;for(let i=0;i<v.length;i++){q+=v[i]*v[i];for(let j=i+1;j<v.length;j++)q+=2*v[i]*v[j]*a.spectrumReview.correlationMatrix[i][j];}return Math.sqrt(Math.max(0,q));};
+ const rel=(x,y)=>Math.abs(x-y)/Math.max(1,Math.abs(x),Math.abs(y));
+ let signedCount=0,maxActionError=0,maxCqcError=0,maxScalingError=0,maxPeak=0;
+ for(const surface of out.surfaces){
+  const isWall=surface.type==='wall',record=(isWall?p.model.walls:p.model.plates).find(v=>v.id===surface.surfaceId),m=record.model,link=new Map(record.connections.map(v=>[v.surfaceNodeId,v.frameNodeId]));
+  check('identity '+surface.surfaceId,surface.objectId===record.objectId);
+  const expectedIds=isWall?['T0','T1']:['Q'];
+  check('element identity coverage '+surface.surfaceId,surface.elements.map(e=>e.elementId).join(',')===expectedIds.join(','));
+  for(const element of surface.elements){
+   const other=twice.surfaces.find(v=>v.surfaceId===surface.surfaceId).elements.find(v=>v.elementId===element.elementId);
+   const expected=[];
+   for(const [i,mode] of modal.modes.entries()){
+    const q=mode.participationFactorsKgSqrt[0]*a.spectrumReview.modes[i].spectralAccelerationMPerS2/mode.eigenvaluePerS2;
+    const value=(id,d)=>{const j=free.get(6*fi.get(link.get(id))+d);return j===undefined?0:mode.freeMassNormalizedVector[j]*q;};
+    let v;
+    if(isWall){
+     const axis=m.axis==='+X'?0:1,xy=element.nodeIds.map(id=>{const [u,z]=id.slice(1).split(':').map(Number);return [u*m.lengthM/m.subdivisionsU,z*m.heightM/m.subdivisionsV];});
+     const [[x0,y0],[x1,y1],[x2,y2]]=xy,dx1=x1-x0,dy1=y1-y0,dx2=x2-x0,dy2=y2-y0,det=dx1*dy2-dx2*dy1;
+     const gradient=d=>{const [w0,w1,w2]=element.nodeIds.map(id=>value(id,d));return [((w1-w0)*dy2-(w2-w0)*dy1)/det,(dx1*(w2-w0)-dx2*(w1-w0))/det];};
+     const [ux,uz]=gradient(axis),[wx,wz]=gradient(2),D=m.EPa/(1-m.nu*m.nu),stress=[D*(ux+m.nu*wz),D*(wz+m.nu*ux),m.EPa/(2*(1+m.nu))*(uz+wx)];
+     v=[...stress,...stress.map(x=>x*m.thicknessM)];
+    }else{
+     const ns=element.nodeIds.map(id=>m.nodes.find(n=>n.id===id)),L=ns[1].xM-ns[0].xM,H=ns[3].yM-ns[0].yM;
+     const vals=d=>element.nodeIds.map(id=>value(id,d)),w=vals(2).map(x=>-x),rx=vals(4),ry=vals(3).map(x=>-x);
+     const dx=z=>(z[1]+z[2]-z[0]-z[3])/(2*L),dy=z=>(z[2]+z[3]-z[0]-z[1])/(2*H),avg=z=>z.reduce((s,x)=>s+x,0)/4;
+     const D=m.EPa*m.thicknessM**3/(12*(1-m.nu*m.nu)),S=m.shearCorrection*m.EPa*m.thicknessM/(2*(1+m.nu));
+     v=[D*(dx(rx)+m.nu*dy(ry)),D*(dy(ry)+m.nu*dx(rx)),D*(1-m.nu)/2*(dy(rx)+dx(ry)),S*(dx(w)-avg(rx)),S*(dy(w)-avg(ry))];
+    }
+    expected.push(v);const got=element.modalActions[i].components,scale=Math.max(1,...v.map(Math.abs));
+    check('signed component length',got.length===v.length);
+    maxActionError=Math.max(maxActionError,...got.map((x,j)=>Math.abs(x-v[j])/scale));signedCount+=v.length;
+   }
+   for(let j=0;j<surface.componentOrder.length;j++){
+    const got=element.peakAbsoluteComponents[j],want=peak(expected.map(v=>v[j]));
+    maxCqcError=Math.max(maxCqcError,rel(got,want));maxScalingError=Math.max(maxScalingError,rel(other.peakAbsoluteComponents[j],2*got));maxPeak=Math.max(maxPeak,got);
+   }
+  }
+ }
+ check('408 signed actions',signedCount===408);
+ check('independent derivatives',maxActionError<1e-8);
+ check('independent upper triangle CQC',maxCqcError<1e-8);
+ check('double spectrum scaling',maxScalingError<1e-10);
+ check('nonzero response',maxPeak>0);
+ for(const [name,patch] of [['missing spectrum',{spectrumReview:undefined}],['missing source',{surfaceForceReview:{source:''}}],['stale binding',{expectedCombinationResultSHA256:'0'.repeat(64)}]]){
+  const bad={...packet,...patch};if(name==='missing spectrum')delete bad.spectrumReview;
+  let rejected=false;try{await reviewBuildingModal(coupled,bad)}catch(e){rejected=true;}
+  check(name,rejected);
+ }
+ return {freeDofs:modal.execution.freeDofs,surfaces:out.surfaceCount,elements:out.elementCount,signedCount,maxActionError,maxCqcError,maxScalingError,maxPeak};
+}
+test('recovered four-storey coupled surface actions: independent derivatives and stale binding',async()=>{
+ const result=await recoveredSurfaceWitness((name,pass)=>assert.ok(pass,name));
+ console.log('COUPLED_SURFACE_ACTIONS '+JSON.stringify(result));
+});
