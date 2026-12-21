@@ -378,3 +378,24 @@ test('explicit native profiles remain geometrically identical through a window-o
     await assert.rejects(compare(x),/native room (profile|hole)/);
   }
 });
+
+test('equal-area explicit native window and metering rings must match for caller-confirmed quantities',async()=>{
+ for(const kind of ['matched','reversed','shifted']){
+   const x=await confirmedFixture();
+   for(const s of ['before','after']){
+     const selected=x.metering[s].review.rings.I.verticesM;
+     const ring=selected.map(([u,v])=>[u+(kind==='shifted'?.5:0),v]);
+     x.nativeReview[s].roomRingM=kind==='reversed'?ring.reverse():ring;
+     x.nativeReview[s].holes=[];
+   }
+   await pin(x);const r=await compare(x);
+   close(r.netFaceDeltaM2,-.6);
+   assert.equal(r.after.metering.profileMatched,true);
+   assert.equal(r.after.metering.confirmationBlocked,kind==='shifted');
+   x.confirmations=[...r.before.finish.quantities,...r.after.finish.quantities].map(confirmation);
+   if(kind==='shifted'){
+     assert.ok(r.after.metering.reasons.includes('equal-area native window and selected metering profiles differ'));
+     await assert.rejects(compare(x),/resolved metering/);
+   }else close((await compare(x)).budget.totalDelta,-18);
+ }
+});
