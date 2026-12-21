@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-21",
+  "claim": 7904354374,
+  "integrationRequest": 7904307840,
+  "baseSHA": "cca44d3d91be86f00f06c1ddc8fdbfe42542d2fa",
+  "scope": "Public synthetic two-level gallery, repeated nominal hosted window type label only; no actual CAD import, elevation or schedule verification.",
+  "method": "Existing room-opening and roomCoordination archive; no numerical solver or shared changes.",
+  "sourceRecovery": {
+    "artifactId": 17402984512,
+    "sha256": "9a9c0b3697ad906e5981b95b8c81cf47b55306956a09875a9a35a275f873ec04",
+    "outerZipCRC": "pass",
+    "sourceZipCRC": "pass",
+    "nativeGit": "Could not resolve host: github.com",
+    "initialTestFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; recovered same-artifact dependency, no mock.",
+    "matchedMainBlobs": {
+      "tests/hvac/room-condition-batch.test.mjs": "28c83258c89128b261102c32358a34ff112438fc",
+      "dist/core/hvac/room-opening-delivery.js": "e081650c8ab910b3a1170f60c062182850979f28",
+      "dist/core/hvac/room-natural-opening-service.js": "41a72cc7296bc2199a1684c2a930429f38d99c7c"
+    }
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "test": "node --test tests/hvac/room-condition-batch.test.mjs",
+    "targeted": "1/1 pass",
+    "suite": "22/22 pass",
+    "planCheck": "pass on recovered source tree, PR scope not checked",
+    "planRenderCheck": "pass on recovered source tree",
+    "testBlob": "79c8641f87e100f4879b2a9118edf0dfe9d02527",
+    "testDeltaBytes": 5329
+  },
+  "results": {
+    "nominalBeforeM2": 3,
+    "nominalAfterM2": 4.5,
+    "unconfirmedAfterM2": null,
+    "reviewedButUnknownM2": null,
+    "fixedM2": 0,
+    "fixedFlowM3S": 0,
+    "shortfallM3S": 0.031488,
+    "otherRoomUnchanged": true,
+    "archiveFiles": 9,
+    "archiveSHA256Checks": "9/9",
+    "oldReceipt": "rejected",
+    "originalInput": "unchanged",
+    "unknownCSV": "blank",
+    "fixedCSV": "0",
+    "unknownSVG": "Effective pending",
+    "fixedSVG": "Effective 0",
+    "ventilationVerified": false
+  },
+  "independentReference": {
+    "nominalAreaM2": "2*1.5=3; 3*1.5=4.5",
+    "minimumOutdoorM3S": "6*0.004+7.8*4.8*0.0002=0.031488",
+    "fixedSash": "effective area=0, screened flow=0, shortfall=minimumOutdoor"
+  },
+  "limitations": [
+    "Regression passed on existing runtime; no new production fix needed for this test.",
+    "Not actual native CAD extraction, cross-ventilation, approved sash schedule, installation, code compliance or project approval.",
+    "Only three relevant baseline blobs explicitly checked; exact full proposed tree CI pending."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
