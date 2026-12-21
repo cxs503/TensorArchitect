@@ -209,7 +209,8 @@ import {buildWindowFinishDelivery} from '../../dist/core/interiors/window-finish
  * a native source replay. The existing WP-015 Python replay separately runs the
  * real createProductionDelivery entry before calling the same adapter. */
 async function archiveFixture(c,project){
- const workspace={revision:c.projectRevision,project},workspaceSHA256=await hashJSON(workspace),request={expectedWorkspaceSHA256:workspaceSHA256};
+ const workspace={revision:c.projectRevision,project},workspaceSHA256=await hashJSON(workspace),request={expectedWorkspaceSHA256:workspaceSHA256,mechanical:{expectedProjectSHA256:c.projectSHA256,rooms:c.rooms.map(r=>({spaceId:r.spaceId}))}};
+ c.wholeBuildingVerified=false;
  Object.assign(c,{workspaceSHA256,requestSHA256:await hashJSON(request)});
  const names=['index.json','request.json','structure.json','mechanical.json','equipment.csv','room-1/plan.svg','room-1/system.svg'];
  const files=names.map((name,i)=>({name:'room-coordination/'+name,mime:'application/json',content:i===0?json(c):i===1?json(request):json({publicSyntheticFixture:true,name})}));
@@ -256,7 +257,7 @@ async function repinWorkspaceArchive(input,archives,kind){
   w.content=json(workspace);
   if(kind==='foreign-project'){
    idx.workspaceSHA256=await hashJSON(workspace);
-   const request={expectedWorkspaceSHA256:idx.workspaceSHA256};
+   const request=JSON.parse(a.files.find(f=>f.name==='room-coordination/request.json').content);request.expectedWorkspaceSHA256=idx.workspaceSHA256;
    idx.requestSHA256=await hashJSON(request);
    a.manifest.workspaceSHA256=idx.workspaceSHA256;
    a.files.find(f=>f.name==='room-coordination/index.json').content=json(idx);
@@ -275,4 +276,36 @@ test('fresh ZIP digest cannot hide missing, stale or foreign archived editable m
   await repinWorkspaceArchive(input,archives,kind);
   await assert.rejects(buildWindowFinishDelivery(input,archives),error);
  }
+});
+
+async function repinScopeArchive(input,archives,kind){
+ const a=archives.after,idx=a.roomCoordination,f=a.files.find(f=>f.name==='room-coordination/request.json'),request=JSON.parse(f.content);
+ if(kind==='whole')idx.wholeBuildingVerified=true;
+ if(kind==='missing')delete request.mechanical;
+ if(kind==='wrong')request.mechanical.rooms[0].spaceId='OTHER';
+ if(kind==='duplicate'){idx.rooms.push(structuredClone(idx.rooms[0]));request.mechanical.rooms.push(structuredClone(request.mechanical.rooms[0]));}
+ if(kind==='changed'){idx.rooms.push({...structuredClone(idx.rooms[0]),spaceId:'OTHER'});request.mechanical.rooms.push({spaceId:'OTHER'});}
+ idx.requestSHA256=await hashJSON(request);f.content=json(request);
+ a.files.find(f=>f.name==='room-coordination/index.json').content=json(idx);
+ if(kind==='duplicate'||kind==='changed')for(const suffix of ['plan.svg','system.svg'])a.files.push({name:'room-coordination/room-2/'+suffix,mime:'image/svg+xml',content:'<svg/>'});
+ a.manifest.files=await Promise.all(a.files.filter(f=>f.name!=='manifest.json').map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})));
+ a.files.find(f=>f.name==='manifest.json').content=json(a.manifest);
+ a.bytes=createDesignArchive(a.files);a.zipSHA256=archives.expectedAfterZIP=await sha256(a.bytes);await pin(input);
+}
+test('repinned archive cannot widen or contradict selected coordination scope',async()=>{
+ for(const [kind,error] of [['whole',/not review-only/],['missing',/missing declared room scope/],['wrong',/scope mismatch/],['duplicate',/scope mismatch/],['changed',/changed coordination room scope/]]){
+  const {input,archives}=await deliveryFixture();await repinScopeArchive(input,archives,kind);
+  await assert.rejects(buildWindowFinishDelivery(input,archives),error);
+ }
+});
+test('detached finish table and binding preserve narrow scope and missing source quantity gate',async()=>{
+ const {input,archives}=await deliveryFixture(),d=await buildWindowFinishDelivery(input,archives);
+ assert.deepEqual(d.binding.scope,{kind:'single-window-host-wall-finish',projectId:'P',levelId:'L',roomId:'R',wallId:'W',openingId:'F',wholeBuildingVerified:false});
+ assert.deepEqual(d.binding.before.scope.selectedRooms,[{spaceId:'R',levelId:'L'}]);
+ assert.equal(d.binding.quantityGate.before.confirmationBlocked,true);assert.equal(d.binding.quantityGate.after.confirmationBlocked,true);
+ assert.equal(d.binding.quantityGate.after.reviewSHA256,null);assert.equal(d.revision.budget.totalDelta,null);
+ const [header,...lines]=d.files.find(f=>f.name.endsWith('quantities.csv')).content.trim().split(/\r?\n/);
+ const parse=line=>line.split(',').map(v=>v.replace(/^"|"$/g,''));
+ const keys=parse(header);assert.equal(lines.length,3);
+ for(const line of lines){const q=Object.fromEntries(parse(line).map((v,i)=>[keys[i],v]));assert.equal(q.scope,d.binding.scope.kind);assert.equal(q.room_id,'R');assert.equal(q.after_source_sha256,input.nativeReview.after.sourceSHA256);assert.equal(q.after_confirmation_blocked,'true');assert.equal(q.whole_building_verified,'false');assert.equal(q.engineering_approved,'false');assert.equal(q.confirmed_subset_amount_delta,'');}
 });

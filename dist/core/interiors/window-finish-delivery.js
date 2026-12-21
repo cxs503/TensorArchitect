@@ -12,6 +12,18 @@ const validHash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 const same=(a,b)=>canonicalJSON(a)===canonicalJSON(b);
 const bytes=v=>typeof v==='string'?utf8.encode(v):v;
 const equalBytes=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+// The index enumerates selected diagnostic rooms, not the building inventory.
+function coordinationScope(index,request){
+  need(index.stage==='review-only'&&index.wholeBuildingVerified===false&&index.engineeringApproved===false&&index.readyForConstruction===false,'coordination scope is not review-only');
+  need(Array.isArray(index.rooms)&&index.rooms.length>0&&Array.isArray(request.mechanical?.rooms)&&request.mechanical.expectedProjectSHA256===index.projectSHA256,'missing declared room scope');
+  const selected=index.rooms.map(r=>{
+    need(typeof r?.spaceId==='string'&&r.spaceId.trim()&&typeof r.levelId==='string'&&r.levelId.trim(),'invalid selected room identity');
+    return {spaceId:r.spaceId,levelId:r.levelId};
+  });
+  const ids=selected.map(r=>r.spaceId);
+  need(new Set(ids).size===ids.length&&same(ids,request.mechanical.rooms.map(r=>r?.spaceId)),'request and index room scope mismatch');
+  return {kind:'selected-room-coordination',selectedRooms:selected,wholeBuildingVerified:false};
+}
 async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordination){
   need(validHash(expectedZIP)&&delivery?.zipSHA256===expectedZIP&&delivery.bytes instanceof Uint8Array,'missing or foreign ZIP pin');
   need(await sha256(delivery.bytes)===expectedZIP,'ZIP digest mismatch');
@@ -42,9 +54,9 @@ async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordin
   const project=workspace?.project;
   need(project&&project.id===index.projectId&&project.revision===index.projectRevision&&
     await hashJSON(project)===index.projectSHA256,'archived project differs from coordination');
-  need(Array.isArray(index.rooms)&&index.rooms.length>0,'missing coordinated rooms');
+  const scope=coordinationScope(index,request);
   for(const name of ['structure.json','mechanical.json','equipment.csv',...index.rooms.flatMap((_,i)=>['room-'+(i+1)+'/plan.svg','room-'+(i+1)+'/system.svg'])])need(actual.has(prefix+name),'missing coordination file '+name);
-  return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision};
+  return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision,scope};
 }
 /** Recompute the existing finish result from the same two independently verified
  * archives. Return file descriptors for integration-owned archive registration.
@@ -54,13 +66,21 @@ export async function buildWindowFinishDelivery(input,{before,after,expectedBefo
   need(expectedBeforeZIP!==expectedAfterZIP,'distinct revision archives required');
   const b=await verifiedArchive(before,expectedBeforeZIP,input.expectedBeforeCoordinationSHA256,input.beforeCoordination);
   const a=await verifiedArchive(after,expectedAfterZIP,input.expectedAfterCoordinationSHA256,input.afterCoordination);
+  need(same(b.scope,a.scope),'changed coordination room scope');
   const revision=await compareWindowFinishRevision(input);
   need(revision.before.projectSHA256===b.projectSHA256&&revision.after.projectSHA256===a.projectSHA256&&revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false,'foreign finish result');
+  const scope={kind:'single-window-host-wall-finish',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,wallId:revision.wallId,openingId:revision.openingId,wholeBuildingVerified:false};
+  need(b.scope.selectedRooms.some(r=>r.spaceId===scope.roomId&&r.levelId===scope.levelId),'finish outside selected room scope');
+  // A detached table must carry the same narrow scope and quantity gate as JSON.
+  const gate=row=>({state:row.metering.state,confirmationBlocked:row.metering.confirmationBlocked,reviewSHA256:row.metering.reviewSHA256??null,reasons:row.metering.reasons});
+  const quantityGate={before:gate(revision.before),after:gate(revision.after)};
+  if(quantityGate.before.confirmationBlocked||quantityGate.after.confirmationBlocked)
+    need(revision.quantities.every(q=>q.amountDelta===null)&&revision.budget.totalDelta===null,'unresolved quantity cannot yield confirmed delta');
   const files=[
     {name:outputPrefix+'revision.json',mime:'application/json',content:json(revision)},
-    {name:outputPrefix+'quantities.csv',mime:'text/csv',content:csv([['role','unit','before','after','delta','candidate_amount_delta','confirmed_subset_amount_delta'],...revision.quantities.map(q=>[q.role,q.unit,q.beforeM2,q.afterM2,q.deltaM2,q.candidateAmountDelta,q.amountDelta])])}
+    {name:outputPrefix+'quantities.csv',mime:'text/csv',content:csv([['role','unit','before','after','delta','candidate_amount_delta','confirmed_subset_amount_delta','scope','project_id','level_id','room_id','wall_id','opening_id','before_source_sha256','after_source_sha256','before_metering_state','after_metering_state','before_confirmation_blocked','after_confirmation_blocked','before_metering_sha256','after_metering_sha256','candidate_only','whole_building_verified','engineering_approved'],...revision.quantities.map(q=>[q.role,q.unit,q.beforeM2,q.afterM2,q.deltaM2,q.candidateAmountDelta,q.amountDelta,scope.kind,scope.projectId,scope.levelId,scope.roomId,scope.wallId,scope.openingId,revision.before.sourceSHA256,revision.after.sourceSHA256,quantityGate.before.state,quantityGate.after.state,quantityGate.before.confirmationBlocked,quantityGate.after.confirmationBlocked,quantityGate.before.reviewSHA256,quantityGate.after.reviewSHA256,true,false,false])])}
   ];
-  const binding={format:'tensorarchitect-window-finish-delivery/1',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,openingId:revision.openingId,wallId:revision.wallId,frameId:revision.frameId,nativeReviewSHA256:revision.nativeReviewSHA256,before:{...b,sourceSHA256:revision.before.sourceSHA256},after:{...a,sourceSHA256:revision.after.sourceSHA256},files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false};
+  const binding={format:'tensorarchitect-window-finish-delivery/1',projectId:revision.projectId,levelId:revision.levelId,roomId:revision.roomId,openingId:revision.openingId,wallId:revision.wallId,frameId:revision.frameId,nativeReviewSHA256:revision.nativeReviewSHA256,scope,quantityGate,before:{...b,sourceSHA256:revision.before.sourceSHA256},after:{...a,sourceSHA256:revision.after.sourceSHA256},files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false};
   files.push({name:outputPrefix+'binding.json',mime:'application/json',content:json(binding)});
   validateFileNames(files);
   return {binding,revision,files};
