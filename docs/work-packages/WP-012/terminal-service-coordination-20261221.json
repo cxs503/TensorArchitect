@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-21",
+  "workPackage": "WP-012/013",
+  "requirements": [
+    "REQ-016",
+    "REQ-018"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "b2c945ef39e04685beac062ddddd9398160a3121",
+  "sourceRecovery": {
+    "artifactId": 17402984512,
+    "sha256": "9a9c0b3697ad906e5981b95b8c81cf47b55306956a09875a9a35a275f873ec04",
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "baselineSourceBlob": "c7a5c9208049f5a65230e090f714afa84d1ee016",
+    "baselineTestBlob": "1d1359a5c91ed2ac4cd7931df0113e8c89bcbc1d"
+  },
+  "fixture": "Existing independent public synthetic two-level cooling installation; same pipe explicitly claimed by refrigerant and gravity systems; refresh route, crossing inventory and clearance digests for current geometry.",
+  "command": "node --test --test-name-pattern='installation cooling archive' tests/hvac/room-terminal-pipe-route.test.mjs",
+  "before": {
+    "exit": 1,
+    "actual": "replayed-not-approved",
+    "expected": "replayed-with-conflicting-service",
+    "error": "ERR_ASSERTION",
+    "line": 396,
+    "pipeId": "L02-PIPE0",
+    "penetrationStatus": "replayed-not-approved",
+    "clearanceStatus": "replayed-not-approved"
+  },
+  "after": {
+    "exit": 0,
+    "penetrationStatus": "replayed-with-conflicting-service",
+    "clearanceStatus": "replayed-with-conflicting-service",
+    "conflictingServicePipeIds": [
+      "L02-PIPE0"
+    ],
+    "conflictingServiceCheckIds": [
+      "INDEPENDENT-PAIR"
+    ],
+    "clearanceMarginM": 0.04000000000000106,
+    "unrelatedCrossingMarginM": 0.014999999999997016,
+    "drainCapacityM3s": 0.00004373585070161081,
+    "independentManningCapacityToleranceM3s": 1e-12,
+    "unaffectedClearanceAndCrossingRowsDeepEqual": true,
+    "verifiedReceipt": true,
+    "readyForConstruction": false
+  },
+  "regression": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/hvac/room-condition-batch.test.mjs tests/electrical/radial-load-route-delivery.test.mjs",
+    "passed": 59,
+    "failed": 0,
+    "planCheckExit": 0,
+    "planRenderCheckExit": 0,
+    "crossArchiveCommand": "node docs/work-packages/WP-012/room-terminal-archive-cross-pr-20261221.mjs",
+    "crossArchiveExit": 0,
+    "crossArchiveNegativeCases": 8,
+    "sharedRoomCoordinationFiles": 9
+  },
+  "changed": {
+    "sourceBlob": "5b03da1680367e73c3e33e4b5106d3b19ca19649",
+    "sourceDeltaBytes": 278,
+    "testBlob": "ada309ff3bcb7fd5dd5ceec3aa16cc844d40314a",
+    "testDeltaBytes": 1825
+  },
+  "limitations": [
+    "Section status is a conflict flag, not a substitute for row-level geometry or hydraulic diagnostics; existing insulation flags remain present.",
+    "Penetration conflict applies to affected route inventory, not a claim of a physical crossing at the conflict pipe; unrelated actual crossing is unchanged.",
+    "No new heating-specific conflict or full root regression, no shared registration, private data or engineering approval."
+  ]
+}
