@@ -577,3 +577,23 @@ test('current fixed sash operation conflict blocks effective opening without cha
   await assert.rejects(verifyOpening(input,fixed),/stale/);await verifyOpening(input,receipt);
  }
 });
+
+test('positive operable sash count requires nonzero geometric clear area independently of current opening',async()=>{
+ const x=await openingFixture();x.rooms[0].ventilation=naturalVentilationFixture();
+ const valid=await openingDelivery(x);
+ near(valid.rooms[0].ventilation.effectiveOpeningAreaM2,.6);
+ for(const [name,mutate,expected] of [
+  ['contradiction',w=>w.geometry.clearAreaM2=0,null],
+  ['contradiction closed',w=>{w.geometry.clearAreaM2=0;w.operation.openingFraction=0;},null],
+  ['closed',w=>w.operation.openingFraction=0,0],
+  ['zero limit',w=>{w.geometry.openingLimitFraction=0;w.operation.openingFraction=0;},0],
+  ['fixed',w=>{Object.assign(w.geometry,{operableSashCount:0,clearAreaM2:0});delete w.operation;},0]
+ ]){
+  const input=structuredClone(x);mutate(input.rooms[0].ventilation.windows[0]);
+  const result=await openingDelivery(input),v=result.rooms[0].ventilation;
+  assert.equal(v.effectiveOpeningAreaM2,expected,name);assert.equal(v.naturalFlowM3S,expected,name);
+  assert.equal(v.issues.some(i=>i.objectId==='L01-G'&&i.field==='ventilation.clearAreaM2'&&i.code==='missing-or-invalid'),expected===null,name);
+  assert.equal(v.outdoorAirCreditM3S,null);assert.equal(v.thermalLoadCreditW,null);assert.equal(v.ventilationVerified,false);
+  assert.deepEqual(result.rooms[1],valid.rooms[1]);await assert.rejects(verifyOpening(input,valid),/stale/);await verifyOpening(input,result);
+ }
+});
