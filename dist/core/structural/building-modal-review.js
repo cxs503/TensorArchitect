@@ -2,10 +2,11 @@
  * No automatic mass assignment, spectrum or approval. SI.
  */
 import {checkJSON,plain,hashJSON,id,text} from '../production-data.js';
+import {reviewCoupledSpectrum} from './building-spectrum-review.js';
 import {solveMultiSurfaceModal} from './multi-surface-modal.js';
 
 export async function reviewBuildingModal(coupled,raw){
- const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source'],'building modal review');
+ const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview'],'building modal review');
  const fail=message=>{throw new RangeError(message);};
  id(p.caseId,'modal combination ID');text(p.source,'modal review source',4000);
  if(!coupled||coupled.stageCalculated!==true||coupled.combinations?.format!=='tensorarchitect-multi-surface-load-combinations-result')fail('Current coupled calculation required for modal review');
@@ -24,7 +25,8 @@ export async function reviewBuildingModal(coupled,raw){
  if(result.modelSHA256!==request.expectedModelSHA256||result.sourceModelSHA256!==c.sourceModelSHA256||
     result.sourceRevision!==c.sourceRevision||result.inputSHA256!==await hashJSON(requestModal))
    fail('Modal result does not match selected current case');
+ const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,p.spectrumReview):null;
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
-   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,
+   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(spectrumReview?{spectrumReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
