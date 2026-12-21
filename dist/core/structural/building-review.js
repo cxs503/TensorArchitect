@@ -9,6 +9,7 @@ import {checkJSON,plain,hashJSON,rows,text,choice,csv} from '../production-data.
 import {isSolverExcludedSourceCandidate} from '../structural-design.js';
 import {runReviewedFloorCoupledFromConditions} from './reviewed-floor-coupled.js';
 import {buildCrossLevelTransfer} from './cross-level-transfer.js';
+import {reviewBuildingModal} from './building-modal-review.js';
 import {checkSlabPenetrations} from '../mep-layout/slab-penetration.js';
 import {checkRectangularPenetrations} from '../mep-layout/rectangular-penetration.js';
 import {reviewGlobalWrench,summarizeStoreyCutReview} from './global-wrench-review.js';
@@ -309,7 +310,7 @@ async function structuralRows(p,inventory,preview,objects,openings,connectivity,
  */
 export async function buildBuildingReview(input,packet={}){
   input=structuredClone(checkJSON(input));packet=structuredClone(checkJSON(packet));
-  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel','rcReview','serviceOpeningReview'],'building review packet');
+  plain(packet,['review','conditions','geometrySources','roomLinks','crossLevel','rcReview','serviceOpeningReview','modalReview'],'building review packet');
   const workspace=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input):createDesignProduction({project:input});
   const p=workspace.project;
   if(!p)fail('Current BIM required');
@@ -337,6 +338,8 @@ export async function buildBuildingReview(input,packet={}){
     coupled=await runReviewedFloorCoupledFromConditions(workspace,review,packet.conditions,packet.geometrySources);
   }
   if(Object.hasOwn(packet,'rcReview')&&!coupled)fail('Building RC review requires current coupled solve');
+  if(Object.hasOwn(packet,'modalReview')&&!coupled)fail('Building modal review requires current coupled solve');
+  const modalReview=Object.hasOwn(packet,'modalReview')?await reviewBuildingModal(coupled,packet.modalReview):null;
   const geometry=coupled?.geometry;
   const openings=hostedOpenings(p,objects,geometry);
   const rooms=roomInterfaces(objects,openings,packet.roomLinks??[],projectSHA256);
@@ -370,7 +373,7 @@ export async function buildBuildingReview(input,packet={}){
     ...(Object.hasOwn(packet,'crossLevel')?{crossLevelTransfer:buildCrossLevelTransfer(p.levels,structuralObjects,projectSHA256,packet.crossLevel)}:{}),
     calculationBook:coupled?{combinationResultSHA256:coupled.combinationResultSHA256,
       cases:coupled.combinations.results.map(c=>caseReview(c,coupled.jointBalanceCases.find(j=>j.combinationId===c.id))),
-      ...(rcBook?{rcBook}:{})}:null,coupled,
+      ...(rcBook?{rcBook}:{}),...(modalReview?{modalReview}:{})}:null,coupled,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
   return {...result,reviewSHA256:await hashJSON(result)};
 }
