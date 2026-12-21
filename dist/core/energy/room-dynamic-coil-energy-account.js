@@ -46,7 +46,6 @@ export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
  const table=(fields,rows)=>csv([['projectSHA256','inputSHA256','coilSHA256',...fields],...rows.map(v=>[r.association.projectSHA256,r.association.inputSHA256,r.association.coilSHA256,...fields.map(k=>v[k])])]);return {association:r.association,summary:r.summary,roomCSV:table(fields,r.roomRows),hourlyCSV:table(hours,r.hourly),engineeringApproved:false};
 }
 
-
 /** Bounded composition only: independently sourced partitions, one shared electricity/PV ledger. */
 export async function accountIndependentDynamicPartitions(raw){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['basis','source','expectedProjectSHA256','partitions','accounting'],'independent dynamic partitions');
