@@ -1,0 +1,35 @@
+{
+  "format": "tensorarchitect-public-synthetic-validation",
+  "base": "46c08b52bfde797842cdbb43ee1b6b7dab6b7a22",
+  "workPackage": "WP-010",
+  "command": "node --test tests/structural/cross-level-transfer.test.mjs",
+  "execution": "Exact connector-read production source executed in isolated V8; synchronous registered geometry groups only; four asynchronous coupled mechanics groups not executed; native full CI pending.",
+  "prior": {
+    "assertions": 157,
+    "groups": 9
+  },
+  "after": {
+    "assertions": 181,
+    "groups": 10,
+    "skippedAsyncGroups": 4
+  },
+  "newResult": {
+    "name": "explicit diagnostic scope retains full supplied source inventory and omitted objects",
+    "result": {
+      "eligible": 4,
+      "selected": 1,
+      "omitted": [
+        "W",
+        "B",
+        "C"
+      ],
+      "sourceFills": 2,
+      "areaM2": 1
+    }
+  },
+  "oldFailure": "RangeError: Unknown or invalid witness fields",
+  "limitations": [
+    "Only explicit upper diagnostic row selection; native source census never certified; physical transfer and solver admission unchanged.",
+    "No new finite element solve or real project acceptance."
+  ]
+}

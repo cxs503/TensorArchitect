@@ -529,3 +529,43 @@ function runIndependentFillChecks(build,ok){
  return {independentUnionM2:row.sourceSolidFillKnownUnionM2,pairedUnionM2:multi.sourceSolidFillProjectedUnionM2,disjointKnownM2:shifted.sourceSolidFillKnownUnionM2,disjointFullM2:shifted.sourceSolidFillProjectedUnionM2,revisionM2:revision.sourceSolidFillKnownUnionM2};
 }
 test('independent native fills and multiple fills per source pair',()=>runIndependentFillChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runDiagnosticScopeChecks(build,ok){
+ const levels=[{id:'L',buildingId:'A',elevation:-2,height:2},{id:'U',buildingId:'A',elevation:0,height:3},{id:'T',buildingId:'A',elevation:3,height:3}];
+ const obj=(id,levelId,category,min,max,phase='new')=>({objectId:id,levelId,category,phase,source:'bim',dependencySHA256:'rev-'+id,boundsM:{min,max}});
+ const objects=[obj('W','L','wall',[0,0,-2],[2,1,0]),obj('A','U','column',[0,0,0],[1,1,3]),
+   obj('B','U','column',[4,0,0],[5,1,3]),obj('C','T','beam',[0,0,3],[1,1,4]),
+   obj('F','L','foundation',[0,0,-3],[2,2,-2]),obj('D','U','wall',[0,0,0],[1,1,3],'demolished')];
+ const frame=(id,levelId,elevationM)=>({id,levelId,elevationM,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'});
+ const frames=[frame('FL','L',-2),frame('FU','U',0)];
+ const fill=(id,f)=>({id,frameId:f.id,sourceSHA256:f.sourceSHA256,frameSHA256:f.frameSHA256,nativeEntityId:'synthetic-'+id,validationSHA256:'c'.repeat(64),ringM:[[0,0],[2,0],[2,1],[0,1],[0,0]]});
+ const packet={projectSHA256:'r1',unmappedWallFaces:{projectSHA256:'r1',frames,pairs:[],solidFills:frames.map((f,i)=>fill('fill'+i,f))}};
+ const full=build(levels,objects,'r1',packet);
+ const narrow=build(levels,objects,'r1',{...packet,diagnosticUpperIds:['A']});
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ ok(eq(full.diagnosticScope.eligibleUpperIds,['W','A','B','C']),'full eligible denominator excludes demolished and foundation upper');
+ ok(eq(full.diagnosticScope.requestedUpperIds,full.diagnosticScope.eligibleUpperIds),'default full scope');
+ ok(full.diagnosticScope.allEligibleUpperObjectsRequested,'default all requested');
+ ok(eq(narrow.diagnosticScope.omittedUpperIds,['W','B','C']),'omitted upper IDs retained');
+ ok(narrow.diagnosticScope.mode==='explicit-upper-selection'&&!narrow.diagnosticScope.allEligibleUpperObjectsRequested,'explicit partial scope');
+ ok(narrow.coverageIncomplete&&narrow.rows.length===1,'partial cannot claim complete coverage');
+ ok(eq(narrow.rows[0],full.rows.find(r=>r.upperId==='A')),'selected projection unchanged, lower inventory retained');
+ ok(narrow.rows[0].sourceSolidFillKnownUnionM2===1,'independent unit-square intersection');
+ ok(eq(narrow.sourceFrameManifest,full.sourceFrameManifest)&&eq(narrow.sourceSolidFillWitnesses,full.sourceSolidFillWitnesses),'all supplied source witnesses survive narrow diagnostic');
+ ok(eq(narrow.diagnosticScope.suppliedWitnessInventory,full.diagnosticScope.suppliedWitnessInventory),'same supplied witness inventory');
+ ok(eq(narrow.diagnosticScope.suppliedWitnessInventory.sourceSolidFillIds,['fill0','fill1']),'out-of-scope witness identity retained');
+ ok(!narrow.diagnosticScope.suppliedWitnessInventory.nativeSourceCensusVerified,'supplied inventory not native census');
+ ok(!narrow.wholeBuildingVerified&&!narrow.rows[0].physicalTransferVerified&&!narrow.rows[0].solverEligible&&narrow.rows[0].candidates.every(c=>!c.solverEligible),'no physical admission');
+ const all=build(levels,objects,'r1',{...packet,diagnosticUpperIds:['W','A','B','C']});
+ ok(all.diagnosticScope.allEligibleUpperObjectsRequested&&eq(all.rows,full.rows),'explicit complete selection same row results');
+ const plainPacket={projectSHA256:'r1'};
+ ok(!build(levels,objects,'r1',plainPacket).coverageIncomplete,'clean unscoped model has complete computational coverage');
+ ok(build(levels,objects,'r1',{...plainPacket,diagnosticUpperIds:['A']}).coverageIncomplete,'scope omission alone marks incomplete');
+ const rejects=fn=>{try{fn();return false}catch(e){return e instanceof RangeError}};
+ for(const ids of [[],['missing'],['D'],['F'],['A','A'],null])ok(rejects(()=>build(levels,objects,'r1',{...packet,diagnosticUpperIds:ids})),'invalid diagnostic selection '+JSON.stringify(ids));
+ const bad=JSON.parse(JSON.stringify(packet));bad.unmappedWallFaces.solidFills[1].frameSHA256='d'.repeat(64);
+ ok(rejects(()=>build(levels,objects,'r1',{...bad,diagnosticUpperIds:['A']})),'out-of-scope stale witness still rejected');
+ ok(rejects(()=>build(levels,objects,'r2',{...packet,diagnosticUpperIds:['A']})),'stale project rejected');
+ return {eligible:full.rows.length,selected:narrow.rows.length,omitted:narrow.diagnosticScope.omittedUpperIds,sourceFills:narrow.sourceSolidFillWitnesses.length,areaM2:narrow.rows[0].sourceSolidFillKnownUnionM2};
+}
+test('explicit diagnostic scope retains full supplied source inventory and omitted objects',()=>runDiagnosticScopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
