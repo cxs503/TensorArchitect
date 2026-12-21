@@ -26,8 +26,8 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
   // convex pieces, so clipping a concavity cannot bridge an exterior gap.
   const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
   const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
-  const closedRingPieces=ring=>{
-    list(ring,'Closed solid fill ring',17);
+  const closedRingPieces=(ring,maxVertices=17)=>{
+    list(ring,'Closed solid fill ring',maxVertices);
     for(const v of ring){if(!Array.isArray(v)||v.length!==2)fail('2D solid fill vertex required');v.forEach(x=>num(x,'Solid fill coordinate'));}
     if(ring.length<4||!eq(ring[0],ring.at(-1)))fail('Explicit closed fill ring required');
     const vs=ring.slice(0,-1),n=vs.length;
@@ -136,15 +136,45 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
     }
     // A declared exterior outline is not a slab, foundation, or connection.
     for(const e of list(sourcePacket.buildingEnvelopes??[],'Building envelopes',64)){
-      fields(e,['id','frameId','sourceSHA256','frameSHA256','nativeEntityId','validationSHA256','ringM','localToGlobal','translationUncertaintyM']);
+      fields(e,['id','frameId','sourceSHA256','frameSHA256','nativeEntityId','validationSHA256','ringM','localToGlobal','translationUncertaintyM','circularSegment','registration']);
       const id=str(e.id,'Envelope ID'),frame=sourceFrames.get(e.frameId);
       if(sourceEnvelopes.has(id)||!frame||e.sourceSHA256!==frame.sourceSHA256||
          e.frameSHA256!==frame.frameSHA256||!digest(e.validationSHA256))fail('Invalid or stale building envelope');
       str(e.nativeEntityId,'Envelope native entity ID');
       const uncertainty=e.translationUncertaintyM;
       if(uncertainty!==null&&num(uncertainty,'Envelope translation uncertainty')<0)fail('Negative envelope uncertainty');
-      let piecesM=null;
-      if(e.ringM!==null)closedRingPieces(e.ringM);
+      let piecesM=null, localRing=e.ringM, curve=null, registrationConfirmed=false;
+      // Supported native curve subset: a minor or semicircular arc closed by
+      // one chord. The inscribed polygon is a subset of the exact segment.
+      // The sum of circular cap areas bounds any clipped-area deficit.
+      if(e.circularSegment!==undefined){
+        if(e.ringM!==null)fail('Mixed straight and curved envelope geometry');
+        const a=fields(e.circularSegment,['arcEdgeId','chordEdgeId','centerM','radiusM','startRad','sweepRad','segments','maxSagittaM']);
+        const arcEdgeId=str(a.arcEdgeId,'Native arc edge ID'),chordEdgeId=str(a.chordEdgeId,'Native chord edge ID');
+        if(arcEdgeId===chordEdgeId)fail('Duplicate native envelope edge');
+        const center=list(a.centerM,'Arc center',2);
+        if(center.length!==2)fail('2D arc center required');
+        center.forEach(x=>num(x,'Arc center coordinate'));
+        const radius=num(a.radiusM,'Arc radius'),start=num(a.startRad,'Arc start'),sweep=num(a.sweepRad,'Arc sweep'),n=num(a.segments,'Arc tessellation count'),limit=num(a.maxSagittaM,'Arc sagitta limit');
+        if(radius<=0||Math.abs(start)>2*Math.PI||Math.abs(sweep)<1e-4||Math.abs(sweep)>Math.PI||!Number.isInteger(n)||n<2||n>64||limit<=0)fail('Unsupported circular segment');
+        const step=Math.abs(sweep)/n,sagitta=2*radius*Math.sin(step/4)**2;
+        // Stable cap formula: theta-sin(theta) via series near zero.
+        const x=step, deficit=x<.01?x**3*(1/6-x*x/120+x**4/5040):x-Math.sin(x);
+        const capAreaM2=n*radius*radius*deficit/2;
+        if(!Number.isFinite(sagitta)||!Number.isFinite(capAreaM2)||sagitta>limit||capAreaM2<=0)fail('Arc tessellation exceeds error limit');
+        localRing=Array.from({length:n+1},(_,i)=>[center[0]+radius*Math.cos(start+sweep*i/n),center[1]+radius*Math.sin(start+sweep*i/n)]);
+        localRing.push(localRing[0]);
+        closedRingPieces(localRing,66);
+        curve={arcEdgeId,chordEdgeId,radiusM:radius,segments:n,sweepRad:sweep,sagittaM:sagitta,capAreaM2,method:'inscribed-circular-segment'};
+        if(e.registration!==undefined&&e.registration!==null){
+          const g=fields(e.registration,['sourceSHA256','frameSHA256','validationSHA256','status','source']);
+          if(g.sourceSHA256!==e.sourceSHA256||g.frameSHA256!==e.frameSHA256||!digest(g.validationSHA256)||g.status!=='confirmed')fail('Invalid or stale curved envelope registration');
+          str(g.source,'Curved envelope registration source');registrationConfirmed=true;
+        }
+      }else{
+        if(e.registration!==undefined)fail('Unexpected curved envelope registration');
+        if(localRing!==null)closedRingPieces(localRing);
+      }
       if(e.localToGlobal!==null){
         const tr=fields(e.localToGlobal,['cos','sin','translationM','source']);
         const c=num(tr.cos,'Envelope rotation cosine'),q=num(tr.sin,'Envelope rotation sine');
@@ -152,9 +182,9 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
         const v=list(tr.translationM,'Envelope translation',2);
         if(v.length!==2)fail('2D envelope translation required');
         v.forEach(x=>num(x,'Envelope translation coordinate'));str(tr.source,'Envelope transform source');
-        if(e.ringM!==null)piecesM=closedRingPieces(e.ringM.map(([x,y])=>[c*x-q*y+v[0],q*x+c*y+v[1]]));
+        if(localRing!==null&&(!curve||registrationConfirmed))piecesM=closedRingPieces(localRing.map(([x,y])=>[c*x-q*y+v[0],q*x+c*y+v[1]]),curve?66:17);
       }
-      sourceEnvelopes.set(id,{...e,levelId:frame.levelId,elevationM:frame.elevationM,piecesM});
+      sourceEnvelopes.set(id,{...e,levelId:frame.levelId,elevationM:frame.elevationM,piecesM,curve,registrationConfirmed});
     }
     const ids=new Set();
     for(const p of list(sourcePacket.pairs,'Source pairs',64)){
@@ -602,11 +632,15 @@ export function buildCrossLevelTransfer(levels, objects, projectSHA256, packet=n
             }
           }
         }
+        // Registration and translation uncertainty are separate from arc
+        // polygonization. An inscribed nominal area is NOT the exact curved area.
+        if(e.curve&&upperM2!==null)upperM2=Math.min(unionArea(upperRects),upperM2+e.curve.capAreaM2);
         envelopeChecks.push({id:e.id,levelId:e.levelId,elevationM:e.elevationM,frameId:e.frameId,
           sourceSHA256:e.sourceSHA256,frameSHA256:e.frameSHA256,nativeEntityId:e.nativeEntityId,
           validationSHA256:e.validationSHA256,localToGlobal:e.localToGlobal,translationUncertaintyM:u,
+          ...(e.curve?{curvedGeometry:{...e.curve,registrationConfirmed:e.registrationConfirmed,registration:e.registration??null,nominalIsInscribedApproximation:true}}:{}),
           nominalM2,lowerM2,upperM2,
-          nominalStatus:nominalM2===null?'unknown':nominalM2>0?'overlap-geometry-only':'checked-disjoint',
+          nominalStatus:nominalM2===null?'unknown':nominalM2>0?'overlap-geometry-only':e.curve?'inscribed-projection-disjoint':'checked-disjoint',
           uncertaintyStatus:lowerM2===null||upperM2===null?'unknown':upperM2===0?'bounded-disjoint':lowerM2>0?'bounded-positive-overlap':'edge-uncertain',
           sourceOnly:true,nativeValidationReplay:false,physicalTransferVerified:false,solverEligible:false});
       }
