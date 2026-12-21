@@ -91,3 +91,22 @@ fanCarbonTest('fleet revision preserves unaffected member duty, excludes unknown
  x.accounting.steps[0].electricLoadsKW.fans=.1;await fanAssert.rejects(accountTerminalFanFleetGridCarbon(x),/slot must be zero/);
  t.diagnostic(JSON.stringify({accounted:r.summary.accountedHours,unaffectedMemberHours:r.summary.members[1].knownHours,scheduledAccounted:q.summary.accountedHours}));
 });
+
+fanCarbonTest('fleet entirely unknown subtotal is not a known zero; explicit off zero is retained',async()=>{
+ const x=fleetFixture(2025);x.fans[0].fanInput.off.electricPowerW=0;
+ x.fans[0].fanInput.hours[2].requiredFlowsM3S=[1000,1000];
+ x.fans[1].selection='optimized';
+ for(const h of x.fans[1].fanInput.hours)h.requiredFlowsM3S=[1000,1000];
+ const r=await accountTerminalFanFleetGridCarbon(x);
+ fanAssert.equal(r.summary.unknownFanHours,8760);fanAssert.equal(r.summary.accountedHours,0);
+ fanAssert.equal(r.summary.annualTotals,null);
+ fanAssert.equal(r.rows[0].knownFanKWh,0);
+ fanAssert.ok(r.rows[1].knownFanKWh>0);
+ fanAssert.equal(r.rows[2].knownFanKWh,null);
+ fanAssert.deepEqual(r.rows[2].unknownEquipmentIds,['level-1-fan','level-2-fan']);
+ fanAssert.equal(r.summary.members[1].knownHours,0);
+ fanAssert.equal(r.summary.members[1].knownKWh,null);
+ fanAssert.ok(r.rows.every(v=>v.fanKWh===null&&v.gridImportKWh===null&&!v.accounted));
+ const p=await buildTerminalFanFleetCarbonPackage(x);
+ fanAssert.equal((await verifyTerminalFanFleetCarbonPackage({input:x,files:p.files})).fileCount,4);
+});

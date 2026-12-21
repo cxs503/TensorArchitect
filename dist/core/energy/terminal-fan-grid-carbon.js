@@ -78,7 +78,7 @@ export async function accountTerminalFanFleetGridCarbon(raw){
  if(members.some(m=>m.f.yearUTC!==yearUTC||m.f.rows.length!==hours))throw new TypeError('all fans must use the same complete UTC year');
  const steps=[],rows=Array.from({length:hours},(_,i)=>{
   const s=byHour.get(i),fans=members.map(m=>{const h=m.f.rows[i];return {equipmentId:m.equipmentId,fanId:m.f.fanId,modeId:h.modeId,status:h.status,kWh:h.energyKWh};});
-  const unknown=fans.filter(f=>f.kWh===null).map(f=>f.equipmentId),knownFanKWh=fans.reduce((sum,f)=>sum+(f.kWh??0),0);
+  const unknown=fans.filter(f=>f.kWh===null).map(f=>f.equipmentId),knownFanKWh=unknown.length===fans.length?null:fans.reduce((sum,f)=>sum+(f.kWh??0),0);
   const fanKWh=unknown.length?null:knownFanKWh,accounted=!!s&&fanKWh!==null;
   if(accounted)steps.push({...s,electricLoadsKW:{...s.electricLoadsKW,fans:fanKWh}});
   return {hourIndex:i,startUTC:stamp(i),fans,knownFanKWh,fanKWh,unknownEquipmentIds:unknown,baseIntervalId:s?.id??null,accounted,reason:accounted?null:!s?'missing-base-hour':'unknown-fan-duty'};
@@ -88,7 +88,7 @@ export async function accountTerminalFanFleetGridCarbon(raw){
  for(const r of rows){const s=r.accounted?ledgerRows.get(r.baseIntervalId):null;r.gridImportKWh=s?.gridImportKWh??null;r.operationalKgCO2e=s?.operationalKgCO2e??null;}
  const complete=steps.length===hours,serviceComplete=rows.every(r=>r.fans.every(f=>f.status==='met'));
  const summary={format:'tensorarchitect-terminal-fan-fleet-grid-carbon',schemaVersion:1,inputSHA256:await hashJSON(input),yearUTC,boundarySource,declaredHours:hours,accountedHours:steps.length,missingBaseHours:rows.filter(r=>r.baseIntervalId===null).length,unknownFanHours:rows.filter(r=>r.fanKWh===null).length,
-  members:members.map((m,j)=>({equipmentId:m.equipmentId,fanId:m.f.fanId,bindingSource:m.bindingSource,selection:m.selection,knownHours:rows.filter(r=>r.fans[j].kWh!==null).length,knownKWh:rows.reduce((s,r)=>s+(r.fans[j].kWh??0),0),unmetOrUnverifiedHours:rows.filter(r=>r.fans[j].status!=='met').length})),
+  members:members.map((m,j)=>({equipmentId:m.equipmentId,fanId:m.f.fanId,bindingSource:m.bindingSource,selection:m.selection,knownHours:rows.filter(r=>r.fans[j].kWh!==null).length,knownKWh:rows.some(r=>r.fans[j].kWh!==null)?rows.reduce((s,r)=>s+(r.fans[j].kWh??0),0):null,unmetOrUnverifiedHours:rows.filter(r=>r.fans[j].status!=='met').length})),
   complete,serviceComplete,coveredTotals:ledger?.results.totals??null,annualTotals:complete?ledger.results.totals:null,annualServiceQualified:complete&&serviceComplete,annualBuildingEnergyVerified:false,engineeringApproved:false,readyForConstruction:false,
   limitations:['Independent fan trees only; physical equipment association and disjoint electricity boundary are declared, not verified against BIM or COP.','Unknown fan duty excludes the whole interval from building totals, but known member energy remains visible; known unmet duty is accounted.','No equal-service savings, annualization, or real-building approval.']};
  return {summary,rows,ledger};
