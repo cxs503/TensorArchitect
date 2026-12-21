@@ -1,0 +1,112 @@
+{
+  "base": "f8e0b192763d84e4bb04a53cd6d5497ccb71f0da",
+  "claim": 7900117560,
+  "workPackages": [
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-021",
+    "REQ-023",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "scope": "Independent synthetic archive interface only; no engineering acceptance.",
+  "method": "Exact production JS modules and STORE writer, isolated V8; independent SHA256 implementation checked empty and abc; JSON clone for plain inputs; filesystem callback not executed. Existing shared producer contract inspected, real producer/native replay not executed.",
+  "oldFailure": "Error: expected rejection",
+  "newResults": [
+    {
+      "name": "explicit fixed rates produce a bounded delta rather than unknown total",
+      "ok": true
+    },
+    {
+      "name": "stale receipt, foreign project, unsupported native, changed other opening, wrong span and typed host reject",
+      "ok": true
+    },
+    {
+      "name": "clipped finish band uses actual clipped cut, not full native rectangle",
+      "ok": true
+    },
+    {
+      "name": "confirmed budget uses only matching evidence-bound role pairs, never unlike subsets",
+      "ok": true
+    },
+    {
+      "name": "candidate quantity, absent rate, stale or duplicate evidence never becomes confirmed cost",
+      "ok": true
+    },
+    {
+      "name": "metering evidence is bound to exact native revision and convention without promoting candidate geometry",
+      "ok": true
+    },
+    {
+      "name": "missing, uncovered, mixed-frame or mixed-convention metering cannot silently confirm quantity",
+      "ok": true
+    },
+    {
+      "name": "equal-area displaced native profile cannot confirm current room quantities",
+      "ok": true
+    },
+    {
+      "name": "authored profile cyclic reversal and collinear split preserve identity; missing or holed geometry blocks confirmation",
+      "ok": true
+    },
+    {
+      "name": "distinct source-paired area conventions allow candidate finish only, never quantity confirmation",
+      "ok": true
+    },
+    {
+      "name": "distinct area convention rejects missing, shifted, holed, nonconserving or mixed revision evidence",
+      "ok": true
+    },
+    {
+      "name": "candidate delta is unknown with no comparable priced roles; explicit zero is distinct from missing",
+      "ok": true
+    },
+    {
+      "name": "replayed roles do not allow a fully covered symbol-only edge to confirm quantity",
+      "ok": true
+    },
+    {
+      "name": "complete candidate wall roles need a pinned physical face receipt",
+      "ok": true
+    },
+    {
+      "name": "finish delivery binds current production ZIP inventory and preserves unknown budget",
+      "ok": true
+    },
+    {
+      "name": "finish delivery rejects tampered bytes, detached manifest, repacked stale index and mixed revision",
+      "ok": true
+    },
+    {
+      "name": "fresh ZIP digest cannot hide missing, stale or foreign archived editable model",
+      "ok": true
+    },
+    {
+      "name": "repinned archive cannot widen or contradict selected coordination scope",
+      "ok": true
+    },
+    {
+      "name": "detached finish table and binding preserve narrow scope and missing source quantity gate",
+      "ok": true
+    },
+    {
+      "name": "fresh ZIP and manifest pins cannot substitute stale structural or mechanical receipts",
+      "ok": true
+    },
+    {
+      "name": "finish binding preserves current discipline receipt hashes without claiming approval",
+      "ok": true
+    }
+  ],
+  "expectedCommand": "node --test tests/interiors/window-finish-revision.test.mjs",
+  "remaining": [
+    "Full Node test and native replay on exact CI",
+    "Shared registration and private receipt owned by integration"
+  ]
+}
