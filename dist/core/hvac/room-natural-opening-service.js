@@ -86,7 +86,7 @@ export function assessNaturalOpeningService(context,request) {
   const out={status:'blocked',source:null,dryAirKgS:null,sensibleW:null,moistureKgS:null,latentEnthalpyW:null,totalEnthalpyW:null,energyResidualW:null,moistureResidualKgS:null};
   const block=code=>{issue(null,'ventilation.directExchange',code);return out;};
   if(!['natural','mixed'].includes(strategy)||effectiveOpeningAreaM2===null||!sourced(x)||!same(x)||x.basis!=='untreated-direct-room-exchange-not-in-other-loads')return block('missing-or-unconfirmed-exchange-basis');
-  if(!num(indoorC,0,60)||!num(outdoorC,0,60)||!num(indoorRelativeHumidity,0,1)||x.indoorC!==indoorC||x.outdoorC!==outdoorC||x.indoorRelativeHumidity!==indoorRelativeHumidity)return block('stale-or-missing-exchange-temperature-humidity');
+  if(!num(indoorC,0,60)||!num(outdoorC,-80,80)||!num(indoorRelativeHumidity,0,1)||x.indoorC!==indoorC||x.outdoorC!==outdoorC||x.indoorRelativeHumidity!==indoorRelativeHumidity)return block('stale-or-missing-exchange-temperature-humidity');
   if(!Array.isArray(x.windows)||x.windows.length!==apertures.length)return block('missing-current-window-witnesses');
   const seen=new Set();
   for(const w of x.windows){
@@ -98,6 +98,9 @@ export function assessNaturalOpeningService(context,request) {
   if(!num(x.dryAirKgS,0,1000)||!num(x.outdoorRelativeHumidity,0,1)||!num(indoorRelativeHumidity,0,1)||!num(x.pressurePa,60000,110000))return block('missing-or-invalid-exchange-state');
   // Explicit window-driven exchange must not silently assign positive flow to a closed aperture.
   if(effectiveOpeningAreaM2===0&&x.dryAirKgS!==0)return block('positive-exchange-with-zero-effective-opening');
+  // A sourced, matched zero mass flow has exactly zero transport, even outside the air-state model range.
+  // Do not evaluate or extrapolate psychrometrics; positive flow still requires a supported air state.
+  if(x.dryAirKgS===0)return {status:'candidate-direct-exchange',source:x.source,dryAirKgS:0,sensibleW:0,moistureKgS:0,latentEnthalpyW:0,totalEnthalpyW:0,energyResidualW:0,moistureResidualKgS:0};
   try{
    const s={temperatureC:x.source,relativeHumidity:x.source,pressurePa:x.source};
    const i=psychrometricState({temperatureC:indoorC,relativeHumidity:indoorRelativeHumidity,pressurePa:x.pressurePa,sources:s});
