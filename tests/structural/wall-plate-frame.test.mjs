@@ -1786,3 +1786,41 @@ test('building review executes optional current-case modal calculation and retai
  assert.equal(r.coverage.unrepresentedLiveObjects,0);
  assert.equal(initial.calculationBook.modalReview,undefined);
 });
+
+import {reviewCoupledSpectrum} from '../../dist/core/structural/building-spectrum-review.js';
+function independentSpectrumChecks(run,check){
+ const modal={"format":"tensorarchitect-multi-surface-modal-result","sourceRevision":1,"sourceModelSHA256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","modelSHA256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","inputSHA256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","freeDofIndices":[0,6],"mass":{"representedKg":[6,6,6],"projectedKg":[6,6,6]},"modes":[{"mode":1,"eigenvaluePerS2":4,"periodS":3.141592653589793,"participationFactorsKgSqrt":[1.4142135623730951,0,0],"effectiveMassKg":[2,0,0],"freeMassNormalizedVector":[0.7071067811865475,0]},{"mode":2,"eigenvaluePerS2":16,"periodS":1.5707963267948966,"participationFactorsKgSqrt":[2,0,0],"effectiveMassKg":[4,0,0],"freeMassNormalizedVector":[0,0.5]}]},nodes=[{"id":"A","position":[0,0,0]},{"id":"B","position":[0,0,3]}],p={"direction":"X","minimumModeledMassRatio":0.9,"spectrum":{"kind":"pseudo-acceleration","units":{"period":"s","acceleration":"m/s²"},"source":"Independent synthetic curve","dampingRatio":0.05,"interpolation":"linear","outOfRange":"error","points":[{"period":0,"acceleration":2},{"period":4,"acceleration":2}]},"driftPairs":[{"id":"AB","lowerNodeId":"A","upperNodeId":"B","source":"Independent synthetic pair"}]};
+ const clone=v=>JSON.parse(JSON.stringify(v)),a=run(modal,nodes,p),rho=8*.05**2*1.5*.5**1.5/((1-.5**2)**2+4*.05**2*.5*1.5**2);
+ const expectedDrift=Math.sqrt(.5**2+.125**2-2*rho*.5*.125),expectedInertia=Math.sqrt(4**2+8**2+2*rho*4*8);
+ check('analytic relative displacement',Math.abs(a.driftPairs[0].peakRelativeDisplacementM-expectedDrift)<1e-12);
+ check('analytic inertia',Math.abs(a.equivalentDirectionalInertiaPeakN-expectedInertia)<1e-12);
+ const flip=clone(modal);flip.modes[0].participationFactorsKgSqrt[0]*=-1;flip.modes[0].freeMassNormalizedVector[0]*=-1;
+ check('eigenvector sign invariance',JSON.stringify(run(flip,nodes,p).driftPairs)===JSON.stringify(a.driftPairs));
+ const doubled=clone(p);doubled.spectrum.points.forEach(v=>v.acceleration*=2);
+ check('linear scaling',Math.abs(run(modal,nodes,doubled).driftPairs[0].peakDriftRatio-2*a.driftPairs[0].peakDriftRatio)<1e-12);
+ check('mass denominator',a.massCheck.ratio===1&&a.massCheck.passed);
+ check('no approval',a.engineeringApproved===false&&a.wholeBuildingVerified===false);
+ const negatives=[];
+ for(const [name,mutate] of [['missing source',q=>q.spectrum.source=''],['outside range',q=>q.spectrum.points[1].period=1],['wrong units',q=>q.spectrum.units.acceleration='g'],['unknown node',q=>q.driftPairs[0].upperNodeId='unknown'],['unsupported direction',q=>q.direction='Z'],['duplicate period',q=>q.spectrum.points[1].period=0]]){
+  let error;try{const q=clone(p);mutate(q);run(modal,nodes,q)}catch(e){error=e.message}
+  check(name,!!error);negatives.push({name,error});
+ }
+ return {correlation:rho,relativeDisplacementM:a.driftPairs[0].peakRelativeDisplacementM,expectedDriftM:expectedDrift,driftRatio:a.driftPairs[0].peakDriftRatio,inertiaN:a.equivalentDirectionalInertiaPeakN,expectedInertiaN:expectedInertia,negatives};
+}
+test('coupled spectrum analytical signed CQC response and invalid source negatives',()=>independentSpectrumChecks(reviewCoupledSpectrum,(name,pass)=>assert.ok(pass,name)));
+test('four-storey current coupled combination executes optional CQC spectrum and scales linearly',async()=>{
+ const p=await fourStoreyRequest(3,1,1);p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
+ const input={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request:p}],combinations:[{id:'Base',source:src,factors:[{caseId:'G',factor:1}]}]};
+ const combinations=await solveMultiSurfaceLoadCombinations(input),combinationResultSHA256=await hashJSON(combinations);
+ const coupled={stageCalculated:true,sourceRevision:combinations.sourceRevision,projectSHA256:combinations.sourceModelSHA256,combinationResultSHA256,combinations};
+ const packet={caseId:'Base',expectedCombinationResultSHA256:combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),
+  spectrumReview:{direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:4,acceleration:2}]},driftPairs:[1,2,3,4].map(i=>({id:'L'+i,lowerNodeId:'N'+(i-1)+'_0',upperNodeId:'N'+i+'_0',source:src}))}};
+ const a=await reviewBuildingModal(coupled,packet),b=await reviewBuildingModal(coupled,{...packet,spectrumReview:{...packet.spectrumReview,spectrum:{...packet.spectrumReview.spectrum,points:[{period:0,acceleration:4},{period:4,acceleration:4}]}}});
+ const s=a.spectrumReview,d=b.spectrumReview;
+ assert.equal(s.driftPairs.length,4);assert.equal(s.massCheck.passed,false);assert.equal(s.wholeBuildingVerified,false);
+ near(s.massCheck.cumulativeEffectiveKg,a.result.mass.cumulativeKg[0],1e-10);
+ near(d.equivalentDirectionalInertiaPeakN,2*s.equivalentDirectionalInertiaPeakN,1e-10);
+ for(const [i,v] of s.driftPairs.entries()){near(d.driftPairs[i].peakDriftRatio,2*v.peakDriftRatio,1e-10);assert.equal(v.heightM,3);}
+ for(const m of a.result.modes)near(m.participationFactorsKgSqrt[0]**2,m.effectiveMassKg[0],1e-12);
+ await assert.rejects(()=>reviewBuildingModal({...coupled,combinationResultSHA256:'0'.repeat(64)},packet),/Stale modal/);
+});

@@ -1,0 +1,208 @@
+{
+  "format": "tensorarchitect-public-synthetic-validation",
+  "workPackage": "WP-010",
+  "base": "f8e0b192763d84e4bb04a53cd6d5497ccb71f0da",
+  "command": "node --test tests/structural/wall-plate-frame.test.mjs",
+  "execution": "Exact new spectral helper in isolated V8 with existing production validators and extracted existing CQC correlation, UTF-8 adapter. Independent analytical two-mode reference. Four-storey native regression added, pending CI; not executed in isolated run.",
+  "fixture": {
+    "modal": {
+      "format": "tensorarchitect-multi-surface-modal-result",
+      "sourceRevision": 1,
+      "sourceModelSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "modelSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "inputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "freeDofIndices": [
+        0,
+        6
+      ],
+      "mass": {
+        "representedKg": [
+          6,
+          6,
+          6
+        ],
+        "projectedKg": [
+          6,
+          6,
+          6
+        ]
+      },
+      "modes": [
+        {
+          "mode": 1,
+          "eigenvaluePerS2": 4,
+          "periodS": 3.141592653589793,
+          "participationFactorsKgSqrt": [
+            1.4142135623730951,
+            0,
+            0
+          ],
+          "effectiveMassKg": [
+            2,
+            0,
+            0
+          ],
+          "freeMassNormalizedVector": [
+            0.7071067811865475,
+            0
+          ]
+        },
+        {
+          "mode": 2,
+          "eigenvaluePerS2": 16,
+          "periodS": 1.5707963267948966,
+          "participationFactorsKgSqrt": [
+            2,
+            0,
+            0
+          ],
+          "effectiveMassKg": [
+            4,
+            0,
+            0
+          ],
+          "freeMassNormalizedVector": [
+            0,
+            0.5
+          ]
+        }
+      ]
+    },
+    "frameNodes": [
+      {
+        "id": "A",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B",
+        "position": [
+          0,
+          0,
+          3
+        ]
+      }
+    ],
+    "request": {
+      "direction": "X",
+      "minimumModeledMassRatio": 0.9,
+      "spectrum": {
+        "kind": "pseudo-acceleration",
+        "units": {
+          "period": "s",
+          "acceleration": "m/s²"
+        },
+        "source": "Independent synthetic curve",
+        "dampingRatio": 0.05,
+        "interpolation": "linear",
+        "outOfRange": "error",
+        "points": [
+          {
+            "period": 0,
+            "acceleration": 2
+          },
+          {
+            "period": 4,
+            "acceleration": 2
+          }
+        ]
+      },
+      "driftPairs": [
+        {
+          "id": "AB",
+          "lowerNodeId": "A",
+          "upperNodeId": "B",
+          "source": "Independent synthetic pair"
+        }
+      ]
+    }
+  },
+  "results": {
+    "correlation": 0.01848645179572674,
+    "relativeDisplacementM": 0.5131414946440545,
+    "expectedDriftM": 0.5131414946440545,
+    "driftRatio": 0.1710471648813515,
+    "inertiaN": 9.01016830669253,
+    "expectedInertiaN": 9.01016830669253,
+    "negatives": [
+      {
+        "name": "missing source",
+        "error": "spectrum source 文本无效"
+      },
+      {
+        "name": "outside range",
+        "error": "Mode period outside explicit spectrum"
+      },
+      {
+        "name": "wrong units",
+        "error": "Spectrum units must be s and m/s²"
+      },
+      {
+        "name": "unknown node",
+        "error": "Unknown drift pair node"
+      },
+      {
+        "name": "unsupported direction",
+        "error": "Explicit horizontal X or Y direction required"
+      },
+      {
+        "name": "duplicate period",
+        "error": "Spectrum periods must be strictly increasing"
+      }
+    ],
+    "checks": [
+      {
+        "name": "analytic relative displacement",
+        "pass": true
+      },
+      {
+        "name": "analytic inertia",
+        "pass": true
+      },
+      {
+        "name": "eigenvector sign invariance",
+        "pass": true
+      },
+      {
+        "name": "linear scaling",
+        "pass": true
+      },
+      {
+        "name": "mass denominator",
+        "pass": true
+      },
+      {
+        "name": "no approval",
+        "pass": true
+      },
+      {
+        "name": "missing source",
+        "pass": true
+      },
+      {
+        "name": "outside range",
+        "pass": true
+      },
+      {
+        "name": "wrong units",
+        "pass": true
+      },
+      {
+        "name": "unknown node",
+        "pass": true
+      },
+      {
+        "name": "unsupported direction",
+        "pass": true
+      },
+      {
+        "name": "duplicate period",
+        "pass": true
+      }
+    ]
+  },
+  "priorFailure": "Initial atomic tree preparation stopped before writing because normalized fetch_commit omitted base tree SHA. Sequential contents API on the claimed branch used instead."
+}
