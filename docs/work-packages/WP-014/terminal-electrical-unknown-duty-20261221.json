@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-21",
+  "base": "ea054e74c054003bdead20214afb4c09959df50c",
+  "scope": "Independent public synthetic two-level model; sourced balanced three-phase terminal-duty binding, not installed power or engineering approval",
+  "artifact": {
+    "run": 50701378130,
+    "id": 17397505496,
+    "sha256": "edfc87b96dcb630df94ad25f06d2e73902f8f2415f02160eb361a9b9c708680c",
+    "zipCRC": "pass"
+  },
+  "productionBlobBefore": "9e10c6da77f56ea2c0c651cb760a4eabc5a3197b",
+  "productionBlobAfter": "4d420a96c073b57c105faa4d61c4b34aef56eba4",
+  "runtime": "Node 22.16.0, native execution of equivalent extracted synthetic fixture and actual restored production module; not the full registered test",
+  "reproduction": "node --test --test-name-pattern='fresh room digest cannot authorize unknown thermal duty' tests/electrical/radial-load-route-delivery.test.mjs",
+  "inputChange": "Room use confirmed=false; recompute current room dependency SHA256 and bind it; retain declared power and other room.",
+  "before": {
+    "exit": 1,
+    "assertion": "Expected blocked.radial to be null",
+    "knownRoomDemandW": 1455,
+    "knownNetworkLossW": 30.421632414675457,
+    "unknownRoomDemandW": null,
+    "unknownRoomDeclaredPowerW": 5000,
+    "unknownLedgerStatus": "matched",
+    "networkCalculated": true,
+    "archiveFiles": 17,
+    "archiveStatus": "replayed-checks-not-demonstrated"
+  },
+  "after": {
+    "exit": 0,
+    "unknownRoomDemandW": null,
+    "unknownRoomPowerW": null,
+    "unknownLedgerStatus": "blocked",
+    "networkCalculated": false,
+    "archiveFiles": 6,
+    "archiveStatus": "blocked-network",
+    "issue": "unknown room thermal demand",
+    "unaffectedRoomEqual": true,
+    "archiveReplayVerified": true,
+    "networkTablesAndDXFWithheld": true,
+    "knownExplicitZeroPowerW": 0,
+    "knownExplicitZeroNetworkCalculated": true
+  },
+  "limitations": [
+    "Known declared duty remains distinct from passing capacity, protection or confirmed equipment. This change blocks unknown room demand, not every incomplete terminal status. Cooling moisture demand null is also gated; the actual reproduced negative is missing use/sensible demand.",
+    "Full registered test and exact PR CI not yet executed locally; no shared changes, no merge or deployment, no actual project acceptance."
+  ]
+}

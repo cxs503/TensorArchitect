@@ -229,3 +229,18 @@ test('terminal electrical archive preserves failed protection and invalidates re
  await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,a),/stale or altered/);const tampered=structuredClone(b);tampered.files.find(f=>f.name.endsWith('.dxf')).content+=' ';await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,tampered),/stale or altered/);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,{...b,files:b.files.slice(1)}),/stale or altered/);
  console.log('electrical archive',JSON.stringify({before:{status:a.manifest.status,normal:a.manifest.normalStatus,backup:a.manifest.backupDutyStatus,files:a.files.length,bytes:a.manifest.files.reduce((n,f)=>n+f.bytes,0),powerW:ar.sourceRow.realPowerW,lossW:ar.sourceRow.realLossW,balanceW:ar.sourceRow.realPowerW-12000-ar.sourceRow.realLossW},stronger:{status:good.manifest.status,approved:good.manifest.engineeringApproved},blocked:{status:blocked.manifest.status,files:blocked.files.length,spaces:blocked.manifest.blockedSpaceIds,nodes:blocked.manifest.unmatchedNodeIds},after:{status:b.manifest.status,files:b.files.length,bytes:b.manifest.files.reduce((n,f)=>n+f.bytes,0),powerW:br.sourceRow.realPowerW,lossW:br.sourceRow.realLossW,balanceW:br.sourceRow.realPowerW-13000-br.sourceRow.realLossW},hashesVerified:true,staleAndTamperRejected:true}));
 });
+
+test('fresh room digest cannot authorize unknown thermal duty for electrical archive',async()=>{
+ const original=await terminalElectricalFixture(),base=await buildRoomTerminalElectricalDuty(original);
+ assert.ok(base.radial);
+ const x=structuredClone(original);x.openingInput.rooms[0].use.confirmed=false;
+ const fresh=await buildRoomOpeningDelivery(x.openingInput);x.bindings[0].roomDependencySHA256=fresh.rooms[0].dependencySHA256;
+ assert.equal(fresh.rooms[0].thermalTerminal.sensibleDemandW,null);
+ const blocked=await buildRoomTerminalElectricalDuty(x),archive=await buildRoomTerminalElectricalDelivery(x);
+ assert.equal(blocked.radial,null);assert.equal(blocked.rows[0].realPowerW,null);assert.equal(blocked.rows[0].issue,'unknown room thermal demand');
+ assert.deepEqual(blocked.rows[1],base.rows[1]);assert.equal(blocked.ledger[0].status,'blocked');assert.equal(blocked.ledger[1].status,'matched');
+ assert.equal(archive.manifest.status,'blocked-network');assert.equal(archive.files.length,6);assert.ok(!archive.files.some(f=>f.name.includes('/tables/')||f.name.endsWith('.dxf')));
+ await verifyRoomTerminalElectricalDelivery(x,archive);
+ const zero=structuredClone(original);zero.bindings[0].realPowerW=zero.radialInput.normalInput.nodes[0].realPowerW=0;
+ const z=await buildRoomTerminalElectricalDuty(zero);assert.ok(z.radial);assert.equal(z.rows[0].realPowerW,0);
+});
