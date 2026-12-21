@@ -670,3 +670,51 @@ function runLowerSupportEvidenceChecks(build,ok){
   return {wallArea,slabArea,stripArea,revisedStripArea:after.sourceOnlyProjectedUnionM2};
 }
 test('lower support evidence separates native projection, source strips, unknown and disjoint',()=>runLowerSupportEvidenceChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
+
+function runBuildingEnvelopeChecks(build,ok){
+ const levels=[{id:'L',buildingId:'B',elevation:-4,height:4},{id:'U',buildingId:'B',elevation:0,height:4},{id:'V',buildingId:'B',elevation:4,height:4},{id:'W',buildingId:'B',elevation:8,height:4}];
+ const column={objectId:'C',category:'column',levelId:'U',phase:'new',dependencySHA256:'c1',boundsM:{min:[0,0,0],max:[1,1,4]}};
+ const top={...column,objectId:'T',levelId:'V',dependencySHA256:'t1',boundsM:{min:[0,0,4],max:[1,1,8]}};
+ const independent={...column,objectId:'X',levelId:'W',dependencySHA256:'x1',boundsM:{min:[0,0,8],max:[1,1,12]}};
+ const frame={id:'F',levelId:'L',elevationM:-4,sourceSHA256:'a'.repeat(64),frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+ const e={id:'E',frameId:'F',sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,nativeEntityId:'synthetic-outline',validationSHA256:'c'.repeat(64),
+   ringM:[[0,0],[3,0],[3,3],[0,3],[0,0]],localToGlobal:{cos:0,sin:1,translationM:[.125,-1],source:'Synthetic exact rotation and translation'},translationUncertaintyM:.25};
+ const packet=(v=e,rev='r1')=>({projectSHA256:rev,diagnosticUpperIds:['C','X'],unmappedWallFaces:{projectSHA256:rev,frames:[frame],pairs:[],buildingEnvelopes:[v]}});
+ const run=(v=e,o=column,rev='r1')=>build(levels,[o,top,independent],rev,packet(v,rev));
+ const diag=r=>r.rows.find(x=>x.upperId==='C').columnContinuationReview.lowerSupportEvidence;
+ const check=r=>diag(r).buildingEnvelopeProjection.checks[0];
+ const base=run(),a=check(base);
+ // Independent interval reference: rotated outline is [-2.875,.125] x [-1,2].
+ // For a uniform x translation in [-.25,.25], actual intersection spans [0,.375] m2.
+ const exact=dx=>Math.max(0,Math.min(1,.125+dx)-Math.max(0,-2.875+dx));
+ ok(a.nominalM2===exact(0)&&a.nominalM2===.125,'rotated near-edge area');
+ ok(a.lowerM2===0&&a.upperM2===.5625,'conservative translation bounds');
+ for(let k=-4;k<=4;k++)ok(a.lowerM2<=exact(k/16)&&exact(k/16)<=a.upperM2,'independent translation bound');
+ ok(a.uncertaintyStatus==='edge-uncertain'&&a.nominalStatus==='overlap-geometry-only','edge ambiguity');
+ ok(a.sourceOnly&&a.frameSHA256===frame.frameSHA256&&a.localToGlobal.sin===1&&a.elevationM===-4,'source and frame trace');
+ ok(!a.physicalTransferVerified&&!a.solverEligible&&!a.nativeValidationReplay,'no physical support');
+ ok(diag(base).nativeSupportProjections.slab.projectedUnionM2===null&&!diag(base).solverEligible,'not a slab');
+ const disjoint=check(run({...e,localToGlobal:{...e.localToGlobal,translationM:[-1,-1]}}));
+ ok(disjoint.nominalM2===0&&disjoint.upperM2===0&&disjoint.uncertaintyStatus==='bounded-disjoint','checked disjoint');
+ const unknown=check(run({...e,localToGlobal:null}));
+ ok(unknown.nominalM2===null&&unknown.uncertaintyStatus==='unknown','missing transform not zero');
+ ok(check(run({...e,ringM:null})).nominalM2===null,'missing ring not zero');
+ const noUncertainty=check(run({...e,translationUncertaintyM:null}));
+ ok(noUncertainty.nominalM2===.125&&noUncertainty.upperM2===null,'unknown uncertainty not zero');
+ const precise=check(run({...e,translationUncertaintyM:0}));
+ ok(precise.lowerM2===.125&&precise.upperM2===.125&&precise.uncertaintyStatus==='bounded-positive-overlap','explicit zero uncertainty');
+ const newColumn={...column,dependencySHA256:'c2',boundsM:{min:[.5,0,0],max:[1,1,4]}};
+ const changed=run(e,newColumn,'r2'),b=check(changed);
+ ok(b.nominalM2===0&&b.upperM2===0,'revision recomputation');
+ const topRow=r=>r.rows.find(x=>x.upperId==='X');
+ ok(JSON.stringify(topRow(base))===JSON.stringify(topRow(changed)),'unaffected level beyond revised adjacency');
+ const reject=(v,o=column,rev='r1',p=packet(v))=>{try{build(levels,[o,top,independent],rev,p);return false}catch{return true}};
+ ok(reject({...e,frameSHA256:'d'.repeat(64)}),'stale frame');
+ ok(reject({...e,sourceSHA256:'d'.repeat(64)}),'stale source');
+ ok(reject({...e,localToGlobal:{...e.localToGlobal,cos:1}}),'nonrigid transform');
+ ok(reject({...e,translationUncertaintyM:-.1}),'negative uncertainty');
+ ok(reject(e,newColumn,'r2'),'stale project');
+ ok(reject({...e,ringM:[[0,0],[2,2],[0,2],[2,0],[0,0]]}),'self-crossing ring');
+ return {nominalM2:a.nominalM2,lowerM2:a.lowerM2,upperM2:a.upperM2,actualTranslationMaximumM2:exact(.25),revisedM2:b.nominalM2,disjointM2:disjoint.nominalM2,unknownM2:unknown.nominalM2};
+}
+test('source envelope remains separate from physical supports with explicit frame and edge uncertainty',()=>runBuildingEnvelopeChecks(buildCrossLevelTransfer,(v,label)=>assert.ok(v,label)));
