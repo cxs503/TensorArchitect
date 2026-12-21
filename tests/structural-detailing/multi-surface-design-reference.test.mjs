@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {buildMultiSurfaceDesignReference} from '../../dist/core/structural-detailing/multi-surface-design-reference.js';
-const src='Independent synthetic reference',sha='a'.repeat(64),xy=[[0,0],[3,0],[3,3],[0,3]],E=30e9;
+const src='Independent synthetic reference',xy=[[0,0],[3,0],[3,3],[0,3]],E=30e9;
 async function fixture(scale=1,rev=1){
- const nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[];
+ const sha=await hashJSON({source:src,scale,rev}),nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[];
  for(let j=0;j<=4;j++)for(let i=0;i<4;i++)nodes.push({id:'N'+j+'_'+i,position:[...xy[i],3*j],restraints:Array(6).fill(j===0)});
  for(let j=1;j<=4;j++){
   for(let i=0;i<4;i++){
@@ -34,11 +34,11 @@ async function fixture(scale=1,rev=1){
 test('fresh four-storey stability, bearing and RC witnesses share a source and simultaneous cases',async()=>{
  const p=await fixture(),r=await buildMultiSurfaceDesignReference(p);
  assert.equal(r.caseReviews.length,2);assert.equal(r.stability.stabilityReviews[0].stability.execution.freeDofs,108);
- assert.equal(r.rc.members.length,16);assert.equal(r.rc.members.flatMap(m=>m.actions).length,64);
+ assert.equal(r.rc.members.length,16);assert.equal(r.rc.members.flatMap(m=>m.actions).length,64);assert.equal(r.rc.unproven.length,0);
  const base=r.caseReviews[0],strength=r.caseReviews[1];
  assert.equal(base.bearingRows[0].status,'exceeds-bearing-limit');assert.equal(base.bearingRows[3].status,'missing-reviewed-bearing-conditions');
  assert.ok(strength.bearingRows.every(v=>v.status==='not-selected-for-bearing'));
- assert.equal(base.requiresCorrection,true);assert.equal(r.engineeringApproved,false);assert.equal(r.quantityRelease,false);
+ assert.equal(base.requiresCorrection,true);assert.equal(base.incompleteInputs,true);assert.equal(strength.incompleteInputs,false);assert.equal(r.engineeringApproved,false);assert.equal(r.quantityRelease,false);
  for(const c of r.stability.combinationResult.results){
   // Independent global vertical balance and per-footing affine corner mean.
   const applied=-c.request.model.frame.loadCases[0].nodalLoads.reduce((a,v)=>a+v.forces[2],0);
@@ -54,7 +54,11 @@ test('fresh four-storey stability, bearing and RC witnesses share a source and s
 });
 test('revision invalidates old result; missing mappings remain explicit and do not suppress other review',async()=>{
  const p=await fixture(),q=await fixture(1.2,2);await assert.rejects(()=>buildMultiSurfaceDesignReference({...q,expectedStabilitySHA256:p.expectedStabilitySHA256}),/Stale/);
- const r=await buildMultiSurfaceDesignReference({...q,bearing:null,members:[]});assert.equal(r.sourceRevision,2);assert.ok(r.caseReviews.every(c=>c.bearingRows.every(v=>v.status==='missing-explicit-bearing-scope')&&c.memberRows.every(v=>v.status==='missing-explicit-section-mapping')));
+ const old=await buildMultiSurfaceDesignReference(p),next=await buildMultiSurfaceDesignReference(q);assert.notEqual(old.sourceModelSHA256,next.sourceModelSHA256);assert.equal(next.sourceRevision,2);assert.equal(next.rc.unproven.length,0);
+ assert.ok(next.bearing.report.rows[0].meanPa>old.bearing.report.rows[0].meanPa);assert.notEqual(next.stabilitySHA256,old.stabilitySHA256);assert.equal(next.rc.members[0].sectionSHA256,old.rc.members[0].sectionSHA256);
+ const r=await buildMultiSurfaceDesignReference({...q,bearing:null,members:q.members.slice(0,1)});assert.ok(r.caseReviews.every(c=>c.incompleteInputs&&c.bearingRows.every(v=>v.status==='missing-explicit-bearing-scope')&&c.memberRows.filter(v=>v.status==='missing-explicit-section-mapping').length===15));assert.equal(r.rc.members[0].actions.length,4);
+ const other=await buildMultiSurfaceDesignReference({...q,members:[]});assert.ok(other.bearing.report.rows.some(v=>v.status==='within-two-bearing-limits'));assert.ok(other.caseReviews.every(c=>c.memberRows.every(v=>v.status==='missing-explicit-section-mapping')));
+ console.log('REVISION_REFERENCE',JSON.stringify({oldMeanPa:old.bearing.report.rows[0].meanPa,newMeanPa:next.bearing.report.rows[0].meanPa,oldFactor:old.caseReviews[0].criticalLoadFactorEstimate,newFactor:next.caseReviews[0].criticalLoadFactorEstimate,oldRevision:old.sourceRevision,newRevision:next.sourceRevision,unproven:next.rc.unproven.length}));
  const b=structuredClone(p);b.bearing.conditions[0].caseId='strength';await assert.rejects(()=>buildMultiSurfaceDesignReference(b),/outside/);
  const c=structuredClone(p);c.members[0].objectId='wrong';await assert.rejects(()=>buildMultiSurfaceDesignReference(c),/identity/);
 });
