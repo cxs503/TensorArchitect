@@ -4,7 +4,7 @@
 import {assembleWallPlateFrameSystem,solveWallPlateFrameCoupling} from './plate-frame-coupling.js';
 import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame} from './multi-surface-frame.js';
 import {solvePositiveDefinite} from '../bim-engineering-math.js';
-import {checkJSON,plain,finite,text} from '../production-data.js';
+import {checkJSON,plain,finite,text,hashJSON} from '../production-data.js';
 const zeros=n=>Array.from({length:n},()=>new Float64Array(n));
 const fail=m=>{throw new RangeError(m)};
 export function assembleCoupledFrameInitialStress(model){
@@ -90,4 +90,39 @@ export async function solveMultiSurfaceFrameStability(input){
   limitations:['Frame axial initial-stress bifurcation candidate only; wall and plate geometric stiffness, material nonlinearity, imperfections and second-order equilibrium omitted.',
    'Reference full-contact elastic soil tangent is frozen; no contact-change stability or geotechnical capacity. Proportional reference load factor is not a regulatory safety factor.',
    'Numerical positive-definiteness loss can reflect conditioning. No detected loss within the finite search is not infinite capacity.']};
+}
+
+import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
+
+/** Re-solve every explicitly signed static combination as its own initial-stress reference.
+ * Neither critical factors nor separately maximized member forces may be superposed.
+ */
+export async function solveMultiSurfaceCombinationStability(raw){
+ checkJSON(raw);
+ const p=plain(structuredClone(raw),['format','schemaVersion','combinationRequest','maxLoadFactor'],'multi surface combination stability');
+ if(p.format!=='tensorarchitect-multi-surface-combination-stability'||p.schemaVersion!==1)fail('Unsupported combination stability format');
+ const max=finite(p.maxLoadFactor,'maxLoadFactor',1,1e9);
+ const combinationResult=await solveMultiSurfaceLoadCombinations(p.combinationRequest);
+ const stabilityReviews=[];
+ for(const c of combinationResult.results){
+  const r=await solveMultiSurfaceFrameStability({format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest:c.request,referenceSource:c.source,maxLoadFactor:max});
+  if(r.modelSHA256!==c.request.expectedModelSHA256||r.modelSHA256!==c.result.modelSHA256||r.caseId!==c.id||
+     r.sourceRevision!==combinationResult.sourceRevision||r.sourceModelSHA256!==combinationResult.sourceModelSHA256)
+    fail('Combination stability reference binding mismatch');
+  stabilityReviews.push({id:c.id,source:c.source,factors:c.factors,modelSHA256:r.modelSHA256,stability:r});
+ }
+ const detected=stabilityReviews.filter(r=>r.stability.criticalLoadFactorEstimate!==null);
+ const undetectedCombinationIds=stabilityReviews.filter(r=>r.stability.criticalLoadFactorEstimate===null).map(r=>r.id);
+ const unstableCombinationIds=stabilityReviews.filter(r=>!r.stability.stableAtReference).map(r=>r.id);
+ const control=detected.reduce((a,b)=>!a||b.stability.criticalLoadFactorEstimate<a.stability.criticalLoadFactorEstimate?b:a,null);
+ return {format:'tensorarchitect-multi-surface-combination-stability-result',schemaVersion:1,
+  status:unstableCombinationIds.length?'requires-correction':undetectedCombinationIds.length?'candidate-finite-search':'candidate-initial-stress',
+  inputSHA256:await hashJSON(p),sourceRevision:combinationResult.sourceRevision,sourceModelSHA256:combinationResult.sourceModelSHA256,
+  structuralSHA256:combinationResult.structuralSHA256,combinationResult,stabilityReviews,searchLimit:max,
+  stableAtAllReferences:unstableCombinationIds.length===0,unstableCombinationIds,undetectedCombinationIds,
+  minimumDetectedFactor:control?{combinationId:control.id,value:control.stability.criticalLoadFactorEstimate}:null,
+  engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,
+  limitations:['Explicit signed static combinations only; each combination is solved independently, and critical factors are not superposed. No normative coefficients inferred.',
+   'Inherits the frame-only initial-stress and frozen full-contact elastic foundation limits. Any invalid static combination rejects the request; no partial or formal design approval.',
+   'Minimum detected factor is a numerical proportional-load candidate, not a safety factor; finite search without detection is not infinite capacity.']};
 }

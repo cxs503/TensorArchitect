@@ -18,3 +18,6 @@ test('professional task preserves assumed strain, signed resultants, units and c
   const book=productionCalculationBook(id,t.input,r.result,{taskId:t.id});assert.match(book,/局部截面响应/);
   t.input.strain.center=.1;const failed=await runDesignProduction(workspace);assert.notEqual(failed.tasks[0].status,'calculated');
 });
+
+// WP-010/011: execute the same-source whole-building review in the existing specialist chain.
+import './multi-surface-design-reference.test.mjs';

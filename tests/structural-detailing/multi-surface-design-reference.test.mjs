@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
+import {buildMultiSurfaceDesignReference} from '../../dist/core/structural-detailing/multi-surface-design-reference.js';
+const src='Independent synthetic reference',xy=[[0,0],[3,0],[3,3],[0,3]],E=30e9;
+async function fixture(scale=1,rev=1,surfaceLoad=0){
+ const sha=await hashJSON({source:src,scale,rev,...(surfaceLoad?{surfaceLoad}:{})}),nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[];
+ for(let j=0;j<=4;j++)for(let i=0;i<4;i++)nodes.push({id:'N'+j+'_'+i,position:[...xy[i],3*j],restraints:Array(6).fill(j===0)});
+ for(let j=1;j<=4;j++){
+  for(let i=0;i<4;i++){
+   const id='C'+j+'_'+i;
+   members.push({id,objectId:'OBJ'+id,from:'N'+(j-1)+'_'+i,to:'N'+j+'_'+i,materialId:'M',sectionId:'S',localY:[1,0,0]});
+   nodalLoads.push({nodeId:'N'+j+'_'+i,forces:[j===4&&i===0?2*surfaceLoad:0,0,-scale*40000],moments:[0,0,0]});
+  }
+  plates.push({id:'P'+j,objectId:'SLAB'+j,elevationM:3*j,elevationSource:src,model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.12,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:surfaceLoad,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({surfaceNodeId:'P'+i,frameNodeId:'N'+j+'_'+i,source:src}))});
+  walls.push({id:'W'+j,objectId:'WALL'+j,model:{format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis:'+X',originM:[0,0,3*(j-1)],lengthM:3,heightM:3,subdivisionsU:1,subdivisionsV:1,EPa:E,nu:0,thicknessM:.12,sources:{geometry:src,material:src,mesh:src},nodes:[0,1,2,3].map(i=>({id:'W'+(i%2)+':'+Math.floor(i/2),fixed:[j===1&&i<2,j===1&&i<2],force:[0,0],supportSource:src,loadSource:src}))},connections:[[0,0],[0,1],[1,0],[1,1]].map(([h,i])=>({surfaceNodeId:'W'+i+':'+h,frameNodeId:'N'+(j-1+h)+'_'+i,source:src}))});
+ }
+ for(let i=0;i<4;i++){
+  footings.push({id:'F'+i,objectId:'BASE'+i,nodeId:'N0_'+i,centerM:[...xy[i],0],lengthM:1.5,widthM:1.5,subgradeModulusNPerM3:1e9,source:src});
+  nodalLoads.push({nodeId:'N0_'+i,forces:[0,0,-22500],moments:[0,0,0]});
+ }
+ const frame={id:'F',sourceModelHash:sha,sourceRevision:rev,units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:src},nodes,members,materials:[{id:'M',E,G:12.5e9,source:src}],sections:[{id:'S',A:.4*.4,Iy:.4**4/12,Iz:.4**4/12,J:.0036,source:src}],loadCases:[{id:'L',source:src,nodalLoads}]};
+ const model={frame,plates,walls,footings},request={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:rev,expectedSourceModelSHA256:sha,expectedModelSHA256:await hashJSON(model)};
+ const stabilityRequest={format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,combinationRequest:{format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request}],combinations:[{id:'characteristic',source:src,factors:[{caseId:'G',factor:1}]},{id:'strength',source:src,factors:[{caseId:'G',factor:2}]}]}};
+ const s=await solveMultiSurfaceCombinationStability(stabilityRequest),c=s.combinationResult,combinationSHA256=await hashJSON(c);
+ const assignments=footings.map((f,i)=>({footingId:f.id,objectId:f.objectId,supportMemberId:'C1_'+i,faceOffsetsM:[-.2,.2,-.2,.2],source:src,combinationSHA256}));
+ const ledgers=c.results.flatMap(e=>footings.map(f=>({footingId:f.id,objectId:f.objectId,caseId:e.id,caseModelSHA256:e.result.modelSHA256,combinationSHA256,thicknessM:.4,unitWeightNPerM3:25000,selfWeightFactor:e.id==='characteristic'?1:2,otherUniformDownPa:0,shearOffsetsM:[-.35,.35,-.35,.35],punchingBoundsM:[-.45,.45,-.45,.45],source:src})));
+ const conditions=footings.slice(0,3).map((f,i)=>({footingId:f.id,objectId:f.objectId,caseId:'characteristic',caseModelSHA256:c.results[0].result.modelSHA256,combinationSHA256,correctedBearingPa:i===0?1:1e6,loadBasis:'reviewed-characteristic-combination',grossGravityComplete:true,source:src}));
+ const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+ const mappings=members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section}));
+ return {format:'tensorarchitect-multi-surface-design-reference',schemaVersion:1,stabilityRequest,expectedStabilitySHA256:await hashJSON(s),bearing:{caseIds:['characteristic'],assignments,ledgers,conditions},members:mappings};
+}
+test('fresh four-storey stability, bearing and RC witnesses share a source and simultaneous cases',async()=>{
+ const p=await fixture(),r=await buildMultiSurfaceDesignReference(p);
+ assert.equal(r.caseReviews.length,2);assert.equal(r.stability.stabilityReviews[0].stability.execution.freeDofs,108);
+ assert.equal(r.rc.members.length,16);assert.equal(r.rc.members.flatMap(m=>m.actions).length,64);assert.equal(r.rc.unproven.length,0);
+ const base=r.caseReviews[0],strength=r.caseReviews[1];
+ assert.equal(base.bearingRows[0].status,'exceeds-bearing-limit');assert.equal(base.bearingRows[3].status,'missing-reviewed-bearing-conditions');
+ assert.ok(strength.bearingRows.every(v=>v.status==='not-selected-for-bearing'));
+ assert.equal(base.requiresCorrection,true);assert.equal(base.incompleteInputs,true);assert.equal(strength.incompleteInputs,true);assert.equal(r.engineeringApproved,false);assert.equal(r.quantityRelease,false);
+ for(const c of r.stability.combinationResult.results){
+  // Independent global vertical balance and per-footing affine corner mean.
+  const applied=-c.request.model.frame.loadCases[0].nodalLoads.reduce((a,v)=>a+v.forces[2],0);
+  const sum=c.result.footings.reduce((a,f)=>a+f.centerReaction[0],0);
+  // Fixed wall membrane rows can carry part of the reaction; use full assembled frame reaction for the independent global balance.
+  const vertical=c.result.frameNodes.reduce((a,n)=>a+n.reaction[2],0);
+  assert.ok(Math.abs(vertical-applied)<1e-6*applied);
+  assert.ok(sum>0&&sum<=applied*(1+1e-8));
+  for(const f of c.result.footings)assert.ok(Math.abs(f.pressurePa.reduce((a,b)=>a+b,0)*2.25/4-f.centerReaction[0])<1e-7*f.centerReaction[0]);
+  for(const m of r.rc.members){const f=c.result.frameMembers.find(v=>v.id===m.memberId);for(const a of m.actions.filter(v=>v.caseId===c.id)){assert.equal(a.caseModelSHA256,c.result.modelSHA256);assert.ok(Math.abs(a.demand.axialKN-(a.station==='end-i'?f.localEndForces[0]:-f.localEndForces[6])/1000)<1e-10);}}
+ }
+ console.log('DESIGN_REFERENCE',JSON.stringify({cases:r.caseReviews.map(c=>({id:c.caseId,factor:c.criticalLoadFactorEstimate,bearing:c.bearingRows.map(x=>x.status),members:c.memberRows.map(x=>x.status)})),bearing:r.bearing.report.rows.filter(x=>x.meanPa).map(x=>({id:x.footingId,meanPa:x.meanPa,maxPa:x.maxPa})),unproven:r.rc.unproven.length}));
+});
+test('revision invalidates old result; missing mappings remain explicit and do not suppress other review',async()=>{
+ const p=await fixture(),q=await fixture(1.2,2);await assert.rejects(()=>buildMultiSurfaceDesignReference({...q,expectedStabilitySHA256:p.expectedStabilitySHA256}),/Stale/);
+ const old=await buildMultiSurfaceDesignReference(p),next=await buildMultiSurfaceDesignReference(q);assert.notEqual(old.sourceModelSHA256,next.sourceModelSHA256);assert.equal(next.sourceRevision,2);assert.equal(next.rc.unproven.length,0);
+ assert.ok(next.bearing.report.rows[0].meanPa>old.bearing.report.rows[0].meanPa);assert.notEqual(next.stabilitySHA256,old.stabilitySHA256);assert.equal(next.rc.members[0].sectionSHA256,old.rc.members[0].sectionSHA256);
+ const r=await buildMultiSurfaceDesignReference({...q,bearing:null,members:q.members.slice(0,1)});assert.ok(r.caseReviews.every(c=>c.incompleteInputs&&c.bearingRows.every(v=>v.status==='missing-explicit-bearing-scope')&&c.memberRows.filter(v=>v.status==='missing-explicit-section-mapping').length===15));assert.equal(r.rc.members[0].actions.length,4);
+ const other=await buildMultiSurfaceDesignReference({...q,members:[]});assert.ok(other.bearing.report.rows.some(v=>v.status==='within-two-bearing-limits'));assert.ok(other.caseReviews.every(c=>c.memberRows.every(v=>v.status==='missing-explicit-section-mapping')));
+ console.log('REVISION_REFERENCE',JSON.stringify({oldMeanPa:old.bearing.report.rows[0].meanPa,newMeanPa:next.bearing.report.rows[0].meanPa,oldFactor:old.caseReviews[0].criticalLoadFactorEstimate,newFactor:next.caseReviews[0].criticalLoadFactorEstimate,oldRevision:old.sourceRevision,newRevision:next.sourceRevision,unproven:next.rc.unproven.length}));
+ const b=structuredClone(p);b.bearing.conditions[0].caseId='strength';await assert.rejects(()=>buildMultiSurfaceDesignReference(b),/outside/);
+ const c=structuredClone(p);c.members[0].objectId='wrong';await assert.rejects(()=>buildMultiSurfaceDesignReference(c),/identity/);
+});
+test('four-storey simultaneous surface actions retain every element, signed units and missing design',async()=>{
+ const p=await fixture(1,3,1000),r=await buildMultiSurfaceDesignReference(p);
+ let maxError=0,maxMoment=0,maxMembrane=0,maxShear=0,count=0;
+ const near=(a,b)=>{const err=Math.abs(a-b)/Math.max(1,Math.abs(a),Math.abs(b));maxError=Math.max(maxError,err);assert.ok(err<1e-9,`${a} != ${b}`);};
+ for(const c of r.caseReviews){
+  assert.equal(c.surfaceRows.length,8);assert.equal(c.incompleteInputs,true);
+  const solved=r.stability.combinationResult.results.find(v=>v.id===c.caseId).result;
+  for(const row of c.surfaceRows){
+   const actual=solved.surfaces.find(v=>v.id===row.surfaceId);assert.equal(row.objectId,actual.objectId);assert.equal(row.caseModelSHA256,solved.modelSHA256);assert.equal(row.actionStatus,'sampled-actions-recovered');assert.equal(row.status,'missing-explicit-surface-design');
+   assert.equal(row.elementCount,row.type==='wall'?2:1);assert.equal(row.elements.length,row.elementCount);
+   for(const x of row.elements){
+    count++;const ns=x.nodeIds.map(id=>actual.nodes.find(n=>n.id===id));
+    if(row.type==='wall'){
+     // Independent constant-strain triangle from edge differences (nu=0).
+     const [a,b,d]=ns,dx=b.position[0]-a.position[0],dz=b.position[2]-a.position[2],ex=d.position[0]-a.position[0],ez=d.position[2]-a.position[2],det=dx*ez-dz*ex;
+     const grad=i=>{const u=b.localDisplacement[i]-a.localDisplacement[i],v=d.localDisplacement[i]-a.localDisplacement[i];return [(u*ez-v*dz)/det,(dx*v-ex*u)/det];};
+     const gu=grad(0),gv=grad(1),N=[E*gu[0]*.12,E*gv[1]*.12,E/2*(gu[1]+gv[0])*.12];
+     Object.values(x.membraneNPerM).forEach((v,i)=>near(v,N[i]));maxMembrane=Math.max(maxMembrane,...N.map(Math.abs));
+     assert.deepEqual(row.axes,{u:'+X',v:'+Z'});
+    }else{
+     // Independent rectangular Q4 center: opposite edge means and mean slopes.
+     const q=ns.map(n=>n.localDisplacement),gx=i=>(q[1][i]+q[2][i]-q[0][i]-q[3][i])/6,gy=i=>(q[2][i]+q[3][i]-q[0][i]-q[1][i])/6,avg=i=>q.reduce((s,v)=>s+v[i],0)/4;
+     const D=E*.12**3/(12*(1-.2**2)),S=5/6*E*.12/(2*1.2),M=[D*(gx(1)+.2*gy(2)),D*(.2*gx(1)+gy(2)),D*.4*(gy(1)+gx(2))],Q=[S*(gx(0)-avg(1)),S*(gy(0)-avg(2))];
+     Object.values(x.bendingNmPerM).forEach((v,i)=>near(v,M[i]));Object.values(x.shearNPerM).forEach((v,i)=>near(v,Q[i]));maxMoment=Math.max(maxMoment,...M.map(Math.abs));maxShear=Math.max(maxShear,...Q.map(Math.abs));
+     assert.deepEqual(row.axes,{x:'+X',y:'+Y'});
+    }
+   }
+  }
+ }
+ assert.equal(count,24);assert.ok(maxMoment>1&&maxMembrane>1&&maxShear>1);
+ const [a,b]=r.caseReviews;
+ for(let i=0;i<a.surfaceRows.length;i++)for(let j=0;j<a.surfaceRows[i].elements.length;j++){
+  const x=a.surfaceRows[i].elements[j],y=b.surfaceRows[i].elements[j];
+  for(const key of ['membraneNPerM','bendingNmPerM','shearNPerM'])if(x[key])Object.keys(x[key]).forEach(k=>near(y[key][k],2*x[key][k]));
+ }
+ assert.equal(r.quantityRelease,false);assert.equal(r.engineeringApproved,false);
+ console.log('SURFACE_REFERENCE',JSON.stringify({count,maxError,maxMoment,maxMembrane,maxShear,cases:r.caseReviews.map(c=>({id:c.caseId,objects:c.surfaceRows.length,elements:c.surfaceRows.reduce((s,v)=>s+v.elementCount,0),missingDesign:c.surfaceRows.filter(v=>v.status==='missing-explicit-surface-design').length}))}));
+});

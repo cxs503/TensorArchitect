@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assembleCoupledFrameInitialStress,solveCoupledFrameStability,solveMultiSurfaceFrameStability} from '../../dist/core/structural/coupled-frame-stability.js';
+import {assembleCoupledFrameInitialStress,solveCoupledFrameStability,solveMultiSurfaceFrameStability,solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 const src='Public synthetic stability reference',E=30e9;
 export function fixture(scale=1,axis='+X',mixed=false){
  const xy=[[0,0],[2,0],[2,2],[0,2]],nodes=[],members=[],H=3,other=axis==='+X'?1:3;
@@ -107,4 +107,63 @@ test('multi-storey stability rejects missing source, stale geometry or invalid s
  const missing=structuredClone(p);missing.staticRequest.model.plates[1].connections.pop();missing.staticRequest.expectedModelSHA256=await hashJSON(missing.staticRequest.model);
  await assert.rejects(()=>solveMultiSurfaceFrameStability(missing));
  const zero=await multiStabilityFixture(0,true);await assert.rejects(()=>solveMultiSurfaceFrameStability(zero),/contact/);
+});
+
+async function combinationStabilityFixture(soil=false){
+ const a=(await multiStabilityFixture(1,soil)).staticRequest,b=(await multiStabilityFixture(.5,soil)).staticRequest;
+ b.model.frame.loadCases[0].nodalLoads[0].forces[2]*=1.5;
+ b.expectedModelSHA256=await hashJSON(b.model);
+ const combination=(id,x,y)=>({id,source:src,factors:[{caseId:'A',factor:x},{caseId:'B',factor:y}]});
+ return {format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,
+  combinationRequest:{format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,
+   cases:[{id:'A',source:src,request:a},{id:'B',source:src,request:b}],
+   combinations:[combination('base',1,0),combination('double',2,0),combination('signed',1,-1)]}};
+}
+test('explicit signed combinations each receive independent source-bound four-storey stability solves',async()=>{
+ for(const soil of [false,true]){
+  const p=await combinationStabilityFixture(soil),r=await solveMultiSurfaceCombinationStability(p);
+  assert.equal(r.stabilityReviews.length,3);assert.equal(r.stableAtAllReferences,true);
+  assert.equal(r.minimumDetectedFactor.combinationId,'double');assert.deepEqual(r.undetectedCombinationIds,[]);
+  assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+  const factors=[];
+  for(let i=0;i<3;i++){
+   const c=r.combinationResult.results[i],s=r.stabilityReviews[i].stability;
+   const a=await assembleMultiSurfaceFrameSystem(c.request),direct=await solveMultiSurfaceFrame(c.request);
+   const independent=independentFactor(a,independentGeometric(a,direct),p.maxLoadFactor);
+   verify(s);assert.equal(s.caseId,c.id);assert.equal(s.modelSHA256,c.request.expectedModelSHA256);
+   assert.ok(rel(s.criticalLoadFactorEstimate,independent)<1e-6);
+   for(const m of s.referenceAxialForces){assert.ok(rel(m.compressionN,direct.frameMembers.find(x=>x.id===m.id).localEndForces[0])<1e-10);}
+   const loads=c.request.model.frame.loadCases[0].nodalLoads;
+   for(const l of loads){
+    const expected=p.combinationRequest.cases.reduce((sum,v,j)=>sum+c.factors[j].factor*(v.request.model.frame.loadCases[0].nodalLoads.find(x=>x.nodeId===l.nodeId)?.forces[2]??0),0);
+    assert.equal(l.forces[2],expected);
+   }
+   factors.push({id:c.id,computed:s.criticalLoadFactorEstimate,independent,freeDofs:s.execution.freeDofs});
+  }
+  assert.ok(rel(factors[0].computed,2*factors[1].computed)<1e-7);
+  assert.notEqual(r.stabilityReviews[0].modelSHA256,r.stabilityReviews[2].modelSHA256);
+  const capped=await solveMultiSurfaceCombinationStability({...p,maxLoadFactor:1});
+  assert.equal(capped.minimumDetectedFactor,null);assert.equal(capped.status,'candidate-finite-search');
+  assert.equal(capped.undetectedCombinationIds.length,3);
+  console.log('COMBINATION_STABILITY '+JSON.stringify({soil,factors,minimum:r.minimumDetectedFactor,capped:capped.undetectedCombinationIds}));
+ }
+});
+test('combination stability rejects stale and mixed inputs and preserves instability as a candidate failure',async()=>{
+ const p=await combinationStabilityFixture();
+ for(const edit of [
+  q=>q.combinationRequest.cases[0].request.model.frame.sections[0].Iy*=2,
+  q=>q.combinationRequest.cases[1].request.expectedSourceRevision=2,
+  q=>q.combinationRequest.combinations[0].factors.pop(),
+  q=>q.combinationRequest.combinations[0].source='',
+  q=>q.combinationRequest.combinations[0].factors.forEach(f=>f.factor=0),
+  q=>q.maxLoadFactor=.5
+ ]){const q=structuredClone(p);edit(q);await assert.rejects(()=>solveMultiSurfaceCombinationStability(q));}
+ const high=structuredClone(p);high.combinationRequest.combinations[0].factors[0].factor=40;
+ const r=await solveMultiSurfaceCombinationStability(high);
+ assert.equal(r.status,'requires-correction');assert.deepEqual(r.unstableCombinationIds,['base']);
+ assert.equal(r.stableAtAllReferences,false);assert.ok(r.minimumDetectedFactor.value<1);
+ const soil=await combinationStabilityFixture(true);
+ soil.combinationRequest.combinations[0].factors[0].factor=-1;
+ await assert.rejects(()=>solveMultiSurfaceCombinationStability(soil),/contact/i);
+ console.log('COMBINATION_NEGATIVES '+JSON.stringify({unstable:r.unstableCombinationIds,minimum:r.minimumDetectedFactor}));
 });

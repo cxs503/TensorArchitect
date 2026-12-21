@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "base": "14ea2896dd37715d6c708d73279452b7960113b6",
+  "scope": "Independent synthetic explicit static combinations, frame axial initial stress only",
+  "execution": "Exact source isolated V8; native git DNS failure; JSON structured clone, UTF-8 and SHA-256 adapter checked against abc known answer; side effect residual mass test not run",
+  "assertions": 390,
+  "tests": [
+    "coupled initial stress scales inversely with proportional compression and swaps sign in tension",
+    "mixed signed forces, zero and explicit finite search cap",
+    "closed form local geometric stiffness is symmetric and translations have zero energy",
+    "reject invalid limits, omitted source, unsupported load and missing connections",
+    "four-storey initial-stress stability reuses bound coupled static reference and matches independent LDL/Gauss",
+    "multi-storey stability rejects missing source, stale geometry or invalid support and noncompressive contact",
+    "explicit signed combinations each receive independent source-bound four-storey stability solves",
+    "combination stability rejects stale and mixed inputs and preserves instability as a candidate failure"
+  ],
+  "productionModules": 12,
+  "observations": [
+    {
+      "soil": false,
+      "factors": [
+        {
+          "id": "base",
+          "computed": 9.74796000123024,
+          "independent": 9.747959999870591,
+          "freeDofs": 96
+        },
+        {
+          "id": "double",
+          "computed": 4.87398000061512,
+          "independent": 4.873979999935296,
+          "freeDofs": 96
+        },
+        {
+          "id": "signed",
+          "computed": 19.497264564037323,
+          "independent": 19.49726462163096,
+          "freeDofs": 96
+        }
+      ],
+      "minimum": {
+        "combinationId": "double",
+        "value": 4.87398000061512
+      },
+      "capped": [
+        "base",
+        "double",
+        "signed"
+      ]
+    },
+    {
+      "soil": true,
+      "factors": [
+        {
+          "id": "base",
+          "computed": 8.678758352994919,
+          "independent": 8.678758366578876,
+          "freeDofs": 108
+        },
+        {
+          "id": "double",
+          "computed": 4.339379176497459,
+          "independent": 4.339379183289438,
+          "freeDofs": 108
+        },
+        {
+          "id": "signed",
+          "computed": 17.35959380865097,
+          "independent": 17.359593793512275,
+          "freeDofs": 108
+        }
+      ],
+      "minimum": {
+        "combinationId": "double",
+        "value": 4.339379176497459
+      },
+      "capped": [
+        "base",
+        "double",
+        "signed"
+      ]
+    },
+    {
+      "unstable": [
+        "base"
+      ],
+      "minimum": {
+        "combinationId": "base",
+        "value": 0.2436990002170205
+      }
+    }
+  ],
+  "limitations": [
+    "No engineering or code approval",
+    "No full nonlinear equilibrium or wall/plate geometric stiffness",
+    "Frozen contact tangent; invalid combination rejects complete request",
+    "Native CI pending"
+  ]
+}
