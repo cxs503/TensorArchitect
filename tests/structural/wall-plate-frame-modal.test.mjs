@@ -94,7 +94,27 @@ async function surfaceTruncationWitness(check,oldReview=null){
   const q=structuredClone(spec);mut(q);let error=null;try{reviewCoupledSurfaceActions(a.result,s,assembly,{source:src,modeTruncationReview:q});}catch(e){error=e.message;}
   check('reject '+name,!!error);negatives.push({name,error});
  }
- return {freeDofs:a.result.execution.freeDofs,surfaces:out.surfaceCount,elements:out.elementCount,channels:t.channelCount,comparisons:t.comparisons.map(({failedChannels,...v})=>({...v,failedChannels:failedChannels.map(x=>({channel:x.channel,kind:x.kind,previousPeak:x.previousPeak,currentPeak:x.currentPeak,tolerance:x.tolerance}))})),massRatio:s.massCheck.ratio,responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxError,negatives,oldFailure};
+ // Same source identifiers are not proof that the scalar response was not altered.
+ const replayNegatives=[];
+ const validRoundtrip=reviewCoupledSurfaceActions(a.result,JSON.parse(JSON.stringify(s)),assembly,{source:src});
+ check('unchanged spectrum JSON replay',JSON.stringify(validRoundtrip.surfaces)===JSON.stringify(out.surfaces));
+ for(const [name,mut] of [
+  ['scaled modal coordinate',v=>v.modes[0].modalCoordinate*=2],
+  ['changed spectral acceleration',v=>v.modes[0].spectralAccelerationMPerS2*=2],
+  ['changed signed participation',v=>v.modes[0].participationKgSqrt+=1],
+  ['changed CQC correlation',v=>{v.correlationMatrix[0][1]=0;v.correlationMatrix[1][0]=0;}],
+  ['changed effective mass',v=>v.modes[0].effectiveMassKg+=1],
+  ['changed represented mass',v=>v.massCheck.representedKg+=1],
+  ['changed mass gate',v=>v.massCheck.passed=!v.massCheck.passed],
+  ['changed direction',v=>v.direction='Y'],
+  ['changed spectrum points',v=>v.spectrum.points[0].acceleration+=1]
+ ]){
+  const altered=structuredClone(s);mut(altered);let error=null;
+  try{reviewCoupledSurfaceActions(a.result,altered,assembly,packet.surfaceForceReview);}catch(e){error=e.message;}
+  check('reject altered result '+name,error==='Coupled surface spectrum replay mismatch');
+  replayNegatives.push({name,error});
+ }
+ return {freeDofs:a.result.execution.freeDofs,surfaces:out.surfaceCount,elements:out.elementCount,channels:t.channelCount,comparisons:t.comparisons.map(({failedChannels,...v})=>({...v,failedChannels:failedChannels.map(x=>({channel:x.channel,kind:x.kind,previousPeak:x.previousPeak,currentPeak:x.currentPeak,tolerance:x.tolerance}))})),massRatio:s.massCheck.ratio,responsePassed:t.responsePassed,massPassed:t.massPassed,passed:t.passed,maxError,negatives,oldFailure,replayNegatives};
 }
 test('four-level coupled wall/plate modal truncation retains all signed response channels and unit-specific failures',async()=>{
  const result=await surfaceTruncationWitness((name,ok)=>assert.ok(ok,name));
