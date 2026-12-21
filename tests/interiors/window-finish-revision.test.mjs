@@ -208,18 +208,19 @@ import {buildWindowFinishDelivery} from '../../dist/core/interiors/window-finish
 /** Interface-level public fixture using the actual production ZIP writer; not
  * a native source replay. The existing WP-015 Python replay separately runs the
  * real createProductionDelivery entry before calling the same adapter. */
-async function archiveFixture(c){
- const workspaceSHA256=await hashJSON({revision:c.projectRevision}),request={expectedWorkspaceSHA256:workspaceSHA256};
+async function archiveFixture(c,project){
+ const workspace={revision:c.projectRevision,project},workspaceSHA256=await hashJSON(workspace),request={expectedWorkspaceSHA256:workspaceSHA256};
  Object.assign(c,{workspaceSHA256,requestSHA256:await hashJSON(request)});
  const names=['index.json','request.json','structure.json','mechanical.json','equipment.csv','room-1/plan.svg','room-1/system.svg'];
  const files=names.map((name,i)=>({name:'room-coordination/'+name,mime:'application/json',content:i===0?json(c):i===1?json(request):json({publicSyntheticFixture:true,name})}));
+ files.push({name:'design-production.json',mime:'application/json',content:json(workspace)});
  const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,workspaceSHA256,engineeringApproved:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})))};
  files.push({name:'manifest.json',mime:'application/json',content:json(manifest)});
  const bytes=createDesignArchive(files);
  return {roomCoordination:c,manifest,files,bytes,zipSHA256:await sha256(bytes)};
 }
 async function deliveryFixture(){
- const input=await fixture(),before=await archiveFixture(input.beforeCoordination),after=await archiveFixture(input.afterCoordination);
+ const input=await fixture(),before=await archiveFixture(input.beforeCoordination,input.beforeProject),after=await archiveFixture(input.afterCoordination,input.afterProject);
  await pin(input);
  return {input,archives:{before,after,expectedBeforeZIP:before.zipSHA256,expectedAfterZIP:after.zipSHA256}};
 }
@@ -242,5 +243,36 @@ test('finish delivery rejects tampered bytes, detached manifest, repacked stale 
   if(kind==='mix'){archives.after=archives.before;archives.expectedAfterZIP=archives.expectedBeforeZIP;}
   if(kind==='missing'){a.files.pop();}
   await assert.rejects(buildWindowFinishDelivery(input,archives),/Window finish archive/);
+ }
+});
+
+async function repinWorkspaceArchive(input,archives,kind){
+ const a=archives.after,idx=a.roomCoordination;
+ const w=a.files.find(f=>f.name==='design-production.json');
+ if(kind==='missing')a.files=a.files.filter(f=>f!==w);
+ else {
+  const workspace=JSON.parse(w.content);
+  workspace.project.bim.authoring.openings[0].width+=.25;
+  w.content=json(workspace);
+  if(kind==='foreign-project'){
+   idx.workspaceSHA256=await hashJSON(workspace);
+   const request={expectedWorkspaceSHA256:idx.workspaceSHA256};
+   idx.requestSHA256=await hashJSON(request);
+   a.manifest.workspaceSHA256=idx.workspaceSHA256;
+   a.files.find(f=>f.name==='room-coordination/index.json').content=json(idx);
+   a.files.find(f=>f.name==='room-coordination/request.json').content=json(request);
+   await pin(input);
+  }
+ }
+ a.manifest.files=await Promise.all(a.files.filter(f=>f.name!=='manifest.json').map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})));
+ a.files.find(f=>f.name==='manifest.json').content=json(a.manifest);
+ a.bytes=createDesignArchive(a.files);
+ a.zipSHA256=archives.expectedAfterZIP=await sha256(a.bytes);
+}
+test('fresh ZIP digest cannot hide missing, stale or foreign archived editable model',async()=>{
+ for(const [kind,error] of [['missing',/missing archived workspace/],['stale',/archived workspace digest mismatch/],['foreign-project',/archived project differs from coordination/]]){
+  const {input,archives}=await deliveryFixture();
+  await repinWorkspaceArchive(input,archives,kind);
+  await assert.rejects(buildWindowFinishDelivery(input,archives),error);
  }
 });

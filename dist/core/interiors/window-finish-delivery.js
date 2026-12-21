@@ -33,6 +33,15 @@ async function verifiedArchive(delivery,expectedZIP,expectedCoordination,coordin
   const index=read('index.json'),request=read('request.json');
   need(validHash(expectedCoordination)&&await hashJSON(index)===expectedCoordination&&same(index,coordination)&&same(delivery.roomCoordination,index),'stale coordination index');
   need(validHash(index.workspaceSHA256)&&index.workspaceSHA256===m.workspaceSHA256&&request.expectedWorkspaceSHA256===index.workspaceSHA256&&await hashJSON(request)===index.requestSHA256,'stale coordination request or workspace');
+  // A fresh ZIP digest proves the inventory, not that the archived editable
+  // workspace is the model whose coordination index was independently pinned.
+  const workspaceFile=actual.get('design-production.json');
+  need(workspaceFile?.mime==='application/json'&&typeof workspaceFile.content==='string','missing archived workspace');
+  const workspace=JSON.parse(workspaceFile.content);
+  need(await hashJSON(workspace)===index.workspaceSHA256,'archived workspace digest mismatch');
+  const project=workspace?.project;
+  need(project&&project.id===index.projectId&&project.revision===index.projectRevision&&
+    await hashJSON(project)===index.projectSHA256,'archived project differs from coordination');
   need(Array.isArray(index.rooms)&&index.rooms.length>0,'missing coordinated rooms');
   for(const name of ['structure.json','mechanical.json','equipment.csv',...index.rooms.flatMap((_,i)=>['room-'+(i+1)+'/plan.svg','room-'+(i+1)+'/system.svg'])])need(actual.has(prefix+name),'missing coordination file '+name);
   return {zipSHA256:expectedZIP,manifestSHA256:await sha256(manifestFile.content),coordinationSHA256:expectedCoordination,coordinationFileSHA256:await sha256(actual.get(prefix+'index.json').content),workspaceSHA256:index.workspaceSHA256,projectSHA256:index.projectSHA256,projectRevision:index.projectRevision};
