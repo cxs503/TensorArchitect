@@ -87,3 +87,32 @@ export async function verifyDynamicRoomCoilCheckpoint(raw,receipt){
  checkJSON(receipt);const expected=structuredClone(receipt),r=await buildDynamicRoomCoilCheckpoint(raw);
  if(await hashJSON(r)!==await hashJSON(expected))throw new RangeError('stale or altered dynamic checkpoint');return r;
 }
+
+/** Verified bounded continuation of a passive sensible history. The thermostat
+ * solver's numerical warm start is not yet exported; active controls are excluded.
+ * No arbitrary checkpoint import, model changes or mixed refinement steps. */
+export async function resumeDynamicRoomCoilSegment(previousRaw,previousReceipt,nextRaw){
+ checkJSON(previousRaw);checkJSON(nextRaw);checkJSON(previousReceipt);
+ const previous=structuredClone(previousRaw),next=structuredClone(nextRaw),saved=structuredClone(previousReceipt);
+ const thermal=x=>x.moistureInput.jointInput.dynamicInput.thermalInput;
+ const passive=x=>thermal(x).steps.every(s=>s.zoneControls.every(c=>c.heating.setpointC===null&&c.cooling.setpointC===null&&c.heating.capacityW===0&&c.cooling.capacityW===0));
+ const signature=x=>{
+  const y=structuredClone(x),m=y.moistureInput,d=m.jointInput.dynamicInput,t=d.thermalInput;
+  delete t.period;delete t.steps;delete d.weather.records;delete m.weather;
+  for(const n of t.nodes)delete n.initialTemperatureC;
+  for(const r of m.rooms){delete r.initialHumidityRatio;delete r.schedule;}
+  return hashJSON(y);
+ };
+ const verified=await verifyDynamicRoomCoilCheckpoint(previous,saved),cp=verified.checkpoint;
+ if(!cp)throw new RangeError('previous dynamic checkpoint incomplete');
+ if(cp.endUTC!==thermal(next).period.start)throw new RangeError('dynamic segment UTC discontinuity');
+ if(await signature(previous)!==await signature(next))throw new RangeError('dynamic segment static configuration differs');
+ if(!passive(previous)||!passive(next))throw new RangeError('active thermostat continuation not verified');
+ const nodes=new Map(cp.nodes.map(n=>[n.nodeId,n.temperatureC])),moisture=new Map(cp.moisture.map(r=>[r.zoneId,r]));
+ for(const n of thermal(next).nodes){if(!nodes.has(n.id))throw new RangeError('missing checkpoint thermal node');n.initialTemperatureC=nodes.get(n.id);}
+ for(const r of next.moistureInput.rooms){const m=moisture.get(r.zoneId);if(!m||m.spaceId!==r.spaceId)throw new RangeError('missing checkpoint moisture room');r.initialHumidityRatio=m.humidityRatio;}
+ const {joint,coil,checkpoint}=await buildDynamicRoomCoilFeedbackWithJoint(next,true);
+ if(joint.checkpoint&&joint.checkpoint.acceptedMaximumStepSeconds!==cp.acceptedMaximumStepSeconds)throw new RangeError('dynamic segment accepted refinement step differs');
+ const receipt={schema:'tensorarchitect.dynamic-room-coil-checkpoint/1',association:{projectSHA256:joint.association.projectSHA256,inputSHA256:await hashJSON(next),jointSHA256:await hashJSON(joint),coilSHA256:await hashJSON(coil)},checkpoint,engineeringApproved:false};
+ return {schema:'tensorarchitect.dynamic-room-coil-continuation/1',previousReceiptSHA256:await hashJSON(verified),input:next,receipt,joint,coil,stateComplete:checkpoint!==null,engineeringApproved:false};
+}
