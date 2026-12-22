@@ -2380,3 +2380,34 @@ test('BIM building combinations replays different size and fixed base against in
  assert.ok(Math.max(...errs)<=1e-11);assert.ok(r.independentWrenchAudits.every(a=>Math.max(a.relativeForceError,a.relativeMomentError)<=1e-8));
  console.log('BIM building combinations fixed base evidence',JSON.stringify({reactions:r.independentWrenchAudits.map(a=>a.reactionForceN[2]),errors:r.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),maxDisplacementDifferenceMOrRad:Math.max(...errs)}));
 });
+
+async function bimRcReferenceInput(q){
+ const g=await preparedBuildingInput(q),v=structuredClone(g);
+ for(const f of [g.frame,v.frame])for(const s of f.sections){s.A=.1;s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;}
+ g.frame.loadCases[0].id='G';v.frame.loadCases[0].id='Q';
+ for(const l of v.frame.loadCases[0].nodalLoads)l.forces=l.forces.map(x=>x*.5);
+ for(const p of v.plates)for(const l of p.parameters.cellLoads)l.pressurePa*=2;
+ for(const w of v.walls)for(const n of w.parameters.nodes)n.force=n.force.map(x=>x*.5);
+ const input={expectedProjectSHA256:g.expectedProjectSHA256,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:v}],combinations:[{id:'G-only',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'GQ',source:src,factors:[{caseId:'G',factor:1.2},{caseId:'Q',factor:1.5}]}]};
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const members=g.frame.memberAssignments.slice(0,4).map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const result=await runPreparedBimBuildingCombinations(input);
+ assert.equal(result.report.status,'candidate-combinations-solved',JSON.stringify(result.report.gaps));
+ return {input,request:{project:g.project,combinationReport:JSON.parse(result.files['combination-report.json']),expectedReportSHA256:result.reportSHA256,members}};
+}
+test('BIM RC reference replays simultaneous combinations, independently integrates sections and rejects stale revision',async()=>{
+ const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const q=await boundWallsFixture(),{request}=await bimRcReferenceInput(q),saved=structuredClone(request),out=await buildBimCombinationRcReference(request),r=out.report;
+ assert.equal(r.status,'partial-reference');assert.equal(r.replay.members.length,4);assert.equal(r.replay.unproven.length,0);assert.equal(r.quantityRelease,false);
+ assert.ok(r.coverage.some(v=>v.status==='missing-explicit-section-mapping'));assert.deepEqual(request,saved);assert.equal(out.reportSHA256,await hashJSON(JSON.parse(out.files['rc-reference.json'])));
+ let maxIndependent=0;for(const m of r.replay.members){assert.equal(m.actions.length,4);for(const a of m.actions){const section=request.members.find(v=>v.memberId===m.memberId).section,ind=rcIndependent(section,a.sectionalCheck.witness.strain),d=[a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm];maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-d[i])/Math.max(1,Math.abs(d[i]))));}}
+ assert.ok(maxIndependent<.002);assert.equal(out.files['rc-end-actions.csv'].trimEnd().split('\r\n').length,17);
+ const changed=structuredClone(request);changed.combinationReport.combinations.results[0].result.frameMembers[0].localEndForces[0]+=1;await assert.rejects(()=>buildBimCombinationRcReference(changed),/Stale/);
+ const wrong=structuredClone(request);wrong.members[0].objectId='other';await assert.rejects(()=>buildBimCombinationRcReference(wrong),/mapping differs/);
+ q.project.revision++;q.project.bim.authoring.openings[0].width=.5;await assert.rejects(()=>buildBimCombinationRcReference({...request,project:q.project}),/Stale/);
+ const next=await bimRcReferenceInput(q),after=await buildBimCombinationRcReference(next.request);assert.notEqual(after.report.combinationResultSHA256,r.combinationResultSHA256);assert.notDeepEqual(after.report.replay.members.map(m=>m.actions.map(a=>a.demand)),r.replay.members.map(m=>m.actions.map(a=>a.demand)));
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ next.input.cases[1].input.plates[0].parameters.cellLoads=[];const blocked=await runPreparedBimBuildingCombinations(next.input),b=await buildBimCombinationRcReference({...next.request,combinationReport:blocked.report,expectedReportSHA256:blocked.reportSHA256});assert.equal(b.report.status,'upstream-blocked');assert.equal(b.report.replay,null);assert.ok(b.report.upstreamGaps.some(g=>g.objectId==='SLAB0'));assert.ok(!('rc-end-actions.csv' in b.files));
+ console.log('BIM RC reference evidence',JSON.stringify({memberCount:r.replay.members.length,actionCount:r.replay.members.flatMap(m=>m.actions).length,maxIndependent,missing:r.coverage.filter(v=>v.status!=='discrete-equilibrium-witnesses').length,after:after.report.replay.unproven.length}));
+});
