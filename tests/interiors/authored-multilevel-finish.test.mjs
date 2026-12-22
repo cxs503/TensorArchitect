@@ -33,3 +33,32 @@ for(const [dx,dy,top,depth] of [[10,0,2.7,4],[0,7,2.8,5]]){
   console.log(JSON.stringify({dx,dy,depth,base:r.selectedScopeTotal,changed:next.selectedScopeTotal,missing:partial.knownSubtotal,lines:r.lines.length}));
  });
 }
+
+// Four rooms, two door-connected pairs and two solid cross-pair partitions.
+// Same physical host is measured once per opposite face, never once per pair.
+for(const [depth,angle,top] of [[4,0,2.7],[5,37,2.8]]){
+ test(`opposite full solid cross-pair wall faces: depth ${depth}, rotation ${angle}`,async()=>{
+  const p=JSON.parse(fs.readFileSync(new URL('./fixtures/authored-room-finish/orthogonal.json',import.meta.url),'utf8')),a=p.bim.authoring;
+  for(const n of a.nodes)if(n.y>7)n.y+=depth-4;
+  for(const r of a.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
+  for(const k of ['nodes','walls','openings','rooms']){
+   const copy=a[k].map(v=>{const x=structuredClone(v);for(const key of ['id','startNodeId','endNodeId','wallId'])if(x[key])x[key]='OTHER-'+x[key];if(k==='nodes')x.y+=depth+.2;if(k==='rooms')x.profile=x.profile.map(([x,y])=>[x,y+depth+.2]);return x;});a[k].push(...copy);
+  }
+  for(const i of [0,1]){a.walls.find(w=>w.id===`R${i}-W2`).kind='internal';a.walls=a.walls.filter(w=>w.id!==`OTHER-R${i}-W0`);}
+  const theta=angle*Math.PI/180,rot=([x,y])=>{x-=7;y-=5;return [7+x*Math.cos(theta)-y*Math.sin(theta),5+x*Math.sin(theta)+y*Math.cos(theta)];};
+  for(const n of a.nodes)[n.x,n.y]=rot([n.x,n.y]);for(const r of a.rooms)r.profile=r.profile.map(rot);
+  const sha=await hashJSON(p),pairs=[];
+  for(const prefix of ['','OTHER-']){const rooms=[];for(const i of [0,1]){const o={expectedProjectSHA256:sha,expectedRevision:p.revision,spaceId:prefix+'R'+i,selectionSource:source},b=await review(p,o);assert.equal(b.geometricCoverageComplete,true,JSON.stringify(b.issues));rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId===prefix+'SHARED'?[{openingId:prefix+'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}pairs.push({openingId:prefix+'SHARED-D',rooms});}
+  const o={expectedProjectSHA256:sha,expectedRevision:p.revision,pairs},original=JSON.stringify(p),r=await measureIndependent(p,o);
+  const perimeter=4*(4+depth),sk=(perimeter-2*1.2)*.1,expected=t=>8*depth*90+(perimeter*t-2*2.1*1.2-sk)*10+sk*20+.2*(4.2+1.2)*30;
+  near(r.selectedScopeTotal,2*expected(2.5));assert.equal(r.lines.length,56);assert.equal(r.wholeProjectBudget,null);
+  for(const id of ['R0-W2','R1-W2']){const rows=r.lines.filter(l=>l.wallId===id&&l.role==='wall');assert.equal(rows.length,2);assert.deepEqual(new Set(rows.map(l=>l.side)),new Set(['left','right']));near(rows.reduce((v,l)=>v+l.areaM2,0),2*4*(2.5-.1));}
+  const changed=structuredClone(o);changed.pairs[1].rooms.forEach(x=>x.ceiling.offsetM=top);const next=await measureIndependent(p,changed);near(next.selectedScopeTotal,expected(2.5)+expected(top));assert.deepEqual(next.results[0],r.results[0]);
+  const missing=structuredClone(changed);missing.pairs[1].rooms[0].selections.find(s=>s.wallId==='R0-W2').rates.wall=null;const partial=await measureIndependent(p,missing);assert.equal(partial.selectedScopeTotal,null);near(partial.knownSubtotal,next.knownSubtotal-4*(top-.1)*10);
+  const conflict=structuredClone(o),s=conflict.pairs[1].rooms[0].selections.find(s=>s.wallId==='R0-W2');s.side=conflict.pairs[0].rooms[0].selections.find(s=>s.wallId==='R0-W2').side;await assert.rejects(measureIndependent(p,conflict),/cross-pair wall host/);
+  const opened=structuredClone(p);opened.bim.authoring.openings.push({...opened.bim.authoring.openings[0],id:'CROSS-DOOR',wallId:'R0-W2'});const oo=structuredClone(o);oo.expectedProjectSHA256=await hashJSON(opened);for(const pair of oo.pairs)for(const room of pair.rooms)room.expectedProjectSHA256=oo.expectedProjectSHA256;await assert.rejects(measureIndependent(opened,oo),/cross-pair wall host/);
+  const extended=structuredClone(p),node=extended.bim.authoring.nodes.find(n=>n.id==='R0-W2-N0');node.x+=.1*Math.cos(theta);node.y+=.1*Math.sin(theta);const eo=structuredClone(o);eo.expectedProjectSHA256=await hashJSON(extended);for(const pair of eo.pairs)for(const room of pair.rooms)room.expectedProjectSHA256=eo.expectedProjectSHA256;await assert.rejects(measureIndependent(extended,eo),/cross-pair wall host requires full opposite-face coverage/);
+  const stale=structuredClone(p);stale.revision++;await assert.rejects(measureIndependent(stale,o),/stale/);await assert.rejects(measure(p,o),/one selected room pair per level/);assert.equal(JSON.stringify(p),original);
+  console.log(JSON.stringify({depth,angle,top,before:r.selectedScopeTotal,after:next.selectedScopeTotal,partial:partial.knownSubtotal,rows:r.lines.length}));
+ });
+}
