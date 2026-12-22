@@ -7,7 +7,7 @@ import {createBuildingProject,buildingProjectKey} from '../dist/core/building-pr
 import {openBuildingLibrary} from '../dist/core/building-library.js';
 import {openPlatformProjectLibrary} from '../dist/core/platform-project.js';
 import {createDesignArchive, readBCFArchive} from '../dist/core/bim-exchange.js';
-import {createProductionController,createProductionProjectStore,attachProductionProjectModel,exportCurrentProjectProduction} from '../dist/design-production-ui.js';
+import {createProductionController,createProductionProjectStore,attachProductionProjectModel,rebindCurrentProductionModel,exportCurrentProjectProduction} from '../dist/design-production-ui.js';
 import {captureProductionBaseline,validateProductionBaseline,assertProductionBaselineCurrent,createProductionDeliveryIndex,productionDeliveryIndexHTML} from '../dist/core/project-delivery/production-baseline.js';
 
 import {receiveStageDelivery} from '../dist/core/project-delivery/stage-receipt.js';
@@ -140,10 +140,25 @@ test('edits while final project snapshots are being checked never release the fo
 });
 
 test('explicitly rebinding and recalculating delivers the new source while retaining previous library versions',async t=>{
- const f=await fixture(t),changed=structuredClone(f.model.project);changed.name+=' 修订后';const next=await f.building.save(f.model.id,changed,{expectedRevision:1});
- f.controller.edit(w=>Object.assign(w,attachProductionProjectModel(w,next,{projectId:f.project.id})));f.controller.rebind();await f.controller.run(options);
- const packet=await f.export();assert.equal(packet.projectBaseline.model.revision,2);assert.equal(packet.projectBaseline.model.sha256,next.sha256);assert.equal(packet.report.tasks[0].status,'calculated');
+ const f=await fixture(t),changed=structuredClone(f.model.project);changed.name+=' 修订后';
+ // Saving a library document increments its storage revision, not its engineering revision.
+ const conflict=await f.building.save(f.model.id,changed,{expectedRevision:1});
+ assert.equal(conflict.revision,2);assert.equal(conflict.project.revision,f.model.project.revision);
+ const args={readSelection:()=>({projectId:f.project.id,buildingDocumentId:f.model.id}),loadProjectModel:()=>f.building.get(f.model.id)};
+ const prior=f.controller.state(),session=f.controller.session();
+ for(const taskIds of [null,['pump']]){
+  await assert.rejects(rebindCurrentProductionModel(f.controller,{...args,taskIds}),/同一模型修订内容冲突/);
+  assert.deepEqual(f.controller.session(),session);assert.deepEqual(f.controller.state(),prior);
+ }
+ // The actual building editor advances engineering revision for an ordinary design/name edit.
+ changed.revision=f.model.project.revision+1;
+ const next=await f.building.save(f.model.id,changed,{expectedRevision:2});
+ assert.equal(next.project.revision,changed.revision);assert.equal(next.revision,3);
+ const rebound=await rebindCurrentProductionModel(f.controller,args);assert.equal(rebound.discarded,false);
+ await f.controller.run(options);
+ const packet=await f.export();assert.equal(packet.projectBaseline.model.revision,3);assert.equal(packet.projectBaseline.model.sha256,next.sha256);assert.equal(packet.report.tasks[0].status,'calculated');
  assert.equal((await f.building.getRevision(f.model.id,1)).project.name,f.model.project.name);
+ assert.equal((await f.building.getRevision(f.model.id,2)).sha256,conflict.sha256);
 });
 
 test('legacy independent exports are unchanged; bound independent work records that no BIM is included',async t=>{
