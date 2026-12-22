@@ -340,3 +340,21 @@ test('concurrent first reviewed model commits have one winner; late history fail
 });
 
 import './project-platform/delivery-review.test.mjs';
+
+import {projectResumeAction} from '../dist/project-shell.js';
+test('project overview resumes the selected engineering stage without borrowing unrelated records',()=>{
+  const p={id:'test',stage:'S0',aliases:[]};
+  const saved=[{projectId:'other',kind:'production',revision:9}];
+  const next=(patch={},model=null)=>projectResumeAction({...p,...patch},saved,model);
+  assert.equal(next().href,'./project-intake.html');
+  assert.equal(next({aliases:[{scope:'local',kind:'intake'}]}).href,'./bim.html');
+  assert.equal(next({aliases:[{scope:'remote',kind:'intake'}]}).href,'./project-intake.html');
+  const models=['a','b'].map(id=>({id,kind:'building',scope:'local'}));
+  assert.equal(next({aliases:models}).href,'#platform-model-picker');
+  assert.equal(next({aliases:models},'a').href,'./design-production.html');
+  saved.push({projectId:p.id,kind:'production',revision:3});
+  assert.match(next().label,/修订 3/);
+  assert.equal(next({stage:'S1',aliases:models},'a').href,'./bim.html');
+  assert.equal(next({stage:'S4'}).href,'./design-production.html#production-review');
+  assert.equal(next({stage:'S5'}).href,'./design-production.html#production-delivery');
+});

@@ -28,6 +28,22 @@ export function contextualWorkbenchLink(href, project, base) {
 }
 export const currentProjectArea = workspaceArea;
 
+/** Suggest an entry point only. A saved workspace or a chosen stage never certifies its contents. */
+export function projectResumeAction(project, workspaces, modelId) {
+  const saved = kind => workspaces.find(w=>w.kind===kind && w.projectId===project.id);
+  const local = kind => project.aliases.filter(a=>a.kind===kind && a.scope==='local');
+  const production = saved('production');
+  if (project.stage==='S5') return {href:'./design-production.html#production-delivery', label:'对比变更前后成果'};
+  if (project.stage==='S4') return {href:'./design-production.html#production-review', label:'核对专业校审意见'};
+  if (project.stage==='S1' && modelId) return {href:'./bim.html', label:'继续编辑方案'};
+  if (production) return {href:'./design-production.html', label:'继续专业任务 · 修订 '+production.revision};
+  if (modelId) return {href:'./design-production.html', label:'从当前模型安排专业任务'};
+  if (local('building').length>1) return {href:'#platform-model-picker', label:'选择本次模型'};
+  if (project.stage==='S1' || local('intake').length || saved('intake')) return {href:'./bim.html', label:'建立或关联模型'};
+  if (['S2','S3'].includes(project.stage)) return {href:'./design-production.html', label:'填写专业条件'};
+  return {href:'./project-intake.html', label:'接收项目资料'};
+}
+
 export async function mountProjectShell(doc = document) {
   if(doc.getElementById('project-shell'))return;
   const shell=doc.createElement('header');shell.id='project-shell';shell.className='project-shell';
@@ -104,7 +120,7 @@ export async function mountProjectShell(doc = document) {
             <p>从一份设计委托开始，关联图纸与 BIM 模型，组织各专业计算、校审与交付。</p>
             <div class="project-overview-actions">
               <button type="button" data-new-project>＋ 新建项目</button>
-              <a href="./index.html#agent-commission">发起 Agent 任务 ↗</a>
+              <a href="./index.html#agent-commission">发起 Agent 任务</a>
             </div>
           </div>
           <svg viewBox="0 0 410 225" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
@@ -125,13 +141,15 @@ export async function mountProjectShell(doc = document) {
         <div class="project-card-grid">${projects.length?projects.map(p=>`
           <article class="project-card"><p>${esc(stages.find(s=>s[0]===p.stage)?.[1]??p.stage)}</p>
           <h2>${esc(p.name)}</h2><span>${esc(time(p.updatedAt))} · ${p.aliases.length} 个已关联来源</span>
-          <a data-project-explicit href="${esc(projectHref(new URL('./index.html',location.href),p,{buildingDocumentId:null}))}">继续此项目 →</a></article>`).join(''):
+          <a data-project-explicit href="${esc(projectHref(new URL('./index.html',location.href),p,{buildingDocumentId:null}))}">继续此项目</a></article>`).join(''):
           '<div class="project-empty"><p>还没有本机项目。新建项目后即可接收资料，已有的模型和原件仍可从对应工作区恢复。</p></div>'}</div>`;
       overview.querySelector('[data-new-project]').addEventListener('click',openDialog);return;
     }
     const workspaces=await library.listWorkspaces(project.id),models=project.aliases.filter(a=>a.kind==='building'&&a.scope==='local'),selected=readPlatformProjectContext().buildingDocumentId,modelId=selected?projectBuildingId(project,selected):(models.length===1?models[0].id:null);
     const areaHref=href=>projectHref(new URL(href,location.href),project,{buildingDocumentId:modelId});
-    overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">CURRENT PROJECT</p><h1 id="platform-overview-title">'+esc(project.name)+'</h1><p>'+esc(stages.find(s=>s[0]===project.stage)?.[1])+' · '+(modelId?'已关联建筑 / BIM 模型':models.length?'已关联 '+models.length+' 个模型，请在顶部选择本次模型':'尚未关联模型，可先接收资料和填写独立专业输入')+'</p></div><div class="project-overview-actions"><a class="project-primary-link" data-project-explicit href="'+esc(areaHref('./design-production.html'))+'">继续专业任务 →</a><a data-project-explicit href="'+esc(areaHref('./index.html#agent-commission'))+'">发起 Agent 任务</a></div></div>' + overviewLinks(areaHref) + '<div class="project-overview-columns"><section><h2>本项目已保存的工作</h2><ul class="project-workspace-list">'+(workspaces.length?workspaces.map(w=>'<li><strong>'+esc(kinds[w.kind]??w.kind)+'</strong><span>修订 '+w.revision+' · '+esc(time(w.updatedAt))+'</span></li>').join(''):'<li>尚未保存专业工作区。模型和原件的保存记录见各自工作区。</li>')+'</ul><p class="project-local-note">模型更新后，专业工作区会保留原输入，需明确重新绑定并重算。保存记录不代表工程校审通过。</p></section><section><h2>项目设置</h2><form id="platform-project-settings"><label>项目名称<input name="name" maxlength="200" required value="'+esc(project.name)+'"></label><label>当前阶段<select name="stage">'+stageOptions(project.stage)+'</select></label><button type="submit">保存项目设置</button></form><details class="project-identities"><summary>项目身份与关联来源</summary><p>项目 ID：<code>'+esc(project.id)+'</code></p><ul>'+project.aliases.map(a=>'<li>'+esc(kinds[a.kind]??a.kind)+' · <code>'+esc(a.id)+'</code></li>').join('')+'</ul></details></section></div>';
+    const action=projectResumeAction(project,workspaces,modelId);
+    const nextHref=action.href.startsWith('#')?action.href:areaHref(action.href);
+    overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">CURRENT PROJECT</p><h1 id="platform-overview-title">'+esc(project.name)+'</h1><p>'+esc(stages.find(s=>s[0]===project.stage)?.[1])+' · '+(modelId?'已关联建筑 / BIM 模型':models.length?'已关联 '+models.length+' 个模型，请在顶部选择本次模型':'尚未关联模型，可先接收资料和填写独立专业输入')+'</p></div><div class="project-overview-actions"><a class="project-primary-link" data-project-explicit href="'+esc(nextHref)+'">'+esc(action.label)+'</a><a data-project-explicit href="'+esc(areaHref('./index.html#agent-commission'))+'">发起 Agent 任务</a></div></div>' + overviewLinks(areaHref) + '<div class="project-overview-columns"><section><h2>本项目已保存的工作</h2><ul class="project-workspace-list">'+(workspaces.length?workspaces.map(w=>'<li><strong>'+esc(kinds[w.kind]??w.kind)+'</strong><span>修订 '+w.revision+' · '+esc(time(w.updatedAt))+'</span></li>').join(''):'<li>尚未保存专业工作区。模型和原件的保存记录见各自工作区。</li>')+'</ul><p class="project-local-note">模型更新后，专业工作区会保留原输入，需明确重新绑定并重算。保存记录不代表工程校审通过。</p></section><section><h2>项目设置</h2><form id="platform-project-settings"><label>项目名称<input name="name" maxlength="200" required value="'+esc(project.name)+'"></label><label>当前阶段<select name="stage">'+stageOptions(project.stage)+'</select></label><button type="submit">保存项目设置</button></form><details class="project-identities"><summary>项目身份与关联来源</summary><p>项目 ID：<code>'+esc(project.id)+'</code></p><ul>'+project.aliases.map(a=>'<li>'+esc(kinds[a.kind]??a.kind)+' · <code>'+esc(a.id)+'</code></li>').join('')+'</ul></details></section></div>';
     overview.querySelector('#platform-project-settings').addEventListener('submit',guarded(async event=>{
       event.preventDefault();const data=new FormData(event.currentTarget);
       const updated=await library.update(project.id,{name:String(data.get('name')).trim(),stage:String(data.get('stage'))},{expectedRevision:project.revision});
