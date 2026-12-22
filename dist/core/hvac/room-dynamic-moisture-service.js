@@ -3,6 +3,7 @@ import {buildDynamicRoomJointService} from '../energy/room-dynamic-joint-service
 import {neutralCoilDevices,selectNeutralCoilRemoval} from './room-moisture-coil-feedback.js';
 import {psychrometricState,saturationPressurePa} from './psychrometrics.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv,sha256} from '../production-data.js';
+import {assertDynamicCoilStoredFile,assertDynamicCoilStoredInventory} from './room-dynamic-coil-delivery-storage.js';
 const exact=(x,keys,label)=>{plain(x,keys,label);if(keys.some(k=>!Object.hasOwn(x,k)))throw new TypeError(label+' missing fields');};
 const basis='independent-latent-removal-zero-net-sensible-no-latent-recovery';
 const ratio=(t,rh,p,source)=>psychrometricState({temperatureC:t,relativeHumidity:rh,pressurePa:p,sources:{temperatureC:source,relativeHumidity:source,pressurePa:source}}).humidityRatio;
@@ -190,4 +191,17 @@ export async function buildPassiveDynamicRoomCoilSegmentedDelivery(period,segmen
   await onStagedFile({name,content,sha256:digest});
  });
  return {schema:'tensorarchitect.dynamic-room-coil-segmented-delivery/1',runSummary:verified,files,engineeringApproved:false,buildingEnergyVerified:false};
+}
+
+/** Receive a persisted candidate only by exact production replay and byte readback.
+ * Storage must identify one dedicated immutable snapshot, listing only CSV files.
+ * Read names are derived from replay, never from an untrusted stored manifest.
+ * Caller must separately commit against the current model/task revision atomically. */
+export async function verifyPassiveDynamicRoomCoilSegmentedDelivery(period,segments,stored,summary,manifest,storage){
+ checkJSON(manifest);const expected=structuredClone(manifest);
+ if(typeof storage?.readBytes!=='function'||typeof storage?.listNames!=='function')throw new TypeError('immutable stored delivery reader required');
+ const actual=await buildPassiveDynamicRoomCoilSegmentedDelivery(period,segments,stored,summary,f=>assertDynamicCoilStoredFile(storage,f));
+ if(await hashJSON(expected)!==await hashJSON(actual))throw new RangeError('stored delivery manifest differs');
+ await assertDynamicCoilStoredInventory(storage,actual.files);
+ return actual;
 }

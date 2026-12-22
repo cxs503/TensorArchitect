@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,readFile,readdir,unlink,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createBimDemoProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
@@ -186,6 +189,29 @@ for(const floorCount of [2,3]){
  await assert.rejects(service.buildPassiveDynamicRoomCoilSegmentedDelivery(period,inputs(),saved,{...run,completePeriodElectricKWh:0},()=>{}),/summary differs/);
  const modified=structuredClone(saved);modified[1].coil.hourly[0].condensateKg+=.1;
  await assert.rejects(service.buildPassiveDynamicRoomCoilSegmentedDelivery(period,inputs(),modified,run,()=>{}),/receipt differs/);
+
+ // Persist actual production CSVs, replay and verify the original bytes on disk.
+ const directory=await mkdtemp(join(tmpdir(),'coil-delivery-replay-'));
+ const disk={readBytes:name=>readFile(join(directory,name)),listNames:()=>readdir(directory)};
+ try{
+  for(const file of staged)await writeFile(join(directory,file.name),file.content,'utf8');
+  const receive=(manifest=delivery,request=inputs())=>service.verifyPassiveDynamicRoomCoilSegmentedDelivery(period,request,saved,run,manifest,disk);
+  assert.deepEqual(await receive(),delivery);
+  const altered=structuredClone(delivery);altered.files[0].rows++;
+  await assert.rejects(receive(altered),/manifest differs/);
+  await assert.rejects(receive(delivery,changed),/static configuration differs|receipt differs/);
+  const file=staged[0],path=join(directory,file.name),original=await readFile(path),tampered=Buffer.from(original);
+  tampered[tampered.length-3]^=1;await writeFile(path,tampered);
+  await assert.rejects(receive(),/bytes differ/);await writeFile(path,original);
+  await writeFile(join(directory,'unexpected.csv'),'extra');
+  await assert.rejects(receive(),/inventory differs/);await unlink(join(directory,'unexpected.csv'));
+  await unlink(path);await assert.rejects(receive(),{code:'ENOENT'});
+  for(const entry of partialFiles)await writeFile(join(directory,entry.name),entry.content,'utf8');
+  const receivedPartial=await service.verifyPassiveDynamicRoomCoilSegmentedDelivery(period,missing,partial,incomplete,partialDelivery,disk);
+  assert.equal(receivedPartial.runSummary.completePeriodElectricKWh,null);
+  assert.equal(receivedPartial.engineeringApproved,false);
+  console.log(JSON.stringify({persistedProductionDelivery:true,floorCount,files:staged.length,manifestRejected:true,revisionRejected:true,bytesRejected:true,extraRejected:true,missingRejected:true,partialTotal:null}));
+ }finally{await rm(directory,{recursive:true,force:true});}
  console.log(JSON.stringify({segmentedDelivery:true,floorCount,rows:totalRows,files:staged.length,combinedKWh:combined,electricError:Math.abs(combined-run.completePeriodElectricKWh),partialKnownRoomHours:partialDelivery.files.at(-1).coverage.knownRoomHours,partialTotal:null,changedRejected:true,tamperedRejected:true,summaryRejected:true}));
  console.log(JSON.stringify({multizone:true,floorCount,selectedRooms:floorCount,buildingRooms:model.spaces.length,roomHours:continuous.coil.coverage.knownRoomHours,stepSeconds:continuous.checkpoint.acceptedMaximumStepSeconds,continuousElectricKWh:continuous.coil.summary.combinedElectricKWh,segmentedElectricKWh:run.completePeriodElectricKWh,error,massResidual,electricResidual,checkpointEqual:true,missingKnownRoomHours:partial.at(-1).coil.coverage.knownRoomHours,completeStateHoursAfterMissing:incomplete.completeStateHours,changedRejected:true,staleRejected:true}));
 }
