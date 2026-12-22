@@ -1,7 +1,7 @@
 /** WP-010: execute the current prepared building and produce a candidate calculation-book package.
  * Independent vertical balance is reconstructed from the explicit request, not solver assembled loads.
  * SI, +Z upward; no formal design or approval. */
-import {hashJSON,csv} from '../production-data.js';
+import {checkJSON,hashJSON,csv} from '../production-data.js';
 import {runPreparedBimBuilding,preparedBimBuildingGapCSV} from './bim-building-model-input.js';
 const sum=a=>a.reduce((s,v)=>s+v,0);
 const fail=m=>{throw new RangeError(m);};
@@ -36,7 +36,7 @@ export async function runBimBuildingCalculationReport(raw){
  const run=await runPreparedBimBuilding(raw),s=run.result?.result??null,request=run.staticRequest;
  if(s&&(s.sourceModelSHA256!==run.projectSHA256||s.sourceRevision!==run.sourceRevision||s.modelSHA256!==request.expectedModelSHA256||await hashJSON(request.model)!==s.modelSHA256))fail('Calculation report version mismatch');
  const audit=s?verticalAudit(request.model,s):null;
- const report={
+ const candidate={
   format:'tensorarchitect-bim-building-calculation-report',schemaVersion:1,
   projectSHA256:run.projectSHA256,sourceRevision:run.sourceRevision,inputSHA256:run.inputSHA256,
   modelSHA256:s?.modelSHA256??null,status:run.status,caseId:s?.caseId??null,
@@ -45,9 +45,12 @@ export async function runBimBuildingCalculationReport(raw){
   gaps:run.gaps,frameIssues:run.frameIssues,boundaryReview:run.result?.boundaryReview??null,
   independentVerticalBalance:audit,solverExecution:s?.execution??null,
   analysisRequest:request,analysisResult:s,
-  limitations:s?.limitations??['No successful coupled solution; numerical result schedules are unavailable.'],
+  limitations:s?[...s.limitations,...run.result.limitations]:['No successful coupled solution; numerical result schedules are unavailable.'],
   wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false
  };
+ // Use the same JSON representation for in-memory and exported receipts (including -0).
+ checkJSON(candidate);
+ const report=JSON.parse(JSON.stringify(candidate));
  const prefix=[report.projectSHA256,report.sourceRevision,report.modelSHA256,report.caseId];
  const files={'calculation-report.json':JSON.stringify(report,null,2)+'\n','gaps.csv':preparedBimBuildingGapCSV(run)};
  if(s){
