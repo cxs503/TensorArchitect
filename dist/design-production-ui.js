@@ -113,7 +113,9 @@ export function attachProductionProjectModel(workspace,record,{projectId=null}={
  * and its actual saved bytes remain the ones the user asked to read. */
 export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext,taskIds=null}){
  if(typeof loadProjectModel!=='function')throw new TypeError('需要当前项目模型读取函数');
- if(taskIds!==null&&controller.state().invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ const start=controller.state();
+ if(start.invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ if(!start.workspace.project&&start.workspace.tasks.some(t=>t.projectKey!==null))throw new Error('缺少旧任务的原模型，请先恢复来源模型再重新绑定。');
  const taskSelection=taskIds===null?null:clone(taskIds);
  const ticket=controller.beginReplacement(),selected=clone(readSelection());
  const current=()=>{

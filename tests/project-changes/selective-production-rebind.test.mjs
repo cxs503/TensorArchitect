@@ -37,3 +37,32 @@ for(const [use,floors,width,depth] of [['office',2,28,18],['retail',4,36,24]]){
 
  });
 }
+
+// A lost baseline must never be replaced by a different model with coincident object IDs.
+for (const [use,floors,width,depth] of [['single-storey',1,42,20],['three-storey',3,29,17]]) {
+ test(`${use}: missing original BIM does not authorize rebind of old task`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='origin-'+use;p.revision=2;
+  const initial=normalizeBuildingProject(p),space=initial.spaces[0];
+  const old=createProductionTask('architecture.schedules',{taskId:'old',project:initial,example:true});old.spaceIds=[space.id];
+  const independent=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true});
+  const foreign=normalizeBuildingProject({...initial,id:'other-'+use,revision:3}),raw=JSON.stringify(foreign),record={id:'doc-'+use,revision:4,project:foreign,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>record};
+  const c=createProductionController();const w=createDesignProduction();w.tasks=[old,independent];c.load(w);
+  const report=(await c.run(options)).report;assert.equal(report.tasks.find(t=>t.id==='old').status,'stale');assert.equal(report.tasks.find(t=>t.id==='pump').status,'calculated');
+  const before=c.session();
+  for(const taskIds of [null,['old']]){await assert.rejects(rebindCurrentProductionModel(c,{...args,taskIds}),/原模型|来源模型/);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,report);}
+  // First-time, unbound tasks are still permitted to attach the selected model.
+  const fresh=createDesignProduction();fresh.tasks=[{...old,projectKey:null},independent];c.load(fresh);
+  await rebindCurrentProductionModel(c,{...args,taskIds:['old']});const after=(await c.run(options)).report;
+  assert.equal(c.state().workspace.tasks[0].projectKey,buildingProjectKey(foreign));assert.equal(after.tasks.find(t=>t.id==='old').status,'calculated');assert.equal(after.tasks.find(t=>t.id==='pump').resultSHA256,report.tasks.find(t=>t.id==='pump').resultSHA256);
+ });
+ test(`${use}: invalid JSON editor blocks both rebind actions without mutation`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='edit-'+use;p.revision=2;const initial=normalizeBuildingProject(p);
+  const task=createProductionTask('architecture.schedules',{taskId:'old',project:initial,example:true});const c=createProductionController();const w=createDesignProduction({project:initial});w.tasks=[task];c.load(w);
+  c.setJSON('task:old:input','{',(v,x)=>v.tasks[0].input=x);assert.equal(c.state().invalidCount,1);const before=c.session(),state=c.state();
+  const next=normalizeBuildingProject({...initial,revision:3}),raw=JSON.stringify(next),record={id:'doc-'+use,revision:4,project:next,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  let reads=0;const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>{reads++;return record;}};
+  for(const taskIds of [null,['old']]){await assert.rejects(rebindCurrentProductionModel(c,{...args,taskIds}),/JSON/);assert.deepEqual(c.session(),before);assert.equal(c.state().generation,state.generation);}
+  assert.equal(reads,0);
+ });
+}
