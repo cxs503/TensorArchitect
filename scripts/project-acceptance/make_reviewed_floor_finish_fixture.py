@@ -9,16 +9,19 @@ root=Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True)
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(name,data):
     p=root/name;p.write_text(json.dumps(data),encoding='utf-8');return p
+depths=[float(v) for v in sys.argv[2:4]] if len(sys.argv)>2 else [4.,4.]
+assert len(depths)==2 and all(3<=d<=8 for d in depths)
 project=root/'project.json'
 subprocess.run(['node','--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';const p=createBimProject({id:'PUBLIC-REVIEWED-FINISH',floorCount:2});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",str(project)],cwd=ROOT,check=True)
 base=json.loads(project.read_text());floors=[];inputs=[]
 for li,level in enumerate(base['levels']):
     prefix=f'F{li}-'; unit,angle,fmt=(6,0,'asc') if li==0 else (4,37,'bin');factor=.001 if unit==4 else 1.
     doc=ezdxf.new('R2013',units=unit);b=doc.blocks.new('ROOMS')
-    corners=[[(0,0),(4,0),(4,4),(0,4)],[(4.2,0),(8.2,0),(8.2,4),(4.2,4)]]
+    depth=depths[li]
+    corners=[[(0,0),(4,0),(4,depth),(0,depth)],[(4.2,0),(8.2,0),(8.2,depth),(4.2,depth)]]
     def line(a,c):return b.add_line(tuple(v/factor for v in a),tuple(v/factor for v in c))
     polys=[b.add_lwpolyline([(x/factor,y/factor) for x,y in c],close=True) for c in corners]
-    faces=(line((4,0),(4,4)),line((4.2,4),(4.2,0)));pairs=[]
+    faces=(line((4,0),(4,depth)),line((4.2,depth),(4.2,0)));pairs=[]
     for i,c in enumerate(corners):
         room_pairs=[]
         for j,(a,z) in enumerate(zip(c,c[1:]+c[:1])):
