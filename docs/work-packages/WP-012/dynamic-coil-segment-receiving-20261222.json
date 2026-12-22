@@ -1,0 +1,47 @@
+{
+  "schema": "tensorarchitect.independent-verification/1",
+  "date": "2026-12-22",
+  "scope": "Public synthetic selected passive room coil archive replay; no actual project data or approval",
+  "priorHead": "07cdabb14cc07e819d21f694597ed0846a719201",
+  "observedMain": "0485526b199226b5f77cbf206355cd53c10f4898",
+  "priorCI": {
+    "run": 50951278893,
+    "conclusion": "success"
+  },
+  "archive": {
+    "artifactId": 17505600506,
+    "sha256": "43e9a70c79e5dd06bb5dd49d55ceefebcb34653e1d43e71df631b4d7d5b062eb",
+    "outerAndInnerCRC": "pass"
+  },
+  "runtime": "Node v22.16.0",
+  "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+  "before": {
+    "originalScriptExit": 0,
+    "receiverRegressionExit": 1,
+    "error": "TypeError: service.verifyPassiveDynamicRoomCoilSegments is not a function"
+  },
+  "after": {
+    "exit": 0,
+    "productionBlob": "5a67fccc6368b9ef8329a2ef0d4d49faa7ee3a36",
+    "regressionBlob": "65945a5a6be5612a220d5f779ec2eeaa9a12205d",
+    "completeHours": 4,
+    "completeElectricKWh": 6.571989188603719,
+    "partialHours": 1,
+    "partialElectricKWh": null,
+    "rejected": [
+      "tampered state",
+      "reordered",
+      "missing",
+      "extra",
+      "altered summary",
+      "changed source"
+    ],
+    "planCheckExit": 0,
+    "planRenderCheckExit": 0
+  },
+  "limitations": [
+    "Original source ZIP lacks generated vendor/earcut.js; restored vendor from same verified outer archive before native execution.",
+    "Independent requested segments must be retained by caller. Replay is not a durable workspace registration or independent physical model validation.",
+    "Single selected synthetic room, passive sensible controls, no annual or engineering approval. Full exact new-head CI not executed locally."
+  ]
+}

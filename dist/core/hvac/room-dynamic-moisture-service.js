@@ -147,3 +147,22 @@ export async function runPassiveDynamicRoomCoilSegments(period,segments,onSegmen
  const periodComplete=!blocked&&cursor===end&&count>0;
  return {schema:'tensorarchitect.dynamic-room-coil-segmented-run/1',period:{...period},completedThroughUTC:new Date(cursor).toISOString(),requestedHours:(end-start)/3600000,completeStateHours:(cursor-start)/3600000,segmentsEmitted:count,stateComplete:periodComplete,blocked,knownElectricSegments,completeSegmentElectricSubtotalKWh:knownElectricSegments?knownSegmentElectricKWh:null,completePeriodElectricKWh:periodComplete&&knownElectricSegments===count?knownSegmentElectricKWh:null,engineeringApproved:false,buildingEnergyVerified:false};
 }
+
+/** Review persisted candidate results against the original bounded request.
+ * Replay the production solver; never accept caller-provided continuation states.
+ * A valid incomplete run remains incomplete. Not an engineering approval. */
+export async function verifyPassiveDynamicRoomCoilSegments(period,segments,stored,summary){
+ checkJSON(summary);const expected=structuredClone(summary);
+ if(!stored||!(typeof stored[Symbol.iterator]==='function'||typeof stored[Symbol.asyncIterator]==='function'))throw new TypeError('ordered stored segment iterable required');
+ const iterator=typeof stored[Symbol.asyncIterator]==='function'?stored[Symbol.asyncIterator]():stored[Symbol.iterator]();
+ try{
+  const actual=await runPassiveDynamicRoomCoilSegments(period,segments,async (r,i)=>{
+   const entry=await iterator.next();if(entry.done)throw new RangeError('missing stored segment '+i);
+   checkJSON(entry.value);
+   if(await hashJSON(entry.value)!==await hashJSON(r))throw new RangeError('stored segment receipt differs '+i);
+  });
+  if(!(await iterator.next()).done)throw new RangeError('extra stored segment');
+  if(await hashJSON(actual)!==await hashJSON(expected))throw new RangeError('stored run summary differs');
+  return actual;
+ }finally{if(typeof iterator.return==='function')await iterator.return();}
+}

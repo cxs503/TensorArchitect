@@ -94,3 +94,24 @@ const unknownEnergy=(a,b)=>{const x=fixture(a,b);x.devices[0].reheatEfficiency=n
 const unknownRun=await service.runPassiveDynamicRoomCoilSegments(period,[unknownEnergy(0,2),unknownEnergy(2,4)],noop);assert.equal(unknownRun.stateComplete,true);assert.equal(unknownRun.completePeriodElectricKWh,null);
 console.log(JSON.stringify({activeRejected:true,changedRevisionRejected:true,unknownRun}));
 }
+
+// Receiving replays original requested inputs, not the initial states claimed by the archive.
+{
+ const period={start:at(0),end:at(4)},make=()=>[fixture(0,1),fixture(1,4)],saved=[];
+ const result=await service.runPassiveDynamicRoomCoilSegments(period,make(),r=>saved.push(r));
+ const verify=(records=saved,summary=result,inputs=make())=>service.verifyPassiveDynamicRoomCoilSegments(period,inputs,records,summary);
+ assert.deepEqual(await verify(),result);
+ const bad=structuredClone(saved);bad[1].input.moistureInput.rooms[0].initialHumidityRatio+=.001;
+ await assert.rejects(verify(bad),/receipt differs/);
+ await assert.rejects(verify([saved[1],saved[0]]),/receipt differs/);
+ await assert.rejects(verify(saved.slice(0,1)),/missing stored segment/);
+ await assert.rejects(verify([...saved,saved[1]]),/extra stored segment/);
+ await assert.rejects(verify(saved,{...result,completePeriodElectricKWh:0}),/summary differs/);
+ const changed=make();changed[0].moistureInput.rooms[0].schedule[0].generationKgH+=.01;
+ await assert.rejects(verify(saved,result,changed),/receipt differs/);
+ const unknown=make();unknown[1].moistureInput.weather[0].relativeHumidity=null;
+ const partial=[];const partialResult=await service.runPassiveDynamicRoomCoilSegments(period,unknown,r=>partial.push(r));
+ assert.equal(partialResult.completePeriodElectricKWh,null);
+ assert.deepEqual(await verify(partial,partialResult,unknown),partialResult);
+ console.log(JSON.stringify({receiver:true,completeHours:result.completeStateHours,completeElectricKWh:result.completePeriodElectricKWh,partialHours:partialResult.completeStateHours,partialElectricKWh:null,rejected:['tampered state','reordered','missing','extra','altered summary','changed source']}));
+}
