@@ -1,0 +1,14 @@
+# Native profile scope at the finish and quantity gate
+
+Base: af5e01772175c92bef6433a75d51085dbf2b9b3c. Issue #54. WP-015/016; REQ-021/023/024/027/029; SCN-003/004/006/009. Generic professional consumer only; no project defaults, shared registry change, merge or deployment.
+
+Input: the existing native metering review/1, source SHA-256, room/level/frame IDs and explicit inner/return convention, with profileScopeDiagnostics from the native reader. Coordinates and areas remain m and m². Output: before/after.metering.profileScope inside the existing window-finish revision output, including source records and text evidence. Existing physical boundary and budget confirmations still apply. Missing scope, open or foreign source, unresolved nesting, competing selected scope or broken reciprocal nesting links block confirmation, not independently computed candidate arithmetic. A selected candidate scope is not approval, not proof of source authenticity, and cannot bypass the independent review or quantity gate. Integration should carry this receipt through the existing workspace and delivery export without treating candidate-evidence-complete as professional acceptance.
+
+Actual validation in recovered public validation artifact 17494633442 (#596): source ZIP and vendor ZIP CRC verified, owned source blobs checked against exact base. Node v22.16.0. Prior source fails the new scope test (missing profileScope, exit 1); proposed source passes the following:
+- node --test tests/interiors/window-finish-revision.test.mjs : 29/29
+- node --test tests/interiors/*.test.mjs tests/cost/*.test.mjs : 211/211
+- python -m unittest discover -s tests/project-acceptance -p test_dxf_window_finish_native_replay.py -v : 1/1 actual raw native CAD-to-finish chain, both revision receipts checked
+- python -m unittest discover -s tests/project-acceptance -p test_dxf_native_profile_scope.py -v : 1/1 independent native scope geometry fixture
+- npm run plan:check and npm run plan:render -- --check : passed locally (not PR-specific CI)
+
+Seven explicit interface variants exercise complete/missing/incomplete/open/foreign/competing/broken-link scope; these are not seven actual CAD files. Existing raw source tests cover different synthetic arrangements; only one full end-to-end native-to-finish workflow is exercised here, not multiple independent complete building projects. Independent actual rotated/scaled native source replay (31 degrees/1x and -53 degrees/1.4x) still returned unsupported room boundary evidence; isolated downstream oblique prototype was reverted. No oblique native pipeline support is claimed. Current runtime lacks IfcOpenShell. No target-client DWG/IFC edit/reopen, fonts, print, real project technical review or professional sign-off. Prior historical missing archive not recovered in this run. Exact full main/PR CI and shared workbench registration remain integration responsibilities.

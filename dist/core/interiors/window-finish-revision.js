@@ -245,6 +245,40 @@ function pairedMeteringProfiles(m,d){
     differenceReceiptConsistent:consistent,recomputedDifference,geometricDifference:g??null,candidateOnly:true,quantityEligible:false};
 }
 
+// Consume the existing native scope receipt rather than losing the provenance
+// at the finish/budget boundary. Legacy or incomplete diagnostics cannot confirm
+// quantities; candidate geometry and independent arithmetic remain available.
+function meteringProfileScope(m,d){
+  const diagnostic=m.profileScopeDiagnostics;
+  const unresolved=(reason,records=[],texts=[])=>({state:'unresolved',reason,records,texts,candidateOnly:true,quantityEligible:false});
+  if(!diagnostic)return unresolved('missing native profile scope diagnostics');
+  const records=diagnostic.records;
+  if(diagnostic.candidateOnly!==true||diagnostic.quantityEligible!==false||diagnostic.engineeringApproved!==false||!records||typeof records!=='object'||Array.isArray(records))return unresolved('invalid native profile scope diagnostics');
+  const selected=[d.innerHandle,d.returnHandle],related=new Set(selected);
+  const handles=a=>Array.isArray(a)&&a.every(h=>typeof h==='string'&&h.trim())&&new Set(a).size===a.length;
+  const sameHandles=(a,b)=>handles(a)&&handles(b)&&same([...a].sort(),[...b].sort());
+  for(const h of selected){
+    const r=records[h];
+    if(!r||!handles(r.containingProfileHandles)||!handles(r.containedProfileHandles))return unresolved('missing native profile scope lineage');
+    for(const k of [...r.containingProfileHandles,...r.containedProfileHandles])related.add(k);
+  }
+  const evidence=[...related].map(h=>records[h]).filter(Boolean);
+  const textIds=new Set(evidence.flatMap(r=>[...(handles(r.interiorTextHandles)?r.interiorTextHandles:[]),...(handles(r.boundaryTextHandles)?r.boundaryTextHandles:[])]));
+  const texts=[...textIds].sort().filter(h=>m.texts?.[h]).map(h=>({handle:h,text:m.texts[h].text,questionMark:m.texts[h].questionMark}));
+  const reject=reason=>unresolved(reason,evidence,texts);
+  if(diagnostic.state!=='candidate-only'||diagnostic.nestingComplete!==true)return reject('native profile nesting unresolved');
+  for(const h of selected){
+    const r=records[h],ring=m.rings[h];
+    if(!ring||r.sourceHandle!==h||typeof r.sourceOwnerHandle!=='string'||!r.sourceOwnerHandle.trim()||!same(r.handlePath,[h])||r.sourceScope!=='direct-modelspace'||r.blockNestingDepth!==0||r.sourceClosed!==true||r.candidateOnly!==true||r.quantityEligible!==false||r.engineeringApproved!==false||!near(r.areaM2,ring.areaM2)||r.layer!==ring.layer||!sameHandles(r.interiorTextHandles,ring.interiorTextHandles)||!sameHandles(r.boundaryTextHandles,ring.boundaryTextHandles)||!sameHandles(r.selectedTextHandles,m.selectedTextHandles.filter(k=>ring.interiorTextHandles.includes(k))))return reject('native profile scope disagrees with selected ring');
+    for(const [field,reverse] of [['containingProfileHandles','containedProfileHandles'],['containedProfileHandles','containingProfileHandles']]){
+      if(r[field].some(k=>k===h||records[k]?.sourceHandle!==k||!handles(records[k]?.[reverse])||!records[k][reverse].includes(h)))return reject('native profile scope nesting lineage mismatch');
+    }
+    if(r.scopeClass!=='selected-label-outline-candidate'||r.selectedTextHandles.length!==1||r.interiorTextHandles.length!==1||r.boundaryTextHandles.length!==0)return reject('selected native profile scope ambiguous');
+  }
+  if(texts.length!==textIds.size||texts.some(t=>typeof t.text!=='string'||typeof t.questionMark!=='boolean'))return reject('missing native profile scope label evidence');
+  return {state:'candidate-evidence-complete',records:evidence,texts,candidateOnly:true,quantityEligible:false};
+}
+
 async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   if(entry===undefined||entry===null)return {state:'missing',confirmationBlocked:true,reasons:['missing native metering receipt']};
   plain(entry,['review','expectedSHA256','roomId','levelId','frameId','convention','selectionSource','physicalBoundary'],'metering basis');
@@ -260,6 +294,8 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
   const texts=m.selectedTextHandles.map(h=>{const t=m.texts?.[h];need(t&&typeof t.text==='string'&&typeof t.questionMark==='boolean','missing selected text evidence');return {handle:h,text:t.text,questionMark:t.questionMark};});
   const reasons=[];
   const profilePair=pairedMeteringProfiles(m,d);
+  const profileScope=meteringProfileScope(m,d);
+  if(profileScope.state!=='candidate-evidence-complete')reasons.push(profileScope.reason);
   if(profilePair.state==='missing-or-conflicting')reasons.push('missing or conflicting paired metering geometry');
   if(profilePair.state==='distinct-unresolved')reasons.push('distinct metering profiles require boundary-role confirmation');
   if(texts.some(t=>t.questionMark||/[?？]/.test(t.text)))reasons.push('question-mark text');
@@ -328,7 +364,7 @@ async function meteringBasis(entry,w,side,room,authoredRoom,offset,host){
       netMinusNativeM2:room.areaM2-side.netAreaM2,candidateOnly:true,quantityEligible:false};
     reasons.push('distinct native window and authored net area profiles require boundary-role confirmation');
   }
-  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,profilePair,roleLengthsM,physicalBoundary,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
+  return {state:reasons.length?'unresolved':'candidate-evidence-complete',confirmationBlocked:reasons.length>0,reasons,reviewSHA256:entry.expectedSHA256,sourceSHA256:m.sourceSHA256,levelId:entry.levelId,frameId:entry.frameId,roomId:entry.roomId,convention:entry.convention,selectionSource:entry.selectionSource,profileHandle,profileMatched,profilePair,profileScope,roleLengthsM,physicalBoundary,areaM2:ring.areaM2,perimeterM:ring.perimeterM,coveredM:coverage?.coveredM??null,uncoveredM:coverage?.uncoveredM??null,texts,competingTextHandles:d.competingTextHandles,geometricDifference:d.geometricDifference??null,...(distinctAreaBasis?{distinctAreaBasis}:{}),candidateOnly:true,quantityEligible:false};
 }
 
 /** Separate candidate estimates from a caller-verified, exact-version evidence
