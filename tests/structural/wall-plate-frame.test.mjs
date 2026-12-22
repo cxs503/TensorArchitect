@@ -2167,3 +2167,47 @@ test('BIM wall preparation feeds all walls on a resized reversed-axis fixed-base
  near(reaction,19750,1e-8);assert.deepEqual(areas,[7.5,9]);assert.ok(residual<=1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.engineeringApproved,false);
  console.log('Prepared resized walls coupled result',JSON.stringify({reaction,areas,residual}));
 });
+
+
+test('BIM slab preparation reconstructs both floor meshes and re-solves a revised opening',async()=>{
+ const {prepareBimPlateModel}=await import('../../dist/core/structural/bim-plate-model-input.js');
+ const q=await boundFrameFootingFixture(),m=q.staticRequest.model,old=await runBimBoundFrameFootings(q),original=structuredClone(q);
+ const build=async(p,upper)=>{
+  const grid=upper?[0,.25,.75,1]:[0,1],v=p.model,conditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),loads=[];
+  for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!upper||i!==1||j!==1)loads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});
+  const input={project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:p.objectId,gridX:grid,gridY:grid,EPa:v.EPa,nu:v.nu,shearCorrection:v.shearCorrection,foundationModulusNPerM3:v.foundationModulusNPerM3,sources:v.sources,nodeConditions:conditions,cellLoads:loads};
+  return {input,result:await prepareBimPlateModel(input)};
+ };
+ const a=await build(m.plates[0],false),b=await build(m.plates[1],true);assert.deepEqual(q,original);near(a.result.areaM2,4);near(b.result.areaM2,3);
+ m.plates[0].model=a.result.model;m.plates[0].connections=['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src}));m.plates[1].model=b.result.model;
+ await rebindPlateFixture(q);const baseline=await runBimBoundFrameFootings(q);near(baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);
+ for(const n of old.result.frameNodes){const v=baseline.result.frameNodes.find(v=>v.id===n.id);assert.ok(Math.max(...v.displacement.map((x,i)=>Math.abs(x-n.displacement[i])))<1e-10);}
+ const saved=structuredClone(q);q.project.bim.elements.find(e=>e.id===m.plates[1].objectId).geometry.holes[0]=[[.5,.5],[.5,1.5],[1,1.5],[1,.5]];q.project.revision++;await rebindPlateFixture(q);
+ await assert.rejects(()=>prepareBimPlateModel({...b.input,project:q.project}),/Stale/);await assert.rejects(()=>runBimBoundFrameFootings(q));
+ const changed={...b.input,project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,gridX:[0,.25,.5,1]};
+ const updated=await prepareBimPlateModel(changed);near(updated.areaM2,3.5);m.plates[1].model=updated.model;await rebindPlateFixture(q);const r=await runBimBoundFrameFootings(q);
+ const reaction=r.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,11500,1e-8);assert.ok(residual<=1e-8);assert.notEqual(updated.modelSHA256,b.result.modelSHA256);assert.equal(updated.physicalConnectionVerified,false);assert.equal(r.engineeringApproved,false);assert.deepEqual(saved.project,original.project);
+ for(const bad of [{...changed,nodeConditions:[]},{...changed,cellLoads:[]},{...changed,gridX:[0,.3,.5,1]}])await assert.rejects(()=>prepareBimPlateModel(bad));
+ console.log('BIM slab preparation',JSON.stringify({areas:[a.result.areaM2,b.result.areaM2,updated.areaM2],reaction,residual,oldModel:b.result.modelSHA256,newModel:updated.modelSHA256}));
+});
+
+test('BIM slab preparation supports a resized rectangular plan with explicit fixed-base restraints',async()=>{
+ const {prepareBimPlateModel}=await import('../../dist/core/structural/bim-plate-model-input.js');
+ const q=await boundFrameFootingFixture(),m=q.staticRequest.model,b=q.project.buildings[0],sx=1.5,sy=2;
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*sx;n.position[1]=b.y+(n.position[1]-b.y)*sy;}
+ const local=p=>{p[0]*=sx;p[1]*=sy;};
+ for(const e of q.project.bim.elements){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'&&m.plates.some(p=>p.objectId===e.id)){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const w of m.walls){w.model.originM[0]=b.x+(w.model.originM[0]-b.x)*sx;w.model.originM[1]=b.y+(w.model.originM[1]-b.y)*sy;w.model.lengthM*=sx;}
+ m.footings=[];q.footingSources=[];q.project.revision++;await rebindPlateFixture(q);
+ for(let k=0;k<m.plates.length;k++){
+  const p=m.plates[k],v=p.model,grid=k?[0,.25,.75,1]:[0,1],nodeConditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),cellLoads=[];
+  for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!k||i!==1||j!==1)cellLoads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});
+  const r=await prepareBimPlateModel({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:p.objectId,gridX:grid,gridY:grid,EPa:v.EPa,nu:v.nu,shearCorrection:v.shearCorrection,foundationModulusNPerM3:v.foundationModulusNPerM3,sources:v.sources,nodeConditions,cellLoads});
+  near(r.areaM2,k?9:12);p.model=r.model;p.elevationM=r.elevationM;
+  if(!k)p.connections=['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src}));
+ }
+ await rebindPlateFixture(q);const r=await runBimBoundFrameFootings(q),reaction=r.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,25000,1e-8);assert.ok(residual<=1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.engineeringApproved,false);
+ console.log('BIM slab preparation resized',JSON.stringify({areas:r.plateBindings.map(v=>v.areaM2),reaction,residual}));
+});
