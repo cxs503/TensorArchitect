@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenario": "SCN-009",
+  "scope": "Independent public synthetic multi-storey selected space subsets; coupled sensible conductance, independent room moisture and dedicated equipment; not annual, not active thermostat, not whole building or professional acceptance.",
+  "baseline": "95ef209de78c2a8cf0e42a2f73b0ad6eb994c8f6",
+  "main": "0485526b199226b5f77cbf206355cd53c10f4898",
+  "productionBlob": "5a67fccc6368b9ef8329a2ef0d4d49faa7ee3a36",
+  "testBlob": "8b135369147c613cc0d6d8019001df841d3c68c4",
+  "runtime": "Node v22.16.0",
+  "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+  "exitCode": 0,
+  "recovery": {
+    "artifact": 17505600506,
+    "sha256": "43e9a70c79e5dd06bb5dd49d55ceefebcb34653e1d43e71df631b4d7d5b062eb",
+    "outerAndSourceZipCRC": "pass",
+    "restoredExactProductionAndPriorScriptBlobs": true,
+    "initialLocalDependencyFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored vendor modules from same verified artifact; reran successfully",
+    "notFullCurrentCheckout": true
+  },
+  "periodHours": 6,
+  "segmentsHours": [
+    2,
+    4
+  ],
+  "units": {
+    "temperature": "C",
+    "humidityRatio": "kg/kg dry air",
+    "electricity": "kWh",
+    "massResidual": "kg",
+    "conductance": "W/K"
+  },
+  "couplingWPerK": 25,
+  "results": [
+    {
+      "floorCount": 2,
+      "selectedRooms": 2,
+      "buildingRooms": 22,
+      "roomHours": 12,
+      "stepSeconds": 1800,
+      "continuousElectricKWh": 18.772071256256744,
+      "segmentedElectricKWh": 18.772071256256748,
+      "error": 3.552713678800501e-15,
+      "massResidual": 1.6653345369377348e-16,
+      "electricResidual": 7.105427357601002e-15,
+      "checkpointEqual": true,
+      "missingKnownRoomHours": 4,
+      "completeStateHoursAfterMissing": 2,
+      "changedRejected": true,
+      "staleRejected": true
+    },
+    {
+      "floorCount": 3,
+      "selectedRooms": 3,
+      "buildingRooms": 33,
+      "roomHours": 18,
+      "stepSeconds": 1800,
+      "continuousElectricKWh": 28.294759305078085,
+      "segmentedElectricKWh": 28.29475930507808,
+      "error": 3.552713678800501e-15,
+      "massResidual": 2.220446049250313e-16,
+      "electricResidual": 0,
+      "checkpointEqual": true,
+      "missingKnownRoomHours": 8,
+      "completeStateHoursAfterMissing": 2,
+      "changedRejected": true,
+      "staleRejected": true
+    }
+  ],
+  "checks": [
+    "continuous solver vs segmented solver exact final checkpoint",
+    "independent arithmetic recomputation of water balance using prescribed mass and hourly ledger",
+    "independent sum of unit, reheat, auxiliary electric components plus sensible electric subtotal",
+    "replay saved complete run; reject changed conductance, stale receipt after missing generation; other rooms retain results in partial segment but complete-period total remains null"
+  ],
+  "priorCI": {
+    "run": 50959391831,
+    "job": 157317979680,
+    "failed": "stale base af5e017 caused integration paths to be included in planning diff; no production change to bypass gate",
+    "refreshedHead": "95ef209de78c2a8cf0e42a2f73b0ad6eb994c8f6",
+    "refreshedRun": 50966854386,
+    "planning": "success at inspection"
+  },
+  "remaining": [
+    "register existing regression and tool in shared workbench under integration owner",
+    "active thermostat warm-start state and mixed refinement policy",
+    "full annual complete building systems and editable delivery",
+    "actual private project validation and sign-off"
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
