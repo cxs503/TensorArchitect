@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-010 REQ-013/014 SCN-003/008; public synthetic only",
+  "main": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "previousDraftHead": "996303ca3f175df66c48bc158211dd6080171265",
+  "testedSourceAndRegressionHead": "741532bd92b22713f8f6abe1927a970a097ee273",
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "command": "node --test --test-name-pattern='BIM slab preparation' tests/structural/wall-plate-frame.test.mjs",
+    "initial": "0/1, ERR_MODULE_NOT_FOUND for new preparation API, before second case was added",
+    "after": "2/2 passed",
+    "planCheck": "passed in restored historical checkout",
+    "planRenderCheck": "passed in restored historical checkout",
+    "exactFullCI": "not run locally"
+  },
+  "restoredSource": {
+    "main": "31e8e8654c6ba0d8bdf18d47fe2e158931d8fe75",
+    "artifactId": 17521615145,
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "matchedKeyDependencyBlobs": 8,
+    "limitations": "Not an exact whole current checkout. New tests exercised runBimBoundFrameFootings and the same eight key source blobs, not the separate latest wall geometry wrapper. Existing #619 wall test delta was not replayed locally this run."
+  },
+  "results": [
+    {
+      "case": "Two-storey synthetic square plan, explicit Winkler support",
+      "netAreasM2": [
+        4,
+        3
+      ],
+      "revisedUpperNetAreaM2": 3.5,
+      "independentInitialReactionN": 11000,
+      "independentRevisedReactionN": 11500,
+      "computedRevisedReactionN": 11500.000000000151,
+      "maxNormalizedResidual": 8.500350141472182e-15,
+      "oldModelSHA256": "34ec7f9615e1544e8f17cfc9d3c5742762a92da565bab91537988accc05e728f",
+      "newModelSHA256": "fd2871efea696760795634c306fa01d2646648e2ba0d0d3f8f6fb25636daa91e",
+      "frameDisplacementDifferenceFromSuppliedMeshBoundM": 1e-10
+    },
+    {
+      "case": "Same synthetic family resized non-square plan (1.5x,2x), explicit fixed-base restraints",
+      "netAreasM2": [
+        12,
+        9
+      ],
+      "independentReactionN": 25000,
+      "computedReactionN": 24999.99999999959,
+      "maxNormalizedResidual": 6.260831063775633e-14,
+      "unrepresentedFoundations": 4
+    }
+  ],
+  "negativeCases": [
+    "Stale BIM digest",
+    "Old analysis mesh after opening change",
+    "Missing explicit node conditions",
+    "Missing explicit cell loads",
+    "Off-grid opening"
+  ],
+  "readback": {
+    "productionBlob": "9c89d2e423af48b5416e6a7c29a3ee2e39de8697",
+    "testBlob": "fd477054751d78292b21b1ac6c7639c4f661781a",
+    "testAppendSHA1": "57b598050b037be5dd3f44aeba84cfa7ad3fe0f9",
+    "verified": "Both Git blob hashes recomputed from remote readback; test append matches local with an extra leading newline only."
+  },
+  "limitations": [
+    "Axial rectangular extrusions and strictly interior grid-aligned rectangular openings only",
+    "Explicit mesh fractions, material, node supports, cell pressure and physical connection sources remain required; node/cell IDs are grid-local and must be reviewed after a geometry/grid revision",
+    "No arbitrary slab shapes, automatic frame connections, code verification, full building coverage or independent project acceptance",
+    "Two scale variants of the same fixture family, not distinct building typologies"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
