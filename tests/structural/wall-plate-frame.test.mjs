@@ -2457,5 +2457,15 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  q.project.revision++;q.project.bim.authoring.openings[0].width=.5;
  const revised=await input(),after=await buildBimRcCageReference(revised);assert.notEqual(after.manifestSHA256,o.manifestSHA256);assert.notEqual(after.report.hoopSHA256,o.report.hoopSHA256);assert.ok(after.report.coverage.some(v=>v.status==='nominal-cage-reference'));
  await assert.rejects(()=>buildBimRcCageReference({...revised,hoopReference:p.hoopReference,expectedHoopSHA256:p.expectedHoopSHA256}),/Stale or changed/);
+ if(process.env.TA_BIM_CAGE_CAPTURE){
+  const {mkdirSync,writeFileSync}=await import('node:fs'),{join,dirname}=await import('node:path'),root=process.env.TA_BIM_CAGE_CAPTURE;
+  mkdirSync(root,{recursive:true});
+  for(const [revision,pkg] of [['before',o],['after',after]]){
+   const dir=join(root,revision);mkdirSync(dir);
+   const member=pkg.report.coverage.find(v=>v.memberId===row.memberId);assert.equal(member.status,'nominal-cage-reference');
+   for(const [name,content] of Object.entries(pkg.files)){const path=join(dir,name);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,content,{flag:'wx'});}
+   writeFileSync(join(dir,'capture-receipt.json'),JSON.stringify({manifest:pkg.manifest,manifestSHA256:pkg.manifestSHA256,coverage:member},null,2)+'\n',{flag:'wx'});
+  }
+ }
  console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
 });
