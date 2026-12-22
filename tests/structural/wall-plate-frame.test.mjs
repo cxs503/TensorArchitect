@@ -2332,3 +2332,51 @@ test('BIM calculation report supports explicit fixed-base model at different sca
  assert.ok(r.independentVerticalBalance.relativeError<=1e-8);assert.equal(r.boundaryReview.physicalSupportVerified,false);
  console.log('BIM calculation report fixed-base vertical balance',JSON.stringify(r.independentVerticalBalance));
 });
+
+async function preparedBimCombinationInput(q){
+ const g=await preparedBuildingInput(q),v=structuredClone(g);
+ g.frame.loadCases[0].id='G';v.frame.loadCases[0].id='Q';
+ for(const l of v.frame.loadCases[0].nodalLoads){l.forces=l.forces.map(x=>x*.5);l.moments=l.moments.map(x=>x*.5);}
+ for(const p of v.plates)for(const l of p.parameters.cellLoads)l.pressurePa*=2;
+ for(const w of v.walls)for(const n of w.parameters.nodes)n.force=n.force.map(x=>x*.5);
+ return {expectedProjectSHA256:g.expectedProjectSHA256,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:v}],combinations:[{id:'G-only',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'GQ',source:src,factors:[{caseId:'G',factor:1.2},{caseId:'Q',factor:1.5}]}]};
+}
+test('BIM building combinations solve explicit cases, independently balance and retain simultaneous actions',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const q=await boundWallsFixture(),input=await preparedBimCombinationInput(q),saved=structuredClone(input),out=await runPreparedBimBuildingCombinations(input),r=out.report;
+ assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));assert.deepEqual(input,saved);assert.equal(r.wholeBuildingVerified,false);
+ assert.equal(r.combinationResultSHA256,await hashJSON(r.combinations));assert.equal(r.combinationInputSHA256,await hashJSON(r.combinationRequest));assert.equal(out.reportSHA256,await hashJSON(JSON.parse(out.files['combination-report.json'])));
+ // G = 4 kN frame/wall nodal + 7 kN plate pressure; Q = 2 + 14 kN. Explicit synthetic factors only.
+ for(const [i,reference] of [11000,37200].entries()){
+  const a=r.independentWrenchAudits[i],c=r.combinations.results[i];near(a.appliedForceN[2],-reference,1e-8);near(a.reactionForceN[2],reference,1e-8);
+  near(c.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),reference,1e-8);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<=1e-8);
+ }
+ const ctrl=r.combinations.frameMemberControls;assert.equal(ctrl.length,16);assert.equal(out.files['frame-control-actions.csv'].trimEnd().split('\r\n').length,193);
+ for(const [i,m] of ctrl.entries())for(const [j,e] of m.localEndForces.entries())for(const k of ['min','max'])near(e[k].value,r.combinations.results.find(c=>c.id===e[k].caseId).result.frameMembers[i].localEndForces[j]);
+ const next=structuredClone(input);for(const c of next.cases){c.input.project.revision++;c.input.project.bim.authoring.openings[0].width=.5;c.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(c.input.project));}next.expectedProjectSHA256=next.cases[0].input.expectedProjectSHA256;
+ const revised=(await runPreparedBimBuildingCombinations(next)).report;assert.equal(revised.status,'candidate-combinations-solved',JSON.stringify(revised.gaps));assert.notEqual(revised.combinationResultSHA256,r.combinationResultSHA256);assert.notDeepEqual(revised.combinations.results[1].result.surfaces,r.combinations.results[1].result.surfaces);near(revised.independentWrenchAudits[1].reactionForceN[2],37200,1e-8);
+ console.log('BIM building combinations evidence',JSON.stringify({forces:r.independentWrenchAudits.map(a=>a.reactionForceN),errors:r.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),revisedErrors:revised.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),controls:ctrl.length}));
+});
+test('BIM building combinations refuse stale revision, mixed stiffness and missing loads or factors',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const input=await preparedBimCombinationInput(await boundWallsFixture());
+ const stale=structuredClone(input);stale.cases[1].input.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>runPreparedBimBuildingCombinations(stale),/Mixed BIM/);
+ const missingFactor=structuredClone(input);missingFactor.combinations[0].factors.pop();await assert.rejects(()=>runPreparedBimBuildingCombinations(missingFactor),/factor coverage/);
+ const mixed=structuredClone(input);mixed.cases[1].input.plates[0].parameters.EPa*=2;const m=await runPreparedBimBuildingCombinations(mixed);assert.equal(m.report.status,'blocked');assert.match(m.report.gaps[0].message,/structural\/source revision/);assert.equal(m.report.combinations,null);assert.deepEqual(Object.keys(m.files).sort(),['combination-gaps.csv','combination-report.json']);
+ const missing=structuredClone(input);missing.cases[1].input.plates[0].parameters.cellLoads=[];const b=await runPreparedBimBuildingCombinations(missing);assert.equal(b.report.status,'blocked');assert.ok(b.report.gaps.some(g=>g.caseId==='Q'&&g.objectId==='SLAB0'));assert.equal(b.report.primitiveCases[0].status,'candidate-solved');assert.equal(b.report.combinations,null);
+});
+
+test('BIM building combinations replays different size and fixed base against independently summed loads and linear primitive actions',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const {runPreparedBimBuilding}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,scale=1.5,a=q.project.bim.authoring,ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId));
+ const local=p=>{p[0]*=scale;p[1]*=scale;};for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;q.project.revision++;m.footings=[];
+ const input=await preparedBimCombinationInput(q),r=(await runPreparedBimBuildingCombinations(input)).report;assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));
+ near(r.independentWrenchAudits[0].reactionForceN[2],19750,1e-8);near(r.independentWrenchAudits[1].reactionForceN[2],73950,1e-8);
+ const primitives=await Promise.all(input.cases.map(c=>runPreparedBimBuilding(c.input))),expected=r.combinations.results[1].result;
+ const [g,v]=primitives.map(p=>p.result.result),errs=[];
+ for(const [i,n] of expected.frameNodes.entries())for(const [j,u] of n.displacement.entries()){const ref=1.2*g.frameNodes[i].displacement[j]+1.5*v.frameNodes[i].displacement[j];errs.push(Math.abs(u-ref));}
+ assert.ok(Math.max(...errs)<=1e-11);assert.ok(r.independentWrenchAudits.every(a=>Math.max(a.relativeForceError,a.relativeMomentError)<=1e-8));
+ console.log('BIM building combinations fixed base evidence',JSON.stringify({reactions:r.independentWrenchAudits.map(a=>a.reactionForceN[2]),errors:r.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),maxDisplacementDifferenceMOrRad:Math.max(...errs)}));
+});
