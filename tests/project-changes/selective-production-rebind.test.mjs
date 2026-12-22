@@ -22,8 +22,9 @@ for(const [use,floors,width,depth] of [['office',2,28,18],['retail',4,36,24]]){
   const savedRecord=async project=>{const raw=JSON.stringify(project);return {...record,project,sha256:await sha256(raw),bytes:utf8.encode(raw).length};};
   const conflicting=normalizeBuildingProject({...model,revision:initial.revision});
   const older=normalizeBuildingProject({...initial,revision:initial.revision-1});
+  const retainedReport=(await c.run(options)).report;assert.equal(get(retainedReport,'a').status,'calculated');assert.equal(c.state().canExport,true);
   for(const ids of [null,['a']])for(const [candidate,pattern] of [[foreign,/项目标识变化/],[older,/模型修订已过期/],[conflicting,/同一模型修订内容冲突/]]){
-   const receipt=await savedRecord(candidate);const prior=c.state();await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>receipt,taskIds:ids}),pattern);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,prior.report);
+   const receipt=await savedRecord(candidate);const prior=c.state();await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>receipt,taskIds:ids}),pattern);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,prior.report);assert.deepEqual(c.state().report,retainedReport);assert.equal(c.state().canExport,true);
   }
   let reads=0;await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>++reads===1?record:{...record,revision:3},taskIds:['a']}),/保存版本已变化/);assert.deepEqual(c.session(),before);
   const result=await rebindCurrentProductionModel(c,{readSelection,loadProjectModel,taskIds:['a']});assert.equal(result.discarded,false);const after=c.session();assert.equal(after.workspace.tasks[0].projectKey,buildingProjectKey(model));assert.equal(after.workspace.tasks[0].basis.status,'provisional');assert.deepEqual(after.workspace.tasks.slice(1),before.workspace.tasks.slice(1));assert.deepEqual(after.workspace.reviews,before.workspace.reviews);assert.equal(c.state().report,null);
