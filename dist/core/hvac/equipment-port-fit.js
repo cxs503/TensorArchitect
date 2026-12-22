@@ -43,6 +43,34 @@ export function inspectPortFace(box,origin,point,segment,duct,side,spec){
  return {status:issues.length?'requires-correction':'clear-opening-fit',issues,openingAreaM2,ductAreaM2,minFaceEdgeClearanceM,normalDot:dot(n,out)};
 }
 
+/** Compare only individually fitted clear apertures on the same actual equipment face.
+ * SAT for rectangles, centre distance for circles, nearest rectangle point for mixed shapes. */
+function rejectOverlappingOpenings(output,given,interfaces,objects){
+ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);},sub=(a,b)=>a.map((v,i)=>v-b[i]),eps=1e-9;
+ const ports=[];
+ for(const row of output){
+  if(row.status!=='clear-opening-fit')continue;
+  const spec=given.get(row.interfaceId+':'+row.side).opening,box=objects.get(row.objectId).geometry,rot=box.rotation*Math.PI/180;
+  const axes=[[Math.cos(rot),Math.sin(rot),0],[-Math.sin(rot),Math.cos(rot),0],[0,0,1]],n=unit(spec.normalM),i=axes.findIndex(a=>Math.abs(dot(a,n))>=1-1e-6),sign=Math.sign(dot(axes[i],n));
+  const basis=axes.filter((_,k)=>k!==i),point=interfaces.find(c=>c.id===row.interfaceId)[row.side].pointM,center=basis.map(a=>dot(a,point));
+  const port={row,face:i+':'+sign,center};
+  if(spec.section==='circle')port.radius=spec.diameterM/2;
+  else{const u=unit(basis.map(a=>dot(a,spec.widthAxisM)));port.axes=[u,[-u[1],u[0]]];port.half=[spec.widthM/2,spec.heightM/2];}
+  ports.push(port);
+ }
+ const overlap=(a,b)=>{
+  const d=sub(b.center,a.center);
+  if(a.radius!==undefined&&b.radius!==undefined)return Math.hypot(...d)<a.radius+b.radius-eps;
+  if(a.radius!==undefined||b.radius!==undefined){const c=a.radius!==undefined?a:b,r=c===a?b:a,q=sub(c.center,r.center);return Math.hypot(...r.axes.map((u,i)=>Math.max(0,Math.abs(dot(q,u))-r.half[i])))<c.radius-eps;}
+  const extent=(r,u)=>r.axes.reduce((sum,v,i)=>sum+Math.abs(dot(v,u))*r.half[i],0);
+  return [...a.axes,...b.axes].every(u=>Math.abs(dot(d,u))<extent(a,u)+extent(b,u)-eps);
+ };
+ for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++){
+  const a=ports[i],b=ports[j];if(a.row.objectId!==b.row.objectId||a.face!==b.face||!overlap(a,b))continue;
+  for(const p of [a,b]){p.row.status='requires-correction';if(!p.row.issues.includes('overlapping-equipment-opening'))p.row.issues.push('overlapping-equipment-opening');}
+ }
+}
+
 export async function buildSharedTreePortFit(raw){
  checkJSON(raw);plain(raw,['interfaceInput','interfaceInputSHA256','ports'],'port fit input');
  const input=raw.interfaceInput;
@@ -69,8 +97,9 @@ export async function buildSharedTreePortFit(raw){
    output.push({...row,...inspectPortFace(e.geometry,[b.x,b.y,l.elevation],c[side].pointM,s,by.get(s.objectId).geometry,side,spec),source});
   }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;output.push({...row,status:'blocked-invalid-port',issues:[e.message]});}
  }
+ rejectOverlappingOpenings(output,given,result.geometry.interfaces,by);
  const fitCount=output.filter(r=>r.status==='clear-opening-fit').length;
- return {schema:'tensorarchitect.shared-tree-port-fit/1',association:{...result.association,portFitInputSHA256:await hashJSON(raw)},rows:output,coverage:{expectedPorts:12,fitCount,blocked:output.filter(r=>r.status.startsWith('blocked-')).length,requiresCorrection:output.filter(r=>r.status==='requires-correction').length},engineeringApproved:false,readyForConstruction:false,limitations:['Clear aperture fit only; explicit frame evidence, no flange, external envelope, collision, leakage or installed equipment approval.']};
+ return {schema:'tensorarchitect.shared-tree-port-fit/1',association:{...result.association,portFitInputSHA256:await hashJSON(raw)},rows:output,coverage:{expectedPorts:12,fitCount,blocked:output.filter(r=>r.status.startsWith('blocked-')).length,requiresCorrection:output.filter(r=>r.status==='requires-correction').length},engineeringApproved:false,readyForConstruction:false,limitations:['Clear aperture fit and same-face overlap only; explicit frame evidence, no flange, external envelope, other collisions, leakage or installed equipment approval.']};
 }
 export async function buildSharedTreePortFitSchedule(raw,receipt){
  checkJSON(receipt);const current=await buildSharedTreePortFit(raw);

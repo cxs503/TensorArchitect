@@ -1,0 +1,95 @@
+{
+  "scope": "WP-012 / REQ-016,032 / SCN-003,008; independent synthetic six-connector shared AHU",
+  "date": "2026-12-22",
+  "main": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "previousHead": "82f4c1f590b426d034e029769060db08af8f4a11",
+  "artifact": {
+    "id": 17535231144,
+    "sha256": "2f405b1303741343886db6e98fa833358db77f59afc037dad6eac2674a0fa445",
+    "publishChecks": 10
+  },
+  "runtime": "Node v22.16.0",
+  "commands": [
+    "node --test tests/hvac/single-fan-air-loop.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "existingPassed": 30,
+    "existingFailed": 0,
+    "newRegression": "FAIL: 10 !== 8; overlapping clear openings incorrectly accepted"
+  },
+  "after": {
+    "passed": 31,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "shape": "rectangle",
+      "tangentM": 0.28,
+      "gapM": 0.15,
+      "clearGapM": 0.4,
+      "clearFit": 10,
+      "overlapFit": 8,
+      "tangentFit": 10,
+      "missingFit": 9,
+      "expectedPorts": 12,
+      "affected": [
+        "recirc-mixer:to",
+        "outdoor-mixer:to"
+      ]
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "shape": "mixed",
+      "tangentM": 0.24,
+      "gapM": 0.15,
+      "clearGapM": 0.4,
+      "clearFit": 10,
+      "overlapFit": 8,
+      "tangentFit": 10,
+      "missingFit": 9,
+      "expectedPorts": 12,
+      "affected": [
+        "recirc-mixer:to",
+        "outdoor-mixer:to"
+      ]
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "shape": "circle",
+      "tangentM": 0.2,
+      "gapM": 0.15,
+      "clearGapM": 0.4,
+      "clearFit": 10,
+      "overlapFit": 8,
+      "tangentFit": 10,
+      "missingFit": 9,
+      "expectedPorts": 12,
+      "affected": [
+        "recirc-mixer:to",
+        "outdoor-mixer:to"
+      ]
+    }
+  ],
+  "independentReference": "Aligned rectangle half-width .14 m, circle radius .10 m; exact sum of half widths/radii at tangency. Rectangle SAT, circular centre distance and mixed nearest rectangle point. Two deliberately edge-invalid baseline apertures retained.",
+  "negativeCases": [
+    "old schedule receipt rejected",
+    "missing opening remains blocked",
+    "unrelated rows unchanged",
+    "original input unchanged"
+  ],
+  "planning": "manifest and rendered map passed; no local PR changed-file gate",
+  "sourceBlob": "df3f8cfa46bfd0d631e28ff7c2eb17b571483970",
+  "testBlob": "68597339b48da6f714e3fa8a010fd6df70a8b014",
+  "limitations": [
+    "partial local checkout from main artifact; changed source/test files matched previous head before patch",
+    "six internal connector clear aperture diagnostics only; no flange, insulation, external-port overlap, actual installation, manufacturer or code approval",
+    "pressure/thermal calculation remains provisional; not an installation gate or full building acceptance",
+    "no browser, private project, root suite, merge or deployment"
+  ]
+}
