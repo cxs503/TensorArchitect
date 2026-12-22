@@ -394,6 +394,84 @@ class NativeMetering(unittest.TestCase):
         self.assertFalse(unresolved['insertWitnesses']['quantityEligible'])
 
 
+    def test_rotated_reflected_insert_units_and_isolated_edit(self):
+        import math
+        from shapely.geometry import Polygon
+        # Independent synthetic geometry, no inference from text annotations.
+        for code, scale in ((4,.001),(5,.01),(6,1.)):
+            for mirror in (1,-1):
+                with self.subTest(unit=code, mirror=mirror):
+                    angle = 37.
+                    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+                    def world(x,y): return (125.+c*x-s*y,-83.+s*x+c*y)
+                    def raw(x,y): return (x/scale,y/scale)
+                    def coord(x,y): return raw(*world(x,y))
+                    doc = ezdxf.new('R2013')
+                    doc.units = code
+                    m = doc.modelspace()
+                    label = m.add_text('Synthetic ? 999 m2', dxfattribs={'insert':coord(1,1)}).dxf.handle
+                    adjacent = m.add_text('Adjacent', dxfattribs={'insert':coord(4,1)}).dxf.handle
+                    inner = m.add_lwpolyline([coord(*v) for v in ((0,0),(3,0),(3,2),(0,2))],close=True).dxf.handle
+                    ret = m.add_lwpolyline([coord(*v) for v in ((0,-.08),(3,-.08),(3,2),(0,2))],close=True).dxf.handle
+                    wall = m.add_line(coord(0,0),coord(3,0)).dxf.handle
+                    opening = m.add_line(coord(0,.10),coord(3,.10)).dxf.handle
+                    column = m.add_line(coord(2.8,0),coord(3.3,0)).dxf.handle
+                    reverse = m.add_line(coord(3,0),coord(0,0)).dxf.handle
+                    block = doc.blocks.new('SYNTHETIC_FRAME',base_point=raw(.4,-.3))
+                    block.units = code
+                    child = block.add_line(raw(.4,-.3),raw(.4+.8/1.25,-.3)).dxf.handle
+                    x0 = .7 if mirror == 1 else 1.9
+                    ih = m.add_blockref(block.name,coord(x0,.18),dxfattribs={'rotation':angle,'xscale':mirror*1.25,'yscale':.8}).dxf.handle
+                    sid = f'{ih}/{child}:0'
+                    base = self.path.with_name(f'units-{code}-{mirror}-base.dxf')
+                    revised = self.path.with_name(f'units-{code}-{mirror}-revision.dxf')
+                    doc.saveas(base)
+                    pin = self.digest(base)
+                    def run(path, digest, ref=wall, witnesses=(sid,opening,column)):
+                        return gate.review(path,digest,[label],[inner,ret],ref,witnesses,
+                                           coverage_sources={'wall':[wall],'opening':[opening],'column':[column]},
+                                           insert_coverage=[('frame',ih,child,'0')],level='L-SYN',frame='F-SYN')
+                    before = run(base,pin)
+                    edit = ezdxf.readfile(base)
+                    edit.entitydb[child].dxf.end = raw(.4+1.2/1.25,-.3)
+                    edit.entitydb[ih].dxf.insert = coord(x0,.26)
+                    edit.saveas(revised)
+                    with self.assertRaisesRegex(ValueError,'source pin or size mismatch'):
+                        run(revised,pin)
+                    after = run(revised,self.digest(revised))
+                    for result, path, length, h in ((before,base,.8,.18),(after,revised,1.2,.26)):
+                        row = result['offsets'][sid]
+                        self.assertEqual(row['witnessSource']['handlePath'],[ih,child])
+                        self.assertEqual(row['sourceSHA256'],self.digest(path))
+                        self.assertEqual((row['units'],row['levelId'],row['frameId']),('m','L-SYN','F-SYN'))
+                        self.assertFalse(row['quantityEligible'])
+                        self.assertFalse(row['engineeringApproved'])
+                        for got,want in zip(row['witnessM'],[world(x0,h),world(x0+mirror*length,h)]):
+                            for a,b in zip(got,want):
+                                self.assertAlmostEqual(a,b,places=8)
+                        self.assertAlmostEqual(row['signedOffsetM'],h,places=8)
+                        self.assertAlmostEqual(row['projectedOverlapM'],length,places=8)
+                        opposite = run(path,self.digest(path),reverse,(sid,))['offsets'][sid]
+                        self.assertAlmostEqual(opposite['signedOffsetM'],-h,places=8)
+                        frame_ref = run(path,self.digest(path),sid,(opening,column))['offsets']
+                        self.assertAlmostEqual(frame_ref[opening]['signedOffsetM'],mirror*(.10-h),places=8)
+                        self.assertAlmostEqual(frame_ref[column]['projectedGapM'],2.8-max(x0,x0+mirror*length),places=8)
+                        self.assertEqual(frame_ref[column]['state'],'unresolved')
+                        # Independent polygon oracle reads native geometry, not result vertices.
+                        native = ezdxf.readfile(path)
+                        a,b = [Polygon([(v[0]*scale,v[1]*scale) for v in native.entitydb[q].get_points('xy')]) for q in (inner,ret)]
+                        self.assertAlmostEqual(a.area,6.,places=8)
+                        self.assertAlmostEqual(b.area,6.24,places=8)
+                        self.assertAlmostEqual(result['profileDifference']['areaDeltaM2'],b.area-a.area,places=8)
+                        self.assertAlmostEqual(result['profileDifference']['geometricDifference']['symmetricDifferenceM2'],a.symmetric_difference(b).area,places=8)
+                        self.assertTrue(result['texts'][label]['questionMark'])
+                        self.assertIn(adjacent,result['texts'])
+                        self.assertFalse(result['quantityEligible'])
+                    self.assertEqual(before['profileDifference'],after['profileDifference'])
+                    self.assertEqual(before['texts'],after['texts'])
+                    self.assertEqual(before['offsets'][opening],after['offsets'][opening])
+                    self.assertEqual(self.digest(base),pin)
+
     def test_explicit_insert_offsets_and_revision(self):
         doc = ezdxf.readfile(self.path)
         block = doc.blocks.new('PUBLIC_OFFSET_TEST'); block.units = 4
