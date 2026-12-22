@@ -1,0 +1,89 @@
+{
+  "workPackage": "WP-012",
+  "date": "2026-12-23",
+  "scope": "Public synthetic straight duct/pipe/cabletray; not installation approval or actual project",
+  "baseMain": "6afcbe3719763a7bd305625b04217a90ef46771a",
+  "sourceArchive": {
+    "artifactId": 17580015287,
+    "sha256": "77cb9d18f61010dbcbdabf21bff4d5479066b9d74d0484b907ecb4f85ed0b93a",
+    "publishChecksumsVerified": 10,
+    "sourceAndVendorCRC": "pass",
+    "localBaseline": "CI artifact for b36d3d7; changed base source/test blobs match latest main"
+  },
+  "baseBlobs": {
+    "source": "214a973f1099f0fa5e45c8f34952057d9524adc4",
+    "test": "0f91252047fe25cc8318ea559f21b6428c9e3401"
+  },
+  "testedBlobs": {
+    "source": "1ff526a713bbbee624216f244989cc3dff1f93a7",
+    "test": "9b1887008cbe2bdf576c177a80418a4d2ce812ec"
+  },
+  "commands": {
+    "red": "node --test --test-name-pattern='cross-service condition repair' tests/hvac/room-condition-fan-handoff.test.mjs",
+    "green": "node --test tests/hvac/room-condition-fan-handoff.test.mjs tests/plumbing/drainage-coordination-handoff.test.mjs tests/plumbing/drainage-review-package.test.mjs",
+    "planning": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ]
+  },
+  "results": {
+    "red": {
+      "passed": 0,
+      "failed": 1,
+      "error": "currentObjectContextSHA256 undefined, expected current SHA256"
+    },
+    "green": {
+      "passed": 22,
+      "failed": 0
+    },
+    "planning": "pass",
+    "cases": [
+      {
+        "floorCount": 2,
+        "objects": 6,
+        "pairs": 12,
+        "unaffectedPairs": 8,
+        "missing": "missing",
+        "stale": "stale",
+        "repaired": "explicit",
+        "invalid": "invalid",
+        "beforeOverlapM": 0.050000000000000266,
+        "afterOverlapM": -0.19999999999999973,
+        "analyticBeforeM": 0.05,
+        "analyticAfterM": -0.2,
+        "modelVerticalChangeM": 0.25,
+        "oldReceiptRejected": true,
+        "originalUnchanged": true
+      },
+      {
+        "floorCount": 4,
+        "objects": 12,
+        "pairs": 48,
+        "unaffectedPairs": 40,
+        "missing": "missing",
+        "stale": "stale",
+        "repaired": "explicit",
+        "invalid": "invalid",
+        "beforeOverlapM": 0.050000000000000266,
+        "afterOverlapM": -0.19999999999999973,
+        "analyticBeforeM": 0.05,
+        "analyticAfterM": -0.2,
+        "modelVerticalChangeM": 0.25,
+        "oldReceiptRejected": true,
+        "originalUnchanged": true
+      }
+    ],
+    "editableRegister": "cross-service-objects.csv; includes object/level/building/system identities, current and submitted context, allowance status, radialAllowanceM, source and geometry reason"
+  },
+  "handoff": {
+    "entry": "buildCrossServiceCoordination(raw); buildCrossServiceReviewFiles(raw,receipt)",
+    "input": "project, expectedProjectSHA256, allowances[].{objectId,objectContextSHA256,radialAllowanceM,source}",
+    "units": "m; currentObjectContextSHA256 is object+level+building+system hash, not approval",
+    "action": "Display current hash and missing/stale/invalid status; user supplies confirmed value and source bound to current context, then recompute; no automatic re-confirmation",
+    "limitations": [
+      "No UI registration or browser run",
+      "Two scales of one synthetic fixture family",
+      "Whole-building installation, code, formal acceptance and precise latest CI not established"
+    ]
+  }
+}

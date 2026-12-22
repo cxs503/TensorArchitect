@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-22",
+  "wp": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "6a981817d554b4bf5c075faa2f4d9c22df3ea52d",
+  "scope": "Public synthetic six-connector HVAC coordination only; unchanged production input contracts. Per-equipment and per-duct/equipment port diagnostics, not installation acceptance.",
+  "runtime": "Node v22.16.0",
+  "archive": {
+    "artifact": 17552501376,
+    "sha256": "a07cb37d3b7a57aea6a80c27f6a02b9c85c477ebd858b5b5b33ae96934cdc5eb",
+    "publishChecksumsVerified": 10,
+    "notes": "Recovered source and vendor archive from earlier integration artifact. Restored #621 production port-fit patch, verified exact main blob df3f8cfa46bfd0d631e28ff7c2eb17b571483970; both changed production base blobs matched main. Local test fixture restored using #621 fixture changes; prior appended overlap test not replayed locally. Not a complete exact-main checkout."
+  },
+  "runs": [
+    {
+      "command": "node --test tests/hvac/single-fan-air-loop.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+      "initialFailure": "ERR_MODULE_NOT_FOUND: earcut.js; restored original vendor archive",
+      "baselineRecoveredPass": 30
+    },
+    {
+      "command": "node --test --test-name-pattern='shared AHU coordination retains' tests/hvac/single-fan-air-loop.test.mjs",
+      "before": "0/1: missing portChecks, expected actual per-equipment diagnostics",
+      "after": "1/1 passed"
+    },
+    {
+      "command": "node --test tests/hvac/single-fan-air-loop.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+      "after": "31/31 passed, reconstructed local subset"
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "after": "passed; PR scope not executed"
+    }
+  ],
+  "cases": [
+    {
+      "floorCount": 2,
+      "rooms": 22,
+      "equipmentRows": 7,
+      "ductPairRows": 63,
+      "expectedPorts": 12,
+      "baselineFit": 10,
+      "revisedFit": 8,
+      "missingFit": 9,
+      "missingBlocked": 1,
+      "unchangedFan": true,
+      "staleSchedulesRejected": 2
+    },
+    {
+      "floorCount": 4,
+      "rooms": 44,
+      "equipmentRows": 7,
+      "ductPairRows": 91,
+      "expectedPorts": 12,
+      "baselineFit": 10,
+      "revisedFit": 8,
+      "missingFit": 9,
+      "missingBlocked": 1,
+      "unchangedFan": true,
+      "staleSchedulesRejected": 2
+    }
+  ],
+  "revision": {
+    "mixerPortCenterSpacingM": [
+      0.4,
+      0.15
+    ],
+    "overlappingPortChecks": 2,
+    "originalUnchanged": true
+  },
+  "inputUnits": "m for geometry and six clearance margins; supplied source, object/duct SHA256 and existing interface IDs",
+  "output": "existing JSON receipts and CSV schedules append portChecks (interfaceId, side, ductObjectId, status, issues). Empty array means unmapped, not fit. Prior receipts rejected by existing recomputation hash gate.",
+  "limitations": [
+    "No full exact-main/PR CI or browser run.",
+    "No new whole-building pressure, flow, energy, or clash acceptance; unchanged existing numerical tools are used.",
+    "Only declared six connector paths; no real project, manufacturer installation, professional approval or deployment."
+  ],
+  "locallyVerifiedModifiedBlobs": {
+    "dist/core/hvac/equipment-clearance.js": "977b85e142a2389a53cb79d50eaed5aebc292b4e",
+    "dist/core/hvac/duct-equipment-clearance.js": "eb177b3aa9b56a1a7ea01cce56092e414478d6ce"
+  }
+}

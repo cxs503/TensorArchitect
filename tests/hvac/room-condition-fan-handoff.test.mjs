@@ -72,7 +72,7 @@ function crossServiceReference(assess,render){
  const revised=JSON.parse(JSON.stringify(p));revised.bim.elements.find(x=>x.id==='P0').geometry.start[2]=3.5;revised.bim.elements.find(x=>x.id==='P0').geometry.end[2]=3.5;
  const rev=make(revised,a,'b');check(near(get(rev,'D0','P0').overlapM,-.2)&&get(rev,'D0','P0').status==='separated-outer-bound','revision changes only selected geometry');
  const stale=make(p,a.map(x=>x.objectId==='P0'?{...x,contextCurrent:false}:x),'c');check(get(stale,'D0','P0').status==='potential-bare-contact-or-overlap','stale allowance cannot approve');
- const out=render(baseline);check(out.files.length===5&&out.index.length===4&&out.index[3].unplottedObjectIds.includes('T3'),'four CAD files and missing geometry index');
+ const out=render(baseline);check(out.files.length===6&&out.index.length===4&&out.index[3].unplottedObjectIds.includes('T3'),'four CAD files and missing geometry index');
  const dxf=out.files[1].content.split('\n');let line=null;for(let i=0;i<dxf.length-1;i+=2){if(dxf[i]==='0'&&dxf[i+1]==='LINE'){line={};for(let j=i+2;j<dxf.length-1&&dxf[j]!=='0';j+=2)line[dxf[j]]=dxf[j+1];if(line[8]==='TA_SYSTEM')break;}}
  check(line&&near(Number(line[11])-Number(line[10]),3000)&&near(Number(line[10]),10000),'native DXF 1:1 world coordinates');
  check(out.files[0].content.includes('potential-bare-contact-or-overlap')&&!out.readyForConstruction,'editable pair CSV and no approval');
@@ -91,7 +91,7 @@ test('cross service production wrapper binds normalized model, stale allowance a
  const raw={project,expectedProjectSHA256:await hashJSON(project),allowances};
  const receipt=await buildCrossServiceCoordination(raw);
  assert.equal(receipt.coverage.expectedPairs,3);assert.equal(receipt.coverage.potentialPairs,1);
- assert.equal((await buildCrossServiceReviewFiles(raw,receipt)).files.length,5);
+ assert.equal((await buildCrossServiceReviewFiles(raw,receipt)).files.length,6);
  const stale=structuredClone(raw);stale.allowances[0].objectContextSHA256='0'.repeat(64);
  const missing=await buildCrossServiceCoordination(stale);assert.equal(missing.objects[0].allowanceStatus,'stale');
  await assert.rejects(()=>buildCrossServiceReviewFiles(stale,receipt),/stale or altered/);
@@ -290,4 +290,42 @@ test('room fan carbon ledger provenance revision invalidates numerically identic
  assert.equal(rejected,true,'mixed old hourly CSV and new ledger package must be rejected');
  for(const p of [a,b]){const lines=p.files[0].content.trim().split('\r\n');assert.equal(lines.length,8761);assert.ok(lines[0].endsWith('"inputSHA256"'));assert.ok(lines.slice(1).every(l=>l.endsWith('"'+p.manifest.association.inputSHA256+'"')));}
  assert.equal((await verifyRoomFanCarbonPackage({input:y,files:b.files})).fileCount,3);
+});
+
+// Workbench receives current object context even when no allowance has yet been supplied.
+test('cross-service condition repair: missing and stale evidence, current object keys, local recompute and editable register',async()=>{
+ for(const floorCount of [2,4]){
+  const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
+  const diameter=floorCount===2?.4:.6;
+  for(const [i,l] of p.levels.entries())for(const [prefix,category,start,end,d] of [['D','duct',[1,1,2],[4,1,2],diameter],['P','pipe',[2,.5,2+diameter/2+.05],[2,1.5,2+diameter/2+.05],.2],['T','cabletray',[3,.5,1],[3,1.5,1],.2]]){
+   const id=prefix+i;p.bim.elements.push({id,name:id,category,levelId:l.id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'segment',section:'circle',start,end,diameter:d,wallThickness:0}});
+  }
+  const project=normalizeBuildingProject(p),original=JSON.stringify(project);
+  const context=async(p,id)=>{const object=p.bim.elements.find(e=>e.id===id),level=p.levels.find(l=>l.id===object.levelId),building=p.buildings.find(b=>b.id===level.buildingId);return hashJSON({object,level,building,system:null});};
+  const allowance=async(p,id)=>({objectId:id,objectContextSHA256:await context(p,id),radialAllowanceM:0,source:S});
+  const raw=async(project,allowances)=>({project,expectedProjectSHA256:await hashJSON(project),allowances});
+  const others=await Promise.all(project.bim.elements.filter(e=>e.id!=='P0').map(e=>allowance(project,e.id)));
+  const beforeInput=await raw(project,others),before=await buildCrossServiceCoordination(beforeInput),row=(r,id)=>r.objects.find(o=>o.objectId===id),pair=(r,a,b)=>r.pairs.find(v=>v.aId===a&&v.bId===b||v.aId===b&&v.bId===a),unrelated=r=>r.pairs.filter(v=>v.aId!=='P0'&&v.bId!=='P0');
+  assert.equal(row(before,'P0').allowanceStatus,'missing');assert.equal(row(before,'P0').objectContextSHA256,null);
+  assert.equal(row(before,'P0').currentObjectContextSHA256,await context(project,'P0'));
+  const supplied={objectId:'P0',objectContextSHA256:row(before,'P0').currentObjectContextSHA256,radialAllowanceM:0,source:S};
+  const repairedInput=await raw(project,[...others,supplied]),repaired=await buildCrossServiceCoordination(repairedInput);
+  assert.equal(row(repaired,'P0').allowanceStatus,'explicit');assert.equal(pair(repaired,'D0','P0').status,'potential-contact-or-overlap');near(pair(repaired,'D0','P0').overlapM,.05);
+  assert.deepEqual(unrelated(repaired),unrelated(before));
+  const modified=structuredClone(project);modified.revision++;const g=modified.bim.elements.find(e=>e.id==='P0').geometry;g.start[2]+=.25;g.end[2]+=.25;
+  const newProject=normalizeBuildingProject(modified),staleInput=await raw(newProject,repairedInput.allowances),stale=await buildCrossServiceCoordination(staleInput);
+  assert.equal(row(stale,'P0').allowanceStatus,'stale');assert.equal(row(stale,'P0').objectContextSHA256,supplied.objectContextSHA256);assert.notEqual(row(stale,'P0').currentObjectContextSHA256,supplied.objectContextSHA256);assert.equal(row(stale,'P0').currentObjectContextSHA256,await context(newProject,'P0'));
+  assert.equal(pair(stale,'D0','P0').status,'blocked-allowance');
+  const nextInput=await raw(newProject,[...others,{...supplied,objectContextSHA256:row(stale,'P0').currentObjectContextSHA256}]),next=await buildCrossServiceCoordination(nextInput);
+  assert.equal(pair(next,'D0','P0').status,'separated-outer-bound');near(pair(next,'D0','P0').overlapM,-.2);assert.deepEqual(unrelated(next),unrelated(repaired));
+  const invalidInput=await raw(newProject,[...others,{...supplied,objectContextSHA256:row(stale,'P0').currentObjectContextSHA256,radialAllowanceM:-.1}]);
+  const invalid=await buildCrossServiceCoordination(invalidInput);assert.equal(row(invalid,'P0').allowanceStatus,'invalid');assert.equal(pair(invalid,'D0','P0').status,'blocked-allowance');
+  for(const [input,result] of [[beforeInput,before],[staleInput,stale],[nextInput,next],[invalidInput,invalid]]){
+   const files=await buildCrossServiceReviewFiles(input,result),register=files.files.find(f=>f.name==='cross-service-objects.csv');assert.ok(register);assert.ok(register.content.includes('currentObjectContextSHA256')&&register.content.includes('radialAllowanceM')&&register.content.includes(row(result,'P0').currentObjectContextSHA256));
+   assert.equal(register.content.trimEnd().split('\n').length,result.objects.length+1);assert.equal(result.readyForConstruction,false);
+  }
+  await assert.rejects(()=>buildCrossServiceReviewFiles(nextInput,repaired),/stale or altered/);
+  assert.equal(JSON.stringify(project),original);
+  console.log('cross-service condition repair',JSON.stringify({floorCount,objects:before.objects.length,pairs:before.pairs.length,missing:row(before,'P0').allowanceStatus,stale:row(stale,'P0').allowanceStatus,repaired:row(next,'P0').allowanceStatus,invalid:row(invalid,'P0').allowanceStatus,beforeOverlapM:pair(repaired,'D0','P0').overlapM,afterOverlapM:pair(next,'D0','P0').overlapM,unchangedPairs:unrelated(next).length,oldReceiptRejected:true}));
+ }
 });

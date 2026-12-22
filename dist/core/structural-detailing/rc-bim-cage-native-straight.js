@@ -1,0 +1,55 @@
+/** Candidate straight bars only; use native BIM and IFC without adopting the source. */
+import {buildBimRcCageReference} from './rc-bim-cage-reference.js';
+import {normalizeBuildingProject} from '../building-project.js';
+import {applyBimCommands,bimQuantities} from '../bim-model.js';
+import {exportBIMIFC,importBIMIFC} from '../bim-exchange.js';
+import {checkJSON,plain,rows,id,unique,hashJSON,csv,sha256,utf8,validTime,text} from '../production-data.js';
+const fail=m=>{throw new RangeError(m);};
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(x=>x/Math.hypot(...a));
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+const prop=(name,value,type='text',unit='')=>({set:'TA_Reinforcement',name,value,type,unit});
+export async function buildBimCageNativeStraight(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['cageRequest','cageReference','expectedCageManifestSHA256','materials','createdAt'],'native cage request');
+ const createdAt=validTime(p.createdAt),fresh=await buildBimRcCageReference(p.cageRequest);
+ if(fresh.manifestSHA256!==p.expectedCageManifestSHA256||await hashJSON(fresh)!==await hashJSON(p.cageReference))fail('Stale or changed cage reference');
+ const source=normalizeBuildingProject(p.cageRequest.hoopRequest.referenceRequest.project),r=fresh.report;
+ if(await hashJSON(source)!==r.projectSHA256||source.revision!==r.sourceRevision)fail('Source BIM mismatch');
+ const maps=rows(p.materials,'native cage material mappings',256);unique(maps.map(m=>id(m.memberId)),'native member IDs');
+ for(const m of maps){plain(m,['memberId','objectId','materialId','idPrefix','source'],'native material mapping');id(m.objectId);id(m.materialId);if(id(m.idPrefix).length>65)fail('Bar ID prefix too long');text(m.source,'material mapping source');if(!r.coverage.some(v=>v.memberId===m.memberId&&v.objectId===m.objectId))fail('Native mapping host mismatch');}
+ const commands=[],bars=[],coverage=[];
+ for(const v of r.coverage){
+  const m=maps.find(m=>m.memberId===v.memberId),row={memberId:v.memberId,objectId:v.objectId,levelId:v.levelId,status:v.status,exportedStraightCount:null,unexportedRingCount:null,nominalStraightMassKg:null,nominalUnexportedRingMassKg:null};coverage.push(row);
+  if(v.status!=='nominal-cage-reference')continue;
+  const g=JSON.parse(fresh.files[v.files.find(n=>n.endsWith('/geometry.json'))]),long=g.longitudinal;row.unexportedRingCount=g.transverse.rings.length;row.nominalUnexportedRingMassKg=g.transverse.hoopMassKg;
+  if(!m){row.status='missing-native-material-mapping';continue;}
+  const host=source.bim.elements.find(e=>e.id===v.objectId),level=source.levels.find(l=>l.id===host?.levelId),building=source.buildings.find(b=>b.id===level?.buildingId),mat=source.bim.materials.find(a=>a.id===m.materialId),hg=host?.geometry;
+  if(!host||!level||!building||host.levelId!==v.levelId||!['beam','column'].includes(host.category)||host.phase==='demolished'||host.locked||level.locked||building.locked||hg.kind!=='segment'||hg.section!=='rectangle'||hg.wallThickness!==0){row.status='blocked-native-host';continue;}
+  const assignment=p.cageRequest.assignments.find(a=>a.memberId===v.memberId);
+  if(!mat||!near(mat.density,assignment.geometry.densityKgM3)){row.status='blocked-material-density';continue;}
+  const origin=[building.x,building.y,level.elevation],a=add(hg.start,origin),b=add(hg.end,origin),length=Math.hypot(...sub(b,a)),z=unit(sub(b,a)),x=unit(cross(Math.abs(z[2])>.99?[0,1,0]:[0,0,1],z)),y=cross(z,x),local=mm=>sub(mm.map(t=>t/1000),origin);
+  if(!long.originMm.every((t,i)=>near(t/1000,a[i]))||!long.endMm.every((t,i)=>near(t/1000,b[i]))){row.status='blocked-host-axis';continue;}
+  const candidates=[];let valid=true;
+  for(const [i,bar] of long.solids.entries()){
+   const start=local(bar.startMm),end=local(bar.endMm),diameter=bar.diameterMm/1000,delta=sub(end,start),L=Math.hypot(...delta),s=sub(start,hg.start),e=sub(end,hg.start);
+   if(!near(dot(delta,z),L)||!near(L,bar.lengthMm/1000)||[s,e].some(q=>dot(q,z)<-1e-8||dot(q,z)>length+1e-8||Math.abs(dot(q,x))+diameter/2>hg.width/2+1e-8||Math.abs(dot(q,y))+diameter/2>hg.height/2+1e-8)){valid=false;break;}
+   const barId=m.idPrefix+'-'+String(i+1).padStart(3,'0'),volumeM3=Math.PI*diameter**2/4*L,massKg=volumeM3*mat.density;
+   if(!near(massKg,bar.massKg))fail('Native nominal mass mismatch');
+   const properties=[prop('HostId',host.id),prop('SourceProjectSHA256',r.projectSHA256),prop('CageBindingSHA256',v.bindingSHA256),prop('CandidateBarId',bar.id),prop('LayoutSource',m.source),prop('Shape','straight'),prop('EngineeringApproved',false,'boolean'),prop('QuantityEligible',false,'boolean')];
+   candidates.push({command:{op:'add',collection:'elements',value:{id:barId,name:barId,category:'rebar',levelId:host.levelId,typeId:null,materialId:mat.id,systemId:null,phase:'new',locked:false,description:'Unapproved straight candidate only; rings, anchorage and code design excluded.',classification:null,properties,geometry:{kind:'segment',start,end,section:'circle',diameter,wallThickness:0}}},bar:{id:barId,memberId:v.memberId,objectId:v.objectId,candidateBarId:bar.id,lengthM:L,diameterM:diameter,volumeM3,massKg,bindingSHA256:v.bindingSHA256}});
+  }
+  if(!valid){row.status='blocked-host-containment';continue;}
+  commands.push(...candidates.map(c=>c.command));bars.push(...candidates.map(c=>c.bar));Object.assign(row,{status:'straight-candidates-only',exportedStraightCount:candidates.length,nominalStraightMassKg:candidates.reduce((s,c)=>s+c.bar.massKg,0)});
+ }
+ const report={format:'tensorarchitect-bim-cage-native-straight',schemaVersion:1,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,cageManifestSHA256:fresh.manifestSHA256,coverage,bars,generatedProjectSHA256:null,quantityRelease:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only native straight bars in a derived candidate model. All rings remain unexported, uncomputed members unknown. No anchorage, full member design or arbitrary third-party IFC edit import.']};
+ const files={};
+ if(commands.length){
+  const generated=applyBimCommands(source,commands,{expectedRevision:source.revision}),quantities=bimQuantities(generated,{objectIds:bars.map(b=>b.id)});
+  if(quantities.rows.length!==bars.length||quantities.rows.some(q=>q.quantityEligible!==false)||quantities.totals.physicalCount!==0||quantities.totals.knownMass!==0)fail('Candidate quantity isolation failed');
+  for(const q of quantities.rows){const b=bars.find(b=>b.id===q.id);if(!near(q.length,b.lengthM)||!near(q.netVolume,b.volumeM3))fail('Native quantity mismatch');}
+  const ifc=exportBIMIFC(generated,{createdAt}),read=importBIMIFC(ifc);if(read.validation.status!=='passed'||await hashJSON(read.project)!==await hashJSON(generated))fail('Native IFC roundtrip failed');
+  report.generatedProjectSHA256=await hashJSON(generated);files['candidate-model.json']=JSON.stringify(generated)+'\n';files['candidate-model.ifc']=ifc;
+ }
+ files['native-straight-report.json']=JSON.stringify(report,null,2)+'\n';files['native-straight-coverage.csv']=csv([['memberId','objectId','levelId','status','exportedStraightCount','unexportedRingCount','nominalStraightMassKg','nominalUnexportedRingMassKg'],...coverage.map(v=>[v.memberId,v.objectId,v.levelId,v.status,v.exportedStraightCount,v.unexportedRingCount,v.nominalStraightMassKg,v.nominalUnexportedRingMassKg])]);
+ const manifest={reportSHA256:await hashJSON(report),files:await Promise.all(Object.entries(files).map(async([name,content])=>({name,sha256:await sha256(content),bytes:utf8.encode(content).length}))),quantityRelease:false};
+ return {report,manifest,manifestSHA256:await hashJSON(manifest),files};
+}

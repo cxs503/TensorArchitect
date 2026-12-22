@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-23",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "syntheticOnly": true,
+  "localBase": "7e11e0760dc5e15028cb44432db94f4b421e2a69",
+  "mainAtClaim": "8a5ac985883a243cf263e315764e1506b522e8c7",
+  "archive": {
+    "id": 17566543004,
+    "sha256": "d73c964dd185983938b3ae2b4d89d4d34cf8fc9d2f8b294c4afdc7413d0d1980"
+  },
+  "testedBlobs": {
+    "dist/core/hvac/duct-equipment-clearance.js": "098e9bf24f8a7e63e19bf87bf0e77eee5a677020",
+    "tests/hvac/single-fan-air-loop.test.mjs": "bef6acdf54e3fd2830c65263db36452cb9efbb02"
+  },
+  "inputs": {
+    "objectContextSHA256": "current source-bound duct object",
+    "thicknessM": "m, explicit nonnegative finite, including 0",
+    "source": "nonempty provenance",
+    "clearanceInputSHA256": "current clearance input"
+  },
+  "method": "existing production sharedConnectorFixture; current bare bound retained separately; actual body and maintenance statuses and coverage require explicit current insulation. Analytic existing duct outer bounds test verifies separation, touch, insulation and diagonal reference.",
+  "red": {
+    "command": "node --test --test-name-pattern='duct clearance blocks unconfirmed insulation' tests/hvac/single-fan-air-loop.test.mjs",
+    "expected": 0,
+    "actual": 63,
+    "passed": 0,
+    "failed": 1
+  },
+  "green": {
+    "command": "node --test tests/hvac/single-fan-air-loop.test.mjs tests/hvac/equipment-port-fit.test.mjs",
+    "node": "22.16.0",
+    "passed": 33,
+    "failed": 0,
+    "planCheck": "passed (not PR file scope)",
+    "planRenderCheck": "passed"
+  },
+  "results": [
+    {
+      "floorCount": 2,
+      "rooms": 22,
+      "pairs": 63,
+      "missingCompared": 0,
+      "zeroCompared": 7,
+      "thickCompared": 7,
+      "staleCompared": 0,
+      "invalidCompared": 0,
+      "barePotential": 14,
+      "staleScheduleRejected": true
+    },
+    {
+      "floorCount": 4,
+      "rooms": 44,
+      "pairs": 91,
+      "missingCompared": 0,
+      "zeroCompared": 7,
+      "thickCompared": 7,
+      "staleCompared": 0,
+      "invalidCompared": 0,
+      "barePotential": 14,
+      "staleScheduleRejected": true
+    }
+  ],
+  "negativeCases": [
+    "missing insulation",
+    "stale object digest",
+    "negative thickness",
+    "empty source",
+    "old receipt after thickness change"
+  ],
+  "independence": "unrelated rows and original input unchanged",
+  "limitations": [
+    "same generator with two floor counts",
+    "conservative straight-duct envelope only; no installed flange/fitting/support/access or cross-discipline approval",
+    "local tests exact previous PR archive with patched tested files, not complete latest main",
+    "shared workbench registration and whole-building professional review not executed",
+    "no real project or signing"
+  ]
+}
