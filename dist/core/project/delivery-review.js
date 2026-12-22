@@ -156,7 +156,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
     staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
     changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
-    tasks, disciplines, issues, engineeringApproved:false, regulatoryComplianceChecked:false,
+    tasks, reviews:receipt.reviews, disciplines, issues, engineeringApproved:false, regulatoryComplianceChecked:false,
     professionalSignoff:false, independentAcceptance:false, readyForConstruction:false,
   });
   verified.add(review);
@@ -205,9 +205,24 @@ export function compareDeliveryReviews(previous,current) {
   const dependencyImpacts = current.tasks.filter(t => impacts.has(t.id)).map(t => ({
     taskId:t.id, upstreamChangedIds:[...impacts.get(t.id)].sort(), digestUnchanged:unchangedIds.has(t.id),
   }));
+  // Review IDs describe records, not a professional resolution workflow. Preserve both
+  // versions so that removal, editing and result invalidation are never confused.
+  const oldReviews = new Map(previous.reviews.map(row=>[row.id,row]));
+  const newReviews = new Map(current.reviews.map(row=>[row.id,row]));
+  const reviewChanges = [];
+  for (const id of [...new Set([...oldReviews.keys(),...newReviews.keys()])].sort()) {
+    const previous = oldReviews.get(id) ?? null, current = newReviews.get(id) ?? null;
+    if (equal(previous,current)) continue;
+    let change = previous === null ? 'added' : current === null ? 'removed' : 'record-changed';
+    if (previous && current) {
+      const {status:oldStatus,...oldRecord} = previous, {status:newStatus,...newRecord} = current;
+      if (oldStatus !== newStatus && equal(oldRecord,newRecord)) change = 'status-changed';
+    }
+    reviewChanges.push({id,change,previous,current});
+  }
   return {
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
-    added, removed, changed, unchanged, dependencyImpacts,
+    added, removed, changed, unchanged, dependencyImpacts, reviewChanges,
   };
 }
