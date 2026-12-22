@@ -340,6 +340,7 @@ test('concurrent first reviewed model commits have one winner; late history fail
 });
 
 import './project-platform/delivery-review.test.mjs';
+import './project-platform/delivery-impact.test.mjs';
 
 import {projectResumeAction} from '../dist/project-shell.js';
 test('project overview resumes the selected engineering stage without borrowing unrelated records',()=>{

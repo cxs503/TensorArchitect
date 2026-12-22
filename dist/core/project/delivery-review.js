@@ -106,6 +106,7 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
     tasks.push({
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
+      dependencyIds:[...new Set([...request.dependsOn, ...request.bindings.filter(b => b.source.kind === 'task').map(b => b.source.id)])].sort(),
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
       calculationBookResultBinding:file.calculationBook ? verifyCalculationBookResult(
         decoder.decode(members.get(file.calculationBook.name)), resultSHA256) : null,
@@ -176,9 +177,34 @@ export function compareDeliveryReviews(previous,current) {
     else if (['requestSHA256','inputSHA256','resultSHA256','status'].some(key => task[key] !== old[key])) changed.push(task.id);
     else unchanged.push(task.id);
   }
+  // Trace declared edges in each verified snapshot separately; a union could create paths that never existed.
+  // An equal endpoint digest does not establish that a dependent task was unaffected or safely reusable.
+  const roots = new Set([...added, ...removed, ...changed]);
+  const impacts = new Map();
+  for (const snapshot of [previous, current]) {
+    const downstream = new Map();
+    for (const task of snapshot.tasks) for (const dependency of task.dependencyIds) {
+      if (!downstream.has(dependency)) downstream.set(dependency, []);
+      downstream.get(dependency).push(task.id);
+    }
+    for (const root of roots) {
+      const seen = new Set([root]), pending = [root];
+      for (let i = 0; i < pending.length; i++) for (const id of downstream.get(pending[i]) ?? []) {
+        if (seen.has(id)) continue;
+        seen.add(id); pending.push(id);
+        if (!after.has(id)) continue;
+        if (!impacts.has(id)) impacts.set(id, new Set());
+        impacts.get(id).add(root);
+      }
+    }
+  }
+  const unchangedIds = new Set(unchanged);
+  const dependencyImpacts = current.tasks.filter(t => impacts.has(t.id)).map(t => ({
+    taskId:t.id, upstreamChangedIds:[...impacts.get(t.id)].sort(), digestUnchanged:unchangedIds.has(t.id),
+  }));
   return {
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
-    added, removed, changed, unchanged,
+    added, removed, changed, unchanged, dependencyImpacts,
   };
 }

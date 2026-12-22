@@ -102,7 +102,7 @@ test('same project revisions distinguish added, removed and revised work and pre
   assert.equal(b.changeRequestCount,0);
   assert.deepEqual(compareDeliveryReviews(a,b),{
     projectId:a.projectId,fromRevision:1,toRevision:2,modelChanged:false,
-    added:['added'],removed:['retire'],changed:['revise','stale'],unchanged:['keep'],
+    added:['added'],removed:['retire'],changed:['revise','stale'],unchanged:['keep'],dependencyImpacts:[],
   });
   assert.throws(() => compareDeliveryReviews(b,a),/顺序/);
   assert.throws(() => compareDeliveryReviews(a,structuredClone(b)),/先核验/);
