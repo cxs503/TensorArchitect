@@ -5,11 +5,11 @@ import {measureAuthoredMultilevelFinish} from './authored-multilevel-finish.js';
 import {checkJSON,hashJSON,sha256,validateFileNames} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
-export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options){
+export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
   const frozen=inputs.map(i=>({sourceBytes:new Uint8Array(i.sourceBytes),reportText:i.reportText}));
-  const delivered=await deliverReviewedFloors(projectText,admissionText,admissionSHA256,frozen);
+  const delivered=await deliverReviewedFloors(projectText,admissionText,admissionSHA256,frozen,previousMapText);
   const {model,manifest}=delivered, digest=await hashJSON(model);
   need(options.expectedProjectSHA256===digest&&options.expectedRevision===model.revision,'Stale replayed model');
   const mapped=new Map(manifest.mapping.map(m=>[m.objectId,m]));
@@ -38,7 +38,7 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
     return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:opening?.objectId??null,levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,opening].filter(Boolean).map(m=>m.objectId)};
   });
   const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)}];
-  const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
+  const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'finish-handoff.json',content:json(receipt)});validateFileNames(files);
   return {model,result,links,receipt,files};
 }
