@@ -26,16 +26,19 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
         const w=get(selection.wallId,'wall',door.levelId);
         need(w.reviewBindings?.some(b=>b.roomId===room.spaceId),'Wall not explicitly reviewed from selected room');
         const hosted=model.bim.authoring.openings.filter(o=>o.wallId===w.objectId);
-        // Preserve the single shared door limit. Only one explicitly admitted
-        // exterior window on a separately reviewed, single-room host is added.
-        need(hosted.length<=1,'Additional opening requires a separately reviewed measurement scope');
+        // Preserve the shared-door limit; only separate exterior windows
+        // on one explicitly reviewed single-room host may coexist.
+        const exteriorHost=model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind==='external'&&w.reviewBindings.length===1;
+        need(hosted.length<=100&&(hosted.length<=1||(exteriorHost&&hosted.every(o=>o.kind==='window'))),'Additional opening requires a separately reviewed measurement scope');
+        const admittedOpenings=[];
         for(const o of hosted){
           const admitted=get(o.id,o.kind,door.levelId);
-          const exterior=o.kind==='window'&&model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind==='external'&&w.reviewBindings.length===1&&admitted.reviewBindings?.length===1;
+          const exterior=o.kind==='window'&&exteriorHost&&admitted.reviewBindings?.length===1;
           need((o.id===pair.openingId||exterior)&&admitted.hostId===w.objectId&&admitted.reviewBindings?.some(b=>b.roomId===room.spaceId),'Additional opening requires a separately reviewed measurement scope');
-          hostOpening.set(hostKey(room.spaceId,w.objectId),admitted);
+          admittedOpenings.push(admitted);
         }
-        for(const reveal of selection.revealDetails??[]){const o=hostOpening.get(hostKey(room.spaceId,w.objectId));need(o&&o.objectId===reveal.openingId,'Reveal lacks matching admitted host and room');}
+        hostOpening.set(hostKey(room.spaceId,w.objectId),admittedOpenings);
+        for(const reveal of selection.revealDetails??[]){need(admittedOpenings.some(o=>o.objectId===reveal.openingId),'Reveal lacks matching admitted host and room');}
       }
     }
   }
@@ -43,9 +46,12 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   need(result.projectSHA256===digest&&result.projectRevision===model.revision,'Finish result identity mismatch');
   const links=result.lines.map((line,index)=>{
     const room=get(line.spaceId,'space',line.levelId),wall=line.wallId?get(line.wallId,'wall',line.levelId):null;
-    const opening=wall?hostOpening.get(hostKey(room.objectId,wall.objectId))??null:null;
-    if(line.role==='reveal'&&line.areaM2>0)need(opening,'Reveal quantity lacks matching host');
-    return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:opening?.objectId??null,levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,opening].filter(Boolean).map(m=>m.objectId)};
+    const openings=wall?hostOpening.get(hostKey(room.objectId,wall.objectId))??[]:[];
+    if(line.role==='reveal'&&line.areaM2>0)need(openings.length,'Reveal quantity lacks matching host');
+    // Aggregate wall-side quantities depend on every admitted opening;
+    // per-opening deductions and reveal patches are in measurement details.
+    const openingIds=openings.map(o=>o.objectId);
+    return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:openingIds.length===1?openingIds[0]:null,...(openingIds.length>1?{openingIds}:{}),levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,...openings].filter(Boolean).map(m=>m.objectId)};
   });
   const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)}];
   const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
