@@ -112,7 +112,6 @@ for(const [use,floors,width,depth] of [['impact-office',2,28,18],['impact-worksh
  });
 }
 
-
 // A bulk command is one transaction: missing references must not promote a stale task.
 for(const [use,floors,width,depth] of [['bulk-office',2,32,20],['bulk-retail',4,40,24]]){
  test(`${use}: bulk rebind rejects removed room before changing any production state`,async()=>{
