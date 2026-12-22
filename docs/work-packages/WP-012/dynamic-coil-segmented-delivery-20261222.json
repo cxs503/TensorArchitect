@@ -1,0 +1,89 @@
+{
+  "schema": "tensorarchitect.wp012.synthetic-verification/1",
+  "date": "2026-12-22",
+  "baseSHA": "ee5471cf9b310897372b1114b5c84da24d692706",
+  "scope": "Selected-space passive sensible/independent latent coil continuation; verified delivery of editable hourly CSV. Synthetic independent office/meeting/service fixtures only.",
+  "runtime": {
+    "node": "v22.16.0",
+    "sourceArchiveArtifact": 17510084919,
+    "archiveSHA256": "37dcaa9ede945e87a195c8c11b9d896d0153a0d7fee86ce09ef28578528b1d3e",
+    "outerSourceVendorZipCRC": "pass",
+    "sourceAndTestBaseBlobs": [
+      "5a67fccc6368b9ef8329a2ef0d4d49faa7ee3a36",
+      "8b135369147c613cc0d6d8019001df841d3c68c4"
+    ],
+    "productionAndTestBlobs": [
+      "3935a8c9f3202062004cf4564dc9125589e14e74",
+      "0f64327842e69c28ab3e3fbfe3390e022c8b15b1"
+    ],
+    "mainComparedSinceMerged598": "26 commits, no HVAC/energy or tested script changes; not a full latest main checkout."
+  },
+  "commands": [
+    {
+      "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+      "baselineWithNewAssertions": {
+        "exit": 1,
+        "error": "TypeError: service.buildPassiveDynamicRoomCoilSegmentedDelivery is not a function"
+      },
+      "patched": {
+        "exit": 0,
+        "entireScript": true
+      }
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "prScopeChecked": false
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "floors": 2,
+      "buildingSpaces": 22,
+      "selectedSpaces": 2,
+      "hours": 6,
+      "segments": 2,
+      "editableRows": 12,
+      "files": 2,
+      "combinedKWh": 18.772071256256744,
+      "independentTableSumVsRunAbsKWh": 3.552713678800501e-15,
+      "partialKnownMoistureRoomHoursInLastSegment": 4,
+      "partialCompletePeriodKWh": null
+    },
+    {
+      "floors": 3,
+      "buildingSpaces": 33,
+      "selectedSpaces": 3,
+      "hours": 6,
+      "segments": 2,
+      "editableRows": 18,
+      "files": 2,
+      "combinedKWh": 28.294759305078085,
+      "independentTableSumVsRunAbsKWh": 3.552713678800501e-15,
+      "partialKnownMoistureRoomHoursInLastSegment": 8,
+      "partialCompletePeriodKWh": null
+    }
+  ],
+  "negatives": [
+    "changed conductance rejects static revision",
+    "modified condensate receipt rejects",
+    "altered full-period summary rejects",
+    "missing moisture retains selected sensible rows with blank combined electricity and reason; period total null"
+  ],
+  "integration": {
+    "entry": "buildPassiveDynamicRoomCoilSegmentedDelivery(period,segments,stored,summary,onStagedFile)",
+    "inputs": "original canonical UTC period and ordered existing coil inputs; independently stored continuation receipts and run summary; awaited callback receives {name,content,sha256}",
+    "outputs": "per-segment editable UTF-8 BOM CSV with object and space IDs, model and receipt digests, thermal/electric kWh, C, humidity kg/kg dry air, condensate kg, missing moisture reason; returned manifest lists exact byte SHA-256, period, row counts and coverage",
+    "transaction": "Callback stages only. Publish/register files only if manifest returned after complete replay and verify byte hashes on persistence; discard staged files if validation throws. Valid partial receipt not complete period or whole building. No new global contracts.",
+    "owner": "Integration owner: register callable in current task/workbench; persist request/receipts/files, verify hashes on readback, associate current model version and invalidation."
+  },
+  "limitations": [
+    "CSV text and hash verified in memory; durable project storage/browser/export integration not executed.",
+    "Passive sensible only; no active thermostat continuation, interzone humidity transport, annual whole-building or professional sign-off.",
+    "No full local CI, no shared changes, no real project or deployment."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenario": "SCN-009",
+  "base": "cc66a5875062679af2580832574ff8b84dfd7f0d",
+  "previousHead": "3e9cb6327a79c33a048bb871ad34b2aff3ed1288",
+  "scope": "read-only exact byte and inventory verification of a dedicated immutable candidate snapshot; no shared storage or approval",
+  "local": {
+    "runtime": "Node v22.16.0",
+    "command": "node scripts/thermal/dynamic-coil-storage-check.mjs",
+    "exitCode": 0,
+    "files": 2,
+    "bytes": 87,
+    "helperBlob": "a7ae73fbb18371f6f1e6f405670c2488f64da10f",
+    "scriptBlob": "a5ca5c49648197a2d5eaa8a8de8462579803a79f",
+    "rejected": [
+      "same-length byte alteration",
+      "missing BOM",
+      "newline normalization",
+      "extra file",
+      "missing inventory entry",
+      "missing bytes"
+    ],
+    "fixture": "Independent synthetic CSV storage only, not a solver run"
+  },
+  "integration": {
+    "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+    "status": "added, not executed locally; exact source/runtime unavailable in native checkout",
+    "cases": [
+      "2/3 selected zones from existing independent synthetic models",
+      "actual production CSV file replay",
+      "tampered file",
+      "extra file",
+      "missing file",
+      "revised inputs",
+      "altered manifest",
+      "partial results preserve unknown energy"
+    ]
+  },
+  "limitations": [
+    "Native Git DNS failed",
+    "Local test executes exact new byte/inventory helper, not full numerical integration",
+    "Storage provider must guarantee immutable snapshot and integration owner must atomically bind current task/model revision",
+    "No real project, workbench storage registration, merge or deployment"
+  ]
+}
