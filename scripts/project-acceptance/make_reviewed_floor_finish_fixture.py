@@ -9,9 +9,12 @@ root=Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True)
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(name,data):
     p=root/name;p.write_text(json.dumps(data),encoding='utf-8');return p
-depths=[float(v) for v in sys.argv[2:4]] if len(sys.argv)>2 else [4.,4.]
+args=[v for v in sys.argv[2:] if not v.startswith("--same-level=")]
+same_level=next((int(v.split("=")[1]) for v in sys.argv[2:] if v.startswith("--same-level=")),None)
+assert same_level in (None,0,1)
+depths=[float(v) for v in args[:2]] if args else [4.,4.]
 assert len(depths)==2 and all(3<=d<=8 for d in depths)
-window_widths=[float(v) for v in sys.argv[4:6]] if len(sys.argv)>4 else []
+window_widths=[float(v) for v in args[2:4]] if len(args)>2 else []
 assert not window_widths or len(window_widths)==2 and all(w in (.8,1.4) for w in window_widths)
 project=root/'project.json'
 subprocess.run(['node','--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';const p=createBimProject({id:'PUBLIC-REVIEWED-FINISH',floorCount:2});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[...([.8,1.4].map(width=>({id:'WINDOW-'+width,name:'Explicit synthetic window',category:'window',materialId:null,parameters:{width,height:1.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}))),{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",str(project)],cwd=ROOT,check=True)
@@ -36,18 +39,24 @@ for li,level in enumerate(base['levels']):
     window_jambs=[line((.6,0),(.6,-.2)),line((.6+window_widths[li],-.2),(.6+window_widths[li],0))] if window_widths else []
     g=doc.blocks.new('GROUP');nested=g.add_blockref('ROOMS',(0,0,0),dxfattribs={'rotation':angle})
     top=doc.modelspace().add_blockref('GROUP',(10/factor,20/factor,3/factor))
-    def handle(e):return [top.dxf.handle,nested.dxf.handle,e.dxf.handle]
+    instances=[(prefix,top)]
+    if same_level==li:
+        rad=math.radians(angle)
+        second=doc.modelspace().add_blockref('GROUP',((10+10*math.cos(rad))/factor,(20+10*math.sin(rad))/factor,3/factor))
+        instances.append((prefix+'B-',second))
     source=root/(prefix+'source.dxf');doc.saveas(source,fmt=fmt);source_hash=sha(source)
     bind={'sourceSHA256':source_hash,'unitEvidenceSHA256':None}
     plane=write(prefix+'plane.json',{**bind,'frameId':'synthetic','source':'synthetic','reviewState':'confirmed','reviewReference':'synthetic','originMetres':[10,20,3],'uAxis':[1,0,0],'vAxis':[0,1,0]});bind['projectionEvidenceSHA256']=sha(plane)
-    for i in (0,1):
-        rid=prefix+f'R{i}';wp=[[handle(a),handle(z)] for a,z in pairs[i]];jp=list(map(handle,jambs if i==0 else jambs[::-1]));shared_j=1 if i==0 else 3
-        room=write(rid+'-room.json',{**bind,'selectionSource':'explicit synthetic room','outer':[handle(polys[i])],'holes':[]})
-        wb={**bind,'boundarySelectionSHA256':sha(room)};wall=write(rid+'-wall.json',{**wb,'selectionSource':'explicit synthetic wall pairs','pairs':wp})
-        opening_selections=[{'wallLinePaths':wp[shared_j],'jambLinePaths':jp,'declaredKind':'door'}]
-        if i==0 and window_jambs:opening_selections.append({'wallLinePaths':wp[0],'jambLinePaths':list(map(handle,window_jambs)),'declaredKind':'window'})
-        op=write(rid+'-opening.json',{**wb,'wallSelectionSHA256':sha(wall),'selectionSource':'explicit synthetic openings','openings':opening_selections})
-        rp=write(rid+'-report.json',review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op)));inputs.append([source.name,rp.name])
-        floors.append({'sourceSHA256':source_hash,'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[7,5],'reference':'Explicit common frame/level','room':{'id':rid,'name':rid,'kind':'office','reference':'Explicit synthetic room use'},'walls':[{'id':prefix+'SHARED' if j==shared_j else f'{rid}-W{j}','name':prefix+'SHARED' if j==shared_j else f'{rid}-W{j}','linePaths':p,'kind':'internal' if j==shared_j else 'external','height':3.1,'reference':'Explicit wall from '+rid} for j,p in enumerate(wp)],'openings':[{'id':prefix+'SHARED-D','name':prefix+'SHARED-D','jambLinePaths':jp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Explicit door from '+rid}]})
-        if i==0 and window_jambs:floors[-1]['openings'].append({'id':prefix+'WINDOW','name':prefix+'WINDOW','jambLinePaths':list(map(handle,window_jambs)),'kind':'window','typeId':'WINDOW-'+str(window_widths[li]),'height':1.1,'sill':.9,'reference':'Explicit synthetic exterior window'})
+    for prefix,instance in instances:
+        def handle(e):return [instance.dxf.handle,nested.dxf.handle,e.dxf.handle]
+        for i in (0,1):
+            rid=prefix+f'R{i}';wp=[[handle(a),handle(z)] for a,z in pairs[i]];jp=list(map(handle,jambs if i==0 else jambs[::-1]));shared_j=1 if i==0 else 3
+            room=write(rid+'-room.json',{**bind,'selectionSource':'explicit synthetic room','outer':[handle(polys[i])],'holes':[]})
+            wb={**bind,'boundarySelectionSHA256':sha(room)};wall=write(rid+'-wall.json',{**wb,'selectionSource':'explicit synthetic wall pairs','pairs':wp})
+            opening_selections=[{'wallLinePaths':wp[shared_j],'jambLinePaths':jp,'declaredKind':'door'}]
+            if i==0 and window_jambs:opening_selections.append({'wallLinePaths':wp[0],'jambLinePaths':list(map(handle,window_jambs)),'declaredKind':'window'})
+            op=write(rid+'-opening.json',{**wb,'wallSelectionSHA256':sha(wall),'selectionSource':'explicit synthetic openings','openings':opening_selections})
+            rp=write(rid+'-report.json',review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op)));inputs.append([source.name,rp.name])
+            floors.append({'sourceSHA256':source_hash,'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[7,2] if same_level==li else [7,5],'reference':'Explicit common frame/level','room':{'id':rid,'name':rid,'kind':'office','reference':'Explicit synthetic room use'},'walls':[{'id':prefix+'SHARED' if j==shared_j else f'{rid}-W{j}','name':prefix+'SHARED' if j==shared_j else f'{rid}-W{j}','linePaths':p,'kind':'internal' if j==shared_j else 'external','height':3.1,'reference':'Explicit wall from '+rid} for j,p in enumerate(wp)],'openings':[{'id':prefix+'SHARED-D','name':prefix+'SHARED-D','jambLinePaths':jp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Explicit door from '+rid}]})
+            if i==0 and window_jambs:floors[-1]['openings'].append({'id':prefix+'WINDOW','name':prefix+'WINDOW','jambLinePaths':list(map(handle,window_jambs)),'kind':'window','typeId':'WINDOW-'+str(window_widths[li]),'height':1.1,'sill':.9,'reference':'Explicit synthetic exterior window'})
 write('admission.json',{'projectSHA256':sha(project),'projectId':base['id'],'projectRevision':base['revision'],'reference':'Public synthetic shared wall admission','sharedWallMode':'opposite-source-pairs-v1','floors':floors});write('inputs.json',inputs)
