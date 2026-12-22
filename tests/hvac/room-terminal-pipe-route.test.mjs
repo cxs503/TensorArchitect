@@ -554,3 +554,31 @@ test('thermal routes and water duty reject foreign project evidence and isolate 
   }
  }
 });
+
+// Independent circular opening geometry; a distinct centre alone is not a distinct usable port.
+test('overlapping same-face thermal ports block only dependent routes and water duty',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  const w=await waterFixture(options),x=w.routeInput,original=JSON.stringify(x),a=await solve(x),aw=await waterDuty(w);
+  assert.equal(a.coverage.candidateRoutes,4);assert.equal(aw.coverage.candidatePairs,2);
+  const move=async gap=>{
+   const raw=structuredClone(x),o=raw.openingInput,r=raw.routes[1],other=raw.routes[0],s=r.segments[0],e=o.project.bim.elements.find(v=>v.id===s.objectId),delta=other.terminalPort.pointM[1]+gap-r.terminalPort.pointM[1];
+   for(const end of [e.geometry.start,e.geometry.end])end[1]+=delta;
+   for(const port of [r.terminalPort,r.remotePort])port.pointM[1]+=delta;
+   o.project=normalizeBuildingProject(o.project);o.expectedProjectSHA256=await hashJSON(o.project);
+   const rooms=await buildRoomOpeningDelivery(o);for(const row of raw.routes)row.roomDependencySHA256=rooms.rooms.find(v=>v.spaceId===row.spaceId).dependencySHA256;
+   s.contextSHA256=await context(o.project,s.objectId,'pipe');return raw;
+  };
+  const overlap=await move(.02),b=await solve(overlap),radius=overlap.routes[0].terminalPort.diameterM/2;
+  const gap=Math.hypot(...overlap.routes[0].terminalPort.pointM.map((v,i)=>v-overlap.routes[1].terminalPort.pointM[i]));near(2*radius-gap,.016);
+  assert.equal(b.coverage.candidateRoutes,2,'overlapping clear openings cannot both be usable');
+  assert.ok(b.rows.slice(0,2).every(r=>r.status==='requires-correction'&&r.issues.includes('overlapping-equipment-port:terminal')&&r.issues.includes('overlapping-equipment-port:remote')));
+  assert.deepEqual(b.rows.slice(2),a.rows.slice(2));await assert.rejects(verify(overlap,a),/stale/);
+  const blocked=await waterDuty({...structuredClone(w),routeInput:overlap});assert.equal(blocked.coverage.candidatePairs,1);assert.equal(blocked.rows[0].issues[0],'incomplete-current-pipe-pair');assert.deepEqual(blocked.rows[1],aw.rows[1]);
+  const tangent=await move(.036),t=await solve(tangent);assert.equal(t.coverage.candidateRoutes,4); // zero-area tangency is not an installation clearance claim
+  const clear=await move(.06),c=await solve(clear);assert.equal(c.coverage.candidateRoutes,4);assert.deepEqual(c.rows.slice(2),a.rows.slice(2));
+  const wc={...structuredClone(w),routeInput:clear};wc.pairs[0].routePairSHA256=await hashJSON(c.rows.slice(0,2));wc.pairs[0].segments.find(v=>v.objectId===clear.routes[1].segments[0].objectId).contextSHA256=clear.routes[1].segments[0].contextSHA256;
+  const fresh=await waterDuty(wc);assert.equal(fresh.coverage.candidatePairs,2);near(fresh.rows[0].totalLossPa,aw.rows[0].totalLossPa);await verifyWater(wc,fresh);
+  const missing=structuredClone(overlap);missing.routes[1].terminalPort.confirmed=false;missing.routes[1].remotePort.confirmed=false;const m=await solve(missing);assert.equal(m.coverage.candidateRoutes,3);assert.equal(m.rows[1].status,'requires-correction');assert.deepEqual(m.rows.slice(2),a.rows.slice(2));
+  assert.equal(JSON.stringify(x),original);console.log('same-face aperture overlap',JSON.stringify({options,diameterM:2*radius,centerGapM:gap,overlapM:2*radius-gap,candidateRoutes:b.coverage.candidateRoutes,candidatePairs:blocked.coverage.candidatePairs,tangent:t.coverage.candidateRoutes,restored:c.coverage.candidateRoutes,lossPa:fresh.rows[0].totalLossPa}));
+ }
+});

@@ -54,6 +54,27 @@ async function route(p,r,raw){
   return {...base,source:text(raw.source,'route source'),pipeSystemId:raw.pipeSystemId,terminalContextSHA256:raw.terminalContextSHA256,remoteContextSHA256:raw.remoteContextSHA256,segments:segments.map(({geometry,...s})=>s),lengthM,verticalSpanM:Math.max(...z)-Math.min(...z),terminalPort,remotePort,status:issues.length?'requires-correction':'candidate-centerline-port-fit',issues};
  }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;return fail(e.message);}
 }
+/** Distinct individually fitted circular openings must not overlap on the same equipment face. */
+function rejectOverlappingPorts(output,given){
+ const ports=[];
+ for(const row of output){
+  const raw=given.get(row.spaceId+':'+row.role);
+  for(const side of ['terminal','remote']){
+   const fit=row[side+'Port'],spec=raw?.[side+'Port'],objectId=row[side+'Id'];
+   if(fit?.status!=='clear-opening-fit'||!objectId)continue;
+   const norm=Math.hypot(...spec.normalM),normal=spec.normalM.map(v=>v/norm);
+   ports.push({row,side,objectId,point:fit.pointM,normal,radius:spec.diameterM/2});
+  }
+ }
+ for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++){
+  const a=ports[i],b=ports[j];if(a.objectId!==b.objectId)continue;
+  const dot=a.normal.reduce((sum,v,k)=>sum+v*b.normal[k],0);if(dot<1-1e-6)continue;
+  const delta=a.point.map((v,k)=>v-b.point[k]),normalGap=delta.reduce((sum,v,k)=>sum+v*a.normal[k],0);
+  const gap=Math.hypot(...delta.map((v,k)=>v-normalGap*a.normal[k]));
+  if(gap>=a.radius+b.radius-1e-9)continue;
+  for(const p of [a,b]){const issue='overlapping-equipment-port:'+p.side;if(!p.row.issues.includes(issue))p.row.issues.push(issue);p.row.status='requires-correction';}
+ }
+}
 export async function buildRoomTerminalPipeRoute(raw){
  checkJSON(raw);plain(raw,['openingInput','routes'],'thermal route input');const x=structuredClone(raw),p=normalizeBuildingProject(x.openingInput.project),room=await buildRoomOpeningDelivery(x.openingInput),given=new Map(),used=new Set(),ports=[];
  for(const v of rows(x.routes,'route records',600)){
@@ -67,6 +88,7 @@ export async function buildRoomTerminalPipeRoute(raw){
  }
  const output=[];
  for(const r of room.rooms)for(const role of roles[r.thermalTerminal?.kind]??[]){const v=given.get(r.spaceId+':'+role);output.push(v?await route(p,r,v):{spaceId:r.spaceId,role,status:'blocked',issues:['missing-route'],segments:[],lengthM:null,verticalSpanM:null});}
+ rejectOverlappingPorts(output,given);
  const association={...room.association,openingInputSHA256:room.association.inputSHA256,routeInputSHA256:await hashJSON(x)};
  const columns=['spaceId','role','terminalId','remoteId','status','lengthM','verticalSpanM','requiredWaterKgS'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
