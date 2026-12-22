@@ -15,6 +15,22 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   const mapped=new Map(manifest.mapping.map(m=>[m.objectId,m]));
   const get=(id,category,level)=>{const m=mapped.get(id);need(m&&m.category===category&&(!level||m.levelId===level),'Object is outside admitted scope: '+id);return m;};
   need(Array.isArray(options.pairs),'Explicit selected room pairs required');
+  // Only two explicitly selected opposite faces from distinct pairs may use
+  // the existing cross-pair reveal coordination. Never infer the second claim.
+  const claims=new Map();
+  for(const pair of options.pairs){
+    need(Array.isArray(pair.rooms),'Explicit selected rooms required');
+    for(const room of pair.rooms){
+      need(Array.isArray(room.selections),'Explicit wall selections required');
+      for(const selection of room.selections){
+        const list=claims.get(selection.wallId)??[];
+        list.push({roomId:room.spaceId,pairId:pair.openingId,side:selection.side});
+        claims.set(selection.wallId,list);
+      }
+    }
+  }
+  const hasExactRoomBindings=(record,selected)=>record.reviewBindings?.length===2&&
+    selected.every(c=>record.reviewBindings.filter(b=>b.roomId===c.roomId&&b.levelId===record.levelId).length===1);
   const hostOpening=new Map();
   const hostKey=(roomId,wallId)=>JSON.stringify([roomId,wallId]);
   for(const pair of options.pairs){
@@ -26,15 +42,21 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
         const w=get(selection.wallId,'wall',door.levelId);
         need(w.reviewBindings?.some(b=>b.roomId===room.spaceId),'Wall not explicitly reviewed from selected room');
         const hosted=model.bim.authoring.openings.filter(o=>o.wallId===w.objectId);
-        // Preserve the shared-door limit; only separate exterior windows
-        // on one explicitly reviewed single-room host may coexist.
-        const exteriorHost=model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind==='external'&&w.reviewBindings.length===1;
-        need(hosted.length<=100&&(hosted.length<=1||(exteriorHost&&hosted.every(o=>o.kind==='window'))),'Additional opening requires a separately reviewed measurement scope');
+        const kind=model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind;
+        const exteriorHost=kind==='external'&&w.reviewBindings.length===1;
+        const selected=claims.get(w.objectId);
+        const crossHost=kind==='internal'&&selected.length===2&&selected[0].roomId!==selected[1].roomId&&
+          selected[0].pairId!==selected[1].pairId&&selected.every(c=>['left','right'].includes(c.side))&&
+          selected[0].side!==selected[1].side&&hasExactRoomBindings(w,selected);
+        // Preserve the single pair shared-door limit. The existing geometric
+        // meter independently gates complete opposite-face and reveal coverage.
+        need(hosted.length<=100&&(hosted.length<=1||crossHost||(exteriorHost&&hosted.every(o=>o.kind==='window'))),'Additional opening requires a separately reviewed measurement scope');
         const admittedOpenings=[];
         for(const o of hosted){
           const admitted=get(o.id,o.kind,door.levelId);
           const exterior=o.kind==='window'&&exteriorHost&&admitted.reviewBindings?.length===1;
-          need((o.id===pair.openingId||exterior)&&admitted.hostId===w.objectId&&admitted.reviewBindings?.some(b=>b.roomId===room.spaceId),'Additional opening requires a separately reviewed measurement scope');
+          const crossOpening=crossHost&&hasExactRoomBindings(admitted,selected);
+          need((o.id===pair.openingId||exterior||crossOpening)&&admitted.hostId===w.objectId&&admitted.reviewBindings?.some(b=>b.roomId===room.spaceId),'Additional opening requires a separately reviewed measurement scope');
           admittedOpenings.push(admitted);
         }
         hostOpening.set(hostKey(room.spaceId,w.objectId),admittedOpenings);
