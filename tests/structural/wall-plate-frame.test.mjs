@@ -2294,3 +2294,41 @@ test('BIM building preparation replays resized fixed-base candidate and refuses 
  const noLink=structuredClone(input);noLink.walls[0].connections[0].source='';const disconnected=await runPreparedBimBuilding(noLink);assert.equal(disconnected.result,null);assert.ok(disconnected.gaps.some(v=>v.objectId==='WALL0'));
  console.log('BIM building preparation fixed-base',JSON.stringify({prepared:r.prepared.length,unmapped:r.unmapped.length,reaction,execution:e}));
 });
+
+test('BIM calculation report replays the coupled solver, reconstructs balance and refuses stale revisions',async()=>{
+ const {runBimBuildingCalculationReport}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const q=await boundWallsFixture(),input=await preparedBuildingInput(q),saved=structuredClone(input);
+ const initial=await runBimBuildingCalculationReport(input),r=initial.report;
+ assert.equal(r.status,'candidate-solved');assert.equal(r.engineeringApproved,false);assert.equal(r.wholeBuildingVerified,false);
+ near(r.independentVerticalBalance.appliedVerticalN,-11000,1e-8);near(r.independentVerticalBalance.supportVerticalN,11000,1e-8);
+ assert.ok(r.independentVerticalBalance.relativeError<=1e-8);assert.equal(initial.reportSHA256,await hashJSON(r));
+ assert.equal(r.analysisResult.modelSHA256,r.modelSHA256);assert.equal(r.analysisResult.sourceModelSHA256,r.projectSHA256);
+ assert.equal(initial.files['frame-nodes.csv'].trim().split('\r\n').length,r.analysisResult.frameNodes.length+1);
+ assert.equal(initial.files['frame-members.csv'].trim().split('\r\n').length,r.analysisResult.frameMembers.length+1);
+ assert.deepEqual(JSON.parse(initial.files['calculation-report.json']),r);
+ assert.ok(initial.files['vertical-balance.csv'].includes(r.modelSHA256));assert.ok(initial.files['gaps.csv'].includes('unmapped'));
+ const revised=structuredClone(input);revised.project.revision++;revised.project.bim.authoring.openings[0].width=.5;
+ await assert.rejects(()=>runBimBuildingCalculationReport(revised),/Stale/);
+ revised.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(revised.project));
+ const after=await runBimBuildingCalculationReport(revised);
+ assert.notEqual(after.reportSHA256,initial.reportSHA256);assert.notEqual(after.report.modelSHA256,r.modelSHA256);
+ near(after.report.independentVerticalBalance.supportVerticalN,11000,1e-8);assert.notDeepEqual(after.report.analysisResult.surfaces,r.analysisResult.surfaces);
+ assert.deepEqual(input,saved);
+ const missing=structuredClone(revised);missing.plates[0].parameters.cellLoads=[];
+ const blocked=await runBimBuildingCalculationReport(missing);
+ assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.analysisResult,null);assert.equal(blocked.report.independentVerticalBalance,null);
+ assert.deepEqual(Object.keys(blocked.files).sort(),['calculation-report.json','gaps.csv']);
+ assert.ok(blocked.files['gaps.csv'].includes('SLAB0'));
+ console.log('BIM calculation report independent vertical balance',JSON.stringify({before:r.independentVerticalBalance,after:after.report.independentVerticalBalance,files:Object.keys(initial.files),mapped:r.coverage.mapped.length,unmapped:r.coverage.unmapped.length}));
+});
+test('BIM calculation report supports explicit fixed-base model at different scale without double-counted supports',async()=>{
+ const {runBimBuildingCalculationReport}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,scale=1.5,a=q.project.bim.authoring,ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId));
+ const local=p=>{p[0]*=scale;p[1]*=scale;};for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ q.project.revision++;m.footings=[];const input=await preparedBuildingInput(q),{report:r}=await runBimBuildingCalculationReport(input);
+ assert.equal(r.status,'candidate-solved');assert.equal(r.boundaryReview.mode,'explicit-frame-restraints-no-soil-model');
+ near(r.independentVerticalBalance.appliedVerticalN,-19750,1e-8);near(r.independentVerticalBalance.supportVerticalN,19750,1e-8);
+ assert.ok(r.independentVerticalBalance.relativeError<=1e-8);assert.equal(r.boundaryReview.physicalSupportVerified,false);
+ console.log('BIM calculation report fixed-base vertical balance',JSON.stringify(r.independentVerticalBalance));
+});
