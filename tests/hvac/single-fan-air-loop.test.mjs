@@ -529,3 +529,42 @@ test('shared AHU same-face apertures reject overlap, retain independent fits and
   console.log('shared aperture overlap',JSON.stringify({floorCount,rooms:clear.interfaceInput.loopInput.rooms.length,shape,gapM:.15,tangentM:tangent,clear:a.coverage.fitCount,overlap:b.coverage.fitCount,touch:c.coverage.fitCount,missing:m.coverage.fitCount,affected:affected.map(v=>v.interfaceId+':'+v.side)}));
  }
 });
+
+
+// Carry actual source-bound port checks into existing equipment and duct coordination outputs.
+test('shared AHU coordination retains object-local port issues, missing evidence and revision isolation',async()=>{
+ for(const floorCount of [2,4]){
+  const {portInput,y}=await sharedConnectorFixture(floorCount),original=JSON.stringify(portInput);
+  const make=async(portFitInput)=>{
+   const clearanceInput={portFitInput,portFitInputSHA256:await hashJSON(portFitInput),clearances:y.geometry.equipment.map(e=>({objectId:e.objectId,objectContextSHA256:e.objectContextSHA256,marginsM:[.2,.2,.2,.2,.2,.2],source:S}))};
+   const ductInput={clearanceInput,clearanceInputSHA256:await hashJSON(clearanceInput),insulation:[]};
+   return {clearanceInput,ductInput,ports:await buildSharedTreePortFit(portFitInput),equipment:await buildSharedTreeEquipmentClearance(clearanceInput),ducts:await buildSharedTreeDuctEquipmentClearance(ductInput)};
+  };
+  const baseline=await make(portInput),changed=structuredClone(portInput),loop=changed.interfaceInput.loopInput,p=loop.project,c=changed.interfaceInput.connections[3],d=c.ducts[0],g=p.bim.elements.find(e=>e.id===d.objectId).geometry;
+  const delta=.45-g.start[1];g.start[1]+=delta;g.end[1]+=delta;c.from.pointM[1]+=delta;c.to.pointM[1]+=delta;
+  p.revision++;loop.project=normalizeBuildingProject(p);loop.expectedProjectSHA256=await hashJSON(loop.project);
+  const object=loop.project.bim.elements.find(e=>e.id===d.objectId),level=loop.project.levels.find(e=>e.id===object.levelId),building=loop.project.buildings.find(e=>e.id===level.buildingId),system=loop.project.bim.systems.find(e=>e.id===object.systemId);
+  d.objectContextSHA256=await hashJSON({object,level,building,system});for(const v of changed.ports.filter(v=>v.interfaceId===c.id))v.ductContextSHA256=d.objectContextSHA256;
+  changed.interfaceInputSHA256=await hashJSON(changed.interfaceInput);
+  const revision=await make(changed),missing=structuredClone(changed);missing.ports=missing.ports.filter(v=>!(v.interfaceId==='outdoor-mixer'&&v.side==='to'));const partial=await make(missing);
+  const project=r=>({interfaceId:r.interfaceId,side:r.side,ductObjectId:r.ductObjectId,status:r.status,issues:r.issues});
+  for(const v of [baseline,revision,partial]){
+   for(const row of v.equipment.rows)assert.deepEqual(row.portChecks,v.ports.rows.filter(p=>p.objectId===row.objectId).map(project));
+   for(const row of v.ducts.rows)assert.deepEqual(row.portChecks,v.ports.rows.filter(p=>p.objectId===row.equipmentObjectId&&p.ductObjectId===row.ductObjectId).map(project));
+   assert.equal(v.equipment.rows.flatMap(r=>r.portChecks).length,12);assert.equal(v.ducts.rows.flatMap(r=>r.portChecks).length,12);
+   assert.equal(v.equipment.readyForConstruction,false);assert.equal(v.ducts.readyForConstruction,false);
+  }
+  const mixer=v=>v.equipment.rows.find(r=>r.objectId==='mixer'),pair=v=>v.ducts.rows.find(r=>r.equipmentObjectId==='mixer'&&r.ductObjectId==='ahu-connector-3');
+  assert.equal(mixer(baseline).portChecks.filter(r=>r.status==='clear-opening-fit').length,3);
+  assert.equal(mixer(revision).portChecks.filter(r=>r.issues.includes('overlapping-equipment-opening')).length,2);
+  assert.equal(pair(revision).portChecks[0].status,'requires-correction');assert.equal(pair(partial).portChecks[0].status,'blocked-missing-port');
+  assert.deepEqual(revision.equipment.rows.find(r=>r.objectId==='fan'),baseline.equipment.rows.find(r=>r.objectId==='fan'));
+  assert.deepEqual(revision.ducts.rows.find(r=>r.equipmentObjectId==='fan'&&r.ductObjectId==='ahu-connector-5'),baseline.ducts.rows.find(r=>r.equipmentObjectId==='fan'&&r.ductObjectId==='ahu-connector-5'));
+  await assert.rejects(()=>buildSharedTreeEquipmentClearanceSchedule(revision.clearanceInput,baseline.equipment),/stale or altered/);
+  await assert.rejects(()=>buildSharedTreeDuctEquipmentClearanceSchedule(revision.ductInput,baseline.ducts),/stale or altered/);
+  const ec=await buildSharedTreeEquipmentClearanceSchedule(revision.clearanceInput,revision.equipment),dc=await buildSharedTreeDuctEquipmentClearanceSchedule(partial.ductInput,partial.ducts);
+  assert.ok(ec.csv.includes('portChecks')&&ec.csv.includes('overlapping-equipment-opening'));assert.ok(dc.csv.includes('portChecks')&&dc.csv.includes('blocked-missing-port'));
+  assert.equal(JSON.stringify(portInput),original);
+  console.log('AHU coordination port handoff',JSON.stringify({floorCount,rooms:loop.rooms.length,expectedPorts:12,baselineFit:baseline.ports.coverage.fitCount,revisedFit:revision.ports.coverage.fitCount,missingFit:partial.ports.coverage.fitCount,missingBlocked:partial.ports.coverage.blocked,equipmentRows:ec.rowCount,ductPairRows:dc.rowCount,unchangedFan:true,staleSchedulesRejected:2}));
+ }
+});
