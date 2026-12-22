@@ -9,13 +9,13 @@ import {buildRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delive
 import {buildRoomTerminalPipeRoute as solve,verifyRoomTerminalPipeRoute as verify,thermalRouteObjectSHA256 as context} from '../../dist/core/hvac/room-terminal-pipe-route.js';
 const S='Independent public synthetic fixture';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-async function openingFixture(){
+async function openingFixture({width=8,purpose='Synthetic gallery',occupants=6}={}){
  const p=createBuildingProject({floorCount:2});
  Object.assign(p,{id:'SYNTHETIC-GALLERY',schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
  p.site.northDegrees=20;
  p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
  const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
- const xy=[[1,1],[9,1],[9,6],[1,6]];
+ const xy=[[1,1],[1+width,1],[1+width,6],[1,6]];
  a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
  for(const {id:levelId} of p.levels){
   const spaceId=levelId+'-R',terminalId=levelId+'-T';
@@ -34,7 +34,7 @@ async function openingFixture(){
     {objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350},
     {objectId:levelId+'-D',uWM2K:1.5}]},
    design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},
-   use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
+   use:{...basis,purpose,occupants,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
    terminal:{...basis,objectId:terminalId,maximumFlowM3S:.13}});
  }
  const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
@@ -215,8 +215,8 @@ test('clearance evidence isolates missing insulation, stale room/host and undecl
 });
 
 import {buildRoomTerminalCondensateDuty,verifyRoomTerminalCondensateDuty,terminalCondensateConnectionSHA256} from '../../dist/core/hvac/room-terminal-condensate-duty.js';
-async function terminalDrainFixture(){
- const o=await openingFixture(),p=o.project,topology={source:S,endpointToleranceM:1e-6,nodes:[],pipes:[]};
+async function terminalDrainFixture(options){
+ const o=await openingFixture(options),p=o.project,topology={source:S,endpointToleranceM:1e-6,nodes:[],pipes:[]};
  p.bim.systems.push({id:'DRAIN',name:'Synthetic gravity drainage',discipline:'plumbing'});
  for(const r of o.rooms){
   const l=p.levels.find(v=>r.spaceId===v.id+'-R'),b=p.buildings.find(v=>v.id===l.buildingId),L=l.id;
@@ -492,4 +492,39 @@ test('opposite sensible mode cannot authorize radiant water duty from distributi
  balanced.pairs[0].massFlowKgS=0;balanced.pairs[0].equipmentLossPa=0;
  const z=await waterDuty(balanced);assert.equal(z.rows[0].status,'candidate-prescribed-flow');assert.equal(z.rows[0].totalLossPa,0);assert.deepEqual(z.rows[1],initial.rows[1]);
  console.log('balanced zero water',JSON.stringify({netSensibleW:zero.netSensibleW,requiredMassFlowKgS:zero.water.requiredMassFlowKgS,status:z.rows[0].status,lossPa:z.rows[0].totalLossPa}));
+});
+
+// Two independent, parameterized public layouts. Explicit demand is not an installed-flow claim.
+test('terminal condensate connection isolates project identity and downstream route revisions',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  const x=await terminalDrainFixture(options),o=x.openingInput,p=o.project,l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),j=x.topology.nodes.find(n=>n.nodeId===l.id+'-O');
+  // Append a second downstream carrier to only one of two independent paths.
+  j.kind='junction';const outlet={...j,nodeId:l.id+'-OUT',kind:'outlet',positionM:[j.positionM[0]+1,j.positionM[1],j.positionM[2]-.02]};
+  x.topology.nodes.push(outlet);x.topology.pipes.push({objectId:l.id+'-EXT',from:j.nodeId,to:outlet.nodeId,direction:'start-to-end',geometrySource:S,serviceSource:S});
+  const local=n=>n.positionM.map((v,i)=>v-[b.x,b.y,l.elevation][i]);
+  p.bim.elements.push({id:l.id+'-EXT',name:'Synthetic downstream pipe',category:'pipe',levelId:l.id,systemId:'DRAIN',geometry:{kind:'segment',start:local(j),end:local(outlet),section:'circle',diameter:.032,wallThickness:.002}});
+  x.backgroundInflows.push({nodeId:outlet.nodeId,flowM3s:0,source:S});x.hydraulics.push({objectId:l.id+'-EXT',manningN:.013,roughnessSource:S,maxFillRatio:.5,fillLimitSource:S});
+  o.project=normalizeBuildingProject(p);o.expectedProjectSHA256=await hashJSON(o.project);
+  const refreshRooms=async raw=>{const a=await buildRoomOpeningDelivery(raw.openingInput);for(const binding of raw.bindings)binding.roomDependencySHA256=a.rooms.find(r=>r.spaceId===binding.spaceId).dependencySHA256;};
+  const refreshConnections=async raw=>{for(const binding of raw.bindings)binding.connectionSHA256=await terminalCondensateConnectionSHA256(raw.openingInput.project,raw.topology,binding.nodeId);};
+  await refreshRooms(x);await refreshConnections(x);const original=JSON.stringify(x),a=await buildRoomTerminalCondensateDuty(x);
+  assert.equal(a.coverage.calculatedRooms,2);
+  const copy=structuredClone(x);copy.openingInput.project.id+='-COPY';copy.openingInput.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(copy.openingInput.project));await refreshRooms(copy);
+  const foreign=await buildRoomTerminalCondensateDuty(copy);
+  assert.equal(foreign.coverage.calculatedRooms,0,'foreign project accepted old drain connections');
+  await assert.rejects(verifyRoomTerminalCondensateDuty(copy,a),/stale/);
+  const edit=structuredClone(x);edit.topology.nodes.find(n=>n.nodeId===outlet.nodeId).source='Independent reviewed downstream outlet';
+  const changed=await buildRoomTerminalCondensateDuty(edit);
+  assert.equal(changed.rows[0].issue,'stale drain connection context');assert.deepEqual(changed.rows[1],a.rows[1]);
+  const geometry=structuredClone(x);geometry.openingInput.project.bim.elements.find(e=>e.id===l.id+'-EXT').geometry.diameter=.04;
+  geometry.openingInput.project=normalizeBuildingProject(geometry.openingInput.project);geometry.openingInput.expectedProjectSHA256=await hashJSON(geometry.openingInput.project);await refreshRooms(geometry);
+  const stale=await buildRoomTerminalCondensateDuty(geometry);assert.equal(stale.rows[0].issue,'stale drain connection context');assert.deepEqual(stale.rows[1],a.rows[1]);
+  assert.equal(stale.drainage.ledgers[0].pipes.find(v=>v.objectId===l.id+'-EXT').designDemandM3s,null);
+  await assert.rejects(verifyRoomTerminalCondensateDuty(geometry,a),/stale/);
+  await refreshConnections(geometry);const fresh=await buildRoomTerminalCondensateDuty(geometry),ledger=fresh.drainage.ledgers[0],expected=2*.00012/1000;
+  assert.equal(fresh.coverage.calculatedRooms,2);assert.ok(Math.abs(ledger.totalOutletM3s-expected)<1e-15);assert.ok(Math.abs(ledger.globalDemandResidualM3s)<1e-15);
+  const unknown=structuredClone(geometry);unknown.bindings[0].confirmed=false;const blocked=await buildRoomTerminalCondensateDuty(unknown);assert.equal(blocked.rows[0].designFlowM3s,null);assert.deepEqual(blocked.rows[1],fresh.rows[1]);
+  await verifyRoomTerminalCondensateDuty(geometry,fresh);assert.equal(JSON.stringify(x),original);
+  console.log('condensate path revision',JSON.stringify({options,foreignAccepted:foreign.coverage.calculatedRooms,stale:stale.coverage.calculatedRooms,fresh:fresh.coverage.calculatedRooms,outletM3s:ledger.totalOutletM3s,residualM3s:ledger.globalDemandResidualM3s}));
+ }
 });
