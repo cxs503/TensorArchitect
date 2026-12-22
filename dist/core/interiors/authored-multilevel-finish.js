@@ -1,6 +1,6 @@
 /** Explicit selected room pairs across levels; no inferred coverage or approval. */
 import {checkJSON,hashJSON} from '../production-data.js';
-import {measureAuthoredJointCombinedRoomFinishBudget} from './authored-room-finish-bridge.js';
+import {measureAuthoredJointCombinedRoomFinishBudget,reviewAuthoredCrossPairOpeningCoverage} from './authored-room-finish-bridge.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {authoringWallFrame} from '../bim-authoring.js';
 const require=(ok,m)=>{if(!ok)throw new RangeError(m);};
@@ -23,7 +23,7 @@ async function measurePairs(input,options,allowIndependentPairs){
   require(Array.isArray(pair.rooms)&&pair.rooms.length===2&&!doors.has(pair.openingId),'duplicate door or invalid pair');doors.add(pair.openingId);
   const selected=pair.rooms.map(o=>{require(o.expectedRevision===p.revision&&o.expectedProjectSHA256===sha&&!rooms.has(o.spaceId),'stale or repeated room');rooms.add(o.spaceId);currency??=o.currency;require(o.currency===currency,'mixed currencies');return p.bim.authoring.rooms.find(r=>r.id===o.spaceId);});
   require(selected.every(Boolean)&&selected[0].levelId===selected[1].levelId,'rooms must share level');require(allowIndependentPairs||!levels.has(selected[0].levelId),'one selected room pair per level; reconcile before expanding scope');levels.add(selected[0].levelId);expectedLevels.push(selected[0].levelId);
-  // Distinct pairs may share an opening-free internal host only on opposite
+  // Distinct pairs may share an internal host only on opposite
   // explicitly selected faces. Full measured host coverage is checked below.
   if(allowIndependentPairs)for(const room of pair.rooms){
    require(Array.isArray(room.selections),'explicit wall selections required');
@@ -31,23 +31,35 @@ async function measurePairs(input,options,allowIndependentPairs){
     const claims=hosts.get(s.wallId)??[];
     if(claims.some(c=>c.pairId!==pair.openingId)){
      const w=p.bim.authoring.walls.find(w=>w.id===s.wallId);
-     require(claims.length===1&&w?.kind==='internal'&&w.levelId===selected[0].levelId&&!p.bim.authoring.openings.some(o=>o.wallId===w.id)&&['left','right'].includes(s.side)&&['left','right'].includes(claims[0].side)&&claims[0].side!==s.side,'cross-pair wall host requires reconciliation: '+s.wallId);
+     require(claims.length===1&&w?.kind==='internal'&&w.levelId===selected[0].levelId&&['left','right'].includes(s.side)&&['left','right'].includes(claims[0].side)&&claims[0].side!==s.side,'cross-pair wall host requires reconciliation: '+s.wallId);
+     const openingIds=p.bim.authoring.openings.filter(o=>o.wallId===w.id).map(o=>o.id);
+     const explicit=ids=>Array.isArray(ids)&&ids.length===openingIds.length&&new Set(ids).size===ids.length&&openingIds.every(id=>ids.includes(id));
+     require(explicit(claims[0].revealIds)&&explicit(s.revealDetails?.map(d=>d.openingId)),'cross-pair wall host requires explicit opening allocation: '+s.wallId);
      crossHosts.add(s.wallId);
     }
     require(!crossHosts.has(s.wallId)||claims.length===1,'cross-pair wall host requires reconciliation: '+s.wallId);
-    claims.push({pairId:pair.openingId,spaceId:room.spaceId,side:s.side});hosts.set(s.wallId,claims);
+    claims.push({pairId:pair.openingId,spaceId:room.spaceId,side:s.side,revealIds:s.revealDetails?.map(d=>d.openingId)});hosts.set(s.wallId,claims);
    }
   }
  }
  const results=[];for(const pair of options.pairs){const r=await measureAuthoredJointCombinedRoomFinishBudget(input,pair);require(r.projectSHA256===sha&&r.projectRevision===p.revision&&r.levelId===expectedLevels[results.length],'result identity mismatch');results.push(r);}
  // Check the real measured wall intervals, not merely user-declared sides.
+ const crossPairOpeningCoverage=[];
  for(const id of crossHosts){
   const w=p.bim.authoring.walls.find(w=>w.id===id),length=authoringWallFrame(w,p.bim.authoring).length;
   const faces=results.flatMap(r=>r.measurements.flatMap(m=>m.rooms.flatMap(q=>q.wall.details.filter(d=>d.wallId===id).map(d=>({spaceId:q.wall.spaceId,...d})))));
   const claims=hosts.get(id),eps=1e-8;
-  require(faces.length===2&&new Set(faces.map(f=>f.side)).size===2&&claims.every(c=>faces.some(f=>f.spaceId===c.spaceId&&f.side===c.side))&&faces.every(f=>Math.abs(f.hostFromM)<=eps&&Math.abs(f.hostToM-length)<=eps&&f.openings.length===0&&f.patches.every(p=>p.role!=='reveal')),'cross-pair wall host requires full opposite-face coverage: '+id);
+  require(faces.length===2&&new Set(faces.map(f=>f.side)).size===2&&claims.every(c=>faces.some(f=>f.spaceId===c.spaceId&&f.side===c.side))&&faces.every(f=>Math.abs(f.hostFromM)<=eps&&Math.abs(f.hostToM-length)<=eps),'cross-pair wall host requires full opposite-face coverage: '+id);
+  const openingIds=p.bim.authoring.openings.filter(o=>o.wallId===id).map(o=>o.id);
+  require(faces.every(f=>f.openings.length===openingIds.length&&openingIds.every(o=>f.openings.some(x=>x.openingId===o))),'cross-pair opening identity mismatch: '+id);
+  const walls=results.flatMap(r=>r.measurements.flatMap(m=>m.rooms.map(q=>q.wall))).filter(q=>claims.some(c=>c.spaceId===q.spaceId));
+  for(const openingId of openingIds){
+   const receipt=reviewAuthoredCrossPairOpeningCoverage(input,openingId,walls);
+   require(receipt.coverageComplete,'cross-pair opening reveal gap or overlap: '+openingId);
+   crossPairOpeningCoverage.push({wallId:id,openingId,stats:receipt.stats,rows:receipt.rows,coverageComplete:true});
+  }
  }
  const lines=results.flatMap(r=>r.lines.map(l=>({...l,levelId:r.levelId}))),knownSubtotal=results.reduce((n,r)=>n+r.knownSubtotal,0);
  require(Number.isFinite(knownSubtotal),'nonfinite total');
- return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:crossHosts.size?'Explicit room pairs with full opposite faces of opening-free internal cross-pair hosts; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
+ return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,...(crossPairOpeningCoverage.length?{crossPairOpeningCoverage}:{}),selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:crossHosts.size?'Explicit room pairs with full opposite faces of internal cross-pair hosts with explicit complete opening allocation; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
 }
