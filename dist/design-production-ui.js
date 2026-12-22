@@ -21,11 +21,13 @@ const modelLinkedTask=t=>t.projectKey!==null||t.objectIds.length||t.spaceIds.len
 // Explicit selection is intentionally conservative: existence is not evidence of engineering equivalence.
 function applySelectedProductionRebind(workspace,taskIds){
  if(!workspace.project)throw new Error('请先导入当前模型');
- if(!Array.isArray(taskIds)||!taskIds.length||new Set(taskIds).size!==taskIds.length)throw new Error('请选择唯一的待重绑任务');
+ if(taskIds===null)taskIds=workspace.tasks.filter(modelLinkedTask).map(t=>t.id);
+ else if(!Array.isArray(taskIds)||!taskIds.length||new Set(taskIds).size!==taskIds.length)throw new Error('请选择唯一的待重绑任务');
+ if(!taskIds.length)return;
  const tasks=new Map(workspace.tasks.map(t=>[t.id,t])),objects=new Map(listBimObjects(workspace.project).map(o=>[o.id,o]));
  const selected=taskIds.map(id=>{const t=tasks.get(id);if(!t||!modelLinkedTask(t))throw new Error('任务不存在或不依赖模型：'+id);
   const missing=t.objectIds.find(id=>!objects.has(id))??t.spaceIds.find(id=>objects.get(id)?.category!=='space');
-  if(missing)throw new Error('模型对象或空间引用无效：'+missing+'；请先修订任务');return t;});
+  if(missing)throw new Error('任务 '+id+' 的模型对象或空间引用无效：'+missing+'；请先修订任务，或单独重绑其他有效任务');return t;});
  const key=buildingProjectKey(workspace.project);
  for(const t of selected){t.projectKey=key;t.basis.status='provisional';}
 }
@@ -54,7 +56,7 @@ export function createProductionController(api=engine,{onChange=()=>{}}={}){
   if(!state().canExport)throw new Error('请先运行当前输入，再导出对应成果');const input=currentInput(),start=generation,current=token;exporting=true;notify();
   try{const result=await api.createProductionDelivery(input,options);if(start!==generation||current!==token||!report)throw new Error('生成期间输入已变更，旧成果已撤销；请重新运行');if(!(result.bytes instanceof Uint8Array)||!result.bytes.length)throw new Error('没有生成有效交付包');return result;}finally{if(current===token){exporting=false;notify();}}
  }
- function rebind(taskIds=null){if(taskIds!==null){if(invalid().length)throw new Error('请先修正未完成的 JSON 编辑');const next=clone(workspace);applySelectedProductionRebind(next,taskIds);return edit(w=>Object.assign(w,next));}return edit(w=>{if(!w.project)throw new Error('请先导入当前模型');const key=buildingProjectKey(w.project);for(const t of w.tasks)if(t.projectKey!==null||t.objectIds.length||t.spaceIds.length||t.bindings.some(b=>b.source.kind==='project')){t.projectKey=key;t.basis.status='provisional';}});}
+ function rebind(taskIds=null){if(invalid().length)throw new Error('请先修正未完成的 JSON 编辑');const next=clone(workspace);applySelectedProductionRebind(next,taskIds);return edit(w=>Object.assign(w,next));}
  function session(){return {format:SESSION_FORMAT,schemaVersion:1,workspace:clone(workspace),editTexts:clone(Object.fromEntries(Object.entries(editTexts).filter(([,v])=>v.error!==null))),synthetic};}
  function restore(value){
   checkJSON(value);if(value?.format!==SESSION_FORMAT||value.schemaVersion!==1)throw new TypeError('本机工作格式不支持');
@@ -173,9 +175,8 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
  if(!current())return {discarded:true};
  if(previewOnly){const impact=productionModelImpact(workspace,next.project);return current()?{discarded:false,record:clone(record),impact}:{discarded:true};}
- if(taskSelection!==null){
-  applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
- }else{controller.edit(w=>Object.assign(w,next));controller.rebind();}
+ // Validate every selected reference on the candidate before committing any model/source change.
+ applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
  return {discarded:false,record:clone(record)};
 }
 /** The caller supplies actual current-library reads. No result is returned until the second read still matches. */
