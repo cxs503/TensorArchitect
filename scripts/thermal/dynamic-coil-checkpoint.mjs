@@ -42,3 +42,27 @@ const altered=structuredClone(receipt);altered.checkpoint.nodes[1].temperatureC+
 await assert.rejects(service.verifyDynamicRoomCoilCheckpoint(whole,receipt),/stale or altered/);
 assert.equal(Object.hasOwn(await service.buildDynamicRoomCoilFeedbackWithJoint(first),'checkpoint'),false);
 console.log(JSON.stringify({endUTC:full.checkpoint.endUTC,stepSeconds:full.checkpoint.acceptedMaximumStepSeconds,first:part.checkpoint,full:full.checkpoint,tail:tail.checkpoint,temperatureError,humidityError,electricError,fullElectricKWh:full.coil.summary.combinedElectricKWh,resetTemperatureError:maxDiff(full.checkpoint.nodes,reset.checkpoint.nodes,'temperatureC'),missingHumidityBlocked:true,missingWeatherBlocked:true,alteredRejected:true,staleRejected:true,defaultShapeUnchanged:true},null,2));
+// Verified automatic restart; the caller supplies the next bounded interval, not initial states.
+const next=fixture(2,4),originalNext=await hashJSON(next);
+const resumed=await service.resumeDynamicRoomCoilSegment(first,receipt,next);
+assert.equal(await hashJSON(next),originalNext);
+assert.equal(await hashJSON(resumed.input),await hashJSON(second));
+assert.equal(await hashJSON(resumed.receipt.checkpoint),await hashJSON(full.checkpoint));
+await service.verifyDynamicRoomCoilCheckpoint(resumed.input,resumed.receipt);
+const changed=fixture(2,4);changed.moistureInput.jointInput.dynamicInput.thermalInput.conductances[0].conductanceWPerK+=1;
+await assert.rejects(service.resumeDynamicRoomCoilSegment(first,receipt,changed),/static configuration differs/);
+await assert.rejects(service.resumeDynamicRoomCoilSegment(first,receipt,fixture(3,5)),/UTC discontinuity/);
+await assert.rejects(service.resumeDynamicRoomCoilSegment(first,altered,next),/stale or altered/);
+const active=fixture(2,4);active.moistureInput.jointInput.dynamicInput.thermalInput.steps[0].zoneControls[0].heating={setpointC:21,capacityW:1000};
+await assert.rejects(service.resumeDynamicRoomCoilSegment(first,receipt,active),/active thermostat/);
+const unknown=fixture(2,4);unknown.moistureInput.weather[0].relativeHumidity=null;
+const incomplete=await service.resumeDynamicRoomCoilSegment(first,receipt,unknown);assert.equal(incomplete.receipt.checkpoint,null);assert.equal(incomplete.stateComplete,false);
+await assert.rejects(service.resumeDynamicRoomCoilSegment(incomplete.input,incomplete.receipt,fixture(4,6)),/previous dynamic checkpoint incomplete/);
+const resumedElectricError=Math.abs(full.coil.summary.combinedElectricKWh-part.coil.summary.combinedElectricKWh-resumed.coil.summary.combinedElectricKWh);
+assert.ok(resumedElectricError<1e-10);
+console.log(JSON.stringify({automaticContinuation:true,temperatureError:maxDiff(full.checkpoint.nodes,resumed.receipt.checkpoint.nodes,'temperatureC'),humidityError:maxDiff(full.checkpoint.moisture,resumed.receipt.checkpoint.moisture,'humidityRatio'),resumedElectricError,stepSeconds:resumed.receipt.checkpoint.acceptedMaximumStepSeconds,sourceUnchanged:true,staticRevisionRejected:true,utcGapRejected:true,alteredCheckpointRejected:true,activeControlRejected:true,missingStatePreventsResume:true},null,2));
+const refined=fixture(2,4);refined.moistureInput.jointInput.dynamicInput.thermalInput.steps[0].nodeGains[0].internalSensibleW=2000;
+const refinedManual=fixture(2,4,part.checkpoint);refinedManual.moistureInput.jointInput.dynamicInput.thermalInput.steps[0].nodeGains[0].internalSensibleW=2000;
+assert.equal((await service.buildDynamicRoomCoilFeedbackWithJoint(refinedManual,true)).checkpoint.acceptedMaximumStepSeconds,900);
+await assert.rejects(service.resumeDynamicRoomCoilSegment(first,receipt,refined),/accepted refinement step differs/);
+console.log(JSON.stringify({differentRefinementRejected:true,previousSeconds:1800,nextSeconds:900}));
