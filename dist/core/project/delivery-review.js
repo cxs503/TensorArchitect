@@ -12,6 +12,16 @@ const equal = (a,b) => canonicalJSON(a) === canonicalJSON(b);
 function requireMatch(condition, message) {
   if (!condition) throw new Error(message);
 }
+// Old ordinary books carried the input digest only. Preserve that distinction.
+export function verifyCalculationBookResult(html, expected) {
+  const fields = [...html.matchAll(/<p>(本次)?成果 SHA-256：([^<]*)<\/p>/g)];
+  if (!fields.length) return 'legacy-input-only';
+  requireMatch(/^[a-f0-9]{64}$/.test(expected) &&
+    new Set(fields.map(f => f[1] ?? '')).size === fields.length &&
+    fields.every(f => f[2] === expected), '计算书标注的成果摘要不符或重复。');
+  return 'matched-result-digest';
+}
+
 function immutable(value) {
   if (value && typeof value === 'object') {
     for (const item of Object.values(value)) immutable(item);
@@ -66,12 +76,15 @@ function disciplineSummary({id,label}, tasks, workspace, report, tools) {
   };
   if (provisional.length) row.issues.push('参数待确认：' + provisional.map(p => p.label).join('、'));
   if (provisionalTasks.length) row.issues.push('成果依据暂定：' + provisionalTasks.map(t => t.title).join('、'));
+  for (const t of group.filter(t => t.calculationBookResultBinding === 'legacy-input-only'))
+    row.issues.push(t.id + ' · 历史计算书仅绑定输入摘要，未核对书内成果摘要；需要时重新出具。');
   if (row.staleReviewCount) row.issues.push(row.staleReviewCount + ' 条校审意见仅对应历史成果。');
   return {...row, nextAction:nextAction(row)};
 }
 
 const issueText = issue => (issue.taskId ? issue.taskId + ' · ' : '') + issue.message;
-async function summarizeTasks(workspace, report, index, receipt, tools) {
+async function summarizeTasks(workspace, report, index, receipt, tools, members) {
+  const decoder = new TextDecoder('utf-8', {fatal:true});
   const requests = new Map(workspace.tasks.map(t => [t.id,t]));
   const outputs = new Map(report.tasks.map(t => [t.id,t]));
   const entries = new Map(index.tasks.map(t => [t.id,t]));
@@ -94,6 +107,8 @@ async function summarizeTasks(workspace, report, index, receipt, tools) {
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
+      calculationBookResultBinding:file.calculationBook ? verifyCalculationBookResult(
+        decoder.decode(members.get(file.calculationBook.name)), resultSHA256) : null,
       staleReviewCount:reviews.filter(r => r.status === 'stale-record').length,
       changeRequestCount:reviews.filter(r => r.status === 'current-record' && r.decision === 'changes-requested').length,
     });
@@ -121,7 +136,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
   requireMatch(equal(report.issues,index.issues) && equal(report.coverage,index.coverage) &&
     report.coverage.length === workspace.requiredDisciplines.length, '专业范围或问题清单与报告不符。');
   const tools = new Map(listProductionTools().map(t => [t.id,t]));
-  const tasks = await summarizeTasks(workspace,report,index,receipt,tools);
+  const tasks = await summarizeTasks(workspace,report,index,receipt,tools,members);
   const disciplines = ENGINEERING_DISCIPLINES.map(d => disciplineSummary(d,tasks,workspace,report,tools));
   const issues = report.issues.filter(i => !i.discipline).map(issueText);
   if (!receipt.model?.included) issues.push('本包未交付来源模型，无法核对模型内容。');

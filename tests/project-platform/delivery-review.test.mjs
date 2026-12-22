@@ -45,6 +45,7 @@ test('project review counts real outputs and separates blocked, stale, provision
   assert.equal(r.fileCount,packet.files.length);
   assert.equal(r.drawingCount,packet.sheets.length);
   assert.equal(r.calculationBookCount,1);
+  assert.equal(r.tasks.find(t => t.id === 'site').calculationBookResultBinding,'matched-result-digest');
   assert.equal(r.disciplines.length,10);
   const byId = Object.fromEntries(r.disciplines.map(d => [d.id,d]));
   assert.equal(byId.site.generatedCount,1);
@@ -80,6 +81,7 @@ test('specialist frame and energy books retain their calculation details and bin
     assert.match(html,row.discipline === 'structure' ? /三维杆系静力计算书/ : /运行能耗与碳排计算记录/);
     assert.ok(html.includes('<p>输入 SHA-256：' + row.inputSHA256 + '</p>'));
     assert.ok(html.includes('<p>成果 SHA-256：' + row.resultSHA256 + '</p>'));
+    assert.equal(row.calculationBookResultBinding,'matched-result-digest');
   }
 });
 
@@ -141,4 +143,36 @@ test('unbound, mixed-version, modified and unsupported approval claims are rejec
   indexFile.content = JSON.stringify(index);
   await rehash(mixed.files,indexFile);
   await assert.rejects(reviewProductionDelivery(forge(files,mixed)),/计算书标注的输入不符/);
+});
+
+test('result labels bind new calculation books; older input-only books stay visibly limited',async t => {
+  const {w,issue} = await fixture(t);
+  w.tasks = [pump('pump')];
+  const packet = await issue();
+  const review = await reviewProductionDelivery(packet.bytes);
+  const row = review.tasks[0], path = row.calculationBook;
+  assert.equal(row.calculationBookResultBinding,'matched-result-digest');
+  const marker = '<p>成果 SHA-256：' + row.resultSHA256 + '</p>';
+  async function modified(replacement) {
+    const files = structuredClone(packet.files), manifest = structuredClone(packet.manifest);
+    const book = files.find(f => f.name === path), indexFile = files.find(f => f.name === 'delivery-index.json');
+    assert.ok(book.content.includes(marker));
+    book.content = book.content.replace(marker, replacement);
+    const index = JSON.parse(indexFile.content);
+    const update = async (entries, file) => Object.assign(entries.find(x=>x.name===file.name),
+      {bytes:Buffer.byteLength(file.content),sha256:await sha256(file.content)});
+    await update(index.files,book);
+    await update(manifest.files,book);
+    indexFile.content = JSON.stringify(index);
+    await update(manifest.files,indexFile);
+    files.find(f => f.name === 'manifest.json').content = JSON.stringify(manifest);
+    return createDesignArchive(files);
+  }
+  const other = '0'.repeat(64);
+  await assert.rejects(reviewProductionDelivery(await modified('<p>成果 SHA-256：'+other+'</p>')),/成果摘要不符/);
+  await assert.rejects(reviewProductionDelivery(await modified(marker+marker)),/重复/);
+  const legacy = await reviewProductionDelivery(await modified(''));
+  assert.equal(legacy.tasks[0].calculationBookResultBinding,'legacy-input-only');
+  assert.ok(legacy.issues.some(i=>i.includes('历史计算书仅绑定输入摘要')));
+  assert.equal(legacy.independentAcceptance,false);
 });

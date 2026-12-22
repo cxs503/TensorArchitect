@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Calculation book result digest receiving (2026-12-22)
+
+Integration #601/#602, fixed parent 2dd9b338b8aa62690ea00d7787b3b7e5c995578a. Independent source inspection found the existing receiver checks the book's input marker but does not check its result marker. New ordinary books include the same explicit result digest as the repaired specialist books. The existing project delivery review checks all declared result markers against the verified task result, rejecting mismatch and duplicate markers; older input-only books remain readable with a visible limitation. No change to original ZIP receiver, legacy files, project schema or engineering approval. The exact pure marker checker passed ten independent V8 cases (including mismatch, duplicate, legacy and escaped text); added a real ZIP round-trip regression rebuilding manifest/index hashes for wrong and duplicate markers. Full actual Node/ZIP and browser CI not yet run in this environment. No private input or production write. Require new exact CI before merge/release.
+
 ## Project-bound stage review and comparison (2026-12-22)
 
 WP-002/005, REQ-001/002/006/024/030, SCN-001/007/017. Integration #601 on af5e01772175c92bef6433a75d51085dbf2b9b3c. The project overview links to all existing working areas with explicit project and model identity. Delivery reads a frozen project ZIP locally through the existing stage receiver. Each discipline lists actual task, drawing and book counts, issues and pending scope. Verified same-project archives can be compared by task ID, configuration, input, result and execution state. Review history is separate. Switching files or project context clears prior results. Frame combination and both operational energy book writers now emit task and input/result digests without relaxing receipt validation. Preserve older output for recovery and re-export an affected book from its original source.
