@@ -86,3 +86,28 @@ for(const [use,floors,width,depth] of [['storage',1,38,22],['residential',3,32,2
   assert.equal(initial.revision,3);assert.equal(before.workspace.project.levels[0].slabThickness,initial.levels[0].slabThickness);
  });
 }
+
+for(const [use,floors,width,depth] of [['impact-office',2,28,18],['impact-workshop',4,36,24]]){
+ test(`${use}: read-only saved-model impact and actual downstream recompute`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id=use;p.revision=2;
+  const old=normalizeBuildingProject(p),space=old.spaces.find(s=>s.kind==='office'),other=old.spaces.find(s=>s.levelId!==space.levelId),w=createDesignProduction({project:old});
+  const schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project:old,example:true});schedule.spaceIds=[space.id];
+  const otherSchedule=createProductionTask('architecture.schedules',{taskId:'other-schedule',project:old,example:true});otherSchedule.spaceIds=[other.id];
+  const pump=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),dependent=createProductionTask('plumbing.pump-input-power',{taskId:'dependent',example:true});dependent.dependsOn=['schedule'];
+  const energy=createProductionTask('energy.building-thermal.account',{taskId:'energy',example:true});energy.bindings=[{targetPath:['accounting','steps','0','electricLoadsKW','pumps'],source:{kind:'task',id:'dependent',path:['results','results','electricalInputPowerW'],unit:'W'},targetUnit:'kW',conversion:'W-to-kW'}];
+  const missing=createProductionTask('plumbing.pump-input-power',{taskId:'missing',example:false});w.tasks=[energy,otherSchedule,dependent,schedule,pump,missing];
+  const c=createProductionController();c.load(w);const get=(r,id)=>r.tasks.find(t=>t.id===id),before=(await c.run(options)).report;assert.equal(get(before,'energy').status,'calculated');
+  const start=c.session(),candidate=structuredClone(old);candidate.revision++;candidate.levels.find(l=>l.id===space.levelId).slabThickness-=.1;candidate.spaces.find(s=>s.id===space.id).kind='meeting';
+  const model=normalizeBuildingProject(candidate),saved=async project=>{const raw=JSON.stringify(project);return {id:'doc-'+use,revision:4,project,sha256:await sha256(raw),bytes:utf8.encode(raw).length};};
+  const receipt=await saved(model),readSelection=()=>({projectId:'platform-'+use,buildingDocumentId:receipt.id}),args={readSelection,loadProjectModel:async()=>receipt};
+  const preview=await rebindCurrentProductionModel(c,{...args,previewOnly:true}),impact=preview.impact;
+  assert.equal(impact.previousRevision,2);assert.equal(impact.currentRevision,3);assert.equal(impact.automaticReuseAllowed,false);assert.equal(impact.engineeringApproved,false);assert.ok(impact.changes.find(x=>x.id===space.id).fields.includes('source:spaces'));
+  assert.deepEqual(get(impact,'schedule').changedRefs,[space.id]);assert.deepEqual(get(impact,'schedule').changedLevelRefs,[space.id]);assert.equal(get(impact,'other-schedule').versionStale,true);assert.deepEqual(get(impact,'other-schedule').changedRefs,[]);
+  assert.deepEqual(get(impact,'dependent').upstreamStaleIds,['schedule']);assert.deepEqual(get(impact,'energy').upstreamStaleIds,['schedule']);assert.equal(get(impact,'pump').versionStale,false);assert.deepEqual(get(impact,'pump').upstreamStaleIds,[]);assert.deepEqual(c.session(),start);assert.deepEqual(c.state().report,before);
+  const foreign=await saved(normalizeBuildingProject({...model,id:'foreign-'+use}));await assert.rejects(rebindCurrentProductionModel(c,{...args,loadProjectModel:async()=>foreign,previewOnly:true}),/项目标识变化/);
+  let reads=0;await assert.rejects(rebindCurrentProductionModel(c,{...args,loadProjectModel:async()=>++reads===1?receipt:{...receipt,revision:5},previewOnly:true}),/保存版本已变化/);assert.deepEqual(c.session(),start);assert.deepEqual(c.state().report,before);
+  const {productionModelImpact}=await import('../../dist/design-production-ui.js');const invalid=structuredClone(w);invalid.tasks.find(t=>t.id==='schedule').objectIds=['absent-object'];assert.deepEqual(get(productionModelImpact(invalid,model),'schedule').missingRefs,['absent-object']);
+  await rebindCurrentProductionModel(c,{...args,taskIds:['schedule']});const after=(await c.run(options)).report;assert.equal(get(after,'schedule').status,'calculated');assert.equal(get(after,'energy').status,'calculated');assert.equal(get(after,'other-schedule').status,'stale');assert.equal(get(after,'missing').status,'blocked');assert.equal(get(after,'pump').resultSHA256,get(before,'pump').resultSHA256);
+  const room=get(after,'schedule').result.results.rooms.find(r=>r.id===space.id),oldRoom=get(before,'schedule').result.results.rooms.find(r=>r.id===space.id);assert.ok(Math.abs(room.modelStructuralClearHeightM-oldRoom.modelStructuralClearHeightM-.1)<1e-9);assert.equal(room.occupants,null);
+ });
+}
