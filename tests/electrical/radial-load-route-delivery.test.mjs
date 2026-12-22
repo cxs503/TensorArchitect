@@ -278,3 +278,31 @@ test('scoped radial coverage separates local names, missing terminals and declar
  assert.deepEqual(await verify([a,b],extra),extra);assert.equal(extra.readyForConstruction,false);
  console.log('scoped-route-coverage',JSON.stringify({roomCount:roomIds.length,collisionNames:old.localNodeIdCollisions.map(x=>x.nodeId),collinearLengthM:old.scopes[0].routeGeometry[0].lengthM,missing:gap.scopes[1].unroutedEquipmentIds,displacedError:moved.scopes[1].routeError,extra:extra.scopes[1].unroutedEquipmentIds}));
 });
+
+test('terminal electrical connection binds adjacent endpoint geometry and identity, not unrelated room',async()=>{
+ const original=await terminalElectricalFixture(),before=await buildRoomTerminalElectricalDuty(original),archive=await buildRoomTerminalElectricalDelivery(original);
+ assert.ok(before.radial);const x=structuredClone(original),ri=x.radialInput.routeInput;
+ // Resize the adjacent source panel while keeping its incident port on the same side.
+ const edited=structuredClone(x.openingInput.project);edited.bim.elements.find(e=>e.id==='panel').geometry.height=1.2;
+ const project=normalizeBuildingProject(edited),digest=await hashJSON(project);
+ Object.assign(x.openingInput,{project,expectedProjectSHA256:digest});Object.assign(ri,{project,expectedProjectSHA256:digest});
+ const opening=await buildRoomOpeningDelivery(x.openingInput);
+ assert.deepEqual(opening.rooms.map(r=>r.dependencySHA256),x.bindings.map(b=>b.roomDependencySHA256));
+ const hashes=await Promise.all(['a','b'].map(n=>terminalElectricalConnectionSHA256(project,ri,n)));
+ const stale=await buildRoomTerminalElectricalDuty(x);
+ console.log('adjacent endpoint revision',JSON.stringify({baselineCalculated:before.coverage.calculatedRooms,staleCalculated:stale.coverage.calculatedRooms,oldHashRetained:hashes[0]===x.bindings[0].electricalConnectionSHA256,unaffectedHashRetained:hashes[1]===x.bindings[1].electricalConnectionSHA256,staleIssue:stale.rows[0].issue}));
+ assert.notEqual(hashes[0],x.bindings[0].electricalConnectionSHA256);assert.equal(hashes[1],x.bindings[1].electricalConnectionSHA256);
+ assert.equal(stale.rows[0].issue,'stale electrical connection context');assert.deepEqual(stale.rows[1],before.rows[1]);assert.equal(stale.radial,null);
+ const blocked=await buildRoomTerminalElectricalDelivery(x);assert.equal(blocked.manifest.status,'blocked-network');assert.ok(!blocked.files.some(f=>f.name.endsWith('.dxf')));
+ x.bindings[0].electricalConnectionSHA256=hashes[0];const current=await buildRoomTerminalElectricalDuty(x),next=await buildRoomTerminalElectricalDelivery(x);
+ assert.ok(current.radial);assert.deepEqual(current.rows[1],before.rows[1]);assert.equal(current.coverage.calculatedRooms,2);
+ const balance=current.radial.results.sourceRow.realPowerW-12000-current.radial.results.sourceRow.realLossW;assert.ok(Math.abs(balance)<1e-7);
+ await verifyRoomTerminalElectricalDelivery(x,next);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,archive),/stale or altered/);
+ // Reassigning the adjacent endpoint's declared device binding also invalidates only the incident witness.
+ const reidentified=structuredClone(ri);reidentified.nodes[0].deviceId='other-source';
+ assert.notEqual(await terminalElectricalConnectionSHA256(project,reidentified,'a'),hashes[0]);assert.equal(await terminalElectricalConnectionSHA256(project,reidentified,'b'),hashes[1]);
+ // Missing endpoint binding must not produce a usable connection fingerprint.
+ const missing=structuredClone(ri);missing.nodes.shift();await assert.rejects(()=>terminalElectricalConnectionSHA256(project,missing,'a'),/missing live electrical connection context/);
+ assert.equal(original.openingInput.project.bim.elements.find(e=>e.id==='panel').geometry.height,1);
+ console.log('adjacent endpoint revalidated',JSON.stringify({calculated:current.coverage.calculatedRooms,powerBalanceW:balance,files:next.files.length,blockedFiles:blocked.files.length,oldDeliveryRejected:true}));
+});

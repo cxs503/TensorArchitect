@@ -6,13 +6,30 @@ import {buildRadialLoadRouteDelivery} from './radial-load-route-delivery.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
 const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
+/** Scoped v2 connection witness: both endpoints and every incident carrier must
+ * resolve against current BIM. Not a load-flow or a protection-rating digest. */
 export async function terminalElectricalConnectionSHA256(project,routeInput,nodeId){
- const p=normalizeBuildingProject(project),node=routeInput.nodes.find(v=>v.nodeId===nodeId),e=p.bim.elements.find(v=>v.id===node?.objectId),level=p.levels.find(v=>v.id===e?.levelId),building=p.buildings.find(v=>v.id===level?.buildingId);
- if(!node||!e||!level||!building)throw new RangeError('missing live electrical connection context');
- const incident=routeInput.protectionInput.network.branches.filter(b=>b.from===nodeId||b.to===nodeId).map(b=>b.id);
- const routes=routeInput.routes.filter(r=>incident.includes(r.branchId));
- const carriers=routes.flatMap(r=>r.segments.map(s=>{const o=p.bim.elements.find(e=>e.id===s.objectId),l=p.levels.find(v=>v.id===o?.levelId);if(!o||!l)throw new RangeError('missing live carrier context');return {object:o,level:l};}));
- return hashJSON({node,e,level,building,assignment:p.bim.assignments.find(v=>v.objectId===e.id)??null,routes,carriers});
+ const p=normalizeBuildingProject(project),system=p.bim.systems.find(s=>s.id===routeInput.systemId&&s.discipline==='electrical');
+ const missing=()=>{throw new RangeError('missing live electrical connection context');};
+ if(!system)missing();
+ const objectContext=(objectId,category)=>{
+  const object=p.bim.elements.find(v=>v.id===objectId),level=p.levels.find(v=>v.id===object?.levelId),building=p.buildings.find(v=>v.id===level?.buildingId),assignment=p.bim.assignments.find(v=>v.objectId===objectId)??null;
+  if(!object||!level||!building||object.category!==category||object.systemId!==system.id||(assignment?.phase??object.phase)==='demolished')missing();
+  return {object,level,building,assignment};
+ };
+ const endpoint=id=>{
+  const matches=routeInput.nodes.filter(v=>v.nodeId===id);
+  if(matches.length!==1)missing();const node=matches[0];
+  return {node,...objectContext(node.objectId,'equipment')};
+ };
+ const own=endpoint(nodeId),incident=routeInput.protectionInput.network.branches.filter(b=>b.from===nodeId||b.to===nodeId);
+ if(!incident.length||new Set(incident.map(b=>b.id)).size!==incident.length)missing();
+ const connections=incident.map(b=>{
+  const matches=routeInput.routes.filter(r=>r.branchId===b.id);
+  if(matches.length!==1||!matches[0].segments.length)missing();const route=matches[0];
+  return {branch:{id:b.id,from:b.from,to:b.to,deviceId:b.device.id},from:endpoint(b.from),to:endpoint(b.to),route,carriers:route.segments.map(s=>objectContext(s.objectId,'cabletray'))};
+ });
+ return hashJSON({schema:'tensorarchitect.terminal-electrical-connection/2',system,own,connections});
 }
 export async function buildRoomTerminalElectricalDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);
