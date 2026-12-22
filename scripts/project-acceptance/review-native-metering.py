@@ -645,12 +645,6 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
             delta["geometricDifference"] = geometric_difference(a["verticesM"], b["verticesM"])
         except ValueError as exc:
             delta["geometricDifference"] = {"state":"unresolved","reason":str(exc),"candidateOnly":True,"quantityEligible":False}
-    offsets = {}
-    if reference is not None:
-        need(reference in spans and len(set(witnesses))==len(witnesses) and all(h in spans and h!=reference for h in witnesses), "invalid selected line witnesses")
-        offsets = {h:{"referenceHandle":reference,"referenceM":spans[reference],"witnessM":spans[h],**offset(spans[reference],spans[h])} for h in witnesses}
-    else:
-        need(not witnesses, "reference required")
     coverage = None
     if coverage_sources is not None or insert_coverage is not None:
         need(profiles is not None, "coverage requires selected profiles")
@@ -679,6 +673,37 @@ def review(path, expected, labels, profiles=None, reference=None, witnesses=(), 
                             state='unresolved' if any(v['state']=='unresolved' for v in receipt['selections']) else 'candidate-only')
     elif level is not None or frame is not None:
         raise ValueError("INSERT coverage selection required for level/frame")
+    # Compare explicitly selected block children in the same native WCS as direct
+    # LINEs, only after their pinned replay. Unresolved selections remain evidence,
+    # not fabricated endpoints or a reason to discard unrelated metering results.
+    offsets = {}
+    if reference is not None:
+        insert_receipt = (coverage or {}).get('insertWitnesses', {})
+        selections = {v['derivedId']: v for v in insert_receipt.get('selections', [])}
+        known = set(spans) | set(selections)
+        need(reference in known and len(set(witnesses)) == len(witnesses) and
+             all(h in known and h != reference for h in witnesses), "invalid selected line witnesses")
+        direct_roles = {h: role for role, handles in (coverage or {}).get('sources', {}).items() for h in handles}
+        def lineage(h):
+            if h in selections:
+                return {'sourceType': 'INSERT-child', **selections[h]}
+            return {'sourceType': 'LINE', 'handlePath': [h], 'role': direct_roles.get(h),
+                    'state': 'candidate-only', 'quantityEligible': False}
+        for h in witnesses:
+            row = {'referenceHandle': reference, 'referenceM': spans.get(reference), 'witnessM': spans.get(h)}
+            if reference in spans and h in spans:
+                row.update(offset(spans[reference], spans[h]))
+            else:
+                row.update(state='unresolved', parallel=None, signedOffsetM=None,
+                           projectedOverlapM=None, projectedGapM=None,
+                           reason='selected native INSERT segment unresolved')
+            if reference in selections or h in selections:
+                row.update(referenceSource=lineage(reference), witnessSource=lineage(h),
+                           sourceSHA256=expected, levelId=level, frameId=frame, units='m',
+                           candidateOnly=True, quantityEligible=False, engineeringApproved=False)
+            offsets[h] = row
+    else:
+        need(not witnesses, "reference required")
     return {"kind":"native-metering-review/1","sourceSHA256":expected,"sourceUnitCode":int(header[0][1]),"units":"m",
             "selectedTextHandles":labels,"texts":texts,"rings":rings,"profileDifference":delta,"offsets":offsets,
             "edgeCoverage":coverage,"excluded":excluded,
