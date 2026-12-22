@@ -10,7 +10,8 @@ def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(name,data):
     p=root/name;p.write_text(json.dumps(data),encoding='utf-8');return p
 two_windows='--two-windows' in sys.argv[2:]
-args=[v for v in sys.argv[2:] if not v.startswith("--same-level=") and v!='--two-windows' and not v.startswith("--cross-pair=")]
+cross_width=next((float(v.split('=')[1]) for v in sys.argv[2:] if v.startswith('--cross-opening-width=')),None)
+args=[v for v in sys.argv[2:] if not v.startswith("--same-level=") and v!='--two-windows' and not v.startswith("--cross-pair=") and not v.startswith("--cross-opening-width=")]
 same_level=next((int(v.split("=")[1]) for v in sys.argv[2:] if v.startswith("--same-level=")),None)
 cross_pair=next((int(v.split("=")[1]) for v in sys.argv[2:] if v.startswith("--cross-pair=")),None)
 assert same_level in (None,0,1) and cross_pair in (None,0,1)
@@ -21,6 +22,7 @@ window_widths=[float(v) for v in args[2:4]] if len(args)>2 else []
 assert not window_widths or len(window_widths)==2 and all(w in (.8,1.4) for w in window_widths)
 assert not two_windows or window_widths
 assert cross_pair is None or not window_widths
+assert cross_width is None or (cross_pair is not None and cross_width in (.8,1.4))
 project=root/'project.json'
 subprocess.run(['node','--input-type=module','-e',"""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';const p=createBimProject({id:'PUBLIC-REVIEWED-FINISH',floorCount:2});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[...([.8,1.4].map(width=>({id:'WINDOW-'+width,name:'Explicit synthetic window',category:'window',materialId:null,parameters:{width,height:1.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}))),{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",str(project)],cwd=ROOT,check=True)
 base=json.loads(project.read_text());floors=[];inputs=[]
@@ -53,6 +55,9 @@ for li,level in enumerate(base['levels']):
         pairs.append(room_pairs)
     jambs=[line((4,.8),(4.2,.8)),line((4.2,2),(4,2))]
     upper_jambs=[line((4,depth+1),(4.2,depth+1)),line((4.2,depth+2.2),(4,depth+2.2))] if cross_pair==li else []
+    cross_jambs=[]
+    if cross_width is not None and cross_pair==li:
+        cross_jambs=[('DOOR', 'door', 2.1, 0, [line((.3,depth),(.3,depth+.2)),line((1.5,depth+.2),(1.5,depth))]), ('WINDOW-'+str(cross_width), 'window', 1.1, .9, [line((2.1,depth),(2.1,depth+.2)),line((2.1+cross_width,depth+.2),(2.1+cross_width,depth))])]
     window_jambs=[line((.6,0),(.6,-.2)),line((.6+window_widths[li],-.2),(.6+window_widths[li],0))] if window_widths else []
     second_jambs=[line((2.6,0),(2.6,-.2)),line((3.4,-.2),(3.4,0))] if two_windows else []
     g=doc.blocks.new('GROUP');nested=g.add_blockref('ROOMS',(0,0,0),dxfattribs={'rotation':angle})
@@ -77,9 +82,16 @@ for li,level in enumerate(base['levels']):
             opening_selections=[{'wallLinePaths':wp[shared_j],'jambLinePaths':jp,'declaredKind':'door'}]
             if i==0 and window_jambs:opening_selections.append({'wallLinePaths':wp[0],'jambLinePaths':list(map(handle,window_jambs)),'declaredKind':'window'})
             if i==0 and second_jambs:opening_selections.append({'wallLinePaths':wp[0],'jambLinePaths':list(map(handle,second_jambs)),'declaredKind':'window'})
+            if cross_jambs and i==0:
+                for typ,kind,height,sill,jamb in cross_jambs:
+                    opening_selections.append({'wallLinePaths':wp[cross_j],'jambLinePaths':list(map(handle,jamb if idx<2 else jamb[::-1])),'declaredKind':kind})
             op=write(rid+'-opening.json',{**wb,'wallSelectionSHA256':sha(wall),'selectionSource':'explicit synthetic openings','openings':opening_selections})
             rp=write(rid+'-report.json',review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op)));inputs.append([source.name,rp.name])
             floors.append({'sourceSHA256':source_hash,'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[7,2] if same_level==li or cross_pair==li else [7,5],'reference':'Explicit common frame/level','room':{'id':rid,'name':rid,'kind':'office','reference':'Explicit synthetic room use'},'walls':[{'id':wall_id(j),'name':wall_id(j),'linePaths':p,'kind':'internal' if j in (shared_j,cross_j) else 'external','height':3.1,'reference':'Explicit wall from '+rid} for j,p in enumerate(wp)],'openings':[{'id':pair_prefix+'SHARED-D','name':pair_prefix+'SHARED-D','jambLinePaths':jp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Explicit door from '+rid}]})
+            if cross_jambs and i==0:
+                for typ,kind,height,sill,jamb in cross_jambs:
+                    oid=prefix+'CROSS-0-'+kind.upper()
+                    floors[-1]['openings'].append({'id':oid,'name':oid,'jambLinePaths':list(map(handle,jamb if idx<2 else jamb[::-1])),'kind':kind,'typeId':typ,'height':height,'sill':sill,'reference':'Explicit synthetic cross-pair '+kind+' from '+rid})
             if i==0 and window_jambs:floors[-1]['openings'].append({'id':prefix+'WINDOW','name':prefix+'WINDOW','jambLinePaths':list(map(handle,window_jambs)),'kind':'window','typeId':'WINDOW-'+str(window_widths[li]),'height':1.1,'sill':.9,'reference':'Explicit synthetic exterior window'})
             if i==0 and second_jambs:floors[-1]['openings'].append({'id':prefix+'WINDOW-B','name':prefix+'WINDOW-B','jambLinePaths':list(map(handle,second_jambs)),'kind':'window','typeId':'WINDOW-0.8','height':1.1,'sill':.9,'reference':'Explicit synthetic second exterior window'})
 write('admission.json',{'projectSHA256':sha(project),'projectId':base['id'],'projectRevision':base['revision'],'reference':'Public synthetic shared wall admission','sharedWallMode':'opposite-source-pairs-v1','floors':floors});write('inputs.json',inputs)
