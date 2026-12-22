@@ -52,5 +52,84 @@
     "V2 invalidates old v1 connection witnesses; authorized review must explicitly rebind, not automatically bless hashes",
     "Incident geometric/identity scope only, not upstream topology or protection-rating acceptance. Whole network solver still required.",
     "No actual workbench user action, shared registry change, full exact main local CI, engineering approval, merge or deployment."
-  ]
+  ],
+  "projectIdentityFollowup": {
+    "date": "2026-12-22",
+    "claim": 7942434760,
+    "base": "59bb499303f3ca53e5d5b8d0346bbd00cc884e12",
+    "previousHead": "0f4461fec9dceaeea8118ed82a519cc49afd3170",
+    "runtime": "Node v22.16.0",
+    "artifact": {
+      "id": 17521615145,
+      "sourceCommit": "31e8e8654c6ba0d8bdf18d47fe2e158931d8fe75",
+      "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+      "assetZipCRCVerified": true,
+      "sourceAndVendorExtracted": true
+    },
+    "method": "Recovered actual source/vendor from verified publish artifact. Reconstructed existing PR two modified files and matched both Git blob hashes exactly. Main comparison shows only four unrelated integration UI/test/state files changed since artifact source. Native full electrical specialist test executed; not full latest main local CI.",
+    "originalBlobs": {
+      "production": "0bec5ea8cce223593503cd995ad3af76132270ce",
+      "test": "45963f818d3e0f45c9fa2d63ece7a8c1302b449a"
+    },
+    "newBlobs": {
+      "production": "97bd80f595b3590fd01c5c1a6c22dc343273cdc7",
+      "test": "d233023d3ed6edf2567013c7aa0835316fb79026"
+    },
+    "baselineCommand": "node --test --test-name-pattern='terminal connection rejects foreign project witnesses' tests/electrical/radial-load-route-delivery.test.mjs",
+    "baseline": {
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 2,
+      "eachForeignProjectCalculatedRooms": 2,
+      "eachOldHashesRetained": 2,
+      "assertion": "Expected foreign project connection digests to differ from old witnesses"
+    },
+    "fixedCommand": "node --test tests/electrical/radial-load-route-delivery.test.mjs",
+    "fixed": {
+      "exitCode": 0,
+      "passed": 28,
+      "failed": 0,
+      "variants": [
+        {
+          "purpose": "Synthetic gallery",
+          "roomWidthM": 8,
+          "occupants": 6,
+          "foreignProjectCalculatedRooms": 0,
+          "oldHashesRetained": 0,
+          "issues": [
+            "stale electrical connection context",
+            "stale electrical connection context"
+          ],
+          "freshWitnessCalculatedRooms": 2,
+          "powerBalanceW": -6.30961949354969e-12,
+          "blockedFiles": 6,
+          "candidateFiles": 17,
+          "oldArchiveRejected": true
+        },
+        {
+          "purpose": "Synthetic workshop",
+          "roomWidthM": 10,
+          "occupants": 4,
+          "foreignProjectCalculatedRooms": 0,
+          "oldHashesRetained": 0,
+          "issues": [
+            "stale electrical connection context",
+            "stale electrical connection context"
+          ],
+          "freshWitnessCalculatedRooms": 2,
+          "powerBalanceW": -6.30961949354969e-12,
+          "blockedFiles": 6,
+          "candidateFiles": 17,
+          "oldArchiveRejected": true
+        }
+      ],
+      "sameProjectRevisionRetainsUnchangedWitnesses": true,
+      "engineeringApproved": false
+    },
+    "limitations": [
+      "Two independent parameterized synthetic layouts/use cases with the same two-floor radial topology, not all building types.",
+      "V3 binds BIM project ID, not an authorization token. No automatic approval or witness migration from V1/V2. A same-project revision with unchanged incident geometry can preserve local witness; full model and network still replayed.",
+      "No workbench UI, actual project, full CI, shared registration, merge or deployment."
+    ]
+  }
 }
