@@ -6,7 +6,7 @@ import {buildRadialLoadRouteDelivery} from './radial-load-route-delivery.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
 const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
-/** Scoped v2 connection witness: both endpoints and every incident carrier must
+/** Scoped v3 connection witness: project identity, both endpoints and every incident carrier must
  * resolve against current BIM. Not a load-flow or a protection-rating digest. */
 export async function terminalElectricalConnectionSHA256(project,routeInput,nodeId){
  const p=normalizeBuildingProject(project),system=p.bim.systems.find(s=>s.id===routeInput.systemId&&s.discipline==='electrical');
@@ -29,7 +29,7 @@ export async function terminalElectricalConnectionSHA256(project,routeInput,node
   if(matches.length!==1||!matches[0].segments.length)missing();const route=matches[0];
   return {branch:{id:b.id,from:b.from,to:b.to,deviceId:b.device.id},from:endpoint(b.from),to:endpoint(b.to),route,carriers:route.segments.map(s=>objectContext(s.objectId,'cabletray'))};
  });
- return hashJSON({schema:'tensorarchitect.terminal-electrical-connection/2',system,own,connections});
+ return hashJSON({schema:'tensorarchitect.terminal-electrical-connection/3',projectId:p.id,system,own,connections});
 }
 export async function buildRoomTerminalElectricalDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);
