@@ -85,6 +85,17 @@ test('an upstream evidence-only change propagates into the dependent result and 
   a.basis.source='另一份合成来源；数值不变';const revised=await runDesignProduction(w,time);assert.equal(revised.reviews[0].status,'stale-record');assert.equal(taskBy(first,'dependent-rc').input.momentDesignKNm,taskBy(revised,'dependent-rc').input.momentDesignKNm);assert.notEqual(taskBy(first,'dependent-rc').inputSHA256,taskBy(revised,'dependent-rc').inputSHA256);
 });
 
+test('declared prerequisites without value bindings invalidate transitive review identity',async()=>{
+  const w=createDesignProduction(),a=rcTask('source'),b=rcTask('dependent'),c=rcTask('transitive'),independent=rcTask('independent');b.dependsOn=['source'];c.dependsOn=['dependent'];w.tasks=[c,independent,b,a];
+  const first=await runDesignProduction(w,time);reviewed(w,first,'transitive');assert.equal(taskBy(first,'transitive').status,'calculated');
+  a.basis.source='changed synthetic source, unchanged numerical value';const second=await runDesignProduction(w,time);
+  assert.equal(second.reviews[0].status,'stale-record');for(const id of ['source','dependent','transitive']){assert.notEqual(taskBy(first,id).resultSHA256,taskBy(second,id).resultSHA256);assert.deepEqual(taskBy(first,id).result,taskBy(second,id).result);}
+  assert.equal(taskBy(first,'independent').resultSHA256,taskBy(second,'independent').resultSHA256);
+  assert.deepEqual(taskBy(second,'dependent').upstream,[{taskId:'source',resultSHA256:taskBy(second,'source').resultSHA256,dependencyKind:'prerequisite'}]);
+  const reordered=structuredClone(w);reordered.tasks.reverse();const third=await runDesignProduction(reordered,time);assert.equal(taskBy(second,'transitive').resultSHA256,taskBy(third,'transitive').resultSHA256);
+  a.enabled=false;const blocked=await runDesignProduction(w,time);assert.equal(taskBy(blocked,'dependent').status,'blocked');assert.equal(taskBy(blocked,'transitive').status,'blocked');assert.equal(taskBy(blocked,'transitive').resultSHA256,null);assert.equal(taskBy(blocked,'independent').resultSHA256,taskBy(first,'independent').resultSHA256);
+});
+
 test('project change preserves bindings and makes all linked calculations stale without disabling independent work',async()=>{
   const {workspace:w}=linkedStructural();w.tasks.push(rcTask('independent'));const previousKeys=w.tasks.slice(0,3).map(t=>t.projectKey);w.project.bim.elements.find(e=>e.id==='SYNTH-BEAM').geometry.end[0]+=.1;
   assert.deepEqual(normalizeDesignProduction(w).tasks.slice(0,3).map(t=>t.projectKey),previousKeys);const r=await runDesignProduction(w,time);assert.ok(r.tasks.slice(0,3).every(t=>t.status==='stale'&&t.result===null));assert.equal(taskBy(r,'independent').status,'calculated');assert.equal(r.summary.staleCount,3);

@@ -333,8 +333,8 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const ductCount=raw.project.bim.elements.filter(e=>e.category==='duct'&&e.phase!=='demolished'&&raw.project.levels.find(v=>v.id===e.levelId).buildingId===l.buildingId).length;
  assert.equal(ductClear.coverage.expectedPairs,7*ductCount);assert.equal(ductClear.coverage.insulationBlockedPairs,7*ductCount);assert.equal(ductClear.readyForConstruction,false);
  const crossing=ductClear.rows.find(v=>v.ductObjectId==='ahu-connector-1'&&v.equipmentObjectId==='exhaust');
- assert.equal(crossing.declaredEndpointPair,false);assert.equal(crossing.bodyStatus,'potential-contact-or-overlap');
- assert.ok(ductClear.rows.some(v=>v.declaredEndpointPair&&v.bodyStatus==='potential-contact-or-overlap'));
+ assert.equal(crossing.declaredEndpointPair,false);assert.equal(crossing.bareBodyStatus,'potential-contact-or-overlap');assert.equal(crossing.bodyStatus,'blocked-missing-insulation');
+ assert.ok(ductClear.rows.some(v=>v.declaredEndpointPair&&v.bareBodyStatus==='potential-contact-or-overlap'));
  const insulationRevision=structuredClone(ductInput);insulationRevision.insulation=[{objectId:crossing.ductObjectId,objectContextSHA256:crossing.ductContextSHA256,thicknessM:.1,source:S}];
  const insulated=await buildSharedTreeDuctEquipmentClearance(insulationRevision);
  assert.equal(insulated.coverage.insulationBlockedPairs,7*(ductCount-1));assert.notEqual(insulated.association.ductClearanceInputSHA256,ductClear.association.ductClearanceInputSHA256);
@@ -566,5 +566,27 @@ test('shared AHU coordination retains object-local port issues, missing evidence
   assert.ok(ec.csv.includes('portChecks')&&ec.csv.includes('overlapping-equipment-opening'));assert.ok(dc.csv.includes('portChecks')&&dc.csv.includes('blocked-missing-port'));
   assert.equal(JSON.stringify(portInput),original);
   console.log('AHU coordination port handoff',JSON.stringify({floorCount,rooms:loop.rooms.length,expectedPorts:12,baselineFit:baseline.ports.coverage.fitCount,revisedFit:revision.ports.coverage.fitCount,missingFit:partial.ports.coverage.fitCount,missingBlocked:partial.ports.coverage.blocked,equipmentRows:ec.rowCount,ductPairRows:dc.rowCount,unchangedFan:true,staleSchedulesRejected:2}));
+ }
+});
+
+test('duct clearance blocks unconfirmed insulation while retaining bare diagnostics',async()=>{
+ for(const floorCount of [2,4]){
+  const {portInput,y}=await sharedConnectorFixture(floorCount);
+  const clearanceInput={portFitInput:portInput,portFitInputSHA256:await hashJSON(portInput),clearances:y.geometry.equipment.map(e=>({objectId:e.objectId,objectContextSHA256:e.objectContextSHA256,marginsM:[.2,.2,.2,.2,.2,.2],source:S}))};
+  const raw={clearanceInput,clearanceInputSHA256:await hashJSON(clearanceInput),insulation:[]},original=JSON.stringify(raw);
+  const base=await buildSharedTreeDuctEquipmentClearance(raw),target=base.rows.find(r=>r.boundKind==='bare-conservative-bound'&&r.equipmentObjectId==='exhaust');
+  assert.ok(target);assert.equal(base.coverage.bodyCompared,0);assert.equal(base.coverage.maintenanceCompared,0);
+  assert.ok(base.rows.every(r=>r.bodyStatus==='blocked-missing-insulation'&&r.maintenanceStatus==='blocked-missing-insulation'&&r.bodyAxisOverlapM===null&&r.maintenanceAxisOverlapM===null));
+  assert.ok(base.rows.some(r=>r.bareBodyStatus==='separated-outer-bound'));assert.ok(base.rows.some(r=>r.bareBodyStatus==='potential-contact-or-overlap'));
+  const run=async(thicknessM,objectContextSHA256=target.ductContextSHA256,source=S)=>{const input={...raw,insulation:[{objectId:target.ductObjectId,objectContextSHA256,thicknessM,source}]};return {input,receipt:await buildSharedTreeDuctEquipmentClearance(input)};};
+  const zero=await run(0),thick=await run(.15),stale=await run(.15,'stale'),invalid=await run(-.01),noSource=await run(.15,target.ductContextSHA256,'');
+  const selected=r=>r.rows.filter(v=>v.ductObjectId===target.ductObjectId),other=r=>r.rows.filter(v=>v.ductObjectId!==target.ductObjectId);
+  for(const v of [zero,thick]){assert.equal(v.receipt.coverage.bodyCompared,7);assert.equal(v.receipt.coverage.maintenanceCompared,7);assert.ok(selected(v.receipt).every(r=>r.insulationStatus==='explicit-insulation'));assert.deepEqual(other(v.receipt),other(base));}
+  for(const [v,status] of [[stale,'blocked-stale-insulation'],[invalid,'blocked-invalid-insulation'],[noSource,'blocked-invalid-insulation']]){assert.equal(v.receipt.coverage.bodyCompared,0);assert.ok(selected(v.receipt).every(r=>r.bodyStatus===status&&r.maintenanceStatus===status));assert.deepEqual(other(v.receipt),other(base));}
+  for(const r of selected(zero.receipt)){assert.equal(r.bodyStatus,r.bareBodyStatus);assert.equal(r.bodyAxisOverlapM,r.bareBodyAxisOverlapM);}
+  for(const [i,r] of selected(thick.receipt).entries()){assert.ok(r.bodyAxisOverlapM>=selected(zero.receipt)[i].bodyAxisOverlapM-1e-10);}
+  await assert.rejects(()=>buildSharedTreeDuctEquipmentClearanceSchedule(thick.input,zero.receipt),/stale or altered/);
+  const table=await buildSharedTreeDuctEquipmentClearanceSchedule(raw,base);assert.ok(table.csv.includes('bareBodyStatus')&&table.csv.includes('blocked-missing-insulation'));assert.equal(JSON.stringify(raw),original);
+  console.log('insulation evidence isolation',JSON.stringify({floorCount,rooms:portInput.interfaceInput.loopInput.rooms.length,pairs:base.coverage.expectedPairs,missingCompared:base.coverage.bodyCompared,zeroCompared:zero.receipt.coverage.bodyCompared,thickCompared:thick.receipt.coverage.bodyCompared,staleCompared:stale.receipt.coverage.bodyCompared,invalidCompared:invalid.receipt.coverage.bodyCompared,barePotential:base.rows.filter(r=>r.bareBodyStatus==='potential-contact-or-overlap').length,staleScheduleRejected:true}));
  }
 });
