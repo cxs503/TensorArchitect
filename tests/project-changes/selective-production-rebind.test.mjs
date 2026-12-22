@@ -66,3 +66,23 @@ for (const [use,floors,width,depth] of [['single-storey',1,42,20],['three-storey
   assert.equal(reads,0);
  });
 }
+
+// Replacing the model before rebind must not erase the original identity boundary.
+for(const [use,floors,width,depth] of [['storage',1,38,22],['residential',3,32,21]]){
+ test(`${use}: direct model attachment and file import preserve the original task lineage`,async()=>{
+  const {attachProductionProjectModel,replaceProductionProjectModel}=await import('../../dist/design-production-ui.js');
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='lineage-'+use;p.revision=3;p.brief.use=use;
+  const initial=normalizeBuildingProject(p),space=initial.spaces[0],task=createProductionTask('architecture.schedules',{taskId:'schedule',project:initial,example:true});task.spaceIds=[space.id];
+  const pump=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),missing=createProductionTask('plumbing.pump-input-power',{taskId:'missing',example:false});
+  const w=createDesignProduction({project:initial});w.tasks=[task,pump,missing];const c=createProductionController();c.load(w);
+  const get=(r,id)=>r.tasks.find(t=>t.id===id),report=(await c.run(options)).report,before=c.session();assert.equal(get(report,'schedule').status,'calculated');
+  const next=structuredClone(initial);next.revision++;next.levels[0].slabThickness-=.05;const successor=normalizeBuildingProject(next);
+  const receipt=async project=>{const raw=JSON.stringify(project);return {id:'doc-'+use,revision:8,project,sha256:await sha256(raw),bytes:utf8.encode(raw).length};};
+  const cases=[[normalizeBuildingProject({...successor,id:'foreign-'+use}),/项目标识变化/],[normalizeBuildingProject({...initial,revision:2}),/模型修订已过期/],[normalizeBuildingProject({...successor,revision:3}),/同一模型修订内容冲突/]];
+  for(const [candidate,pattern] of cases){const record=await receipt(candidate);assert.throws(()=>attachProductionProjectModel(c.state().workspace,record),pattern);assert.throws(()=>replaceProductionProjectModel(c,candidate),pattern);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,report);}
+  replaceProductionProjectModel(c,successor);const stale=(await c.run(options)).report;assert.equal(get(stale,'schedule').status,'stale');assert.equal(get(stale,'pump').resultSHA256,get(report,'pump').resultSHA256);assert.equal(get(stale,'missing').status,'blocked');
+  c.rebind(['schedule']);const updated=(await c.run(options)).report;assert.equal(get(updated,'schedule').status,'calculated');assert.equal(get(updated,'pump').resultSHA256,get(report,'pump').resultSHA256);assert.equal(get(updated,'missing').status,'blocked');
+  const room=get(updated,'schedule').result.results.rooms.find(r=>r.id===space.id);assert.ok(Math.abs(room.modelStructuralClearHeightM-(initial.levels[0].height-initial.levels[0].slabThickness+.05))<1e-9);
+  assert.equal(initial.revision,3);assert.equal(before.workspace.project.levels[0].slabThickness,initial.levels[0].slabThickness);
+ });
+}
