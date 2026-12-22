@@ -326,6 +326,8 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  if(same.length!==1)c.push({code:same.length?'ambiguous-room-containment':'no-room-containment',roomIds:same.map(x=>x.r.id).sort()});
  const chosen=same.length===1?same[0]:null;
  const refSeen=new Set();for(const id of refs){if(refSeen.has(id))c.push({code:'duplicate-label-source-entity',entityId:id});refSeen.add(id)}
+ // An unresolved annotation must not establish a room/opening match even when its numeric area agrees.
+ if(/[?？]/u.test(a.text))c.push({code:'area-label-question-mark',labelId:a.id});
  const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
  if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=num(a.areaM2,'annotation area');if(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2)c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
  const duplicates=labelNames.get(a.levelId+'|'+a.frameId+'|'+name(a.text))||[];if(duplicates.length>1)c.push({code:'duplicate-area-label-text',labelIds:[...duplicates].sort()});
