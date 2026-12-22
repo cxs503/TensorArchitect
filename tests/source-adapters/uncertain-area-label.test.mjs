@@ -148,3 +148,46 @@ for(const [use,angle,width,height,cuts] of [['office',37,8,4,[3,5]],['retail',71
   assert.throws(()=>review([{report:changed.report,selection:prior.selection}]),/source\/frame binding mismatch/);
  });
 }
+
+function obliqueWallFixture(angle,width,height,cut,gap=0){
+ const f=sharedWallFixture(angle,width,height,cut,gap),plane=f.report.projectionEvidence;
+ const shear=([x,y,z])=>[x+y,x+2*y,z];
+ const project=xyz=>{const q=xyz.map((x,i)=>x-plane.originMetres[i]);return {uvMetres:[q.reduce((s,x,i)=>s+x*plane.uAxis[i],0),q.reduce((s,x,i)=>s+x*plane.vAxis[i],0)],signedDistanceMetres:q[2]}};
+ for(const q of f.report.records){
+  if(q.pointsMetres){q.pointsMetres=q.pointsMetres.map(shear);q.projection.pointsMetres=q.pointsMetres.map(project);}
+  if(q.anchorMetres){q.anchorMetres=shear(q.anchorMetres);q.projection.anchorMetres=project(q.anchorMetres);}
+ }
+ return f;
+}
+for(const [use,angle,width,height,cuts] of [['office-oblique',37,8,4,[3,5]],['retail-oblique',71,11,6,[4,6]]]){
+ test(use+': exact native oblique T nodes preserve room areas and shared source',()=>{
+  for(const cut of cuts){
+   const input=obliqueWallFixture(angle,width,height,cut),original=JSON.stringify(input),out=review([input]);
+   assert.equal(out.rooms.length,2);
+   for(const [i,a] of [cut*height,(width-cut)*height].entries()){
+    assert.equal(out.rooms[i].boundaryValid,true);
+    assert.ok(Math.abs(out.rooms[i].boundaryAreaM2-a)<1e-8);
+    assert.equal(out.rooms[i].boundaryWitness.status,'complete-reviewable-geometry');
+    assert.equal(out.labels[i].status,'reviewable-source-match');
+   }
+   const witnesses=out.rooms.flatMap(x=>x.boundaryRecovery.nativeProjectionJunctions??[]);
+   assert.ok(witnesses.length>0);
+   assert.ok(witnesses.every(w=>w.endpointSources.some(s=>s.entityId==='E6')));
+   assert.equal(out.openingRoomAssociations[0].status,'single-side-observed');
+   assert.ok(Math.abs(out.openingRoomAssociations[0].finiteSourceLengthM-Math.SQRT2)<1e-8);
+   assert.equal(out.quantityEligible,false);
+   assert.equal(out.engineeringApproved,false);
+   assert.equal(JSON.stringify(input),original);
+  }
+ });
+ test(use+': finite oblique native gap and stale version cannot confirm',()=>{
+  for(const gap of [1e-8,1e-11]){
+   const input=obliqueWallFixture(angle,width,height,cuts[0],gap),out=review([input]);
+   assert.equal(out.summary.reviewable,0);
+   assert.equal(out.quantityEligible,false);
+   assert.equal(out.engineeringApproved,false);
+  }
+  const prior=obliqueWallFixture(angle,width,height,cuts[0]),changed=obliqueWallFixture(angle,width,height,cuts[1]);
+  assert.throws(()=>review([{report:changed.report,selection:prior.selection}]),/source\/frame binding mismatch/);
+ });
+}
