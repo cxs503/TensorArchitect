@@ -1,6 +1,7 @@
 import {mountDeliveryReview} from './project/delivery-review-ui.js';
 import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
+import {listBimObjects} from './core/bim-model.js';
 import {createProductionCloudController} from './core/production-cloud.js';
 import {ENGINEERING_DISCIPLINES} from './core/engineering-delivery.js';
 import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,hashJSON,utf8,json as prettyJSON} from './core/production-data.js';
@@ -16,6 +17,19 @@ import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-produ
 import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
 import {createReviewedFloorWorkbench} from './core/project-tasks/reviewed-floor-workbench.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
+const modelLinkedTask=t=>t.projectKey!==null||t.objectIds.length||t.spaceIds.length||t.bindings.some(b=>b.source.kind==='project');
+// Explicit selection is intentionally conservative: existence is not evidence of engineering equivalence.
+function applySelectedProductionRebind(workspace,taskIds){
+ if(!workspace.project)throw new Error('请先导入当前模型');
+ if(!Array.isArray(taskIds)||!taskIds.length||new Set(taskIds).size!==taskIds.length)throw new Error('请选择唯一的待重绑任务');
+ const tasks=new Map(workspace.tasks.map(t=>[t.id,t])),objects=new Map(listBimObjects(workspace.project).map(o=>[o.id,o]));
+ const selected=taskIds.map(id=>{const t=tasks.get(id);if(!t||!modelLinkedTask(t))throw new Error('任务不存在或不依赖模型：'+id);
+  const missing=t.objectIds.find(id=>!objects.has(id))??t.spaceIds.find(id=>objects.get(id)?.category!=='space');
+  if(missing)throw new Error('模型对象或空间引用无效：'+missing+'；请先修订任务');return t;});
+ const key=buildingProjectKey(workspace.project);
+ for(const t of selected){t.projectKey=key;t.basis.status='provisional';}
+}
+
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
 export function createProductionController(api=engine,{onChange=()=>{}}={}){
@@ -40,7 +54,7 @@ export function createProductionController(api=engine,{onChange=()=>{}}={}){
   if(!state().canExport)throw new Error('请先运行当前输入，再导出对应成果');const input=currentInput(),start=generation,current=token;exporting=true;notify();
   try{const result=await api.createProductionDelivery(input,options);if(start!==generation||current!==token||!report)throw new Error('生成期间输入已变更，旧成果已撤销；请重新运行');if(!(result.bytes instanceof Uint8Array)||!result.bytes.length)throw new Error('没有生成有效交付包');return result;}finally{if(current===token){exporting=false;notify();}}
  }
- function rebind(){return edit(w=>{if(!w.project)throw new Error('请先导入当前模型');const key=buildingProjectKey(w.project);for(const t of w.tasks)if(t.projectKey!==null||t.objectIds.length||t.spaceIds.length||t.bindings.some(b=>b.source.kind==='project')){t.projectKey=key;t.basis.status='provisional';}});}
+ function rebind(taskIds=null){if(taskIds!==null){if(invalid().length)throw new Error('请先修正未完成的 JSON 编辑');const next=clone(workspace);applySelectedProductionRebind(next,taskIds);return edit(w=>Object.assign(w,next));}return edit(w=>{if(!w.project)throw new Error('请先导入当前模型');const key=buildingProjectKey(w.project);for(const t of w.tasks)if(t.projectKey!==null||t.objectIds.length||t.spaceIds.length||t.bindings.some(b=>b.source.kind==='project')){t.projectKey=key;t.basis.status='provisional';}});}
  function session(){return {format:SESSION_FORMAT,schemaVersion:1,workspace:clone(workspace),editTexts:clone(Object.fromEntries(Object.entries(editTexts).filter(([,v])=>v.error!==null))),synthetic};}
  function restore(value){
   checkJSON(value);if(value?.format!==SESSION_FORMAT||value.schemaVersion!==1)throw new TypeError('本机工作格式不支持');
@@ -97,15 +111,17 @@ export function attachProductionProjectModel(workspace,record,{projectId=null}={
 }
 /** An explicit rebind may replace model inputs only while the selected document
  * and its actual saved bytes remain the ones the user asked to read. */
-export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext}){
+export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext,taskIds=null}){
  if(typeof loadProjectModel!=='function')throw new TypeError('需要当前项目模型读取函数');
+ if(taskIds!==null&&controller.state().invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ const taskSelection=taskIds===null?null:clone(taskIds);
  const ticket=controller.beginReplacement(),selected=clone(readSelection());
  const current=()=>{
   const after=readSelection();
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('重新绑定期间工程或模型选择已变化，当前输入保持不变，请重新绑定。');
   return controller.canReplace(ticket);
  };
- if(!selected.projectId){if(!current())return {discarded:true};controller.rebind();return {discarded:false,record:null};}
+ if(!selected.projectId){if(!current())return {discarded:true};controller.rebind(taskSelection);return {discarded:false,record:null};}
  const record=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
  if(!record)throw new Error('当前工程尚未关联 BIM，请先保存并关联实际模型。');
  if(selected.buildingDocumentId!==null&&record.id!==selected.buildingDocumentId)throw new Error('读取的 BIM 与当前选定文档不同，当前输入保持不变。');
@@ -115,7 +131,10 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  const fresh=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
  if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
  if(!current())return {discarded:true};
- controller.edit(w=>Object.assign(w,next));controller.rebind();
+ if(taskSelection!==null){
+  if(workspace.project&&workspace.project.id!==next.project.id)throw new Error('当前 BIM 项目标识变化，不能重绑所选旧任务');
+  applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
+ }else{controller.edit(w=>Object.assign(w,next));controller.rebind();}
  return {discarded:false,record:clone(record)};
 }
 /** The caller supplies actual current-library reads. No result is returned until the second read still matches. */
@@ -226,7 +245,7 @@ function launch(){
  }).join('')+'</div><p class="production-form-note">表单展示前 120 个标量字段；增删房间、构件与系统行，使用下方完整输入编辑区。</p>';}
  function renderTasks(){const s=controller.state();$('production-tasks').innerHTML=s.workspace.tasks.length?s.workspace.tasks.map(t=>{
   const inputKey='task:'+t.id+':input',bindKey='task:'+t.id+':bindings';
-  return '<article class="production-task" data-task="'+e(t.id)+'"><div class="production-task-head"><div><h3>'+e(t.title)+'</h3><small>'+e(t.id)+' · '+e(t.toolId)+'</small><span class="production-badge" data-task-status="'+e(t.id)+'">尚未运行</span></div><div class="production-task-actions"><label><input type="checkbox" data-enable-task="'+e(t.id)+'"'+(t.enabled?' checked':'')+'> 启用</label><button class="button secondary" data-remove-task="'+e(t.id)+'">移除</button></div></div><label class="field"><span>输入来源</span><input data-basis-task="'+e(t.id)+'" value="'+e(t.basis.source)+'" placeholder="资料版本或暂定依据"></label><details><summary>参数表单</summary>'+inputForm(t)+'</details><details><summary>完整计算输入 JSON</summary><textarea class="production-code" rows="12" data-task-json="'+e(t.id)+'" data-task-field="input">'+e(s.editTexts[inputKey]?.raw??json(t.input))+'</textarea></details><details><summary>前置依赖与输入绑定</summary><label class="field"><span>前置任务 ID，以逗号分隔</span><input data-dependencies-task="'+e(t.id)+'" value="'+e(t.dependsOn.join(','))+'"></label><p class="field-help">参数绑定例：targetPath ["flowM3S"]，source {"kind":"parameter","id":"design-flow"}，targetUnit "m³/s"。上游结果绑定须有已实现的单位映射。需要换算时显式填写 conversion，例如 W-to-kW；平台记录来源值、换算系数和成果摘要。</p><textarea class="production-code" rows="5" data-task-json="'+e(t.id)+'" data-task-field="bindings">'+e(s.editTexts[bindKey]?.raw??json(t.bindings))+'</textarea></details></article>';
+  return '<article class="production-task" data-task="'+e(t.id)+'"><div class="production-task-head"><div><h3>'+e(t.title)+'</h3><small>'+e(t.id)+' · '+e(t.toolId)+'</small><span class="production-badge" data-task-status="'+e(t.id)+'">尚未运行</span></div><div class="production-task-actions"><label><input type="checkbox" data-enable-task="'+e(t.id)+'"'+(t.enabled?' checked':'')+'> 启用</label>'+(modelLinkedTask(t)?'<button class="button secondary" data-rebind-task="'+e(t.id)+'" title="核对本任务对象、输入依据后接续当前模型，其他任务保留原绑定">重绑本任务</button>':'')+'<button class="button secondary" data-remove-task="'+e(t.id)+'">移除</button></div></div><label class="field"><span>输入来源</span><input data-basis-task="'+e(t.id)+'" value="'+e(t.basis.source)+'" placeholder="资料版本或暂定依据"></label><details><summary>参数表单</summary>'+inputForm(t)+'</details><details><summary>完整计算输入 JSON</summary><textarea class="production-code" rows="12" data-task-json="'+e(t.id)+'" data-task-field="input">'+e(s.editTexts[inputKey]?.raw??json(t.input))+'</textarea></details><details><summary>前置依赖与输入绑定</summary><label class="field"><span>前置任务 ID，以逗号分隔</span><input data-dependencies-task="'+e(t.id)+'" value="'+e(t.dependsOn.join(','))+'"></label><p class="field-help">参数绑定例：targetPath ["flowM3S"]，source {"kind":"parameter","id":"design-flow"}，targetUnit "m³/s"。上游结果绑定须有已实现的单位映射。需要换算时显式填写 conversion，例如 W-to-kW；平台记录来源值、换算系数和成果摘要。</p><textarea class="production-code" rows="5" data-task-json="'+e(t.id)+'" data-task-field="bindings">'+e(s.editTexts[bindKey]?.raw??json(t.bindings))+'</textarea></details></article>';
  }).join(''):'<p class="production-empty">从左侧添加专业任务，或显式载入合成算例。</p>';renderMeta(controller.state());}
  function renderParameters(){const s=controller.state();$('production-parameters').innerHTML=s.workspace.parameters.length?s.workspace.parameters.map(p=>'<div class="production-parameter"><h3>'+e(p.label)+' <small>'+e(p.id)+'</small></h3><div class="production-form"><label>参数值 / '+e(p.unit)+'<input data-param="'+e(p.id)+'" data-param-field="value" value="'+e(p.value===null?'':formatValue(p.value))+'" placeholder="留空为待补"></label><label>状态<select data-param="'+e(p.id)+'" data-param-field="status">'+[['missing','待补'],['provisional','暂定'],['confirmed','已有确认记录']].map(([v,n])=>'<option value="'+v+'"'+(p.status===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label><label>来源<input data-param="'+e(p.id)+'" data-param-field="source" value="'+e(p.source)+'"></label><label>确认记录人<input data-param="'+e(p.id)+'" data-param-field="confirmedBy" value="'+e(p.confirmedBy)+'"></label></div></div>').join(''):'<p class="muted">尚未登记统一参数。名称、类型、单位及专业可在 JSON 中编辑。</p>';$('production-parameters-json').value=s.editTexts.parameters?.raw??json(s.workspace.parameters);}
  function renderResults(s){
@@ -396,7 +415,7 @@ function launch(){
   if(el.dataset.dependenciesTask)controller.edit(w=>w.tasks.find(t=>t.id===el.dataset.dependenciesTask).dependsOn=el.value.split(',').map(v=>v.trim()).filter(Boolean));
  }));
  $('production-tasks').addEventListener('change',guarded(event=>{const el=event.target;if(el.dataset.taskJson&&!controller.state().invalidCount){renderTasks();return;}if(el.dataset.enableTask)controller.edit(w=>w.tasks.find(t=>t.id===el.dataset.enableTask).enabled=el.checked);}));
- $('production-tasks').addEventListener('click',guarded(event=>{const b=event.target.closest('[data-remove-task]');if(b){controller.edit(w=>{w.tasks=w.tasks.filter(t=>t.id!==b.dataset.removeTask);w.reviews=w.reviews.filter(r=>r.taskId!==b.dataset.removeTask);});renderTasks();}}));
+ $('production-tasks').addEventListener('click',guarded(async event=>{const selected=event.target.closest('[data-rebind-task]');if(selected){const context=await contextPromise,result=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel,taskIds:[selected.dataset.rebindTask]});if(result.discarded){notice('读取模型期间输入已变化，当前工作保留。');return;}if(result.record)latestModel=result.record;renderAll();notice('仅所选任务已接续当前模型，依据恢复为暂定；其余任务保留原绑定。请复核实际条件后重新计算。');return;}const b=event.target.closest('[data-remove-task]');if(b){controller.edit(w=>{w.tasks=w.tasks.filter(t=>t.id!==b.dataset.removeTask);w.reviews=w.reviews.filter(r=>r.taskId!==b.dataset.removeTask);});renderTasks();}}));
  $('production-parameters-json').addEventListener('change',()=>{if(!controller.state().invalidCount)renderParameters();});
  for(const key of ['sources','reviews','parameters']){const element=$(key==='parameters'?'production-parameters-json':'production-'+key);element.addEventListener('input',()=>controller.setJSON(key,element.value,(w,v)=>w[key]=v));}
  $('production-add-parameter').onclick=guarded(()=>{controller.edit(w=>{let n=w.parameters.length+1;while(w.parameters.some(p=>p.id==='parameter-'+n))n++;w.parameters.push({id:'parameter-'+n,label:'待补设计参数 '+n,discipline:toolFilter==='all'?'architecture':toolFilter,kind:'number',unit:'请填写单位',value:null,status:'missing',source:'',confirmedBy:'',note:''});});renderParameters();});
