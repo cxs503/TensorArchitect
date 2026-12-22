@@ -1,7 +1,7 @@
 /** Replay reviewed source bytes into native BIM, then measure only explicitly admitted room pairs.
  * Pure candidate delivery: no production storage, approval, or inferred coverage. */
 import {deliverReviewedFloors} from '../source-adapters/reviewed-floor-delivery.js';
-import {measureAuthoredMultilevelFinish} from './authored-multilevel-finish.js';
+import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.js';
 import {checkJSON,hashJSON,sha256,validateFileNames} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
@@ -39,7 +39,7 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
       }
     }
   }
-  const result=await measureAuthoredMultilevelFinish(model,options);
+  const result=await measureAuthoredIndependentRoomPairs(model,options);
   need(result.projectSHA256===digest&&result.projectRevision===model.revision,'Finish result identity mismatch');
   const links=result.lines.map((line,index)=>{
     const room=get(line.spaceId,'space',line.levelId),wall=line.wallId?get(line.wallId,'wall',line.levelId):null;
