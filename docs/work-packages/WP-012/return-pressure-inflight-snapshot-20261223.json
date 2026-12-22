@@ -72,5 +72,22 @@
     "Same generator at two sizes; local archive from successful PR CI and six matching current-main base blobs, not full current-main local CI.",
     "No workbench registration/UI change; caller still must reject late responses.",
     "No real project, code compliance, or professional signoff."
-  ]
+  ],
+  "prGateCorrection": {
+    "date": "2026-12-23",
+    "originalRunId": 51181184128,
+    "originalMergeTestSha": "d81e2b23f8360c9e1a9dc774b4d62d3126800166",
+    "planningJobId": 158075814502,
+    "originalError": "PR scenario SCN-004 does not belong to the declared work packages",
+    "planningUnitTests": {
+      "passed": 14,
+      "failed": 0
+    },
+    "independentEngineering": "success",
+    "releaseStagingPolicy": "success",
+    "blenderBridge": "success",
+    "fullVerify": "skipped",
+    "correction": "PR body declares SCN-003, SCN-008 according to WP-012 manifest. SCN-004 remains an integration dependency. No changes to production source, tests, manifest, acceptance threshold, or shared registration.",
+    "exactCorrectedCI": "pending; original failure retained"
+  }
 }
