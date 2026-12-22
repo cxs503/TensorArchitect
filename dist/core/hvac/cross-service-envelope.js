@@ -50,7 +50,7 @@ export function assessCrossService(project,allowances,currentContexts=new Map())
  limitations:['Authored straight duct, pipe and cabletray only; radial allowances are explicit outer-envelope increments, not installation clearances. Rectangular roll conservatively enclosed. Same-building unlike categories only; fire service identity is not inferred from pipe category. Not exact collision, fittings, supports, access, code clearance or formal approval.']};
 }
 export async function buildCrossServiceCoordination(raw){
- checkJSON(raw);plain(raw,['project','expectedProjectSHA256','allowances'],'cross-service input');
+ checkJSON(raw);raw=structuredClone(raw);plain(raw,['project','expectedProjectSHA256','allowances'],'cross-service input');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
  if(!Array.isArray(raw.allowances)||raw.allowances.length>1800)throw new RangeError('invalid allowance records');
@@ -102,7 +102,7 @@ export function crossServiceReviewFiles(receipt){
  return {files,index,engineeringApproved:false,readyForConstruction:false};
 }
 export async function buildCrossServiceReviewFiles(raw,receipt){
- checkJSON(receipt);const current=await buildCrossServiceCoordination(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildCrossServiceCoordination(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered service receipt');
  return crossServiceReviewFiles(current);
 }

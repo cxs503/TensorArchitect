@@ -329,3 +329,30 @@ test('cross-service condition repair: missing and stale evidence, current object
   console.log('cross-service condition repair',JSON.stringify({floorCount,objects:before.objects.length,pairs:before.pairs.length,missing:row(before,'P0').allowanceStatus,stale:row(stale,'P0').allowanceStatus,repaired:row(next,'P0').allowanceStatus,invalid:row(invalid,'P0').allowanceStatus,beforeOverlapM:pair(repaired,'D0','P0').overlapM,afterOverlapM:pair(next,'D0','P0').overlapM,unchangedPairs:unrelated(next).length,oldReceiptRejected:true}));
  }
 });
+
+test('cross-service calls snapshot in-flight model, allowance, receipt and section edits',async t=>{
+ for(const floorCount of [2,4]){
+  const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
+  for(const [i,l] of p.levels.entries())for(const [prefix,category,start,end,diameter] of [['D','duct',[1,1,2],[4,1,2],.4],['P','pipe',[2,.5,2.35],[2,1.5,2.35],.2]]){
+   const id=prefix+i;p.bim.elements.push({id,name:id,category,levelId:l.id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'segment',section:'circle',start,end,diameter,wallThickness:0}});
+  }
+  const project=normalizeBuildingProject(p),building=project.buildings[0],allowances=[];
+  for(const object of project.bim.elements){const level=project.levels.find(l=>l.id===object.levelId);allowances.push({objectId:object.id,objectContextSHA256:await hashJSON({object,level,building,system:null}),radialAllowanceM:0,source:S});}
+  const raw={project,expectedProjectSHA256:await hashJSON(project),allowances},original=structuredClone(raw);
+  const baseline=await buildCrossServiceCoordination(original),cut=[{buildingId:building.id,axis:'x',positionM:building.x+2}];
+  const baselineFiles=await buildCrossServiceReviewFiles(original,baseline),baselineSection=await buildCrossServiceSectionFiles(original,baseline,cut);
+  const pending=buildCrossServiceCoordination(raw);raw.allowances[0].radialAllowanceM=.1;raw.project.revision++;
+  assert.deepEqual(await pending,baseline);
+  raw.project=structuredClone(original.project);
+  const revised=await buildCrossServiceCoordination(raw),find=r=>r.pairs.find(x=>x.aId==='D0'&&x.bId==='P0');
+  near(find(baseline).overlapM,-.05);near(find(revised).overlapM,.05);
+  assert.deepEqual(revised.pairs.filter(x=>x.aId!=='D0'&&x.bId!=='D0'),baseline.pairs.filter(x=>x.aId!=='D0'&&x.bId!=='D0'));
+  await assert.rejects(buildCrossServiceReviewFiles(raw,baseline),/stale or altered/);
+  const mutable=structuredClone(baseline),review=buildCrossServiceReviewFiles(original,mutable);mutable.coverage.expectedPairs++;
+  assert.deepEqual(await review,baselineFiles);
+  const moving=structuredClone(cut),section=buildCrossServiceSectionFiles(original,baseline,moving);moving[0].positionM=building.x+3;
+  assert.deepEqual(await section,baselineSection);
+  assert.notEqual((await buildCrossServiceSectionFiles(original,baseline,moving)).sectionSHA256,baselineSection.sectionSHA256);
+  t.diagnostic(JSON.stringify({floorCount,pairs:baseline.pairs.length,baselineOverlapM:find(baseline).overlapM,revisedOverlapM:find(revised).overlapM,oldReceiptRejected:true,inFlightSnapshots:3}));
+ }
+});

@@ -74,6 +74,7 @@ export function sectionReviewFiles(project,receipt,cuts){
 }
 export async function buildCrossServiceSectionFiles(raw,receipt,cuts){
  checkJSON(raw);checkJSON(receipt);checkJSON(cuts);
+ raw=structuredClone(raw);receipt=structuredClone(receipt);cuts=structuredClone(cuts);
  const current=await buildCrossServiceCoordination(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered service receipt');
  const project=normalizeBuildingProject(raw.project),out=sectionReviewFiles(project,current,cuts);
