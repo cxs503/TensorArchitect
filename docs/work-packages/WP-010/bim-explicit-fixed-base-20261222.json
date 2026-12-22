@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-010 explicit frame-restraint BIM-bound static candidate, no soil model",
+  "base": "0485526b199226b5f77cbf206355cd53c10f4898",
+  "claim": 7936516320,
+  "syntheticOnly": true,
+  "sourceArtifact": {
+    "id": 17505488801,
+    "sha256": "dcba27fa8bcc767fdc9d45653797c6d9fa43e6ea282c2a0967d4481ac924be88",
+    "run": 50957708443
+  },
+  "oldProductionBlob": "0bf19054c0d5e7136f1a0dcf8bde47953ec4c096",
+  "newProductionLocalBlob": "be60644b9de3f7c2a0e0a4474fa876e194b11d79",
+  "localAppendedTestBlob": "cd3ff40eb2320b8eeb6925021a09936c76937a94",
+  "oldFailure": "RangeError: Exact footing source coverage required",
+  "localExecution": {
+    "runtime": "Node.js v22.16.0",
+    "command": "node --test fixed-test.mjs (extracted equivalent existing fixture plus exact appended tests, on verified distribution artifact; full repository suite not locally run)",
+    "passed": 2,
+    "failed": 0,
+    "first": {
+      "verticalReactionN": 11000,
+      "expectedN": 11000,
+      "revisedVerticalReactionN": 13999.999999999989,
+      "expectedRevisedN": 14000,
+      "freeDofs": 116,
+      "forceResidual": 1.3564906773601914e-16,
+      "momentResidual": 1.1127120890352247e-16,
+      "energyResidual": 3.3028912281321676e-15,
+      "freeBackwardError": 7.904350261521808e-16,
+      "frameMembers": 16,
+      "plates": 2,
+      "walls": 2,
+      "retainedPhysicalFoundationOmissions": 4,
+      "modelSHA256": "831ebcf2b814e80206bb8d0a444ca0457914d590db70bf7ca7ca1e1a80edc2b9",
+      "revisedModelSHA256": "31c8d0e3d2fb73ef666a66d071a2c958b400dafbde04db785490a5bc8961d073"
+    },
+    "resized": {
+      "planScale": 1.5,
+      "plateAreasM2": [
+        9,
+        6.75
+      ],
+      "verticalReactionN": 19750.000000000055,
+      "expectedN": 19750,
+      "forceResidual": 1.9801656798094116e-15,
+      "momentResidual": 1.8616380606841065e-15,
+      "energyResidual": 2.167806502878708e-14,
+      "freeBackwardError": 1.3510719533984427e-15,
+      "modelSHA256": "473e5bc13d02270d6651ad4ffcde2d551c4d113cad9eaf2811b740c077095420"
+    },
+    "threshold": 1e-8,
+    "checks": [
+      "old production rejected zero-footing case",
+      "existing Winkler mode retained",
+      "fixed-node zero displacement",
+      "direct solver equality",
+      "actual existing workbench production tool and omissions table",
+      "stale digest",
+      "orphan footing source",
+      "missing frame basis",
+      "missing restraints",
+      "no writeback or construction approval"
+    ]
+  },
+  "reproduce": "node --test tests/structural/wall-plate-frame.test.mjs",
+  "limitations": [
+    "No automatic BIM-to-analysis generation; supplied topology and explicit restraints are required.",
+    "Frame basis source is model-level, not independent confirmation of each physical support.",
+    "No geotechnical approval, soil model or physical support verification in fixed-restraint case.",
+    "Two plan sizes share the existing public synthetic fixture family; not independent building typologies.",
+    "Native git network DNS blocked. Exact full PR CI and planning check pending; no shared registration changes, merge or deploy."
+  ]
+}

@@ -2038,3 +2038,58 @@ test('recovered four-storey coupled surface actions: independent derivatives and
  const result=await recoveredSurfaceWitness((name,pass)=>assert.ok(pass,name));
  console.log('COUPLED_SURFACE_ACTIONS '+JSON.stringify(result));
 });
+
+test('BIM-bound explicit fixed-base solve retains physical footing omissions and rejects unsupported sources',async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,footIds=m.footings.map(f=>f.objectId),soil=await runBimBoundMultiSurfaceWalls(q);
+ assert.equal(soil.boundaryReview.mode,'explicit-winkler-footings');
+ m.footings=[];q.footingSources=[];await rebindPlateFixture(q);
+ const before=structuredClone(q),r=await runBimBoundMultiSurfaceWalls(q);
+ assert.deepEqual(q,before);assert.equal(r.result.status,'candidate-static-fixed-base');
+ assert.equal(r.boundaryReview.mode,'explicit-frame-restraints-no-soil-model');
+ assert.equal(r.boundaryReview.physicalSupportVerified,false);
+ assert.equal(r.boundaryReview.geotechnicalVerified,false);
+ assert.deepEqual(r.boundaryReview.unrepresentedFoundationIds,footIds);
+ assert.deepEqual(r.boundaryReview.frameRestrainedNodeIds,['B0','B1','B2','B3']);
+ assert.equal(r.footingBindings.length,0);assert.equal(r.result.footings.length,0);
+ assert.equal(r.memberBindings.length,16);assert.equal(r.plateBindings.length,2);assert.equal(r.wallBindings.length,2);
+ for(const id of footIds)assert.ok(r.coverage.unrepresentedOrUnverifiedObjects.some(o=>o.objectId===id));
+ const support=r.result.frameNodes.filter(n=>n.id.startsWith('B'));
+ assert.ok(support.every(n=>n.displacement.every(x=>x===0)));
+ near(support.reduce((s,n)=>s+n.reaction[2],0),11000,1e-8);
+ const direct=await solveMultiSurfaceFrame(q.staticRequest);assert.deepEqual(r.result,direct);
+ const {runMultiSurfaceBimTool,MULTI_SURFACE_BIM_TOOL}=await import('../../dist/core/project-tasks/multi-surface-bim-production.js');
+ const workbench=await runMultiSurfaceBimTool(MULTI_SURFACE_BIM_TOOL,q);
+ assert.equal(workbench.status,'calculated');assert.deepEqual(workbench.results.boundaryReview,r.boundaryReview);
+ assert.ok(footIds.every(id=>workbench.tables.find(t=>t.id==='multi-surface-omissions').rows.some(o=>o.objectId===id)));
+ assert.equal(workbench.readyForConstruction,false);
+ assert.ok(Math.max(r.result.execution.forceResidual,r.result.execution.momentResidual,r.result.execution.energyResidual,r.result.execution.freeBackwardError)<=1e-8);
+ assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ const rev=structuredClone(q);rev.staticRequest.model.plates[1].model.elements.forEach(e=>e.pressurePa*=2);
+ await assert.rejects(()=>runBimBoundMultiSurfaceWalls(rev),/Stale/);await rebindPlateFixture(rev);
+ const revised=await runBimBoundMultiSurfaceWalls(rev);
+ near(revised.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),14000,1e-8);
+ const bad=structuredClone(q);bad.footingSources=[{footingId:'F0',referencePlane:'top',source:src}];await assert.rejects(()=>runBimBoundMultiSurfaceWalls(bad),/footing source/);
+ const noBasis=structuredClone(q);noBasis.staticRequest.model.frame.basis.source='';await rebindPlateFixture(noBasis);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(noBasis));
+ const noRestraints=structuredClone(q);noRestraints.staticRequest.model.frame.nodes.forEach(n=>n.restraints=Array(6).fill(false));await rebindPlateFixture(noRestraints);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(noRestraints));
+ console.log('Fixed-base BIM receipt',JSON.stringify({fixedBase:r.boundaryReview,soil:soil.boundaryReview,verticalReactionN:support.reduce((s,n)=>s+n.reaction[2],0),revisedVerticalReactionN:revised.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),execution:r.result.execution,sourceSHA256:r.projectSHA256,modelSHA256:r.modelSHA256,revisedModelSHA256:revised.modelSHA256}));
+});
+
+test('BIM-bound fixed-base review works with an independently resized plan and keeps foundation scope unresolved',async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],scale=1.5;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ const world=p=>{p[0]=b.x+(p[0]-b.x)*scale;p[1]=b.y+(p[1]-b.y)*scale;};
+ for(const n of m.frame.nodes)world(n.position);
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ for(const w of m.walls){world(w.model.originM);w.model.lengthM*=scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of q.project.bim.authoring.nodes){n.x*=scale;n.y*=scale;}
+ for(const o of q.project.bim.authoring.openings){o.offset*=scale;o.width*=scale;}
+ m.footings=[];q.footingSources=[];q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const r=await runBimBoundMultiSurfaceWalls(q),reaction=r.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0);
+ assert.deepEqual(r.plateBindings.map(p=>p.areaM2),[9,6.75]);
+ near(reaction,4000+7000*scale**2,1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);
+ assert.equal(r.boundaryReview.physicalSupportVerified,false);assert.equal(r.engineeringApproved,false);
+ assert.ok(Math.max(r.result.execution.forceResidual,r.result.execution.momentResidual,r.result.execution.energyResidual,r.result.execution.freeBackwardError)<=1e-8);
+ console.log('Resized fixed-base BIM receipt',JSON.stringify({scale,reaction,execution:r.result.execution,plateAreasM2:r.plateBindings.map(p=>p.areaM2),modelSHA256:r.modelSHA256}));
+});
