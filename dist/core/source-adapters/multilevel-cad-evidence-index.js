@@ -8,10 +8,26 @@ const index=(a,n)=>{const m=new Map();for(const x of list(a,n)){const id=text(x.
 // This private witness is attached only by the checked projected-source adapter.
 const nativeWorldSegments=Symbol('native-world-segments');
 const worldPoint=p=>Array.isArray(p)&&p.length===3&&p.every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e6);
-function nativeAxisSpan(a,b,p){
+// Exact binary64 dyadic coordinates: common scale 2^-1074.
+// Never promote an almost-collinear native endpoint into a junction.
+const nativeBits=new DataView(new ArrayBuffer(8));
+function nativeDyadic(x){
+ nativeBits.setFloat64(0,x,false);
+ const bits=nativeBits.getBigUint64(0,false),exponent=Number((bits>>52n)&2047n);
+ const fraction=bits&((1n<<52n)-1n);
+ const n=exponent===0?fraction:((1n<<52n)|fraction)<<BigInt(exponent-1);
+ return bits>>63n?-n:n;
+}
+function nativeFiniteSpan(a,b,p){
+ if(p.some((x,i)=>x<Math.min(a[i],b[i])||x>Math.max(a[i],b[i])))return false;
  const k=a.findIndex((x,i)=>x!==b[i]);
- if(k<0||a.some((x,i)=>i!==k&&x!==b[i]))return null;
- return p.every((x,i)=>i===k?x>=Math.min(a[i],b[i])&&x<=Math.max(a[i],b[i]):x===a[i]);
+ if(k<0)return false;
+ if(a.every((x,i)=>i===k||x===b[i]))return p.every((x,i)=>i===k||x===a[i]);
+ // The predicate is exact for the represented native metric coordinates,
+ // not for an unrecorded ideal geometric line before CAD rounding.
+ const [aa,bb,pp]=[a,b,p].map(q=>q.map(nativeDyadic));
+ const d=bb.map((x,i)=>x-aa[i]),v=pp.map((x,i)=>x-aa[i]);
+ return d.every((x,i)=>x*v[k]===d[k]*v[i]);
 }
 function checkedWorldPoint(raw,projection,plane){
  if(!worldPoint(raw)||!worldPoint(plane?.originMetres)||!worldPoint(plane?.uAxis)||!worldPoint(plane?.vAxis))return null;
@@ -214,7 +230,7 @@ function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
 
 
 /** Recover only a bounded face of explicitly selected, normalized source segments.
- * Node at existing exact endpoints or independently reprojected native axis-aligned endpoint witnesses; never round or snap. An inner cycle is a
+ * Node at existing exact endpoints or independently reprojected exact native finite-segment endpoint witnesses; never round or snap. An inner cycle is a
  * void only when every edge is explicit column evidence. Area is not an input.
  */
 function recoverFiniteBoundary(r,entities,sourceIds){
@@ -252,8 +268,7 @@ function recoverFiniteBoundary(r,entities,sourceIds){
    if(key(p)===key(a)||key(p)===key(b))return true;
    const exact=exactOn(p,a,b),rows=worldVertices.get(key(p))??[],wp=rows[0]?.world;
    if(!world||!wp||rows.some(q=>!q.world||key(q.world)!==key(wp)))return exact;
-   const native=nativeAxisSpan(world[0],world[1],wp);
-   if(native===null)return exact;
+   const native=nativeFiniteSpan(world[0],world[1],wp);
    // Do not close a real gap in the original world coordinates.
    if(!native)return false;
    if(exact)return true;
