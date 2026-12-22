@@ -132,3 +132,35 @@ test('four-storey Q4 design handoff retains simultaneous Gauss and corner sample
  assert.equal(count,72);assert.ok(maxCenterDifference>1e-6);assert.equal(r.quantityRelease,false);
  console.log('PLATE_SAMPLE_REFERENCE',JSON.stringify({count,maxError,maxCenterDifference}));
 });
+test('four-storey fresh slab samples drive isolated nominal bar candidates and revision invalidation',async()=>{
+ const p=await fixture(1,5,1000),design={leverArmMm:40,effectiveSteelStressMPa:300,minimumAreaMm2PerM:200,coverMm:15,clearGapMm:5,maximumPitchMm:250,densityKgM3:7850,geometrySource:src,steelSource:src,ruleSource:src};
+ const candidates=[{id:'D8',diameterMm:8,maximumPitchMm:200,source:src},{id:'D10',diameterMm:10,maximumPitchMm:200,source:src}];
+ const maps=[{surfaceId:'P1',objectId:'SLAB1',design,candidates},{surfaceId:'P2',objectId:'SLAB2',design:{...design,minimumAreaMm2PerM:1e5},candidates},{surfaceId:'P3',objectId:'SLAB3',design:{...design,geometrySource:''},candidates}];
+ const r=await buildMultiSurfaceDesignReference({...p,bearing:null,members:[],slabDesigns:maps});
+ const [ok,blocked,missing]=r.slabCandidates,q=ok.candidate;
+ assert.equal(ok.status,'sampled-steel-candidate-selected');assert.equal(q.selectedCandidateId,'D8');assert.equal(q.format,'tensorarchitect-rc-multi-surface-slab-sampled-candidate');
+ assert.equal(q.demandRows.length,18);assert.equal(q.sourceModelSHA256,r.sourceModelSHA256);assert.equal(q.sourceRevision,r.sourceRevision);
+ for(const row of q.demandRows){const e=r.caseReviews.find(v=>v.caseId===row.caseId),sample=e.surfaceRows.find(v=>v.surfaceId==='P1').elements.find(v=>v.elementId===row.elementId).samples.find(v=>v.r===row.r&&v.s===row.s);assert.equal(row.caseModelSHA256,e.caseModelSHA256);assert.equal(row.Mx,sample.bendingNmPerM.Mx);assert.equal(row.My,sample.bendingNmPerM.My);assert.equal(row.Mxy,sample.bendingNmPerM.Mxy);
+  for(const k of ['topX','topY','bottomX','bottomY'])assert.ok(Math.abs(row.requiredAreaMm2PerM[k]-Math.max(200,Math.max(0,(k.startsWith('top')?1:-1)*(k.endsWith('X')?row.Mx:row.My)+Math.abs(row.Mxy))*1000/(40*300)))<1e-9);
+ }
+ const a=Math.PI*8**2/4,L=3000-2*(15+4),n=Math.ceil(L/200)+1,mass=4*n*L*a*7850/1e9;
+ const pitch=L/(n-1),provided=a*1000/Math.max(pitch,2*(15+4));
+ for(const v of Object.values(q.trials.find(v=>v.id==='D8').providedAreaMm2PerM))assert.ok(Math.abs(v-provided)<1e-9);
+ assert.equal(q.quantity.count,4*n);assert.equal(q.quantity.lengthMm,4*n*L);assert.ok(Math.abs(q.quantity.massKg-mass)<1e-9);assert.equal(new Set(q.bars.map(v=>v.id)).size,q.bars.length);
+ for(const b of q.bars){assert.equal(b.objectId,'SLAB1');assert.ok(Math.abs(Math.hypot(...b.endMm.map((x,i)=>x-b.startMm[i]))-L)<1e-9);assert.ok(Math.abs(b.massKg-L*a*7850/1e9)<1e-9);assert.ok(b.startMm[2]>2940&&b.startMm[2]<3060);}
+ assert.equal(blocked.status,'no-demonstrated-candidate');assert.equal(blocked.candidate.bars,null);assert.equal(blocked.candidate.quantity,null);assert.equal(missing.status,'requires-correction');assert.equal(missing.candidate,null);
+ assert.ok(r.caseReviews.every(e=>e.incompleteInputs&&e.requiresCorrection&&e.surfaceRows.find(v=>v.surfaceId==='P4').slabCandidateStatus==='missing-explicit-slab-mapping'));
+ assert.equal(r.quantityRelease,false);for(const k of ['engineeringApproved','readyForConstruction','physicalBIMMappingVerified','fullSpatialEnvelopeVerified','transverseShearVerified','punchingVerified','anchorageVerified'])assert.equal(q[k],false);
+ const next=await fixture(1.2,6,2000),newer=await buildMultiSurfaceDesignReference({...next,bearing:null,members:[],slabDesigns:[maps[0]]});
+ assert.notEqual(newer.slabCandidates[0].scheduleSHA256,ok.scheduleSHA256);assert.notEqual(newer.slabCandidates[0].candidate.inputSHA256,q.inputSHA256);assert.equal(newer.slabCandidates[0].candidate.sourceRevision,6);
+ assert.deepEqual(newer.slabCandidates[0].candidate.quantity,q.quantity); // unchanged minimum-governed layout, not reused old calculation
+ const oldMx=Math.max(...q.demandRows.map(v=>Math.abs(v.Mx))),newMx=Math.max(...newer.slabCandidates[0].candidate.demandRows.map(v=>Math.abs(v.Mx)));assert.ok(oldMx>0&&Math.abs(newMx-2*oldMx)<1e-9);
+ const {screenRcMultiSurfaceSlabSamples}=await import('../../dist/core/structural-detailing/rc-slab-bending-bar-schedule.js');
+ const plate=r.stability.combinationResult.results[0].request.model.plates[0],actions={sourceModelSHA256:r.sourceModelSHA256,sourceRevision:r.sourceRevision,caseReceipts:r.caseReviews.map(v=>({caseId:v.caseId,caseModelSHA256:v.caseModelSHA256})),plateRows:q.demandRows.map(({requiredAreaMm2PerM,...v})=>v)};
+ const bad=structuredClone(actions);bad.plateRows.pop();
+ const badSHA=await hashJSON(bad);await assert.rejects(()=>screenRcMultiSurfaceSlabSamples(maps[0],bad,badSHA,plate.model,plate.elevationM),/coverage/);
+ await assert.rejects(()=>screenRcMultiSurfaceSlabSamples(maps[0],bad,ok.scheduleSHA256,plate.model,plate.elevationM),/Stale/);
+ await assert.rejects(()=>buildMultiSurfaceDesignReference({...next,bearing:null,members:[],slabDesigns:[maps[0]],expectedStabilitySHA256:p.expectedStabilitySHA256}),/Stale/);
+ await assert.rejects(()=>buildMultiSurfaceDesignReference({...p,bearing:null,members:[],slabDesigns:[{...maps[0],objectId:'SLAB2'}]}),/identity/);
+ console.log('MULTI_SURFACE_SLAB_CANDIDATE',JSON.stringify({cases:r.caseReviews.length,freeDofs:r.stability.stabilityReviews[0].stability.execution.freeDofs,samples:q.demandRows.length,selected:q.selectedCandidateId,quantity:q.quantity,independentMassKg:mass,blocked:blocked.status,missing:missing.status,oldRevision:r.sourceRevision,newRevision:newer.sourceRevision,oldSchedule:ok.scheduleSHA256,newSchedule:newer.slabCandidates[0].scheduleSHA256,oldMaxMx:Math.max(...q.demandRows.map(v=>Math.abs(v.Mx))),newMaxMx:Math.max(...newer.slabCandidates[0].candidate.demandRows.map(v=>Math.abs(v.Mx)))}));
+});
