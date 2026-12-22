@@ -1,0 +1,74 @@
+{
+  "schema": "tensorarchitect.independent-verification/1",
+  "date": "2026-12-22",
+  "scope": "selected passive sensible and explicit latent coil only; independent synthetic profiles, no project approval",
+  "priorPRHead": "2d48ec18dcfee47346cb9326ec7c3797a99812b9",
+  "mainBase": "af5e01772175c92bef6433a75d51085dbf2b9b3c",
+  "node": "22.16.0",
+  "artifact": {
+    "id": 17501021451,
+    "sha256": "890e4b5a5eaa315a7cdcca12d6e022f69da20448c8cd85108cd48c4264b8876e",
+    "outerAndInnerCRC": "pass",
+    "originalModuleBlob": "ed2f9c966dd715a441b2e56f96368d36befd1a32"
+  },
+  "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+  "actualLocalCommand": "node scripts/thermal/run-segment-test.mjs (temporary fixture plus new assertions, existing full script not locally executed)",
+  "baseline": {
+    "exit": 1,
+    "error": "TypeError: service.runPassiveDynamicRoomCoilSegments is not a function"
+  },
+  "patched": {
+    "exit": 0,
+    "productionBlob": "c35612ef4691c20a88bade8f45a77b24642f5378",
+    "segmentsHours": [
+      1,
+      3,
+      2
+    ],
+    "profiles": [
+      {
+        "profile": "baseline",
+        "completeHours": 6,
+        "electricKWh": 9.79664309100946,
+        "continuousKWh": 9.796643091009463,
+        "finalCheckpointEqual": true,
+        "receiptChainVerified": true
+      },
+      {
+        "profile": "changed thermal mass and variable gains and moisture",
+        "completeHours": 6,
+        "electricKWh": 9.280489013025488,
+        "continuousKWh": 9.280489013025488,
+        "finalCheckpointEqual": true,
+        "receiptChainVerified": true
+      }
+    ],
+    "negatives": {
+      "short": {
+        "requestedHours": 4,
+        "completeStateHours": 2,
+        "completePeriodElectricKWh": null
+      },
+      "missingHumidity": {
+        "blocked": true,
+        "completeStateHours": 2,
+        "completePeriodElectricKWh": null
+      },
+      "gapRejected": true,
+      "overlapRejected": true,
+      "extraRejected": true,
+      "changedRevisionRejected": true,
+      "activeRejected": true,
+      "unknownElectricity": {
+        "completeStateHours": 4,
+        "knownElectricSegments": 0,
+        "completePeriodElectricKWh": null
+      }
+    },
+    "limitations": [
+      "No active thermostat warm start, no different refinement step, no annual run or building coverage claim.",
+      "Two synthetic operating profiles on same selected room fixture; distinct building type validation outstanding.",
+      "Consumer receives cloned candidate receipts; caller responsible for durable storage and shared project workspace registration; no deployment."
+    ]
+  }
+}
