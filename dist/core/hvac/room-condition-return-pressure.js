@@ -5,7 +5,7 @@ import {buildRoomConditionAirHandoff} from './room-condition-air-handoff.js';
 import {buildRoomReturnPressure} from './room-return-pressure.js';
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
 export async function buildRoomConditionReturnPressure(raw){
- checkJSON(raw);exact(raw,['airHandoffInput','pressureConditions'],'room return pressure batch');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['airHandoffInput','pressureConditions'],'room return pressure batch');
  const x=raw.airHandoffInput,air=await buildRoomConditionAirHandoff(x),byId=new Map();
  for(const e of rows(raw.pressureConditions,'pressure conditions',50)){
   exact(e,['conditionId','pressureInput'],'pressure condition');const k=id(e.conditionId);
@@ -31,7 +31,7 @@ export async function buildRoomConditionReturnPressure(raw){
  return {schema:'tensorarchitect.room-condition-return-pressure/1',association:{...air.association,pressureHandoffInputSHA256:await hashJSON(raw)},conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Pressure budget at prescribed verified supply flow; no coupled fan equilibrium, four-path pressure closure, port installation, or construction approval.']};
 }
 export async function verifyRoomConditionReturnPressure(raw,receipt){
- checkJSON(receipt);const current=await buildRoomConditionReturnPressure(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionReturnPressure(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered pressure receipt');return current;
 }
 /** Same-version editable schedules: missing pressure rows stay explicitly uncalculated. */

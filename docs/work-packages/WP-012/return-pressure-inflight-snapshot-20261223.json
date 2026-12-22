@@ -1,0 +1,76 @@
+{
+  "scope": "Synthetic prescribed return airflow pressure budget, asynchronous input and receipt isolation; not coupled equilibrium or construction approval",
+  "base": "313fe6e71e2c82fac4e2105190a5ac0357af3e9f",
+  "sourceArtifact": {
+    "id": 17596343344,
+    "sha256": "bde492708df95d6a0c0cb4952b9bcbfdc6ebaf29c700ac9566becae9b0e49ee5",
+    "verifiedPublishChecksums": 10,
+    "assetSourceVendorCRC": "pass"
+  },
+  "node": "22.16.0",
+  "baseBlobs": {
+    "dist/core/hvac/room-condition-return-pressure.js": "1a76bda450c14818da47cd4b8279251d6a31388c",
+    "tests/hvac/room-condition-air-handoff.test.mjs": "6847da21bbce1ab1f3298a68f6b5cd596db3ce9b",
+    "dist/core/hvac/room-condition-air-handoff.js": "811cc129091604d9069fbab4510cfb8d45a273db",
+    "dist/core/hvac/room-return-pressure.js": "c6720bce150a75c90293fd86af98a939f1bca025",
+    "dist/core/hvac/room-condition-fan-handoff.js": "706acb4cdd5db4f522ef0b5820a2862c5aaadf67",
+    "dist/core/hvac/room-condition-batch.js": "1e74f806b4d523bf9b29f473b446c11ec7a4668c"
+  },
+  "testedBlobs": {
+    "dist/core/hvac/room-condition-return-pressure.js": "6439b75b1ef88012516ff1c1c8a9f67905f714ec",
+    "tests/hvac/room-condition-air-handoff.test.mjs": "84e42cdaf5bc9263d28d502de6fa815855bbde1b"
+  },
+  "red": {
+    "command": "node --test --test-name-pattern='return pressure snapshots' tests/hvac/room-condition-air-handoff.test.mjs",
+    "passed": 0,
+    "failed": 1,
+    "reason": "After restoring vendor archive (initial missing earcut import), deepStrictEqual failed for original versus in-flight input after available pressure edit."
+  },
+  "green": [
+    {
+      "command": "node --test --test-name-pattern='return pressure|pressure revision|four floors, same service' tests/hvac/room-condition-air-handoff.test.mjs",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "command": "node --test --test-name-pattern='same four-floor duty' tests/hvac/room-condition-air-handoff.test.mjs",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "planning": {
+    "check": "pass; no local PR check",
+    "render": "pass"
+  },
+  "results": [
+    {
+      "floorCount": 2,
+      "paths": 22,
+      "ducts": 24,
+      "criticalPa": 10.856610786985168,
+      "beforeAvailablePa": 1000,
+      "afterAvailablePa": 0
+    },
+    {
+      "floorCount": 4,
+      "paths": 44,
+      "ducts": 48,
+      "criticalPa": 15.434371936155586,
+      "beforeAvailablePa": 1000,
+      "afterAvailablePa": 0
+    }
+  ],
+  "checks": [
+    "independent terminal and path sum; four-floor Darcy-Weisbach comparison",
+    "unchanged independent condition",
+    "missing pressure condition isolated",
+    "stale receipt rejected",
+    "in-flight tampered receipt cannot be repaired; valid receipt remains stable",
+    "same-version CSV replay"
+  ],
+  "limitations": [
+    "Same generator at two sizes; local archive from successful PR CI and six matching current-main base blobs, not full current-main local CI.",
+    "No workbench registration/UI change; caller still must reject late responses.",
+    "No real project, code compliance, or professional signoff."
+  ]
+}

@@ -11,8 +11,8 @@ const state=(t,rh)=>{const p=rh*610.94*Math.exp(17.625*t/(243.04+t)),w=.621945*p
 const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
 const a=state(14,.65),b=state(26,.55),o=state(32,.6);
 const near=(x,y)=>assert.ok(Math.abs(x-y)<=1e-8*Math.max(1,Math.abs(y)),`${x} != ${y}`);
-async function fixture(){
- const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();const building=p.buildings[0],systemId='SYS-AIR',returnSystemId='SYS-RETURN';p.bim.systems=[systemId,returnSystemId].map(id=>({id,name:id,discipline:'mechanical',description:S}));
+async function fixture(floorCount=4){
+ const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();const building=p.buildings[0],systemId='SYS-AIR',returnSystemId='SYS-RETURN';p.bim.systems=[systemId,returnSystemId].map(id=>({id,name:id,discipline:'mechanical',description:S}));
  const add=(id,category,geometry,levelId,sys=systemId)=>p.bim.elements.push({id,name:id,category,levelId,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry});
  const box=(x,y)=>({kind:'box',x,y,z:2,width:.4,depth:.4,height:.4,rotation:0});
  const world=(p,l)=>[p[0]+building.x,p[1]+building.y,p[2]+l.elevation],ducts=[],terminals=[],rooms=[],rd=[],returns=[];
@@ -43,8 +43,8 @@ test('revised outdoor fraction recomputes and old receipt is rejected; no cross-
 
 // Continue the same four-floor fixture, preserving its partly shared risers.
 import {buildRoomConditionReturnPressure as pressure,verifyRoomConditionReturnPressure as verifyPressure,buildRoomConditionReturnPressureSchedules as pressureSchedules} from '../../dist/core/hvac/room-condition-return-pressure.js';
-async function pressureFixture(){
- const airHandoffInput=await fixture(),y=await solve(airHandoffInput);
+async function pressureFixture(floorCount=4){
+ const airHandoffInput=await fixture(floorCount),y=await solve(airHandoffInput);
  return {airHandoffInput,pressureConditions:y.conditions.map(c=>{const r=c.airDelivery.results,h=new Map(r.association.returnObjectHashes.map(x=>[x.objectId,x.sha256]));return {conditionId:c.conditionId,pressureInput:{returnInputSHA256:r.association.returnInputSHA256,ductConditions:r.returnSegments.map(s=>({id:s.id,objectSHA256:h.get(s.id),minFlowM3S:0,maxFlowM3S:10,darcyFactor:.02,localK:.3,source:S})),terminalConditions:r.returnRooms.map(s=>({id:s.objectId,objectSHA256:h.get(s.objectId),minFlowM3S:0,maxFlowM3S:10,resistancePaPerM6S2:100,source:S})),availablePressurePa:1000,pressureSource:S}};})};
 }
 test('same four-floor duty, independent return duct/path losses and editable schedules',async()=>{
@@ -474,3 +474,21 @@ test('capacity failure, mismatched condition, stale receipt and duplicate coolin
   console.log('leap year coil ledger',JSON.stringify({elapsedMs:elapsed,inputBytes:Buffer.byteLength(JSON.stringify(x)),receiptBytes:Buffer.byteLength(JSON.stringify(r)),roomCSVBytes:Buffer.byteLength(files.roomCSV),hourlyCSVBytes:Buffer.byteLength(files.hourlyCSV),summary:v,reference,condensateKg:q1+(N-1)*q2}));
  });
 }
+
+test('return pressure snapshots inputs and receipt during asynchronous room recalculation',async t=>{
+ for(const floorCount of [2,4]){
+  const x=await pressureFixture(floorCount),original=structuredClone(x),baseline=await pressure(original);
+  const pending=pressure(x);x.pressureConditions[0].pressureInput.availablePressurePa=0;
+  const revised=await pressure(x),first=await pending;
+  assert.deepEqual(first,baseline);assert.equal(first.association.pressureHandoffInputSHA256,await hashJSON(original));
+  assert.equal(baseline.conditions[0].status,'calculated');assert.equal(revised.conditions[0].status,'requires-correction');assert.deepEqual(revised.conditions[1],baseline.conditions[1]);
+  const p=baseline.conditions[0].pressureDelivery.results,byId=new Map(p.pressureSegments.map(s=>[s.id,s]));
+  for(const path of p.pressurePaths)near(path.requiredPressurePa,100*path.returnFlowM3S**2+path.pathIds.reduce((sum,k)=>sum+byId.get(k).designLossPa,0));
+  const expected=await pressureSchedules(original,baseline),bad=structuredClone(baseline);bad.association.pressureHandoffInputSHA256='tampered';
+  const rejected=assert.rejects(pressureSchedules(original,bad),/stale or altered/);bad.association.pressureHandoffInputSHA256=baseline.association.pressureHandoffInputSHA256;await rejected;
+  const mutable=structuredClone(baseline),files=pressureSchedules(original,mutable);mutable.association.pressureHandoffInputSHA256='tampered';assert.deepEqual(await files,expected);
+  await assert.rejects(pressureSchedules(x,baseline),/stale or altered/);
+  x.pressureConditions.shift();const missing=await pressure(x);assert.equal(missing.conditions[0].status,'blocked-pressure-input');assert.deepEqual(missing.conditions[1],baseline.conditions[1]);
+  t.diagnostic(JSON.stringify({floorCount,paths:p.pressurePaths.length,ducts:byId.size,criticalPa:p.pressureBudget.criticalRequiredPressurePa,beforeAvailablePa:1000,afterAvailablePa:0,unchangedCondition:true,staleRejected:true,missingIsolated:true}));
+ }
+});
