@@ -1,3 +1,4 @@
+import {CROSS_SERVICE_TOOL,crossServiceObjectIds,crossServiceModelspaceDelivery} from './project-tasks/cross-service-production.js';
 import {MULTI_SURFACE_BIM_TOOL,multiSurfaceBimRefs} from './project-tasks/multi-surface-bim-production.js';
 import {ROOM_AIR_SYSTEM_TOOL,roomAirSystemRefs} from './project-tasks/room-air-system-production.js';
 import {FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,footingRcObjectIds} from './project-tasks/footing-rc-production.js';
@@ -145,7 +146,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL,RADIAL_LOAD_TOOL,'fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,MULTI_SURFACE_BIM_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL,CROSS_SERVICE_TOOL,RADIAL_LOAD_TOOL,'fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,MULTI_SURFACE_BIM_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -187,6 +188,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   if(t.toolId==='hvac.fan-supply-tree.bim'){const refs=[resolved.fan?.objectId,...(Array.isArray(resolved.ducts)?resolved.ducts.map(d=>d?.id):[]),...(Array.isArray(resolved.terminals)?resolved.terminals.map(d=>d?.id):[])];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','BIM送风分析必须关联当前项目和全部所选对象ID');continue;}}
   if(t.toolId===RADIAL_LOAD_TOOL){const refs=radialLoadObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','电气线路须关联当前项目及全部声明设备与桥架对象');continue;}}
   if([ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL].includes(t.toolId)){const refs=t.toolId===ROOM_AIR_SYSTEM_TOOL?roomAirSystemRefs(resolved):roomFanRefs(resolved),same=(a,b)=>a.length>0&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!same(refs.objectIds,t.objectIds)||!same(refs.spaceIds,t.spaceIds)){fail('blocked','房间送风服务须绑定当前项目、全部设备管段及房间');continue;}}
+  if(t.toolId===CROSS_SERVICE_TOOL){const refs=crossServiceObjectIds(w.project);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','管线协调须绑定当前完整模型及全部在用风水电管线对象');continue;}}
   if(t.toolId===CEILING_OPENING_TOOL){const refs=ceilingOpeningRefs(resolved),same=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!same(refs.spaceIds,t.spaceIds)||!same(refs.objectIds,t.objectIds)){fail('blocked','吊顶协调必须关联当前项目、全部所选房间与设备');continue;}}
   if(t.toolId==='plumbing.parallel-pump-duty.bim'){const refs=parallelPumpObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联泵任务必须关联当前项目和全部所选对象');continue;}}
   if(t.toolId===PARALLEL_TANK_TOOL){const refs=parallelTankObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联供水任务必须关联当前项目和全部所选对象');continue;}}
@@ -286,6 +288,12 @@ export async function createProductionDelivery(input,options={}){
    if(await sha256(task.input.history.text)!==task.result.results.association.historySourceSHA256)throw new RangeError('交付历史原文摘要不符');
    add(stem+'/historical-snapshot.json',task.input.history.text);
   }
+  if(task.toolId===CROSS_SERVICE_TOOL){
+   const plan=await crossServiceModelspaceDelivery(task);
+   modelspaceCount+=plan.files.filter(f=>f.name.endsWith('.dxf')).length;
+   add(stem+'/cross-service-modelspace/manifest.json',json(plan.manifest));
+   for(const f of plan.files)add(stem+'/cross-service-modelspace/'+f.name,f.content,f.mime);
+  }
   if(task.toolId===CEILING_OPENING_TOOL){
    const plan=await ceilingModelspaceDelivery(task);
    modelspaceCount+=plan.files.length;
@@ -315,7 +323,7 @@ export async function createProductionDelivery(input,options={}){
  const cad=await createProductionCadBatches({files,drawingIndex:sheetIndex,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,createdAt:r.createdAt});
  for(const file of cad.files)add(file.name,file.content,file.mime);
  add('cad-batches/index.json',json(cad.index));add('cad-batches/issues.json',json(cad.issues));
- add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n吊顶模型空间图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n专业模型空间参考图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/ 或 tasks/*/cross-service-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
  let deliveryIndex=null;
  if(baseline){
   add('project-baseline.json',json(baseline));
