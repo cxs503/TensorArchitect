@@ -1,0 +1,77 @@
+{
+  "scope": "synthetic straight-service in-flight input isolation, no engineering or UI acceptance",
+  "base": "72182eceed6e1fd1dbe6a4391755eea0d793e6fa",
+  "sourceArtifact": {
+    "id": 17593116487,
+    "sha256": "895e074976c94c75f29eee47fc2c7e268e4833f357957cc74544339b66de49f5",
+    "verifiedPublishChecksums": 10,
+    "outerAssetSourceVendorCRC": "pass"
+  },
+  "node": "22.16.0",
+  "oldBlobs": [
+    {
+      "path": "dist/core/hvac/cross-service-envelope.js",
+      "sha": "1ff526a713bbbee624216f244989cc3dff1f93a7"
+    },
+    {
+      "path": "dist/core/hvac/cross-service-section.js",
+      "sha": "177df17a1ce8db9e2737a5b01990b4f454644970"
+    },
+    {
+      "path": "tests/hvac/room-condition-fan-handoff.test.mjs",
+      "sha": "9b1887008cbe2bdf576c177a80418a4d2ce812ec"
+    }
+  ],
+  "testedBlobs": [
+    {
+      "path": "dist/core/hvac/cross-service-envelope.js",
+      "sha": "0349cb0c22e4d4c03f64975631c50d9a4490b2bb"
+    },
+    {
+      "path": "dist/core/hvac/cross-service-section.js",
+      "sha": "51e32ed3ff7e6d6d9f70a5dbcb697a553bf76773"
+    },
+    {
+      "path": "tests/hvac/room-condition-fan-handoff.test.mjs",
+      "sha": "18a1af0788ca4aea503a701b5922c5cbed962ef0"
+    }
+  ],
+  "red": {
+    "command": "node --test --test-name-pattern='cross-service calls snapshot' tests/hvac/room-condition-fan-handoff.test.mjs",
+    "passed": 0,
+    "failed": 1,
+    "reason": "deepStrictEqual at in-flight result after immediate allowance and model revision edit; actual potentialPairs=1 rather than baseline 0"
+  },
+  "green": {
+    "command": "node --test tests/hvac/room-condition-fan-handoff.test.mjs tests/plumbing/drainage-coordination-handoff.test.mjs tests/plumbing/drainage-review-package.test.mjs",
+    "passed": 23,
+    "failed": 0
+  },
+  "planning": {
+    "check": "pass (no PR changed-file check locally)",
+    "render": "pass"
+  },
+  "results": [
+    {
+      "floorCount": 2,
+      "pairs": 4,
+      "baselineOverlapM": -0.04999999999999982,
+      "revisedOverlapM": 0.04999999999999982,
+      "oldReceiptRejected": true,
+      "inFlightSnapshots": 3
+    },
+    {
+      "floorCount": 4,
+      "pairs": 16,
+      "baselineOverlapM": -0.04999999999999982,
+      "revisedOverlapM": 0.04999999999999982,
+      "oldReceiptRejected": true,
+      "inFlightSnapshots": 3
+    }
+  ],
+  "limits": [
+    "Same layout generator at two sizes; synthetic allowance increase 0 to 0.1 m, not installation criteria.",
+    "Call-start snapshot only; shared workbench must still discard late responses using current model and input version. No shared UI/registration change.",
+    "Source archive from successful PR CI; three base blobs match merged main, no local full current-main or browser CI."
+  ]
+}
