@@ -1,0 +1,49 @@
+{
+  "scope": "Independent synthetic four-storey shared-frame/plate/wall/elastic-footing static model; two explicit load combinations; no actual project or approval.",
+  "baseSHA": "245821141817cb85767f48962d9362f6197bf610",
+  "sourceArtifact": {
+    "id": 17490972680,
+    "run": 50921537160,
+    "sha256": "130dea36e1e89ba2af25ba528ece5ab331707f5acec42485bae998b32daa5a11",
+    "baseBlobsVerified": 7
+  },
+  "previousValidation": {
+    "id": 17491531097,
+    "sha256": "22b8ec63cb15637cb004157cd7c99c54c801455abcc670f7064210faf6919368",
+    "tests": 3036,
+    "pass": 3036,
+    "fail": 0,
+    "skipped": 0
+  },
+  "productionBlob": "ecb6bf1c0c30a923d90ef0262436863c5bffa2e3",
+  "testAppendSHA256": "eaaf8fd1b23d14944697a2050d5b6a38dcc031dc5bed1b42ea7d356587f6399e",
+  "nativeExecution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/structural-detailing/multi-surface-design-reference.test.mjs",
+    "scope": "Local recovered production modules, reconstructed identical structural fixture geometry and loads with bearing/member design request omitted; newly appended test only. Existing full registered suite is retained remotely and requires exact-head CI.",
+    "oldExit": 1,
+    "oldFailure": "Expected Q4-center-gauss-corners, received Q4-center",
+    "newExit": 0,
+    "tests": 1,
+    "passed": 1,
+    "plateComponentsPerCase": 4,
+    "combinations": 2,
+    "samplePoints": 72,
+    "independentReference": "rectangular Q4 edge-interpolated rotation derivatives and MITC tied edge shear; simultaneous signed components and positions, quadrature area, preserved center and signed sampled min/max",
+    "maxNormalizedError": 7.748614250235875e-12,
+    "tolerance": 1e-9,
+    "maxCenterDifferenceMxNmPerM": 0.29094237569790177
+  },
+  "units": {
+    "positionM": "m",
+    "areaWeightM2": "m^2",
+    "deflectionM": "m",
+    "bendingNmPerM": "N*m/m",
+    "shearNPerM": "N/m"
+  },
+  "limitations": [
+    "Center plus four Gauss and four corner points per Q4 cell; component sample range is not a simultaneous action vector or certified continuous spatial envelope. No mesh convergence demonstrated in this batch.",
+    "No new stiffness formulation, wall out-of-plane bending, reinforcement choice, code capacity, physical BIM or window revision. All missing design flags remain unchanged.",
+    "Native Git DNS exit 128; full repository/plan checks not executed locally; use registered suite in exact new CI. No shared registration or deployment."
+  ]
+}

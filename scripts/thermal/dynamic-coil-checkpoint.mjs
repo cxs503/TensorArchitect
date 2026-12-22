@@ -66,3 +66,31 @@ const refinedManual=fixture(2,4,part.checkpoint);refinedManual.moistureInput.joi
 assert.equal((await service.buildDynamicRoomCoilFeedbackWithJoint(refinedManual,true)).checkpoint.acceptedMaximumStepSeconds,900);
 await assert.rejects(service.resumeDynamicRoomCoilSegment(first,receipt,refined),/accepted refinement step differs/);
 console.log(JSON.stringify({differentRefinementRejected:true,previousSeconds:1800,nextSeconds:900}));
+
+// Exercise independent use profiles and uneven intervals; not a calendar-year claim.
+for(const profile of [0,1]){
+ const make=(a,b)=>{const x=fixture(a,b);if(profile){const m=x.moistureInput,t=m.jointInput.dynamicInput.thermalInput;t.nodes[1].heatCapacityJPerK*=2;for(let i=0;i<t.steps.length;i++){t.steps[i].nodeGains[0].internalSensibleW=60+10*((a+i)%3);m.rooms[0].schedule[i].generationKgH=.1+.03*((a+i)%2);}}return x;};
+ const period={start:at(0),end:at(6)},full=await service.buildDynamicRoomCoilFeedbackWithJoint(make(0,6),true),saved=[];
+ const run=await service.runPassiveDynamicRoomCoilSegments(period,(async function*(){yield make(0,1);yield make(1,4);yield make(4,6);})(),async (r,i)=>{assert.equal(i,saved.length);await service.verifyDynamicRoomCoilCheckpoint(r.input,r.receipt);saved.push(structuredClone(r));r.input.moistureInput.rooms[0].initialHumidityRatio=.1;});
+ assert.equal(run.completeStateHours,6);assert.equal(run.segmentsEmitted,3);assert.equal(run.stateComplete,true);assert.deepEqual(saved.at(-1).receipt.checkpoint,full.checkpoint);
+ assert.ok(Math.abs(run.completePeriodElectricKWh-full.coil.summary.combinedElectricKWh)<1e-10);
+ for(let i=1;i<saved.length;i++)assert.equal(saved[i].previousReceiptSHA256,await hashJSON(saved[i-1].receipt));
+ console.log(JSON.stringify({profile,run,referenceElectricKWh:full.coil.summary.combinedElectricKWh,finalCheckpointEqual:true,receiptChainVerified:true}));
+}
+{
+const period={start:at(0),end:at(4)},noop=()=>{};
+const short=await service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,2)],noop);assert.equal(short.stateComplete,false);assert.equal(short.completePeriodElectricKWh,null);
+await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,2),fixture(3,4)],noop),/contiguous requested period/);
+await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,2),fixture(1,4)],noop),/contiguous requested period/);
+await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,4),fixture(4,5)],noop),/contiguous requested period/);
+const missing=fixture(2,4);missing.moistureInput.weather[0].relativeHumidity=null;
+const blocked=await service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,2),missing],noop);assert.equal(blocked.blocked,true);assert.equal(blocked.completeStateHours,2);assert.equal(blocked.completePeriodElectricKWh,null);
+console.log(JSON.stringify({short,blocked,gapRejected:true,overlapRejected:true,extraRejected:true}));
+const activeInput=fixture(0,2);activeInput.moistureInput.jointInput.dynamicInput.thermalInput.steps[0].zoneControls[0].heating={setpointC:21,capacityW:1000};
+await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,[activeInput,fixture(2,4)],noop),/active thermostat/);
+const changedSegment=fixture(2,4);changedSegment.moistureInput.jointInput.dynamicInput.thermalInput.conductances[0].conductanceWPerK+=1;
+await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,[fixture(0,2),changedSegment],noop),/static configuration differs/);
+const unknownEnergy=(a,b)=>{const x=fixture(a,b);x.devices[0].reheatEfficiency=null;return x;};
+const unknownRun=await service.runPassiveDynamicRoomCoilSegments(period,[unknownEnergy(0,2),unknownEnergy(2,4)],noop);assert.equal(unknownRun.stateComplete,true);assert.equal(unknownRun.completePeriodElectricKWh,null);
+console.log(JSON.stringify({activeRejected:true,changedRevisionRejected:true,unknownRun}));
+}

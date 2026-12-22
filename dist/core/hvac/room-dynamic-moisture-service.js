@@ -95,7 +95,6 @@ export async function resumeDynamicRoomCoilSegment(previousRaw,previousReceipt,n
  checkJSON(previousRaw);checkJSON(nextRaw);checkJSON(previousReceipt);
  const previous=structuredClone(previousRaw),next=structuredClone(nextRaw),saved=structuredClone(previousReceipt);
  const thermal=x=>x.moistureInput.jointInput.dynamicInput.thermalInput;
- const passive=x=>thermal(x).steps.every(s=>s.zoneControls.every(c=>c.heating.setpointC===null&&c.cooling.setpointC===null&&c.heating.capacityW===0&&c.cooling.capacityW===0));
  const signature=x=>{
   const y=structuredClone(x),m=y.moistureInput,d=m.jointInput.dynamicInput,t=d.thermalInput;
   delete t.period;delete t.steps;delete d.weather.records;delete m.weather;
@@ -107,7 +106,7 @@ export async function resumeDynamicRoomCoilSegment(previousRaw,previousReceipt,n
  if(!cp)throw new RangeError('previous dynamic checkpoint incomplete');
  if(cp.endUTC!==thermal(next).period.start)throw new RangeError('dynamic segment UTC discontinuity');
  if(await signature(previous)!==await signature(next))throw new RangeError('dynamic segment static configuration differs');
- if(!passive(previous)||!passive(next))throw new RangeError('active thermostat continuation not verified');
+ if(!passiveCoilSegment(previous)||!passiveCoilSegment(next))throw new RangeError('active thermostat continuation not verified');
  const nodes=new Map(cp.nodes.map(n=>[n.nodeId,n.temperatureC])),moisture=new Map(cp.moisture.map(r=>[r.zoneId,r]));
  for(const n of thermal(next).nodes){if(!nodes.has(n.id))throw new RangeError('missing checkpoint thermal node');n.initialTemperatureC=nodes.get(n.id);}
  for(const r of next.moistureInput.rooms){const m=moisture.get(r.zoneId);if(!m||m.spaceId!==r.spaceId)throw new RangeError('missing checkpoint moisture room');r.initialHumidityRatio=m.humidityRatio;}
@@ -115,4 +114,36 @@ export async function resumeDynamicRoomCoilSegment(previousRaw,previousReceipt,n
  if(joint.checkpoint&&joint.checkpoint.acceptedMaximumStepSeconds!==cp.acceptedMaximumStepSeconds)throw new RangeError('dynamic segment accepted refinement step differs');
  const receipt={schema:'tensorarchitect.dynamic-room-coil-checkpoint/1',association:{projectSHA256:joint.association.projectSHA256,inputSHA256:await hashJSON(next),jointSHA256:await hashJSON(joint),coilSHA256:await hashJSON(coil)},checkpoint,engineeringApproved:false};
  return {schema:'tensorarchitect.dynamic-room-coil-continuation/1',previousReceiptSHA256:await hashJSON(verified),input:next,receipt,joint,coil,stateComplete:checkpoint!==null,engineeringApproved:false};
+}
+
+const passiveCoilSegment=x=>x.moistureInput.jointInput.dynamicInput.thermalInput.steps.every(s=>s.zoneControls.every(c=>c.heating.setpointC===null&&c.cooling.setpointC===null&&c.heating.capacityW===0&&c.cooling.capacityW===0));
+
+/** Bounded sequential production run. Caller persists each emitted receipt;
+ * no unbounded input/result array, no reset or inferred calendar coverage. */
+export async function runPassiveDynamicRoomCoilSegments(period,segments,onSegment){
+ exact(period,['start','end'],'segmented period');period=structuredClone(period);
+ const utc=v=>{if(typeof v!=='string'||!Number.isFinite(Date.parse(v))||new Date(v).toISOString()!==v||Date.parse(v)%3600000!==0)throw new RangeError('canonical UTC hour required');return Date.parse(v);};
+ const start=utc(period.start),end=utc(period.end);
+ if(end<=start||end-start>8784*3600000||typeof onSegment!=='function')throw new RangeError('bounded period and receipt consumer required');
+ if(!segments||!(typeof segments[Symbol.iterator]==='function'||typeof segments[Symbol.asyncIterator]==='function'))throw new TypeError('ordered segment iterable required');
+ let cursor=start,previous=null,receipt=null,count=0,knownSegmentElectricKWh=0,knownElectricSegments=0,blocked=false;
+ for await(const raw of segments){
+  checkJSON(raw);const next=structuredClone(raw),t=next.moistureInput.jointInput.dynamicInput.thermalInput;
+  const a=utc(t.period.start),b=utc(t.period.end);
+  if(a!==cursor||b<=a||b>end)throw new RangeError('segment outside contiguous requested period');
+  if(!passiveCoilSegment(next))throw new RangeError('active thermostat continuation not verified');
+  let r;
+  if(previous)r=await resumeDynamicRoomCoilSegment(previous,receipt,next);
+  else {const {joint,coil,checkpoint}=await buildDynamicRoomCoilFeedbackWithJoint(next,true);
+   r={schema:'tensorarchitect.dynamic-room-coil-continuation/1',previousReceiptSHA256:null,input:next,receipt:{schema:'tensorarchitect.dynamic-room-coil-checkpoint/1',association:{projectSHA256:joint.association.projectSHA256,inputSHA256:await hashJSON(next),jointSHA256:await hashJSON(joint),coilSHA256:await hashJSON(coil)},checkpoint,engineeringApproved:false},joint,coil,stateComplete:checkpoint!==null,engineeringApproved:false};}
+  count++;const electric=r.coil.summary.combinedElectricKWh;
+  if(electric!==null){knownSegmentElectricKWh+=electric;knownElectricSegments++;}
+  previous=r.input;receipt=r.receipt;
+  // A consumer cannot mutate the state that drives the next segment.
+  await onSegment(structuredClone(r),count-1);
+  if(!r.stateComplete){blocked=true;break;}
+  cursor=b;
+ }
+ const periodComplete=!blocked&&cursor===end&&count>0;
+ return {schema:'tensorarchitect.dynamic-room-coil-segmented-run/1',period:{...period},completedThroughUTC:new Date(cursor).toISOString(),requestedHours:(end-start)/3600000,completeStateHours:(cursor-start)/3600000,segmentsEmitted:count,stateComplete:periodComplete,blocked,knownElectricSegments,completeSegmentElectricSubtotalKWh:knownElectricSegments?knownSegmentElectricKWh:null,completePeriodElectricKWh:periodComplete&&knownElectricSegments===count?knownSegmentElectricKWh:null,engineeringApproved:false,buildingEnergyVerified:false};
 }

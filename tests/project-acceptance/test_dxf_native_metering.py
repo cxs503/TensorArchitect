@@ -394,6 +394,75 @@ class NativeMetering(unittest.TestCase):
         self.assertFalse(unresolved['insertWitnesses']['quantityEligible'])
 
 
+    def test_explicit_insert_offsets_and_revision(self):
+        doc = ezdxf.readfile(self.path)
+        block = doc.blocks.new('PUBLIC_OFFSET_TEST'); block.units = 4
+        child = block.add_line((0,0),(1000,0))
+        ins = doc.modelspace().add_blockref(block.name,(2000,3100),dxfattribs={'rotation':180})
+        sid = f'{ins.dxf.handle}/{child.dxf.handle}:0'
+        base = self.path.with_name('insert-offset.dxf'); doc.saveas(base)
+        pin = self.digest(base)
+        selection = [('frame',ins.dxf.handle,child.dxf.handle,'0')]
+        def run(path, digest, ref=self.ref, witnesses=(sid,self.center,self.column), chosen=selection):
+            return gate.review(path,digest,[self.label],[self.inner,self.ret],ref,witnesses,
+                               coverage_sources={'wall':[self.ref],'column':[self.column],'opening':[self.center]},
+                               insert_coverage=chosen,level='L',frame='F')
+        old = run(base,pin)
+        a = old['offsets'][sid]
+        self.assertEqual(a['referenceSource']['handlePath'], [self.ref])
+        self.assertEqual(a['referenceSource']['role'], 'wall')
+        self.assertEqual(a['witnessSource']['handlePath'], [ins.dxf.handle,child.dxf.handle])
+        self.assertEqual(a['witnessSource']['role'], 'frame')
+        self.assertEqual((a['sourceSHA256'],a['levelId'],a['frameId'],a['units']), (pin,'L','F','m'))
+        self.assertFalse(a['quantityEligible'])
+        self.assertFalse(a['engineeringApproved'])
+        self.assertAlmostEqual(a['signedOffsetM'],.1)
+        self.assertAlmostEqual(a['projectedOverlapM'],1.)
+        self.assertAlmostEqual(a['projectedGapM'],0.)
+        # Independent native virtual-entity WCS replay and directed normal projection.
+        saved = ezdxf.readfile(base)
+        seg, = saved.entitydb[ins.dxf.handle].virtual_entities()
+        expected = [tuple(v)[:2] for v in (seg.dxf.start*.001,seg.dxf.end*.001)]
+        for actual, point in zip(a['witnessM'], expected):
+            for x,y in zip(actual,point): self.assertAlmostEqual(x,y,places=9)
+        self.assertAlmostEqual(a['signedOffsetM'],sum(p[1]-3 for p in expected)/2)
+        reverse = run(base,pin,sid,(self.ref,self.center,self.column))['offsets']
+        self.assertAlmostEqual(reverse[self.ref]['signedOffsetM'],.1)
+        self.assertAlmostEqual(reverse[self.center]['signedOffsetM'],.05)
+        self.assertAlmostEqual(reverse[self.column]['projectedGapM'],.2)
+        self.assertEqual(reverse[self.column]['state'],'unresolved')
+        self.assertEqual(reverse[self.center]['witnessSource']['role'],'opening')
+        self.assertTrue(old['texts'][self.label]['questionMark'])
+        self.assertIn(self.other,old['texts'])
+        saved.entitydb[ins.dxf.handle].dxf.insert=(2000,3200,0)
+        revised = self.path.with_name('insert-offset-revision.dxf'); saved.saveas(revised)
+        with self.assertRaisesRegex(ValueError,'source pin or size mismatch'):
+            run(revised,pin)
+        new = run(revised,self.digest(revised))
+        self.assertAlmostEqual(new['offsets'][sid]['signedOffsetM'],.2)
+        self.assertEqual(old['offsets'][self.center],new['offsets'][self.center])
+        self.assertEqual(old['profileDifference'],new['profileDifference'])
+        self.assertEqual(old['texts'],new['texts'])
+        self.assertEqual(self.digest(base),pin)
+        with self.assertRaisesRegex(ValueError,'invalid selected line witnesses'):
+            run(base,pin,witnesses=(sid+"1",))
+        with self.assertRaisesRegex(ValueError,'invalid selected line witnesses'):
+            run(base,pin,witnesses=(sid,),chosen=None)
+        # A selected child of an unsupported parent yields no numeric result;
+        # unrelated direct offsets, label evidence and area difference survive.
+        saved.blocks[block.name].add_arc((0,0),100,0,90)
+        partial = self.path.with_name('insert-offset-partial.dxf'); saved.saveas(partial)
+        bad = run(partial,self.digest(partial))
+        self.assertEqual(bad['offsets'][sid]['state'],'unresolved')
+        for key in ('witnessM','signedOffsetM','projectedOverlapM','projectedGapM','parallel'):
+            self.assertIsNone(bad['offsets'][sid][key])
+        self.assertEqual(bad['offsets'][sid]['witnessSource']['state'],'unresolved')
+        self.assertEqual(bad['offsets'][self.center],old['offsets'][self.center])
+        self.assertEqual(bad['profileDifference'],old['profileDifference'])
+        self.assertFalse(bad['quantityEligible'])
+        self.assertEqual(self.digest(base),pin)
+
+
     def test_role_partition_symbol_only_touch_and_gap(self):
         d = ezdxf.readfile(self.path)
         m = d.modelspace()

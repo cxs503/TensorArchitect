@@ -1,0 +1,13 @@
+# Source-bound native INSERT offset replay — 2026-12-22
+
+Base 245821141817cb85767f48962d9362f6197bf610. WP-007/016, REQ-003/004/006/028/029, SCN-003/006. Existing review rejected a selected native block child as an offset witness because offsets were computed before pinned INSERT replay. Compare after existing replay, using only explicitly selected derived IDs (`parent/child:index`) and native WCS metres. The existing `--coverage-insert ROLE INSERT CHILD INDEX --level ID --frame ID` and `--profiles` inputs supply the same source/frame and geometry; `--reference` and `--witness` can now use the selected derived ID. Mixed offset rows retain both source paths, explicitly supplied roles, source digest, level/frame, units and candidate flags. Direct LINE-to-LINE rows are unchanged. An unresolved selected child retains source evidence but no numeric offset or fabricated endpoint; unselected or duplicate IDs and stale source bytes are rejected. A role is a supplied candidate, not inferred opening centreline, wall or column identity. No area fitting or quantity approval.
+
+Actual independent synthetic DXF save/reopen and virtual-entity WCS projection: a reversed frame segment has +0.100 m signed offset and 1.000 m overlap against a direct reference; isolated native INSERT translation gives +0.200 m, unchanged direct offset, text and two-profile difference. Reversed reference compares the opening-role line at +0.050 m and retains the column gap 0.200 m as unresolved. An unsupported ARC in the parent blocks that offset only. Source bytes stay unchanged. Same test against exact pre-change source failed with `ValueError: invalid selected line witnesses`; amended source passed. Local native metering 16/16 and combined five-module regression 32/32 (including actual native window-finish DXF replay). Both planning commands passed; PR scope check and full CI pending. Reproduce from root:
+
+```sh
+PYTHONPATH=tests/project-acceptance python -m unittest test_dxf_native_profile_scope test_dxf_native_metering test_dxf_window_return_review test_dxf_window_revision test_dxf_window_finish_native_replay -v
+npm run plan:check
+npm run plan:render -- --check
+```
+
+Exact main source and existing vendor bytes restored from workbench 17492622083 (outer SHA256 429aff19d044101fd34530c1d1387e420c685fe30990df040fd49b5565767629; both ZIP CRC checks clean). Native Git DNS unavailable; local IfcOpenShell absent. No full local IFC suite, target-client DWG/font/print or real-project acceptance. Integration must consume and verify this candidate-only diagnostic with native source selection; no shared registration, private input, merge or deployment by this worker.

@@ -100,3 +100,35 @@ test('four-storey simultaneous surface actions retain every element, signed unit
  assert.equal(r.quantityRelease,false);assert.equal(r.engineeringApproved,false);
  console.log('SURFACE_REFERENCE',JSON.stringify({count,maxError,maxMoment,maxMembrane,maxShear,cases:r.caseReviews.map(c=>({id:c.caseId,objects:c.surfaceRows.length,elements:c.surfaceRows.reduce((s,v)=>s+v.elementCount,0),missingDesign:c.surfaceRows.filter(v=>v.status==='missing-explicit-surface-design').length}))}));
 });
+test('four-storey Q4 design handoff retains simultaneous Gauss and corner samples, not certified extrema',async()=>{
+ const p=await fixture(1,4,1000),r=await buildMultiSurfaceDesignReference({...p,bearing:null,members:[]});
+ let count=0,maxError=0,maxCenterDifference=0;
+ const near=(a,b)=>{const err=Math.abs(a-b)/Math.max(1,Math.abs(a),Math.abs(b));maxError=Math.max(maxError,err);assert.ok(err<1e-9,`${a} != ${b}`);};
+ for(const c of r.caseReviews){
+  const solved=r.stability.combinationResult.results.find(v=>v.id===c.caseId).result;
+  for(const row of c.surfaceRows.filter(x=>x.type==='plate')){
+   const actual=solved.surfaces.find(v=>v.id===row.surfaceId);
+   assert.equal(row.sample,'Q4-center-gauss-corners');assert.equal(row.status,'missing-explicit-surface-design');
+   for(const x of row.elements){
+    const q=x.nodeIds.map(id=>actual.nodes.find(n=>n.id===id).localDisplacement),D=E*.12**3/(12*(1-.2**2)),S=5/6*E*.12/(2*1.2);
+    assert.equal(x.samples.length,9);assert.equal(x.fullSpatialEnvelopeVerified,false);assert.equal(new Set(x.samples.map(z=>`${z.r}:${z.s}`)).size,9);
+    near(x.samples.filter(z=>z.kind==='gauss').reduce((a,z)=>a+z.areaWeightM2,0),9);
+    assert.equal(x.samples.filter(z=>z.kind==='corner').length,4);
+    for(const z of x.samples){
+     count++;const mix=(a,b,t)=>((1-t)*a+(1+t)*b)/2;
+     const gx=i=>mix(q[1][i]-q[0][i],q[2][i]-q[3][i],z.s)/3,gy=i=>mix(q[3][i]-q[0][i],q[2][i]-q[1][i],z.r)/3;
+     const M=[D*(gx(1)+.2*gy(2)),D*(.2*gx(1)+gy(2)),D*.4*(gy(1)+gx(2))];
+     const edge=(a,b,i)=>(q[b][0]-q[a][0])/3-(q[a][i]+q[b][i])/2;
+     const Q=[S*mix(edge(0,1,1),edge(3,2,1),z.s),S*mix(edge(0,3,2),edge(1,2,2),z.r)];
+     Object.values(z.bendingNmPerM).forEach((v,i)=>near(v,M[i]));Object.values(z.shearNPerM).forEach((v,i)=>near(v,Q[i]));
+     near(z.positionM[0],1.5*(1+z.r));near(z.positionM[1],1.5*(1+z.s));near(z.positionM[2],actual.nodes[0].position[2]);
+     maxCenterDifference=Math.max(maxCenterDifference,Math.abs(z.bendingNmPerM.Mx-x.bendingNmPerM.Mx));
+    }
+    const center=x.samples[0];Object.keys(x.bendingNmPerM).forEach(k=>near(center.bendingNmPerM[k],x.bendingNmPerM[k]));Object.keys(x.shearNPerM).forEach(k=>near(center.shearNPerM[k],x.shearNPerM[k]));
+    for(const [k,v] of Object.entries(x.sampledComponentRanges)){const value=p=>p.bendingNmPerM[k]??p.shearNPerM[k];near(value(v.min),Math.min(...x.samples.map(value)));near(value(v.max),Math.max(...x.samples.map(value)));assert.ok(x.samples.includes(v.min)&&x.samples.includes(v.max));}
+   }
+  }
+ }
+ assert.equal(count,72);assert.ok(maxCenterDifference>1e-6);assert.equal(r.quantityRelease,false);
+ console.log('PLATE_SAMPLE_REFERENCE',JSON.stringify({count,maxError,maxCenterDifference}));
+});
