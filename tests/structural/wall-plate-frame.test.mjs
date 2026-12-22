@@ -2093,3 +2093,35 @@ test('BIM-bound fixed-base review works with an independently resized plan and k
  assert.ok(Math.max(r.result.execution.forceResidual,r.result.execution.momentResidual,r.result.execution.energyResidual,r.result.execution.freeBackwardError)<=1e-8);
  console.log('Resized fixed-base BIM receipt',JSON.stringify({scale,reaction,execution:r.result.execution,plateAreasM2:r.plateBindings.map(p=>p.areaM2),modelSHA256:r.modelSHA256}));
 });
+
+// Canonical analytical axes must not depend on authored endpoint order.
+for(const axis of ['+X','+Y'])test(`BIM wall reversed ${axis} with asymmetric opening preserves the coupled solution`,async()=>{
+ const q=await boundWallsFixture(),a=q.project.bim.authoring,m=q.staticRequest.model;
+ a.openings[0].width=.5;m.walls[0].model.openings[0].i1=2;
+ if(axis==='+Y'){
+  a.nodes[1].x=0;a.nodes[1].y=2;
+  for(const w of m.walls){w.model.axis=axis;for(const c of w.connections)c.frameNodeId=c.frameNodeId.replace(/1$/,'3');}
+ }
+ await rebindPlateFixture(q);const first=await runBimBoundMultiSurfaceWalls(q);
+ const rev=structuredClone(q),ra=rev.project.bim.authoring;
+ for(const w of ra.walls)[w.startNodeId,w.endNodeId]=[w.endNodeId,w.startNodeId];
+ ra.openings[0].offset=1;
+ await assert.rejects(()=>runBimBoundMultiSurfaceWalls(rev),/Stale/);
+ await rebindPlateFixture(rev);const before=structuredClone(rev),second=await runBimBoundMultiSurfaceWalls(rev);
+ assert.deepEqual(rev,before);assert.notEqual(first.projectSHA256,second.projectSHA256);
+ assert.deepEqual(second.wallBindings.map(w=>w.axis),[axis,axis]);
+ assert.deepEqual(second.wallBindings.map(w=>w.originM),first.wallBindings.map(w=>w.originM));
+ assert.deepEqual(second.wallBindings[0].openings,first.wallBindings[0].openings);
+ near(second.wallBindings[0].areaM2,5.5,1e-8);
+ assert.deepEqual(second.result.frameNodes,first.result.frameNodes);
+ assert.deepEqual(second.result.surfaces,first.result.surfaces);
+ assert.deepEqual(second.result.footings,first.result.footings);
+ const reaction=second.result.footings.reduce((s,f)=>s+f.centerReaction[0],0);
+ near(reaction,11000,1e-8);
+ const e=second.result.execution,maxResidual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ assert.ok(maxResidual<=1e-8);assert.equal(second.engineeringApproved,false);
+ assert.ok(second.wallBindings.flatMap(w=>w.interfaces).every(i=>!i.physicalConnectionVerified));
+ const bad=structuredClone(rev);bad.project.bim.authoring.openings[0].offset=.5;
+ await rebindPlateFixture(bad);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(bad),/hosted opening/);
+ console.log('Wall direction regression',JSON.stringify({axis,reactionN:reaction,netAreaM2:second.wallBindings[0].areaM2,maxResidual,execution:e}));
+});
