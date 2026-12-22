@@ -32,7 +32,7 @@ function render(doc, report) {
     changes.append(el('h3','任务对比 · R'+difference.fromRevision+' → R'+difference.toRevision),
       el('p',model+'。按任务标识比较配置、输入、结果与执行状态，校审意见单列。'));
     const before = new Map(previous.tasks.map(t=>[t.id,t])), after = new Map(current.tasks.map(t=>[t.id,t]));
-    for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','不变']]) {
+    for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','摘要与状态不变']]) {
       const items = difference[key].map(id=>{
         const a=before.get(id), b=after.get(id);
         const reasons = key==='changed' ? [['requestSHA256','任务配置'],['inputSHA256','输入'],['resultSHA256','成果'],['status','执行状态']].filter(([prop])=>a[prop]!==b[prop]).map(([,name])=>name) : [];
@@ -42,6 +42,12 @@ function render(doc, report) {
       details.open = key!=='unchanged' && items.length>0 && items.length<=8;
       changes.append(details);
     }
+    changes.append(group('上游变化影响核查',difference.dependencyImpacts.map(row => {
+      const task = after.get(row.taskId);
+      return task.title+' · '+row.taskId+'　上游 '+row.upstreamChangedIds.join('、')+' 发生变化'+
+        (row.digestUnchanged?'；本任务摘要与状态虽未变，仍需核对依赖影响':'');
+    })));
+    changes.append(el('p','仅按已登记的前后版任务依赖追踪影响；摘要相同不代表未重算、无影响或可直接复用。'));
     changes.append(el('p','本版要求修改 '+previous.changeRequestCount+' → '+current.changeRequestCount+' 条，历史意见 '+previous.staleReviewCount+' → '+current.staleReviewCount+' 条。历史意见不自动计为已解决。'));
     fragment.append(changes);
   }
