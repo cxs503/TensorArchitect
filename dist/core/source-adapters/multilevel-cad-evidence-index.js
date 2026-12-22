@@ -5,6 +5,42 @@ const list=(v,n,max=10000)=>{if(!Array.isArray(v)||v.length>max)bad(n+' bounded 
 const text=(v,n)=>{if(typeof v!=='string'||!v.trim()||v.length>160)bad(n+' invalid');return v};
 const num=(v,n)=>{if(typeof v!=='number'||!Number.isFinite(v))bad(n+' invalid');return v};
 const index=(a,n)=>{const m=new Map();for(const x of list(a,n)){const id=text(x.id,n+' id');if(m.has(id))bad('duplicate '+n+' '+id);m.set(id,x)}return m};
+// This private witness is attached only by the checked projected-source adapter.
+const nativeWorldSegments=Symbol('native-world-segments');
+const worldPoint=p=>Array.isArray(p)&&p.length===3&&p.every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e6);
+// Exact binary64 dyadic coordinates: common scale 2^-1074.
+// Never promote an almost-collinear native endpoint into a junction.
+const nativeBits=new DataView(new ArrayBuffer(8));
+function nativeDyadic(x){
+ nativeBits.setFloat64(0,x,false);
+ const bits=nativeBits.getBigUint64(0,false),exponent=Number((bits>>52n)&2047n);
+ const fraction=bits&((1n<<52n)-1n);
+ const n=exponent===0?fraction:((1n<<52n)|fraction)<<BigInt(exponent-1);
+ return bits>>63n?-n:n;
+}
+function nativeFiniteSpan(a,b,p){
+ if(p.some((x,i)=>x<Math.min(a[i],b[i])||x>Math.max(a[i],b[i])))return false;
+ const k=a.findIndex((x,i)=>x!==b[i]);
+ if(k<0)return false;
+ if(a.every((x,i)=>i===k||x===b[i]))return p.every((x,i)=>i===k||x===a[i]);
+ // The predicate is exact for the represented native metric coordinates,
+ // not for an unrecorded ideal geometric line before CAD rounding.
+ const [aa,bb,pp]=[a,b,p].map(q=>q.map(nativeDyadic));
+ const d=bb.map((x,i)=>x-aa[i]),v=pp.map((x,i)=>x-aa[i]);
+ return d.every((x,i)=>x*v[k]===d[k]*v[i]);
+}
+function checkedWorldPoint(raw,projection,plane){
+ if(!worldPoint(raw)||!worldPoint(plane?.originMetres)||!worldPoint(plane?.uAxis)||!worldPoint(plane?.vAxis))return null;
+ const {originMetres:o,uAxis:u,vAxis:v}=plane;
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ if(Math.abs(Math.hypot(...u)-1)>1e-10||Math.abs(Math.hypot(...v)-1)>1e-10||Math.abs(dot(u,v))>1e-10)return null;
+ const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+ const delta=raw.map((x,i)=>x-o[i]),observed=[...(projection?.uvMetres??[]),projection?.signedDistanceMetres];
+ if(observed.length!==3||!observed.every(Number.isFinite))return null;
+ // Compare independent reprojection at floating point roundoff only, not CAD gap tolerance.
+ if([u,v,normal].some((axis,i)=>Math.abs(dot(delta,axis)-observed[i])>8*Number.EPSILON*Math.max(1,delta.reduce((s,x,j)=>s+Math.abs(x*axis[j]),0))))return null;
+ return [...raw];
+}
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==='number'&&Number.isFinite(v));
 // Translate to a local numerical origin before accumulating cross products; keep CAD coordinates unchanged.
 function signedArea(p){
@@ -194,7 +230,7 @@ function reviewBoundaryWitnesses(r,boundary,entities,sourceIds,issues){
 
 
 /** Recover only a bounded face of explicitly selected, normalized source segments.
- * Node at existing exact endpoints, never round or snap. An inner cycle is a
+ * Node at existing exact endpoints or independently reprojected exact native finite-segment endpoint witnesses; never round or snap. An inner cycle is a
  * void only when every edge is explicit column evidence. Area is not an input.
  */
 function recoverFiniteBoundary(r,entities,sourceIds){
@@ -203,7 +239,7 @@ function recoverFiniteBoundary(r,entities,sourceIds){
  const bounded=p=>point(p)&&p.every(v=>Math.abs(v)<=1e6);
  if(!bounded(seed)||r.boundary!==undefined||r.boundaryWitnesses!==undefined||r.deriveBoundaryWitnesses===false)
   return fail('recovery-invalid-or-competing-input');
- const raw=[],vertices=new Map(),key=p=>JSON.stringify(p);
+ const raw=[],vertices=new Map(),worldVertices=new Map(),nativeProjectionJunctions=[],key=p=>JSON.stringify(p);
  for(const id of sourceIds){
   const e=entities.get(id);
   if(!e||e.levelId!==r.levelId||e.frameId!==r.frameId||!['wall','column','door','window'].includes(e.kind))
@@ -213,16 +249,34 @@ function recoverFiniteBoundary(r,entities,sourceIds){
   for(const [segmentIndex,seg] of e.boundaryFaceSegmentsM.entries()){
    if(!Array.isArray(seg)||seg.length!==2||!seg.every(bounded)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9)
     return fail('recovery-invalid-segment',{entityId:id,segmentIndex});
-   raw.push({seg,id,segmentIndex,kind:e.kind});
+   const world=e[nativeWorldSegments]?.[segmentIndex]??null;
+   raw.push({seg,id,segmentIndex,kind:e.kind,world});
    if(raw.length>512)return fail('recovery-segment-budget');
-   for(const p of seg)vertices.set(key(p),p);
+   for(const [endpoint,p] of seg.entries()){
+    const k=key(p);vertices.set(k,p);
+    const rows=worldVertices.get(k)??[];
+    rows.push({world:world?.[endpoint]??null,entityId:id,segmentIndex,endpoint});
+    worldVertices.set(k,rows);
+   }
   }
  }
  const exactOn=(p,a,b)=>cross(a,b,p)===0&&p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0])&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1]);
  const nodes=new Map(),edges=new Map(),edgeKey=(a,b)=>JSON.stringify([a,b].sort());
- for(const {seg:[a,b],id,segmentIndex,kind} of raw){
+ for(const {seg:[a,b],id,segmentIndex,kind,world} of raw){
   const k=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
-  const split=[...vertices.values()].filter(p=>exactOn(p,a,b)).sort((u,v)=>u[k]-v[k]);
+  const split=[...vertices.values()].filter(p=>{
+   if(key(p)===key(a)||key(p)===key(b))return true;
+   const exact=exactOn(p,a,b),rows=worldVertices.get(key(p))??[],wp=rows[0]?.world;
+   if(!world||!wp||rows.some(q=>!q.world||key(q.world)!==key(wp)))return exact;
+   const native=nativeFiniteSpan(world[0],world[1],wp);
+   // Do not close a real gap in the original world coordinates.
+   if(!native)return false;
+   if(exact)return true;
+   if(!onSegment(p,a,b))return false;
+   nativeProjectionJunctions.push({entityId:id,segmentIndex,sourceWorldSegmentM:world.map(q=>[...q]),
+    sourceWorldPointM:[...wp],projectedPointM:[...p],endpointSources:rows.map(({entityId,segmentIndex,endpoint})=>({entityId,segmentIndex,endpoint}))});
+   return true;
+  }).sort((u,v)=>u[k]-v[k]);
   for(let j=1;j<split.length;j++){
    const u=key(split[j-1]),v=key(split[j]),ek=edgeKey(u,v);
    if(edges.has(ek))return fail('recovery-competing-source-coverage',{entityId:id,segmentIndex,otherEntityId:edges.get(ek).id});
@@ -278,7 +332,7 @@ function recoverFiniteBoundary(r,entities,sourceIds){
  const boundary={closed:true,vertices:face.closed.map(p=>[...p]),holes:holes.map(h=>h.map(p=>[...p]))};
  if(!validateBoundary(boundary).valid)return fail('recovery-invalid-face');
  return {status:'candidate-only',seedM:[...seed],boundary,method:'exact-source-endpoint-faces/1',sourcePoolIds:[...sourceIds].sort(),
-  usedSourceEntityIds:[...new Set([...boundaryEdges].map(k=>edges.get(k).id))].sort(),engineeringApproved:false,quantityEligible:false};
+  usedSourceEntityIds:[...new Set([...boundaryEdges].map(k=>edges.get(k).id))].sort(),...(nativeProjectionJunctions.length?{nativeProjectionJunctions}:{}),engineeringApproved:false,quantityEligible:false};
 }
 
 const name=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -328,8 +382,8 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  const refSeen=new Set();for(const id of refs){if(refSeen.has(id))c.push({code:'duplicate-label-source-entity',entityId:id});refSeen.add(id)}
  // An unresolved annotation must not establish a room/opening match even when its numeric area agrees.
  if(/[?？]/u.test(a.text))c.push({code:'area-label-question-mark',labelId:a.id});
- const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
- if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=num(a.areaM2,'annotation area');if(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2)c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
+ const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||a.areaM2===null||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
+ if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=a.areaM2===null?null:num(a.areaM2,'annotation area');if(stated!==null&&(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2))c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
  const duplicates=labelNames.get(a.levelId+'|'+a.frameId+'|'+name(a.text))||[];if(duplicates.length>1)c.push({code:'duplicate-area-label-text',labelIds:[...duplicates].sort()});
  rows.push({labelId:a.id,text:a.text,levelId:a.levelId,frameId:a.frameId,point:[...a.point],sourceEntityIds:[...refs].sort(),candidateRoomId:chosen?.r.id??null,roomSourceEntityIds:chosen?[...(chosen.r.sourceEntityIds??[])].sort():[],status:c.length?'isolated-conflict':'reviewable-source-match',conflicts:c})}
  // Do not silently choose between independent visible area labels claiming one room.
@@ -786,7 +840,11 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
    if(!allowed||segments.length!==indices.length||segments.some(seg=>!seg||!seg.every(point)||Math.hypot(seg[1][0]-seg[0][0],seg[1][1]-seg[0][1])<=1e-9)){
     excluded.push({levelId,entityId:id,handlePath:e.handlePath,reason:'native-segment-absent-hidden-or-nonplanar'});continue;
    }
-   input.entities.push({id,kind:e.kind,levelId,frameId,boundaryFaceSegmentsM:segments});
+   const world=Array.isArray(q.pointsMetres)&&q.pointsMetres.length===pts.length?indices.map(i=>{
+    const j=(i+1)%pts.length,raw=[checkedWorldPoint(q.pointsMetres[i],pts[i],report.projectionEvidence),checkedWorldPoint(q.pointsMetres[j],pts[j],report.projectionEvidence)];
+    return raw.every(Boolean)?raw:null;
+   }):[];
+   input.entities.push({id,kind:e.kind,levelId,frameId,boundaryFaceSegmentsM:segments,[nativeWorldSegments]:world});
    bindings.push({entityId:id,levelId,frameId,kind:e.kind,sourceSHA256:s.sourceSHA256,
     projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...e.handlePath],
     segments:segments.map((segmentM,j)=>({segmentIndex:j,nativeSegmentIndex:indices[j],segmentM}))});
@@ -797,11 +855,13 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
    if(refs.some(v=>!local.has(v)))bad('room cites unselected native entity '+id);
    const q=k?visible(k):null,anchor=uv(q?.projection?.anchorMetres),value=q?.text;
    const area=typeof value==='string'?statedAreaFromText(value):{status:'missing'};
-   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||area.status!=='found'||!(area.value>0)){
+   // A visible explicit text anchor can seed a geometric candidate even without an area.
+   // Never substitute the reconstructed area for the annotation or confirm downstream associations.
+   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||typeof value!=='string'||!value.trim()||value.length>160){
     excluded.push({levelId,roomId:id,labelId,handlePath:room.labelPath,reason:'native-area-label-absent-hidden-nonplanar-or-ambiguous'});continue;
    }
    input.rooms.push({id,name:text(room.name,'selected room name'),levelId,frameId,recoverySeedM:anchor,sourceEntityIds:[...refs]});
-   input.labels.push({id:labelId,text:value,areaM2:area.value,levelId,frameId,point:anchor,sourceEntityIds:[]});
+   input.labels.push({id:labelId,text:value,areaM2:area.status==='found'&&area.value>0?area.value:null,levelId,frameId,point:anchor,sourceEntityIds:[]});
    bindings.push({roomId:id,labelId,levelId,frameId,sourceSHA256:s.sourceSHA256,
     projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...room.labelPath],anchorM:anchor,text:value});
   }
