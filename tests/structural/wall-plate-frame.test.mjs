@@ -2433,3 +2433,29 @@ test('BIM hoop reference replays explicit subsets, independent nominal mass and 
  assert.equal(b.report.status,'upstream-blocked');assert.equal(b.report.hoops,null);assert.ok(!('hoop-candidates.csv' in b.files));assert.ok(b.report.coverage.every(v=>v.nominalHoopMassKg===null));
  console.log('BIM hoop reference evidence',JSON.stringify({selected:r.hoops.members.length,coverage:r.coverage.length,ringCounts:r.hoops.members.map(m=>m.rings.length),nominalMassKg:r.hoops.members.map(m=>m.totalNominalMassKg),revisedActionBindings:after.report.hoops.members.map(m=>m.actionSHA256)}));
 });
+
+test('BIM cage reference binds candidate geometry, schedules and drawings to fresh hoop actions',async()=>{
+ const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
+ const {buildBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
+ const q=await boundWallsFixture();
+ async function input(){
+  const {request}=await bimRcReferenceInput(q);for(const b of request.members[0].section.patches){b.xMm=Math.sign(b.xMm)*145;b.yMm=Math.sign(b.yMm)*70;}
+  const reference=await buildBimCombinationRcReference(request),m=reference.report.replay.members[0];
+  const mapping={memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))};
+  const hoopRequest={referenceRequest:request,reference,expectedReferenceSHA256:reference.reportSHA256,hoopMembers:[mapping]},hoopReference=await buildBimRcHoopReference(hoopRequest);
+  const assignment={memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,bars:request.members[0].section.patches.map(b=>({id:b.id,xMm:b.xMm,yMm:b.yMm,diameterMm:Math.sqrt(4*b.widthMm*b.depthMm/Math.PI)})),geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:32,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:1};
+  return {hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments:[assignment]};
+ }
+ const p=await input(),saved=structuredClone(p),o=await buildBimRcCageReference(p),row=o.report.coverage.find(v=>v.memberId===p.assignments[0].memberId);
+ assert.equal(row.status,'nominal-cage-reference',JSON.stringify(row));assert.deepEqual(p,saved);assert.equal(o.report.quantityRelease,false);assert.ok(o.report.coverage.filter(v=>v!==row).every(v=>v.nominalCageMassKg===null));
+ const g=JSON.parse(o.files[row.files.find(n=>n.endsWith('geometry.json'))]),h=p.hoopReference.report.hoops.members[0],bars=g.longitudinal.solids;
+ const mass=bars.reduce((s,b)=>s+Math.PI*b.diameterMm**2/4*Math.hypot(...b.startMm.map((v,i)=>v-b.endMm[i]))*7850/1e9,0)+h.totalNominalMassKg;
+ near(row.nominalCageMassKg,mass,1e-8);assert.equal(g.transverse.rings.length,h.rings.length);assert.equal(o.manifestSHA256,await hashJSON(o.manifest));assert.ok(o.files[row.files.find(n=>n.endsWith('section.dxf'))].includes('REFERENCE ONLY'));
+ const tampered=structuredClone(p);tampered.hoopReference.files['hoop-candidates.csv']+='x';await assert.rejects(()=>buildBimRcCageReference(tampered),/Stale or changed/);
+ const bad=structuredClone(p);bad.assignments[0].geometry.sideCoverMm=100;const blocked=await buildBimRcCageReference(bad);assert.ok(blocked.report.coverage.every(v=>v.nominalCageMassKg===null));
+ q.project.revision++;q.project.bim.authoring.openings[0].width=.5;
+ const revised=await input(),after=await buildBimRcCageReference(revised);assert.notEqual(after.manifestSHA256,o.manifestSHA256);assert.notEqual(after.report.hoopSHA256,o.report.hoopSHA256);assert.ok(after.report.coverage.some(v=>v.status==='nominal-cage-reference'));
+ await assert.rejects(()=>buildBimRcCageReference({...revised,hoopReference:p.hoopReference,expectedHoopSHA256:p.expectedHoopSHA256}),/Stale or changed/);
+ console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
+});
