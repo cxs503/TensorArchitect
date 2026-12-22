@@ -1,0 +1,74 @@
+{
+  "scope": "WP-011, independent public synthetic multi-storey office and residential examples; selected slab and solid authored wall only",
+  "observedMain": "0485526b199226b5f77cbf206355cd53c10f4898",
+  "priorPRHead": "f5886a8aff2d215003c23e3db0f88c381f79c067",
+  "priorCI": {
+    "run": 50957857086,
+    "requiredJobsPassed": 5
+  },
+  "sourceArchive": {
+    "id": 17506096639,
+    "sha256": "95c742c33da42e5c709204ace4e5c8ca93ea5f92a664166c4c21ab75d1f6daa3"
+  },
+  "sourceBlob": "7a99b18222385d81a618d93efbb2775f5a55180c",
+  "testBlob": "8037a254faaf49a76de597e7251b2ce1125e2366",
+  "nativeNode": "v22.16.0",
+  "command": "node --test tests/structural-detailing/multi-surface-native-bars.test.mjs",
+  "localExecution": "Ran identical standalone test with import paths adapted to extracted exact prior PR dist archive plus new module. 1 passed, 0 failed. Existing test chain registered; complete new CI not executed locally.",
+  "results": [
+    {
+      "storeys": 2,
+      "use": "office",
+      "axis": "+X",
+      "bars": 150,
+      "slab": {
+        "count": 74,
+        "lengthM": 251.04000000000048,
+        "volumeM3": 0.012618646716114904,
+        "massKg": 99.05637672150192
+      },
+      "wall": {
+        "count": 76,
+        "lengthM": 267.3600000000001,
+        "volumeM3": 0.013438979389820293,
+        "massKg": 105.49598821008928
+      },
+      "ifcBytes": 1815795,
+      "ifcRoundtrip": "passed",
+      "changedBars": 162
+    },
+    {
+      "storeys": 4,
+      "use": "residential",
+      "axis": "+Y",
+      "bars": 174,
+      "slab": {
+        "count": 84,
+        "lengthM": 312.64000000000016,
+        "volumeM3": 0.015715000435493,
+        "massKg": 123.36275341862002
+      },
+      "wall": {
+        "count": 90,
+        "lengthM": 368.39999999999964,
+        "volumeM3": 0.018517803737319684,
+        "massKg": 145.3647593379594
+      },
+      "ifcBytes": 2122667,
+      "ifcRoundtrip": "passed",
+      "changedBars": 180
+    }
+  ],
+  "checks": [
+    "Actual full supplied analysis model replay with two load combinations; selected host geometry and material density matched to current normalized BIM project revision and digest",
+    "Independent analytic circular bar volume, mass, length and host bounding checks; IFC4 export and existing controlled importer preserved every candidate native element; not a third-party interoperability test",
+    "Explicit unmapped candidate, isolated missing material, mismatched slab size, authored wall opening and stale analysis rejected or isolated; +0.5 m plan dimension revision replays analysis; original project digest unchanged",
+    "Review-only quantities retained separately; physical count, net volume and known cost excluded in candidate-only query; all approval and release flags false"
+  ],
+  "limitations": [
+    "No automatic writeback, UI registration, private project run or formal acceptance",
+    "Analysis fixture manually supplied; geometry authentication only selected slab and solid wall, other members and complete building BIM mapping not verified",
+    "No full strength, seismic, shear, punching, anchorage, bend, lap, opening reinforcement, full envelope, convergence, or cross-bar collision verification",
+    "Native git DNS failure; source recovered from checksummed prior CI distribution artifact; full repository planning and updated complete CI pending"
+  ]
+}

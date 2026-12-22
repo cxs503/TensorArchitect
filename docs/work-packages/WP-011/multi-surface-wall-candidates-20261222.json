@@ -1,0 +1,51 @@
+{
+  "scope": "Independent public synthetic two- and four-storey solid rectangular wall candidates, WP-011",
+  "base": "af5e01772175c92bef6433a75d51085dbf2b9b3c",
+  "priorPRHead": "dd2efaf4865083e3d88cb1bcf54cb924ee470224",
+  "sourceArchive": {
+    "id": 17495107000,
+    "sha256": "baabb3960c0b0d098dadc684eb0547ae75ccc015971886c143ffa3531f44c9cb"
+  },
+  "nativeNode": "v22.16.0",
+  "command": "node --test tests/structural-detailing/multi-surface-design-reference.test.mjs",
+  "localExecution": "New appended test executed standalone using main publish artifact plus wall patch (prior PR600 slab changes not present locally); 1/1 passed. Original main reference with new wall kernel rejected wallDesigns, exit 1. Combined remote branch full suite pending.",
+  "results": [
+    {
+      "storeys": 2,
+      "axis": "+X",
+      "freeDofs": 60,
+      "barCount": 76,
+      "totalLengthMm": 267360,
+      "massKg": 105.49598821008915,
+      "independentMassKg": 105.49598821008914,
+      "oldMaxShearNPerM": 2159.493989360791,
+      "newMaxShearNPerM": 4318.9879787216005,
+      "revisions": [
+        11,
+        12
+      ]
+    },
+    {
+      "storeys": 4,
+      "axis": "+Y",
+      "freeDofs": 108,
+      "barCount": 90,
+      "totalLengthMm": 368400,
+      "massKg": 145.36475933795938,
+      "independentMassKg": 145.36475933795947,
+      "oldMaxShearNPerM": 2394.2348179504074,
+      "newMaxShearNPerM": 4788.469635900891,
+      "revisions": [
+        21,
+        22
+      ]
+    }
+  ],
+  "checks": [
+    "Two independent dimensions/orientations/storey counts; two load combinations per model",
+    "CST signed actions and case digest, independently calculated ideal tie demand and straight bar mass",
+    "Excessive area candidate, absent midplane source, unmapped wall, missing sample, stale digest, wrong host, prior revision rejected or isolated",
+    "All engineering approval, quantity release, physical BIM mapping, concrete compression, anchorage and full required case coverage flags false"
+  ],
+  "limitations": "No whole-wall resistance, wall bending, openings, anchorage, boundary reinforcement, mesh convergence, physical BIM host, IFC/DWG, or formal acceptance. Revision changes lateral load only. Existing slab path retained; exact full combined CI not yet executed locally."
+}

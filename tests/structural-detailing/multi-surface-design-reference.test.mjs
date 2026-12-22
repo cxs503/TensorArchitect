@@ -132,3 +132,72 @@ test('four-storey Q4 design handoff retains simultaneous Gauss and corner sample
  assert.equal(count,72);assert.ok(maxCenterDifference>1e-6);assert.equal(r.quantityRelease,false);
  console.log('PLATE_SAMPLE_REFERENCE',JSON.stringify({count,maxError,maxCenterDifference}));
 });
+test('four-storey fresh slab samples drive isolated nominal bar candidates and revision invalidation',async()=>{
+ const p=await fixture(1,5,1000),design={leverArmMm:40,effectiveSteelStressMPa:300,minimumAreaMm2PerM:200,coverMm:15,clearGapMm:5,maximumPitchMm:250,densityKgM3:7850,geometrySource:src,steelSource:src,ruleSource:src};
+ const candidates=[{id:'D8',diameterMm:8,maximumPitchMm:200,source:src},{id:'D10',diameterMm:10,maximumPitchMm:200,source:src}];
+ const maps=[{surfaceId:'P1',objectId:'SLAB1',design,candidates},{surfaceId:'P2',objectId:'SLAB2',design:{...design,minimumAreaMm2PerM:1e5},candidates},{surfaceId:'P3',objectId:'SLAB3',design:{...design,geometrySource:''},candidates}];
+ const r=await buildMultiSurfaceDesignReference({...p,bearing:null,members:[],slabDesigns:maps});
+ const [ok,blocked,missing]=r.slabCandidates,q=ok.candidate;
+ assert.equal(ok.status,'sampled-steel-candidate-selected');assert.equal(q.selectedCandidateId,'D8');assert.equal(q.format,'tensorarchitect-rc-multi-surface-slab-sampled-candidate');
+ assert.equal(q.demandRows.length,18);assert.equal(q.sourceModelSHA256,r.sourceModelSHA256);assert.equal(q.sourceRevision,r.sourceRevision);
+ for(const row of q.demandRows){const e=r.caseReviews.find(v=>v.caseId===row.caseId),sample=e.surfaceRows.find(v=>v.surfaceId==='P1').elements.find(v=>v.elementId===row.elementId).samples.find(v=>v.r===row.r&&v.s===row.s);assert.equal(row.caseModelSHA256,e.caseModelSHA256);assert.equal(row.Mx,sample.bendingNmPerM.Mx);assert.equal(row.My,sample.bendingNmPerM.My);assert.equal(row.Mxy,sample.bendingNmPerM.Mxy);
+  for(const k of ['topX','topY','bottomX','bottomY'])assert.ok(Math.abs(row.requiredAreaMm2PerM[k]-Math.max(200,Math.max(0,(k.startsWith('top')?1:-1)*(k.endsWith('X')?row.Mx:row.My)+Math.abs(row.Mxy))*1000/(40*300)))<1e-9);
+ }
+ const a=Math.PI*8**2/4,L=3000-2*(15+4),n=Math.ceil(L/200)+1,mass=4*n*L*a*7850/1e9;
+ const pitch=L/(n-1),provided=a*1000/Math.max(pitch,2*(15+4));
+ for(const v of Object.values(q.trials.find(v=>v.id==='D8').providedAreaMm2PerM))assert.ok(Math.abs(v-provided)<1e-9);
+ assert.equal(q.quantity.count,4*n);assert.equal(q.quantity.lengthMm,4*n*L);assert.ok(Math.abs(q.quantity.massKg-mass)<1e-9);assert.equal(new Set(q.bars.map(v=>v.id)).size,q.bars.length);
+ for(const b of q.bars){assert.equal(b.objectId,'SLAB1');assert.ok(Math.abs(Math.hypot(...b.endMm.map((x,i)=>x-b.startMm[i]))-L)<1e-9);assert.ok(Math.abs(b.massKg-L*a*7850/1e9)<1e-9);assert.ok(b.startMm[2]>2940&&b.startMm[2]<3060);}
+ assert.equal(blocked.status,'no-demonstrated-candidate');assert.equal(blocked.candidate.bars,null);assert.equal(blocked.candidate.quantity,null);assert.equal(missing.status,'requires-correction');assert.equal(missing.candidate,null);
+ assert.ok(r.caseReviews.every(e=>e.incompleteInputs&&e.requiresCorrection&&e.surfaceRows.find(v=>v.surfaceId==='P4').slabCandidateStatus==='missing-explicit-slab-mapping'));
+ assert.equal(r.quantityRelease,false);for(const k of ['engineeringApproved','readyForConstruction','physicalBIMMappingVerified','fullSpatialEnvelopeVerified','transverseShearVerified','punchingVerified','anchorageVerified'])assert.equal(q[k],false);
+ const next=await fixture(1.2,6,2000),newer=await buildMultiSurfaceDesignReference({...next,bearing:null,members:[],slabDesigns:[maps[0]]});
+ assert.notEqual(newer.slabCandidates[0].scheduleSHA256,ok.scheduleSHA256);assert.notEqual(newer.slabCandidates[0].candidate.inputSHA256,q.inputSHA256);assert.equal(newer.slabCandidates[0].candidate.sourceRevision,6);
+ assert.deepEqual(newer.slabCandidates[0].candidate.quantity,q.quantity); // unchanged minimum-governed layout, not reused old calculation
+ const oldMx=Math.max(...q.demandRows.map(v=>Math.abs(v.Mx))),newMx=Math.max(...newer.slabCandidates[0].candidate.demandRows.map(v=>Math.abs(v.Mx)));assert.ok(oldMx>0&&Math.abs(newMx-2*oldMx)<1e-9);
+ const {screenRcMultiSurfaceSlabSamples}=await import('../../dist/core/structural-detailing/rc-slab-bending-bar-schedule.js');
+ const plate=r.stability.combinationResult.results[0].request.model.plates[0],actions={sourceModelSHA256:r.sourceModelSHA256,sourceRevision:r.sourceRevision,caseReceipts:r.caseReviews.map(v=>({caseId:v.caseId,caseModelSHA256:v.caseModelSHA256})),plateRows:q.demandRows.map(({requiredAreaMm2PerM,...v})=>v)};
+ const bad=structuredClone(actions);bad.plateRows.pop();
+ const badSHA=await hashJSON(bad);await assert.rejects(()=>screenRcMultiSurfaceSlabSamples(maps[0],bad,badSHA,plate.model,plate.elevationM),/coverage/);
+ await assert.rejects(()=>screenRcMultiSurfaceSlabSamples(maps[0],bad,ok.scheduleSHA256,plate.model,plate.elevationM),/Stale/);
+ await assert.rejects(()=>buildMultiSurfaceDesignReference({...next,bearing:null,members:[],slabDesigns:[maps[0]],expectedStabilitySHA256:p.expectedStabilitySHA256}),/Stale/);
+ await assert.rejects(()=>buildMultiSurfaceDesignReference({...p,bearing:null,members:[],slabDesigns:[{...maps[0],objectId:'SLAB2'}]}),/identity/);
+ console.log('MULTI_SURFACE_SLAB_CANDIDATE',JSON.stringify({cases:r.caseReviews.length,freeDofs:r.stability.stabilityReviews[0].stability.execution.freeDofs,samples:q.demandRows.length,selected:q.selectedCandidateId,quantity:q.quantity,independentMassKg:mass,blocked:blocked.status,missing:missing.status,oldRevision:r.sourceRevision,newRevision:newer.sourceRevision,oldSchedule:ok.scheduleSHA256,newSchedule:newer.slabCandidates[0].scheduleSHA256,oldMaxMx:Math.max(...q.demandRows.map(v=>Math.abs(v.Mx))),newMaxMx:Math.max(...newer.slabCandidates[0].candidate.demandRows.map(v=>Math.abs(v.Mx)))}));
+});
+import {screenRcMultiSurfaceWallSamples} from '../../dist/core/structural-detailing/rc-wall-membrane-bar-schedule.js';
+async function wallFixture(storeys,L,B,H,axis,rev,force){
+ const src='Independent synthetic wall benchmark',xy=[[0,0],[L,0],[L,B],[0,B]],E=30e9,sha=await hashJSON({storeys,L,B,H,axis,rev,force}),nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[];
+ const edge=axis==='+X'?1:3;
+ for(let j=0;j<=storeys;j++)for(let i=0;i<4;i++)nodes.push({id:'N'+j+'_'+i,position:[...xy[i],H*j],restraints:Array(6).fill(j===0)});
+ for(let j=1;j<=storeys;j++){
+  for(let i=0;i<4;i++){const id='C'+j+'_'+i;members.push({id,objectId:'OBJ'+id,from:'N'+(j-1)+'_'+i,to:'N'+j+'_'+i,materialId:'M',sectionId:'S',localY:[1,0,0]});const f=j===storeys&&i===0?force:0;nodalLoads.push({nodeId:'N'+j+'_'+i,forces:[axis==='+X'?f:0,axis==='+Y'?f:0,-40000],moments:[0,0,0]});}
+  plates.push({id:'P'+j,objectId:'SLAB'+j,elevationM:H*j,elevationSource:src,model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.15,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:1000,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({surfaceNodeId:'P'+i,frameNodeId:'N'+j+'_'+i,source:src}))});
+  walls.push({id:'W'+j,objectId:'WALL'+j,model:{format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM:[0,0,H*(j-1)],lengthM:axis==='+X'?L:B,heightM:H,subdivisionsU:1,subdivisionsV:1,EPa:E,nu:0,thicknessM:.2,sources:{geometry:src,material:src,mesh:src},nodes:[0,1,2,3].map(i=>({id:'W'+(i%2)+':'+Math.floor(i/2),fixed:[j===1&&i<2,j===1&&i<2],force:[0,0],supportSource:src,loadSource:src}))},connections:[[0,0],[0,1],[1,0],[1,1]].map(([h,i])=>({surfaceNodeId:'W'+i+':'+h,frameNodeId:'N'+(j-1+h)+'_'+(i?edge:0),source:src}))});
+ }
+ for(let i=0;i<4;i++){footings.push({id:'F'+i,objectId:'BASE'+i,nodeId:'N0_'+i,centerM:[...xy[i],0],lengthM:1.5,widthM:1.5,subgradeModulusNPerM3:1e9,source:src});nodalLoads.push({nodeId:'N0_'+i,forces:[0,0,-22500],moments:[0,0,0]});}
+ const frame={id:'F',sourceModelHash:sha,sourceRevision:rev,units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:src},nodes,members,materials:[{id:'M',E,G:12.5e9,source:src}],sections:[{id:'S',A:.4*.4,Iy:.4**4/12,Iz:.4**4/12,J:.0036,source:src}],loadCases:[{id:'L',source:src,nodalLoads}]};
+ const model={frame,plates,walls,footings},request={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:rev,expectedSourceModelSHA256:sha,expectedModelSHA256:await hashJSON(model)};
+ const stabilityRequest={format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,combinationRequest:{format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request}],combinations:[{id:'characteristic',source:src,factors:[{caseId:'G',factor:1}]},{id:'strength',source:src,factors:[{caseId:'G',factor:2}]}]}};
+ const s=await solveMultiSurfaceCombinationStability(stabilityRequest);
+ return {format:'tensorarchitect-multi-surface-design-reference',schemaVersion:1,stabilityRequest,expectedStabilitySHA256:await hashJSON(s),bearing:null,members:[]};
+}
+test('different whole buildings drive signed CST wall tie candidates with isolated failures and fresh revision',async()=>{
+ const src='Independent synthetic wall benchmark',design={effectiveStressMPa:300,yieldMPa:400,minimumUAreaMm2PerM:200,minimumVAreaMm2PerM:200,coverMm:20,minimumGapMm:10,maximumPitchMm:250,densityKgM3:7850,steelSource:src,detailSource:src,modelSource:src,midplaneSource:src,densitySource:src},candidates=[{id:'D8',diameterMm:8,maximumPitchMm:200,source:src},{id:'D10',diameterMm:10,maximumPitchMm:200,source:src}],map={surfaceId:'W1',objectId:'WALL1',design,candidates};
+ for(const [storeys,L,B,H,axis,rev] of [[2,4,3,3.2,'+X',11],[4,3,5,3.5,'+Y',21]]){
+  const p=await wallFixture(storeys,L,B,H,axis,rev,3000),maps=[map,{...map,surfaceId:'W2',objectId:'WALL2',design:{...design,minimumUAreaMm2PerM:1e6}}];
+  if(storeys>2)maps.push({...map,surfaceId:'W3',objectId:'WALL3',design:{...design,midplaneSource:''}});
+  const r=await buildMultiSurfaceDesignReference({...p,wallDesigns:maps}),q=r.wallCandidates[0].candidate;
+  assert.equal(r.wallCandidates[0].status,'nominal-tie-layout-selected');assert.equal(q.selectedCandidateId,'D8');assert.equal(q.demandRows.length,4);assert.equal(q.sourceRevision,rev);assert.equal(q.sourceModelSHA256,r.sourceModelSHA256);
+  assert.equal(r.wallCandidates[1].status,'no-demonstrated-candidate');assert.equal(r.wallCandidates[1].candidate.bars,null);if(storeys>2){assert.equal(r.wallCandidates[2].status,'requires-correction');assert.equal(r.caseReviews[0].surfaceRows.find(v=>v.surfaceId==='W4').wallCandidateStatus,'missing-explicit-wall-mapping');}
+  for(const a of q.demandRows){const e=r.caseReviews.find(v=>v.caseId===a.caseId),el=e.surfaceRows.find(v=>v.surfaceId==='W1').elements.find(v=>v.elementId===a.elementId);assert.equal(a.caseModelSHA256,e.caseModelSHA256);assert.deepEqual([a.Nu,a.Nv,a.Nuv],Object.values(el.membraneNPerM));assert.equal(a.uTieNPerM,Math.max(0,a.Nu+Math.abs(a.Nuv)));assert.equal(a.vTieNPerM,Math.max(0,a.Nv+Math.abs(a.Nuv)));assert.equal(a.diagonalCompressionNPerM,2*Math.abs(a.Nuv));}
+  const W=(axis==='+X'?L:B)*1000,h=H*1000,d=8,edge=20+d/2+1e-7,nU=Math.ceil((h-2*edge)/200)+1,nV=Math.ceil((W-2*edge)/200)+1,a=Math.PI*d*d/4,mass=2*a*7850*(nU*(W-40)+nV*(h-40))/1e9;
+  assert.equal(q.quantities.count,2*(nU+nV));assert.ok(Math.abs(q.quantities.nominalMassKg-mass)<1e-9);assert.ok(q.bars.every(b=>b.objectId==='WALL1'&&Math.abs(Math.hypot(...b.endMm.map((x,i)=>x-b.startMm[i]))-b.lengthMm)<1e-8));assert.equal(new Set(q.bars.map(b=>b.id)).size,q.bars.length);
+  for(const k of ['engineeringApproved','readyForConstruction','physicalBIMMappingVerified','allRequiredCasesVerified','concreteCompressionVerified','anchorageVerified'])assert.equal(q[k],false);assert.equal(r.quantityRelease,false);assert.ok(r.caseReviews.every(e=>e.incompleteInputs&&e.requiresCorrection));
+  const wall=r.stability.combinationResult.results[0].request.model.walls[0].model,actions={sourceModelSHA256:r.sourceModelSHA256,sourceRevision:r.sourceRevision,basisSHA256:r.combinationSHA256,caseReceipts:r.caseReviews.map(v=>({caseId:v.caseId,caseModelSHA256:v.caseModelSHA256})),wallRows:q.demandRows.map(({caseId,caseModelSHA256,objectId,elementId,nodeIds,positionM,Nu,Nv,Nuv})=>({caseId,caseModelSHA256,objectId,elementId,nodeIds,positionM,Nu,Nv,Nuv}))};
+  assert.equal(await hashJSON(actions),r.wallCandidates[0].scheduleSHA256);const bad=structuredClone(actions);bad.wallRows.pop();await assert.rejects(()=>screenRcMultiSurfaceWallSamples(map,bad,r.wallCandidates[0].scheduleSHA256,wall),/Stale/);const badHash=await hashJSON(bad);await assert.rejects(()=>screenRcMultiSurfaceWallSamples(map,bad,badHash,wall),/coverage/);
+  const next=await wallFixture(storeys,L,B,H,axis,rev+1,6000);await assert.rejects(()=>buildMultiSurfaceDesignReference({...next,expectedStabilitySHA256:p.expectedStabilitySHA256,wallDesigns:[map]}),/Stale/);const q2=(await buildMultiSurfaceDesignReference({...next,wallDesigns:[map]})).wallCandidates[0].candidate;assert.notEqual(q.scheduleSHA256,q2.scheduleSHA256);assert.equal(q2.sourceRevision,rev+1);await assert.rejects(()=>buildMultiSurfaceDesignReference({...p,wallDesigns:[{...map,objectId:'WALL2'}]}),/identity/);
+  console.log('WALL_WHOLE_BUILDING',JSON.stringify({storeys,axis,freeDofs:r.stability.stabilityReviews[0].stability.execution.freeDofs,quantity:q.quantities,independentMassKg:mass,oldMaxShear:Math.max(...q.demandRows.map(v=>Math.abs(v.Nuv))),newMaxShear:Math.max(...q2.demandRows.map(v=>Math.abs(v.Nuv))),oldRevision:rev,newRevision:rev+1}));
+ }
+});
+
+import './multi-surface-native-bars.test.mjs';
