@@ -49,6 +49,13 @@ function render(doc, report) {
     })));
     changes.append(el('p','仅按已登记的前后版任务依赖追踪影响；摘要相同不代表未重算、无影响或可直接复用。'));
     changes.append(el('p','本版要求修改 '+previous.changeRequestCount+' → '+current.changeRequestCount+' 条，历史意见 '+previous.staleReviewCount+' → '+current.staleReviewCount+' 条。历史意见不自动计为已解决。'));
+    const reviewLabels={'added':'新增记录','removed':'移除记录','record-changed':'记录内容变化','status-changed':'成果版本状态变化'};
+    const describeReview = r => r ? [r.taskId,r.role,r.reviewer,r.decision==='accepted'?'记录接受':'要求修改',
+      r.status==='current-record'?'对应本版成果':'历史成果',r.date,'成果 SHA-256 '+r.resultSHA256,r.note].join(' · ') : '无记录';
+    const reviewDifferences=group('逐条校审记录差异',difference.reviewChanges.map(row=>
+      reviewLabels[row.change]+' · '+row.id+'　原：'+describeReview(row.previous)+'　现：'+describeReview(row.current)));
+    reviewDifferences.open=difference.reviewChanges.length>0 && difference.reviewChanges.length<=8;
+    changes.append(reviewDifferences,el('p','移除、编辑或新增接受记录均不证明旧问题已经关闭；记录人身份及正式签审未经验证。'));
     fragment.append(changes);
   }
   fragment.append(el('h3','各专业还需处理什么'),
