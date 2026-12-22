@@ -181,3 +181,39 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
  });
 }
 
+// Native cross-pair door and window, with isolated source width revision.
+for(const [level,depth,width,nextWidth] of [[0,4,.8,1.4],[1,5,1.4,.8]]){
+ test(`native mixed cross-pair openings and revision on floor ${level}`,async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-cross-openings-'));
+  try{
+   const generate=(dir,w)=>{const r=spawnSync('python',['scripts/project-acceptance/make_reviewed_floor_finish_fixture.py',dir,String(depth),String(depth),`--cross-pair=${level}`,`--cross-opening-width=${w}`],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const read=n=>fs.readFileSync(path.join(dir,n),'utf8');return {project:read('project.json'),admission:read('admission.json'),inputs:JSON.parse(read('inputs.json')).map(([s,r])=>({sourceBytes:fs.readFileSync(path.join(dir,s)),reportText:read(r)}))};};
+   const before=generate(path.join(root,'before'),width),after=generate(path.join(root,'after'),nextWidth),originalHashes=await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes)));
+   const prefix=`F${level}-`,host=prefix+'CROSS-0',ids=[host+'-DOOR',host+'-WINDOW'];
+   const optionsFor=async model=>{const sha=await hashJSON(model),pairs=[];for(const p of [prefix,prefix+'B-']){const rooms=[];for(let j=0;j<2;j++){
+    const o={expectedProjectSHA256:sha,expectedRevision:model.revision,spaceId:p+'R'+j,selectionSource:source},b=await review(model,o);
+    rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:model.bim.authoring.openings.filter(x=>x.wallId===s.wallId).map(x=>({openingId:x.id,depthM:{start:.1,end:.1,head:.1,sill:x.kind==='window'?.1:0},source}))})))});
+   }pairs.push({openingId:p+'SHARED-D',rooms});}return {expectedProjectSHA256:sha,expectedRevision:model.revision,pairs};};
+   const first=await deliverReviewedFloors(before.project,before.admission,await sha256(before.admission),before.inputs),oldOptions=await optionsFor(first.model);
+   const old=await deliverReviewedFloorFinishes(before.project,before.admission,await sha256(before.admission),before.inputs,oldOptions);
+   const p=first.files.find(f=>f.name==='model.json').content,map=first.files.find(f=>f.name==='source-map.json').content,decision=JSON.parse(after.admission);
+   Object.assign(decision,{projectSHA256:await sha256(p),projectRevision:first.model.revision,revisionOfSourceMapSHA256:await sha256(map)});
+   const idx=decision.floors.map((f,i)=>f.levelId===first.model.levels[level].id?i:-1).filter(i=>i>=0);decision.floors=idx.map(i=>decision.floors[i]);
+   const a=J(decision),ah=await sha256(a),inputs=idx.map(i=>after.inputs[i]),revised=await deliverReviewedFloors(p,a,ah,inputs,map),options=await optionsFor(revised.model),run=(o=options)=>deliverReviewedFloorFinishes(p,a,ah,inputs,o,map),out=await run();
+   for(const [x,w,m] of [[old,width,first.manifest],[out,nextWidth,revised.manifest]]){
+    for(const id of ids){const b=m.mapping.find(v=>v.objectId===id);assert.equal(b.hostId,host);assert.deepEqual(new Set(b.reviewBindings.map(v=>v.roomId)),new Set([prefix+'R0',prefix+'B-R0']));}
+    const coverage=x.result.crossPairOpeningCoverage;assert.deepEqual(coverage.map(v=>v.openingId).sort(),ids);assert.ok(coverage.every(v=>v.coverageComplete&&v.stats.every(s=>s.unassignedM2<1e-7&&s.overlapM2<1e-7)));
+    const lines=x.result.lines.filter(l=>l.wallId===host),sum=role=>lines.filter(l=>l.role===role).reduce((n,l)=>n+l.areaM2,0);
+    near(sum('reveal'),.2*(4.2+1.2)+.4*(1.1+w));near(sum('wall'),2*(4*2.5-1.2*2.1-w*1.1-(4-1.2)*.1));
+    const links=x.links.filter(l=>l.wallId===host);assert.equal(links.length,6);assert.ok(links.every(l=>l.openingId===null&&ids.every(id=>l.openingIds.includes(id)&&l.sourceObjectIds.includes(id))));
+    for(const f of x.receipt.files)assert.equal(await sha256(x.files.find(v=>v.name===f.name).content),f.sha256);
+    assert.deepEqual(importBIMIFC(x.files.find(f=>f.name==='model.ifc').content).project,x.model);
+   }
+   near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-10*(nextWidth-width));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
+   const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;assert.equal((await run(missing)).result.selectedScopeTotal,null);
+   const absent=structuredClone(options);absent.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails.pop();await assert.rejects(run(absent));await assert.rejects(run(oldOptions),/Stale replayed model/);
+   const one=JSON.parse(before.admission);const room=one.floors.find(f=>f.room.id===prefix+'B-R0');room.openings=room.openings.filter(o=>o.id!==ids[1]);const oneText=J(one),oneHash=await sha256(oneText),oneModel=await deliverReviewedFloors(before.project,oneText,oneHash,before.inputs);await assert.rejects(deliverReviewedFloorFinishes(before.project,oneText,oneHash,before.inputs,await optionsFor(oneModel.model)),/Additional opening requires/);
+   assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);
+   console.log(JSON.stringify({level,depth,width,nextWidth,before:old.result.selectedScopeTotal,after:out.result.selectedScopeTotal,delta:out.result.selectedScopeTotal-old.result.selectedScopeTotal,rows:out.links.length,coverage:out.result.crossPairOpeningCoverage.length}));
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+ });
+}
