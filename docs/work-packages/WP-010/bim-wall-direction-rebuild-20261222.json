@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "59bb499303f3ca53e5d5b8d0346bbd00cc884e12",
+  "claim": 7942454383,
+  "implementation": "Independent reimplementation; previous unsubmitted patch bytes unavailable.",
+  "localRuntime": "Node.js v22.16.0",
+  "sourceArchive": {
+    "id": 17521615145,
+    "sourceCommit": "31e8e8654c6ba0d8bdf18d47fe2e158931d8fe75",
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "originalProductionBlob": "938d15f3f48aaf60f9348f878b366de259fb8431",
+    "patchedProductionBlob": "b8bdf5f9b0f33a22fbdb0d7fa95f4f74e578ac95"
+  },
+  "localMethod": "Actual coupled solver from checksummed prior distribution, reconstructed existing boundWallsFixture dependencies and executed exact appended tests. Not a complete current checkout.",
+  "reproduce": "node --test --test-name-pattern='BIM wall reversed' tests/structural/wall-plate-frame.test.mjs",
+  "before": {
+    "passed": 0,
+    "failed": 2,
+    "error": "Wall midplane or dimensions differ from current BIM; offsets not supported"
+  },
+  "after": {
+    "passed": 2,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "axis": "+X",
+      "freeDofs": 128,
+      "netWallAreaM2": 5.5,
+      "verticalReactionN": 10999.999999999434,
+      "maxResidual": 2.582527398229617e-14
+    },
+    {
+      "axis": "+Y",
+      "freeDofs": 128,
+      "netWallAreaM2": 5.5,
+      "verticalReactionN": 11000.000000001028,
+      "maxResidual": 4.685060420425243e-14
+    }
+  ],
+  "independentReference": {
+    "verticalReactionN": 11000,
+    "derivation": "4000 N explicit frame nodal loads + 1000 Pa x (4+3) m² slab pressure",
+    "netWallAreaM2": 5.5,
+    "derivationArea": "2 m x 3 m minus 0.5 m x 1 m opening"
+  },
+  "checks": [
+    "asymmetric opening offset 0.5m forward and 1m reverse",
+    "identical frame, surface and footing results for each orientation pair",
+    "stale source rejected",
+    "wrong opening location rejected",
+    "input unchanged",
+    "no approval or inferred physical connection"
+  ],
+  "limitations": [
+    "Same synthetic fixture family, two wall axes, not independent building typologies",
+    "Only axis-aligned homogeneous authored walls with canonical positive analysis axis and aligned interior openings",
+    "No complete current-main dependency comparison, full local regression or planning gates",
+    "No real project, workbench integration or formal approval"
+  ],
+  "engineeringApproved": false
+}
