@@ -28,6 +28,29 @@ for(const cfg of [{id:'synthetic-2-storey',floorCount:2,width:28,depth:18},{id:'
  w.tasks[0].projectKey=buildingProjectKey(w.project);const after=await issue(3);assert.equal(get(after.review,'room-schedule').status,'calculated');assert.equal(get(after.review,'dependent-pump').status,'calculated');assert.equal(get(after.review,'missing-pump').status,'blocked');assert.equal(get(after.review,'independent-pump').resultSHA256,get(before.review,'independent-pump').resultSHA256);assert.equal(after.review.staleReviewCount,2);assert.equal(after.review.changeRequestCount,0);
  const getRoom=packet=>packet.report.tasks.find(t=>t.id==='room-schedule').result.results.rooms.find(r=>r.id===selected.id);const oldRoom=getRoom(before.packet),newRoom=getRoom(after.packet);const expectedOld=level.height-level.slabThickness,expectedNew=level.height-level.slabThickness+.1;assert.ok(Math.abs(oldRoom.modelStructuralClearHeightM-expectedOld)<1e-9);assert.ok(Math.abs(newRoom.modelStructuralClearHeightM-expectedNew)<1e-9);assert.equal(newRoom.occupants,null);assert.equal(newRoom.areaM2,oldRoom.areaM2);
  const comparison=compareDeliveryReviews(before.review,after.review);assert.deepEqual(comparison.dependencyImpacts,[{taskId:'dependent-pump',upstreamChangedIds:['room-schedule'],digestUnchanged:false}]);assert.ok(comparison.changed.includes('room-schedule'));assert.ok(comparison.changed.includes('dependent-pump'));assert.notEqual(get(after.review,'dependent-pump').resultSHA256,get(before.review,'dependent-pump').resultSHA256);assert.deepEqual(get(after.packet.report,'dependent-pump').result,get(before.packet.report,'dependent-pump').result);assert.equal(get(after.review,'dependent-pump').prerequisiteEvidence,'verified');assert.ok(comparison.unchanged.includes('independent-pump'));assert.throws(()=>compareDeliveryReviews(after.review,before.review),/顺序/);await assert.rejects(reviewProductionDelivery(after.packet.bytes,{expectedProjectId:'foreign'}),/指定工程/);assert.equal(after.review.readyForConstruction,false);
+ const reviewDelta=comparison.reviewChanges;
+ assert.deepEqual(reviewDelta.map(r=>[r.id,r.change,r.previous.status,r.current.status]),[
+  ['synthetic-check','status-changed','current-record','stale-record'],
+  ['synthetic-prerequisite-check','status-changed','current-record','stale-record']]);
+ assert.equal(reviewDelta[0].previous.resultSHA256,a.resultSHA256);
+ assert.equal(reviewDelta[0].current.resultSHA256,a.resultSHA256);
+ assert.equal(reviewDelta[0].current.professionalSignoff,false);
+ // A new review is a separate record, not a resolution of an older request.
+ w.reviews.push({id:'fresh-check',taskId:schedule.id,role:'checker',reviewer:'Synthetic test witness',date:createdAt,decision:'accepted',resultSHA256:get(after.packet.report,'room-schedule').resultSHA256,note:'Checked new dimensions'});
+ w.reviews.find(r=>r.id==='synthetic-check').note='Edited historical note';
+ w.reviews=w.reviews.filter(r=>r.id!=='synthetic-prerequisite-check');
+ const amended=await issue(4), amendments=compareDeliveryReviews(after.review,amended.review);
+ assert.deepEqual(amendments.changed,[]);
+ assert.deepEqual(amendments.reviewChanges.map(r=>[r.id,r.change]),[
+  ['fresh-check','added'],['synthetic-check','record-changed'],['synthetic-prerequisite-check','removed']]);
+ assert.equal(amendments.reviewChanges[0].current.identityVerified,false);
+ assert.equal(amendments.reviewChanges[1].previous.note,'Confirm changed slab thickness');
+ assert.equal(amendments.reviewChanges[1].current.note,'Edited historical note');
+ assert.equal(amendments.reviewChanges[2].current,null);
+ assert.equal(amended.review.readyForConstruction,false);
+ assert.equal(before.review.reviews[0].note,'Confirm changed slab thickness');
+ assert.throws(()=>{amended.review.reviews[0].note='overwrite';},TypeError);
+
  // Change the actual prerequisite evidence and repair only the outer file digests.
  // The receiver must reject this cross-task inconsistency before accepting a task digest.
  const files=structuredClone(after.packet.files),manifest=structuredClone(after.packet.manifest);
