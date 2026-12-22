@@ -7,7 +7,7 @@ import {sha256,utf8} from '../../dist/core/production-data.js';
 const options={createdAt:'2026-12-22T06:00:00.000Z'};
 for(const [use,floors,width,depth] of [['office',2,28,18],['retail',4,36,24]]){
  test('selective reviewed task rebind and actual recomputation: '+use,async()=>{
-  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='synthetic-'+use;
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='synthetic-'+use;p.revision=2;
   const initial=normalizeBuildingProject(p),w=createDesignProduction({project:initial}),level=initial.levels[0],space=initial.spaces.find(s=>s.levelId===level.id&&s.kind==='office');
   const schedule=id=>{const t=createProductionTask('architecture.schedules',{taskId:id,project:initial,example:true});t.spaceIds=[space.id];return t;};
   const a=schedule('a'),b=schedule('b'),pump=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),dependent=createProductionTask('plumbing.pump-input-power',{taskId:'dependent',example:true}),missing=createProductionTask('plumbing.pump-input-power',{taskId:'missing',example:false});dependent.dependsOn=['b'];w.tasks=[a,b,pump,dependent,missing];
@@ -18,10 +18,71 @@ for(const [use,floors,width,depth] of [['office',2,28,18],['retail',4,36,24]]){
   for(const ids of [['pump'],['absent'],['a','a']]){await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel,taskIds:ids}),/任务/);assert.deepEqual(c.session(),before);}
   const invalid=structuredClone(before);invalid.workspace.tasks[0].spaceIds=['missing-space'];c.restore(invalid);const unchanged=c.session();await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel,taskIds:['a']}),/引用无效/);assert.deepEqual(c.session(),unchanged);c.restore(before);
   const foreign=normalizeBuildingProject({...model,id:'foreign-'+use}),otherRaw=JSON.stringify(foreign);await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>({...record,project:foreign,sha256:await sha256(otherRaw),bytes:utf8.encode(otherRaw).length}),taskIds:['a']}),/项目标识变化/);assert.deepEqual(c.session(),before);
+  // Bulk rebind must enforce the same identity/version boundary as single-task rebind.
+  const savedRecord=async project=>{const raw=JSON.stringify(project);return {...record,project,sha256:await sha256(raw),bytes:utf8.encode(raw).length};};
+  const conflicting=normalizeBuildingProject({...model,revision:initial.revision});
+  const older=normalizeBuildingProject({...initial,revision:initial.revision-1});
+  const retainedReport=(await c.run(options)).report;assert.equal(get(retainedReport,'a').status,'calculated');assert.equal(c.state().canExport,true);
+  for(const ids of [null,['a']])for(const [candidate,pattern] of [[foreign,/项目标识变化/],[older,/模型修订已过期/],[conflicting,/同一模型修订内容冲突/]]){
+   const receipt=await savedRecord(candidate);const prior=c.state();await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>receipt,taskIds:ids}),pattern);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,prior.report);assert.deepEqual(c.state().report,retainedReport);assert.equal(c.state().canExport,true);
+  }
   let reads=0;await assert.rejects(rebindCurrentProductionModel(c,{readSelection,loadProjectModel:async()=>++reads===1?record:{...record,revision:3},taskIds:['a']}),/保存版本已变化/);assert.deepEqual(c.session(),before);
   const result=await rebindCurrentProductionModel(c,{readSelection,loadProjectModel,taskIds:['a']});assert.equal(result.discarded,false);const after=c.session();assert.equal(after.workspace.tasks[0].projectKey,buildingProjectKey(model));assert.equal(after.workspace.tasks[0].basis.status,'provisional');assert.deepEqual(after.workspace.tasks.slice(1),before.workspace.tasks.slice(1));assert.deepEqual(after.workspace.reviews,before.workspace.reviews);assert.equal(c.state().report,null);
   const restored=createProductionController();restored.restore(JSON.parse(JSON.stringify(after)));const report=(await restored.run(options)).report;
   assert.equal(get(report,'a').status,'calculated');assert.equal(get(report,'b').status,'stale');assert.equal(get(report,'dependent').status,'blocked');assert.equal(get(report,'missing').status,'blocked');assert.equal(get(report,'pump').resultSHA256,get(initialReport,'pump').resultSHA256);assert.equal(report.reviews[0].status,'stale-record');
   const room=get(report,'a').result.results.rooms.find(r=>r.id===space.id);assert.ok(Math.abs(room.modelStructuralClearHeightM-(level.height-level.slabThickness+.1))<1e-9);assert.equal(room.occupants,null);
+  // Rebinding the remaining tasks to the same verified BIM revision is permitted.
+  await rebindCurrentProductionModel(restored,{readSelection,loadProjectModel});const bulk=(await restored.run(options)).report;
+  assert.equal(get(bulk,'b').status,'calculated');assert.equal(get(bulk,'dependent').status,'calculated');assert.equal(get(bulk,'missing').status,'blocked');assert.equal(get(bulk,'pump').resultSHA256,get(initialReport,'pump').resultSHA256);
+
+ });
+}
+
+// A lost baseline must never be replaced by a different model with coincident object IDs.
+for (const [use,floors,width,depth] of [['single-storey',1,42,20],['three-storey',3,29,17]]) {
+ test(`${use}: missing original BIM does not authorize rebind of old task`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='origin-'+use;p.revision=2;
+  const initial=normalizeBuildingProject(p),space=initial.spaces[0];
+  const old=createProductionTask('architecture.schedules',{taskId:'old',project:initial,example:true});old.spaceIds=[space.id];
+  const independent=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true});
+  const foreign=normalizeBuildingProject({...initial,id:'other-'+use,revision:3}),raw=JSON.stringify(foreign),record={id:'doc-'+use,revision:4,project:foreign,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>record};
+  const c=createProductionController();const w=createDesignProduction();w.tasks=[old,independent];c.load(w);
+  const report=(await c.run(options)).report;assert.equal(report.tasks.find(t=>t.id==='old').status,'stale');assert.equal(report.tasks.find(t=>t.id==='pump').status,'calculated');
+  const before=c.session();
+  for(const taskIds of [null,['old']]){await assert.rejects(rebindCurrentProductionModel(c,{...args,taskIds}),/原模型|来源模型/);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,report);}
+  // First-time, unbound tasks are still permitted to attach the selected model.
+  const fresh=createDesignProduction();fresh.tasks=[{...old,projectKey:null},independent];c.load(fresh);
+  await rebindCurrentProductionModel(c,{...args,taskIds:['old']});const after=(await c.run(options)).report;
+  assert.equal(c.state().workspace.tasks[0].projectKey,buildingProjectKey(foreign));assert.equal(after.tasks.find(t=>t.id==='old').status,'calculated');assert.equal(after.tasks.find(t=>t.id==='pump').resultSHA256,report.tasks.find(t=>t.id==='pump').resultSHA256);
+ });
+ test(`${use}: invalid JSON editor blocks both rebind actions without mutation`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='edit-'+use;p.revision=2;const initial=normalizeBuildingProject(p);
+  const task=createProductionTask('architecture.schedules',{taskId:'old',project:initial,example:true});const c=createProductionController();const w=createDesignProduction({project:initial});w.tasks=[task];c.load(w);
+  c.setJSON('task:old:input','{',(v,x)=>v.tasks[0].input=x);assert.equal(c.state().invalidCount,1);const before=c.session(),state=c.state();
+  const next=normalizeBuildingProject({...initial,revision:3}),raw=JSON.stringify(next),record={id:'doc-'+use,revision:4,project:next,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  let reads=0;const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>{reads++;return record;}};
+  for(const taskIds of [null,['old']]){await assert.rejects(rebindCurrentProductionModel(c,{...args,taskIds}),/JSON/);assert.deepEqual(c.session(),before);assert.equal(c.state().generation,state.generation);}
+  assert.equal(reads,0);
+ });
+}
+
+// Replacing the model before rebind must not erase the original identity boundary.
+for(const [use,floors,width,depth] of [['storage',1,38,22],['residential',3,32,21]]){
+ test(`${use}: direct model attachment and file import preserve the original task lineage`,async()=>{
+  const {attachProductionProjectModel,replaceProductionProjectModel}=await import('../../dist/design-production-ui.js');
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id='lineage-'+use;p.revision=3;p.brief.use=use;
+  const initial=normalizeBuildingProject(p),space=initial.spaces[0],task=createProductionTask('architecture.schedules',{taskId:'schedule',project:initial,example:true});task.spaceIds=[space.id];
+  const pump=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),missing=createProductionTask('plumbing.pump-input-power',{taskId:'missing',example:false});
+  const w=createDesignProduction({project:initial});w.tasks=[task,pump,missing];const c=createProductionController();c.load(w);
+  const get=(r,id)=>r.tasks.find(t=>t.id===id),report=(await c.run(options)).report,before=c.session();assert.equal(get(report,'schedule').status,'calculated');
+  const next=structuredClone(initial);next.revision++;next.levels[0].slabThickness-=.05;const successor=normalizeBuildingProject(next);
+  const receipt=async project=>{const raw=JSON.stringify(project);return {id:'doc-'+use,revision:8,project,sha256:await sha256(raw),bytes:utf8.encode(raw).length};};
+  const cases=[[normalizeBuildingProject({...successor,id:'foreign-'+use}),/项目标识变化/],[normalizeBuildingProject({...initial,revision:2}),/模型修订已过期/],[normalizeBuildingProject({...successor,revision:3}),/同一模型修订内容冲突/]];
+  for(const [candidate,pattern] of cases){const record=await receipt(candidate);assert.throws(()=>attachProductionProjectModel(c.state().workspace,record),pattern);assert.throws(()=>replaceProductionProjectModel(c,candidate),pattern);assert.deepEqual(c.session(),before);assert.deepEqual(c.state().report,report);}
+  replaceProductionProjectModel(c,successor);const stale=(await c.run(options)).report;assert.equal(get(stale,'schedule').status,'stale');assert.equal(get(stale,'pump').resultSHA256,get(report,'pump').resultSHA256);assert.equal(get(stale,'missing').status,'blocked');
+  c.rebind(['schedule']);const updated=(await c.run(options)).report;assert.equal(get(updated,'schedule').status,'calculated');assert.equal(get(updated,'pump').resultSHA256,get(report,'pump').resultSHA256);assert.equal(get(updated,'missing').status,'blocked');
+  const room=get(updated,'schedule').result.results.rooms.find(r=>r.id===space.id);assert.ok(Math.abs(room.modelStructuralClearHeightM-(initial.levels[0].height-initial.levels[0].slabThickness+.05))<1e-9);
+  assert.equal(initial.revision,3);assert.equal(before.workspace.project.levels[0].slabThickness,initial.levels[0].slabThickness);
  });
 }
