@@ -71,31 +71,41 @@ export async function measureAuthoredSharedDoorFinishBudget(input,options){
 // Geometry/price receipt from already measured world-coordinate wall bands.
 // Reuse exactly the same joint checks for wall-only and combined room budgets.
 function reviewSharedDoorCoverage(input,openingId,rooms){
+  return reviewOpeningCoverage(input,openingId,rooms,false);
+}
+// Internal cross-pair coordination of already measured opposing wall faces.
+// No quantities are added by this receipt; the calling budget must gate coverage.
+export function reviewAuthoredCrossPairOpeningCoverage(input,openingId,rooms){
+  return reviewOpeningCoverage(input,openingId,rooms,true);
+}
+function reviewOpeningCoverage(input,openingId,rooms,crossPair){
   const tol=1e-7,close=(a,b)=>Math.abs(a-b)<tol;
   const p=normalizeBuildingProject(input),a=p.bim.authoring;
   const o=a.openings.find(x=>x.id===openingId),w=a.walls.find(x=>x.id===o?.wallId);
-  require(o?.kind==='door'&&w,'explicit shared door required');
+  require(w&&(o?.kind==='door'||crossPair&&o?.kind==='window'),'explicit shared door or supported cross-pair opening required');
   const dim=authoringOpeningDimensions(o,w,p),T=authoringWallDimensions(w,p).thickness;
   const {width:W,height:H,offset:S,sill}=dim;
-  require(sill===0&&T>0&&W>0&&H>0,'floor-level door required');
-  require(a.openings.filter(x=>x.wallId===w.id).length===1,'only one opening on shared host supported');
+  require((o.kind==='door'?sill===0:sill>0)&&T>0&&W>0&&H>0,'floor-level door or raised window required');
+  require(crossPair||a.openings.filter(x=>x.wallId===w.id).length===1,'only one opening on shared host supported');
   const shared=rooms[0].details.filter(d=>rooms[1].details.some(e=>e.wallId===d.wallId));
-  require(shared.length===1&&shared[0].wallId===w.id,'only one shared host supported');
+  require(crossPair?shared.some(d=>d.wallId===w.id):shared.length===1&&shared[0].wallId===w.id,'only one shared host supported');
   const l=p.levels.find(x=>x.id===w.levelId),b=p.buildings.find(x=>x.id===l.buildingId),f=authoringWallFrame(w,a);
   const origin=[b.x+f.a[0],b.y+f.a[1],l.elevation],u=[f.ux,f.uy,0],n=[-f.uy,f.ux,0],k=[0,0,1];
   const d3=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),vec=(s,t,z)=>origin.map((x,i)=>x+s*u[i]+t*n[i]+z*k[i]);
-  const planes={start:{s:S,z:0,L:H,vertical:true},end:{s:S+W,z:0,L:H,vertical:true},head:{s:S,z:H,L:W,vertical:false}};
-  const groups={start:[],end:[],head:[]},sides=new Set();
+  const planes={start:{s:S,z:sill,L:H,vertical:true},end:{s:S+W,z:sill,L:H,vertical:true},head:{s:S,z:sill+H,L:W,vertical:false},...(o.kind==='window'?{sill:{s:S,z:sill,L:W,vertical:false}}:{})};
+  const groups=Object.fromEntries(Object.keys(planes).map(edge=>[edge,[]])),sides=new Set();
   for(const r of rooms){
     require(r.levelId===w.levelId,'room on another level');
     const ds=r.details.filter(d=>d.wallId===w.id);require(ds.length===1,'one shared wall segment required');const d=ds[0];
     const left=d.side==='left';require((left||d.side==='right')&&!sides.has(d.side),'opposite wall sides required');sides.add(d.side);
     require(d.worldEndpoints.every(v=>close(d3(sub(v,origin),n),left?T/2:-T/2)),'wall side geometry mismatch');
     const patches=d.patches.filter(q=>q.role==='reveal'&&q.openingId===o.id);
-    require(patches.length===3&&new Set(patches.map(q=>q.edge)).size===3,'three explicit full reveal strips per side required');
+    const edgeCount=Object.keys(planes).length;
+    require(patches.length===edgeCount&&new Set(patches.map(q=>q.edge)).size===edgeCount,crossPair?'explicit full reveal strips per side required':'three explicit full reveal strips per side required');
+    if(crossPair){const deductions=d.openings.filter(x=>x.openingId===o.id);require(deductions.length===1&&close(deductions[0].areaM2,W*H),'cross-pair opening must have full face deduction');}
     for(const q of patches){
       const plane=planes[q.edge];require(plane&&q.vertices.length===4,'unsupported reveal plane');
-      const pts=q.vertices.map(v=>{const delta=sub(v,origin),s=d3(delta,u),t=d3(delta,n)+T/2,z=delta[2];require(close(plane.vertical?s:z,plane.vertical?plane.s:plane.z),'reveal off plane');return [t,plane.vertical?z:s-plane.s];});
+      const pts=q.vertices.map(v=>{const delta=sub(v,origin),s=d3(delta,u),t=d3(delta,n)+T/2,z=delta[2];require(close(plane.vertical?s:z,plane.vertical?plane.s:plane.z),'reveal off plane');return [t,plane.vertical?z-plane.z:s-plane.s];});
       const lo=Math.min(...pts.map(v=>v[0])),hi=Math.max(...pts.map(v=>v[0]));
       require(lo>=-tol&&hi<=T+tol&&hi-lo>tol&&close(left?hi:lo,left?T:0),'reveal depth or side invalid');
       const corners=new Set(pts.map(([x,y])=>{require((close(x,lo)||close(x,hi))&&(close(y,0)||close(y,plane.L)),'not full rectangular reveal strip');return `${close(x,lo)?0:1}:${close(y,0)?0:1}`;}));
@@ -120,7 +130,7 @@ function reviewSharedDoorCoverage(input,openingId,rooms){
   const coverageComplete=stats.every(s=>s.unassignedM2<tol&&s.overlapM2<tol);
   const selectedScopePriceComplete=rooms.every(r=>r.selectedRoomWallScopeTotal!==null);
   const selectedRoomSubtotal=rooms.reduce((s,r)=>s+r.knownSubtotal,0);
-  return {projectId:p.id,revision:p.revision,projectSHA256:rooms[0].projectSHA256,openingId:o.id,wallThicknessM:T,widthM:W,heightM:H,rooms,stats,rows,coverageComplete,selectedScopePriceComplete,selectedRoomSubtotal,coordinatedSelectedScopeTotal:coverageComplete&&selectedScopePriceComplete?selectedRoomSubtotal:null,currency:rooms[0].currency,engineeringApproved:false,readyForConstruction:false,wholeProjectBudget:null,scope:'Explicit selected wall finishes for two distinct rectangular rooms, one shared floor-level door; geometric coverage only, no frame allocation, other finishes, construction approval or whole-project budget.'};
+  return {projectId:p.id,revision:p.revision,projectSHA256:rooms[0].projectSHA256,openingId:o.id,wallThicknessM:T,widthM:W,heightM:H,rooms,stats,rows,coverageComplete,selectedScopePriceComplete,selectedRoomSubtotal,coordinatedSelectedScopeTotal:coverageComplete&&selectedScopePriceComplete?selectedRoomSubtotal:null,currency:rooms[0].currency,engineeringApproved:false,readyForConstruction:false,wholeProjectBudget:null,scope:crossPair?'One explicitly selected cross-pair door/window reveal, geometric coverage only; no frame or installed finish allocation or approval.':'Explicit selected wall finishes for two distinct rectangular rooms, one shared floor-level door; geometric coverage only, no frame allocation, other finishes, construction approval or whole-project budget.'};
 }
 
 
