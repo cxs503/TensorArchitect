@@ -2,7 +2,7 @@
 import {buildDynamicRoomJointService} from '../energy/room-dynamic-joint-service.js';
 import {neutralCoilDevices,selectNeutralCoilRemoval} from './room-moisture-coil-feedback.js';
 import {psychrometricState,saturationPressurePa} from './psychrometrics.js';
-import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,id,text,rows,finite,hashJSON,csv,sha256} from '../production-data.js';
 const exact=(x,keys,label)=>{plain(x,keys,label);if(keys.some(k=>!Object.hasOwn(x,k)))throw new TypeError(label+' missing fields');};
 const basis='independent-latent-removal-zero-net-sensible-no-latent-recovery';
 const ratio=(t,rh,p,source)=>psychrometricState({temperatureC:t,relativeHumidity:rh,pressurePa:p,sources:{temperatureC:source,relativeHumidity:source,pressurePa:source}}).humidityRatio;
@@ -151,7 +151,8 @@ export async function runPassiveDynamicRoomCoilSegments(period,segments,onSegmen
 /** Review persisted candidate results against the original bounded request.
  * Replay the production solver; never accept caller-provided continuation states.
  * A valid incomplete run remains incomplete. Not an engineering approval. */
-export async function verifyPassiveDynamicRoomCoilSegments(period,segments,stored,summary){
+export async function verifyPassiveDynamicRoomCoilSegments(period,segments,stored,summary,onVerifiedSegment=null){
+ if(onVerifiedSegment!==null&&typeof onVerifiedSegment!=='function')throw new TypeError('verified segment consumer required');
  checkJSON(summary);const expected=structuredClone(summary);
  if(!stored||!(typeof stored[Symbol.iterator]==='function'||typeof stored[Symbol.asyncIterator]==='function'))throw new TypeError('ordered stored segment iterable required');
  const iterator=typeof stored[Symbol.asyncIterator]==='function'?stored[Symbol.asyncIterator]():stored[Symbol.iterator]();
@@ -160,9 +161,33 @@ export async function verifyPassiveDynamicRoomCoilSegments(period,segments,store
    const entry=await iterator.next();if(entry.done)throw new RangeError('missing stored segment '+i);
    checkJSON(entry.value);
    if(await hashJSON(entry.value)!==await hashJSON(r))throw new RangeError('stored segment receipt differs '+i);
+   if(onVerifiedSegment)await onVerifiedSegment(r,i);
   });
   if(!(await iterator.next()).done)throw new RangeError('extra stored segment');
   if(await hashJSON(actual)!==await hashJSON(expected))throw new RangeError('stored run summary differs');
   return actual;
  }finally{if(typeof iterator.return==='function')await iterator.return();}
+}
+
+/** Stage editable, source-bound hourly tables from verified continuation receipts.
+ * The consumer must not publish staged files until the returned manifest exists.
+ * Partial but valid histories retain nulls and coverage; not a building approval. */
+export async function buildPassiveDynamicRoomCoilSegmentedDelivery(period,segments,stored,summary,onStagedFile){
+ if(typeof onStagedFile!=='function')throw new TypeError('staged file consumer required');
+ const files=[];
+ const verified=await verifyPassiveDynamicRoomCoilSegments(period,segments,stored,summary,async (r,i)=>{
+  const key=h=>h.zoneId+'|'+h.hourUTC,latent=new Map(r.coil.hourly.map(h=>[key(h),h]));
+  const stopped=new Map(r.coil.blocked.map(h=>[h.zoneId,h.reason]));
+  const fields=['spaceId','levelId','zoneId','hourUTC','heatingObjectId','coolingObjectId','endTemperatureC','heatingKWh','coolingKWh','numericallyUsable','heatingElectricKWh','coolingElectricKWh','jointElectricKWh'];
+  const a=r.receipt.association;
+  const content=csv([['projectSHA256','segmentInputSHA256','jointSHA256','coilSHA256',...fields,'moistureObjectId','endHumidityRatioKgKg','condensateKg','latentElectricKWh','combinedElectricKWh','moistureStatus'],...r.joint.hourly.map(h=>{
+   const m=latent.get(key(h)),s=h.jointElectricKWh,l=m?.coil.totalElectricKWh??null;
+   return [a.projectSHA256,a.inputSHA256,a.jointSHA256,a.coilSHA256,...fields.map(k=>h[k]),m?.objectId,m?.endHumidityRatio,m?.condensateKg,l,typeof s==='number'&&typeof l==='number'?s+l:null,m?'computed':stopped.get(h.zoneId)??'moisture-not-bound'];
+  })]);
+  const name='dynamic-coil-segment-'+String(i+1).padStart(4,'0')+'.csv',digest=await sha256(content);
+  const entry={name,sha256:digest,segmentIndex:i,startUTC:r.joint.period.start,endUTC:r.joint.period.end,association:a,rows:r.joint.hourly.length,coverage:r.coil.coverage,stateComplete:r.stateComplete,blocked:r.coil.blocked};
+  files.push(entry);
+  await onStagedFile({name,content,sha256:digest});
+ });
+ return {schema:'tensorarchitect.dynamic-room-coil-segmented-delivery/1',runSummary:verified,files,engineeringApproved:false,buildingEnergyVerified:false};
 }
