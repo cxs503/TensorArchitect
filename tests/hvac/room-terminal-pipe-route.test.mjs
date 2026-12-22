@@ -43,8 +43,8 @@ async function openingFixture({width=8,purpose='Synthetic gallery',occupants=6}=
   condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply},rooms};
 }
 
-async function fixture(){
- const x=await openingFixture(),p=x.project;
+async function fixture(options){
+ const x=await openingFixture(options),p=x.project;
  p.bim.systems.push({id:'PIPE',name:'Public test pipe',discipline:'plumbing'});
  for(const r of x.rooms){
   const level=p.levels.find(l=>r.spaceId===l.id+'-R'),L=level.id,b=p.buildings.find(b=>b.id===level.buildingId);
@@ -108,8 +108,8 @@ test('actual two-floor pipe chain and independent radiant water demand',async()=
 });
 
 import {buildRoomTerminalWaterDuty as waterDuty,verifyRoomTerminalWaterDuty as verifyWater} from '../../dist/core/hvac/room-terminal-water-duty.js';
-async function waterFixture(){
- const h=await fixture(),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
+async function waterFixture(options){
+ const h=await fixture(options),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
  for(const r of input.rooms){r.envelope.components[4].irradianceWM2=0;Object.assign(r.thermalTerminal,{kind:'radiant-heating',conditionId:'winter',outdoorC:0,water:{confirmed:true,source:S,supplyC:40,returnC:35,cpJKgK:4180,maximumMassFlowKgS:.08,lossW:100}});delete r.thermalTerminal.moistureCapacityKgS;}
  const duty=await buildRoomOpeningDelivery(input);
  for(const [i,r] of h.routes.entries()){r.role=i%2?'heating-return':'heating-supply';r.roomDependencySHA256=duty.rooms[Math.floor(i/2)].dependencySHA256;}
@@ -526,5 +526,31 @@ test('terminal condensate connection isolates project identity and downstream ro
   const unknown=structuredClone(geometry);unknown.bindings[0].confirmed=false;const blocked=await buildRoomTerminalCondensateDuty(unknown);assert.equal(blocked.rows[0].designFlowM3s,null);assert.deepEqual(blocked.rows[1],fresh.rows[1]);
   await verifyRoomTerminalCondensateDuty(geometry,fresh);assert.equal(JSON.stringify(x),original);
   console.log('condensate path revision',JSON.stringify({options,foreignAccepted:foreign.coverage.calculatedRooms,stale:stale.coverage.calculatedRooms,fresh:fresh.coverage.calculatedRooms,outletM3s:ledger.totalOutletM3s,residualM3s:ledger.globalDemandResidualM3s}));
+ }
+});
+
+// Public synthetic model copies retain object IDs deliberately; source review is project-specific.
+test('thermal routes and water duty reject foreign project evidence and isolate endpoint revisions',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  for(const heating of [false,true]){
+   const w=heating?await waterFixture(options):null,x=w?.routeInput??await fixture(options),a=await solve(x),original=JSON.stringify(x);
+   assert.equal(a.coverage.candidateRoutes,4);
+   const aw=heating?await waterDuty(w):null;
+   const refreshRooms=async raw=>{const o=raw.openingInput;o.project=normalizeBuildingProject(o.project);o.expectedProjectSHA256=await hashJSON(o.project);const d=await buildRoomOpeningDelivery(o);for(const r of raw.routes)r.roomDependencySHA256=d.rooms.find(v=>v.spaceId===r.spaceId).dependencySHA256;};
+   const refreshRoute=async(raw,r)=>{const p=raw.openingInput.project,L=raw.openingInput.rooms.find(v=>v.spaceId===r.spaceId).thermalTerminal.objectId;r.terminalContextSHA256=await context(p,L,'equipment');r.remoteContextSHA256=await context(p,r.remoteId,'equipment');for(const s of r.segments)s.contextSHA256=await context(p,s.objectId,'pipe');};
+   const copy=structuredClone(x);copy.openingInput.project.id+='-COPY';await refreshRooms(copy);
+   const foreign=await solve(copy);assert.equal(foreign.coverage.candidateRoutes,0,'foreign project accepted old thermal routes');await assert.rejects(verify(copy,a),/stale/);
+   for(const r of copy.routes)await refreshRoute(copy,r);
+   const fresh=await solve(copy);assert.equal(fresh.coverage.candidateRoutes,4);
+   if(heating){const wc={...structuredClone(w),routeInput:copy},blocked=await waterDuty(wc);assert.equal(blocked.coverage.calculatedPairs,0);assert.ok(blocked.rows.every(r=>r.issues.includes('stale-hydraulic-basis')));await assert.rejects(verifyWater(wc,aw),/stale/);}
+   const edit=structuredClone(x),ep=edit.openingInput.project.bim.elements.find(e=>e.id===edit.routes[0].remoteId);ep.geometry.height+=.05;await refreshRooms(edit);
+   const stale=await solve(edit);assert.equal(stale.coverage.candidateRoutes,2);assert.equal(stale.rows[0].issues[0],'stale-equipment-context');assert.deepEqual(stale.rows.slice(2),a.rows.slice(2));
+   for(const r of edit.routes.slice(0,2))await refreshRoute(edit,r);
+   const current=await solve(edit);assert.equal(current.coverage.candidateRoutes,4);assert.notEqual(await hashJSON(current.rows[0]),await hashJSON(a.rows[0]));assert.deepEqual(current.rows.slice(2),a.rows.slice(2));near(current.rows[0].lengthM,a.rows[0].lengthM);
+   let q=null,residual=null;
+   if(heating){const we={...structuredClone(w),routeInput:edit},old=await waterDuty(we);assert.equal(old.rows[0].issues[0],'stale-hydraulic-basis');assert.deepEqual(old.rows[1],aw.rows[1]);we.pairs[0].routePairSHA256=await hashJSON(current.rows.slice(0,2));const result=await waterDuty(we);assert.equal(result.coverage.candidatePairs,2);q=result.rows[0].flowM3S;const d=.036,v=q/(Math.PI*d*d/4),reference=2*(128*.001*1.5*q/(Math.PI*d**4)+2*1000*v*v/2)+1200;residual=result.rows[0].totalLossPa-reference;near(residual,0);await verifyWater(we,result);}
+   const missing=structuredClone(edit);missing.routes[0].confirmed=false;const blocked=await solve(missing);assert.equal(blocked.rows[0].status,'blocked');assert.deepEqual(blocked.rows.slice(1),current.rows.slice(1));await verify(edit,current);assert.equal(JSON.stringify(x),original);
+   console.log('thermal route project revision',JSON.stringify({options,heating,foreign:foreign.coverage.candidateRoutes,stale:stale.coverage.candidateRoutes,fresh:current.coverage.candidateRoutes,lengthM:current.rows[0].lengthM,flowM3S:q,pressureReferenceResidualPa:residual}));
+  }
  }
 });

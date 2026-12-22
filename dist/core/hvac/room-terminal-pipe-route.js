@@ -13,9 +13,9 @@ function ref(p,k,category){
  if(!live(p,e)||!l||!b||!s||e.category!==category||e.geometry.kind!==(category==='pipe'?'segment':'box'))throw new RangeError('missing or invalid live '+category+' '+k);
  return {e,l,b,s,origin:[b.x,b.y,l.elevation]};
 }
-/** Geometry context to be recorded by the source reviewer, not an approval. */
+/** V2: project-scoped geometry context recorded by the source reviewer, not an approval. */
 export async function thermalRouteObjectSHA256(p,k,category){
- const {e,l,b,s}=ref(p,k,category);return hashJSON({object:e,level:l,building:b,system:s,assignment:p.bim.assignments.find(a=>a.objectId===k)??null});
+ const {e,l,b,s}=ref(p,k,category);return hashJSON({schema:'tensorarchitect.thermal-route-object/2',projectId:id(p.id),object:e,level:l,building:b,system:s,assignment:p.bim.assignments.find(a=>a.objectId===k)??null});
 }
 async function route(p,r,raw){
  const base={spaceId:r.spaceId,role:raw.role,terminalId:r.thermalTerminal?.placement?.objectId??null,remoteId:raw.remoteId??null,roomDependencySHA256:r.dependencySHA256,status:'blocked',issues:[],segments:[],lengthM:null,verticalSpanM:null,terminalPort:null,remotePort:null,requiredWaterKgS:r.thermalTerminal?.water?.requiredMassFlowKgS??null};
@@ -51,7 +51,7 @@ async function route(p,r,raw){
   const terminalPort=port(a,segments[0],raw.terminalPort,'from'),remotePort=port(b,segments.at(-1),raw.remotePort,'to');
   const z=segments.flatMap(s=>[s.fromM[2],s.toM[2]]);
   const lengthM=segments.reduce((sum,s)=>sum+s.lengthM,0);
-  return {...base,source:text(raw.source,'route source'),pipeSystemId:raw.pipeSystemId,segments:segments.map(({geometry,...s})=>s),lengthM,verticalSpanM:Math.max(...z)-Math.min(...z),terminalPort,remotePort,status:issues.length?'requires-correction':'candidate-centerline-port-fit',issues};
+  return {...base,source:text(raw.source,'route source'),pipeSystemId:raw.pipeSystemId,terminalContextSHA256:raw.terminalContextSHA256,remoteContextSHA256:raw.remoteContextSHA256,segments:segments.map(({geometry,...s})=>s),lengthM,verticalSpanM:Math.max(...z)-Math.min(...z),terminalPort,remotePort,status:issues.length?'requires-correction':'candidate-centerline-port-fit',issues};
  }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;return fail(e.message);}
 }
 export async function buildRoomTerminalPipeRoute(raw){

@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-012 / REQ-016,032 / SCN-003,008; synthetic only",
+  "main": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "parent": "5c231bcb97fa632d3a3c3222e009df3706ecbcb3",
+  "sourceRecovery": {
+    "artifact": 17521615145,
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "publishChecksums": 10,
+    "crc": "outer/assets/source/vendor all pass",
+    "boundary": "partial current-source reconstruction; relevant base files checked by blob, not full current git worktree"
+  },
+  "testedBlobs": {
+    "dist/core/hvac/room-terminal-pipe-route.js": "955d0b9663d78f12e6cd8c3071b86ba65051f54e",
+    "tests/hvac/room-terminal-pipe-route.test.mjs": "592d5225ec2850142434293f079359d48d530eb3"
+  },
+  "existingCondensateBlob": "24724cc5e9b80de35429cfd9fe6c142ae411ac5c",
+  "before": {
+    "command": "node --test --test-name-pattern='thermal routes and water duty reject' tests/hvac/room-terminal-pipe-route.test.mjs",
+    "pass": 0,
+    "fail": 1,
+    "assertion": "foreign project accepted old thermal routes: 4 !== 0"
+  },
+  "after": {
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "node": "22.16.0",
+    "pass": 22,
+    "fail": 0,
+    "planningManifest": "npm run plan:check pass; prChecked=false",
+    "render": "npm run plan:render -- --check pass"
+  },
+  "cases": [
+    {
+      "purpose": "gallery",
+      "widthM": 8,
+      "occupants": 6,
+      "mode": "VRF",
+      "foreign": 0,
+      "afterEndpointChange": 2,
+      "reconfirmed": 4,
+      "lengthM": 1.5
+    },
+    {
+      "purpose": "gallery",
+      "widthM": 8,
+      "occupants": 6,
+      "mode": "radiant",
+      "foreign": 0,
+      "afterEndpointChange": 2,
+      "reconfirmed": 4,
+      "lengthM": 1.5,
+      "flowM3S": 0.000030502392344497606,
+      "pressureReferenceResidualPa": 0
+    },
+    {
+      "purpose": "workshop",
+      "widthM": 10,
+      "occupants": 4,
+      "mode": "VRF",
+      "foreign": 0,
+      "afterEndpointChange": 2,
+      "reconfirmed": 4,
+      "lengthM": 1.5
+    },
+    {
+      "purpose": "workshop",
+      "widthM": 10,
+      "occupants": 4,
+      "mode": "radiant",
+      "foreign": 0,
+      "afterEndpointChange": 2,
+      "reconfirmed": 4,
+      "lengthM": 1.5,
+      "flowM3S": 0.00004485645933014354,
+      "pressureReferenceResidualPa": 0
+    }
+  ],
+  "reference": "two circular pipes, D=0.036 m, L=1.5 m, mu=0.001 Pa s, rho=1000 kg/m3, K=2 each; analytic laminar pressure + explicitly specified 1200 Pa equipment loss; residual tolerance 1e-9 Pa",
+  "negativeCases": [
+    "foreign project even with refreshed room digest",
+    "stale hydraulic basis after route reconfirmation",
+    "endpoint height change +0.05 m",
+    "unconfirmed route",
+    "old complete receipt",
+    "unaffected second floor deep equal",
+    "original unchanged"
+  ],
+  "integration": "Existing thermalRouteObjectSHA256 signature retained, v2 digests require explicit source review; route rows carry endpoint digests for downstream hydraulic/clearance/penetration inventories. Reuse existing registered route test. Workbench must not treat model rebind as confirmation; responsible integration owner handles current baseline exact CI and UI.",
+  "limitations": [
+    "Same two-floor independent-pair topology; not shared plant or refrigerant hydraulic sizing",
+    "No workbench/browser/persistent actual project test, no construction or formal approval",
+    "No complete latest main local CI, no merge or deployment"
+  ]
+}
