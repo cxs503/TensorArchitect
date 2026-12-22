@@ -28,3 +28,46 @@ test('actual two-level source DXF to same native room, shared door, finish and b
  const dir=process.env.FLOOR_FINISH_OUT;if(dir){fs.mkdirSync(dir,{recursive:true});const cases=[];for(const [name,o,r] of [['normal',options,out],['missing',missing,m],['low',low,l]]){const dst=path.join(dir,name);fs.mkdirSync(dst,{recursive:true});for(const f of r.files)fs.writeFileSync(path.join(dst,f.name),f.content);cases.push({name,p:r.model,options:o,result:r.result});}fs.writeFileSync(path.join(dir,'cases.json'),J(cases));fs.writeFileSync(path.join(dir,'edited-model.ifc'),exportBIMIFC(edited));fs.writeFileSync(path.join(dir,'edited-model.json'),J(edited));}
  console.log(JSON.stringify({objects:out.receipt.admittedObjects,linkedRows:out.links.length,normal:out.result.selectedScopeTotal,missing:m.result.knownSubtotal,low:l.result.knownSubtotal,negativeCases:6}));
 });
+
+// Two independent synthetic size configurations; regenerate source DXFs in a separate
+// directory with identical source paths, not an edit of the original byte files.
+for(const [depths,level,newDepth] of [[[4,4],0,5],[[5,4.5],1,5.5]]){
+ test(`reviewed finish revision on floor ${level}, depth ${depths[level]} to ${newDepth}`,async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-finish-revision-'));
+  try{
+   const generate=(dir,d)=>{
+    const r=spawnSync('python',['scripts/project-acceptance/make_reviewed_floor_finish_fixture.py',dir,...d.map(String)],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);
+    const read=n=>fs.readFileSync(path.join(dir,n),'utf8');
+    return {project:read('project.json'),admission:read('admission.json'),inputs:JSON.parse(read('inputs.json')).map(([s,r])=>({sourceBytes:fs.readFileSync(path.join(dir,s)),reportText:read(r)}))};
+   };
+   const original=generate(path.join(root,'original'),depths),changedDepths=[...depths];changedDepths[level]=newDepth;
+   const changed=generate(path.join(root,'changed'),changedDepths),originalHash=await Promise.all(original.inputs.map(i=>sha256(i.sourceBytes)));
+   const first=await deliverReviewedFloors(original.project,original.admission,await sha256(original.admission),original.inputs),prefix=`F${level}-`,top=level?2.6:2.5;
+   const optionsFor=async model=>{
+    const digest=await hashJSON(model),rooms=[];
+    for(let j=0;j<2;j++){
+     const o={expectedProjectSHA256:digest,expectedRevision:model.revision,spaceId:prefix+'R'+j,selectionSource:source},b=await review(model,o);
+     rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(top,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId===prefix+'SHARED'?[{openingId:prefix+'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});
+    }
+    return {expectedProjectSHA256:digest,expectedRevision:model.revision,pairs:[{openingId:prefix+'SHARED-D',rooms}]};
+   };
+   const oldOptions=await optionsFor(first.model),old=await deliverReviewedFloorFinishes(original.project,original.admission,await sha256(original.admission),original.inputs,oldOptions);
+   const p=first.files.find(f=>f.name==='model.json').content,map=first.files.find(f=>f.name==='source-map.json').content,mapSHA=await sha256(map),decision=JSON.parse(changed.admission);
+   Object.assign(decision,{projectSHA256:await sha256(p),projectRevision:first.model.revision,revisionOfSourceMapSHA256:mapSHA});
+   decision.floors=decision.floors.filter(f=>f.room.id.startsWith(prefix));const a=J(decision),ah=await sha256(a),inputs=changed.inputs.slice(level*2,level*2+2);
+   const revised=await deliverReviewedFloors(p,a,ah,inputs,map),options=await optionsFor(revised.model),run=(o=options,m=map)=>deliverReviewedFloorFinishes(p,a,ah,inputs,o,m),out=await run();
+   assert.equal(out.receipt.revisionOfSourceMapSHA256,mapSHA);assert.equal(out.receipt.admittedObjects,10);assert.equal(out.model.revision,first.model.revision+1);
+   assert.deepEqual(out.model,revised.model);assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);
+   for(const collection of ['rooms','walls','openings','nodes'])assert.deepEqual(out.model.bim.authoring[collection].filter(v=>!v.id.startsWith(prefix)),first.model.bim.authoring[collection].filter(v=>!v.id.startsWith(prefix)));
+   const total=d=>{const perimeter=4*(4+d),sk=(perimeter-2*1.2)*.1,wall=perimeter*top-2*2.1*1.2-sk;return 8*d*(40+50)+wall*10+sk*20+.2*(4.2+1.2)*30;};
+   near(old.result.selectedScopeTotal,total(depths[level]));near(out.result.selectedScopeTotal,total(newDepth));near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,total(newDepth)-total(depths[level]));
+   assert.equal(out.result.wholeProjectBudget,null);assert.equal(out.receipt.engineeringApproved,false);assert.equal(out.receipt.persisted,false);
+   assert.deepEqual(out.result.selectedRooms,[prefix+'R0',prefix+'R1']);assert.ok(out.links.every(l=>l.spaceId.startsWith(prefix)));
+   for(const f of out.receipt.files)assert.equal(await sha256(out.files.find(x=>x.name===f.name).content),f.sha256);
+   const missing=structuredClone(options);missing.pairs[0].rooms[0].ceiling.rate=null;const partial=await run(missing);assert.equal(partial.result.selectedScopeTotal,null);near(partial.result.knownSubtotal,total(newDepth)-4*newDepth*50);
+   await assert.rejects(run(oldOptions),/Stale replayed model/);await assert.rejects(run(options,null),/previous receipt/);await assert.rejects(run(options,map+' '),/SHA256 mismatch/);
+   assert.deepEqual(await Promise.all(original.inputs.map(i=>sha256(i.sourceBytes))),originalHash);
+   console.log(JSON.stringify({level,oldDepth:depths[level],newDepth,before:old.result.selectedScopeTotal,after:out.result.selectedScopeTotal,missing:partial.result.knownSubtotal,linkedRows:out.links.length}));
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+ });
+}
