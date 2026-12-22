@@ -7,7 +7,7 @@ const categories=['duct','pipe','cabletray'];
 const validSource=v=>typeof v==='string'&&v.trim().length>0&&v.length<=2000&&!/[\x00-\x1f]/.test(v);
 const validAllowance=v=>Number.isFinite(v)&&v>=0;
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
-export function assessCrossService(project,allowances){
+export function assessCrossService(project,allowances,currentContexts=new Map()){
  const levels=new Map(project.levels.map(l=>[l.id,l])),buildings=new Map(project.buildings.map(b=>[b.id,b]));
  const elements=project.bim.elements.filter(e=>categories.includes(e.category)&&e.phase!=='demolished');
  const by=new Map(elements.map(e=>[e.id,e])),given=new Map();
@@ -26,7 +26,7 @@ export function assessCrossService(project,allowances){
   return {objectId:e.id,levelId:l.id,buildingId:b.id,category:e.category,systemId:e.systemId??null,
    allowanceStatus:!a?'missing':a.contextCurrent!==true?'stale':confirmed?'explicit':'invalid',
    radialAllowanceM:confirmed?a.radialAllowanceM:null,source:confirmed?a.source:null,
-   objectContextSHA256:a?.objectContextSHA256??null,
+   objectContextSHA256:a?.objectContextSHA256??null,currentObjectContextSHA256:currentContexts.get(e.id)??null,
    boundKind:outer?'outer-conservative':bare?'bare-conservative':'unavailable',
    minM:q?.lo??null,maxM:q?.hi??null,geometryReason};
  });
@@ -54,16 +54,19 @@ export async function buildCrossServiceCoordination(raw){
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
  if(!Array.isArray(raw.allowances)||raw.allowances.length>1800)throw new RangeError('invalid allowance records');
- const by=new Map(project.bim.elements.map(e=>[e.id,e])),records=[];
+ const by=new Map(project.bim.elements.map(e=>[e.id,e])),records=[],currentContexts=new Map();
+ for(const e of by.values()){
+  if(!categories.includes(e.category)||e.phase==='demolished')continue;
+  const l=project.levels.find(x=>x.id===e.levelId),b=project.buildings.find(x=>x.id===l.buildingId),s=project.bim.systems.find(x=>x.id===e.systemId)??null;
+  currentContexts.set(e.id,await hashJSON({object:e,level:l,building:b,system:s}));
+ }
  for(const a of raw.allowances){
   plain(a,['objectId','objectContextSHA256','radialAllowanceM','source'],'allowance');
   const e=by.get(a.objectId);
   if(!e||!categories.includes(e.category)||e.phase==='demolished')throw new RangeError('unknown service allowance');
-  const l=project.levels.find(x=>x.id===e.levelId),b=project.buildings.find(x=>x.id===l.buildingId),s=project.bim.systems.find(x=>x.id===e.systemId)??null;
-  const context=await hashJSON({object:e,level:l,building:b,system:s});
-  records.push({...a,contextCurrent:context===a.objectContextSHA256});
+  records.push({...a,contextCurrent:currentContexts.get(e.id)===a.objectContextSHA256});
  }
- return {schema:'tensorarchitect.cross-service-envelope/1',association:{projectSHA256,inputSHA256:await hashJSON(raw)},levelIds:project.levels.map(l=>l.id),...assessCrossService(project,records)};
+ return {schema:'tensorarchitect.cross-service-envelope/1',association:{projectSHA256,inputSHA256:await hashJSON(raw)},levelIds:project.levels.map(l=>l.id),...assessCrossService(project,records,currentContexts)};
 }
 export function crossServiceReviewFiles(receipt){
  const {objects,pairs,association,levelIds,coverage}=receipt;
@@ -94,6 +97,8 @@ export function crossServiceReviewFiles(receipt){
   files.push({name,mime:'application/dxf',content:exportProductionSheetDXF({primitives})});
   index.push({name,levelId:l,localObjectIds:local.map(o=>o.objectId),plottedObjectIds:known.map(o=>o.objectId),unplottedObjectIds:scope.filter(o=>!o.minM).map(o=>o.objectId),pairCount:related.length,candidateCount:candidates.length,unconfirmedAllowancePairs:related.filter(p=>!p.allowancesConfirmed).length});
  }
+ const objectCols=['objectId','levelId','buildingId','category','systemId','allowanceStatus','currentObjectContextSHA256','objectContextSHA256','radialAllowanceM','source','boundKind','geometryReason'];
+ files.push({name:'cross-service-objects.csv',mime:'text/csv',content:csv([['projectSHA256','inputSHA256',...objectCols],...objects.map(o=>[association.projectSHA256,association.inputSHA256,...objectCols.map(k=>safe(o[k]))])])});
  return {files,index,engineeringApproved:false,readyForConstruction:false};
 }
 export async function buildCrossServiceReviewFiles(raw,receipt){
