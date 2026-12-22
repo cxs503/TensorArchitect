@@ -4,6 +4,7 @@ import {solveMultiSurfaceCombinationStability} from '../structural/coupled-frame
 import {assembleMeshMindlinPlate} from '../structural/mesh-mindlin-plate.js';
 import {assembleRectangularWallMembrane} from '../structural/rectangular-wall-membrane.js';
 import {screenRcMultiSurfaceSlabSamples} from './rc-slab-bending-bar-schedule.js';
+import {screenRcMultiSurfaceWallSamples} from './rc-wall-membrane-bar-schedule.js';
 import {buildFootingBearingReference} from './footing-net-cut.js';
 import {replayRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
 import {checkJSON,plain,rows,id,unique,hashJSON} from '../production-data.js';
@@ -55,7 +56,7 @@ function surfaceReferences(e){
  });
 }
 export async function buildMultiSurfaceDesignReference(raw){
- checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','stabilityRequest','expectedStabilitySHA256','bearing','members','slabDesigns'],'multi-surface design reference');
+ checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','stabilityRequest','expectedStabilitySHA256','bearing','members','wallDesigns','slabDesigns'],'multi-surface design reference');
  if(p.format!=='tensorarchitect-multi-surface-design-reference'||p.schemaVersion!==1)fail('Unsupported design reference');
  const stability=await solveMultiSurfaceCombinationStability(p.stabilityRequest),stabilitySHA256=await hashJSON(stability);
  if(stabilitySHA256!==p.expectedStabilitySHA256)fail('Stale stability result');
@@ -112,7 +113,38 @@ export async function buildMultiSurfaceDesignReference(raw){
    if(e.surfaceRows.some(v=>v.type==='plate'&&['requires-correction','no-demonstrated-candidate','unstable-reference'].includes(v.slabCandidateStatus)))e.requiresCorrection=true;
   }
  }
- return {format:'tensorarchitect-multi-surface-design-reference-result',schemaVersion:1,inputSHA256:await hashJSON(p),...expected,stabilitySHA256,selectedBearingCases,caseReviews,stability,bearing,rc,...(slabCandidates===undefined?{}:{slabCandidates}),
+ let wallCandidates;
+ if(p.wallDesigns!==undefined){
+  const mappings=rows(p.wallDesigns,'explicit wall mappings',128),walls=c.results[0].request.model.walls;
+  unique(mappings.map(v=>id(v.surfaceId)),'wall surface IDs');unique(mappings.map(v=>id(v.objectId)),'wall object IDs');
+  wallCandidates=[];
+  for(const m of mappings){
+   plain(m,['surfaceId','objectId','design','candidates'],'wall mapping');
+   const matches=walls.filter(v=>v.id===m.surfaceId&&v.objectId===m.objectId);
+   if(matches.length!==1||walls.filter(v=>v.objectId===m.objectId).length!==1)fail('Wall host identity mismatch');
+   const wall=matches[0],mesh=assembleRectangularWallMembrane(wall.model),wallRows=[];
+   for(const e of caseReviews){
+    const hits=e.surfaceRows.filter(v=>v.surfaceId===m.surfaceId&&v.objectId===m.objectId&&v.type==='wall');
+    if(hits.length!==1||hits[0].caseModelSHA256!==e.caseModelSHA256)fail('Wall case identity mismatch');
+    for(const el of hits[0].elements){
+     const positionM=[0,1,2].map(i=>el.nodeIds.reduce((sum,n)=>sum+mesh.nodes.find(v=>v.id===n).position[i],0)/3);
+     wallRows.push({caseId:e.caseId,caseModelSHA256:e.caseModelSHA256,objectId:m.objectId,elementId:el.elementId,nodeIds:el.nodeIds,positionM,...el.membraneNPerM});
+    }
+   }
+   const actions={sourceModelSHA256:c.sourceModelSHA256,sourceRevision:c.sourceRevision,basisSHA256:combinationSHA256,caseReceipts:caseReviews.map(v=>({caseId:v.caseId,caseModelSHA256:v.caseModelSHA256})),wallRows};
+   const scheduleSHA256=await hashJSON(actions),mapping={...m,combinationSHA256,stabilitySHA256,scheduleSHA256};
+   if(stability.stabilityReviews.some(v=>!v.stability.stableAtReference)){wallCandidates.push({surfaceId:m.surfaceId,objectId:m.objectId,status:'unstable-reference',scheduleSHA256,candidate:null});continue;}
+   try{
+    const candidate=await screenRcMultiSurfaceWallSamples(mapping,actions,scheduleSHA256,wall.model);
+    wallCandidates.push({surfaceId:m.surfaceId,objectId:m.objectId,status:candidate.status,scheduleSHA256,candidate});
+   }catch(error){if(!(error instanceof RangeError||error instanceof TypeError))throw error;wallCandidates.push({surfaceId:m.surfaceId,objectId:m.objectId,status:'requires-correction',reason:error.message,scheduleSHA256,candidate:null});}
+  }
+  for(const e of caseReviews){
+   for(const row of e.surfaceRows.filter(v=>v.type==='wall'))row.wallCandidateStatus=wallCandidates.find(v=>v.surfaceId===row.surfaceId)?.status??'missing-explicit-wall-mapping';
+   if(e.surfaceRows.some(v=>v.type==='wall'&&['requires-correction','no-demonstrated-candidate','unstable-reference'].includes(v.wallCandidateStatus)))e.requiresCorrection=true;
+  }
+ }
+ return {format:'tensorarchitect-multi-surface-design-reference-result',schemaVersion:1,inputSHA256:await hashJSON(p),...expected,stabilitySHA256,selectedBearingCases,caseReviews,stability,bearing,rc,...(wallCandidates===undefined?{}:{wallCandidates}),...(slabCandidates===undefined?{}:{slabCandidates}),
   engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,quantityRelease:false,
   limitations:['Only explicitly selected characteristic bearing cases; unselected cases do not establish bearing coverage. No inferred geotechnical conditions or load combinations.','Surface rows are signed CST membrane resultants or Q4 center, Gauss and corner bending/shear samples (component ranges are sampled only) in solver-local axes, not spatial envelopes, complete shell actions, BIM reinforcement mappings or design checks. Surface design remains missing even when every mesh sample is recovered.','RC results are simultaneous first-order end-station equilibrium witnesses, not capacity or second-order design; unstable cases remain diagnostic only. No automatic reinforcement adoption or construction release.']};
 }
