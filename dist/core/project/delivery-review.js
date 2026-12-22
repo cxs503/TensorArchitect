@@ -1,0 +1,184 @@
+/** Read-only summary of a project-bound stage ZIP. Never execute an uploaded task or open its HTML. */
+import {receiveStageDelivery, STAGE_ARCHIVE_MAX_BYTES} from '../project-delivery/stage-receipt.js';
+import {readStageDeliveryJSON, readStageDeliveryMembers} from '../project-intake-archive.js';
+import {ENGINEERING_DISCIPLINES} from '../engineering-delivery.js';
+import {PRODUCTION_SCOPE_REQUIREMENTS, listProductionTools, normalizeDesignProduction} from '../design-production.js';
+import {canonicalJSON, hashJSON, validTime} from '../production-data.js';
+
+export {STAGE_ARCHIVE_MAX_BYTES};
+const completed = new Set(['calculated', 'imported', 'prepared']);
+const verified = new WeakSet();
+const equal = (a,b) => canonicalJSON(a) === canonicalJSON(b);
+function requireMatch(condition, message) {
+  if (!condition) throw new Error(message);
+}
+// Old ordinary books carried the input digest only. Preserve that distinction.
+export function verifyCalculationBookResult(html, expected) {
+  const fields = [...html.matchAll(/<p>(本次)?成果 SHA-256：([^<]*)<\/p>/g)];
+  if (!fields.length) return 'legacy-input-only';
+  requireMatch(/^[a-f0-9]{64}$/.test(expected) &&
+    new Set(fields.map(f => f[1] ?? '')).size === fields.length &&
+    fields.every(f => f[2] === expected), '计算书标注的成果摘要不符或重复。');
+  return 'matched-result-digest';
+}
+
+function immutable(value) {
+  if (value && typeof value === 'object') {
+    for (const item of Object.values(value)) immutable(item);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function nextAction(row) {
+  if (!row.required && !row.taskCount) return '本次未选该专业，按项目委托范围确认是否增补。';
+  if (row.staleCount) return '核对模型及对象版本，重新绑定失效任务并重算。';
+  if (row.correctionCount) return '修正计算或几何冲突，重算受影响的下游任务。';
+  if (row.blockedCount) return '补齐输入与前置任务，解除阻断后重算。';
+  if (row.changeRequestCount) return '逐条处理本版校审修改意见，再提交复核。';
+  if (row.waitingExternalCount) return '取得外部求解结果，核对输入版本后回导。';
+  if (row.staleReviewCount) return '将变更后的成果送交复核，历史意见只作追溯。';
+  if (row.missingParameterCount) return '补录缺失参数及来源，重算关联任务。';
+  if (row.missing.length) return '核对适用范围，优先补齐' + row.missing[0] + '。';
+  if (row.disabledCount) return '核对停用任务是否仍在本次委托范围内。';
+  if (row.provisionalCount) return '补齐暂定条件的来源和确认记录后重算。';
+  return '按项目要求逐项核对专项范围，另行完成专业校审和独立接收。';
+}
+
+function disciplineSummary({id,label}, tasks, workspace, report, tools) {
+  const required = workspace.requiredDisciplines.includes(id);
+  const scope = PRODUCTION_SCOPE_REQUIREMENTS.find(r => r.discipline === id);
+  const group = tasks.filter(t => t.discipline === id);
+  const count = status => group.filter(t => t.status === status).length;
+  const generated = group.filter(t => completed.has(t.status));
+  const missingIds = required ? scope.tools.filter(tool => !generated.some(t => t.toolId === tool)) : [];
+  const selected = report.coverage.find(c => c.id === id);
+  requireMatch(required === Boolean(selected) && (!required || (
+    selected.readyForConstruction === false && selected.taskCount === group.length &&
+    selected.calculatedCount === count('calculated') && equal(selected.missingConfiguredTools, missingIds)
+  )), label + '的专业范围与实际任务不符，请使用同版导出的交付包。');
+  const params = workspace.parameters.filter(p => p.discipline === id);
+  const provisional = params.filter(p => p.status === 'provisional');
+  const provisionalTasks = generated.filter(t => t.provisional);
+  const row = {
+    id, label, required, taskCount:group.length, generatedCount:generated.length,
+    drawingCount:group.reduce((n,t) => n + t.drawingCount, 0),
+    calculationBookCount:group.filter(t => t.calculationBook).length,
+    staleCount:count('stale'), blockedCount:count('blocked'), disabledCount:count('disabled'),
+    correctionCount:count('requires-correction'), waitingExternalCount:count('awaiting-external'),
+    staleReviewCount:group.reduce((n,t) => n + t.staleReviewCount, 0),
+    changeRequestCount:group.reduce((n,t) => n + t.changeRequestCount, 0),
+    missingParameterCount:params.filter(p => p.status === 'missing').length,
+    provisionalCount:provisional.length + provisionalTasks.length,
+    issues:report.issues.filter(i => i.discipline === id).map(issueText),
+    missing:missingIds.map(key => tools.get(key)?.name ?? key),
+    remainingScope:required ? [...scope.remaining] : [],
+  };
+  if (provisional.length) row.issues.push('参数待确认：' + provisional.map(p => p.label).join('、'));
+  if (provisionalTasks.length) row.issues.push('成果依据暂定：' + provisionalTasks.map(t => t.title).join('、'));
+  for (const t of group.filter(t => t.calculationBookResultBinding === 'legacy-input-only'))
+    row.issues.push(t.id + ' · 历史计算书仅绑定输入摘要，未核对书内成果摘要；需要时重新出具。');
+  if (row.staleReviewCount) row.issues.push(row.staleReviewCount + ' 条校审意见仅对应历史成果。');
+  return {...row, nextAction:nextAction(row)};
+}
+
+const issueText = issue => (issue.taskId ? issue.taskId + ' · ' : '') + issue.message;
+async function summarizeTasks(workspace, report, index, receipt, tools, members) {
+  const decoder = new TextDecoder('utf-8', {fatal:true});
+  const requests = new Map(workspace.tasks.map(t => [t.id,t]));
+  const outputs = new Map(report.tasks.map(t => [t.id,t]));
+  const entries = new Map(index.tasks.map(t => [t.id,t]));
+  const tasks = [];
+  for (const file of receipt.tasks) {
+    const {id, toolId, status, inputSHA256, resultSHA256} = file;
+    const request = requests.get(id), task = outputs.get(id), entry = entries.get(id);
+    const {discipline} = tools.get(toolId);
+    const generated = completed.has(status);
+    const linked = request.projectKey !== null || request.objectIds.length || request.spaceIds.length ||
+      request.bindings.some(b => b.source.kind === 'project');
+    const stale = request.enabled && linked && (!report.projectKey || request.projectKey !== report.projectKey);
+    const hasOutput = generated || status === 'requires-correction' || status === 'awaiting-external';
+    requireMatch(task.title === request.title && entry.title === request.title && task.discipline === discipline &&
+      hasOutput === Boolean(resultSHA256) && (hasOutput || ['blocked','disabled','stale'].includes(status)) &&
+      (status === 'disabled') === !request.enabled && (status === 'stale') === stale &&
+      entry.resultUse === (generated ? 'stage-result' : 'diagnostic-or-pending'), '任务状态、范围或版本不符：' + id);
+    const reviews = receipt.reviews.filter(r => r.taskId === id);
+    tasks.push({
+      id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
+      requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
+      calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
+      calculationBookResultBinding:file.calculationBook ? verifyCalculationBookResult(
+        decoder.decode(members.get(file.calculationBook.name)), resultSHA256) : null,
+      staleReviewCount:reviews.filter(r => r.status === 'stale-record').length,
+      changeRequestCount:reviews.filter(r => r.status === 'current-record' && r.decision === 'changes-requested').length,
+    });
+  }
+  return tasks;
+}
+
+/** expectedSHA256 is optional and must come from a separate channel to establish an archive match. */
+export async function reviewProductionDelivery(input, {expectedSHA256 = '', expectedProjectId = null} = {}) {
+  requireMatch(input instanceof Uint8Array && input.length >= 22 && input.length <= STAGE_ARCHIVE_MAX_BYTES,
+    '请选择不超过 128 MiB 的原始阶段交付 ZIP。');
+  // Both the existing receipt verifier and the summary must inspect exactly the same bytes.
+  const bytes = new Uint8Array(input);
+  const receipt = await receiveStageDelivery(bytes, {expectedSHA256});
+  requireMatch(expectedProjectId === null || expectedProjectId === receipt.project.id, '交付包不属于指定工程项目。');
+  const members = await readStageDeliveryMembers(bytes);
+  const read = path => readStageDeliveryJSON(members.get(path), path);
+  const workspace = normalizeDesignProduction(read('design-production.json'));
+  const manifest = read('manifest.json'), report = read('production-report.json'), index = read('delivery-index.json');
+  requireMatch(validTime(report.createdAt) === report.createdAt && manifest.createdAt === report.createdAt &&
+    index.createdAt === report.createdAt && workspace.revision === report.revision &&
+    await hashJSON(workspace) === receipt.production.workspaceSHA256, '生产记录、清单与冻结输入版本不符。');
+  requireMatch(equal(manifest.summary,report.summary) && report.summary.professionalSignoff === false &&
+    report.summary.readyForConstruction === false && index.cad.conversionPerformed === false, '阶段包出现不一致的签审或转换声明。');
+  requireMatch(equal(report.issues,index.issues) && equal(report.coverage,index.coverage) &&
+    report.coverage.length === workspace.requiredDisciplines.length, '专业范围或问题清单与报告不符。');
+  const tools = new Map(listProductionTools().map(t => [t.id,t]));
+  const tasks = await summarizeTasks(workspace,report,index,receipt,tools,members);
+  const disciplines = ENGINEERING_DISCIPLINES.map(d => disciplineSummary(d,tasks,workspace,report,tools));
+  const issues = report.issues.filter(i => !i.discipline).map(issueText);
+  if (!receipt.model?.included) issues.push('本包未交付来源模型，无法核对模型内容。');
+  for (const d of disciplines) for (const msg of d.issues) issues.push(d.label + ' · ' + msg);
+  const review = immutable({
+    format:'tensorarchitect-delivery-review', schemaVersion:1,
+    projectId:receipt.project.id, projectName:receipt.project.name, revision:receipt.production.revision,
+    productionSHA256:receipt.production.sha256, workspaceSHA256:receipt.production.workspaceSHA256,
+    modelSHA256:receipt.model?.sha256 ?? null, modelRevision:receipt.model?.revision ?? null,
+    modelDocumentId:receipt.model?.documentId ?? null, modelIncluded:receipt.model?.included ?? false,
+    archiveSHA256:receipt.archiveSHA256, verification:receipt.verification, createdAt:report.createdAt,
+    fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
+    calculationBookCount:tasks.filter(t => t.calculationBook).length,
+    staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
+    changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
+    tasks, disciplines, issues, engineeringApproved:false, regulatoryComplianceChecked:false,
+    professionalSignoff:false, independentAcceptance:false, readyForConstruction:false,
+  });
+  verified.add(review);
+  return review;
+}
+
+/** A changed export timestamp alone is not a design change. Include request digests for blocked tasks with null results. */
+export function compareDeliveryReviews(previous,current) {
+  requireMatch(verified.has(previous) && verified.has(current), '请先核验两份原始阶段交付 ZIP。');
+  requireMatch(previous.projectId === current.projectId, '不能比较不同工程项目的阶段包。');
+  requireMatch(previous.revision <= current.revision, '新版生产修订号早于基准版，请核对两包顺序。');
+  requireMatch(previous.revision !== current.revision || previous.productionSHA256 === current.productionSHA256 &&
+    previous.workspaceSHA256 === current.workspaceSHA256, '同一生产修订号对应不同输入，无法确认版本关系。');
+  const before = new Map(previous.tasks.map(t => [t.id,t]));
+  const after = new Map(current.tasks.map(t => [t.id,t]));
+  const added = [], changed = [], unchanged = [];
+  const removed = previous.tasks.filter(t => !after.has(t.id)).map(t => t.id);
+  for (const task of current.tasks) {
+    const old = before.get(task.id);
+    if (!old) added.push(task.id);
+    else if (['requestSHA256','inputSHA256','resultSHA256','status'].some(key => task[key] !== old[key])) changed.push(task.id);
+    else unchanged.push(task.id);
+  }
+  return {
+    projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
+    modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
+    added, removed, changed, unchanged,
+  };
+}

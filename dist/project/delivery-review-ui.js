@@ -1,0 +1,134 @@
+/** All user-supplied names and messages are rendered as text. No archive content is mounted. */
+import {readPlatformProjectContext} from '../core/platform-project.js';
+
+function render(doc, report) {
+  const {current, previous, difference} = report;
+  const el = (tag, text, css) => {
+    const node = doc.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (css) node.className = css;
+    return node;
+  };
+  const fragment = doc.createDocumentFragment();
+  const group = (title, values) => {
+    const details = el('details'), list = el('ul');
+    details.append(el('summary',title+' · '+values.length),list);
+    for (const item of values) list.append(el('li',item));
+    return details;
+  };
+  const heading = el('section',undefined,'review-head');
+  heading.append(el('h3',current.projectName+' · 生产修订 '+current.revision),
+    el('p',(current.modelIncluded?'模型修订 '+current.modelRevision:'未附来源模型')+'　/　要求修改 '+current.changeRequestCount+' 条　/　历史意见 '+current.staleReviewCount+' 条'));
+  const totals = el('div',undefined,'review-totals');
+  for (const [label,n] of [['任务',current.tasks.length],['生产图',current.drawingCount],['计算书',current.calculationBookCount],['包内文件',current.fileCount]]) {
+    const item = el('div'); item.append(el('strong',n),el('span',label)); totals.append(item);
+  }
+  heading.append(totals);
+  fragment.append(heading,el('p','仅核对阶段包的技术一致性。图纸数量不代表施工图深度，未据此判定规范合规、专业签审或施工放行。','review-warning'));
+  if (difference) {
+    const changes = el('section',undefined,'review-changes');
+    const model = !previous.modelIncluded && !current.modelIncluded ? '两包均无来源模型' :
+      difference.modelChanged ? '模型内容或交付范围有变化' : '模型内容相同';
+    changes.append(el('h3','任务对比 · R'+difference.fromRevision+' → R'+difference.toRevision),
+      el('p',model+'。按任务标识比较配置、输入、结果与执行状态，校审意见单列。'));
+    const before = new Map(previous.tasks.map(t=>[t.id,t])), after = new Map(current.tasks.map(t=>[t.id,t]));
+    for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','不变']]) {
+      const items = difference[key].map(id=>{
+        const a=before.get(id), b=after.get(id);
+        const reasons = key==='changed' ? [['requestSHA256','任务配置'],['inputSHA256','输入'],['resultSHA256','成果'],['status','执行状态']].filter(([prop])=>a[prop]!==b[prop]).map(([,name])=>name) : [];
+        return (b??a).title+' · '+id+(reasons.length?'　'+reasons.join('、')+'发生变化':'');
+      });
+      const details=group(label,items);
+      details.open = key!=='unchanged' && items.length>0 && items.length<=8;
+      changes.append(details);
+    }
+    changes.append(el('p','本版要求修改 '+previous.changeRequestCount+' → '+current.changeRequestCount+' 条，历史意见 '+previous.staleReviewCount+' → '+current.staleReviewCount+' 条。历史意见不自动计为已解决。'));
+    fragment.append(changes);
+  }
+  fragment.append(el('h3','各专业还需处理什么'),
+    el('p','按本次委托范围和任务统计。展开专业可核对依据、缺项和工具覆盖范围。'));
+  const rows = [...current.disciplines].sort((a,b)=>Number(b.required)-Number(a.required)||b.taskCount-a.taskCount);
+  for (const d of rows) {
+    const card=el('details',undefined,'review-trade'), summary=el('summary');
+    summary.append(el('strong', d.label+(d.required?'':' · 未选')),el('span','已有阶段结果 '+d.generatedCount+'/'+d.taskCount+'　图 '+d.drawingCount+'　计算书 '+d.calculationBookCount),
+      el('span',d.nextAction,'review-next'));
+    card.append(summary);
+    if (d.issues.length) card.append(group('问题与提示',d.issues));
+    if (d.missing.length) card.append(group('平台预设中尚无阶段结果的工具（按委托核实适用性）',d.missing));
+    if (d.remainingScope.length) card.append(group('仍需专项核对的范围',d.remainingScope));
+    const entries=current.tasks.filter(t=>t.discipline===d.id).map(t=>
+      t.title+' · '+t.id+'　'+(t.generated?'已有阶段结果':'待处理')+'　图 '+t.drawingCount+'　要求修改 '+t.changeRequestCount+'　历史意见 '+t.staleReviewCount);
+    if (entries.length) card.append(group('任务索引',entries));
+    else card.append(el('p','本包未包含此专业的任务。'));
+    fragment.append(card);
+  }
+  if (current.issues.length) fragment.append(group('全包问题与提示（含各专业）',current.issues));
+  fragment.append(group('文件核对记录',[current,previous].filter(Boolean).map(r=>
+    r.projectId+' · R'+r.revision+' · '+r.createdAt+' · ZIP SHA-256 '+r.archiveSHA256)));
+  return fragment;
+}
+
+export function mountDeliveryReview(doc,download) {
+  const get = key => doc.getElementById('review-'+key);
+  const current=get('current'), previous=get('previous'), digest=get('digest'), check=get('check'),
+    exported=get('exported'), save=get('report'), output=get('output'), status=get('status');
+  let epoch=0, report=null, generated=null, usingExport=false;
+  function actions(busy=false) {
+    check.disabled=busy||!current.files.length;
+    check.textContent=previous.files.length?'核查并比较两版':'核查交付包';
+    exported.disabled=busy; exported.hidden=!generated; save.disabled=!report;
+  }
+  function reset() {
+    epoch++; report=null; usingExport=false;
+    output.replaceChildren(); status.textContent=''; status.removeAttribute('data-error'); actions();
+  }
+  function clear() {
+    current.value=''; previous.value=''; digest.value=''; generated=null; reset();
+  }
+  current.addEventListener('change',reset); previous.addEventListener('change',reset); digest.addEventListener('input',reset);
+  doc.addEventListener('tensorarchitect:project-context',clear);
+  get('clear').addEventListener('click',clear);
+  async function inspect(useExport) {
+    const input=useExport?generated:current.files[0], base=previous.files[0], expectedSHA256=digest.value.trim();
+    reset(); if (!input) return;
+    const run=epoch; usingExport=useExport; actions(true);
+    try {
+      const context=readPlatformProjectContext();
+      const {reviewProductionDelivery,compareDeliveryReviews,STAGE_ARCHIVE_MAX_BYTES}=await import('../core/project/delivery-review.js');
+      if (run!==epoch) return;
+      async function read(file,label,sha='') {
+        if ((file.size??file.byteLength)>STAGE_ARCHIVE_MAX_BYTES) throw new Error(label+'超过 128 MiB。');
+        status.textContent='正在核对'+label+'中的项目、任务和文件…';
+        return reviewProductionDelivery(file instanceof Uint8Array?file:new Uint8Array(await file.arrayBuffer()),
+          {expectedProjectId:context.projectId,expectedSHA256:sha});
+      }
+      const now=await read(input,useExport?'刚生成的包':'本次交付包',expectedSHA256);
+      if (run!==epoch) return;
+      if (context.buildingDocumentId && now.modelDocumentId && now.modelDocumentId!==context.buildingDocumentId)
+        throw new Error('本次交付包的模型与当前所选模型不同，请核对项目和模型。');
+      const prior=base?await read(base,'基准包'):null;
+      if (run!==epoch) return;
+      const selected=readPlatformProjectContext();
+      if (context.projectId!==selected.projectId||context.buildingDocumentId!==selected.buildingDocumentId)
+        throw new Error('项目或模型已切换，请重新核查。');
+      const result={current:now,previous:prior,difference:prior?compareDeliveryReviews(prior,now):null};
+      output.replaceChildren(render(doc,result));
+      report=result;
+      status.textContent=(useExport?'刚生成的包':'本次交付包')+(expectedSHA256?'与提供的摘要一致。':'已核对包内一致性，未核对外部摘要。')+
+        (prior?'基准包已核对包内一致性。':'');
+    } catch(error) {
+      if (run!==epoch) return;
+      status.dataset.error='true'; status.textContent=error.message??String(error);
+    } finally { if (run===epoch) actions(); }
+  }
+  check.addEventListener('click',()=>inspect(false));
+  exported.addEventListener('click',()=>inspect(true));
+  save.addEventListener('click',()=>{
+    if (report) download('delivery-review-'+report.current.archiveSHA256.slice(0,12)+'.json',JSON.stringify(report,null,2));
+  });
+  reset();
+  return {
+    invalidateExport(){generated=null;if(usingExport)reset();else exported.hidden=true;},
+    setExport(bytes){generated=bytes;reset();},
+  };
+}
