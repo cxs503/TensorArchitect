@@ -1,0 +1,96 @@
+{
+  "format": "tensorarchitect-engineering-execution-record",
+  "date": "2026-12-23",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Public synthetic two-level BIM with an explicit selected subset; actual fresh combinations, RC end-equilibrium and conditional nominal hoop screen. Not a professional design or capacity check.",
+  "source": {
+    "pr": 624,
+    "previousHead": "2d6b73b85cd48ba5c732a2ea5f621e1d77ba66dd",
+    "testedHead": "1445c660deebbd833f81bc176e6c04b2fde2bb7a",
+    "observedMain": "27f6b3f89ec73327cc5c1f79fe7891ef9f633dea",
+    "archiveArtifactId": 17563100446,
+    "archiveSHA256": "37798ed96a3e260939fc3205b9819114ccb739ed8b7abc8c121436a349e5302f",
+    "productionBlob": "9e92f26252a275ae09678ccf0bd407a1dbc622e5",
+    "testBlob": "eac63a21b157a55aaf4795c8d8e7c1c22b7edb06",
+    "priorReferenceBlob": "44d04f567c82e3ad2406cf5849e9e84323a97efc",
+    "existingHoopEngineBlob": "03bab586312cba7d24ada4f3bc80c52f808400fb"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "targeted": {
+      "command": "node --test --test-name-pattern='BIM hoop reference' tests/structural/wall-plate-frame.test.mjs",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 3224.334262
+    },
+    "related": {
+      "command": "node --test --test-name-pattern='BIM (RC|hoop) reference|coupled RC hoop candidate' tests/structural/wall-plate-frame.test.mjs",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationMs": 7100.529881
+    },
+    "planning": {
+      "check": "passed",
+      "renderCheck": "passed",
+      "prChangedFilesChecked": false
+    }
+  },
+  "observed": {
+    "bimMemberInventory": 16,
+    "rcMappedMembers": 4,
+    "explicitHoopMembers": 2,
+    "simultaneousActionsPerSelectedMember": 4,
+    "ringCounts": [
+      11,
+      11
+    ],
+    "nominalMassKg": [
+      4.689962976093107,
+      4.689962976093107
+    ],
+    "missingSectionMappings": 12,
+    "missingHoopMappingsAmongRcMembers": 2,
+    "independentMassCheck": "Rounded-ring centreline length times circular steel area and supplied density times count, asserted with existing near tolerance 1e-8",
+    "revisedActionBindings": [
+      "c7611f69900b299b04c9e0fb01ec76508441610f22efb9730c980a25932a9456",
+      "3d1e0507271df6301a5f1fe15c57f997d4929542e99cd673e42150e6c4f91c97"
+    ]
+  },
+  "negativeCases": [
+    "Changed action CSV bytes rejected",
+    "Wrong section digest rejected",
+    "Old reference after window revision rejected",
+    "Empty hoop mapping emits no numerical candidate file",
+    "Missing slab loads block upstream and emit no numerical candidate file",
+    "No mapping is represented as null quantity, not zero",
+    "Input unchanged"
+  ],
+  "outputFiles": [
+    "hoop-reference.json",
+    "hoop-coverage.csv",
+    "hoop-candidates.csv (only when actual screening is performed)"
+  ],
+  "limitations": [
+    "Only explicitly supplied ideal truss parameters and nominal closed rounded rings; no code capacity, full cage, continuous resistance, concrete strut, longitudinal torsion, anchors or construction verification.",
+    "New adapter tested on a single BIM fixture family; the related inner hoop screen regression is not a second independent BIM adapter typology.",
+    "Restored exact prior successful CI source and vendor archive plus the matching changed code and test files. Full updated CI and current-main merge-base range not yet verified.",
+    "No real project, shared registry change, deployment or formal acceptance."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}
