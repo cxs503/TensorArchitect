@@ -2125,3 +2125,45 @@ for(const axis of ['+X','+Y'])test(`BIM wall reversed ${axis} with asymmetric op
  await rebindPlateFixture(bad);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(bad),/hosted opening/);
  console.log('Wall direction regression',JSON.stringify({axis,reactionN:reaction,netAreaM2:second.wallBindings[0].areaM2,maxResidual,execution:e}));
 });
+
+
+import {prepareBimWallModel} from '../../dist/core/structural/bim-wall-model-input.js';
+test('BIM wall preparation derives geometry and changed opening for the real coupled solve',async()=>{
+ const q=await boundWallsFixture(),a=q.project.bim.authoring,w=q.staticRequest.model.walls[0],v=w.model;
+ const input=()=>({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:w.objectId,subdivisionsU:v.subdivisionsU,subdivisionsV:v.subdivisionsV,EPa:v.EPa,nu:v.nu,sources:v.sources,nodes:v.nodes,openingSources:a.openings.map(o=>({objectId:o.id,source:src}))});
+ const original=structuredClone(q),first=await runBimBoundMultiSurfaceWalls(q),prepared=await prepareBimWallModel(input());
+ assert.deepEqual(q,original);assert.deepEqual(prepared.model,v);near(prepared.areaM2,5,1e-8);
+ w.model=prepared.model;await rebindPlateFixture(q);assert.deepEqual((await runBimBoundMultiSurfaceWalls(q)).result,first.result);
+ const old=input();a.openings[0].width=.5;await rebindPlateFixture(q);
+ await assert.rejects(()=>prepareBimWallModel({...old,project:q.project}),/Stale/);
+ await assert.rejects(()=>runBimBoundMultiSurfaceWalls(q),/hosted opening/);
+ const revised=await prepareBimWallModel(input());assert.notEqual(revised.modelSHA256,prepared.modelSHA256);near(revised.areaM2,5.5,1e-8);
+ w.model=revised.model;await rebindPlateFixture(q);const r=await runBimBoundMultiSurfaceWalls(q);
+ const reaction=r.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,11000,1e-8);assert.ok(residual<=1e-8);assert.notDeepEqual(r.result.surfaces,first.result.surfaces);
+ assert.equal(revised.physicalConnectionVerified,false);assert.equal(r.engineeringApproved,false);
+ await assert.rejects(()=>prepareBimWallModel({...input(),openingSources:[]}),/opening source/);
+ await assert.rejects(()=>prepareBimWallModel({...input(),nodes:[]}),/wall grid node/);
+ const off=structuredClone(q);off.project.bim.authoring.openings[0].width=.51;await rebindPlateFixture(off);
+ await assert.rejects(()=>prepareBimWallModel({...input(),project:off.project,expectedProjectSHA256:off.staticRequest.expectedSourceModelSHA256}),/off the explicit wall grid/);
+ console.log('Prepared wall coupled result',JSON.stringify({reaction,areaBefore:prepared.areaM2,areaAfter:revised.areaM2,residual,modelBefore:prepared.modelSHA256,modelAfter:revised.modelSHA256}));
+});
+test('BIM wall preparation feeds all walls on a resized reversed-axis fixed-base building',async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],scale=1.5,a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}
+ a.nodes[1].x=0;a.nodes[1].y=3;
+ for(const h of a.walls)[h.startNodeId,h.endNodeId]=[h.endNodeId,h.startNodeId];
+ a.openings[0].offset=.75;a.openings[0].width=1.5;
+ m.footings=[];q.footingSources=[];q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const areas=[];
+ for(const w of m.walls){const v=w.model,p=await prepareBimWallModel({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:w.objectId,subdivisionsU:v.subdivisionsU,subdivisionsV:v.subdivisionsV,EPa:v.EPa,nu:v.nu,sources:v.sources,nodes:v.nodes,openingSources:a.openings.filter(o=>o.wallId===w.objectId).map(o=>({objectId:o.id,source:src}))});
+  assert.equal(p.model.axis,'+Y');assert.equal(p.model.lengthM,3);areas.push(p.areaM2);w.model=p.model;for(const c of w.connections)c.frameNodeId=c.frameNodeId.replace(/1$/,'3');}
+ await rebindPlateFixture(q);const r=await runBimBoundMultiSurfaceWalls(q),reaction=r.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,19750,1e-8);assert.deepEqual(areas,[7.5,9]);assert.ok(residual<=1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.engineeringApproved,false);
+ console.log('Prepared resized walls coupled result',JSON.stringify({reaction,areas,residual}));
+});
