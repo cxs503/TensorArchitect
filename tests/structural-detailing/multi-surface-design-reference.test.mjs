@@ -199,3 +199,5 @@ test('different whole buildings drive signed CST wall tie candidates with isolat
   console.log('WALL_WHOLE_BUILDING',JSON.stringify({storeys,axis,freeDofs:r.stability.stabilityReviews[0].stability.execution.freeDofs,quantity:q.quantities,independentMassKg:mass,oldMaxShear:Math.max(...q.demandRows.map(v=>Math.abs(v.Nuv))),newMaxShear:Math.max(...q2.demandRows.map(v=>Math.abs(v.Nuv))),oldRevision:rev,newRevision:rev+1}));
  }
 });
+
+import './multi-surface-native-bars.test.mjs';
