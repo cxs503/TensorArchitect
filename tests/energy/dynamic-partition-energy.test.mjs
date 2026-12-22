@@ -37,3 +37,10 @@ test('44 independent rooms share electricity and PV once; missing/duplicate/stal
  const missingBase=structuredClone(x);missingBase.accounting.steps.splice(1,1);const b=await account(missingBase);assert.equal(b.summary.accountedHours,3);assert.equal(b.summary.completeTotals,null);assert.equal(b.hourly[1].gridImportKWh,null);near(b.hourly[1].deviceElectricKWh,r.hourly[1].deviceElectricKWh);
  const gap=structuredClone(x);gap.partitions[0].coilInput.devices[0].reheatEfficiency=null;const g=await account(gap);assert.equal(g.summary.accountedHours,0);assert.equal(g.summary.completeTotals,null);assert.ok(g.hourly.every(h=>h.knownDeviceElectricKWh>0));
  console.log(JSON.stringify({summary:r.summary,rows:r.hourly,balances:r.ledger.results.balances,missing:m.summary,gap:g.summary,reference:[0,1,2,3].map(reference)}));});
+
+test('segmented coil candidate storage rejects exact-byte and inventory defects',async()=>{
+ await import('../../scripts/thermal/dynamic-coil-storage-check.mjs');
+});
+test('segmented coil candidate persists and replays real multi-zone production outputs',async()=>{
+ await import('../../scripts/thermal/dynamic-coil-checkpoint.mjs');
+});
