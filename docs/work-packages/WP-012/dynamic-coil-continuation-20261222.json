@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-22",
+  "scope": "Independent public synthetic passive sensible thermal mass and moisture continuation; no project data or approval",
+  "base": "245821141817cb85767f48962d9362f6197bf610",
+  "priorHead": "ee4bc2aea11b0e31d94d6bc6727eb0adaf90d3f2",
+  "priorCI": {
+    "run": 50930994015,
+    "conclusion": "success",
+    "workbenchArtifact": 17494828767,
+    "archiveSHA256": "9025afcd93c5c069e85c799d71baeed1bc9c8be54c1ae9f306f38d31b6316d5e"
+  },
+  "originalBlobs": {
+    "dist/core/hvac/room-dynamic-weather-handoff.js": "51bf6683e8456217613943a6d2aea278cf8a725a",
+    "dist/core/energy/room-dynamic-joint-service.js": "e4416ef17b54f28df026b703569356a87e05fe21",
+    "dist/core/hvac/room-dynamic-moisture-service.js": "2e42d8ca7b2b9c645a2573f3d4c73879b44b825a",
+    "dist/core/building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80"
+  },
+  "testedBlobs": {
+    "dist/core/hvac/room-dynamic-moisture-service.js": "ed2f9c966dd715a441b2e56f96368d36befd1a32",
+    "scripts/thermal/dynamic-coil-checkpoint.mjs": "589c0e60c18d0fcc39c04e44e710ba46f2c82504"
+  },
+  "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+  "runtime": "Node v22.16.0",
+  "before": {
+    "exit": 1,
+    "error": "TypeError: service.resumeDynamicRoomCoilSegment is not a function"
+  },
+  "after": {
+    "exit": 0,
+    "wholeHours": 4,
+    "segmentsHours": [
+      2,
+      2
+    ],
+    "thermalNodes": 2,
+    "moistureRooms": 1,
+    "temperatureErrorK": 0,
+    "humidityRatioErrorKgKg": 0,
+    "electricErrorKWh": 4.440892098500626e-16,
+    "acceptedStepSeconds": 1800,
+    "sourceUnchanged": true,
+    "staticRevisionRejected": true,
+    "utcGapRejected": true,
+    "alteredCheckpointRejected": true,
+    "activeControlRejected": true,
+    "missingStatePreventsResume": true,
+    "differentRefinementRejected": true,
+    "differentRefinementProbe": {
+      "internalSensibleW": 2000,
+      "previousSeconds": 1800,
+      "nextSeconds": 900
+    }
+  },
+  "limitations": [
+    "Passive sensible controls only; active thermostat numerical warm-start not serialized.",
+    "Bounded previous replay required; not a trusted standalone checkpoint or automatic annual dispatcher.",
+    "Same static configuration and exact contiguous UTC; same accepted refinement step on complete sensible segments required.",
+    "State completeness is distinct from electricity completeness. No annual, actual building or cross-professional acceptance.",
+    "Standalone regression not root registered; new exact-head full CI required."
+  ]
+}
