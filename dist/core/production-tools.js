@@ -131,8 +131,12 @@ export async function runProductionTool(toolId,input){
  checkJSON(result,{maxBytes:64*1024*1024});return {...result,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }
 export function productionCalculationBook(toolId,input,result,{taskId,inputSHA256,resultSHA256,createdAt,dataFiles=null}){
- if(toolId==='structure.frame3d.combinations')return exportFrame3DCalculationHTML(input.model??input,input.model?input.options??{}:{});
- if(toolId.startsWith('energy.operational.'))return exportOperationalEnergyHTML(input);
+ if(toolId==='structure.frame3d.combinations'||toolId.startsWith('energy.operational.')){
+  const book=toolId==='structure.frame3d.combinations'?exportFrame3DCalculationHTML(input.model??input,input.model?input.options??{}:{}):exportOperationalEnergyHTML(input);
+  const identity='<p>任务 '+escapeHTML(taskId)+' · '+escapeHTML(createdAt)+'</p><p>输入 SHA-256：'+escapeHTML(inputSHA256)+'</p><p>成果 SHA-256：'+escapeHTML(resultSHA256)+'</p>';
+  if(!book.includes('<body>'))throw new Error('专用计算书缺少正文，不能绑定输入摘要');
+  return book.replace('<body>',()=>'<body>'+identity);
+ }
  const descriptor=listProductionTools().find(t=>t.id===toolId),esc=escapeHTML;
  const largeData=dataFiles&&new TextEncoder().encode(JSON.stringify(input)+JSON.stringify(result.results)).length>1024*1024;
  if(dataFiles&&Object.values(dataFiles).some(p=>!['resolved-input.json','execution.json','tables-index.json'].includes(p)))throw new TypeError('计算书数据链接必须指向同任务的完整交付数据');

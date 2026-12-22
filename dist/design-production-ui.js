@@ -1,3 +1,4 @@
+import {mountDeliveryReview} from './project/delivery-review-ui.js';
 import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
 import {createProductionCloudController} from './core/production-cloud.js';
@@ -145,6 +146,7 @@ function download(name,content,mime='application/json'){const url=URL.createObje
 function launch(){
  const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,plate=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false;
  let drainagePreview=null, drainageBusy=false;
+ const deliveryReview=mountDeliveryReview(document,download);
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -156,7 +158,7 @@ function launch(){
   if(latestModel&&(!s.workspace.project||buildingProjectKey(latestModel.project)!==buildingProjectKey(s.workspace.project)))$('production-model').textContent+=' · 当前项目模型已有其他版本；查看来源后，可点“重新绑定当前模型”接续并使旧成果失效。';
   $('production-rebind').disabled=!s.workspace.project&&!latestModel;$('production-run').disabled=s.busy||s.exporting||projectExportPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
   $('production-export').disabled=!s.canExport||projectExportPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
-  if(lastGeneration!==s.generation){$('production-files').replaceChildren();lastGeneration=s.generation;}
+  if(lastGeneration!==s.generation){deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
   renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);
@@ -499,6 +501,7 @@ function launch(){
   };
   const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent}):await controller.delivery();
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
+  if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];
   $('production-files').innerHTML='<div class="production-file-summary">已生成 '+d.files.length+' 个文件，其中生产图 '+d.sheets.length+' 张，ZIP '+(d.bytes.length/1024/1024).toFixed(2)+' MiB。<br>SHA-256：'+e(d.zipSHA256)+'</div>'+(d.deliveryIndex?productionDeliveryIndexHTML(d.deliveryIndex,{links:false}):'')+(batches.length?'<h3>原生 DWG 转换分包</h3><p>按转换器容量生成 '+batches.length+' 个 CAD 分包，每包保留对应 DXF、SVG、目录和摘要。在<a href="/native-dwg.html" target="_blank" rel="noopener">原生 DWG 工作台</a>逐包导入并执行转换；转换结果会记录实际回读状态。</p><div class="action-row">'+batches.map((batch,i)=>'<button class="button secondary" data-download-cad-batch="'+i+'">下载第 '+batch.batchNumber+' / '+batch.batchTotal+' 包 · '+batch.drawingCount+' 张 · '+(batch.bytes/1024/1024).toFixed(2)+' MiB</button>').join('')+'</div>':'')+(d.cadBatchIssues?.length?'<h3>需处理的分包图纸</h3>'+d.cadBatchIssues.map(issue=>'<p>'+e(issue.drawingId)+'：'+e(issue.message)+'</p>').join(''):'');
   for(const button of $('production-files').querySelectorAll('[data-download-cad-batch]'))button.onclick=guarded(()=>{const batch=batches[Number(button.dataset.downloadCadBatch)],file=d.files.find(f=>f.name===batch.name);if(!file)throw new Error('CAD 分包文件缺失，请重新生成');download(batch.name.split('/').at(-1),file.content,'application/zip');});

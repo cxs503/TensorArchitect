@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143f36"><title>全专业设计生产 · TensorArchitect</title><link rel="stylesheet" href="./design-production.css"><link rel="stylesheet" href="./project-shell.css"><script type="module" src="./project-shell.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143f36"><title>全专业设计生产 · TensorArchitect</title><link rel="stylesheet" href="./design-production.css"><link rel="stylesheet" href="./project-shell.css"><script type="module" src="./project-shell.js"></script><link rel="stylesheet" href="./project/delivery-review.css"></head>
 <body data-design-production>
 <a class="skip-link" href="#production-main">跳到设计工作区</a>
 <header class="platform-header"><a class="brand" href="./"><span class="brand-mark">TA</span><span><strong>TensorArchitect</strong><small>全专业设计生产</small></span></a><nav class="platform-nav" aria-label="平台导航"><a href="./">任务与成果</a><a href="./project-intake.html">项目接收</a><a href="./design-production.html" aria-current="page">全专业设计</a><a href="./native-dwg.html">DWG 转换</a><a href="./engineering.html">工程计算</a><a href="./bim.html">BIM</a></nav></header>
@@ -70,6 +70,24 @@
  <section class="paper-panel spaced-panel"><h2>全专业设计范围</h2><div id="production-coverage" class="engineering-coverage-grid"></div></section>
  <section id="production-review" class="paper-panel spaced-panel"><h2>补录与复核清单</h2><div id="production-issues"><p class="muted">运行后集中列出缺项和设计问题。</p></div><details><summary>校审记录与成果版本</summary><p>记录与任务结果 SHA-256 关联。结果变化后旧记录自动显示过期；记录不构成实名签章。</p><textarea id="production-reviews" class="production-code" rows="6" aria-label="校审记录 JSON">[]</textarea></details></section>
  <section id="production-delivery" class="paper-panel spaced-panel production-delivery"><div><h2>导出同一版本的设计成果</h2><p>包括当前任务计算书、专业表格与系统图 DXF / SVG、实际 BIM 及参考平立剖、参数与缺项清单。完整施工节点及专业签审按实际范围保留状态。</p></div><div class="action-row"><button id="production-json" class="button secondary">下载工作区</button><button id="production-report" class="button secondary" disabled>打开计算报告</button><button id="production-export" class="button primary" disabled>生成 CAD / BIM 交付包</button></div><div id="production-files"></div>
+ <section id="delivery-review" aria-labelledby="delivery-review-title">
+  <p class="review-caption">DELIVERY REVIEW</p>
+  <h2 id="delivery-review-title">核查成果与版本差异</h2>
+  <p>选择从项目导出的原始阶段 ZIP，查看各专业任务、图纸和待补项。加入同一项目的基准包可比较改版。文件只在本机读取，每包最多 128 MiB。</p>
+  <div class="review-uploads">
+   <label>本次交付包<input id="review-current" type="file" accept=".zip,application/zip"></label>
+   <label>基准包（可选）<input id="review-previous" type="file" accept=".zip,application/zip"></label>
+  </div>
+  <label>本次交付包的发布方 SHA-256（可选）<input id="review-digest" type="text" spellcheck="false" autocomplete="off" placeholder="填写另行收到的摘要，可核对发出的具体版本"></label>
+  <div class="action-row">
+    <button type="button" class="button primary" id="review-check" disabled>核查交付包</button>
+    <button type="button" class="button secondary" id="review-exported" hidden>核查刚生成的包</button>
+    <button type="button" class="button secondary" id="review-report" disabled>下载核查清单</button>
+    <button type="button" class="button secondary" id="review-clear">清空</button>
+  </div>
+  <p id="review-status" role="status" aria-live="polite"></p>
+  <div id="review-output"></div>
+ </section>
  <details id="stage-receiving"><summary>核对收到的阶段交付包</summary>
  <p>选择原始 ZIP。输入发布方另行提供的 SHA-256 可核对发出的具体版本。文件只在本机读取。</p>
  <label>阶段交付 ZIP <input id="stage-receive-file" type="file" accept=".zip,application/zip"></label>

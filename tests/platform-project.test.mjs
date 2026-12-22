@@ -338,3 +338,5 @@ test('concurrent first reviewed model commits have one winner; late history fail
   await assert.rejects(g.commit());
   assert.deepEqual(await g.building.list(),[]);assert.deepEqual(await g.other.get(g.owner.id),g.owner);assert.deepEqual((await g.other.getWorkspace(g.owner.id,'production')).payload,g.session);assert.equal((await g.other.getWorkspace(g.owner.id,'production')).sha256,g.initial.sha256);
 });
+
+import './project-platform/delivery-review.test.mjs';

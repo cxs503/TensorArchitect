@@ -1,0 +1,26 @@
+#delivery-review{border-top:1px solid #d4e0da;padding:22px 0;line-height:1.65;color:#183e35}
+#delivery-review [hidden]{display:none!important}
+#delivery-review .review-caption{font:600 11px ui-monospace,monospace;letter-spacing:.13em;color:#64796e;margin:0 0 8px}
+#delivery-review p{max-width:84ch;font-size:14px;line-height:1.7;margin:9px 0 14px}
+#delivery-review h2,#delivery-review h3{margin:12px 0}
+#delivery-review label{display:block;color:#1c483d;font-weight:600;font-size:14px}
+#delivery-review input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:8px 0 14px;padding:11px 12px;border:1px solid #bdcfc4;border-radius:7px;background:white;color:#23463c;font-size:14px;font-weight:400}
+#delivery-review input::file-selector-button{padding:8px;background:#e6f0e8;border:0;color:#204737;border-radius:5px;cursor:pointer;margin-right:10px}
+.review-uploads,.review-changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.review-changes>h3,.review-changes>p{grid-column:1/-1}
+.review-head{color:#fff;background:#16463d;border-radius:10px;padding:12px 22px 22px;margin-top:16px}
+#delivery-review .review-head p,#delivery-review .review-head h3{color:inherit}
+.review-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid #ffffff42;padding-top:12px}
+.review-totals strong,.review-totals span{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.review-totals span{font-size:12px;color:#d4e8df}
+#delivery-review .review-warning{background:#faf4e6;padding:12px;color:#795527;border-radius:6px;max-width:none}
+#review-status[data-error]{color:#97342f;background:#fff2ec;padding:12px}
+#review-output details{border:1px solid #d5e1d8;border-radius:8px;margin:9px 0;background:#fff;align-self:start;min-width:0;padding:12px 15px;font-size:14px}
+#review-output summary{cursor:pointer;color:#173f36}
+#review-output summary strong{margin-right:14px}
+#review-output summary span{color:#47675a;font-size:13px}
+#review-output summary .review-next{display:block;margin:5px 0 0 17px}
+#review-output li{margin:5px 0}
+#review-output ul{margin:10px 0 0;padding-left:21px;max-height:300px;overflow:auto}
+#delivery-review .action-row{display:flex;flex-wrap:wrap}
+@media(max-width:680px){.review-uploads,.review-changes{grid-template-columns:minmax(0,1fr)}#review-output summary span{display:block;margin:6px 0 0 16px}.review-head{padding:9px 12px 14px}.review-totals{gap:4px}#delivery-review .button{max-width:100%;white-space:normal}}
