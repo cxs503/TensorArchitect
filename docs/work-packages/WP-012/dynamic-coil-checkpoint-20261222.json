@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-22",
+  "base": "245821141817cb85767f48962d9362f6197bf610",
+  "scope": "Independent synthetic room and connected thermal mass; diagnostic checkpoint export only",
+  "command": "node scripts/thermal/dynamic-coil-checkpoint.mjs",
+  "runtime": "Node v22.16.0",
+  "sourceArtifact": {
+    "id": 17492622083,
+    "sha256": "429aff19d044101fd34530c1d1387e420c685fe30990df040fd49b5565767629",
+    "mainRun": 50927181368
+  },
+  "baselineFailure": {
+    "exit": 1,
+    "message": "AssertionError [ERR_ASSERTION]: missing checkpoint export",
+    "actual": "undefined",
+    "expected": true
+  },
+  "patched": {
+    "exit": 0,
+    "firstEndUTC": "2027-01-01T02:00:00.000Z",
+    "finalEndUTC": "2027-01-01T04:00:00.000Z",
+    "acceptedStepSeconds": 1800,
+    "firstState": {
+      "zoneC": 20.34056744071568,
+      "massC": 21.86451195029186,
+      "humidityRatio": 0.008902269278136902
+    },
+    "uninterruptedFinal": {
+      "zoneC": 20.55539114324284,
+      "massC": 21.75891606417007,
+      "humidityRatio": 0.009022774217352208
+    },
+    "splitFinal": {
+      "zoneC": 20.55539114324284,
+      "massC": 21.75891606417007,
+      "humidityRatio": 0.009022774217352208
+    },
+    "temperatureErrorC": 0,
+    "humidityRatioError": 0,
+    "electricErrorKWh": 4.440892098500626e-16,
+    "fullElectricKWh": 6.57198918860372,
+    "resetTemperatureErrorC": 0.2148237025271591,
+    "missingHumidityBlocked": true,
+    "missingWeatherBlocked": true,
+    "alteredRejected": true,
+    "staleRejected": true,
+    "defaultShapeUnchanged": true
+  },
+  "sourceBlobs": {
+    "weather": "51bf6683e8456217613943a6d2aea278cf8a725a",
+    "joint": "e4416ef17b54f28df026b703569356a87e05fe21",
+    "moisture": "2e42d8ca7b2b9c645a2573f3d4c73879b44b825a",
+    "script": "4c66100994e9e5cbbfe374d7fe5fdf1646de0923"
+  },
+  "limitations": [
+    "No automatic restart acceptance or annual calculation. Test manually passes exact final temperatures and humidity into a new independent input; same accepted time step, disabled sensible controls. Controller warm-start and differing adaptive refinement require additional tests.",
+    "Unknown physical state blocks checkpoint; unknown electricity is distinct from physical state. No shared plant, project approval, or actual building data.",
+    "Initial local execution failed missing vendor/earcut.js; restored the existing vendor files from same artifact, then ran original failing assertion and patched pass. No full CI locally."
+  ]
+}
