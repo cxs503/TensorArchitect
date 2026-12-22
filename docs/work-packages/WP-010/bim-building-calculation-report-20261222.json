@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "parent": "42d00a9b91d92e0532c45196031c5b67c3db74eb",
+  "issueClaim": 7951900775,
+  "productionCommit": "3572e96714a930840d1c45daebdc608d4cc6b5b6",
+  "sourceBlob": "3478b837103fd9308f4c36113149cded348e6925",
+  "testBlob": "87a158639e6b5c4522fb39bbd00f7faa476bfc74",
+  "testAppendBlobLocal": "3493bffa41fc209c9363ba5e32376b7e82814a61",
+  "command": "node --test --test-name-pattern='BIM calculation report' tests/structural/wall-plate-frame.test.mjs",
+  "localExecution": {
+    "command": "node --test tests/structural/report-local.test.mjs",
+    "node": "22.16.0",
+    "environment": "Selected existing fixture helpers and newly appended tests transcribed from remote source into restored workbench distribution; not full exact test tree. Production blob exactly verified; 20 dependency blobs independently matched. Initial 1/2 test passed; JSON readback normalized -0 to 0, failing strict equality. Production fixed by validating candidate and canonicalizing portable JSON before returning; same tests rerun 2/2.",
+    "cases": [
+      {
+        "case": "two-storey Winkler before window change",
+        "mapped": 24,
+        "unmapped": 30,
+        "appliedN": -11000,
+        "reactionN": 10999.999999999647,
+        "relativeError": 1.6040179285813718e-14
+      },
+      {
+        "case": "same building after window revision",
+        "appliedN": -11000,
+        "reactionN": 10999.999999999434,
+        "relativeError": 2.5713895659217088e-14
+      },
+      {
+        "case": "1.5x same fixture family fixed base",
+        "appliedN": -19750,
+        "reactionN": 19750.000000000055,
+        "relativeError": 1.3815109394019143e-15
+      }
+    ],
+    "pass": 2,
+    "fail": 0
+  },
+  "sourceArtifact": {
+    "run": 51052740749,
+    "id": 17548542270,
+    "sha256": "7004634f8e4ffe7081fd9022b56a6497230c640975d149dfd6b10b01ae200d13",
+    "verifiedDependencyBlobs": 20
+  },
+  "outputs": [
+    "calculation-report.json",
+    "gaps.csv",
+    "frame-nodes.csv",
+    "frame-members.csv",
+    "vertical-balance.csv"
+  ],
+  "negativeTests": [
+    "stale BIM digest rejected",
+    "missing slab loads returns blocked report and gaps only",
+    "original input unchanged",
+    "new model/report hashes and surface response after window change"
+  ],
+  "limits": [
+    "Independent vertical balance is reconstructed from explicit loads and reported support reactions, not an independent stiffness or displacement solver.",
+    "One explicit static load case; incomplete object coverage, no normative combination, dynamic/seismic/stability or complete professional calculation book.",
+    "Two sizes from one synthetic fixture family; no independent building typology claim.",
+    "No shared workbench registration, actual project or formal acceptance. Exact current full CI pending."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
