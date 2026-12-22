@@ -1,0 +1,88 @@
+{
+  "schema": "tensorarchitect.wp012-condensate-connection-context-evidence/1",
+  "date": "2026-12-22",
+  "base": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "sourceArtifact": {
+    "id": 17521615145,
+    "sourceRun": 50994444259,
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "outerAssetSourceCRC": "pass",
+    "publishChecksums": "10/10",
+    "matchingBaseBlobs": {
+      "source": "e1a90d384e91b30b0f8f0c6267a75b37114fa6ec",
+      "test": "52e8759732f0bae1edf204121bf3a3f2fbdbb6c2",
+      "drainageContinuity": "2c82dbc69539ac3fc504c55305090561db3ffc0e"
+    }
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "baseline": {
+      "pass": 20,
+      "fail": 0
+    },
+    "red": {
+      "pass": 20,
+      "fail": 1,
+      "message": "foreign project accepted old drain connections: 2 !== 0"
+    },
+    "green": {
+      "pass": 21,
+      "fail": 0,
+      "durationMs": 3138.59469
+    },
+    "planCheck": "pass; no PR scope check",
+    "planRenderCheck": "pass",
+    "testedSourceBlob": "24724cc5e9b80de35429cfd9fe6c142ae411ac5c",
+    "testedTestBlob": "3ac5058a369d2a8782955bfeebcf99e60bc154b1"
+  },
+  "cases": [
+    {
+      "purpose": "Synthetic gallery",
+      "widthM": 8,
+      "depthM": 5,
+      "occupants": 6,
+      "foreignAccepted": 0,
+      "stale": 1,
+      "fresh": 2,
+      "outletM3s": 2.4000000000000003e-7,
+      "residualM3s": 0
+    },
+    {
+      "purpose": "Synthetic workshop",
+      "widthM": 10,
+      "depthM": 5,
+      "occupants": 4,
+      "foreignAccepted": 0,
+      "stale": 1,
+      "fresh": 2,
+      "outletM3s": 2.4000000000000003e-7,
+      "residualM3s": 0
+    }
+  ],
+  "inputs": {
+    "densityKgM3": 1000,
+    "designCondensateKgSPerRoom": 0.00012,
+    "downstreamDiameterM": [
+      0.032,
+      0.04
+    ],
+    "backgroundInflowM3s": 0,
+    "wallThicknessM": 0.002,
+    "expectedTotalOutletM3s": 2.4e-7
+  },
+  "negatives": [
+    "foreign project old witness rejected after room rebinding",
+    "downstream outlet evidence edit invalidates only dependent path",
+    "downstream pipe diameter edit invalidates dependent path",
+    "unconfirmed connection produces unknown",
+    "old receipt rejected; original unchanged"
+  ],
+  "limits": [
+    "Same two-floor topology with two independent paths; not whole-building hydraulic or physical discharge validation",
+    "V1 connection hashes need explicit review, no automatic confirmation",
+    "No actual BIM workbench UI or formal acceptance; integration owner registers current receipt workflow",
+    "Local archived source with three base blob matches, not full current-main checkout or exact full CI",
+    "Refrigerant and water connection contexts not changed"
+  ]
+}

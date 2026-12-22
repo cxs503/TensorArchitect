@@ -3,10 +3,22 @@ import {buildRoomOpeningDelivery} from './room-opening-delivery.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {assessDrainageContinuity,drainageContinuityCSV} from '../plumbing/drainage-flow-continuity.js';
 import {checkJSON,plain,id,text,rows,finite,hashJSON,csv} from '../production-data.js';
+/** V2: scoped project identity and complete declared receiving path, not installation approval. */
 export async function terminalCondensateConnectionSHA256(project,topology,nodeId){
- const p=normalizeBuildingProject(project),n=topology.nodes.find(v=>v.nodeId===nodeId),edges=topology.pipes.filter(v=>v.from===nodeId),e=edges[0],pipe=p.bim.elements.find(v=>v.id===e?.objectId),l=p.levels.find(v=>v.id===pipe?.levelId),b=p.buildings.find(v=>v.id===l?.buildingId),assignment=p.bim.assignments.find(v=>v.objectId===pipe?.id)??null;
- if(!n||n.kind!=='junction'||edges.length!==1||!pipe||!l||!b)throw new RangeError('missing live drain connection context');
- return hashJSON({node:n,edge:e,pipe,level:l,building:b,assignment});
+ const p=normalizeBuildingProject(project),missing=()=>{throw new RangeError('missing live drain connection context');};
+ const nodes=new Map(),out=new Map(),objects=new Set();
+ for(const n of topology.nodes){if(nodes.has(n.nodeId))missing();nodes.set(n.nodeId,n);}
+ for(const e of topology.pipes){if(out.has(e.from)||objects.has(e.objectId))missing();out.set(e.from,e);objects.add(e.objectId);}
+ const start=nodes.get(nodeId);if(!start||start.kind!=='junction')missing();
+ const path=[],seen=new Set();let n=start;
+ while(n.kind==='junction'){
+  if(seen.has(n.nodeId))missing();seen.add(n.nodeId);
+  const edge=out.get(n.nodeId),next=nodes.get(edge?.to),pipe=p.bim.elements.find(v=>v.id===edge?.objectId),level=p.levels.find(v=>v.id===pipe?.levelId),building=p.buildings.find(v=>v.id===level?.buildingId),assignment=p.bim.assignments.find(v=>v.objectId===pipe?.id)??null,system=p.bim.systems.find(v=>v.id===pipe?.systemId);
+  if(!edge||!next||!pipe||pipe.category!=='pipe'||!level||!building||!system||(assignment?.phase??pipe.phase)==='demolished')missing();
+  path.push({node:n,edge,next,pipe,level,building,assignment,system});n=next;
+ }
+ if(n.kind!=='outlet'||out.has(n.nodeId)||!path.length)missing();
+ return hashJSON({schema:'tensorarchitect.terminal-condensate-connection/2',projectId:p.id,endpointToleranceM:topology.endpointToleranceM,topologySource:topology.source,path});
 }
 export async function buildRoomTerminalCondensateDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);

@@ -22,17 +22,17 @@ test('same-model target-duty candidate, source identity and reference tables',as
 import './paired-tree-pressure.test.mjs';
 
 // Four public synthetic floors with different shared supply/return riser trees.
-async function sharedFixture(){
+async function sharedFixture(floorCount=4){
  const {createBuildingProject}=await import('../../dist/core/building-project.js');
  const {emptyBimData}=await import('../../dist/core/bim-schema.js');
- const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
  const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
  const vs=.82,vr=.87,vo=.90,coeff=new Map(),paths=[],reference=[];
  const add=(id,category,k,v)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});coeff.set(id,{k,v});return id;};
  add('fan','equipment',0,vs);const cs=add('cs','duct',2,vs),cr=add('cr','duct',3,vr),coil=add('coil','equipment',4,.85),recirc=add('recirc','duct',16,vr),outside=add('outside','duct',15,vo),exhaust=add('exhaust','duct',21,vr);
- for(let j=1;j<=3;j++){add('S-riser-'+j,'duct',.5+j*.2,vs);add('R-riser-'+j,'duct',.6+j*.15,vr);}
+ for(let j=1;j<floorCount;j++){add('S-riser-'+j,'duct',.5+j*.2,vs);add('R-riser-'+j,'duct',.6+j*.15,vr);}
  for(const [f,l] of p.levels.entries())for(const r of p.spaces.filter(r=>r.levelId===l.id)){
-  const i=paths.length;paths.push({spaceId:r.id,supply:Array.from({length:f},(_,k)=>'S-riser-'+(k+1)),return:Array.from({length:3-f},(_,k)=>'R-riser-'+(k+1)).reverse()});reference.push(.04+.0003*i);
+  const i=paths.length;paths.push({spaceId:r.id,supply:Array.from({length:f},(_,k)=>'S-riser-'+(k+1)),return:Array.from({length:floorCount-1-f},(_,k)=>'R-riser-'+(k+1)).reverse()});reference.push(.04+.0003*i);
  }
  const sharedFlows=new Map();for(const [i,r] of paths.entries())for(const id of [...r.supply,...r.return])sharedFlows.set(id,(sharedFlows.get(id)??0)+reference[i]);
  for(const [i,r] of paths.entries()){
@@ -220,14 +220,14 @@ function ductGeometryReference(measure,projectSchedules){
 test('same-revision straight duct geometry: translated endpoints, quantities, revision and missing dimensions',()=>{const r=ductGeometryReference(measureScheduleDuct,projectVerifiedRoomSystemSchedules);console.log('duct geometry reference',JSON.stringify({...r,table:undefined}));});
 
 import {buildSharedTreeEquipmentInterfaces} from '../../dist/core/hvac/air-loop-equipment-interface.js';
-test('shared-tree six AHU centerlines use actual loop endpoint roles and current geometry',async()=>{
- const {raw}=await sharedFixture(),p=structuredClone(raw.project),l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),origin=[b.x,b.y,l.elevation];
+async function sharedConnectorFixture(floorCount=4){
+ const {raw}=await sharedFixture(floorCount),p=structuredClone(raw.project),l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),origin=[b.x,b.y,l.elevation];
  const roles=['cr','exhaust','recirc','outside','mixer','coil','fan'],by=new Map(p.bim.elements.map(v=>[v.id,v]));
  const template=by.get('fan');p.bim.elements.push({...structuredClone(template),id:'mixer',name:'mixer'});by.set('mixer',p.bim.elements.at(-1));
  for(const [i,k] of roles.entries()){const e=by.get(k);e.category='equipment';e.geometry={kind:'box',x:2*i,y:0,z:0,width:1,depth:1,height:1,rotation:0};}
  const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
  for(const [j,[id,u,v]] of pairs.entries()){
-  const a=[2*roles.indexOf(u)+1,.1*(j+1),.5],z=[2*roles.indexOf(v),.1*(j+1),.5],objectId='ahu-connector-'+j;
+  const center=j===3?.7:.1*(j+1),a=[2*roles.indexOf(u)+1,center,.5],z=[2*roles.indexOf(v),center,.5],objectId='ahu-connector-'+j;
   p.bim.elements.push({...structuredClone(template),id:objectId,name:objectId,category:'duct',geometry:{kind:'segment',start:a,end:z,section:'rectangle',width:.3,height:.2,wallThickness:.01}});
   connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});
  }
@@ -244,7 +244,11 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
   const objectId=side==='from'?c.fromObjectId:c.toObjectId,s=side==='from'?c.segments[0]:c.segments.at(-1);
   return {interfaceId:c.id,side,objectContextSHA256:y.geometry.equipment.find(e=>e.objectId===objectId).objectContextSHA256,ductContextSHA256:s.contextSHA256,opening:{section:'rectangle',widthM:.28,heightM:.18,normalM:[side==='from'?1:-1,0,0],widthAxisM:[0,1,0],ductWidthAxisM:[0,1,0],source:S}};
  }));
- const portInput={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ports},portFit=await buildSharedTreePortFit(portInput);
+ const portInput={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ports};
+ return {raw,l,pairs,connections,input,y,portInput};
+}
+test('shared-tree six AHU centerlines use actual loop endpoint roles and current geometry',async()=>{
+ const {raw,l,pairs,connections,input,y,portInput}=await sharedConnectorFixture(),portFit=await buildSharedTreePortFit(portInput);
  assert.equal(portFit.coverage.expectedPorts,12);assert.equal(portFit.coverage.fitCount,10);assert.equal(portFit.coverage.requiresCorrection,2);assert.equal(portFit.readyForConstruction,false);
  assert.ok(portFit.rows[0].issues.includes('opening-outside-face'));assert.ok(Math.abs(portFit.rows[0].openingAreaM2-.0504)<1e-12);
  const revisedPort=structuredClone(portInput);revisedPort.ports[2].opening.widthM=.4;assert.equal((await buildSharedTreePortFit(revisedPort)).coverage.fitCount,9);
@@ -255,7 +259,7 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  // Verify all twelve physical endpoint rows against independent rectangular references.
  assert.equal(new Set(portFit.rows.map(r=>r.interfaceId+':'+r.side)).size,12);
  for(const [i,row] of portFit.rows.entries()){
-  const j=Math.floor(i/2),side=i%2===0?'from':'to',center=.1*(j+1),clearance=Math.min(center,1-center)-.14;
+  const j=Math.floor(i/2),side=i%2===0?'from':'to',center=j===3?.7:.1*(j+1),clearance=Math.min(center,1-center)-.14;
   assert.equal(row.interfaceId,pairs[j][0]);assert.equal(row.side,side);
   assert.equal(row.objectId,pairs[j][side==='from'?1:2]);assert.equal(row.ductObjectId,'ahu-connector-'+j);
   assert.ok(Math.abs(row.ductAreaM2-.28*.18)<1e-12);
@@ -488,3 +492,40 @@ function ductBoundReference(bound,compare,box){
  return result;
 }
 test('duct outer bounds: analytic separation, contact, insulation revision, cross-level and invalid dimensions',()=>{ductBoundReference(ductOuterBound,compareDuctBound,equipmentBox);});
+
+// Actual six-connector/12-port production path; independent 2- and 4-storey layouts.
+test('shared AHU same-face apertures reject overlap, retain independent fits and replay revisions',async()=>{
+ for(const [floorCount,shape,tangent] of [[2,'rectangle',.28],[4,'mixed',.24],[4,'circle',.2]]){
+  const {portInput}=await sharedConnectorFixture(floorCount),original=JSON.stringify(portInput);
+  const make=async gap=>{
+   const x=structuredClone(portInput),loop=x.interfaceInput.loopInput,p=loop.project;
+   for(const j of [2,3]){
+    const c=x.interfaceInput.connections[j],d=c.ducts[0],e=p.bim.elements.find(v=>v.id===d.objectId),g=e.geometry;
+    if(j===3){const delta=.3+gap-g.start[1];g.start[1]+=delta;g.end[1]+=delta;c.from.pointM[1]+=delta;c.to.pointM[1]+=delta;}
+    if(shape==='circle'||(shape==='mixed'&&j===3)){
+     g.section='circle';g.diameter=.22;delete g.width;delete g.height;
+     for(const v of x.ports.filter(v=>v.interfaceId===c.id))v.opening={section:'circle',diameterM:.2,normalM:v.opening.normalM,source:S};
+    }
+   }
+   loop.project=normalizeBuildingProject(p);loop.expectedProjectSHA256=await hashJSON(loop.project);
+   for(const j of [2,3]){
+    const c=x.interfaceInput.connections[j],d=c.ducts[0],object=loop.project.bim.elements.find(v=>v.id===d.objectId),level=loop.project.levels.find(v=>v.id===object.levelId),building=loop.project.buildings.find(v=>v.id===level.buildingId),system=loop.project.bim.systems.find(v=>v.id===object.systemId);
+    d.objectContextSHA256=await hashJSON({object,level,building,system});for(const v of x.ports.filter(v=>v.interfaceId===c.id))v.ductContextSHA256=d.objectContextSHA256;
+   }
+   x.interfaceInputSHA256=await hashJSON(x.interfaceInput);return x;
+  };
+  const clear=await make(.4),a=await buildSharedTreePortFit(clear);assert.equal(a.coverage.fitCount,10);
+  const overlap=await make(.15),b=await buildSharedTreePortFit(overlap);
+  assert.equal(b.coverage.fitCount,8,'overlapping clear openings must not both pass');
+  const affected=b.rows.filter(v=>v.issues.includes('overlapping-equipment-opening'));
+  assert.deepEqual(affected.map(v=>[v.interfaceId,v.side]),[['recirc-mixer','to'],['outdoor-mixer','to']]);
+  for(const [i,row] of b.rows.entries())if(!affected.includes(row)&&row.interfaceId!=='outdoor-mixer')assert.deepEqual(row,a.rows[i]);
+  const touch=await make(tangent),c=await buildSharedTreePortFit(touch);assert.equal(c.coverage.fitCount,10);
+  const missing=structuredClone(overlap);missing.ports=missing.ports.filter(v=>!(v.interfaceId==='outdoor-mixer'&&v.side==='to'));
+  const m=await buildSharedTreePortFit(missing);assert.equal(m.coverage.blocked,1);assert.equal(m.coverage.fitCount,9);
+  await assert.rejects(()=>buildSharedTreePortFitSchedule(overlap,a),/stale or altered/);
+  const schedule=await buildSharedTreePortFitSchedule(overlap,b);assert.equal(schedule.rowCount,12);assert.ok(schedule.csv.includes('overlapping-equipment-opening'));
+  assert.deepEqual(await buildSharedTreePortFit(clear),a);assert.equal(JSON.stringify(portInput),original);
+  console.log('shared aperture overlap',JSON.stringify({floorCount,rooms:clear.interfaceInput.loopInput.rooms.length,shape,gapM:.15,tangentM:tangent,clear:a.coverage.fitCount,overlap:b.coverage.fitCount,touch:c.coverage.fitCount,missing:m.coverage.fitCount,affected:affected.map(v=>v.interfaceId+':'+v.side)}));
+ }
+});

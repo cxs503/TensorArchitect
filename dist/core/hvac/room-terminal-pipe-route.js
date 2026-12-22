@@ -13,9 +13,9 @@ function ref(p,k,category){
  if(!live(p,e)||!l||!b||!s||e.category!==category||e.geometry.kind!==(category==='pipe'?'segment':'box'))throw new RangeError('missing or invalid live '+category+' '+k);
  return {e,l,b,s,origin:[b.x,b.y,l.elevation]};
 }
-/** Geometry context to be recorded by the source reviewer, not an approval. */
+/** V2: project-scoped geometry context recorded by the source reviewer, not an approval. */
 export async function thermalRouteObjectSHA256(p,k,category){
- const {e,l,b,s}=ref(p,k,category);return hashJSON({object:e,level:l,building:b,system:s,assignment:p.bim.assignments.find(a=>a.objectId===k)??null});
+ const {e,l,b,s}=ref(p,k,category);return hashJSON({schema:'tensorarchitect.thermal-route-object/2',projectId:id(p.id),object:e,level:l,building:b,system:s,assignment:p.bim.assignments.find(a=>a.objectId===k)??null});
 }
 async function route(p,r,raw){
  const base={spaceId:r.spaceId,role:raw.role,terminalId:r.thermalTerminal?.placement?.objectId??null,remoteId:raw.remoteId??null,roomDependencySHA256:r.dependencySHA256,status:'blocked',issues:[],segments:[],lengthM:null,verticalSpanM:null,terminalPort:null,remotePort:null,requiredWaterKgS:r.thermalTerminal?.water?.requiredMassFlowKgS??null};
@@ -51,8 +51,29 @@ async function route(p,r,raw){
   const terminalPort=port(a,segments[0],raw.terminalPort,'from'),remotePort=port(b,segments.at(-1),raw.remotePort,'to');
   const z=segments.flatMap(s=>[s.fromM[2],s.toM[2]]);
   const lengthM=segments.reduce((sum,s)=>sum+s.lengthM,0);
-  return {...base,source:text(raw.source,'route source'),pipeSystemId:raw.pipeSystemId,segments:segments.map(({geometry,...s})=>s),lengthM,verticalSpanM:Math.max(...z)-Math.min(...z),terminalPort,remotePort,status:issues.length?'requires-correction':'candidate-centerline-port-fit',issues};
+  return {...base,source:text(raw.source,'route source'),pipeSystemId:raw.pipeSystemId,terminalContextSHA256:raw.terminalContextSHA256,remoteContextSHA256:raw.remoteContextSHA256,segments:segments.map(({geometry,...s})=>s),lengthM,verticalSpanM:Math.max(...z)-Math.min(...z),terminalPort,remotePort,status:issues.length?'requires-correction':'candidate-centerline-port-fit',issues};
  }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;return fail(e.message);}
+}
+/** Distinct individually fitted circular openings must not overlap on the same equipment face. */
+function rejectOverlappingPorts(output,given){
+ const ports=[];
+ for(const row of output){
+  const raw=given.get(row.spaceId+':'+row.role);
+  for(const side of ['terminal','remote']){
+   const fit=row[side+'Port'],spec=raw?.[side+'Port'],objectId=row[side+'Id'];
+   if(fit?.status!=='clear-opening-fit'||!objectId)continue;
+   const norm=Math.hypot(...spec.normalM),normal=spec.normalM.map(v=>v/norm);
+   ports.push({row,side,objectId,point:fit.pointM,normal,radius:spec.diameterM/2});
+  }
+ }
+ for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++){
+  const a=ports[i],b=ports[j];if(a.objectId!==b.objectId)continue;
+  const dot=a.normal.reduce((sum,v,k)=>sum+v*b.normal[k],0);if(dot<1-1e-6)continue;
+  const delta=a.point.map((v,k)=>v-b.point[k]),normalGap=delta.reduce((sum,v,k)=>sum+v*a.normal[k],0);
+  const gap=Math.hypot(...delta.map((v,k)=>v-normalGap*a.normal[k]));
+  if(gap>=a.radius+b.radius-1e-9)continue;
+  for(const p of [a,b]){const issue='overlapping-equipment-port:'+p.side;if(!p.row.issues.includes(issue))p.row.issues.push(issue);p.row.status='requires-correction';}
+ }
 }
 export async function buildRoomTerminalPipeRoute(raw){
  checkJSON(raw);plain(raw,['openingInput','routes'],'thermal route input');const x=structuredClone(raw),p=normalizeBuildingProject(x.openingInput.project),room=await buildRoomOpeningDelivery(x.openingInput),given=new Map(),used=new Set(),ports=[];
@@ -67,6 +88,7 @@ export async function buildRoomTerminalPipeRoute(raw){
  }
  const output=[];
  for(const r of room.rooms)for(const role of roles[r.thermalTerminal?.kind]??[]){const v=given.get(r.spaceId+':'+role);output.push(v?await route(p,r,v):{spaceId:r.spaceId,role,status:'blocked',issues:['missing-route'],segments:[],lengthM:null,verticalSpanM:null});}
+ rejectOverlappingPorts(output,given);
  const association={...room.association,openingInputSHA256:room.association.inputSHA256,routeInputSHA256:await hashJSON(x)};
  const columns=['spaceId','role','terminalId','remoteId','status','lengthM','verticalSpanM','requiredWaterKgS'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;

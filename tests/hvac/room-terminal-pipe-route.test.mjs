@@ -9,13 +9,13 @@ import {buildRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delive
 import {buildRoomTerminalPipeRoute as solve,verifyRoomTerminalPipeRoute as verify,thermalRouteObjectSHA256 as context} from '../../dist/core/hvac/room-terminal-pipe-route.js';
 const S='Independent public synthetic fixture';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-async function openingFixture(){
+async function openingFixture({width=8,purpose='Synthetic gallery',occupants=6}={}){
  const p=createBuildingProject({floorCount:2});
  Object.assign(p,{id:'SYNTHETIC-GALLERY',schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
  p.site.northDegrees=20;
  p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
  const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
- const xy=[[1,1],[9,1],[9,6],[1,6]];
+ const xy=[[1,1],[1+width,1],[1+width,6],[1,6]];
  a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
  for(const {id:levelId} of p.levels){
   const spaceId=levelId+'-R',terminalId=levelId+'-T';
@@ -34,7 +34,7 @@ async function openingFixture(){
     {objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350},
     {objectId:levelId+'-D',uWM2K:1.5}]},
    design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},
-   use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
+   use:{...basis,purpose,occupants,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
    terminal:{...basis,objectId:terminalId,maximumFlowM3S:.13}});
  }
  const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
@@ -43,8 +43,8 @@ async function openingFixture(){
   condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply},rooms};
 }
 
-async function fixture(){
- const x=await openingFixture(),p=x.project;
+async function fixture(options){
+ const x=await openingFixture(options),p=x.project;
  p.bim.systems.push({id:'PIPE',name:'Public test pipe',discipline:'plumbing'});
  for(const r of x.rooms){
   const level=p.levels.find(l=>r.spaceId===l.id+'-R'),L=level.id,b=p.buildings.find(b=>b.id===level.buildingId);
@@ -108,8 +108,8 @@ test('actual two-floor pipe chain and independent radiant water demand',async()=
 });
 
 import {buildRoomTerminalWaterDuty as waterDuty,verifyRoomTerminalWaterDuty as verifyWater} from '../../dist/core/hvac/room-terminal-water-duty.js';
-async function waterFixture(){
- const h=await fixture(),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
+async function waterFixture(options){
+ const h=await fixture(options),input=h.openingInput;input.condition.outdoorC=0;input.condition.conditionId='winter';
  for(const r of input.rooms){r.envelope.components[4].irradianceWM2=0;Object.assign(r.thermalTerminal,{kind:'radiant-heating',conditionId:'winter',outdoorC:0,water:{confirmed:true,source:S,supplyC:40,returnC:35,cpJKgK:4180,maximumMassFlowKgS:.08,lossW:100}});delete r.thermalTerminal.moistureCapacityKgS;}
  const duty=await buildRoomOpeningDelivery(input);
  for(const [i,r] of h.routes.entries()){r.role=i%2?'heating-return':'heating-supply';r.roomDependencySHA256=duty.rooms[Math.floor(i/2)].dependencySHA256;}
@@ -215,8 +215,8 @@ test('clearance evidence isolates missing insulation, stale room/host and undecl
 });
 
 import {buildRoomTerminalCondensateDuty,verifyRoomTerminalCondensateDuty,terminalCondensateConnectionSHA256} from '../../dist/core/hvac/room-terminal-condensate-duty.js';
-async function terminalDrainFixture(){
- const o=await openingFixture(),p=o.project,topology={source:S,endpointToleranceM:1e-6,nodes:[],pipes:[]};
+async function terminalDrainFixture(options){
+ const o=await openingFixture(options),p=o.project,topology={source:S,endpointToleranceM:1e-6,nodes:[],pipes:[]};
  p.bim.systems.push({id:'DRAIN',name:'Synthetic gravity drainage',discipline:'plumbing'});
  for(const r of o.rooms){
   const l=p.levels.find(v=>r.spaceId===v.id+'-R'),b=p.buildings.find(v=>v.id===l.buildingId),L=l.id;
@@ -492,4 +492,93 @@ test('opposite sensible mode cannot authorize radiant water duty from distributi
  balanced.pairs[0].massFlowKgS=0;balanced.pairs[0].equipmentLossPa=0;
  const z=await waterDuty(balanced);assert.equal(z.rows[0].status,'candidate-prescribed-flow');assert.equal(z.rows[0].totalLossPa,0);assert.deepEqual(z.rows[1],initial.rows[1]);
  console.log('balanced zero water',JSON.stringify({netSensibleW:zero.netSensibleW,requiredMassFlowKgS:zero.water.requiredMassFlowKgS,status:z.rows[0].status,lossPa:z.rows[0].totalLossPa}));
+});
+
+// Two independent, parameterized public layouts. Explicit demand is not an installed-flow claim.
+test('terminal condensate connection isolates project identity and downstream route revisions',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  const x=await terminalDrainFixture(options),o=x.openingInput,p=o.project,l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),j=x.topology.nodes.find(n=>n.nodeId===l.id+'-O');
+  // Append a second downstream carrier to only one of two independent paths.
+  j.kind='junction';const outlet={...j,nodeId:l.id+'-OUT',kind:'outlet',positionM:[j.positionM[0]+1,j.positionM[1],j.positionM[2]-.02]};
+  x.topology.nodes.push(outlet);x.topology.pipes.push({objectId:l.id+'-EXT',from:j.nodeId,to:outlet.nodeId,direction:'start-to-end',geometrySource:S,serviceSource:S});
+  const local=n=>n.positionM.map((v,i)=>v-[b.x,b.y,l.elevation][i]);
+  p.bim.elements.push({id:l.id+'-EXT',name:'Synthetic downstream pipe',category:'pipe',levelId:l.id,systemId:'DRAIN',geometry:{kind:'segment',start:local(j),end:local(outlet),section:'circle',diameter:.032,wallThickness:.002}});
+  x.backgroundInflows.push({nodeId:outlet.nodeId,flowM3s:0,source:S});x.hydraulics.push({objectId:l.id+'-EXT',manningN:.013,roughnessSource:S,maxFillRatio:.5,fillLimitSource:S});
+  o.project=normalizeBuildingProject(p);o.expectedProjectSHA256=await hashJSON(o.project);
+  const refreshRooms=async raw=>{const a=await buildRoomOpeningDelivery(raw.openingInput);for(const binding of raw.bindings)binding.roomDependencySHA256=a.rooms.find(r=>r.spaceId===binding.spaceId).dependencySHA256;};
+  const refreshConnections=async raw=>{for(const binding of raw.bindings)binding.connectionSHA256=await terminalCondensateConnectionSHA256(raw.openingInput.project,raw.topology,binding.nodeId);};
+  await refreshRooms(x);await refreshConnections(x);const original=JSON.stringify(x),a=await buildRoomTerminalCondensateDuty(x);
+  assert.equal(a.coverage.calculatedRooms,2);
+  const copy=structuredClone(x);copy.openingInput.project.id+='-COPY';copy.openingInput.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(copy.openingInput.project));await refreshRooms(copy);
+  const foreign=await buildRoomTerminalCondensateDuty(copy);
+  assert.equal(foreign.coverage.calculatedRooms,0,'foreign project accepted old drain connections');
+  await assert.rejects(verifyRoomTerminalCondensateDuty(copy,a),/stale/);
+  const edit=structuredClone(x);edit.topology.nodes.find(n=>n.nodeId===outlet.nodeId).source='Independent reviewed downstream outlet';
+  const changed=await buildRoomTerminalCondensateDuty(edit);
+  assert.equal(changed.rows[0].issue,'stale drain connection context');assert.deepEqual(changed.rows[1],a.rows[1]);
+  const geometry=structuredClone(x);geometry.openingInput.project.bim.elements.find(e=>e.id===l.id+'-EXT').geometry.diameter=.04;
+  geometry.openingInput.project=normalizeBuildingProject(geometry.openingInput.project);geometry.openingInput.expectedProjectSHA256=await hashJSON(geometry.openingInput.project);await refreshRooms(geometry);
+  const stale=await buildRoomTerminalCondensateDuty(geometry);assert.equal(stale.rows[0].issue,'stale drain connection context');assert.deepEqual(stale.rows[1],a.rows[1]);
+  assert.equal(stale.drainage.ledgers[0].pipes.find(v=>v.objectId===l.id+'-EXT').designDemandM3s,null);
+  await assert.rejects(verifyRoomTerminalCondensateDuty(geometry,a),/stale/);
+  await refreshConnections(geometry);const fresh=await buildRoomTerminalCondensateDuty(geometry),ledger=fresh.drainage.ledgers[0],expected=2*.00012/1000;
+  assert.equal(fresh.coverage.calculatedRooms,2);assert.ok(Math.abs(ledger.totalOutletM3s-expected)<1e-15);assert.ok(Math.abs(ledger.globalDemandResidualM3s)<1e-15);
+  const unknown=structuredClone(geometry);unknown.bindings[0].confirmed=false;const blocked=await buildRoomTerminalCondensateDuty(unknown);assert.equal(blocked.rows[0].designFlowM3s,null);assert.deepEqual(blocked.rows[1],fresh.rows[1]);
+  await verifyRoomTerminalCondensateDuty(geometry,fresh);assert.equal(JSON.stringify(x),original);
+  console.log('condensate path revision',JSON.stringify({options,foreignAccepted:foreign.coverage.calculatedRooms,stale:stale.coverage.calculatedRooms,fresh:fresh.coverage.calculatedRooms,outletM3s:ledger.totalOutletM3s,residualM3s:ledger.globalDemandResidualM3s}));
+ }
+});
+
+// Public synthetic model copies retain object IDs deliberately; source review is project-specific.
+test('thermal routes and water duty reject foreign project evidence and isolate endpoint revisions',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  for(const heating of [false,true]){
+   const w=heating?await waterFixture(options):null,x=w?.routeInput??await fixture(options),a=await solve(x),original=JSON.stringify(x);
+   assert.equal(a.coverage.candidateRoutes,4);
+   const aw=heating?await waterDuty(w):null;
+   const refreshRooms=async raw=>{const o=raw.openingInput;o.project=normalizeBuildingProject(o.project);o.expectedProjectSHA256=await hashJSON(o.project);const d=await buildRoomOpeningDelivery(o);for(const r of raw.routes)r.roomDependencySHA256=d.rooms.find(v=>v.spaceId===r.spaceId).dependencySHA256;};
+   const refreshRoute=async(raw,r)=>{const p=raw.openingInput.project,L=raw.openingInput.rooms.find(v=>v.spaceId===r.spaceId).thermalTerminal.objectId;r.terminalContextSHA256=await context(p,L,'equipment');r.remoteContextSHA256=await context(p,r.remoteId,'equipment');for(const s of r.segments)s.contextSHA256=await context(p,s.objectId,'pipe');};
+   const copy=structuredClone(x);copy.openingInput.project.id+='-COPY';await refreshRooms(copy);
+   const foreign=await solve(copy);assert.equal(foreign.coverage.candidateRoutes,0,'foreign project accepted old thermal routes');await assert.rejects(verify(copy,a),/stale/);
+   for(const r of copy.routes)await refreshRoute(copy,r);
+   const fresh=await solve(copy);assert.equal(fresh.coverage.candidateRoutes,4);
+   if(heating){const wc={...structuredClone(w),routeInput:copy},blocked=await waterDuty(wc);assert.equal(blocked.coverage.calculatedPairs,0);assert.ok(blocked.rows.every(r=>r.issues.includes('stale-hydraulic-basis')));await assert.rejects(verifyWater(wc,aw),/stale/);}
+   const edit=structuredClone(x),ep=edit.openingInput.project.bim.elements.find(e=>e.id===edit.routes[0].remoteId);ep.geometry.height+=.05;await refreshRooms(edit);
+   const stale=await solve(edit);assert.equal(stale.coverage.candidateRoutes,2);assert.equal(stale.rows[0].issues[0],'stale-equipment-context');assert.deepEqual(stale.rows.slice(2),a.rows.slice(2));
+   for(const r of edit.routes.slice(0,2))await refreshRoute(edit,r);
+   const current=await solve(edit);assert.equal(current.coverage.candidateRoutes,4);assert.notEqual(await hashJSON(current.rows[0]),await hashJSON(a.rows[0]));assert.deepEqual(current.rows.slice(2),a.rows.slice(2));near(current.rows[0].lengthM,a.rows[0].lengthM);
+   let q=null,residual=null;
+   if(heating){const we={...structuredClone(w),routeInput:edit},old=await waterDuty(we);assert.equal(old.rows[0].issues[0],'stale-hydraulic-basis');assert.deepEqual(old.rows[1],aw.rows[1]);we.pairs[0].routePairSHA256=await hashJSON(current.rows.slice(0,2));const result=await waterDuty(we);assert.equal(result.coverage.candidatePairs,2);q=result.rows[0].flowM3S;const d=.036,v=q/(Math.PI*d*d/4),reference=2*(128*.001*1.5*q/(Math.PI*d**4)+2*1000*v*v/2)+1200;residual=result.rows[0].totalLossPa-reference;near(residual,0);await verifyWater(we,result);}
+   const missing=structuredClone(edit);missing.routes[0].confirmed=false;const blocked=await solve(missing);assert.equal(blocked.rows[0].status,'blocked');assert.deepEqual(blocked.rows.slice(1),current.rows.slice(1));await verify(edit,current);assert.equal(JSON.stringify(x),original);
+   console.log('thermal route project revision',JSON.stringify({options,heating,foreign:foreign.coverage.candidateRoutes,stale:stale.coverage.candidateRoutes,fresh:current.coverage.candidateRoutes,lengthM:current.rows[0].lengthM,flowM3S:q,pressureReferenceResidualPa:residual}));
+  }
+ }
+});
+
+// Independent circular opening geometry; a distinct centre alone is not a distinct usable port.
+test('overlapping same-face thermal ports block only dependent routes and water duty',async()=>{
+ for(const options of [{width:8,purpose:'Synthetic gallery',occupants:6},{width:10,purpose:'Synthetic workshop',occupants:4}]){
+  const w=await waterFixture(options),x=w.routeInput,original=JSON.stringify(x),a=await solve(x),aw=await waterDuty(w);
+  assert.equal(a.coverage.candidateRoutes,4);assert.equal(aw.coverage.candidatePairs,2);
+  const move=async gap=>{
+   const raw=structuredClone(x),o=raw.openingInput,r=raw.routes[1],other=raw.routes[0],s=r.segments[0],e=o.project.bim.elements.find(v=>v.id===s.objectId),delta=other.terminalPort.pointM[1]+gap-r.terminalPort.pointM[1];
+   for(const end of [e.geometry.start,e.geometry.end])end[1]+=delta;
+   for(const port of [r.terminalPort,r.remotePort])port.pointM[1]+=delta;
+   o.project=normalizeBuildingProject(o.project);o.expectedProjectSHA256=await hashJSON(o.project);
+   const rooms=await buildRoomOpeningDelivery(o);for(const row of raw.routes)row.roomDependencySHA256=rooms.rooms.find(v=>v.spaceId===row.spaceId).dependencySHA256;
+   s.contextSHA256=await context(o.project,s.objectId,'pipe');return raw;
+  };
+  const overlap=await move(.02),b=await solve(overlap),radius=overlap.routes[0].terminalPort.diameterM/2;
+  const gap=Math.hypot(...overlap.routes[0].terminalPort.pointM.map((v,i)=>v-overlap.routes[1].terminalPort.pointM[i]));near(2*radius-gap,.016);
+  assert.equal(b.coverage.candidateRoutes,2,'overlapping clear openings cannot both be usable');
+  assert.ok(b.rows.slice(0,2).every(r=>r.status==='requires-correction'&&r.issues.includes('overlapping-equipment-port:terminal')&&r.issues.includes('overlapping-equipment-port:remote')));
+  assert.deepEqual(b.rows.slice(2),a.rows.slice(2));await assert.rejects(verify(overlap,a),/stale/);
+  const blocked=await waterDuty({...structuredClone(w),routeInput:overlap});assert.equal(blocked.coverage.candidatePairs,1);assert.equal(blocked.rows[0].issues[0],'incomplete-current-pipe-pair');assert.deepEqual(blocked.rows[1],aw.rows[1]);
+  const tangent=await move(.036),t=await solve(tangent);assert.equal(t.coverage.candidateRoutes,4); // zero-area tangency is not an installation clearance claim
+  const clear=await move(.06),c=await solve(clear);assert.equal(c.coverage.candidateRoutes,4);assert.deepEqual(c.rows.slice(2),a.rows.slice(2));
+  const wc={...structuredClone(w),routeInput:clear};wc.pairs[0].routePairSHA256=await hashJSON(c.rows.slice(0,2));wc.pairs[0].segments.find(v=>v.objectId===clear.routes[1].segments[0].objectId).contextSHA256=clear.routes[1].segments[0].contextSHA256;
+  const fresh=await waterDuty(wc);assert.equal(fresh.coverage.candidatePairs,2);near(fresh.rows[0].totalLossPa,aw.rows[0].totalLossPa);await verifyWater(wc,fresh);
+  const missing=structuredClone(overlap);missing.routes[1].terminalPort.confirmed=false;missing.routes[1].remotePort.confirmed=false;const m=await solve(missing);assert.equal(m.coverage.candidateRoutes,3);assert.equal(m.rows[1].status,'requires-correction');assert.deepEqual(m.rows.slice(2),a.rows.slice(2));
+  assert.equal(JSON.stringify(x),original);console.log('same-face aperture overlap',JSON.stringify({options,diameterM:2*radius,centerGapM:gap,overlapM:2*radius-gap,candidateRoutes:b.coverage.candidateRoutes,candidatePairs:blocked.coverage.candidatePairs,tangent:t.coverage.candidateRoutes,restored:c.coverage.candidateRoutes,lossPa:fresh.rows[0].totalLossPa}));
+ }
 });

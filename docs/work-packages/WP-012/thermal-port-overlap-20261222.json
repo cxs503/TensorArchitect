@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-012 REQ-016/032 SCN-003/008; independent public synthetic only",
+  "base": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "parent": "1273ac57f0419912b482d80ef9278b26fa821784",
+  "sourceRecovery": {
+    "artifact": 17535231144,
+    "run": 51011348024,
+    "sha256": "2f405b1303741343886db6e98fa833358db77f59afc037dad6eac2674a0fa445",
+    "checksums": "10/10",
+    "nestedArchiveCRC": "pass",
+    "matchingParentBlobs": {
+      "route": "955d0b9663d78f12e6cd8c3071b86ba65051f54e",
+      "condensate": "24724cc5e9b80de35429cfd9fe6c142ae411ac5c",
+      "test": "592d5225ec2850142434293f079359d48d530eb3"
+    }
+  },
+  "testedBlobs": {
+    "route": "9bd3577498c9ab585250af4f4af6bfb29f814464",
+    "test": "50e13d6f4e075f7bf3d1cf65d1970b628b4bb885"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-terminal-pipe-route.test.mjs tests/plumbing/drainage-flow-continuity.test.mjs",
+    "baseline": {
+      "pass": 22,
+      "fail": 0
+    },
+    "red": {
+      "pass": 0,
+      "fail": 1,
+      "command": "node --test --test-name-pattern='overlapping same-face thermal ports' tests/hvac/room-terminal-pipe-route.test.mjs",
+      "assertion": "overlapping clear openings cannot both be usable: 4 !== 2"
+    },
+    "green": {
+      "pass": 23,
+      "fail": 0,
+      "durationMs": 3215.335451
+    },
+    "planCheck": "pass; prChecked=false",
+    "planRenderCheck": "pass"
+  },
+  "cases": [
+    {
+      "purpose": "Synthetic gallery",
+      "widthM": 8,
+      "occupants": 6,
+      "lossPa": 1204.015763111474
+    },
+    {
+      "purpose": "Synthetic workshop",
+      "widthM": 10,
+      "occupants": 4,
+      "lossPa": 1207.1484454371696
+    }
+  ],
+  "common": {
+    "diameterM": 0.036,
+    "centerGapM": 0.02,
+    "linearOverlapM": 0.016,
+    "overlapCandidateRoutes": 2,
+    "overlapCandidatePairs": 1,
+    "correctedGapM": 0.06,
+    "restoredCandidateRoutes": 4,
+    "restoredCandidatePairs": 2,
+    "tangentGapM": 0.036,
+    "tangentCandidateRoutes": 4,
+    "missingPortCandidateRoutes": 3,
+    "unaffectedOtherFloor": "deep equal"
+  },
+  "limits": [
+    "Same two-storey independent hydronic topology; no flange/insulation clearance or whole-building acceptance.",
+    "Zero-area tangent permitted only for clear aperture geometry; installation clearance remains unverified.",
+    "Missing or invalid aperture not fabricated; incomplete route remains blocked.",
+    "No shared workbench registration, private project, approval, or deployment.",
+    "Partial local archive with exact specialist parent blobs, not full branch checkout; exact CI remains required."
+  ]
+}
