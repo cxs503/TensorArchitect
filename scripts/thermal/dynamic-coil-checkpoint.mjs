@@ -115,3 +115,54 @@ console.log(JSON.stringify({activeRejected:true,changedRevisionRejected:true,unk
  assert.deepEqual(await verify(partial,partialResult,unknown),partialResult);
  console.log(JSON.stringify({receiver:true,completeHours:result.completeStateHours,completeElectricKWh:result.completePeriodElectricKWh,partialHours:partialResult.completeStateHours,partialElectricKWh:null,rejected:['tampered state','reordered','missing','extra','altered summary','changed source']}));
 }
+
+// Distinct multi-storey selected subsets; coupled sensible zones and independent moisture.
+for(const floorCount of [2,3]){
+ const p=createBimDemoProject({id:`synthetic-passive-multizone-${floorCount}`,floorCount});
+ const spaces=Array.from({length:floorCount},(_,i)=>p.spaces.find(s=>s.levelId===`L0${i+1}`&&s.id.includes(['OFFICE','MEETING','SERVICE'][i])));
+ for(let i=0;i<spaces.length;i++){
+  const template=p.bim.elements.find(e=>e.category==='equipment'&&e.levelId===spaces[i].levelId);
+  for(const k of ['h','c','l'])p.bim.elements.push({...structuredClone(template),id:`zone-${i}-${k}`,name:`zone-${i}-${k}`});
+ }
+ const model=normalizeBuildingProject(p),digest=await hashJSON(model);
+ const make=(a,b)=>{
+  const x=fixture(a,b),m=x.moistureInput,j=m.jointInput,d=j.dynamicInput,t=d.thermalInput;
+  d.project=model;d.expectedProjectSHA256=digest;
+  const seed=structuredClone(x),sj=seed.moistureInput.jointInput,st=sj.dynamicInput.thermalInput;
+  t.nodes=[];t.conductances=[];t.airflows=[];d.roomBindings=[];j.heatingTerminals=[];j.coolingTerminals=[];m.rooms=[];x.devices=[];
+  for(const s of t.steps){s.nodeGains=[];s.airflowConditions=[];s.zoneControls=[];}
+  for(let i=0;i<spaces.length;i++){
+   const space=spaces[i],z=`zone-${i}`,mass=`mass-${i}`,v=`vent-${i}`,id=k=>`${z}-${k}`;
+   t.nodes.push({...st.nodes[0],id:z,floorAreaM2:space.width*space.depth,heatCapacityJPerK:3600000*(i+1),initialTemperatureC:20+i/2},{...st.nodes[1],id:mass,heatCapacityJPerK:7200000*(i+1)});
+   t.conductances.push({...st.conductances[0],id:id('ua'),fromNodeId:z,conductanceWPerK:100+20*i},{...st.conductances[1],id:id('wall'),fromNodeId:z,toNodeId:mass});
+   if(i)t.conductances.push({...st.conductances[1],id:id('coupling'),fromNodeId:z,toNodeId:`zone-${i-1}`,conductanceWPerK:25});
+   t.airflows.push({...st.airflows[0],id:v,zoneId:z});d.roomBindings.push({spaceId:space.id,zoneId:z,source});
+   const h=structuredClone(sj.heatingTerminals[0]),c=structuredClone(sj.coolingTerminals[0]),r=structuredClone(seed.moistureInput.rooms[0]),l=structuredClone(seed.devices[0]);
+   Object.assign(h,{zoneId:z,spaceId:space.id,objectId:id('h')});Object.assign(c,{zoneId:z,spaceId:space.id});c.equipment.id=id('c');
+   Object.assign(r,{zoneId:z,spaceId:space.id,objectId:id('l'),dryAirMassKg:100+30*i,initialHumidityRatio:.008+i*.0002});
+   for(const [k,q] of r.schedule.entries())q.generationKgH=.1+.04*i+.02*((a+k)%3);
+   l.objectId=id('l');l.equipment.id=id('l');j.heatingTerminals.push(h);j.coolingTerminals.push(c);m.rooms.push(r);x.devices.push(l);
+   for(const [k,s] of t.steps.entries()){
+    const q=st.steps[k];s.nodeGains.push({...q.nodeGains[0],nodeId:z,internalSensibleW:50+25*i+5*((a+k)%3)},{...q.nodeGains[1],nodeId:mass});
+    s.airflowConditions.push({...q.airflowConditions[0],airflowId:v});s.zoneControls.push({...q.zoneControls[0],zoneId:z});
+   }
+  }
+  return x;
+ };
+ const period={start:at(0),end:at(6)},inputs=()=>[make(0,2),make(2,6)],saved=[];
+ const continuous=await service.buildDynamicRoomCoilFeedbackWithJoint(make(0,6),true);
+ assert.ok(continuous.checkpoint);const run=await service.runPassiveDynamicRoomCoilSegments(period,inputs(),r=>saved.push(r));
+ assert.equal(run.stateComplete,true);assert.equal(continuous.coil.coverage.knownRoomHours,6*floorCount);assert.equal(saved.at(-1).receipt.checkpoint.moisture.length,floorCount);
+ assert.deepEqual(saved.at(-1).receipt.checkpoint,continuous.checkpoint);
+ const error=Math.abs(run.completePeriodElectricKWh-continuous.coil.summary.combinedElectricKWh);assert.ok(error<1e-10);
+ const massResidual=Math.max(...continuous.coil.hourly.map(h=>Math.abs((100+30*Number(h.zoneId.slice(5)))*(h.endHumidityRatio-h.startHumidityRatio)-h.exchangeKg-h.generationKg+h.condensateKg)));assert.ok(massResidual<1e-9);
+ const electricResidual=Math.abs(continuous.coil.hourly.reduce((sum,h)=>sum+h.coil.unitElectricKWh+h.coil.reheatElectricKWh+h.coil.auxiliaryElectricKWh,continuous.coil.summary.sensibleElectricKWh)-run.completePeriodElectricKWh);assert.ok(electricResidual<1e-10);
+ assert.deepEqual(await service.verifyPassiveDynamicRoomCoilSegments(period,inputs(),saved,run),run);
+ const missing=inputs();missing[1].moistureInput.rooms.at(-1).schedule[0].generationKgH=null;const partial=[];
+ const incomplete=await service.runPassiveDynamicRoomCoilSegments(period,missing,r=>partial.push(r));
+ assert.equal(incomplete.stateComplete,false);assert.equal(incomplete.completePeriodElectricKWh,null);assert.equal(incomplete.completeStateHours,2);
+ const changed=inputs();changed[1].moistureInput.jointInput.dynamicInput.thermalInput.conductances[0].conductanceWPerK+=1;
+ await assert.rejects(service.runPassiveDynamicRoomCoilSegments(period,changed,()=>{}),/static configuration differs/);
+ await assert.rejects(service.verifyPassiveDynamicRoomCoilSegments(period,missing,saved,run),/receipt differs/);
+ console.log(JSON.stringify({multizone:true,floorCount,selectedRooms:floorCount,buildingRooms:model.spaces.length,roomHours:continuous.coil.coverage.knownRoomHours,stepSeconds:continuous.checkpoint.acceptedMaximumStepSeconds,continuousElectricKWh:continuous.coil.summary.combinedElectricKWh,segmentedElectricKWh:run.completePeriodElectricKWh,error,massResidual,electricResidual,checkpointEqual:true,missingKnownRoomHours:partial.at(-1).coil.coverage.knownRoomHours,completeStateHoursAfterMissing:incomplete.completeStateHours,changedRejected:true,staleRejected:true}));
+}
