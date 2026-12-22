@@ -125,6 +125,14 @@ class NativeWindowFinishReplay(unittest.TestCase):
                 )
                 self.assertTrue(binding["quantityGate"][side]["confirmationBlocked"])
                 self.assertTrue(result[side]["metering"]["confirmationBlocked"])
+                scope = result[side]["metering"]["profileScope"]
+                self.assertEqual(scope["state"], "candidate-evidence-complete")
+                self.assertFalse(scope["quantityEligible"])
+                source_scope = native["metering"][side]["profileScopeDiagnostics"]
+                for record in scope["records"]:
+                    self.assertEqual(record, source_scope["records"][record["sourceHandle"]])
+                self.assertEqual({r["sourceHandle"] for r in scope["records"]},
+                                 {result[side]["metering"]["profilePair"][k]["handle"] for k in ("inner", "return")})
                 self.assertAlmostEqual(
                     result[side]["metering"]["distinctAreaBasis"]["netMinusNativeM2"],
                     -1.76, places=8,
