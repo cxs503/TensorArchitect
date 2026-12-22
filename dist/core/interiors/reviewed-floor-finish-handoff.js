@@ -15,6 +15,8 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   const mapped=new Map(manifest.mapping.map(m=>[m.objectId,m]));
   const get=(id,category,level)=>{const m=mapped.get(id);need(m&&m.category===category&&(!level||m.levelId===level),'Object is outside admitted scope: '+id);return m;};
   need(Array.isArray(options.pairs),'Explicit selected room pairs required');
+  const hostOpening=new Map();
+  const hostKey=(roomId,wallId)=>JSON.stringify([roomId,wallId]);
   for(const pair of options.pairs){
     const door=get(pair.openingId,'door');
     for(const room of pair.rooms){
@@ -23,8 +25,17 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
       for(const selection of room.selections){
         const w=get(selection.wallId,'wall',door.levelId);
         need(w.reviewBindings?.some(b=>b.roomId===room.spaceId),'Wall not explicitly reviewed from selected room');
-        need(model.bim.authoring.openings.filter(o=>o.wallId===w.objectId).every(o=>o.id===pair.openingId),'Additional opening requires a separately reviewed measurement scope');
-        for(const reveal of selection.revealDetails??[]){const o=get(reveal.openingId,'door',door.levelId);need(o.objectId===pair.openingId&&o.hostId===w.objectId&&o.reviewBindings?.some(b=>b.roomId===room.spaceId),'Reveal lacks matching admitted host and room');}
+        const hosted=model.bim.authoring.openings.filter(o=>o.wallId===w.objectId);
+        // Preserve the single shared door limit. Only one explicitly admitted
+        // exterior window on a separately reviewed, single-room host is added.
+        need(hosted.length<=1,'Additional opening requires a separately reviewed measurement scope');
+        for(const o of hosted){
+          const admitted=get(o.id,o.kind,door.levelId);
+          const exterior=o.kind==='window'&&model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind==='external'&&w.reviewBindings.length===1&&admitted.reviewBindings?.length===1;
+          need((o.id===pair.openingId||exterior)&&admitted.hostId===w.objectId&&admitted.reviewBindings?.some(b=>b.roomId===room.spaceId),'Additional opening requires a separately reviewed measurement scope');
+          hostOpening.set(hostKey(room.spaceId,w.objectId),admitted);
+        }
+        for(const reveal of selection.revealDetails??[]){const o=hostOpening.get(hostKey(room.spaceId,w.objectId));need(o&&o.objectId===reveal.openingId,'Reveal lacks matching admitted host and room');}
       }
     }
   }
@@ -32,8 +43,7 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   need(result.projectSHA256===digest&&result.projectRevision===model.revision,'Finish result identity mismatch');
   const links=result.lines.map((line,index)=>{
     const room=get(line.spaceId,'space',line.levelId),wall=line.wallId?get(line.wallId,'wall',line.levelId):null;
-    const pair=options.pairs.find(p=>p.rooms.some(r=>r.spaceId===line.spaceId));
-    const door=get(pair.openingId,'door',line.levelId),opening=wall&&door.hostId===wall.objectId?door:null;
+    const opening=wall?hostOpening.get(hostKey(room.objectId,wall.objectId))??null:null;
     if(line.role==='reveal'&&line.areaM2>0)need(opening,'Reveal quantity lacks matching host');
     return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:opening?.objectId??null,levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,opening].filter(Boolean).map(m=>m.objectId)};
   });
