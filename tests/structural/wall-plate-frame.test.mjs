@@ -2439,8 +2439,8 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
  const {buildBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
  const q=await boundWallsFixture();
- async function input(){
-  const {request}=await bimRcReferenceInput(q);for(const b of request.members[0].section.patches){b.xMm=Math.sign(b.xMm)*145;b.yMm=Math.sign(b.yMm)*70;}
+ async function input(projectFixture=q){
+  const {request}=await bimRcReferenceInput(projectFixture);for(const b of request.members[0].section.patches){b.xMm=Math.sign(b.xMm)*145;b.yMm=Math.sign(b.yMm)*70;}
   const reference=await buildBimCombinationRcReference(request),m=reference.report.replay.members[0];
   const mapping={memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))};
   const hoopRequest={referenceRequest:request,reference,expectedReferenceSHA256:reference.reportSHA256,hoopMembers:[mapping]},hoopReference=await buildBimRcHoopReference(hoopRequest);
@@ -2480,6 +2480,84 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const wrong=structuredClone(np);wrong.materials[0].materialId='MAT-CONCRETE';const blockedNative=await buildBimCageNativeStraight(wrong);assert.ok(!blockedNative.files['candidate-model.ifc']);
  const changed=structuredClone(np);changed.cageReference.files['coverage.csv']+='tampered';await assert.rejects(()=>buildBimCageNativeStraight(changed),/Stale or changed/);
  const afterNative=await buildBimCageNativeStraight(nativeInput(revised,after));assert.notEqual(afterNative.manifestSHA256,n.manifestSHA256);assert.deepEqual(afterNative.report.bars.map(b=>b.massKg),n.report.bars.map(b=>b.massKg));await assert.rejects(()=>buildBimCageNativeStraight(nativeInput(revised,o)),/Stale or changed/);
+ // Fresh whole-building calculations with a geometrically inconsistent cage must not release even reference steel.
+ for(const kind of ['resized-host','rotated-analysis-axes']){
+  const inconsistent=structuredClone(q);inconsistent.project.revision++;
+  const target=p.assignments[0],host=inconsistent.project.bim.elements.find(e=>e.id===target.objectId);
+  if(kind==='resized-host')host.geometry.width+=.05;
+  else inconsistent.staticRequest.model.frame.members.find(m=>m.id===target.memberId).localY=[1,1,0];
+  const request=await input(inconsistent),badCage=await buildBimRcCageReference(request),badRow=badCage.report.coverage.find(v=>v.memberId===target.memberId);
+  assert.equal(badRow.status,'blocked-bim-host-section',kind+' '+JSON.stringify(badRow));assert.equal(badRow.nominalCageMassKg,null);assert.deepEqual(badRow.files,[]);
+  assert.ok(!Object.keys(badCage.files).some(n=>n.endsWith('/geometry.json')));
+  assert.equal(request.hoopReference.report.status,'partial-hoop-reference');
+  console.log('BIM cage physical host negative',JSON.stringify({kind,status:badRow.status,reason:badRow.reason,sourceRevision:badCage.report.sourceRevision}));
+ }
  console.log('BIM native straight evidence',JSON.stringify({straight: nr.exportedStraightCount,rings: nr.unexportedRingCount,straightMassKg:nr.nominalStraightMassKg,ringMassKg:nr.nominalUnexportedRingMassKg,sourceRevision:n.report.sourceRevision,afterRevision:afterNative.report.sourceRevision,ifcBytes:new TextEncoder().encode(n.files['candidate-model.ifc']).length,nominalQuantityExcluded:qty.reviewOnlyTotals.count}));
  console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
+});
+
+// Independently authored two-bay frame/wall/slab fixture, not a resized boundWallsFixture.
+// Explicit fixed supports, 2 x 3 m bays, 4 m transverse span, 3.2 m storeys.
+test('BIM cage reference checks physical axes on a different two-bay frame/wall/slab building',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
+ const {buildBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
+ const project=createBimDemoProject({id:'SYN-TWO-BAY-WORKSHOP'}),template=project.bim.elements.find(o=>o.category==='column');
+ project.bim.elements=[];project.bim.assignments=[];project.walls=[];project.openings=[];project.spaces=[];project.levels[1].elevation=3.2;project.levels.forEach(l=>{l.height=3.2;l.slabThickness=.25;});
+ const members=[],nodes=[],plates=[],walls=[],nid=(x,y,z)=>`N${x}-${y}-${z}`;
+ project.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'W-A',name:'A',buildingId:project.buildings[0].id,x:0,y:0},{id:'W-B',name:'B',buildingId:project.buildings[0].id,x:6,y:0}],walls:[],openings:[],rooms:[],slabs:[],constraints:[]};
+ const elem=(id,category,levelId,geometry)=>project.bim.elements.push({...structuredClone(template),id,name:id,category,typeId:'TYPE-'+category.toUpperCase(),levelId,geometry});
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-145,-70],[-145,70],[145,-70],[145,70]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const member=(id,category,levelId,a,b,from,to,localY,geometry)=>{
+  elem('O-'+id,category,levelId,geometry??{kind:'segment',start:a,end:b,section:'rectangle',width:.4,height:.25,wallThickness:0});
+  members.push({id,objectId:'O-'+id,from,to,localY,orientation:'forward',connectionSource:src,materialId:'M',sectionId:'S'});
+ };
+ for(let z=0;z<3;z++)for(let y=0;y<2;y++)for(let x=0;x<3;x++)nodes.push({id:nid(x,y,z),restraints:Array(6).fill(z===0),supportSource:src});
+ for(let z=1;z<=2;z++){
+  const levelId=project.levels[z-1].id;
+  for(let x=0;x<3;x++)nodes.push({id:`WT${x}-${z}`,restraints:Array(6).fill(false),supportSource:src});
+  for(let y=0;y<2;y++)for(let x=0;x<3;x++){
+   const a=[3*x,4*y,0],b=[3*x,4*y,3.2],id=`C${x}-${y}-${z}`;
+   // The rotated box has a .25 m native x-width and .4 m native y-depth; the explicit analysis x/y are swapped.
+   const box=x===0&&y===0&&z===1?{kind:'box',x:.2,y:-.125,z:0,width:.25,depth:.4,height:2.95,rotation:90}:undefined;
+   if(y===0){const top=[3*x,0,2.95];member(id,'column',levelId,a,top,nid(x,y,z-1),`WT${x}-${z}`,[1,0,0],box);member(id+'-stub','column',levelId,top,b,`WT${x}-${z}`,nid(x,y,z),[1,0,0]);}
+   else member(id,'column',levelId,a,b,nid(x,y,z-1),nid(x,y,z),[1,0,0]);
+   if(x)member(`BX${x}-${y}-${z}`,'beam',levelId,[3*(x-1),4*y,3.2],b,nid(x-1,y,z),nid(x,y,z),[0,1,0]);
+   if(y)member(`BY${x}-${y}-${z}`,'beam',levelId,[3*x,0,3.2],b,nid(x,0,z),nid(x,y,z),[-1,0,0]);
+  }
+  const objectId='SLAB-'+z;elem(objectId,'slab',levelId,{kind:'extrusion',profile:[[0,0],[6,0],[6,4],[0,4]],holes:[],z:3.2-.075,height:.15});
+  const gridX=[0,.5,1],gridY=[0,1],nodeConditions=[],connections=[];
+  for(let y=0;y<2;y++)for(let x=0;x<3;x++){const id=`N${x}:${y}`;nodeConditions.push({id,fixed:[false,false,false],supportSource:src});connections.push({surfaceNodeId:id,frameNodeId:nid(x,y,z),source:src});}
+  plates.push({id:'P'+z,objectId,source:src,connections,parameters:{gridX,gridY,EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,sources:{geometry:src,material:src,foundation:src,shearCorrection:src},nodeConditions,cellLoads:[0,1].map(x=>({id:`E${x}:0`,pressurePa:1000,source:src}))}});
+  const wallId='WALL-'+z,wn=[],wc=[];
+  project.bim.authoring.walls.push({id:wallId,name:wallId,levelId,startNodeId:'W-A',endNodeId:'W-B',thickness:.15,heightMode:'fixed',height:2.95,materialId:'MAT-CONCRETE',kind:'internal'});
+  for(let j=0;j<2;j++)for(let i=0;i<3;i++){const id=`W${i}:${j}`;wn.push({id,fixed:[z===1&&j===0,z===1&&j===0],force:[0,0],supportSource:src,loadSource:src});wc.push({surfaceNodeId:id,frameNodeId:j===0?nid(i,0,z-1):`WT${i}-${z}`,source:src});}
+  walls.push({id:'W'+z,objectId:wallId,source:src,connections:wc,parameters:{subdivisionsU:2,subdivisionsV:1,EPa:30e9,nu:.2,sources:{geometry:src,material:src,mesh:src},nodes:wn,openingSources:[]}});
+ }
+ const make=async model=>{
+  const normalized=normalizeBuildingProject(model),sha=await hashJSON(normalized),g={project:normalized,expectedProjectSHA256:sha,partialScopeSource:'Independent synthetic two-bay fixed-base frame/wall/slab subset; architectural background and non-frame components not approved',frame:{modelId:'F-SECOND',basis:{source:src},memberAssignments:members,nodeConditions:nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-500],moments:[0,0,0]}))}]},plates,walls,footings:[]},q=structuredClone(g);
+  q.frame.loadCases[0].id='Q';for(const l of q.frame.loadCases[0].nodalLoads)l.forces[2]*=.5;for(const p of q.plates)for(const c of p.parameters.cellLoads)c.pressurePa*=.5;
+  const combination=await runPreparedBimBuildingCombinations({expectedProjectSHA256:sha,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}],combinations:[{id:'C',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:1}]}]});
+  assert.equal(combination.report.status,'candidate-combinations-solved',JSON.stringify(combination.report.gaps));
+  near(combination.report.independentWrenchAudits[0].reactionForceN[2],81000,1e-8);assert.ok(combination.report.independentWrenchAudits[0].relativeMomentError<=1e-8);
+  const selected=members.filter(m=>['C0-0-1','BX1-0-2'].includes(m.id)),referenceRequest={project:normalized,combinationReport:combination.report,expectedReportSHA256:combination.reportSHA256,members:selected.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section}))};
+  const reference=await buildBimCombinationRcReference(referenceRequest),hoopMembers=reference.report.replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))}));
+  const hoopRequest={referenceRequest,reference,expectedReferenceSHA256:reference.reportSHA256,hoopMembers},hoopReference=await buildBimRcHoopReference(hoopRequest);
+  const assignments=reference.report.replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,bars:section.patches.map(b=>({id:b.id,xMm:b.xMm,yMm:b.yMm,diameterMm:Math.sqrt(4*b.widthMm*b.depthMm/Math.PI)})),geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:32,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:1}));
+  return {request:{hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments},combination};
+ };
+ const {request,combination}=await make(project),pkg=await buildBimRcCageReference(request),selected=pkg.report.coverage.filter(v=>v.status==='nominal-cage-reference');
+ assert.equal(selected.length,2,JSON.stringify(pkg.report.coverage));assert.equal(pkg.report.coverage.length,32);assert.equal(selected.find(v=>v.memberId==='C0-0-1').hostSection.orientation,'swapped');assert.equal(selected.find(v=>v.memberId==='BX1-0-2').hostSection.orientation,'aligned');
+ // Independent Cartesian bar-centerline check against declared building origin and explicit member axes.
+ const origin=[project.buildings[0].x*1000,project.buildings[0].y*1000,0];
+ for(const v of selected){const record=JSON.parse(pkg.files[v.files.find(n=>n.endsWith('/geometry.json'))]),binding=JSON.parse(pkg.files[v.files.find(n=>n.endsWith('/binding.json'))]);assert.deepEqual(binding.binding.hostSection,v.hostSection);
+  for(const bar of record.longitudinal.solids){const patch=section.patches.find(b=>b.id===bar.id),c=v.memberId==='C0-0-1',expectedStart=c?[origin[0]+patch.xMm,origin[1]+patch.yMm,20]:[origin[0]+20,origin[1]+patch.xMm,6400+patch.yMm],expectedEnd=c?[expectedStart[0],expectedStart[1],2930]:[origin[0]+2980,expectedStart[1],expectedStart[2]];
+   for(let i=0;i<3;i++){assert.ok(Math.abs(bar.startMm[i]-expectedStart[i])<=1e-7);assert.ok(Math.abs(bar.endMm[i]-expectedEnd[i])<=1e-7);}
+  }
+ }
+ const revised=structuredClone(project);revised.revision++;revised.bim.elements.find(e=>e.id==='O-C0-0-1').geometry.width+=.02;revised.bim.elements.find(e=>e.id==='O-C0-0-1').geometry.y-=.01;
+ const next=await make(revised),after=await buildBimRcCageReference(next.request);assert.equal(after.report.coverage.find(v=>v.memberId==='C0-0-1').status,'blocked-bim-host-section');assert.equal(after.report.coverage.find(v=>v.memberId==='BX1-0-2').status,'nominal-cage-reference');assert.notEqual(after.manifestSHA256,pkg.manifestSHA256);
+ assert.equal(after.report.coverage.find(v=>v.memberId==='C0-0-1').nominalCageMassKg,null);assert.ok(after.files['coverage.csv'].includes('RC section dimensions differ from the physical BIM rectangle'));await assert.rejects(()=>buildBimRcCageReference({...next.request,hoopReference:request.hoopReference,expectedHoopSHA256:request.expectedHoopSHA256}),/Stale or changed/);assert.equal(after.report.coverage.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg,selected.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg);
+ console.log('BIM cage second building evidence',JSON.stringify({frameMembers:pkg.report.coverage.length,selected: selected.map(v=>({id:v.memberId,host:v.hostSection,nominalKg:v.nominalCageMassKg})),reaction:combination.report.independentWrenchAudits[0].reactionForceN[2],changed:after.report.coverage.filter(v=>['C0-0-1','BX1-0-2'].includes(v.memberId)).map(v=>({id:v.memberId,status:v.status,nominalKg:v.nominalCageMassKg})),revision:after.report.sourceRevision}));
 });
