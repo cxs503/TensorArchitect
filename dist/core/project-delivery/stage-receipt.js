@@ -1,6 +1,6 @@
 /** Read a frozen delivery without executing any received file or changing a project. */
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
-import {canonicalJSON, hashJSON, sha256, taskInputSHA256, utf8, validateFileNames} from '../production-data.js';
+import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames} from '../production-data.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
 
@@ -69,6 +69,18 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
     for (const key of ['toolId','discipline','status','inputSHA256','resultSHA256']) {
       requireMatch(task[key] === item[key], '任务目录版本不符：' + id + ' / ' + key);
     }
+    requireMatch(Array.isArray(task.upstream), '前置任务证据缺失：' + id);
+    const prerequisiteRows=task.upstream.filter(row=>row.dependencyKind==='prerequisite');
+    const prerequisiteIds=unboundPrerequisiteIds(request);
+    let prerequisiteEvidence=task.input===null?'not-executed':'not-required';
+    if(report.dependencyEvidenceVersion===1){
+      const expected=task.input===null?[]:declaredPrerequisiteEvidence(request,executed);
+      requireMatch(same(prerequisiteRows,expected),'前置任务证据与当前上游成果不符：'+id);
+      if(expected.length)prerequisiteEvidence='verified';
+    }else{
+      requireMatch(!prerequisiteRows.length,'前置任务证据版本缺失：'+id);
+      if(task.input!==null&&prerequisiteIds.length)prerequisiteEvidence='legacy-unbound';
+    }
     if (task.input !== null) {
       const records = task.usedParameters.map(p => {
         requireMatch(parameters.has(p.id), '输入引用的参数缺失：' + p.id);
@@ -102,7 +114,7 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       drawingFiles.push({id:drawing.id, dxf:files.get(sheet.dxf), svg:files.get(sheet.svg)});
     }
     tasks.push({id, toolId:task.toolId, status:task.status, inputSHA256:task.inputSHA256, resultSHA256:task.resultSHA256,
-      calculationBook:item.calculationBook === null ? null : files.get(item.calculationBook), drawings:drawingFiles});
+      calculationBook:item.calculationBook === null ? null : files.get(item.calculationBook), drawings:drawingFiles, prerequisiteEvidence});
   }
   requireMatch(!remainingSheets.size, '有图纸未对应到实际任务。');
   return tasks;
@@ -139,6 +151,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     report.workspaceSHA256 === baseline.production.workspaceSHA256 && manifest.workspaceSHA256 === report.workspaceSHA256, '报告、清单和生产输入版本不符。');
   requireMatch([index,manifest,report].every(r => r.engineeringApproved === false && r.readyForConstruction === false) &&
     index.regulatoryComplianceChecked === false && report.regulatoryComplianceChecked === false, '阶段资料中有不支持的签发声明。');
+  requireMatch(report.dependencyEvidenceVersion===undefined||report.dependencyEvidenceVersion===1,'前置任务证据版本不支持。');
   const sheets = read('drawing-index.json');
   requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');
   const tasks = await checkTasks(workspace, report, index, sheets, files, members, read);

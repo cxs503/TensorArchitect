@@ -49,6 +49,18 @@ export function writePath(value,path,replacement){
 export async function sha256(value){const bytes=typeof value==='string'?utf8.encode(value):value;return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function canonicalJSON(value){if(value===null||typeof value!=='object')return JSON.stringify(value);if(Array.isArray(value))return '['+value.map(canonicalJSON).join(',')+']';return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalJSON(value[k])).join(',')+'}';}
 export const hashJSON=value=>sha256(canonicalJSON(value));
+/** Declared ordering dependencies that do not also transmit a bound value. */
+export function unboundPrerequisiteIds(task) {
+  const bound=new Set(task.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id));
+  return [...new Set(task.dependsOn)].filter(id=>!bound.has(id)).sort();
+}
+export function declaredPrerequisiteEvidence(task, executions) {
+  return unboundPrerequisiteIds(task).map(taskId=>{
+    const upstream=executions.get(taskId);
+    if(!upstream||!['calculated','prepared','imported'].includes(upstream.status)||!(/^[a-f0-9]{64}$/).test(upstream.resultSHA256??''))throw new Error('前置任务证据无效：'+taskId);
+    return {taskId,resultSHA256:upstream.resultSHA256,dependencyKind:'prerequisite'};
+  });
+}
 /** Shared by the producer and offline receiver, including the inputs that affect review validity. */
 export function taskInputSHA256(task, execution, parameterRecords, projectKey, footprintSource, historySource) {
   return hashJSON({

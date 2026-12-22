@@ -78,6 +78,8 @@ function disciplineSummary({id,label}, tasks, workspace, report, tools) {
   if (provisionalTasks.length) row.issues.push('成果依据暂定：' + provisionalTasks.map(t => t.title).join('、'));
   for (const t of group.filter(t => t.calculationBookResultBinding === 'legacy-input-only'))
     row.issues.push(t.id + ' · 历史计算书仅绑定输入摘要，未核对书内成果摘要；需要时重新出具。');
+  for (const t of group.filter(t=>t.prerequisiteEvidence==='legacy-unbound'))
+    row.issues.push(t.id+' · 历史成果未绑定仅声明的前置任务摘要，原校审意见不证明本次依赖一致；请按当前版本重算并复核。');
   if (row.staleReviewCount) row.issues.push(row.staleReviewCount + ' 条校审意见仅对应历史成果。');
   return {...row, nextAction:nextAction(row)};
 }
@@ -105,6 +107,7 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
     const reviews = receipt.reviews.filter(r => r.taskId === id);
     tasks.push({
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
+      prerequisiteEvidence:file.prerequisiteEvidence,
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
       dependencyIds:[...new Set([...request.dependsOn, ...request.bindings.filter(b => b.source.kind === 'task').map(b => b.source.id)])].sort(),
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
