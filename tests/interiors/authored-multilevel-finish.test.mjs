@@ -59,6 +59,20 @@ for(const [depth,angle,top] of [[4,0,2.7],[5,37,2.8]]){
   const opened=structuredClone(p);opened.bim.authoring.openings.push({...opened.bim.authoring.openings[0],id:'CROSS-DOOR',wallId:'R0-W2'});const oo=structuredClone(o);oo.expectedProjectSHA256=await hashJSON(opened);for(const pair of oo.pairs)for(const room of pair.rooms)room.expectedProjectSHA256=oo.expectedProjectSHA256;await assert.rejects(measureIndependent(opened,oo),/cross-pair wall host/);
   const extended=structuredClone(p),node=extended.bim.authoring.nodes.find(n=>n.id==='R0-W2-N0');node.x+=.1*Math.cos(theta);node.y+=.1*Math.sin(theta);const eo=structuredClone(o);eo.expectedProjectSHA256=await hashJSON(extended);for(const pair of eo.pairs)for(const room of pair.rooms)room.expectedProjectSHA256=eo.expectedProjectSHA256;await assert.rejects(measureIndependent(extended,eo),/cross-pair wall host requires full opposite-face coverage/);
   const stale=structuredClone(p);stale.revision++;await assert.rejects(measureIndependent(stale,o),/stale/);await assert.rejects(measure(p,o),/one selected room pair per level/);assert.equal(JSON.stringify(p),original);
+  // Two cross-pair openings on one physical host: full door jamb/head and window jamb/head/sill allocation.
+  const open=structuredClone(p),oa=open.bim.authoring,host='R0-W2',baseDoor=oa.openings[0];
+  oa.openings.push({...baseDoor,id:'CROSS-D',wallId:host,offset:.35,width:.8,height:2.1,typeId:null}, {...baseDoor,id:'CROSS-W',wallId:host,kind:'window',offset:2,width:depth===4?.7:.9,height:.9,sill:.8,typeId:null});
+  const rebuild=async (model,old)=>{const x=structuredClone(old);x.expectedRevision=model.revision;x.expectedProjectSHA256=await hashJSON(model);for(const pair of x.pairs)for(const room of pair.rooms){room.expectedRevision=x.expectedRevision;room.expectedProjectSHA256=x.expectedProjectSHA256;for(const sel of room.selections.filter(s=>s.wallId===host))sel.revealDetails=[{openingId:'CROSS-D',depthM:{start:.1,end:.1,head:.1,sill:0},source},{openingId:'CROSS-W',depthM:{start:.1,end:.1,head:.1,sill:.1},source}];}return x;};
+  const op=await rebuild(open,o),joint=await measureIndependent(open,op),w=oa.openings.find(x=>x.id==='CROSS-W').width;
+  const delta=w=>-2*(.8*2.1+w*.9)*10-.8*.1*2*(20-10)+.2*(2*2.1+.8+2*.9+2*w)*30;
+  near(joint.selectedScopeTotal,r.selectedScopeTotal+delta(w));assert.equal(joint.crossPairOpeningCoverage.length,2);
+  for(const c of joint.crossPairOpeningCoverage){assert.equal(c.coverageComplete,true);assert.equal(c.stats.length,c.openingId==='CROSS-D'?3:4);for(const z of c.stats){near(z.selectedM2,z.totalM2);near(z.overlapM2,0);near(z.unassignedM2,0);}}
+  const modified=structuredClone(open);modified.revision++;modified.bim.authoring.openings.find(x=>x.id==='CROSS-W').width+=.2;await assert.rejects(measureIndependent(modified,op),/stale/);
+  const nextOp=await rebuild(modified,op),nextJoint=await measureIndependent(modified,nextOp);near(nextJoint.selectedScopeTotal-joint.selectedScopeTotal,delta(w+.2)-delta(w));
+  assert.deepEqual(nextJoint.lines.filter(l=>l.wallId&&l.wallId!==host),joint.lines.filter(l=>l.wallId&&l.wallId!==host));
+  for(const depthValue of [.05,.15]){const bad=structuredClone(op);bad.pairs[1].rooms[0].selections.find(s=>s.wallId===host).revealDetails[1].depthM.head=depthValue;await assert.rejects(measureIndependent(open,bad),/reveal gap or overlap/);}
+  const noRate=structuredClone(op);noRate.pairs[1].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;const partialOpen=await measureIndependent(open,noRate);assert.equal(partialOpen.selectedScopeTotal,null);assert.equal(partialOpen.crossPairOpeningCoverage.length,2);near(partialOpen.knownSubtotal,joint.knownSubtotal-.1*(2*2.1+.8+2*.9+2*w)*30);
+  console.log(JSON.stringify({crossPair:true,depth,angle,windowWidth:w,before:joint.selectedScopeTotal,after:nextJoint.selectedScopeTotal,missing:partialOpen.knownSubtotal,coverage:joint.crossPairOpeningCoverage.map(c=>({openingId:c.openingId,stats:c.stats}))}));
   console.log(JSON.stringify({depth,angle,top,before:r.selectedScopeTotal,after:next.selectedScopeTotal,partial:partial.knownSubtotal,rows:r.lines.length}));
  });
 }
