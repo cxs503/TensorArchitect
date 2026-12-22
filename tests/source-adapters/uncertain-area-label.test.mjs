@@ -59,3 +59,43 @@ for(const c of cases){
   assert.equal(out.quantityEligible,false);
  });
 }
+
+for(const c of cases){
+ test(c.name+': name-only and conflicting area text retain independent geometry',()=>{
+  for(const width of [1,1.5]){
+   const clear=review([fixture(c,'',width)]);
+   for(const [label,code] of [[c.name,'area-text-value-missing'],[c.area+' m² / '+(c.area+1)+' m²','area-text-value-ambiguous'],['0 m²','area-text-field-disagreement']]){
+    const input=fixture(c,'',width);
+    input.report.records.at(-1).text=label;
+    const original=JSON.stringify(input),out=review([input]);
+    assert.equal(out.rooms.length,1);
+    assert.equal(out.rooms[0].boundaryValid,true);
+    assert.ok(Math.abs(out.rooms[0].boundaryAreaM2-c.area)<1e-8);
+    assert.deepEqual(out.rooms[0].boundaryRecovery,clear.rooms[0].boundaryRecovery);
+    assert.equal(out.labels[0].text,label);
+    assert.equal(out.labels[0].candidateRoomId,'R');
+    assert.equal(out.labels[0].status,'isolated-conflict');
+    assert.ok(out.labels[0].conflicts.some(x=>x.code===code));
+    assert.equal(out.summary.reviewable,0);
+    assert.equal(out.openingRoomAssociations[0].status,'isolated-conflict');
+    assert.ok(Math.abs(out.openingRoomAssociations[0].finiteSourceLengthM-width)<1e-8);
+    assert.equal(out.quantityEligible,false);
+    assert.equal(out.engineeringApproved,false);
+    assert.equal(JSON.stringify(input),original);
+   }
+  }
+ });
+ test(c.name+': missing or hidden anchor and invalid wall still fail closed',()=>{
+  for(const hidden of [false,true]){
+   const input=fixture(c);
+   if(hidden)input.report.records.at(-1).invisible=true;else input.report.records.pop();
+   const out=review([input]);
+   assert.equal(out.rooms.length,0);
+   assert.equal(out.excluded.some(e=>e.roomId==='R'),true);
+   assert.equal(out.openingRoomAssociations[0].status,'isolated-conflict');
+  }
+  const input=fixture(c);input.report.records.at(-1).text=c.name;input.report.records.shift();
+  const out=review([input]);assert.equal(out.rooms[0].boundaryValid,false);
+  assert.equal(out.labels[0].status,'isolated-conflict');assert.equal(out.quantityEligible,false);
+ });
+}
