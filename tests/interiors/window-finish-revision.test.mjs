@@ -44,6 +44,9 @@ async function attachMetering(x){
   const make=async (side,project)=>{
     const verticesM=[[0,.2],[6,.2],[6,4.2],[0,4.2]],edges=verticesM.map((a,i)=>{const b=verticesM[(i+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return {edgeIndex:i,startM:a,endM:b,lengthM:L,coveredIntervalsM:[[0,L]],uncoveredIntervalsM:[],coveredM:L,uncoveredM:0};});
     const ring={verticesM,areaM2:24,perimeterM:20},review={kind:'native-metering-review/1',sourceSHA256:side.sourceSHA256,units:'m',candidateOnly:true,quantityEligible:false,engineeringApproved:false,selectedTextHandles:['T'],texts:{T:{text:'SYNTHETIC ROOM',questionMark:false}},rings:{I:ring,R:structuredClone(ring)},profileDifference:{innerHandle:'I',returnHandle:'R',state:'candidate-only',competingTextHandles:[],geometricDifference:{state:'candidate-only',commonAreaM2:24,innerOnlyAreaM2:0,returnOnlyAreaM2:0,symmetricDifferenceM2:0}},edgeCoverage:{profiles:{I:{edges,perimeterM:20,coveredM:20,uncoveredM:0,candidateOnly:true,quantityEligible:false}}}};
+    // Explicit interface-only provenance fixture for the current native reader.
+    for(const r of Object.values(review.rings))Object.assign(r,{layer:'SYNTHETIC',interiorTextHandles:['T'],boundaryTextHandles:[]});
+    review.profileScopeDiagnostics={state:'candidate-only',nestingComplete:true,candidateOnly:true,quantityEligible:false,engineeringApproved:false,records:Object.fromEntries(Object.entries(review.rings).map(([h,r])=>[h,{sourceHandle:h,sourceOwnerHandle:'OWNER',handlePath:[h],sourceScope:'direct-modelspace',blockNestingDepth:0,sourceClosed:true,layer:r.layer,areaM2:r.areaM2,interiorTextHandles:['T'],boundaryTextHandles:[],selectedTextHandles:['T'],containingProfileHandles:[],containedProfileHandles:[],scopeClass:'selected-label-outline-candidate',candidateOnly:true,quantityEligible:false,engineeringApproved:false}]))};
     const coverage=review.edgeCoverage.profiles.I;edges.forEach(e=>edgeRoles(e));summarizeRoles(coverage);
     const expectedSHA256=await hashJSON(review);
     return {review,expectedSHA256,roomId:'R',levelId:'L',frameId:'frame',convention:'inner',selectionSource:source,physicalBoundary:{reviewSHA256:expectedSHA256,projectSHA256:await hashJSON(project),wallId:'W',side:'left',hostEdgeIndex:0,source,edges:edges.map(e=>({edgeIndex:e.edgeIndex,handles:['L'+e.edgeIndex],source}))}};
@@ -512,4 +515,26 @@ test('coordinate proximity cannot bypass independent paired area replay or confi
    if(shift)await assert.rejects(compare(x),/resolved metering/);
    else close((await compare(x)).budget.totalDelta,-18);
  }
+});
+
+// New native scope evidence is independently pinned; repinning an ambiguous or
+// incomplete receipt must not turn candidate quantities into confirmed amounts.
+test('native scope lineage reaches quantity gate; missing, ambiguous and incomplete scope block only confirmation',async()=>{
+  for(const variant of ['complete','missing','incomplete','open','foreign','competing','broken-link']){
+    const x=await confirmedFixture(),entry=x.metering.after,m=entry.review,d=m.profileScopeDiagnostics;
+    if(variant==='missing')delete m.profileScopeDiagnostics;
+    if(variant==='incomplete'){d.state='unresolved';d.nestingComplete=false;}
+    if(variant==='open')d.records.I.sourceClosed=false;
+    if(variant==='foreign')d.records.I.handlePath=['OTHER'];
+    if(variant==='competing')d.records.I.scopeClass='enclosing-multiple-labelled-outlines';
+    if(variant==='broken-link')d.records.I.containingProfileHandles=['OTHER'];
+    entry.expectedSHA256=await hashJSON(m);entry.physicalBoundary.reviewSHA256=entry.expectedSHA256;
+    const r=await compare(x);close(r.netFaceDeltaM2,-.6);
+    assert.equal(r.after.metering.profileScope.state,variant==='complete'?'candidate-evidence-complete':'unresolved');
+    assert.equal(r.after.metering.confirmationBlocked,variant!=='complete');
+    assert.equal(r.budget.totalDelta,null);
+    x.confirmations=[confirmation(r.after.finish.quantities[0])];
+    if(variant==='complete')assert.notEqual((await compare(x)).after.finish.quantities[0].amount,null);
+    else await assert.rejects(compare(x),/resolved metering/);
+  }
 });
