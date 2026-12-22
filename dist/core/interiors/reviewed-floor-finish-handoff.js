@@ -1,7 +1,7 @@
 /** Replay reviewed source bytes into native BIM, then measure only explicitly admitted room pairs.
  * Pure candidate delivery: no production storage, approval, or inferred coverage. */
 import {deliverReviewedFloors} from '../source-adapters/reviewed-floor-delivery.js';
-import {measureAuthoredMultilevelFinish} from './authored-multilevel-finish.js';
+import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.js';
 import {checkJSON,hashJSON,sha256,validateFileNames} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
@@ -15,6 +15,8 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   const mapped=new Map(manifest.mapping.map(m=>[m.objectId,m]));
   const get=(id,category,level)=>{const m=mapped.get(id);need(m&&m.category===category&&(!level||m.levelId===level),'Object is outside admitted scope: '+id);return m;};
   need(Array.isArray(options.pairs),'Explicit selected room pairs required');
+  const hostOpening=new Map();
+  const hostKey=(roomId,wallId)=>JSON.stringify([roomId,wallId]);
   for(const pair of options.pairs){
     const door=get(pair.openingId,'door');
     for(const room of pair.rooms){
@@ -23,19 +25,33 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
       for(const selection of room.selections){
         const w=get(selection.wallId,'wall',door.levelId);
         need(w.reviewBindings?.some(b=>b.roomId===room.spaceId),'Wall not explicitly reviewed from selected room');
-        need(model.bim.authoring.openings.filter(o=>o.wallId===w.objectId).every(o=>o.id===pair.openingId),'Additional opening requires a separately reviewed measurement scope');
-        for(const reveal of selection.revealDetails??[]){const o=get(reveal.openingId,'door',door.levelId);need(o.objectId===pair.openingId&&o.hostId===w.objectId&&o.reviewBindings?.some(b=>b.roomId===room.spaceId),'Reveal lacks matching admitted host and room');}
+        const hosted=model.bim.authoring.openings.filter(o=>o.wallId===w.objectId);
+        // Preserve the shared-door limit; only separate exterior windows
+        // on one explicitly reviewed single-room host may coexist.
+        const exteriorHost=model.bim.authoring.walls.find(v=>v.id===w.objectId)?.kind==='external'&&w.reviewBindings.length===1;
+        need(hosted.length<=100&&(hosted.length<=1||(exteriorHost&&hosted.every(o=>o.kind==='window'))),'Additional opening requires a separately reviewed measurement scope');
+        const admittedOpenings=[];
+        for(const o of hosted){
+          const admitted=get(o.id,o.kind,door.levelId);
+          const exterior=o.kind==='window'&&exteriorHost&&admitted.reviewBindings?.length===1;
+          need((o.id===pair.openingId||exterior)&&admitted.hostId===w.objectId&&admitted.reviewBindings?.some(b=>b.roomId===room.spaceId),'Additional opening requires a separately reviewed measurement scope');
+          admittedOpenings.push(admitted);
+        }
+        hostOpening.set(hostKey(room.spaceId,w.objectId),admittedOpenings);
+        for(const reveal of selection.revealDetails??[]){need(admittedOpenings.some(o=>o.objectId===reveal.openingId),'Reveal lacks matching admitted host and room');}
       }
     }
   }
-  const result=await measureAuthoredMultilevelFinish(model,options);
+  const result=await measureAuthoredIndependentRoomPairs(model,options);
   need(result.projectSHA256===digest&&result.projectRevision===model.revision,'Finish result identity mismatch');
   const links=result.lines.map((line,index)=>{
     const room=get(line.spaceId,'space',line.levelId),wall=line.wallId?get(line.wallId,'wall',line.levelId):null;
-    const pair=options.pairs.find(p=>p.rooms.some(r=>r.spaceId===line.spaceId));
-    const door=get(pair.openingId,'door',line.levelId),opening=wall&&door.hostId===wall.objectId?door:null;
-    if(line.role==='reveal'&&line.areaM2>0)need(opening,'Reveal quantity lacks matching host');
-    return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:opening?.objectId??null,levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,opening].filter(Boolean).map(m=>m.objectId)};
+    const openings=wall?hostOpening.get(hostKey(room.objectId,wall.objectId))??[]:[];
+    if(line.role==='reveal'&&line.areaM2>0)need(openings.length,'Reveal quantity lacks matching host');
+    // Aggregate wall-side quantities depend on every admitted opening;
+    // per-opening deductions and reveal patches are in measurement details.
+    const openingIds=openings.map(o=>o.objectId);
+    return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:openingIds.length===1?openingIds[0]:null,...(openingIds.length>1?{openingIds}:{}),levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,...openings].filter(Boolean).map(m=>m.objectId)};
   });
   const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)}];
   const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
