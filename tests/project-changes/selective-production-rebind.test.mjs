@@ -111,3 +111,26 @@ for(const [use,floors,width,depth] of [['impact-office',2,28,18],['impact-worksh
   const room=get(after,'schedule').result.results.rooms.find(r=>r.id===space.id),oldRoom=get(before,'schedule').result.results.rooms.find(r=>r.id===space.id);assert.ok(Math.abs(room.modelStructuralClearHeightM-oldRoom.modelStructuralClearHeightM-.1)<1e-9);assert.equal(room.occupants,null);
  });
 }
+
+
+// A bulk command is one transaction: missing references must not promote a stale task.
+for(const [use,floors,width,depth] of [['bulk-office',2,32,20],['bulk-retail',4,40,24]]){
+ test(`${use}: bulk rebind rejects removed room before changing any production state`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id=use;p.revision=2;
+  const old=normalizeBuildingProject(p),removed=old.spaces.find(s=>s.kind==='office'),other=old.spaces.find(s=>s.levelId!==removed.levelId),w=createDesignProduction({project:old});
+  const schedule=(id,space)=>{const t=createProductionTask('architecture.schedules',{taskId:id,project:old,example:true});t.spaceIds=[space.id];return t;};
+  const a=schedule('removed-room',removed),b=schedule('remaining-room',other),pump=createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),dependent=createProductionTask('plumbing.pump-input-power',{taskId:'dependent',example:true});dependent.dependsOn=[a.id];w.tasks=[a,b,pump,dependent];
+  const c=createProductionController();c.load(w);const get=(r,id)=>r.tasks.find(t=>t.id===id),before=(await c.run(options)).report;
+  assert.equal(get(before,a.id).status,'calculated');assert.equal(get(before,dependent.id).status,'calculated');
+  const prior=c.state(),session=c.session(),candidate=structuredClone(old);candidate.revision++;candidate.spaces.find(s=>s.id===removed.id).id='replacement-room';
+  const model=normalizeBuildingProject(candidate),raw=JSON.stringify(model),record={id:'doc-'+use,revision:3,project:model,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>record};
+  const impact=(await rebindCurrentProductionModel(c,{...args,previewOnly:true})).impact;assert.deepEqual(get(impact,a.id).missingRefs,[removed.id]);
+  await assert.rejects(rebindCurrentProductionModel(c,args),/引用无效/);assert.deepEqual(c.session(),session);assert.deepEqual(c.state(),prior);
+  await rebindCurrentProductionModel(c,{...args,taskIds:[b.id]});const after=(await c.run(options)).report;
+  assert.equal(get(after,b.id).status,'calculated');assert.equal(get(after,a.id).status,'stale');assert.equal(get(after,dependent.id).status,'blocked');assert.equal(get(after,pump.id).resultSHA256,get(before,pump.id).resultSHA256);
+  const localPrior=c.state();assert.throws(()=>c.rebind(),/引用无效/);assert.deepEqual(c.state(),localPrior);
+  c.edit(v=>v.tasks.find(t=>t.id===a.id).spaceIds=['replacement-room']);await rebindCurrentProductionModel(c,args);const recovered=(await c.run(options)).report;
+  assert.equal(get(recovered,a.id).status,'calculated');assert.equal(get(recovered,dependent.id).status,'calculated');assert.equal(get(recovered,pump.id).resultSHA256,get(before,pump.id).resultSHA256);
+ });
+}
