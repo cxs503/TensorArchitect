@@ -101,9 +101,24 @@ export function createProductionProjectStore(library,projectId){
   revision:()=>revision,
  };
 }
+// Model replacement must preserve the lineage of already-bound professional tasks.
+function assertProductionModelSuccessor(workspace,project){
+ if(!workspace.project&&workspace.tasks.some(t=>t.projectKey!==null))throw new Error('缺少旧任务的原模型，请先恢复来源模型再重新绑定。');
+ if(!workspace.project||!workspace.tasks.some(modelLinkedTask))return;
+ if(workspace.project.id!==project.id)throw new Error('当前 BIM 项目标识变化，不能重绑旧任务');
+ if(project.revision<workspace.project.revision)throw new Error('模型修订已过期，不能重绑旧任务');
+ if(project.revision===workspace.project.revision&&buildingProjectKey(project)!==buildingProjectKey(workspace.project))throw new Error('同一模型修订内容冲突，请先保存新的模型修订');
+}
+export function replaceProductionProjectModel(controller,input){
+ const start=controller.state();if(start.invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ const project=engine.createDesignProduction({project:input}).project;
+ assertProductionModelSuccessor(start.workspace,project);
+ return controller.edit(w=>w.project=project);
+}
 export function attachProductionProjectModel(workspace,record,{projectId=null}={}){
  const next=engine.normalizeDesignProduction(workspace),project=engine.createDesignProduction({project:record.project}).project;
  if(typeof record.id!=='string'||!Number.isSafeInteger(record.revision)||!/^[a-f0-9]{64}$/.test(record.sha256))throw new TypeError('项目模型版本来源不完整');
+ assertProductionModelSuccessor(next,project);
  next.project=project;
  const sourceId='building-source-'+record.sha256.slice(0,16)+'-'+record.revision+'-'+record.id.slice(-64);
  if(!next.sources.some(source=>source.id===sourceId))next.sources.push({id:sourceId,name:('项目 BIM · '+project.name).slice(0,500),format:'tensorarchitect-building',version:(record.id+'@'+record.revision).slice(0,200),sha256:record.sha256,status:'selected',note:'统一项目 '+(projectId??'未指定')+'；模型文档 '+record.id+'；文档版次 '+record.revision+'；模型修订 '+project.revision+'。旧任务绑定不自动改变。'});
@@ -113,7 +128,9 @@ export function attachProductionProjectModel(workspace,record,{projectId=null}={
  * and its actual saved bytes remain the ones the user asked to read. */
 export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext,taskIds=null}){
  if(typeof loadProjectModel!=='function')throw new TypeError('需要当前项目模型读取函数');
- if(taskIds!==null&&controller.state().invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ const start=controller.state();
+ if(start.invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
+ if(!start.workspace.project&&start.workspace.tasks.some(t=>t.projectKey!==null))throw new Error('缺少旧任务的原模型，请先恢复来源模型再重新绑定。');
  const taskSelection=taskIds===null?null:clone(taskIds);
  const ticket=controller.beginReplacement(),selected=clone(readSelection());
  const current=()=>{
@@ -132,7 +149,6 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
  if(!current())return {discarded:true};
  if(taskSelection!==null){
-  if(workspace.project&&workspace.project.id!==next.project.id)throw new Error('当前 BIM 项目标识变化，不能重绑所选旧任务');
   applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
  }else{controller.edit(w=>Object.assign(w,next));controller.rebind();}
  return {discarded:false,record:clone(record)};
@@ -459,7 +475,7 @@ function launch(){
    const value=JSON.parse(raw);
    if(value.format===engine.PRODUCTION_FORMAT){await verifyEngineeringImports(value.engineeringImports??[]);if(!controller.canReplace(replacement)){notice('文件读取期间输入已改变，当前工作保留。');return;}controller.load(value);clearMigration();cloud.detach();}
    else if(['tensorarchitect-engineering-workspace','tensorarchitect-engineering-ui-session'].includes(value.format)||value.format==='tensorarchitect-platform-workspace'&&value.kind==='engineering'){const result=await controller.previewEngineering(raw,{sourceName:file.name});if(result.discarded){notice('预览期间输入已改变，当前工作保留。');return;}showMigration({kind:'engineering',...result});notice('请查看迁移预览；确认之前当前工作区保持不变。');return;}
-   else{const project=engine.createDesignProduction({project:value}).project;controller.edit(w=>w.project=project);clearMigration();notice('已替换当前模型。原任务保留旧版本绑定，核对后可重新绑定。');}
+   else{replaceProductionProjectModel(controller,value);clearMigration();notice('已替换当前模型。原任务保留旧版本绑定，核对后可重新绑定。');}
    renderAll();
   }finally{$('production-import').value='';}
  });
