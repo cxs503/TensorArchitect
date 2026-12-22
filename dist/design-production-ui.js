@@ -131,8 +131,13 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  const fresh=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
  if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
  if(!current())return {discarded:true};
+ // A saved document's version is not proof that its BIM identity/revision is a valid successor.
+ if(workspace.project&&(taskSelection!==null||workspace.tasks.some(modelLinkedTask))){
+  if(workspace.project.id!==next.project.id)throw new Error('当前 BIM 项目标识变化，不能重绑旧任务');
+  if(next.project.revision<workspace.project.revision)throw new Error('模型修订已过期，不能重绑旧任务');
+  if(next.project.revision===workspace.project.revision&&buildingProjectKey(next.project)!==buildingProjectKey(workspace.project))throw new Error('同一模型修订内容冲突，请先保存新的模型修订');
+ }
  if(taskSelection!==null){
-  if(workspace.project&&workspace.project.id!==next.project.id)throw new Error('当前 BIM 项目标识变化，不能重绑所选旧任务');
   applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
  }else{controller.edit(w=>Object.assign(w,next));controller.rebind();}
  return {discarded:false,record:clone(record)};
