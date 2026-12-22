@@ -133,3 +133,45 @@ for(const [level,depth,top] of [[0,4,2.7],[1,5,2.8]]){
   }finally{fs.rmSync(root,{recursive:true,force:true});}
  });
 }
+
+// Two independently reviewed exterior windows on one host.
+for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4],.8]]){
+ test(`two reviewed exterior windows on one host, revision on floor ${level}`,async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-window-finish-'));
+  try{
+   const generate=(dir,ws)=>{const r=spawnSync('python',['scripts/project-acceptance/make_reviewed_floor_finish_fixture.py',dir,...depths.map(String),...ws.map(String),'--two-windows'],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const read=n=>fs.readFileSync(path.join(dir,n),'utf8');return {project:read('project.json'),admission:read('admission.json'),inputs:JSON.parse(read('inputs.json')).map(([s,r])=>({sourceBytes:fs.readFileSync(path.join(dir,s)),reportText:read(r)}))};};
+   const prefix=`F${level}-`,windowId=prefix+'WINDOW',host=prefix+'R0-W0',top=level?2.6:2.5;
+   const before=generate(path.join(root,'before'),widths),changed=[...widths];changed[level]=next;
+   const after=generate(path.join(root,'after'),changed),originalHashes=await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes)));
+   const first=await deliverReviewedFloors(before.project,before.admission,await sha256(before.admission),before.inputs);
+   const optionsFor=async model=>{const digest=await hashJSON(model),rooms=[];for(let j=0;j<2;j++){
+    const o={expectedProjectSHA256:digest,expectedRevision:model.revision,spaceId:prefix+'R'+j,selectionSource:source},b=await review(model,o);
+    rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(top,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId===prefix+'SHARED'?[{openingId:prefix+'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:s.wallId===host?[windowId,prefix+'WINDOW-B'].map(openingId=>({openingId,depthM:{start:.1,end:.1,head:.1,sill:.1},source})):[]})))});
+   }return {expectedProjectSHA256:digest,expectedRevision:model.revision,pairs:[{openingId:prefix+'SHARED-D',rooms}]};};
+   const oldOptions=await optionsFor(first.model),old=await deliverReviewedFloorFinishes(before.project,before.admission,await sha256(before.admission),before.inputs,oldOptions);
+   const p=first.files.find(f=>f.name==='model.json').content,map=first.files.find(f=>f.name==='source-map.json').content,decision=JSON.parse(after.admission);
+   Object.assign(decision,{projectSHA256:await sha256(p),projectRevision:first.model.revision,revisionOfSourceMapSHA256:await sha256(map)});decision.floors=decision.floors.filter(f=>f.room.id.startsWith(prefix));
+   const a=J(decision),ah=await sha256(a),inputs=after.inputs.slice(level*2,level*2+2),revised=await deliverReviewedFloors(p,a,ah,inputs,map),options=await optionsFor(revised.model),run=(o=options)=>deliverReviewedFloorFinishes(p,a,ah,inputs,o,map),out=await run();
+   const detail=x=>x.result.results[0].measurements[0].rooms[0].wall.details.find(d=>d.wallId===host);
+   for(const [x,w] of [[old,widths[level]],[out,next]]){
+    const d=detail(x),second=prefix+'WINDOW-B',ids=[windowId,second].sort();
+    near(d.openingDeductionM2,(w+.8)*1.1);near(d.quantities.find(q=>q.role==='reveal').areaM2,.2*(2*1.1+w+.8));
+    assert.deepEqual(d.openings.map(o=>o.openingId).sort(),ids);
+    for(const [id,width] of [[windowId,w],[second,.8]]){
+     near(d.openings.find(o=>o.openingId===id).areaM2,width*1.1);
+     near(d.patches.filter(q=>q.role==='reveal'&&q.openingId===id).reduce((a,q)=>a+q.areaM2,0),.2*(1.1+width));
+    }
+    const links=x.links.filter(l=>l.wallId===host);assert.equal(links.length,3);
+    for(const link of links){assert.equal(link.openingId,null);assert.deepEqual([...link.openingIds].sort(),ids);assert.ok(ids.every(id=>link.sourceObjectIds.includes(id)));}
+    for(const file of x.receipt.files)assert.equal(await sha256(x.files.find(v=>v.name===file.name).content),file.sha256);
+   }
+   near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-5*(next-widths[level]));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
+   assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);
+   const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;assert.equal((await run(missing)).result.selectedScopeTotal,null);
+   const absent=structuredClone(options);absent.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails.pop();await assert.rejects(run(absent));
+   const wrong=structuredClone(options);wrong.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails[0].openingId=prefix+'SHARED-D';await assert.rejects(run(wrong),/Reveal lacks matching/);await assert.rejects(run(oldOptions),/Stale replayed model/);
+   console.log(JSON.stringify({level,window:windowId,before:widths[level],after:next,oldTotal:old.result.selectedScopeTotal,newTotal:out.result.selectedScopeTotal,oldDeduction:detail(old).openingDeductionM2,newDeduction:detail(out).openingDeductionM2}));
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+ });
+}
+
