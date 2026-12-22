@@ -328,8 +328,8 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  const refSeen=new Set();for(const id of refs){if(refSeen.has(id))c.push({code:'duplicate-label-source-entity',entityId:id});refSeen.add(id)}
  // An unresolved annotation must not establish a room/opening match even when its numeric area agrees.
  if(/[?？]/u.test(a.text))c.push({code:'area-label-question-mark',labelId:a.id});
- const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
- if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=num(a.areaM2,'annotation area');if(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2)c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
+ const textArea=statedAreaFromText(text(a.text,'label text'));if(textArea.status!=='found')c.push({code:textArea.status==='missing'?'area-text-value-missing':'area-text-value-ambiguous',labelId:a.id});else if(textArea.value<=0||a.areaM2===null||Math.abs(textArea.value-num(a.areaM2,'annotation area'))>areaToleranceM2)c.push({code:'area-text-field-disagreement',labelId:a.id,textAreaM2:textArea.value,fieldAreaM2:a.areaM2});
+ if(chosen){if(onRing(a.point,chosen.poly))c.push({code:'area-label-on-outer-boundary',roomId:chosen.r.id});if(onHole(a.point,chosen))c.push({code:'area-label-on-hole-boundary',roomId:chosen.r.id});for(const issue of chosen.sourceIssues)c.push({...issue,roomId:chosen.r.id});const stated=a.areaM2===null?null:num(a.areaM2,'annotation area');if(stated!==null&&(stated<=0||Math.abs(stated-chosen.area)>areaToleranceM2))c.push({code:'area-disagreement',roomId:chosen.r.id,statedAreaM2:stated,boundaryAreaM2:chosen.area,deltaM2:stated-chosen.area})}
  const duplicates=labelNames.get(a.levelId+'|'+a.frameId+'|'+name(a.text))||[];if(duplicates.length>1)c.push({code:'duplicate-area-label-text',labelIds:[...duplicates].sort()});
  rows.push({labelId:a.id,text:a.text,levelId:a.levelId,frameId:a.frameId,point:[...a.point],sourceEntityIds:[...refs].sort(),candidateRoomId:chosen?.r.id??null,roomSourceEntityIds:chosen?[...(chosen.r.sourceEntityIds??[])].sort():[],status:c.length?'isolated-conflict':'reviewable-source-match',conflicts:c})}
  // Do not silently choose between independent visible area labels claiming one room.
@@ -797,11 +797,13 @@ export function reviewProjectedCADRoomBatch(floors,options={}){
    if(refs.some(v=>!local.has(v)))bad('room cites unselected native entity '+id);
    const q=k?visible(k):null,anchor=uv(q?.projection?.anchorMetres),value=q?.text;
    const area=typeof value==='string'?statedAreaFromText(value):{status:'missing'};
-   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||area.status!=='found'||!(area.value>0)){
+   // A visible explicit text anchor can seed a geometric candidate even without an area.
+   // Never substitute the reconstructed area for the annotation or confirm downstream associations.
+   if(!q||!['TEXT','MTEXT','ATTRIB'].includes(q.type)||!anchor||typeof value!=='string'||!value.trim()||value.length>160){
     excluded.push({levelId,roomId:id,labelId,handlePath:room.labelPath,reason:'native-area-label-absent-hidden-nonplanar-or-ambiguous'});continue;
    }
    input.rooms.push({id,name:text(room.name,'selected room name'),levelId,frameId,recoverySeedM:anchor,sourceEntityIds:[...refs]});
-   input.labels.push({id:labelId,text:value,areaM2:area.value,levelId,frameId,point:anchor,sourceEntityIds:[]});
+   input.labels.push({id:labelId,text:value,areaM2:area.status==='found'&&area.value>0?area.value:null,levelId,frameId,point:anchor,sourceEntityIds:[]});
    bindings.push({roomId:id,labelId,levelId,frameId,sourceSHA256:s.sourceSHA256,
     projectionEvidenceSHA256:s.projectionEvidenceSHA256,handlePath:[...room.labelPath],anchorM:anchor,text:value});
   }
