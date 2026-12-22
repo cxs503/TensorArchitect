@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "parent": "c4a9a2688e39f7448975b00f9d5732b496e64be9",
+  "issueClaim": 7949923850,
+  "command": "node --test --test-name-pattern='BIM building preparation' tests/structural/wall-plate-frame.test.mjs",
+  "node": "22.16.0",
+  "actual": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored published vendor archive, then reran",
+    "cases": [
+      {
+        "description": "two-storey explicit Winkler supports and window revision",
+        "mapped": 24,
+        "unmapped": 30,
+        "wallAreaBeforeM2": 5,
+        "wallAreaAfterM2": 5.5,
+        "referenceReactionN": 11000,
+        "actualReactionN": 10999.999999999434,
+        "freeDofs": 128,
+        "forceResidual": 2.5578246591481066e-14,
+        "momentResidual": 2.582527398229617e-14,
+        "energyResidual": 1.2575583263325309e-14,
+        "freeBackwardError": 1.0030394499243209e-14
+      },
+      {
+        "description": "1.5x plan, explicit fixed base, same synthetic fixture family",
+        "mapped": 20,
+        "unmapped": 34,
+        "referenceReactionN": 19750,
+        "actualReactionN": 19750.000000000055,
+        "freeDofs": 116,
+        "forceResidual": 1.9801656798094116e-15,
+        "momentResidual": 1.8616380606841065e-15,
+        "energyResidual": 2.167806502878708e-14,
+        "freeBackwardError": 1.3510719533984427e-15
+      }
+    ]
+  },
+  "negativeTests": [
+    "stale project digest",
+    "missing slab loads",
+    "invalid soil modulus",
+    "nested version override",
+    "no scope source with unmapped objects",
+    "missing connection source"
+  ],
+  "sourceArtifact": {
+    "id": 17521615145,
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "note": "Historical published source + vendor restored, thirteen core dependency Git blobs verified against exact parent; targeted tests appended to historical test base, not exact full PR checkout."
+  },
+  "sourceBlob": "2aaba8069309e820986f813fafbd47108cd2f45c",
+  "testAppendBlob": "3597be26a72cbd9138beed06730add05a41b5d2c",
+  "limitations": [
+    "Explicit single nodal static candidate; no member gravity/combinations in the selected coupled solver. Explicit confirmed connection, support, material, section, mesh and load inputs remain required; source text is not professional verification.",
+    "Unmapped objects remain unverified. Both synthetic cases share one fixture family, not independent building typologies.",
+    "No actual project or formal acceptance. No calculation report/IFC drawing or workbench registration added. No full exact CI or planning check claimed."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
