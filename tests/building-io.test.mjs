@@ -1,4 +1,5 @@
 import './source-adapters/multilevel-cad-evidence-index.test.mjs';
+import './source-adapters/uncertain-area-label.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
