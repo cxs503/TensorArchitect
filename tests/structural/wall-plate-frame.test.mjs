@@ -2125,3 +2125,258 @@ for(const axis of ['+X','+Y'])test(`BIM wall reversed ${axis} with asymmetric op
  await rebindPlateFixture(bad);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(bad),/hosted opening/);
  console.log('Wall direction regression',JSON.stringify({axis,reactionN:reaction,netAreaM2:second.wallBindings[0].areaM2,maxResidual,execution:e}));
 });
+
+
+import {prepareBimWallModel} from '../../dist/core/structural/bim-wall-model-input.js';
+test('BIM wall preparation derives geometry and changed opening for the real coupled solve',async()=>{
+ const q=await boundWallsFixture(),a=q.project.bim.authoring,w=q.staticRequest.model.walls[0],v=w.model;
+ const input=()=>({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:w.objectId,subdivisionsU:v.subdivisionsU,subdivisionsV:v.subdivisionsV,EPa:v.EPa,nu:v.nu,sources:v.sources,nodes:v.nodes,openingSources:a.openings.map(o=>({objectId:o.id,source:src}))});
+ const original=structuredClone(q),first=await runBimBoundMultiSurfaceWalls(q),prepared=await prepareBimWallModel(input());
+ assert.deepEqual(q,original);assert.deepEqual(prepared.model,v);near(prepared.areaM2,5,1e-8);
+ w.model=prepared.model;await rebindPlateFixture(q);assert.deepEqual((await runBimBoundMultiSurfaceWalls(q)).result,first.result);
+ const old=input();a.openings[0].width=.5;await rebindPlateFixture(q);
+ await assert.rejects(()=>prepareBimWallModel({...old,project:q.project}),/Stale/);
+ await assert.rejects(()=>runBimBoundMultiSurfaceWalls(q),/hosted opening/);
+ const revised=await prepareBimWallModel(input());assert.notEqual(revised.modelSHA256,prepared.modelSHA256);near(revised.areaM2,5.5,1e-8);
+ w.model=revised.model;await rebindPlateFixture(q);const r=await runBimBoundMultiSurfaceWalls(q);
+ const reaction=r.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,11000,1e-8);assert.ok(residual<=1e-8);assert.notDeepEqual(r.result.surfaces,first.result.surfaces);
+ assert.equal(revised.physicalConnectionVerified,false);assert.equal(r.engineeringApproved,false);
+ await assert.rejects(()=>prepareBimWallModel({...input(),openingSources:[]}),/opening source/);
+ await assert.rejects(()=>prepareBimWallModel({...input(),nodes:[]}),/wall grid node/);
+ const off=structuredClone(q);off.project.bim.authoring.openings[0].width=.51;await rebindPlateFixture(off);
+ await assert.rejects(()=>prepareBimWallModel({...input(),project:off.project,expectedProjectSHA256:off.staticRequest.expectedSourceModelSHA256}),/off the explicit wall grid/);
+ console.log('Prepared wall coupled result',JSON.stringify({reaction,areaBefore:prepared.areaM2,areaAfter:revised.areaM2,residual,modelBefore:prepared.modelSHA256,modelAfter:revised.modelSHA256}));
+});
+test('BIM wall preparation feeds all walls on a resized reversed-axis fixed-base building',async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],scale=1.5,a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}
+ a.nodes[1].x=0;a.nodes[1].y=3;
+ for(const h of a.walls)[h.startNodeId,h.endNodeId]=[h.endNodeId,h.startNodeId];
+ a.openings[0].offset=.75;a.openings[0].width=1.5;
+ m.footings=[];q.footingSources=[];q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const areas=[];
+ for(const w of m.walls){const v=w.model,p=await prepareBimWallModel({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:w.objectId,subdivisionsU:v.subdivisionsU,subdivisionsV:v.subdivisionsV,EPa:v.EPa,nu:v.nu,sources:v.sources,nodes:v.nodes,openingSources:a.openings.filter(o=>o.wallId===w.objectId).map(o=>({objectId:o.id,source:src}))});
+  assert.equal(p.model.axis,'+Y');assert.equal(p.model.lengthM,3);areas.push(p.areaM2);w.model=p.model;for(const c of w.connections)c.frameNodeId=c.frameNodeId.replace(/1$/,'3');}
+ await rebindPlateFixture(q);const r=await runBimBoundMultiSurfaceWalls(q),reaction=r.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,19750,1e-8);assert.deepEqual(areas,[7.5,9]);assert.ok(residual<=1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.engineeringApproved,false);
+ console.log('Prepared resized walls coupled result',JSON.stringify({reaction,areas,residual}));
+});
+
+
+test('BIM slab preparation reconstructs both floor meshes and re-solves a revised opening',async()=>{
+ const {prepareBimPlateModel}=await import('../../dist/core/structural/bim-plate-model-input.js');
+ const q=await boundFrameFootingFixture(),m=q.staticRequest.model,old=await runBimBoundFrameFootings(q),original=structuredClone(q);
+ const build=async(p,upper)=>{
+  const grid=upper?[0,.25,.75,1]:[0,1],v=p.model,conditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),loads=[];
+  for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!upper||i!==1||j!==1)loads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});
+  const input={project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:p.objectId,gridX:grid,gridY:grid,EPa:v.EPa,nu:v.nu,shearCorrection:v.shearCorrection,foundationModulusNPerM3:v.foundationModulusNPerM3,sources:v.sources,nodeConditions:conditions,cellLoads:loads};
+  return {input,result:await prepareBimPlateModel(input)};
+ };
+ const a=await build(m.plates[0],false),b=await build(m.plates[1],true);assert.deepEqual(q,original);near(a.result.areaM2,4);near(b.result.areaM2,3);
+ m.plates[0].model=a.result.model;m.plates[0].connections=['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src}));m.plates[1].model=b.result.model;
+ await rebindPlateFixture(q);const baseline=await runBimBoundFrameFootings(q);near(baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);
+ for(const n of old.result.frameNodes){const v=baseline.result.frameNodes.find(v=>v.id===n.id);assert.ok(Math.max(...v.displacement.map((x,i)=>Math.abs(x-n.displacement[i])))<1e-10);}
+ const saved=structuredClone(q);q.project.bim.elements.find(e=>e.id===m.plates[1].objectId).geometry.holes[0]=[[.5,.5],[.5,1.5],[1,1.5],[1,.5]];q.project.revision++;await rebindPlateFixture(q);
+ await assert.rejects(()=>prepareBimPlateModel({...b.input,project:q.project}),/Stale/);await assert.rejects(()=>runBimBoundFrameFootings(q));
+ const changed={...b.input,project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,gridX:[0,.25,.5,1]};
+ const updated=await prepareBimPlateModel(changed);near(updated.areaM2,3.5);m.plates[1].model=updated.model;await rebindPlateFixture(q);const r=await runBimBoundFrameFootings(q);
+ const reaction=r.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,11500,1e-8);assert.ok(residual<=1e-8);assert.notEqual(updated.modelSHA256,b.result.modelSHA256);assert.equal(updated.physicalConnectionVerified,false);assert.equal(r.engineeringApproved,false);assert.deepEqual(saved.project,original.project);
+ for(const bad of [{...changed,nodeConditions:[]},{...changed,cellLoads:[]},{...changed,gridX:[0,.3,.5,1]}])await assert.rejects(()=>prepareBimPlateModel(bad));
+ console.log('BIM slab preparation',JSON.stringify({areas:[a.result.areaM2,b.result.areaM2,updated.areaM2],reaction,residual,oldModel:b.result.modelSHA256,newModel:updated.modelSHA256}));
+});
+
+test('BIM slab preparation supports a resized rectangular plan with explicit fixed-base restraints',async()=>{
+ const {prepareBimPlateModel}=await import('../../dist/core/structural/bim-plate-model-input.js');
+ const q=await boundFrameFootingFixture(),m=q.staticRequest.model,b=q.project.buildings[0],sx=1.5,sy=2;
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*sx;n.position[1]=b.y+(n.position[1]-b.y)*sy;}
+ const local=p=>{p[0]*=sx;p[1]*=sy;};
+ for(const e of q.project.bim.elements){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'&&m.plates.some(p=>p.objectId===e.id)){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const w of m.walls){w.model.originM[0]=b.x+(w.model.originM[0]-b.x)*sx;w.model.originM[1]=b.y+(w.model.originM[1]-b.y)*sy;w.model.lengthM*=sx;}
+ m.footings=[];q.footingSources=[];q.project.revision++;await rebindPlateFixture(q);
+ for(let k=0;k<m.plates.length;k++){
+  const p=m.plates[k],v=p.model,grid=k?[0,.25,.75,1]:[0,1],nodeConditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),cellLoads=[];
+  for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!k||i!==1||j!==1)cellLoads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});
+  const r=await prepareBimPlateModel({project:q.project,expectedProjectSHA256:q.staticRequest.expectedSourceModelSHA256,objectId:p.objectId,gridX:grid,gridY:grid,EPa:v.EPa,nu:v.nu,shearCorrection:v.shearCorrection,foundationModulusNPerM3:v.foundationModulusNPerM3,sources:v.sources,nodeConditions,cellLoads});
+  near(r.areaM2,k?9:12);p.model=r.model;p.elevationM=r.elevationM;
+  if(!k)p.connections=['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src}));
+ }
+ await rebindPlateFixture(q);const r=await runBimBoundFrameFootings(q),reaction=r.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,25000,1e-8);assert.ok(residual<=1e-8);assert.equal(r.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.engineeringApproved,false);
+ console.log('BIM slab preparation resized',JSON.stringify({areas:r.plateBindings.map(v=>v.areaM2),reaction,residual}));
+});
+
+async function prepareFrameFromExplicitAssignments(q){
+ const {prepareBimFrameModel}=await import('../../dist/core/structural/bim-frame-model-input.js');
+ const f=q.staticRequest.model.frame;
+ const input={project:q.project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(q.project)),modelId:f.id,basis:f.basis,memberAssignments:f.members.map(v=>({...v,orientation:'forward',connectionSource:src})),nodeConditions:f.nodes.map(({position,...v})=>({...v,supportSource:src})),materials:f.materials,sections:f.sections,loadCases:f.loadCases};
+ return {input,result:await prepareBimFrameModel(input)};
+}
+test('BIM frame preparation derives all explicit axes for the two-storey coupled footing solve',async()=>{
+ const q=await boundFrameFootingFixture(),before=structuredClone(q),{input,result}=await prepareFrameFromExplicitAssignments(q);
+ assert.deepEqual(q,before);assert.equal(result.bindings.length,16);assert.deepEqual(result.coverage.unassignedObjectIds,[]);assert.equal(result.physicalConnectionVerified,false);assert.equal(result.completeFrameMapping,true);assert.equal(result.inputSHA256,await hashJSON(input));
+ assert.deepEqual(result.model.nodes.map(n=>n.position),q.staticRequest.model.frame.nodes.map(n=>n.position));
+ q.staticRequest.model.frame=result.model;await rebindPlateFixture(q);
+ const r=await runBimBoundFrameFootings(q),reaction=r.result.footings.reduce((s,v)=>s+v.centerReaction[0],0),e=r.result.execution,residual=Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError);
+ near(reaction,11000,1e-8);assert.ok(residual<=1e-8);
+ const {prepareBimFrameModel}=await import('../../dist/core/structural/bim-frame-model-input.js');
+ for(const mutate of [x=>x.expectedProjectSHA256='0'.repeat(64),x=>x.memberAssignments[0].connectionSource='',x=>x.memberAssignments[0].orientation='reverse',x=>x.nodeConditions.pop(),x=>x.nodeConditions[0].supportSource='']){
+  const bad=structuredClone(input);mutate(bad);await assert.rejects(()=>prepareBimFrameModel(bad));
+ }
+ const partial=structuredClone(input);partial.memberAssignments.pop();const p=await prepareBimFrameModel(partial);assert.equal(p.coverage.unassignedObjectIds.length,1);assert.equal(p.completeFrameMapping,false);assert.notEqual(p.status,'prepared');
+ const split=structuredClone(input),shared=split.memberAssignments[0].to;split.memberAssignments[0].to='EXPLICIT-SPLIT';split.nodeConditions.push({...structuredClone(split.nodeConditions.find(n=>n.id===shared)),id:'EXPLICIT-SPLIT'});const disconnected=await prepareBimFrameModel(split);assert.equal(disconnected.model,null);assert.equal(disconnected.status,'requires-correction');
+ const box=structuredClone(input),o=box.project.bim.elements.find(e=>e.id===box.memberAssignments[0].objectId),g=o.geometry;assert.equal(o.category,'column');o.geometry={kind:'box',x:g.start[0]-.2,y:g.start[1]-.125,z:g.start[2],width:.4,depth:.25,height:g.end[2]-g.start[2],rotation:0};box.project.revision++;box.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(box.project));const boxResult=await prepareBimFrameModel(box);assert.deepEqual(boxResult.model.nodes.map(n=>n.position),result.model.nodes.map(n=>n.position));
+ console.log('BIM frame preparation two storeys',JSON.stringify({members:result.bindings.length,nodes:result.model.nodes.length,reaction,residual,missing:p.coverage.unassignedObjectIds}));
+});
+
+test('BIM frame preparation handles independent three-storey grid, revised elevations and reversed authored axes',async()=>{
+ const {fixture:continuous}=await import('../../scripts/structural/continuous-coupled-fixture.mjs');
+ const {solveMultiSurfaceFrame}=await import('../../dist/core/structural/multi-surface-frame.js');
+ const {prepareBimFrameModel}=await import('../../dist/core/structural/bim-frame-model-input.js');
+ const bundle=await continuous('G'),staticRequest=structuredClone(bundle.request.model.blocks[0].request),m=staticRequest.model;
+ let p=createBimDemoProject({id:'SYNTHETIC-FRAME-GRID'});const template=p.bim.elements.find(o=>o.category==='foundation'),level=p.levels[0];
+ p.buildings[0].x=0;p.buildings[0].y=0;p.levels=Array.from({length:3},(_,i)=>({...level,id:`GRID-L${i}`,name:`Synthetic grid level ${i}`,elevation:3*i,height:3,slabThickness:.15}));
+ p.spaces=[];p.walls=[];p.openings=[];p.bim.elements=[];p.bim.assignments=[];
+ for(const v of m.frame.members){const a=m.frame.nodes.find(n=>n.id===v.from).position,z=m.frame.nodes.find(n=>n.id===v.to).position,category=a[2]!==z[2]?'column':'beam',i=Math.min(2,Math.floor(Math.min(a[2],z[2])/3)),l=p.levels[i],local=x=>[x[0],x[1],x[2]-l.elevation];
+  p.bim.elements.push({...structuredClone(template),id:v.objectId,name:'Synthetic grid '+v.id,category,typeId:category==='column'?'TYPE-COLUMN':'TYPE-BEAM',levelId:l.id,geometry:{kind:'segment',start:local(a),end:local(z),section:'rectangle',width:.4,height:.4,wallThickness:0}});
+ }
+ p=normalizeBuildingProject(p);const q={project:p,staticRequest},prepared=await prepareFrameFromExplicitAssignments(q),initial=prepared.result;
+ assert.equal(initial.bindings.length,120);assert.equal(initial.model.nodes.length,64);assert.deepEqual(initial.coverage.unassignedObjectIds,[]);
+ m.frame=initial.model;await rebindPlateFixture(q);const r0=await solveMultiSurfaceFrame(staticRequest);
+ // New revision: storey heights increase uniformly, preserving all explicit topology IDs.
+ const revised=structuredClone(p);revised.revision++;const scale=7/6;
+ for(const l of revised.levels){l.elevation*=scale;l.height*=scale;}
+ for(const o of revised.bim.elements){o.geometry.start[2]*=scale;o.geometry.end[2]*=scale;}
+ const reversed=revised.bim.elements[0];[reversed.geometry.start,reversed.geometry.end]=[reversed.geometry.end,reversed.geometry.start];
+ const nextInput=structuredClone(prepared.input);nextInput.project=normalizeBuildingProject(revised);await assert.rejects(()=>prepareBimFrameModel(nextInput),/Stale/);
+ nextInput.expectedProjectSHA256=await hashJSON(nextInput.project);nextInput.memberAssignments[0].orientation='reverse';
+ const next=await prepareBimFrameModel(nextInput);assert.notEqual(next.modelSHA256,initial.modelSHA256);assert.equal(await hashJSON(p),initial.projectSHA256);
+ near(Math.max(...next.model.nodes.map(n=>n.position[2])),10.5);m.frame=next.model;
+ for(const plate of m.plates)plate.elevationM*=scale;for(const w of m.walls)w.model.heightM*=scale;
+ q.project=nextInput.project;await rebindPlateFixture(q);const r=await solveMultiSurfaceFrame(staticRequest);
+ for(const out of [r0,r]){const reaction=out.footings.reduce((s,f)=>s+f.centerReaction[0],0);near(reaction,912000,1e-8);assert.ok(out.execution.freeBackwardError<=1e-8);}
+ assert.notDeepEqual(r.frameNodes.map(n=>n.displacement),r0.frameNodes.map(n=>n.displacement));
+ console.log('BIM frame preparation three storeys',JSON.stringify({members:next.bindings.length,nodes:next.model.nodes.length,oldHeight:9,newHeight:10.5,reaction:r.footings.reduce((s,f)=>s+f.centerReaction[0],0),residual:r.execution.freeBackwardError,oldRoofDisplacement:r0.frameNodes.at(-1).displacement[2],newRoofDisplacement:r.frameNodes.at(-1).displacement[2]}));
+});
+
+async function preparedBuildingInput(q){
+ const f=q.staticRequest.model.frame,m=q.staticRequest.model;
+ return {project:q.project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(q.project)),partialScopeSource:'Public synthetic candidate; unassigned nonparticipating objects remain unverified',frame:{modelId:f.id,basis:f.basis,memberAssignments:f.members.map(v=>({...v,orientation:'forward',connectionSource:src})),nodeConditions:f.nodes.map(({position,...v})=>({...v,supportSource:src})),materials:f.materials,sections:f.sections,loadCases:f.loadCases},plates:m.plates.map((v,k)=>{const grid=k?[0,.25,.75,1]:[0,1],p=v.model,nodeConditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),cellLoads=[];for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!k||i!==1||j!==1)cellLoads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});return {id:v.id,objectId:v.objectId,source:src,connections:k?v.connections:['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src})),parameters:{gridX:grid,gridY:grid,EPa:p.EPa,nu:p.nu,shearCorrection:p.shearCorrection,foundationModulusNPerM3:p.foundationModulusNPerM3,sources:p.sources,nodeConditions,cellLoads}};}),walls:m.walls.map(v=>({id:v.id,objectId:v.objectId,source:src,connections:v.connections,parameters:{subdivisionsU:v.model.subdivisionsU,subdivisionsV:v.model.subdivisionsV,EPa:v.model.EPa,nu:v.model.nu,sources:v.model.sources,nodes:v.model.nodes,openingSources:q.project.bim.authoring.openings.filter(o=>o.wallId===v.objectId).map(o=>({objectId:o.id,source:src}))}})),footings:m.footings.map(({centerM,lengthM,widthM,...v})=>({...v,referencePlane:'top',geometrySource:src}))};
+}
+test('BIM building preparation composes all component inputs and replays window revision',async()=>{
+ const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const q=await boundWallsFixture(),input=await preparedBuildingInput(q),saved=structuredClone(input),r=await runPreparedBimBuilding(input);
+ assert.equal(r.status,'candidate-solved',JSON.stringify(r.gaps));assert.deepEqual(input,saved);assert.equal(r.prepared.length,24);assert.equal(r.wholeBuildingVerified,false);
+ const verify=out=>{const e=out.result.result.execution;near(out.result.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);assert.ok(Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError)<=1e-8);};verify(r);
+ const next=structuredClone(input);next.project.revision++;next.project.bim.authoring.openings[0].width=.5;await assert.rejects(()=>runPreparedBimBuilding(next),/Stale/);next.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(next.project));const revised=await runPreparedBimBuilding(next);assert.equal(revised.status,'candidate-solved',JSON.stringify(revised.gaps));verify(revised);assert.notEqual(revised.staticRequest.expectedModelSHA256,r.staticRequest.expectedModelSHA256);near(revised.prepared.find(v=>v.analysisId==='W0').areaM2,5.5);assert.notDeepEqual(revised.result.result.surfaces,r.result.result.surfaces);assert.deepEqual(input,saved);
+ const bad=structuredClone(next);bad.plates[0].parameters.cellLoads=[];const blocked=await runPreparedBimBuilding(bad);assert.equal(blocked.status,'blocked');assert.equal(blocked.result,null);assert.ok(blocked.gaps.some(v=>v.objectId==='SLAB0'));assert.ok(blocked.prepared.some(v=>v.category==='wall'));assert.ok(preparedBimBuildingGapCSV(blocked).includes('SLAB0'));
+ const unsupported=structuredClone(next);unsupported.footings[0].subgradeModulusNPerM3=0;const missing=await runPreparedBimBuilding(unsupported);assert.equal(missing.result,null);assert.ok(missing.gaps.some(v=>v.category==='foundation'));
+ console.log('BIM building preparation combined',JSON.stringify({prepared:r.prepared.length,unmapped:r.unmapped.length,areaBefore:r.prepared.find(v=>v.analysisId==='W0').areaM2,areaAfter:revised.prepared.find(v=>v.analysisId==='W0').areaM2,reaction:revised.result.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),execution:revised.result.result.execution}));
+});
+
+test('BIM building preparation replays resized fixed-base candidate and refuses mixed or missing evidence',async()=>{
+ const {runPreparedBimBuilding}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,scale=1.5,a=q.project.bim.authoring,ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId));
+ const local=p=>{p[0]*=scale;p[1]*=scale;};for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ q.project.revision++;m.footings=[];const input=await preparedBuildingInput(q),r=await runPreparedBimBuilding(input);
+ assert.equal(r.status,'candidate-solved',JSON.stringify(r.gaps));assert.equal(r.prepared.length,20);assert.equal(r.result.boundaryReview.mode,'explicit-frame-restraints-no-soil-model');
+ const reaction=r.result.result.frameNodes.filter(n=>n.id.startsWith('B')).reduce((s,n)=>s+n.reaction[2],0),e=r.result.result.execution;
+ near(reaction,19750,1e-8);assert.ok(Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError)<=1e-8);assert.equal(r.result.boundaryReview.unrepresentedFoundationIds.length,4);assert.equal(r.readyForConstruction,false);
+ const mixed=structuredClone(input);mixed.walls[0].parameters.expectedProjectSHA256='0'.repeat(64);const blocked=await runPreparedBimBuilding(mixed);assert.equal(blocked.result,null);assert.ok(blocked.gaps.some(v=>v.objectId==='WALL0'));
+ const missing=structuredClone(input);delete missing.partialScopeSource;const scope=await runPreparedBimBuilding(missing);assert.equal(scope.result,null);assert.ok(scope.gaps.some(v=>v.category==='coverage'));
+ const noLink=structuredClone(input);noLink.walls[0].connections[0].source='';const disconnected=await runPreparedBimBuilding(noLink);assert.equal(disconnected.result,null);assert.ok(disconnected.gaps.some(v=>v.objectId==='WALL0'));
+ console.log('BIM building preparation fixed-base',JSON.stringify({prepared:r.prepared.length,unmapped:r.unmapped.length,reaction,execution:e}));
+});
+
+test('BIM calculation report replays the coupled solver, reconstructs balance and refuses stale revisions',async()=>{
+ const {runBimBuildingCalculationReport}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const q=await boundWallsFixture(),input=await preparedBuildingInput(q),saved=structuredClone(input);
+ const initial=await runBimBuildingCalculationReport(input),r=initial.report;
+ assert.equal(r.status,'candidate-solved');assert.equal(r.engineeringApproved,false);assert.equal(r.wholeBuildingVerified,false);
+ near(r.independentVerticalBalance.appliedVerticalN,-11000,1e-8);near(r.independentVerticalBalance.supportVerticalN,11000,1e-8);
+ assert.ok(r.independentVerticalBalance.relativeError<=1e-8);assert.equal(initial.reportSHA256,await hashJSON(r));
+ assert.equal(r.analysisResult.modelSHA256,r.modelSHA256);assert.equal(r.analysisResult.sourceModelSHA256,r.projectSHA256);
+ assert.equal(initial.files['frame-nodes.csv'].trim().split('\r\n').length,r.analysisResult.frameNodes.length+1);
+ assert.equal(initial.files['frame-members.csv'].trim().split('\r\n').length,r.analysisResult.frameMembers.length+1);
+ assert.deepEqual(JSON.parse(initial.files['calculation-report.json']),r);
+ assert.ok(initial.files['vertical-balance.csv'].includes(r.modelSHA256));assert.ok(initial.files['gaps.csv'].includes('unmapped'));
+ const revised=structuredClone(input);revised.project.revision++;revised.project.bim.authoring.openings[0].width=.5;
+ await assert.rejects(()=>runBimBuildingCalculationReport(revised),/Stale/);
+ revised.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(revised.project));
+ const after=await runBimBuildingCalculationReport(revised);
+ assert.notEqual(after.reportSHA256,initial.reportSHA256);assert.notEqual(after.report.modelSHA256,r.modelSHA256);
+ near(after.report.independentVerticalBalance.supportVerticalN,11000,1e-8);assert.notDeepEqual(after.report.analysisResult.surfaces,r.analysisResult.surfaces);
+ assert.deepEqual(input,saved);
+ const missing=structuredClone(revised);missing.plates[0].parameters.cellLoads=[];
+ const blocked=await runBimBuildingCalculationReport(missing);
+ assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.analysisResult,null);assert.equal(blocked.report.independentVerticalBalance,null);
+ assert.deepEqual(Object.keys(blocked.files).sort(),['calculation-report.json','gaps.csv']);
+ assert.ok(blocked.files['gaps.csv'].includes('SLAB0'));
+ console.log('BIM calculation report independent vertical balance',JSON.stringify({before:r.independentVerticalBalance,after:after.report.independentVerticalBalance,files:Object.keys(initial.files),mapped:r.coverage.mapped.length,unmapped:r.coverage.unmapped.length}));
+});
+test('BIM calculation report supports explicit fixed-base model at different scale without double-counted supports',async()=>{
+ const {runBimBuildingCalculationReport}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,scale=1.5,a=q.project.bim.authoring,ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId));
+ const local=p=>{p[0]*=scale;p[1]*=scale;};for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ q.project.revision++;m.footings=[];const input=await preparedBuildingInput(q),{report:r}=await runBimBuildingCalculationReport(input);
+ assert.equal(r.status,'candidate-solved');assert.equal(r.boundaryReview.mode,'explicit-frame-restraints-no-soil-model');
+ near(r.independentVerticalBalance.appliedVerticalN,-19750,1e-8);near(r.independentVerticalBalance.supportVerticalN,19750,1e-8);
+ assert.ok(r.independentVerticalBalance.relativeError<=1e-8);assert.equal(r.boundaryReview.physicalSupportVerified,false);
+ console.log('BIM calculation report fixed-base vertical balance',JSON.stringify(r.independentVerticalBalance));
+});
+
+async function preparedBimCombinationInput(q){
+ const g=await preparedBuildingInput(q),v=structuredClone(g);
+ g.frame.loadCases[0].id='G';v.frame.loadCases[0].id='Q';
+ for(const l of v.frame.loadCases[0].nodalLoads){l.forces=l.forces.map(x=>x*.5);l.moments=l.moments.map(x=>x*.5);}
+ for(const p of v.plates)for(const l of p.parameters.cellLoads)l.pressurePa*=2;
+ for(const w of v.walls)for(const n of w.parameters.nodes)n.force=n.force.map(x=>x*.5);
+ return {expectedProjectSHA256:g.expectedProjectSHA256,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:v}],combinations:[{id:'G-only',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'GQ',source:src,factors:[{caseId:'G',factor:1.2},{caseId:'Q',factor:1.5}]}]};
+}
+test('BIM building combinations solve explicit cases, independently balance and retain simultaneous actions',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const q=await boundWallsFixture(),input=await preparedBimCombinationInput(q),saved=structuredClone(input),out=await runPreparedBimBuildingCombinations(input),r=out.report;
+ assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));assert.deepEqual(input,saved);assert.equal(r.wholeBuildingVerified,false);
+ assert.equal(r.combinationResultSHA256,await hashJSON(r.combinations));assert.equal(r.combinationInputSHA256,await hashJSON(r.combinationRequest));assert.equal(out.reportSHA256,await hashJSON(JSON.parse(out.files['combination-report.json'])));
+ // G = 4 kN frame/wall nodal + 7 kN plate pressure; Q = 2 + 14 kN. Explicit synthetic factors only.
+ for(const [i,reference] of [11000,37200].entries()){
+  const a=r.independentWrenchAudits[i],c=r.combinations.results[i];near(a.appliedForceN[2],-reference,1e-8);near(a.reactionForceN[2],reference,1e-8);
+  near(c.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),reference,1e-8);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<=1e-8);
+ }
+ const ctrl=r.combinations.frameMemberControls;assert.equal(ctrl.length,16);assert.equal(out.files['frame-control-actions.csv'].trimEnd().split('\r\n').length,193);
+ for(const [i,m] of ctrl.entries())for(const [j,e] of m.localEndForces.entries())for(const k of ['min','max'])near(e[k].value,r.combinations.results.find(c=>c.id===e[k].caseId).result.frameMembers[i].localEndForces[j]);
+ const next=structuredClone(input);for(const c of next.cases){c.input.project.revision++;c.input.project.bim.authoring.openings[0].width=.5;c.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(c.input.project));}next.expectedProjectSHA256=next.cases[0].input.expectedProjectSHA256;
+ const revised=(await runPreparedBimBuildingCombinations(next)).report;assert.equal(revised.status,'candidate-combinations-solved',JSON.stringify(revised.gaps));assert.notEqual(revised.combinationResultSHA256,r.combinationResultSHA256);assert.notDeepEqual(revised.combinations.results[1].result.surfaces,r.combinations.results[1].result.surfaces);near(revised.independentWrenchAudits[1].reactionForceN[2],37200,1e-8);
+ console.log('BIM building combinations evidence',JSON.stringify({forces:r.independentWrenchAudits.map(a=>a.reactionForceN),errors:r.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),revisedErrors:revised.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),controls:ctrl.length}));
+});
+test('BIM building combinations refuse stale revision, mixed stiffness and missing loads or factors',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const input=await preparedBimCombinationInput(await boundWallsFixture());
+ const stale=structuredClone(input);stale.cases[1].input.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>runPreparedBimBuildingCombinations(stale),/Mixed BIM/);
+ const missingFactor=structuredClone(input);missingFactor.combinations[0].factors.pop();await assert.rejects(()=>runPreparedBimBuildingCombinations(missingFactor),/factor coverage/);
+ const mixed=structuredClone(input);mixed.cases[1].input.plates[0].parameters.EPa*=2;const m=await runPreparedBimBuildingCombinations(mixed);assert.equal(m.report.status,'blocked');assert.match(m.report.gaps[0].message,/structural\/source revision/);assert.equal(m.report.combinations,null);assert.deepEqual(Object.keys(m.files).sort(),['combination-gaps.csv','combination-report.json']);
+ const missing=structuredClone(input);missing.cases[1].input.plates[0].parameters.cellLoads=[];const b=await runPreparedBimBuildingCombinations(missing);assert.equal(b.report.status,'blocked');assert.ok(b.report.gaps.some(g=>g.caseId==='Q'&&g.objectId==='SLAB0'));assert.equal(b.report.primitiveCases[0].status,'candidate-solved');assert.equal(b.report.combinations,null);
+});
+
+test('BIM building combinations replays different size and fixed base against independently summed loads and linear primitive actions',async()=>{
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const {runPreparedBimBuilding}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,scale=1.5,a=q.project.bim.authoring,ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId));
+ const local=p=>{p[0]*=scale;p[1]*=scale;};for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;q.project.revision++;m.footings=[];
+ const input=await preparedBimCombinationInput(q),r=(await runPreparedBimBuildingCombinations(input)).report;assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));
+ near(r.independentWrenchAudits[0].reactionForceN[2],19750,1e-8);near(r.independentWrenchAudits[1].reactionForceN[2],73950,1e-8);
+ const primitives=await Promise.all(input.cases.map(c=>runPreparedBimBuilding(c.input))),expected=r.combinations.results[1].result;
+ const [g,v]=primitives.map(p=>p.result.result),errs=[];
+ for(const [i,n] of expected.frameNodes.entries())for(const [j,u] of n.displacement.entries()){const ref=1.2*g.frameNodes[i].displacement[j]+1.5*v.frameNodes[i].displacement[j];errs.push(Math.abs(u-ref));}
+ assert.ok(Math.max(...errs)<=1e-11);assert.ok(r.independentWrenchAudits.every(a=>Math.max(a.relativeForceError,a.relativeMomentError)<=1e-8));
+ console.log('BIM building combinations fixed base evidence',JSON.stringify({reactions:r.independentWrenchAudits.map(a=>a.reactionForceN[2]),errors:r.independentWrenchAudits.map(a=>[a.relativeForceError,a.relativeMomentError]),maxDisplacementDifferenceMOrRad:Math.max(...errs)}));
+});

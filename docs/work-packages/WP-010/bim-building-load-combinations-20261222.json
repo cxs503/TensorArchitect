@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "observedMain": "fd3d3de2335a4d91c1bfbc3acc741d47a1e9f576",
+  "parent": "f68ba632b2ad7324873498e0fef1bf198405612e",
+  "sourceArtifact": {
+    "id": 17548542270,
+    "sha256": "7004634f8e4ffe7081fd9022b56a6497230c640975d149dfd6b10b01ae200d13",
+    "scope": "prior successful #619 head source and vendor archive, not exact new parent checkout"
+  },
+  "node": "22.16.0",
+  "sourceBlobs": {
+    "bim-building-load-combinations.js": "2d97439c467e79d9c101e4e3862b315c2ef910a3",
+    "multi-surface-load-combinations.js": "5f469e7fb69ba9ed117570a3914393fcf8a4b695",
+    "testAppend": "ea579684a94e6831c6230ff9346014c816850f34"
+  },
+  "commands": [
+    {
+      "command": "node --test --test-name-pattern='BIM building combinations' tests/structural/wall-plate-frame.test.mjs",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "command": "node --test --test-name-pattern='multi-surface explicit combinations|multi-surface combinations reject|reviewed floor combinations|four-storey frame/plate/wall/footing combinations|building review re-solves' tests/structural/wall-plate-frame.test.mjs",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "status": "pass in restored environment, PR changed-file check not run"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "status": "pass in restored environment"
+    }
+  ],
+  "initialFailure": {
+    "passed": 1,
+    "failed": 1,
+    "message": "Cases do not share one structural/source revision",
+    "rootCause": "normalized primitive frame load case display name G vs Q leaked into non-load hash",
+    "correction": "canonicalize display name alongside case ID/source; name generated combination with its ID; preserve remaining non-load comparison"
+  },
+  "verification": {
+    "synthetic": true,
+    "coefficients": "explicit test values only; not a normative load combination",
+    "cases": [
+      {
+        "geometry": "two-storey elastic foundation",
+        "expectedReactionN": [
+          11000,
+          37200
+        ],
+        "computedReactionN": [
+          10999.999999999647,
+          37199.999999998734
+        ],
+        "relativeForceErrors": [
+          1.6288223295388155e-14,
+          1.7016352484784107e-14
+        ],
+        "relativeMomentErrors": [
+          1.6601218287988673e-14,
+          1.6783434682833527e-14
+        ]
+      },
+      {
+        "geometry": "same building fixture family after window revision",
+        "expectedReactionN": [
+          11000,
+          37200
+        ],
+        "relativeForceErrors": [
+          2.5961939668791525e-14,
+          2.6111299502513786e-14
+        ],
+        "relativeMomentErrors": [
+          2.5895380597465668e-14,
+          2.5438569160528167e-14
+        ]
+      },
+      {
+        "geometry": "same fixture family enlarged 1.5 times, explicit fixed base",
+        "expectedReactionN": [
+          19750,
+          73950
+        ],
+        "computedReactionN": [
+          19750.000000000055,
+          73950.00000000022
+        ],
+        "relativeForceErrors": [
+          1.3815109394019143e-15,
+          1.475853471436798e-15
+        ],
+        "relativeMomentErrors": [
+          1.3207420547210458e-15,
+          1.475074271057227e-15
+        ],
+        "maxLinearSuperpositionDisplacementDifferenceMOrRad": 9.825582188149884e-20
+      }
+    ],
+    "controls": 16,
+    "controlRows": 192,
+    "negativeCases": [
+      "mixed BIM revision",
+      "missing explicit coefficient",
+      "changed stiffness",
+      "missing slab loads"
+    ],
+    "fourStoreyIndependentExistingRegression": "passed; existing inner solver rather than new BIM wrapper",
+    "independence": "global force and moment from independent input integration; displacement comparison uses linear superposition of the same solver's primitive responses; not independent stiffness solver"
+  },
+  "limitations": [
+    "new wrapper still uses one synthetic fixture family in two sizes",
+    "primitive full-contact and equal surface provenance constraints retained",
+    "not full PR exact regression",
+    "no shared registration, actual project review, merge, deployment, professional approval"
+  ],
+  "outputs": [
+    "combination-report.json",
+    "combination-gaps.csv",
+    "combination-balance.csv",
+    "frame-control-actions.csv"
+  ]
+}

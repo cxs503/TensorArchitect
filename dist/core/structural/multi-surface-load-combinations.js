@@ -12,7 +12,7 @@ function split(request){
   plain(l,['nodeId','forces','moments'],'nodal load');if(!nodes.has(l.nodeId)||nodal.has(l.nodeId))fail('Unknown or duplicate nodal load');
   nodal.set(l.nodeId,[...vector(l.forces,3,'force'),...vector(l.moments,3,'moment')]);
  }
- c.id='load-pattern';c.source='explicit combination provenance';c.nodalLoads=[];
+ c.id='load-pattern';c.name='load-pattern';c.source='explicit combination provenance';c.nodalLoads=[];
  const pressure=m.plates.map(p=>p.model.elements.map(e=>{const v=finite(e.pressurePa,'plate pressure');e.pressurePa=0;return v;}));
  const wall=m.walls.map(w=>w.model.nodes.map(n=>{const v=vector(n.force,2,'wall force');n.force=[0,0];return v;}));
  return {m,nodal,pressure,wall};
@@ -42,7 +42,7 @@ export async function solveMultiSurfaceLoadCombinations(raw){
   const coefficients=new Map();for(const f of factors){plain(f,['caseId','factor'],'factor');if(!caseById.has(f.caseId))fail('Unknown factor case');coefficients.set(f.caseId,finite(f.factor,'factor',-100,100));}
   if([...coefficients.values()].every(x=>x===0))fail('All-zero combination');
   const sum=fn=>finite(parts.reduce((a,s)=>a+coefficients.get(s.id)*fn(s),0),'combined load');
-  const m=structuredClone(parts[0].m),load=m.frame.loadCases[0];load.id=c.id;load.source=c.source;
+  const m=structuredClone(parts[0].m),load=m.frame.loadCases[0];load.id=c.id;load.name=c.id;load.source=c.source;
   load.nodalLoads=m.frame.nodes.map(n=>{const v=Array.from({length:6},(_,i)=>sum(s=>s.nodal.get(n.id)?.[i]??0));return {nodeId:n.id,forces:v.slice(0,3),moments:v.slice(3)};}).filter(l=>[...l.forces,...l.moments].some(x=>x!==0));
   m.plates.forEach((p,i)=>p.model.elements.forEach((e,j)=>{e.pressurePa=sum(s=>s.pressure[i][j]);}));
   m.walls.forEach((w,i)=>w.model.nodes.forEach((n,j)=>{n.force=[0,1].map(k=>sum(s=>s.wall[i][j][k]));}));

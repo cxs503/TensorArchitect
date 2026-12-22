@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-22",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSHA": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "implementation": {
+    "path": "dist/core/structural/bim-wall-model-input.js",
+    "blobSHA1": "dd565fb8bba96d2ab6f6902c475f7296b0d6757b",
+    "bytes": 3739,
+    "entry": "prepareBimWallModel",
+    "scope": "Canonical axial homogeneous authored walls with grid-aligned strictly interior openings; explicit reviewed material, mesh, node conditions and opening sources; no inferred ties or loads."
+  },
+  "test": {
+    "path": "tests/structural/wall-plate-frame.test.mjs",
+    "appendBytes": 4854,
+    "localAppendBlobSHA1": "d71857341bdf3496f3e3e64cd411ffa19dfbd930",
+    "command": "node --test --test-name-pattern='BIM wall preparation' tests/structural/wall-plate-frame.test.mjs",
+    "passed": 2,
+    "failed": 0,
+    "node": "22.16.0",
+    "initialFailure": "Missing dist/vendor/earcut.js during suite import; restored existing vendor bytes from the same distribution, no mocked dependencies.",
+    "fullSuite": "Started but interrupted by execution timeout; not passed or certified.",
+    "planning": "plan:check and plan:render -- --check passed on prior recovered source distribution, not exact main."
+  },
+  "environment": {
+    "archiveId": 17521615145,
+    "archiveSHA256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "archiveSourceSHA": "31e8e8654c6ba0d8bdf18d47fe2e158931d8fe75",
+    "restoredWallBindingBlob": "b8bdf5f9b0f33a22fbdb0d7fa95f4f74e578ac95",
+    "verifiedPreparationDependencyBlobs": [
+      "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+      "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "5901c60710e8a559b8a87a6f8a39beb547315f39"
+    ],
+    "nativeGit": "DNS failure exit 128; exact full main local checkout unavailable"
+  },
+  "cases": [
+    {
+      "type": "two-storey synthetic coupled with explicit elastic footings",
+      "wallAreaBeforeM2": 5,
+      "wallAreaAfterM2": 5.5,
+      "verticalReactionN": 10999.999999999434,
+      "independentVerticalReactionN": 11000,
+      "maxNormalizedResidual": 2.582527398229617e-14,
+      "modelBefore": "d263819f9fa56bc806dc6a204278f7a6b598419efa105a97040fcce10ca722c3",
+      "modelAfter": "82a3aefb4d97ce00c1c067db887e21932902402cf7610d7dbcc74e4e6cafcbb4"
+    },
+    {
+      "type": "same synthetic fixture family with plan scaled 1.5, reversed Y walls and explicit fixed base",
+      "wallAreasM2": [
+        7.5,
+        9
+      ],
+      "verticalReactionN": 19749.999999999975,
+      "independentVerticalReactionN": 19750,
+      "independentLoadSum": "4000 + 7000 * 1.5^2 N",
+      "maxNormalizedResidual": 1.0616034842714752e-14,
+      "unmappedFootings": 4
+    }
+  ],
+  "negativeCases": [
+    "stale BIM digest",
+    "old mesh after opening change",
+    "missing opening source",
+    "missing node conditions",
+    "off-grid opening width"
+  ],
+  "limitations": [
+    "Only two scale/boundary variants of same synthetic building family, not independent typologies.",
+    "Wall geometry preparation only; still explicit frame nodes, plate meshes, material, conditions, links and loads.",
+    "No automatic topology, door edge holes, general skew walls, whole-building completeness or mesh convergence proof.",
+    "No shared workbench registration, real-project test, engineering approval or release."
+  ]
+}
