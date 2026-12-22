@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-22",
+  "scope": "WP-010 REQ-013/014 SCN-003/008; independent public synthetic fixtures only",
+  "main": "3c383e70c0f969c887c8ecff006c1241dca20445",
+  "previousDraftHead": "61499762753051cc6c2d579d85cdf087d89117b5",
+  "sourceAndRegressionHead": "7401454f9808eb44ee8daf022a433dbd2ccc58bf",
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "command": "node --test --test-name-pattern='BIM frame preparation' tests/structural/wall-plate-frame.test.mjs",
+    "initial": "1/2; second synthetic fixture rejected because constraints was incorrectly set to an array. A subsequent local file replacement attempt failed to locate the exact separator; corrected the fixture, not the production validation.",
+    "final": "2/2 passed",
+    "planCheck": "passed in restored historical checkout",
+    "planRenderCheck": "passed in restored historical checkout",
+    "exactFullCI": "not executed locally"
+  },
+  "sourceArchive": {
+    "artifactId": 17521615145,
+    "sha256": "2d2d3cffcf336b78b996641d00874ae395f8e7742b56b6578af8a82bcaa3f3b8",
+    "matchedKeyDependencyBlobs": 8,
+    "limitations": "Restored prior source/vendor distributions; exact head test file not replayed locally. New tested suffix appended to current remote file; latest wall wrapper was not used by the targeted tests."
+  },
+  "results": [
+    {
+      "case": "Two-storey coupled frame/slab/wall/footing fixture",
+      "members": 16,
+      "frameNodes": 12,
+      "independentReactionN": 11000,
+      "computedReactionN": 10999.99999999999,
+      "maxNormalizedResidual": 2.214957043408384e-14,
+      "missingMember": "OBJBEAMR3",
+      "coincidentDistinctNodeIDs": "requires-correction, no model",
+      "boxColumn": "same node positions"
+    },
+    {
+      "case": "Independent continuous three-storey 4x4 grid with 3 plates, 2 wall membranes and 16 footings",
+      "members": 120,
+      "frameNodes": 64,
+      "oldHeightM": 9,
+      "newHeightM": 10.5,
+      "independentReactionN": 912000,
+      "independentReactionBasis": "48 nodes * 10000 N + 3 plates * 8 cells * 9 m² * 2000 Pa",
+      "computedRevisedReactionN": 912000.0000000107,
+      "freeBackwardError": 2.5528627149560176e-15,
+      "oldRoofNodeUzM": -0.0003982761352394884,
+      "newRoofNodeUzM": -0.00040725460222077093,
+      "limitations": "Only frame objects derived from this synthetic BIM; wall/plate/footing input geometry supplied independently by existing fixture and explicitly revised, not all BIM bound."
+    }
+  ],
+  "negativeCases": [
+    "stale source digest",
+    "missing connection source",
+    "incorrect orientation conflicts with shared endpoint",
+    "missing node conditions",
+    "missing support source",
+    "missing member retained as coverage issue",
+    "coincident distinct IDs return no model",
+    "old geometry revision digest rejected"
+  ],
+  "sourceBlobLocal": "6d0b732d6bafded0e4bebd34ea1a827de3bb22ef",
+  "appendedTestBlobLocal": "74057c098f81db63d09d7909abd565334e3c1056",
+  "limitations": [
+    "Only supported explicit segment or vertical box column geometry. No topology inferred, no material/effective section verification, no member bore admission, no physical support verification.",
+    "No automatic whole-building preparation or space dependency recomputation, no full calculation book, no independent displacement benchmark or convergence study, no third-party BIM verification.",
+    "No real project, formal approval, shared registry changes, merge or deployment."
+  ]
+}
