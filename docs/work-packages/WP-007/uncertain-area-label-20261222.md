@@ -1,0 +1,11 @@
+# Projected room annotation uncertainty — 2026-12-22
+
+WP-007; REQ-003/004/006; SCN-003/006. Baseline 0485526b199226b5f77cbf206355cd53c10f4898, source blob 0eca41aaba48f21db6af91e9f86568266166a34a.
+
+The existing projected source intake admitted both ASCII and fullwidth question-mark area annotations as reviewable matches when their numeric area agreed. This let the existing opening association report a single observed room side despite unresolved annotation evidence. Add a label conflict, keep the original text, room geometry and native witness identity, and rely on the existing association failure isolation. No new project fields, guessed area, snapping, approval or quantity promotion.
+
+Local execution: ran the complete pinned dependency-free production module in V8 with the test bodies from `tests/source-adapters/uncertain-area-label.test.mjs` (Node test/strict assertion imports substituted only by a small throwing assertion runner, not production code). Before: 2/4 pass, both uncertain-label cases fail at expected isolation. After: 4/4 pass. Independent office rectangle (20 m²) and 37-degree workshop trapezoid (35 m²), explicit shared endpoints, widths 1 and 1.5 m, ASCII/fullwidth markers, source mismatch and missing line. Candidate areas and opening widths compared to analytic values; input JSON unchanged. These are independent projected-interface fixtures, not native DXF byte replay, actual BIM authoring or approved project evidence.
+
+Separate baseline diagnostic: two adjoining rectangles (8 x 3 m, 37° rotation, translation [100,200] m) with an unsplit long source line and independently transformed partition endpoint failed closed with recovery-unwitnessed-crossing, whereas exact explicitly segmented endpoints work. The same orthogonal fixture produced two 12 m² faces. Do not relax exact endpoint topology or silently snap: native shared-node/segment evidence is needed to support such ambiguous junctions. This patch does not claim a general nonorthogonal reconstruction fix.
+
+Reproduce in repository: `node --test tests/source-adapters/uncertain-area-label.test.mjs`; `npm run plan:check`; `npm run plan:render -- --check`. Full Node, native DXF, plan and integration CI pending; integration owner exclusively merges and registers. No private input or formal receiving.
