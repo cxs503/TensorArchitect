@@ -160,18 +160,18 @@ import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
 import {buildRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delivery.js';
 import {buildRoomTerminalElectricalDuty,verifyRoomTerminalElectricalDuty,terminalElectricalConnectionSHA256} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
-async function terminalElectricalFixture(){
+async function terminalElectricalFixture({purpose='Synthetic gallery',roomWidth=8,occupants=6}={}){
  const radialInput=await input(),p=radialInput.routeInput.project;
  Object.assign(p,{spaces:[],walls:[],openings:[],program:[]});p.site.northDegrees=20;
  p.bim.systems.push({id:'MECH',name:'Synthetic HVAC',discipline:'mechanical'});
- const a=p.bim.authoring=emptyAuthoringData(),xy=[[1,1],[9,1],[9,6],[1,6]],basis={source:S,confirmed:true},rooms=[];
+ const a=p.bim.authoring=emptyAuthoringData(),xy=[[1,1],[1+roomWidth,1],[1+roomWidth,6],[1,6]],basis={source:S,confirmed:true},rooms=[];
  a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
  for(const {id:levelId} of p.levels){
   const spaceId=levelId+'-R',objectId=levelId+'-T',boundary=xy.map((_,i)=>{
    const wallId=levelId+'-W'+i;a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});return {wallId};});
   a.rooms.push({id:spaceId,levelId,boundary});a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',anchor:'end',offset:2,width:2,height:1.5,sill:.8});
   p.bim.elements.push({...equipment(objectId,levelId,5,3,2.4),systemId:'MECH',geometry:{kind:'box',x:5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:30}});
-  rooms.push({spaceId,geometry:basis,envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),{objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350}]},design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},thermalTerminal:{...basis,objectId,kind:'vrf-cooling',conditionId:'summer',period:'12:00-13:00 local',indoorC:25,outdoorC:35,relativeHumidity:.55,sensibleCapacityW:2000,moistureCapacityKgS:.0001}});
+  rooms.push({spaceId,geometry:basis,envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),{objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350}]},design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},use:{...basis,purpose,occupants,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},thermalTerminal:{...basis,objectId,kind:'vrf-cooling',conditionId:'summer',period:'12:00-13:00 local',indoorC:25,outdoorC:35,relativeHumidity:.55,sensibleCapacityW:2000,moistureCapacityKgS:.0001}});
  }
  const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project);Object.assign(radialInput.routeInput,{project,expectedProjectSHA256});
  const openingInput={project,expectedProjectSHA256,sourceRevision:'public-fixture',condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply:{temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}}},rooms};
@@ -278,3 +278,55 @@ test('scoped radial coverage separates local names, missing terminals and declar
  assert.deepEqual(await verify([a,b],extra),extra);assert.equal(extra.readyForConstruction,false);
  console.log('scoped-route-coverage',JSON.stringify({roomCount:roomIds.length,collisionNames:old.localNodeIdCollisions.map(x=>x.nodeId),collinearLengthM:old.scopes[0].routeGeometry[0].lengthM,missing:gap.scopes[1].unroutedEquipmentIds,displacedError:moved.scopes[1].routeError,extra:extra.scopes[1].unroutedEquipmentIds}));
 });
+
+test('terminal electrical connection binds adjacent endpoint geometry and identity, not unrelated room',async()=>{
+ const original=await terminalElectricalFixture(),before=await buildRoomTerminalElectricalDuty(original),archive=await buildRoomTerminalElectricalDelivery(original);
+ assert.ok(before.radial);const x=structuredClone(original),ri=x.radialInput.routeInput;
+ // Resize the adjacent source panel while keeping its incident port on the same side.
+ const edited=structuredClone(x.openingInput.project);edited.bim.elements.find(e=>e.id==='panel').geometry.height=1.2;
+ const project=normalizeBuildingProject(edited),digest=await hashJSON(project);
+ Object.assign(x.openingInput,{project,expectedProjectSHA256:digest});Object.assign(ri,{project,expectedProjectSHA256:digest});
+ const opening=await buildRoomOpeningDelivery(x.openingInput);
+ assert.deepEqual(opening.rooms.map(r=>r.dependencySHA256),x.bindings.map(b=>b.roomDependencySHA256));
+ const hashes=await Promise.all(['a','b'].map(n=>terminalElectricalConnectionSHA256(project,ri,n)));
+ const stale=await buildRoomTerminalElectricalDuty(x);
+ console.log('adjacent endpoint revision',JSON.stringify({baselineCalculated:before.coverage.calculatedRooms,staleCalculated:stale.coverage.calculatedRooms,oldHashRetained:hashes[0]===x.bindings[0].electricalConnectionSHA256,unaffectedHashRetained:hashes[1]===x.bindings[1].electricalConnectionSHA256,staleIssue:stale.rows[0].issue}));
+ assert.notEqual(hashes[0],x.bindings[0].electricalConnectionSHA256);assert.equal(hashes[1],x.bindings[1].electricalConnectionSHA256);
+ assert.equal(stale.rows[0].issue,'stale electrical connection context');assert.deepEqual(stale.rows[1],before.rows[1]);assert.equal(stale.radial,null);
+ const blocked=await buildRoomTerminalElectricalDelivery(x);assert.equal(blocked.manifest.status,'blocked-network');assert.ok(!blocked.files.some(f=>f.name.endsWith('.dxf')));
+ x.bindings[0].electricalConnectionSHA256=hashes[0];const current=await buildRoomTerminalElectricalDuty(x),next=await buildRoomTerminalElectricalDelivery(x);
+ assert.ok(current.radial);assert.deepEqual(current.rows[1],before.rows[1]);assert.equal(current.coverage.calculatedRooms,2);
+ const balance=current.radial.results.sourceRow.realPowerW-12000-current.radial.results.sourceRow.realLossW;assert.ok(Math.abs(balance)<1e-7);
+ await verifyRoomTerminalElectricalDelivery(x,next);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,archive),/stale or altered/);
+ // Reassigning the adjacent endpoint's declared device binding also invalidates only the incident witness.
+ const reidentified=structuredClone(ri);reidentified.nodes[0].deviceId='other-source';
+ assert.notEqual(await terminalElectricalConnectionSHA256(project,reidentified,'a'),hashes[0]);assert.equal(await terminalElectricalConnectionSHA256(project,reidentified,'b'),hashes[1]);
+ // Missing endpoint binding must not produce a usable connection fingerprint.
+ const missing=structuredClone(ri);missing.nodes.shift();await assert.rejects(()=>terminalElectricalConnectionSHA256(project,missing,'a'),/missing live electrical connection context/);
+ assert.equal(original.openingInput.project.bim.elements.find(e=>e.id==='panel').geometry.height,1);
+ console.log('adjacent endpoint revalidated',JSON.stringify({calculated:current.coverage.calculatedRooms,powerBalanceW:balance,files:next.files.length,blockedFiles:blocked.files.length,oldDeliveryRejected:true}));
+});
+
+for(const variant of [{purpose:'Synthetic gallery',roomWidth:8,occupants:6},{purpose:'Synthetic workshop',roomWidth:10,occupants:4}]){
+ test('terminal connection rejects foreign project witnesses: '+variant.purpose,async()=>{
+  const original=await terminalElectricalFixture(variant),initial=await buildRoomTerminalElectricalDuty(original),archive=await buildRoomTerminalElectricalDelivery(original);
+  assert.ok(initial.radial);const x=structuredClone(original),ri=x.radialInput.routeInput;
+  const rebind=async project=>{const expectedProjectSHA256=await hashJSON(project);Object.assign(x.openingInput,{project,expectedProjectSHA256});Object.assign(ri,{project,expectedProjectSHA256});const opening=await buildRoomOpeningDelivery(x.openingInput);for(const [i,b] of x.bindings.entries())b.roomDependencySHA256=opening.rooms[i].dependencySHA256;};
+  // A same-project revision with unchanged incident geometry must not invalidate local witnesses.
+  const revision=normalizeBuildingProject({...x.openingInput.project,revision:x.openingInput.project.revision+1});await rebind(revision);
+  assert.deepEqual(await Promise.all(x.bindings.map(b=>terminalElectricalConnectionSHA256(revision,ri,b.nodeId))),x.bindings.map(b=>b.electricalConnectionSHA256));
+  assert.ok((await buildRoomTerminalElectricalDuty(x)).radial);
+  // Copy the exact object IDs and geometry into another BIM project, and explicitly refresh only room evidence.
+  const foreign=normalizeBuildingProject({...revision,id:'foreign-connection-project'});await rebind(foreign);
+  const hashes=await Promise.all(x.bindings.map(b=>terminalElectricalConnectionSHA256(foreign,ri,b.nodeId))),stale=await buildRoomTerminalElectricalDuty(x);
+  console.log('foreign-project connection',JSON.stringify({purpose:variant.purpose,roomWidthM:variant.roomWidth,occupants:variant.occupants,calculated:stale.coverage.calculatedRooms,oldHashesRetained:hashes.filter((h,i)=>h===x.bindings[i].electricalConnectionSHA256).length,issues:stale.rows.map(r=>r.issue)}));
+  assert.ok(hashes.every((h,i)=>h!==x.bindings[i].electricalConnectionSHA256));assert.equal(stale.coverage.calculatedRooms,0);assert.equal(stale.radial,null);
+  const blocked=await buildRoomTerminalElectricalDelivery(x);assert.equal(blocked.manifest.status,'blocked-network');assert.ok(!blocked.files.some(f=>f.name.endsWith('.dxf')));
+  // Synthetic explicit reconfirmation of electrical evidence; never auto-issue on project copy.
+  for(const [i,b] of x.bindings.entries())b.electricalConnectionSHA256=hashes[i];
+  const next=await buildRoomTerminalElectricalDelivery(x),current=await buildRoomTerminalElectricalDuty(x);assert.ok(current.radial);assert.equal(current.coverage.calculatedRooms,2);
+  const balance=current.radial.results.sourceRow.realPowerW-12000-current.radial.results.sourceRow.realLossW;assert.ok(Math.abs(balance)<1e-7);assert.equal(next.manifest.engineeringApproved,false);
+  await verifyRoomTerminalElectricalDelivery(x,next);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,archive),/stale or altered/);
+  console.log('foreign-project revalidated',JSON.stringify({purpose:variant.purpose,calculated:current.coverage.calculatedRooms,powerBalanceW:balance,blockedFiles:blocked.files.length,candidateFiles:next.files.length,oldArchiveRejected:true}));
+ });
+}
