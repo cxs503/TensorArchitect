@@ -120,7 +120,6 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  console.log(JSON.stringify({bays:cfg.bays,members:f.members.length,frequency:m.modes[0].frequencyHz,residual:m.execution.maxRelativeResidual,orthogonality:m.execution.maxMassOrthogonalityError,massRatio:s.massCheck.ratio,drift:s.driftPairs[0].peakDriftRatio,inertia:s.equivalentDirectionalInertiaPeakN}));
 });
 
-
 for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM modal bounded expansion '+cfg.bays+' bay',async()=>{
  const f=fixture(cfg),{input:combinationInput}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),model=c.report.combinations.results[0].request.model;
  const modalReview={caseId:'C',expectedCombinationResultSHA256:c.report.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),spectrumReview:{direction:'X',minimumModeledMassRatio:.9,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:100,acceleration:2}]},driftPairs:[{id:'D',lowerNodeId:'N0-1-1',upperNodeId:'N0-1-2',source:src}]},modeExpansion:{maximumModeCount:250,source:src,relativeTolerance:.01,absoluteTolerances:{displacementM:1e-7,driftRatio:1e-7,forceN:1,momentNm:1}}};
