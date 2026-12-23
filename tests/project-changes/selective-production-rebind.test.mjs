@@ -134,7 +134,6 @@ for(const [use,floors,width,depth] of [['bulk-office',2,32,20],['bulk-retail',4,
  });
 }
 
-
 // Existing workbench action must not silently re-hash old finish conditions.
 for(const [name,floors,width,depth,roomWidth,roomDepth] of [['finish-retail',1,32,24,6,4],['finish-office',3,45,28,9,5]])test(`${name}: prepare the same finish task on a saved successor, then independently remeasure and price`,async()=>{
  const {prepareCurrentHorizontalFinishTask}=await import('../../dist/design-production-ui.js');
