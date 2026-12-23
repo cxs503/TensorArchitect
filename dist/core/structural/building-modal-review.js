@@ -1,12 +1,12 @@
 /** Optional modal witness for an explicitly selected, freshly solved BIM-bound combination.
  * No automatic mass assignment, spectrum or approval. SI.
  */
-import {checkJSON,plain,hashJSON,id,text} from '../production-data.js';
+import {checkJSON,plain,hashJSON,id,text,finite} from '../production-data.js';
 import {reviewCoupledSpectrum,reviewCoupledSurfaceActions} from './building-spectrum-review.js';
 import {assembleMultiSurfaceModalSystem,solveMultiSurfaceModal} from './multi-surface-modal.js';
 
 export async function reviewBuildingModal(coupled,raw){
- const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview'],'building modal review');
+ const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview','modeExpansion'],'building modal review');
  const fail=message=>{throw new RangeError(message);};
  if(Object.hasOwn(p,'surfaceForceReview')&&!Object.hasOwn(p,'spectrumReview'))fail('Surface actions require current spectrum review');
  id(p.caseId,'modal combination ID');text(p.source,'modal review source',4000);
@@ -22,13 +22,36 @@ export async function reviewBuildingModal(coupled,raw){
    fail('Modal case model/source binding differs from static calculation');
  const requestModal={format:'tensorarchitect-multi-surface-modal',schemaVersion:1,staticRequest:request,
    surfaceMass:p.surfaceMass,modeCount:p.modeCount,...(Object.hasOwn(p,'residualMassReview')?{residualMassReview:p.residualMassReview}:{})};
+ // Bounded prefix refinement of one dense eigenbasis. The cap is a user budget, not a design threshold.
+ let expansion=null,spectrumInput=p.spectrumReview;
+ if(Object.hasOwn(p,'modeExpansion')){
+  const q=plain(p.modeExpansion,['maximumModeCount','source','relativeTolerance','absoluteTolerances'],'mode expansion');
+  text(q.source,'mode expansion source',4000);
+  const initial=finite(p.modeCount,'initial mode count',1,250),maximum=finite(q.maximumModeCount,'maximum mode count',initial,250);
+  if(!Number.isInteger(initial)||!Number.isInteger(maximum))fail('Integer mode expansion counts required');
+  if(!spectrumInput||Object.hasOwn(spectrumInput,'modeTruncationReview'))fail('Mode expansion requires spectrum and no competing truncation plan');
+  finite(q.relativeTolerance,'mode expansion relative tolerance',0,1);
+  const tolerance=plain(q.absoluteTolerances,['displacementM','driftRatio','forceN','momentNm'],'mode expansion tolerances');
+  for(const k of ['displacementM','driftRatio','forceN','momentNm'])finite(tolerance[k],k+' absolute tolerance',1e-15,1e6);
+  const probe=await assembleMultiSurfaceModalSystem({...requestModal,modeCount:1});
+  const free=probe.s.free.length,limit=Math.min(maximum,free),counts=[Math.min(initial,limit)];
+  while(counts.at(-1)<limit){const next=counts.length===7?limit:Math.min(limit,counts.at(-1)*2);counts.push(next);}
+  requestModal.modeCount=limit;
+  if(counts.length>1)spectrumInput={...spectrumInput,modeTruncationReview:{source:q.source,modeCounts:counts,relativeTolerance:q.relativeTolerance,absoluteTolerances:tolerance}};
+  expansion={source:q.source,requestedInitialModeCount:initial,requestedMaximumModeCount:maximum,availableFreeDofs:free,solvedModeCount:limit,modeCounts:counts,relativeTolerance:q.relativeTolerance,absoluteTolerances:tolerance};
+ }
  const result=await solveMultiSurfaceModal(requestModal);
  if(result.modelSHA256!==request.expectedModelSHA256||result.sourceModelSHA256!==c.sourceModelSHA256||
     result.sourceRevision!==c.sourceRevision||result.inputSHA256!==await hashJSON(requestModal))
    fail('Modal result does not match selected current case');
- const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,p.spectrumReview,request.model):null;
+ const spectrumReview=Object.hasOwn(p,'spectrumReview')?reviewCoupledSpectrum(result,staticResult.frameNodes,spectrumInput,request.model):null;
+ if(expansion){
+  const m=spectrumReview.massCheck,t=spectrumReview.modeTruncationReview,ceiling=m.projectedKg/m.representedKg;
+  Object.assign(expansion,{representedMassRatio:m.ratio,maximumRepresentableRatio:ceiling,minimumModeledMassRatio:m.minimumModeledMassRatio,massPassed:m.passed,responsePassed:t?.responsePassed??null,
+   status:ceiling+1e-10<m.minimumModeledMassRatio?'projected-mass-ceiling-below-target':!m.passed?'mode-budget-mass-insufficient':!t?'no-distinct-prefix-comparison':!t.responsePassed?'prefix-response-not-converged':'candidate-prefix-converged',completeSpectrumVerified:false,engineeringApproved:false});
+ }
  const surfaceForceReview=Object.hasOwn(p,'surfaceForceReview')?reviewCoupledSurfaceActions(result,spectrumReview,(await assembleMultiSurfaceModalSystem(requestModal)).s,p.surfaceForceReview):null;
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
-   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
+   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(expansion?{modeExpansion:expansion}:{}),...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
