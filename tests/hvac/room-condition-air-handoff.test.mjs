@@ -43,8 +43,11 @@ test('revised outdoor fraction recomputes and old receipt is rejected; no cross-
 
 // Continue the same four-floor fixture, preserving its partly shared risers.
 import {buildRoomConditionReturnPressure as pressure,verifyRoomConditionReturnPressure as verifyPressure,buildRoomConditionReturnPressureSchedules as pressureSchedules} from '../../dist/core/hvac/room-condition-return-pressure.js';
-async function pressureFixture(floorCount=4){
- const airHandoffInput=await fixture(floorCount),y=await solve(airHandoffInput);
+async function pressureFixture(floorCount=4,speedRatio=null){
+ const airHandoffInput=await fixture(floorCount);
+ if(speedRatio!==null)Object.assign(airHandoffInput.fanHandoffInput.fanConditions[0],{fanSpeedRatio:speedRatio,fanSpeedSource:S});
+ const y=await solve(airHandoffInput);
+ for(const c of y.conditions)assert.equal(c.status,'calculated',c.reason??JSON.stringify(c.airDelivery?.issues));
  return {airHandoffInput,pressureConditions:y.conditions.map(c=>{const r=c.airDelivery.results,h=new Map(r.association.returnObjectHashes.map(x=>[x.objectId,x.sha256]));return {conditionId:c.conditionId,pressureInput:{returnInputSHA256:r.association.returnInputSHA256,ductConditions:r.returnSegments.map(s=>({id:s.id,objectSHA256:h.get(s.id),minFlowM3S:0,maxFlowM3S:10,darcyFactor:.02,localK:.3,source:S})),terminalConditions:r.returnRooms.map(s=>({id:s.objectId,objectSHA256:h.get(s.objectId),minFlowM3S:0,maxFlowM3S:10,resistancePaPerM6S2:100,source:S})),availablePressurePa:1000,pressureSource:S}};})};
 }
 test('same four-floor duty, independent return duct/path losses and editable schedules',async()=>{
@@ -491,4 +494,26 @@ test('return pressure snapshots inputs and receipt during asynchronous room reca
   x.pressureConditions.shift();const missing=await pressure(x);assert.equal(missing.conditions[0].status,'blocked-pressure-input');assert.deepEqual(missing.conditions[1],baseline.conditions[1]);
   t.diagnostic(JSON.stringify({floorCount,paths:p.pressurePaths.length,ducts:byId.size,criticalPa:p.pressureBudget.criticalRequiredPressurePa,beforeAvailablePa:1000,afterAvailablePa:0,unchangedCondition:true,staleRejected:true,missingIsolated:true}));
  }
+});
+
+// WP-012: the explicit speed revision must propagate into the same air/return duty.
+for(const floors of [2,4])test(`speed continuity ${floors} floors: affinity, heat/moisture, return pressure and stale receipt`,async()=>{
+ const baseline=await pressureFixture(floors),y=await pressure(baseline),ratio=.9;
+ const x=await pressureFixture(floors,ratio),z=await pressure(x),c=z.conditions[0],d=y.conditions[0];
+ assert.equal(c.status,'calculated',c.reason);assert.equal(z.conditions[1].status,'calculated');
+ const coil=c.airDelivery.results.coilDuty,old=d.airDelivery.results.coilDuty,p=c.pressureDelivery.results,prior=d.pressureDelivery.results;
+ near(coil.m,ratio*old.m);near(coil.outdoorDryAirKgS,.2*coil.m);
+ near(coil.coil.condensateKgS,coil.m*(coil.mixedAir.humidityRatio-a.w));
+ near(coil.coil.coolingW-coil.coil.reheatW+coil.coil.condensateKgS*4180*coil.coil.coilTemperatureC,coil.m*(coil.mixedAir.enthalpyJPerKgDryAir-a.h));
+ near(p.pressureBudget.criticalRequiredPressurePa,ratio**2*prior.pressureBudget.criticalRequiredPressurePa);
+ for(const t of p.pressurePaths)near(t.requiredPressurePa,ratio**2*prior.pressurePaths.find(v=>v.spaceId===t.spaceId).requiredPressurePa);
+ assert.equal(await hashJSON(z.conditions[1]),await hashJSON(y.conditions[1]));
+ await assert.rejects(()=>verifyPressure(x,y),/stale/);
+ const tables=await pressureSchedules(x,z);assert.equal(tables.association.pressureHandoffInputSHA256,await hashJSON(x));
+ assert.equal(tables.pathsCSV.trim().split('\r\n').length,2*floors*11+1);assert.equal(tables.readyForConstruction,false);
+ const wrong=structuredClone(x);wrong.pressureConditions[0].pressureInput.returnInputSHA256=baseline.pressureConditions[0].pressureInput.returnInputSHA256;
+ const rejected=await pressure(wrong);assert.equal(rejected.conditions[0].status,'blocked-pressure-input');assert.equal(rejected.conditions[1].status,'calculated');
+ const missing=structuredClone(x);delete missing.airHandoffInput.fanHandoffInput.fanConditions[0].fanSpeedSource;
+ const blocked=await pressure(missing);assert.equal(blocked.conditions[0].status,'blocked-network-input');assert.equal(blocked.conditions[1].status,'calculated');
+ console.log('speed continuity reference',JSON.stringify({floors,ratio,baselineDryAirKgS:old.m,revisedDryAirKgS:coil.m,baselineCriticalPa:prior.pressureBudget.criticalRequiredPressurePa,revisedCriticalPa:p.pressureBudget.criticalRequiredPressurePa,condensateKgS:coil.coil.condensateKgS,coolingW:coil.coil.coolingW,paths:p.pressurePaths.length}));
 });
