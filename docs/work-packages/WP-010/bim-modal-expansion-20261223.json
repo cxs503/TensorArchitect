@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-23",
+  "workPackage": "WP-010",
+  "sourceArtifact": {
+    "id": 17626856522,
+    "sha256": "8ce7a34f48db1c2182cd953264661aaeb0e01ef1f2476018f0b7323c8807b51c",
+    "checksums": 10,
+    "archiveCRC": "passed",
+    "testedSourceCommit": "0f0cb6cb5efce5889c65d71df9e5b03050cb17d0",
+    "changedBaseBlobsMatchMain": "c12e59040deee388f396a9d758118f1d7c4ac0f4"
+  },
+  "node": "22.16.0",
+  "command": "node --test --test-name-pattern='BIM modal bounded expansion' tests/structural/rc-bim-proportional-screen.test.mjs",
+  "passed": 2,
+  "failed": 0,
+  "broaderRun": {
+    "status": "timeout",
+    "reportedPasses": 28,
+    "complete": false
+  },
+  "planning": [
+    "npm run plan:check passed",
+    "npm run plan:render -- --check passed"
+  ],
+  "input": {
+    "initialModeCount": 6,
+    "maximumModeCount": 250,
+    "minimumModeledMassRatio": 0.9,
+    "relativeTolerance": 0.01,
+    "absoluteTolerances": {
+      "displacementM": 1e-7,
+      "driftRatio": 1e-7,
+      "forceN": 1,
+      "momentNm": 1
+    },
+    "spectrumAccelerationMPerS2": 2
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "freeDofs": 84,
+      "modeCounts": [
+        6,
+        12,
+        24,
+        48,
+        84
+      ],
+      "representedRatios": [
+        0.8126069412897281,
+        0.8205429916282239,
+        0.9056651248755793,
+        0.9344017479497086,
+        0.9521871248685353
+      ],
+      "projectedCeiling": 0.9521871248685417,
+      "finalWorstChannel": "directional-inertia",
+      "absoluteChangeN": 1.6679911727442231,
+      "toleranceN": 225.5817896592302,
+      "responsePassed": true
+    },
+    {
+      "bays": 2,
+      "freeDofs": 108,
+      "modeCounts": [
+        6,
+        12,
+        24,
+        48,
+        96,
+        108
+      ],
+      "representedRatios": [
+        0.3182185009879367,
+        0.7175033192236453,
+        0.7691559336658084,
+        0.892451143464583,
+        0.9092517956468906,
+        0.9103592039257523
+      ],
+      "projectedCeiling": 0.9103592039257525,
+      "finalWorstChannel": "directional-inertia",
+      "absoluteChangeN": 0.14007433718506945,
+      "toleranceN": 320.731825440402,
+      "responsePassed": true
+    }
+  ],
+  "negativeChecks": [
+    "6-mode budget insufficient",
+    "99% target exceeds projected mass ceiling",
+    "missing surface mass refused",
+    "maximum below initial refused",
+    "stale report refused",
+    "input unchanged"
+  ],
+  "limitations": [
+    "Same parametric synthetic fixture family, not independent building typologies.",
+    "Bounded nested prefixes on one dense solved basis, not early stopping or sparse eigensolver.",
+    "Represented directional mass excludes unmodeled mass; no new independent eigensolver, residual-mass combination, engineering or code approval.",
+    "Only declared changed base files checked against newer main; no complete latest-main checkout or root/browser execution."
+  ]
+}
