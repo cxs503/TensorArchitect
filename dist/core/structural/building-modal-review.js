@@ -6,7 +6,7 @@ import {reviewCoupledSpectrum,reviewCoupledSurfaceActions} from './building-spec
 import {assembleMultiSurfaceModalSystem,solveMultiSurfaceModal} from './multi-surface-modal.js';
 
 export async function reviewBuildingModal(coupled,raw){
- const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview','modeExpansion'],'building modal review');
+ const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview','modeExpansion','additionalNodalMass'],'building modal review');
  const fail=message=>{throw new RangeError(message);};
  if(Object.hasOwn(p,'surfaceForceReview')&&!Object.hasOwn(p,'spectrumReview'))fail('Surface actions require current spectrum review');
  id(p.caseId,'modal combination ID');text(p.source,'modal review source',4000);
@@ -21,7 +21,7 @@ export async function reviewBuildingModal(coupled,raw){
     request.expectedModelSHA256!==staticResult.modelSHA256||await hashJSON(request.model)!==request.expectedModelSHA256)
    fail('Modal case model/source binding differs from static calculation');
  const requestModal={format:'tensorarchitect-multi-surface-modal',schemaVersion:1,staticRequest:request,
-   surfaceMass:p.surfaceMass,modeCount:p.modeCount,...(Object.hasOwn(p,'residualMassReview')?{residualMassReview:p.residualMassReview}:{})};
+   surfaceMass:p.surfaceMass,modeCount:p.modeCount,...(Object.hasOwn(p,'additionalNodalMass')?{additionalNodalMass:p.additionalNodalMass}:{}),...(Object.hasOwn(p,'residualMassReview')?{residualMassReview:p.residualMassReview}:{})};
  // Bounded prefix refinement of one dense eigenbasis. The cap is a user budget, not a design threshold.
  let expansion=null,spectrumInput=p.spectrumReview;
  if(Object.hasOwn(p,'modeExpansion')){
