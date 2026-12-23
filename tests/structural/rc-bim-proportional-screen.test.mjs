@@ -78,3 +78,31 @@ test('BIM proportional screen distinguishes necessary exclusion from unknown inv
  const unknown=result.report.actions.flatMap(a=>a.trials.filter(t=>t.status==='equilibrium-not-demonstrated'));assert.ok(unknown.every(t=>!t.stressBound.necessaryBoundExceeded));
  console.log('PROPORTIONAL_LIMIT_EVIDENCE',JSON.stringify({excluded:excluded.length,unknown:unknown.length,coverage:result.report.coverage.length}));
 });
+
+import {reviewBimBuildingStability} from '../../dist/core/structural/bim-building-stability.js';
+import {solveMultiSurfaceFrameStability} from '../../dist/core/structural/coupled-frame-stability.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM stability exact combination replay '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),{input:combinationInput}=await make(f);
+ // Two distinct signed simultaneous combinations, not component-envelope loads.
+ combinationInput.combinations.push({id:'C2',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]});
+ const original=structuredClone(combinationInput),combined=await runPreparedBimBuildingCombinations(combinationInput);
+ const request={combinationInput,expectedCombinationReportSHA256:combined.reportSHA256,maxLoadFactor:1e5,searchSource:src};
+ const result=await reviewBimBuildingStability(request),r=result.report;
+ assert.equal(r.reviews.length,2);assert.equal(r.stableAtAllReferences,true);assert.equal(r.engineeringApproved,false);assert.equal(r.wholeBuildingVerified,false);
+ assert.equal(result.reportSHA256,await hashJSON(JSON.parse(result.files['stability-review.json'])));
+ let maxAxial=0;
+ for(const v of r.reviews){const c=combined.report.combinations.results.find(c=>c.id===v.combinationId),s=v.stability;assert.ok(s,JSON.stringify(v));assert.equal(s.referenceAxialForces.length,f.members.length);
+  const direct=await solveMultiSurfaceFrameStability({format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest:c.request,referenceSource:c.source,maxLoadFactor:request.maxLoadFactor});assert.deepEqual(s,direct);
+  for(const a of s.referenceAxialForces){const m=c.result.frameMembers.find(m=>m.id===a.id);maxAxial=Math.max(maxAxial,Math.abs(a.compressionN-m.localEndForces[0]),Math.abs(a.compressionN+m.localEndForces[6]));}
+  assert.ok(s.bracket&&s.bracket.relativeWidth<=1e-8);assert.ok(s.criticalLoadFactorEstimate>1);
+ }
+ // Entire static load vector C is 1.5 times C2, hence initial stress is 1.5 times C2.
+ const factors=r.reviews.map(v=>v.stability.criticalLoadFactorEstimate);assert.ok(Math.abs(factors[1]/factors[0]-1.5)<1e-6);assert.ok(maxAxial<1e-6);
+ const limited=await reviewBimBuildingStability({...request,maxLoadFactor:1});assert.equal(limited.report.status,'candidate-finite-search');assert.equal(limited.report.minimumDetectedFactor,null);
+ const revised=structuredClone(f);revised.project.revision++;revised.plates[0].parameters.cellLoads[0].pressurePa*=1.1;revised.vertical+=cfg.width*cfg.depth*cfg.pressure*.1;
+ const changed=await make(revised);await assert.rejects(()=>reviewBimBuildingStability({...request,combinationInput:changed.input}),/Stale/);
+ const next=await reviewBimBuildingStability({...request,combinationInput:changed.input,expectedCombinationReportSHA256:changed.request.expectedReportSHA256});assert.notEqual(next.report.projectSHA256,r.projectSHA256);assert.notEqual(next.report.reviews[0].stability.criticalLoadFactorEstimate,factors[0]);
+ const missing=structuredClone(combinationInput);missing.cases[0].input.plates[0].parameters.cellLoads=[];const blocked=await runPreparedBimBuildingCombinations(missing),b=await reviewBimBuildingStability({...request,combinationInput:missing,expectedCombinationReportSHA256:blocked.reportSHA256});assert.equal(b.report.status,'upstream-blocked');assert.equal(b.report.stableAtAllReferences,null);assert.equal(b.report.reviews.length,0);assert.ok(!('stability-member-axial.csv' in b.files));
+ await assert.rejects(()=>reviewBimBuildingStability({...request,searchSource:''}),/source/);assert.deepEqual(combinationInput,original);
+ console.log('BIM_STABILITY_EVIDENCE',JSON.stringify({bays:cfg.bays,footings:cfg.footings,members:f.members.length,factors,maxAxial,relativeBracketWidths:r.reviews.map(v=>v.stability.bracket.relativeWidth),revisedFactor:next.report.reviews[0].stability.criticalLoadFactorEstimate,finiteSearch:limited.report.status,blocked:b.report.status}));
+});
