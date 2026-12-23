@@ -22,3 +22,36 @@ test('actual authored room finish and rectangular duct same-revision receiving',
  const csv=['levelId,spaceId,segmentId,zone,status,wrappedGapM,modelSHA256',...r.levels.flatMap(l=>l.rooms.flatMap(room=>room.checks.map(c=>[l.levelId,room.spaceId,c.segmentId,c.kind,c.status,c.wrapped.maxSignedProjectionGapM,r.projectSHA256].join(','))))].join('\n')+'\n';const ifc=exportBIMIFC(input.project);assert.deepEqual(importBIMIFC(ifc).project,input.project);const files=[{name:'model.ifc',content:ifc},{name:'model.json',content:J(input.project)},{name:'input.json',content:J(input)},{name:'coordination.json',content:J(r)},{name:'coordination.csv',content:csv},...createBimDrawingSet(input.project).files];const manifest=await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})));if(output){const dir=path.join(output,mode);fs.mkdirSync(dir,{recursive:true});for(const f of files)fs.writeFileSync(path.join(dir,f.name),f.content);fs.writeFileSync(path.join(dir,'manifest.json'),J({projectSHA256:r.projectSHA256,inputsSHA256:r.inputsSHA256,files:manifest}));}cases.push({mode,levels:r.levels.map(l=>({clear:l.scopeClear,total:l.coordinatedSelectedFinishTotal,issues:l.rooms.flatMap(r=>r.issues)})),total:r.coordinatedSelectedFinishTotal});
  if(mode==='clear'){const edited=structuredClone(input);edited.project.bim.elements[1].geometry.start[2]-=.53;edited.project.bim.elements[1].geometry.end[2]-=.53;edited.project.revision++;await assert.rejects(coordinateAuthoredFinishDucts(edited),/stale project/);const bad=structuredClone(input);bad.routes.push(bad.routes[0]);await assert.rejects(coordinateAuthoredFinishDucts(bad));}}
  console.log(JSON.stringify(cases));});
+
+test('declared electrical cable trays: clear, contact, overlap and missing evidence in existing finish receiver',async()=>{
+ const initial=await build('clear'),original=JSON.stringify(initial),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+ async function revision(i,delta){
+  const input=structuredClone(initial),p=input.project,duct=p.bim.elements.find(e=>e.id==='DUCT-'+i),tray=structuredClone(duct),top=i?2.6:2.5;
+  tray.id='TRAY-'+i;tray.name='Synthetic tray';tray.category='cabletray';tray.systemId='TRAY-SYS';
+  tray.geometry.start[2]=tray.geometry.end[2]=top+delta;
+  p.bim.systems.push({id:'TRAY-SYS',name:'Synthetic cable distribution',discipline:'electrical',description:src});
+  p.bim.elements.push(tray);p.revision++;input.project=normalizeBuildingProject(p);
+  const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=p.revision;
+  for(const pair of input.finishOptions.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=digest;room.expectedRevision=p.revision;}
+  input.routes.push({segmentId:tray.id,geometrySource:src,wrappingM:.02,wrappingSource:src,requiredClearanceM:.03,clearanceSource:src});return input;
+ }
+ for(let i=0;i<2;i++){
+  const good=await revision(i,.25),snapshot=JSON.stringify(good),clear=await coordinateAuthoredFinishDucts(good);
+  const touchInput=await revision(i,.10),touch=await coordinateAuthoredFinishDucts(touchInput);
+  const badInput=await revision(i,-.05),bad=await coordinateAuthoredFinishDucts(badInput);
+  const pick=r=>r.levels.find(l=>l.levelId===good.project.bim.elements.find(e=>e.id==='TRAY-'+i).levelId);
+  const check=r=>pick(r).rooms.flatMap(x=>x.checks).find(c=>c.segmentId==='TRAY-'+i&&c.kind==='finished'&&c.localStartM[0]>.1&&c.localStartM[0]<1);
+  assert.equal(clear.levels.length,2);assert.equal(pick(clear).scopeClear,true);assert.equal(check(clear).status,'clear-for-declared-envelope');
+  near(check(clear).bare.maxSignedProjectionGapM,.15);
+  assert.equal(check(touch).status,'bare-boundary-review');near(check(touch).bare.maxSignedProjectionGapM,0);
+  assert.equal(check(bad).status,'bare-envelope-conflict');assert.equal(bad.coordinatedSelectedFinishTotal,null);
+  near(bad.knownSubtotal,clear.knownSubtotal);near(touch.knownSubtotal,clear.knownSubtotal);
+  assert.deepEqual(bad.levels[1-i].rooms.map(x=>x.checks),clear.levels[1-i].rooms.map(x=>x.checks));
+  const missing=structuredClone(good);missing.routes=missing.routes.filter(x=>x.segmentId!=='TRAY-'+i);
+  const omitted=await coordinateAuthoredFinishDucts(missing);assert.ok(pick(omitted).uncoveredServiceIds.includes('TRAY-'+i));assert.equal(omitted.coordinatedSelectedFinishTotal,null);
+  const stale=structuredClone(good);stale.project.revision++;await assert.rejects(coordinateAuthoredFinishDucts(stale),/stale project/);
+  assert.equal(JSON.stringify(good),snapshot);
+  console.log(JSON.stringify({level:i,clear:check(clear).status,touch:check(touch).status,overlap:check(bad).status,knownSubtotal:clear.knownSubtotal}));
+ }
+ assert.equal(JSON.stringify(initial),original);
+});
