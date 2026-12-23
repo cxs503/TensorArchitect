@@ -2593,3 +2593,5 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  assert.equal(after.report.coverage.find(v=>v.memberId==='C0-0-1').nominalCageMassKg,null);assert.ok(after.files['coverage.csv'].includes('RC section dimensions differ from the physical BIM rectangle'));await assert.rejects(()=>buildBimRcCageReference({...next.request,hoopReference:request.hoopReference,expectedHoopSHA256:request.expectedHoopSHA256}),/Stale or changed/);assert.equal(after.report.coverage.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg,selected.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg);
  console.log('BIM cage second building evidence',JSON.stringify({frameMembers:pkg.report.coverage.length,selected: selected.map(v=>({id:v.memberId,host:v.hostSection,nominalKg:v.nominalCageMassKg})),reaction:combination.report.independentWrenchAudits[0].reactionForceN[2],changed:after.report.coverage.filter(v=>['C0-0-1','BX1-0-2'].includes(v.memberId)).map(v=>({id:v.memberId,status:v.status,nominalKg:v.nominalCageMassKg})),revision:after.report.sourceRevision}));
 });
+
+import './rc-bim-proportional-screen.test.mjs';
