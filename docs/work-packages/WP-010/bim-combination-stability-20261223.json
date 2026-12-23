@@ -1,0 +1,49 @@
+{
+  "base": "b83c352edd0123845aca39a822a8455c640c1e35",
+  "sourceArtifact": 17617469184,
+  "artifactSHA256": "19b46268ae895beda55edfcad7c38605efab40e16fe731654b038de72d350c9d",
+  "node": "22.16.0",
+  "command": "node --test tests/structural/rc-bim-proportional-screen.test.mjs tests/structural/coupled-frame-stability.test.mjs",
+  "passed": 30,
+  "failed": 0,
+  "planCheck": "passed",
+  "planRenderCheck": "passed",
+  "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored exact nested vendor archive, CRC passed",
+  "fixtures": [
+    {
+      "bays": 1,
+      "footings": true,
+      "members": 20,
+      "factors": [
+        1330.1138801574707,
+        1995.1708297729492
+      ],
+      "maxAxial": 0,
+      "relativeBracketWidths": [
+        5.735895717790765e-09,
+        7.64786091318702e-09
+      ],
+      "revisedFactor": 1282.8254051208496,
+      "finiteSearch": "candidate-finite-search",
+      "blocked": "upstream-blocked"
+    },
+    {
+      "bays": 2,
+      "footings": false,
+      "members": 32,
+      "factors": [
+        1781.5093612670898,
+        2672.264045715332
+      ],
+      "maxAxial": 0,
+      "relativeBracketWidths": [
+        8.565090551250769e-09,
+        5.710060367500513e-09
+      ],
+      "revisedFactor": 1742.153907775879,
+      "finiteSearch": "candidate-finite-search",
+      "blocked": "upstream-blocked"
+    }
+  ],
+  "limitations": "Same parametric fixture family; different grid and foundation. Independent load-scale relation and axial equilibrium, direct solver replay; no independent new full eigenproblem solution, second-order equilibrium, wall/plate initial stress, seismic, code acceptance, full local checkout, real project or shared registration."
+}
