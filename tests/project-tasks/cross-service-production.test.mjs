@@ -40,3 +40,32 @@ for(const [floorCount,diameter,width,depth] of [[2,.4,28,18],[4,.6,36,24]])test(
  assert.equal(listProductionTools().filter(t=>t.id===TOOL).length,1);assert.equal(createProductionExample().tasks.length,28);
  console.log('cross-service stage',JSON.stringify({floorCount,objects:c.result.results.analysis.objects.length,pairs:c.result.results.analysis.pairs.length,beforeOverlap:pair(b).overlapM,afterOverlap:pair(c).overlapM,unaffectedPairs:unaffected(c).length,modelspaceDrawings:floorCount,files:plan.files.length,independentPumpUnchanged:true}));
 });
+
+// A model revision can remove a service. The generic bulk rebind must continue
+// refusing missing references; the explicit service-scope action repairs only
+// its own task, with a confirmation boundary for retiring old input evidence.
+for(const [floors,width,depth,demolish] of [[1,30,20,false],[3,40,28,true]])test('current service scope reconciles removal without silently confirming new conditions: '+floors,async()=>{
+ const p=createBuildingProject({floorCount:floors,width,depth});p.schemaVersion=2;p.bim=emptyBimData();
+ for(const [i,l] of p.levels.entries())for(const [id,category,start,end] of [['D','duct',[1,1,2],[5,1,2]],['P','pipe',[2,.5,2.8],[2,1.5,2.8]],['T','cabletray',[3,.5,1],[3,1.5,1]]])p.bim.elements.push({id:id+i,name:id+i,category,levelId:l.id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'segment',section:'circle',start,end,diameter:.2,wallThickness:0}});
+ const project=normalizeBuildingProject(p),controller=createProductionController();controller.load(createDesignProduction({project}));
+ const record=async(project,revision)=>({id:'doc',revision,project,sha256:await sha256(JSON.stringify(project)),bytes:Buffer.byteLength(JSON.stringify(project))});
+ let stored=await record(project,1);const selection={projectId:'scope',buildingDocumentId:'doc'},readCurrent=async()=>({projectId:'scope',buildingRecord:stored}),readSelection=()=>selection,opts={readCurrent,readSelection};
+ const first=await prepareCurrentCrossServiceTask(controller,opts),id=first.taskId;
+ const get=(r,id)=>r.report.tasks.find(t=>t.id===id),missing=get(await controller.run({createdAt:at}),id);
+ const allowances=missing.result.results.analysis.objects.map(o=>({objectId:o.objectId,objectContextSHA256:o.currentObjectContextSHA256,radialAllowanceM:0,source:S}));
+ controller.edit(w=>{w.tasks[0].input.allowances=allowances;w.tasks.push(createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}));});
+ const original=controller.session(),initial=await controller.run({createdAt:at});assert.equal(get(initial,id).status,'calculated');const initialPump=get(initial,'pump').resultSHA256;
+ const revised=structuredClone(project);revised.revision++;const removed=revised.bim.elements.find(e=>e.id==='T0');const replacement=structuredClone(removed);replacement.id='T-new';replacement.name='T-new';if(demolish)removed.phase='demolished';else revised.bim.elements=revised.bim.elements.filter(e=>e.id!=='T0');revised.bim.elements.push(replacement);revised.bim.elements.find(e=>e.id==='D0').geometry.diameter=.25;
+ const fresh=normalizeBuildingProject(revised);stored=await record(fresh,2);const unchanged=controller.state();
+ const refused=await prepareCurrentCrossServiceTask(controller,{...opts,confirmRemoval:async diff=>{assert.deepEqual(diff.removedObjectIds,['T0']);assert.equal(diff.removedAllowanceCount,1);return false;}});assert.equal(refused.discarded,true);assert.deepEqual(controller.state(),unchanged);
+ // A delayed confirmation cannot authorize a different saved model.
+ const newer=structuredClone(fresh);newer.revision++;newer.bim.elements.find(e=>e.id==='D0').geometry.diameter=.3;
+ await assert.rejects(prepareCurrentCrossServiceTask(controller,{...opts,confirmRemoval:async()=>{stored=await record(normalizeBuildingProject(newer),3);return true;}}),/保存模型已变化/);assert.deepEqual(controller.state(),unchanged);
+ stored=await record(fresh,2);let historical=null;
+ const accepted=await prepareCurrentCrossServiceTask(controller,{...opts,confirmRemoval:async diff=>{assert.deepEqual(diff.removedObjectIds,['T0']);historical=controller.session();return true;}});
+ assert.equal(accepted.taskId,id);assert.deepEqual(accepted.removedObjectIds,['T0']);assert.equal(accepted.removedAllowanceCount,1);assert.deepEqual(historical,original);const state=controller.state();assert.equal(state.report,null);assert.equal(state.workspace.project.revision,fresh.revision);assert.deepEqual(state.workspace.tasks[0].objectIds,fresh.bim.elements.filter(e=>e.phase!=='demolished').map(e=>e.id));assert.ok(state.workspace.tasks[0].input.allowances.every(a=>a.objectId!=='T0'&&a.objectId!=='T-new'));
+ const pending=await controller.run({createdAt:at}),r=get(pending,id),objects=r.result.results.analysis.objects;assert.equal(r.status,'requires-correction');assert.equal(objects.find(o=>o.objectId==='D0').allowanceStatus,'stale');assert.equal(objects.find(o=>o.objectId==='T-new').allowanceStatus,'missing');assert.equal(objects.find(o=>o.objectId==='P0').allowanceStatus,'explicit');assert.equal(get(pending,'pump').resultSHA256,initialPump);
+ controller.edit(w=>{w.tasks[0].input.allowances=objects.map(o=>({objectId:o.objectId,objectContextSHA256:o.currentObjectContextSHA256,radialAllowanceM:0,source:S}));});const complete=await controller.run({createdAt:at});assert.equal(get(complete,id).status,'calculated');assert.equal(get(complete,'pump').resultSHA256,initialPump);assert.notEqual(get(complete,id).resultSHA256,get(initial,id).resultSHA256);
+ const delivered=await controller.delivery({createdAt:at});assert.equal(delivered.manifest.readyForConstruction,false);assert.equal(delivered.files.filter(f=>f.name.includes('cross-service-modelspace/cross-service-level-')&&f.name.endsWith('.dxf')).length,floors);
+ const oldIds=original.workspace.tasks[0].objectIds;assert.ok(oldIds.includes('T0')&&!oldIds.includes('T-new'));assert.deepEqual(original.workspace.tasks[0].input.allowances,allowances);console.log('service-scope reconciliation',JSON.stringify({floors,demolish,objects:objects.length,removed:accepted.removedObjectIds,newMissing:true,changedStale:true,unaffectedPump:true,priorSessionUnchanged:true,stageDrawings:floors}));
+});
