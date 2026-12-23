@@ -3,6 +3,8 @@ import {checkJSON,plain,id,rows,hashJSON,csv} from '../production-data.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {bindRoomPressureCondition,evaluateRoomPressureService} from './room-condition-pressure-handoff.js';
 import {buildSharedTreeConnectorThermal} from './air-loop-connector-pressure.js';
+import {measureScheduleDuct} from './room-condition-system-schedules.js';
+import {normalizeBuildingProject} from '../building-project.js';
 const exact=(o,k,l)=>{plain(o,k,l);if(k.some(x=>!Object.hasOwn(o,x)))throw new TypeError(l+' missing fields');};
 const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 export async function buildRoomConditionConnectorHandoff(raw){
@@ -40,16 +42,39 @@ export async function verifyRoomConditionConnectorHandoff(raw,receipt){
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
 const serialize=rs=>csv(rs.map(r=>r.map(safe)));
 export async function buildRoomConditionConnectorSchedules(raw,receipt){
+ checkJSON(raw);checkJSON(receipt);raw=structuredClone(raw);receipt=structuredClone(receipt);
  const y=await verifyRoomConditionConnectorHandoff(raw,receipt),a=y.association;
+ const project=normalizeBuildingProject(raw.batchInput.project),elements=new Map(project.bim.elements.map(e=>[e.id,e]));
+ if(await hashJSON(project)!==a.projectSHA256)throw new RangeError('schedule model mismatch');
  const prefix=['projectSHA256','connectorHandoffInputSHA256','requestSHA256','conditionId','status'];
  const summary=[[...prefix,'expectedRooms','loadCalculated','servicePassedRooms','actualFlowM3S','totalDryAirKgS','outdoorDryAirKgS','fanPressurePa','shaftPowerW','coolingW','reheatW','condensateKgS','capacityPassed','connectorRangesCovered','reason']];
  const roomKeys=['spaceId','levelId','terminalId','sensibleW','moistureKgS','requiredFlowM3S','actualFlowM3S','actualDryAirKgS','outdoorDryAirKgS','sensibleCapacityW','moistureCapacityKgS','servicePassed'];
  const rooms=[[...prefix,...roomKeys,'issues']],connectorKeys=['interfaceId','objectId','objectSHA256','contextSHA256','conditionSHA256','lengthM','innerAreaM2','dryAirKgS','flowM3S','lossK','lossPa','withinRange','source'],connectors=[[...prefix,...connectorKeys]];
+ const componentKeys=['objectId','objectSHA256','path','flowM3S','dryAirKgS','lossPa','withinRange','source'];
+ const ductKeys=['objectId','objectSHA256','path','levelId','buildingId','systemId','geometryStatus','section','startXM','startYM','startZM','endXM','endYM','endZM','lengthM','outerWidthM','outerHeightM','outerDiameterM','wallThicknessM','innerAreaM2','grossOuterLateralAreaM2','reason'];
+ const deviceKeys=['objectId','objectSHA256','role','levelId','systemId','flowM3S','dryAirKgS','pressureLossPa','fanPressureRisePa','shaftPowerW','coolingW','reheatW','condensateKgS','capacityPassed','selectionStatus','source'];
+ const components=[[...prefix,...componentKeys]],ductGeometry=[[...prefix,...ductKeys]],devices=[[...prefix,...deviceKeys]];
  for(const c of y.conditions){
   const p=[a.projectSHA256,a.connectorHandoffInputSHA256,c.requestSHA256,c.conditionId,c.status],r=c.actualFlowM3S!==null?c.delivery.results:null,d=r?.thermalDuty,op=r?.fan?.operatingPoint;
   summary.push([...p,c.coverage.expectedRooms,c.coverage.loadCalculated,c.servicePassedRooms,c.actualFlowM3S,r?.totalDryAirKgS,r?.outdoorDryAirKgS,op?.fanTotalPressurePa,op?.shaftPowerW,d?.thermal?.coolingW,d?.thermal?.reheatW,d?.thermal?.condensateKgS,d?.capacityPassed,r?.connectorPressure?.allRangesCovered,c.reason]);
   for(const v of c.roomRows)rooms.push([...p,...roomKeys.map(k=>v[k]),v.issues.join('; ')]);
   for(const v of r?.connectorPressure?.rows??[])connectors.push([...p,...connectorKeys.map(k=>v[k])]);
+  if(!r)continue;
+  const roles=new Map(r.equipmentInterfaces.equipment.map(e=>[e.objectId,e.role])),seen=new Set();
+  const element=async(objectId,digest)=>{const e=elements.get(objectId);if(!e||seen.has(objectId)||await hashJSON(e)!==digest)throw new RangeError('duplicate or stale schedule object '+objectId);seen.add(objectId);return e;};
+  const device=(e,digest,fields)=>devices.push([...p,...deviceKeys.map(k=>({objectId:e.id,objectSHA256:digest,levelId:e.levelId,systemId:e.systemId,selectionStatus:'unselected',...fields})[k])]);
+  for(const v of r.components){
+   const e=await element(v.objectId,v.objectSHA256);
+   components.push([...p,...componentKeys.map(k=>v[k])]);
+   if(e.category==='duct'){const q=measureScheduleDuct(project,e,v);ductGeometry.push([...p,...ductKeys.map(k=>q[k])]);}
+   if(e.category==='equipment')device(e,v.objectSHA256,{role:roles.get(e.id)??'pressure-equipment',flowM3S:v.flowM3S,dryAirKgS:v.dryAirKgS,pressureLossPa:v.lossPa,source:v.source,...(d?.coilObjectId===e.id?{coolingW:d.thermal.coolingW,reheatW:d.thermal.reheatW,condensateKgS:d.thermal.condensateKgS,capacityPassed:d.capacityPassed}: {})});
+  }
+  const request=raw.connectorConditions.find(v=>v.conditionId===c.conditionId).request,fan=request.interfaceInput.loopInput.fan;
+  const f=await element(fan.objectId,fan.objectSHA256);
+  device(f,fan.objectSHA256,{role:'fan',flowM3S:op.flowM3S,dryAirKgS:r.totalDryAirKgS,fanPressureRisePa:op.fanTotalPressurePa,shaftPowerW:op.shaftPowerW,source:fan.curveSource});
+  const mixerId=request.interfaceInput.mixerObjectId,mixer=elements.get(mixerId),mixerHash=await hashJSON(mixer);
+  const m=await element(mixerId,mixerHash);
+  device(m,mixerHash,{role:'mixer',flowM3S:r.totalDryAirKgS*r.connectorPressure.mixedSpecificVolumeM3PerKgDryAir,dryAirKgS:r.totalDryAirKgS,source:'computed mixed-air flow; mixer loss not separately qualified'});
  }
- return {schema:'tensorarchitect.room-condition-connector-schedules/1',association:a,tables:Object.fromEntries(Object.entries({summary,rooms,connectors}).map(([k,v])=>[k,{rowCount:v.length-1,csv:serialize(v)}])),engineeringApproved:false,readyForConstruction:false};
+ return {schema:'tensorarchitect.room-condition-connector-schedules/1',association:a,tables:Object.fromEntries(Object.entries({summary,rooms,connectors,components,ductGeometry,devices}).map(([k,v])=>[k,{rowCount:v.length-1,csv:serialize(v)}])),engineeringApproved:false,readyForConstruction:false,limitations:['Per-condition unique objects; do not sum across conditions. Connector rows are references, not additional quantities. Straight duct outer lateral area excludes fittings, joints, insulation, supports and waste. Equipment duty is not manufacturer selection or installation approval; unavailable values remain blank.']};
 }
