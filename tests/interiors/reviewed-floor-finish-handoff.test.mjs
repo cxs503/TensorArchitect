@@ -1,3 +1,5 @@
+import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored-finish-duct-coordination.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
 import {deliverReviewedFloorFinishes} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
@@ -209,6 +211,35 @@ for(const [level,depth,width,nextWidth] of [[0,4,.8,1.4],[1,5,1.4,.8]]){
     assert.deepEqual(importBIMIFC(x.files.find(f=>f.name==='model.ifc').content).project,x.model);
    }
    near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-10*(nextWidth-width));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
+   // Exercise the existing coordination receiver on the same native source revision.
+   const ductId=prefix+'SYNTHETIC-DUCT',systemId='SYNTHETIC-AIR',target=prefix+'B-R0';
+   const buildDuct=async (delivery,opts,height)=>{
+    let project=structuredClone(delivery.model);project.revision++;
+    const pair=delivery.result.results[1],m=pair.measurements.find(x=>x.rooms[0].horizontal.spaceId===target),receipt=m.measurementReceipt,{u,v}=receipt.frame,o=receipt.roomLocalOriginWorldM,l=project.levels.find(x=>x.id===pair.levelId),b=project.buildings.find(x=>x.id===l.buildingId);
+    const point=(x,y)=>[o[0]-b.x+x*u[0]+y*v[0],o[1]-b.y+x*u[1]+y*v[1],height];
+    project.bim.systems.push({id:systemId,name:'Synthetic air route',discipline:'mechanical',description:source});
+    project.bim.elements.push({id:ductId,name:'Synthetic duct',category:'duct',levelId:l.id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:source,classification:null,properties:[],geometry:{kind:'segment',start:point(.5,2),end:point(3.5,2),section:'rectangle',width:.4,height:.2,wallThickness:.005}});
+    project=normalizeBuildingProject(project);const sha=await hashJSON(project),finishOptions=structuredClone(opts);
+    finishOptions.expectedProjectSHA256=sha;finishOptions.expectedRevision=project.revision;
+    for(const p of finishOptions.pairs)for(const room of p.rooms){room.expectedProjectSHA256=sha;room.expectedRevision=project.revision;}
+    return {project,finishOptions,routes:[{segmentId:ductId,geometrySource:source,wrappingM:.02,wrappingSource:source,requiredClearanceM:.03,clearanceSource:source}]};
+   };
+   const clearInput=await buildDuct(out,options,3.05),snapshot=JSON.stringify(clearInput),clear=await coordinateAuthoredFinishDucts(clearInput);
+   assert.equal(clear.levels.length,1);assert.equal(clear.levels[0].rooms.length,4);
+   assert.deepEqual(new Set(clear.levels[0].rooms.map(x=>x.spaceId)),new Set(options.pairs.flatMap(p=>p.rooms.map(x=>x.spaceId))));
+   near(clear.knownSubtotal,out.result.selectedScopeTotal);near(clear.levels[0].finishOnlyTotal,clear.knownSubtotal);near(clear.coordinatedSelectedFinishTotal,clear.knownSubtotal);assert.equal(clear.levels[0].scopeClear,true);
+   const conflictInput=await buildDuct(out,options,2.4),conflict=await coordinateAuthoredFinishDucts(conflictInput);
+   assert.equal(conflict.levels[0].scopeClear,false);assert.equal(conflict.coordinatedSelectedFinishTotal,null);near(conflict.levels[0].finishOnlyTotal,clear.knownSubtotal);
+   assert.deepEqual(conflict.levels[0].rooms.filter(x=>x.checks.some(c=>c.status==='bare-envelope-conflict')).map(x=>x.spaceId),[target]);
+   assert.ok(conflict.levels[0].rooms.filter(x=>x.spaceId!==target).every(x=>x.scopeClear));
+   const noRoute=structuredClone(clearInput);noRoute.routes=[];const blocked=await coordinateAuthoredFinishDucts(noRoute);assert.deepEqual(blocked.levels[0].uncoveredServiceIds,[ductId]);assert.equal(blocked.coordinatedSelectedFinishTotal,null);
+   const noRate=structuredClone(clearInput);noRate.finishOptions.pairs[1].rooms[0].ceiling.rate=null;const partialDuct=await coordinateAuthoredFinishDucts(noRate);
+   assert.equal(partialDuct.levels[0].scopeClear,true);assert.equal(partialDuct.levels[0].finishOnlyTotal,null);assert.equal(partialDuct.coordinatedSelectedFinishTotal,null);near(partialDuct.knownSubtotal,clear.knownSubtotal-4*depth*50);
+   const priorDuct=await coordinateAuthoredFinishDucts(await buildDuct(old,oldOptions,3.05));near(clear.knownSubtotal-priorDuct.knownSubtotal,-10*(nextWidth-width));
+   const staleDuct=structuredClone(clearInput);staleDuct.project.revision++;await assert.rejects(coordinateAuthoredFinishDucts(staleDuct),/stale project/);
+   assert.deepEqual(importBIMIFC(exportBIMIFC(clearInput.project)).project,clearInput.project);assert.equal(JSON.stringify(clearInput),snapshot);
+   console.log(JSON.stringify({level,coordinationRooms:clear.levels[0].rooms.length,clear:clear.coordinatedSelectedFinishTotal,conflict:conflict.coordinatedSelectedFinishTotal,affected:target,missingRoute:blocked.levels[0].uncoveredServiceIds,missingRate:partialDuct.knownSubtotal}));
+
    const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;assert.equal((await run(missing)).result.selectedScopeTotal,null);
    const absent=structuredClone(options);absent.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails.pop();await assert.rejects(run(absent));await assert.rejects(run(oldOptions),/Stale replayed model/);
    const one=JSON.parse(before.admission);const room=one.floors.find(f=>f.room.id===prefix+'B-R0');room.openings=room.openings.filter(o=>o.id!==ids[1]);const oneText=J(one),oneHash=await sha256(oneText),oneModel=await deliverReviewedFloors(before.project,oneText,oneHash,before.inputs);await assert.rejects(deliverReviewedFloorFinishes(before.project,oneText,oneHash,before.inputs,await optionsFor(oneModel.model)),/Additional opening requires/);

@@ -1,18 +1,18 @@
 /** Candidate coordination of selected native rectangular authored rooms and horizontal rectangular ducts.
  * Uses the exact finish measurement frame and existing finite-prism SAT kernel; no store writes. */
 import {checkJSON,hashJSON,plain,rows,unique,id,text,finite} from '../production-data.js';
-import {measureAuthoredMultilevelFinish} from '../interiors/authored-multilevel-finish.js';
+import {measureAuthoredIndependentRoomPairs} from '../interiors/authored-multilevel-finish.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {rectangularZoneRelation} from './rectangular-zone-clearance.js';
 const EPS=1e-8, require=(v,m)=>{if(!v)throw new RangeError(m);};
 export async function coordinateAuthoredFinishDucts(raw){
  checkJSON(raw);const input=structuredClone(raw);plain(input,['project','finishOptions','routes'],'coordination input');
- const {project,finishOptions}=input;require(await hashJSON(normalizeBuildingProject(project))===await hashJSON(project),'canonical normalized project required');const finish=await measureAuthoredMultilevelFinish(project,finishOptions);
+ const {project,finishOptions}=input;require(await hashJSON(normalizeBuildingProject(project))===await hashJSON(project),'canonical normalized project required');const finish=await measureAuthoredIndependentRoomPairs(project,finishOptions);
  const routes=rows(input.routes,'explicit routes',100);unique(routes.map(r=>id(r?.segmentId,'segment ID')),'route IDs');
  const elements=project.bim.elements, systems=new Map(project.bim.systems.map(s=>[s.id,s])), byId=new Map(elements.map(e=>[e.id,e]));
  const specs=new Map();for(const r of routes){plain(r,['segmentId','geometrySource','wrappingM','wrappingSource','requiredClearanceM','clearanceSource'],'route');const e=byId.get(r.segmentId);require(e&&['new','existing'].includes(e.phase)&&e.category==='duct'&&finish.selectedLevels.includes(e.levelId),'explicit live duct on selected level required');text(r.geometrySource,'geometry source');text(r.wrappingSource,'wrapping source');text(r.clearanceSource,'clearance source');finite(r.wrappingM,'wrapping',0,10);finite(r.requiredClearanceM,'clearance',0,10);specs.set(e.id,r);}
- const levels=[];for(const f of finish.results){const l=project.levels.find(l=>l.id===f.levelId),b=project.buildings.find(b=>b.id===l.buildingId),live=elements.filter(e=>e.levelId===l.id&&['new','existing'].includes(e.phase)),ducts=live.filter(e=>e.category==='duct'),uncovered=live.filter(e=>['duct','pipe','cabletray','equipment'].includes(e.category)&&(!specs.has(e.id)||e.category!=='duct')).map(e=>e.id),rooms=[];
-  for(const m of f.measurements){const h=m.rooms[0].horizontal,receipt=m.measurementReceipt,{u,v}=receipt.frame,origin=receipt.roomLocalOriginWorldM;
+ const levels=[];for(const levelId of finish.selectedLevels){const fs=finish.results.filter(f=>f.levelId===levelId),knownFinishSubtotal=fs.reduce((n,f)=>n+f.knownSubtotal,0),finishOnlyTotal=fs.every(f=>f.coordinatedSelectedScopeTotal!==null)?knownFinishSubtotal:null;const l=project.levels.find(l=>l.id===levelId),b=project.buildings.find(b=>b.id===l.buildingId),live=elements.filter(e=>e.levelId===l.id&&['new','existing'].includes(e.phase)),ducts=live.filter(e=>e.category==='duct'),uncovered=live.filter(e=>['duct','pipe','cabletray','equipment'].includes(e.category)&&(!specs.has(e.id)||e.category!=='duct')).map(e=>e.id),rooms=[];
+  for(const m of fs.flatMap(f=>f.measurements)){const h=m.rooms[0].horizontal,receipt=m.measurementReceipt,{u,v}=receipt.frame,origin=receipt.roomLocalOriginWorldM;
    const local=q=>{const dx=q[0]-origin[0],dy=q[1]-origin[1];return [dx*u[0]+dy*u[1],dx*v[0]+dy*v[1],q[2]-origin[2]];};
    const corners=h.floor.outerVertices.map(local),width=Math.max(...corners.map(q=>q[0])),depth=Math.max(...corners.map(q=>q[1]));
    const issues=[];if(h.floor.exclusions.length||h.ceiling.exclusions.length)issues.push('openings-require-coordination');if(h.floor.offsetM+h.requiredClearHeightM>l.height)issues.push('target-exceeds-level');if(!ducts.length)issues.push('no-declared-ducts');if(uncovered.length)issues.push('uncovered-services');
@@ -27,7 +27,7 @@ export async function coordinateAuthoredFinishDucts(raw){
    }
    const scopeClear=!issues.length&&checks.length>0&&h.heightStatus==='above-target'&&checks.every(c=>c.status==='clear-for-declared-envelope');rooms.push({spaceId:h.spaceId,levelId:l.id,frame:receipt.frame,originWorldM:origin,finishOptionsSHA256:m.optionsSHA256,clearHeightM:h.clearHeightM,requiredClearHeightM:h.requiredClearHeightM,issues,checks,scopeClear});
   }
-  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,uncoveredServiceIds:uncovered,knownFinishSubtotal:f.knownSubtotal,finishOnlyTotal:f.coordinatedSelectedScopeTotal,coordinatedSelectedFinishTotal:scopeClear?f.coordinatedSelectedScopeTotal:null,scopeClear});
+  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,uncoveredServiceIds:uncovered,knownFinishSubtotal,finishOnlyTotal,coordinatedSelectedFinishTotal:scopeClear?finishOnlyTotal:null,scopeClear});
  }
  const knownSubtotal=finish.knownSubtotal;return {projectId:finish.projectId,projectRevision:finish.projectRevision,projectSHA256:finish.projectSHA256,finishOptionsSHA256:finish.optionsSHA256,inputsSHA256:await hashJSON(input),levels,knownSubtotal,coordinatedSelectedFinishTotal:levels.every(l=>l.coordinatedSelectedFinishTotal!==null)?knownSubtotal:null,unselectedAuthoredRooms:project.bim.authoring.rooms.filter(r=>!finish.selectedRooms.includes(r.id)).map(r=>r.id),coverageDenominator:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Declared same-level horizontal rectangular native ducts and selected authored rectangular finished room/target volumes; no fittings, ceiling openings, equipment, service systems, cross-level routes, installed finish or regulatory approval. Amounts are finish-only, exclude duct cost.'};
 }
