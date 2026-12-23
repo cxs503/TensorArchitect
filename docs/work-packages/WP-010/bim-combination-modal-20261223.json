@@ -1,0 +1,18 @@
+{
+  "base": "bda492eab352dd60cf86c9dc64aee18781dd517b",
+  "main": "b83c352edd0123845aca39a822a8455c640c1e35",
+  "sourceArtifact": 17620634892,
+  "artifactSHA256": "7bcc6c3cb6c0fa2f3ce7fbf1dd624e81da4703004107a66f4f33b41e7dc3b9f2",
+  "node": "22.16.0",
+  "command": "node --test tests/structural/rc-bim-proportional-screen.test.mjs tests/structural/coupled-frame-stability.test.mjs tests/structural/wall-plate-frame-modal.test.mjs tests/structural/wall-plate-frame-spectrum.test.mjs",
+  "passed": 60,
+  "failed": 0,
+  "planCheck": "passed",
+  "planRenderCheck": "passed",
+  "fixtures": [
+    {"bays":1,"members":20,"frequencyHz":4.077105143181104,"residual":5.916372739189468e-12,"orthogonality":1.9469426071339058e-12,"representedMassRatio":0.8126069412897281,"driftRatio":0.0006142691402200817,"inertiaN":22312.817379308446},
+    {"bays":2,"members":32,"frequencyHz":6.199501070255776,"residual":7.828122772954435e-13,"orthogonality":2.657318809440312e-13,"representedMassRatio":0.3182185009879367,"driftRatio":0.00005174222858165768,"inertiaN":15408.133219415775}
+  ],
+  "checks": "Six modes each; doubled spectrum scales inertia and drift by two; stale report and stale combination digest rejected independently after load change, fresh replay succeeds; missing surface mass rejected; missing upstream load yields no modal CSV. Both directional mass ratios below explicit 0.9 threshold.",
+  "limitations": "Same fixture family, elastic modeled DOFs only; no independent new eigensolver, full building mass, code spectrum, seismic design or construction acceptance. Recovered CI source archive plus vendor files, not native checkout or full root CI."
+}
