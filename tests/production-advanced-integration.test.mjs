@@ -257,3 +257,5 @@ test('room coordination does not promote missing source dimensions to editor def
 });
 
 import './project-tasks/cross-service-production.test.mjs';
+
+import './project-tasks/service-finish-shared-revision.test.mjs';
