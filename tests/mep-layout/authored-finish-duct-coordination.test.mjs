@@ -55,3 +55,43 @@ test('declared electrical cable trays: clear, contact, overlap and missing evide
  }
  assert.equal(JSON.stringify(initial),original);
 });
+
+import {horizontalCylinderZoneRelation} from '../../dist/core/mep-layout/horizontal-pipe-zone.js';
+test('finite horizontal circular envelope: analytical cross-section, corner and end-cap checks',()=>{
+ const cases=[["above",[0,1,2.75],[4,1,2.75],0.2,[1,0,0],[3,2,2.5],"separated",0.15],["touch",[0,1,2.6],[4,1,2.6],0.2,[1,0,0],[3,2,2.5],"boundary-review",0],["overlap",[0,1,2.45],[4,1,2.45],0.2,[1,0,0],[3,2,2.5],"overlap",-0.1],["finite end separated",[0,1,1],[0.95,1,1],0.2,[1,0,0],[3,2,2.5],"separated",0.05],["end face contact",[0,1,1],[1,1,1],0.2,[1,0,0],[3,2,2.5],"boundary-review",0],["corner clear",[0,-0.08,2.58],[4,-0.08,2.58],0.2,[1,0,0],[3,2,2.5],"separated",0.013137084989847614],["diagonal",[0,0,1],[4,4,1],0.2,[1,1,0],[2,2,2],"overlap",-0.1],["diagonal corner tangent",[0,0,1],[1,1,1],0.2,[1,1,0],[2,2,2],"boundary-review",0],["rotated axial clipping",[0,0,1],[1,1,1],0.2,[0.98,0.8,0],[1.2,1.2,2],"overlap",null]];
+ for(const [name,a,b,d,lo,hi,w,g] of cases)for(const [s,e] of [[a,b],[b,a]]){
+  const q=horizontalCylinderZoneRelation(s,e,d,lo,hi);assert.equal(q.relation,w,name);
+  if(g!==null)assert.ok(Math.abs(q.signedSectionGapM-g)<1e-7,name);
+ }
+ assert.throws(()=>horizontalCylinderZoneRelation([0,0,0],[1,0,1],.2,[0,0,0],[1,1,1]),/horizontal/);
+});
+test('authored room circular pipe: clear, boundary, conflict, missing, stale and cost isolation',async()=>{
+ const initial=await build('clear'),original=JSON.stringify(initial);
+ async function revise(i,delta){
+  const input=structuredClone(initial),p=input.project,duct=p.bim.elements.find(e=>e.id==='DUCT-'+i),pipe=structuredClone(duct),top=i?2.6:2.5;
+  pipe.id='PIPE-'+i;pipe.name='Synthetic pipe';pipe.category='pipe';pipe.systemId='PIPE-SYS';
+  const z=top+delta,start=[...duct.geometry.start],end=[...duct.geometry.end];start[2]=end[2]=z;
+  pipe.geometry={kind:'segment',start,end,section:'circle',diameter:.2,wallThickness:.005};
+  p.bim.systems.push({id:'PIPE-SYS',name:'Synthetic water route',discipline:'plumbing',description:src});
+  p.bim.elements.push(pipe);p.revision++;input.project=normalizeBuildingProject(p);
+  const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=p.revision;
+  for(const pair of input.finishOptions.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=digest;room.expectedRevision=p.revision;}
+  input.routes.push({segmentId:pipe.id,geometrySource:src,wrappingM:.02,wrappingSource:src,requiredClearanceM:.03,clearanceSource:src});return input;
+ }
+ for(let i=0;i<2;i++){
+  const good=await revise(i,.25),snapshot=JSON.stringify(good),clear=await coordinateAuthoredFinishDucts(good);
+  const touch=await coordinateAuthoredFinishDucts(await revise(i,.10)),bad=await coordinateAuthoredFinishDucts(await revise(i,-.05));
+  const pick=r=>r.levels.find(l=>l.levelId===good.project.bim.elements.find(e=>e.id==='PIPE-'+i).levelId);
+  const check=r=>pick(r).rooms.flatMap(x=>x.checks).find(c=>c.segmentId==='PIPE-'+i&&c.kind==='finished'&&c.localStartM[0]>.1&&c.localStartM[0]<1);
+  assert.equal(pick(clear).scopeClear,true);assert.equal(check(clear).status,'clear-for-declared-envelope');
+  assert.ok(Math.abs(check(clear).bare.radialGapM-.15)<1e-7);
+  assert.equal(check(touch).status,'bare-boundary-review');assert.equal(check(bad).status,'bare-envelope-conflict');assert.equal(bad.coordinatedSelectedFinishTotal,null);
+  assert.equal(bad.knownSubtotal,clear.knownSubtotal);assert.equal(touch.knownSubtotal,clear.knownSubtotal);
+  assert.deepEqual(bad.levels[1-i].rooms.map(x=>x.checks),clear.levels[1-i].rooms.map(x=>x.checks));
+  const missing=structuredClone(good);missing.routes=missing.routes.filter(x=>x.segmentId!=='PIPE-'+i);
+  const omitted=await coordinateAuthoredFinishDucts(missing);assert.ok(pick(omitted).uncoveredServiceIds.includes('PIPE-'+i));assert.equal(omitted.coordinatedSelectedFinishTotal,null);
+  const stale=structuredClone(good);stale.project.revision++;await assert.rejects(coordinateAuthoredFinishDucts(stale),/stale project/);
+  assert.equal(JSON.stringify(good),snapshot);
+ }
+ assert.equal(JSON.stringify(initial),original);
+});
