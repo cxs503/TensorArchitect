@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-23",
+  "claim": "#52 comment 7969419580",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "baseline": "f75d8259e283b297208cc01748abd7afae34a8ea",
+  "mainObserved": "313fe6e71e2c82fac4e2105190a5ac0357af3e9f",
+  "sourceRecovery": {
+    "artifactId": 17595728437,
+    "sha256": "45c5b5c71508f490a9713484f06b362208e3c1b94d344565538d2481f604b461",
+    "checksumsPassed": 10,
+    "archiveCRC": "passed",
+    "node": "22.16.0",
+    "scope": "previous exact head source artifact plus specialist changes; not complete latest main"
+  },
+  "files": [
+    {
+      "path": "dist/core/structural-detailing/rc-bim-cage-reference.js",
+      "blob": "ce82153dcbb7221cb183715489c84b11cbe61d41",
+      "bytes": 9770
+    },
+    {
+      "path": "tests/structural/wall-plate-frame.test.mjs",
+      "blob": "bad9ae38e3fa9ff209534e43ee7ff7780e7494ce",
+      "bytes": 270029
+    }
+  ],
+  "reproduce": [
+    "node --test --test-name-pattern='BIM (RC|hoop|cage) reference' tests/structural/wall-plate-frame.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "test": "BIM cage reference binds candidate geometry, schedules and drawings to fresh hoop actions",
+    "pass": 0,
+    "fail": 1,
+    "actual": "nominal-cage-reference",
+    "expected": "blocked-bim-host-section",
+    "change": "physical host width 400 to 450 mm; explicit analysis and RC trial unchanged"
+  },
+  "after": {
+    "pass": 4,
+    "fail": 0,
+    "durationMs": 15209.578223,
+    "planningChecksPassed": 2,
+    "negative": [
+      {
+        "kind": "resized-host",
+        "status": "blocked-bim-host-section",
+        "reason": "RC section dimensions differ from the physical BIM rectangle"
+      },
+      {
+        "kind": "rotated-analysis-axes",
+        "status": "blocked-bim-host-section",
+        "reason": "RC section axes do not align with the physical BIM rectangle"
+      }
+    ],
+    "first": {
+      "frameMembers": 16,
+      "selectedCages": 1,
+      "massKg": 18.07389897609311,
+      "straightBars": 4,
+      "unexportedRings": 11,
+      "ifcBytes": 506042,
+      "quantityExcluded": 4,
+      "maxIndependentSectionResidual": 0.000010064960725378325
+    },
+    "second": {
+      "description": "Independently authored synthetic 2-storey 2-bay fixed-base frame, 2 walls, 2 slabs; 6x4 m plan, 3.2 m storeys, 24 analysis nodes; not a resize of the first fixture",
+      "frameMembers": 32,
+      "selectedCages": 2,
+      "explicitLoadCases": {
+        "G": {
+          "slabPressurePa": 1000,
+          "nodalForceDownN": 500
+        },
+        "Q": {
+          "slabPressurePa": 500,
+          "nodalForceDownN": 250
+        },
+        "combination": "G+Q",
+        "slabAreaEachM2": 24,
+        "slabCount": 2,
+        "loadedNodes": 12
+      },
+      "independentReactionExpectedN": 81000,
+      "reactionN": 80999.99999999987,
+      "momentRelativeErrorBound": 1e-8,
+      "independentBarCoordinateToleranceMm": 1e-7,
+      "selected": [
+        {
+          "member": "C0-0-1",
+          "geometry": "rotated box",
+          "orientation": "swapped",
+          "nominalKg": 17.84781897609311
+        },
+        {
+          "member": "BX1-0-2",
+          "geometry": "segment",
+          "orientation": "aligned",
+          "nominalKg": 18.073898976093105
+        }
+      ],
+      "revision2": {
+        "change": "box width +20 mm, center unchanged",
+        "column": "blocked-bim-host-section",
+        "columnMassKg": null,
+        "beam": "nominal-cage-reference",
+        "beamMassKg": 18.073898976093105,
+        "oldReferenceRejected": true
+      }
+    }
+  },
+  "retainedFixtureConstructionFailures": [
+    "Inherited demo wall clear-height conflict; cleared unrelated demo geometry",
+    "Wall-free subset not supported by coupled solver; authored explicit wall and plate inputs",
+    "Wall clear-height conflict; corrected explicit wall-side column subdivision and short connection stubs"
+  ],
+  "interface": {
+    "entry": "buildBimRcCageReference",
+    "input": "Existing hoopRequest.referenceRequest.project, explicit current physical BIM host geometry (m, degrees), signed RC section axes and section dimensions (mm), existing assignment and hoop reference/hash",
+    "outputs": [
+      "coverage.json",
+      "coverage.csv",
+      "members/*/binding.json",
+      "members/*/geometry.json",
+      "members/*/schedule.csv",
+      "members/*/section.dxf",
+      "members/*/elevation.dxf"
+    ],
+    "status": "blocked-bim-host-section has null mass and no member files; independent valid members continue"
+  },
+  "limitations": [
+    "Only solid rectangular segment and rotated vertical box columns; no bored/hollow hosts",
+    "No full member capacity, seismic detailing, foundation approval, independent third-party IFC parser or bent/closed native IFC export",
+    "Explicit analysis section/material must still be independently verified; physical cage gate does not approve whole-building analysis",
+    "Synthetic results only; no actual project data; no quantity or construction release",
+    "No complete latest-main regression executed locally; integration CI required"
+  ]
+}

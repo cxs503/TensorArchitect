@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-22",
+  "scope": "Public synthetic two-storey BIM candidate; not a project design or approval",
+  "baseSHA": "6a981817d554b4bf5c075faa2f4d9c22df3ea52d",
+  "priorPR": 619,
+  "command": "node --test --test-name-pattern='BIM RC reference' tests/structural/wall-plate-frame.test.mjs",
+  "runtime": "Node v22.16.0",
+  "tests": {
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 3862.527209
+  },
+  "members": 4,
+  "simultaneousEndStationRows": 16,
+  "missingMemberMappings": 12,
+  "unprovenAfterWindowChange": 0,
+  "independentSectionIntegrationMaxNormalizedError": 0.000010064960725378325,
+  "independentCriterion": 0.002,
+  "reference": "Composite midpoint quadrature, 96x96 concrete cells and 16x16 for each steel patch; normalized by max(1,abs(demand)) in kN or kNm",
+  "negativeCases": [
+    "tampered report",
+    "incorrect member-object mapping",
+    "old BIM revision",
+    "missing primitive slab loads"
+  ],
+  "results": [
+    "rc-reference.json",
+    "rc-member-coverage.csv",
+    "rc-end-actions.csv"
+  ],
+  "sourceBlob": "44d04f567c82e3ad2406cf5849e9e84323a97efc",
+  "testAppendBlob": "34eec5e87e4a8c5befb17a679affea2bc72bfdfa",
+  "executionEnvironment": {
+    "restoredArtifactId": 17548542270,
+    "sha256": "7004634f8e4ffe7081fd9022b56a6497230c640975d149dfd6b10b01ae200d13",
+    "currentCombinationModuleBlob": "2d97439c467e79d9c101e4e3862b315c2ef910a3",
+    "currentCombinationSolverBlob": "5f469e7fb69ba9ed117570a3914393fcf8a4b695",
+    "planCheck": "pass in restored source",
+    "planRenderCheck": "pass in restored source",
+    "fullExactMainRegression": "not run"
+  },
+  "limitations": [
+    "Single synthetic fixture family; no independent typology run.",
+    "Discrete equilibrium witnesses only; no capacity or full-length resistance, shear/torsion, seismic or reinforcement release.",
+    "No real project or workspace integration."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}

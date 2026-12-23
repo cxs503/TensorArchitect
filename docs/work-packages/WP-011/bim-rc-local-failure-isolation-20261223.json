@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-23",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7971144657",
+  "base": "313fe6e71e2c82fac4e2105190a5ac0357af3e9f",
+  "previousHead": "959c7c1ca0ac3a236444b85a7d08f67d8cb30aad",
+  "scope": "Public synthetic whole-building elastic coupled combinations to explicit rectangular RC section equilibrium only. Isolate explicit local section preflight errors; never isolate stale or mismatched identities/global replay/demand numerical errors.",
+  "sourceArchive": {
+    "run": 51183740188,
+    "artifact": 17602330729,
+    "sha256": "bb1ca3c482b92c74f28c30d2eb7d0ad9cf94a262762b58b34ff210490d22d209",
+    "nestedSourceSHA256": "0af3f9b8dcedb629e024bfecc6e6cb78a53f80dd76e7b6ebc16dd6144749e044",
+    "nestedCRC": "passed",
+    "vendorRestoredFromArtifact": 17600973014,
+    "vendorArchiveSHA256": "93ea025ea748637044b47cf861f10f56d01fcdf30b2028ce40ef17afe1591eb8"
+  },
+  "files": [
+    {
+      "path": "dist/core/structural-detailing/rc-multi-surface-frame-replay.js",
+      "before": "b802684b89d0a4415eb0ba6fc87664f24860c6a4",
+      "after": "94ef5d0d262f896e98dff806cf066bed96f73091",
+      "bytes": 23795
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-bim-combination-reference.js",
+      "before": "44d04f567c82e3ad2406cf5849e9e84323a97efc",
+      "after": "8d8b4a1afac4c79923d3cd9df0920418b2de4daf",
+      "bytes": 5552
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-bim-hoop-reference.js",
+      "before": "9e92f26252a275ae09678ccf0bd407a1dbc622e5",
+      "after": "0befa3cbc2e310ad99b6919aeebf975bd68e22ae",
+      "bytes": 5039
+    },
+    {
+      "path": "tests/structural/wall-plate-frame.test.mjs",
+      "before": "bad9ae38e3fa9ff209534e43ee7ff7780e7494ce",
+      "after": "6b821139f1f16eddd084993bb2604f23f71fda85",
+      "bytes": 274907
+    }
+  ],
+  "execution": {
+    "node": "22.16.0",
+    "before": {
+      "command": "node --test --test-name-pattern='BIM RC reference isolates local invalid mappings|BIM cage reference checks physical axes' tests/structural/wall-plate-frame.test.mjs",
+      "passed": 0,
+      "failed": 2,
+      "error": "RangeError: Explicit gross rectangular geometry does not match analysis section",
+      "stdoutSHA256": "cf2f7e6759e36663d46c9378b2448da8c5b56b35f7a77e3c3a0f14967532fd49"
+    },
+    "after": {
+      "command": "node --test --test-name-pattern='multi-storey coupled RC|multi-surface RC rejects|coupled RC hoop|BIM (RC|hoop|cage) reference' tests/structural/wall-plate-frame.test.mjs",
+      "passed": 8,
+      "failed": 0,
+      "stdoutSHA256": "315369fc2c49bdfd725bc612a4285c6330d1b23d13a7ebcfa6c223a198cdb20f"
+    },
+    "planning": [
+      "npm run plan:check: passed; PR range not locally checked",
+      "npm run plan:render -- --check: passed"
+    ],
+    "previousCI": {
+      "pr": 51183750605,
+      "push": 51183740188,
+      "requiredJobsPassedEach": 5
+    }
+  },
+  "cases": [
+    {
+      "fixture": "two-storey frame/wall/plate on elastic footing",
+      "frameMembers": 16,
+      "baselineActions": 64,
+      "remainingMembers": 14,
+      "remainingActions": 56,
+      "unprovenBefore": 0,
+      "unprovenAfter": 0,
+      "blocked": [
+        {
+          "id": "C0",
+          "reason": "Explicit gross rectangular geometry does not match analysis section"
+        },
+        {
+          "id": "C1",
+          "reason": "fc 须为范围内的有限数值"
+        }
+      ],
+      "remainingMemberRecordsExactlyEqual": true,
+      "allBlocked": "blocked-section-mappings",
+      "hoopRequested": 3,
+      "hoopEligible": 1,
+      "hoopBlockedQuantities": null
+    },
+    {
+      "fixture": "independently authored two-bay two-storey frame/wall/slab fixed-base",
+      "frameMembers": 32,
+      "baselineActions": 64,
+      "remainingMembers": 30,
+      "remainingActions": 60,
+      "unprovenBefore": 0,
+      "unprovenAfter": 0,
+      "blocked": [
+        {
+          "id": "C0-0-1",
+          "reason": "Explicit gross rectangular geometry does not match analysis section"
+        },
+        {
+          "id": "C0-0-1-stub",
+          "reason": "fc 须为范围内的有限数值"
+        }
+      ],
+      "remainingMemberRecordsExactlyEqual": true,
+      "allBlocked": "blocked-section-mappings",
+      "reactionN": 80999.99999999987,
+      "independentReactionN": 81000,
+      "hoopSubsetRegressionExecuted": false
+    }
+  ],
+  "independentReference": {
+    "legacyFourMemberBimMidpointMaxNormalizedError": 0.000010064960725378325,
+    "legacyCoupledAll16MidpointMaxNormalizedError": 0.000030542860419512236,
+    "method": "Independent composite midpoint integration; full new mapping tests compare unaffected fresh member records exactly; not a new independent all-48-member capacity benchmark."
+  },
+  "negativeCases": [
+    "20 mm explicit section width mismatch",
+    "zero concrete strength",
+    "wrong object identity",
+    "stale project revision",
+    "all explicitly mapped members invalid -> no actions CSV",
+    "all requested hoop mappings invalid -> no candidates CSV",
+    "strict direct replay rejects identity/axes/geometry/digest errors"
+  ],
+  "contract": {
+    "entry": "buildBimCombinationRcReference(raw)",
+    "request": "Existing project/combinationReport/expectedReportSHA256/members, no shared contract edit. RC section dimensions mm, strength MPa, elastic section A m² and Iy/Iz m⁴, frame end forces N and N·m, RC demand kN and kN·m. Explicit per-member basis/section axes/RC material law.",
+    "output": [
+      "rc-reference.json",
+      "rc-member-coverage.csv (reason column)",
+      "rc-end-actions.csv only if actual member records exist",
+      "hoop-reference.json",
+      "hoop-coverage.csv (reason column)",
+      "hoop-candidates.csv only if eligible subset replay exists"
+    ],
+    "status": "blocked-invalid-section-mapping with reason and actionCount 0; all mapped invalid -> blocked-section-mappings; partial valid -> partial-reference. Downstream hoops consume only replayed members; blocked nominal counts and mass null.",
+    "compatibility": "Strict direct replay still defaults to reject. BIM wrapper opts into isolate-explicit-section. Replay/report digests change; regenerate references and do not reuse older packages. Integration owner must handle coverage statuses and register existing entry."
+  },
+  "limits": [
+    "No new full capacity, full-length, wall/slab/foundation design, stability/seismic, closed-ring IFC or construction acceptance.",
+    "Second fixture validates local RC isolation, not new all-member hoop/cage coverage.",
+    "No full latest proposed commit CI yet, no merge, no deploy, no real project, no formal signoff.",
+    "Historical missing packages not remeasured."
+  ],
+  "quantityRelease": false,
+  "engineeringApproved": false
+}

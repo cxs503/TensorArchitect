@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-23",
+  "scope": "public synthetic two-storey coupled frame/wall/slab/foundation fixture; one of 16 frame hosts; current and window-revised source",
+  "wp": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "source": {
+    "priorArtifact": 17578177845,
+    "artifactSHA256": "05890fac30928c1f88aadbbe153192e560ef33a14138107803f24bcf024d201a",
+    "checksumsVerified": 10,
+    "crc": "outer, assets, source and vendor archives passed",
+    "head": "c953511ffbc1146b41a22adc4fc718653ef9de22",
+    "inspectedMain": "72182eceed6e1fd1dbe6a4391755eea0d793e6fa",
+    "local": "restored prior green CI archive with exact current test capture delta; six direct module blobs and base test matched current head; not complete current main"
+  },
+  "interface": {
+    "name": "buildBimCageNativeStraight",
+    "inputs": [
+      "cageRequest",
+      "cageReference",
+      "expectedCageManifestSHA256",
+      "materials[{memberId,objectId,materialId,idPrefix,source}]",
+      "createdAt"
+    ],
+    "units": "cage mm, BIM m, mass kg, density kg/m3; explicit material mapping",
+    "outputs": [
+      "candidate-model.json",
+      "candidate-model.ifc",
+      "native-straight-report.json",
+      "native-straight-coverage.csv"
+    ],
+    "sharedRegistration": "integration owner; no shared edits"
+  },
+  "commands": [
+    "node --test --test-name-pattern='BIM (RC|hoop|cage) reference' tests/structural/wall-plate-frame.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "results": {
+    "node": "22.16.0",
+    "targetedPass": 3,
+    "targetedFail": 0,
+    "planningChecksPassed": 2,
+    "straightBars": 4,
+    "unexportedIdealRings": 11,
+    "nominalStraightMassKg": 13.383936,
+    "nominalUnexportedRingMassKg": 4.689962976093106,
+    "sourceRevisionBefore": 1,
+    "sourceRevisionAfter": 2,
+    "ifcBytes": 506042,
+    "quantityExcludedBars": 4,
+    "coverage": 16,
+    "checks": [
+      "fresh whole-building combinations replayed",
+      "native IFC4 parsed entity graph and canonical model roundtrip",
+      "isolated native BIM bar diameter edit +1 mm export/readback; original unchanged",
+      "actual native lengths/volumes and review-only quantity isolation",
+      "missing material mapping and mismatched density blocked",
+      "tampered cage and old revision rejected",
+      "after revision candidate nominal bar masses unchanged"
+    ]
+  },
+  "initialFailure": "test used mutated source project object after window edit, stale combination report correctly rejected; fixed test to use preserved original snapshot, no gate relaxed",
+  "limitations": [
+    "not external IFC parser or arbitrary edited external IFC import",
+    "same fixture family, no independent building type",
+    "rings not emitted as native BIM",
+    "no real project, code compliance, engineering approval, quantity release, full current CI, merge, deployment or workbench registration"
+  ],
+  "testedBlobs": {
+    "dist/core/structural-detailing/rc-bim-cage-native-straight.js": "91915b7c757f009e22d7b19c7bc2cd663112663f",
+    "tests/structural/wall-plate-frame.test.mjs": "f62e29458292d7a770ad33ad0320a22edcaac876"
+  }
+}
