@@ -2443,12 +2443,39 @@ test('BIM RC reference isolates local invalid mappings in all frame members of f
  const {request}=await bimRcReferenceInput(await boundWallsFixture());await assertBimRcLocalFailureIsolation(request,true);
 });
 
+// A local hoop design omission must not stop the other member's actual shear/torsion screen.
+async function assertBimHoopMappingIsolation(input,baseline,cageRequest=null){
+ const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
+ const cageBuilder=cageRequest?(await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js')).buildBimRcCageReference:null,oldCage=cageBuilder?await cageBuilder(cageRequest):null;
+ for(const [index,field,reason] of [[0,'cover',/outer width|outer height|positive straight legs/],[1,'steel',/effective stress/],[0,'truss',/truss/]]){
+  const bad=structuredClone(input),member=bad.hoopMembers[index];
+  if(field==='cover')member.geometry.coverMm=200;else if(field==='steel')member.steel.effectiveStressMPa=member.steel.yieldMPa+1;else delete member.truss;
+  const saved=structuredClone(bad),out=await buildBimRcHoopReference(bad),r=out.report;
+  assert.deepEqual(bad,saved);const row=r.coverage.find(v=>v.memberId===member.memberId);
+  assert.equal(row.status,'blocked-invalid-hoop-mapping');assert.match(row.reason,reason);assert.equal(row.nominalRingCount,null);assert.equal(row.nominalHoopMassKg,null);
+  const h=r.hoops.members.find(v=>v.memberId===member.memberId);assert.equal(h.ring,null);assert.equal(h.totalNominalMassKg,null);assert.deepEqual(h.rings,[]);assert.equal(h.screened,null);
+  assert.deepEqual(r.hoops.members.filter(v=>v.memberId!==member.memberId),baseline.report.hoops.members.filter(v=>v.memberId!==member.memberId));
+  assert.ok(!out.files['hoop-candidates.csv'].includes('"'+member.memberId+'"'));assert.equal(r.quantityRelease,false);
+  if(cageBuilder){
+   await assert.rejects(()=>cageBuilder({...cageRequest,hoopRequest:bad}),/Stale or changed/);
+   const c=await cageBuilder({...cageRequest,hoopRequest:bad,hoopReference:out,expectedHoopSHA256:out.reportSHA256}),blocked=c.report.coverage.find(v=>v.memberId===member.memberId),otherId=bad.hoopMembers[1-index].memberId,other=c.report.coverage.find(v=>v.memberId===otherId),oldOther=oldCage.report.coverage.find(v=>v.memberId===otherId);
+   assert.equal(blocked.status,'blocked-hoop');assert.equal(blocked.nominalCageMassKg,null);assert.deepEqual(blocked.files,[]);assert.equal(other.status,'nominal-cage-reference');assert.equal(other.nominalCageMassKg,oldOther.nominalCageMassKg);assert.notEqual(other.bindingSHA256,oldOther.bindingSHA256);
+   assert.equal(c.files[other.files.find(n=>n.endsWith('/geometry.json'))],oldCage.files[oldOther.files.find(n=>n.endsWith('/geometry.json'))]);assert.equal(c.report.quantityRelease,false);
+  }
+  const wrong=structuredClone(bad);wrong.hoopMembers[1-index].objectId='wrong';await assert.rejects(()=>buildBimRcHoopReference(wrong),/host\/section/);
+  const stale=structuredClone(bad);stale.expectedReferenceSHA256='0'.repeat(64);await assert.rejects(()=>buildBimRcHoopReference(stale),/Stale/);
+ }
+ const all=structuredClone(input);all.hoopMembers[0].geometry.coverMm=200;all.hoopMembers[1].steel.effectiveStressMPa=0;
+ const out=await buildBimRcHoopReference(all);assert.ok(out.report.hoops.members.every(v=>v.status==='blocked-invalid-hoop-mapping'&&v.totalNominalMassKg===null));assert.ok(!('hoop-candidates.csv' in out.files));
+ console.log('BIM hoop local failure isolation evidence',JSON.stringify({frameMembers:baseline.report.coverage.length,mapped:baseline.report.hoops.members.length,remainingPerNegative:baseline.report.hoops.members.length-1,negativeVariants:3,downstreamCageChecked:!!cageBuilder,allBlocked:out.report.hoops.members.length,baselineRings:baseline.report.hoops.members.map(v=>v.rings.length),baselineNominalMassKg:baseline.report.hoops.members.map(v=>v.totalNominalMassKg)}));
+}
 test('BIM hoop reference replays explicit subsets, independent nominal mass and stale source isolation',async()=>{
  const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
  const q=await boundWallsFixture(),{request}=await bimRcReferenceInput(q),reference=await buildBimCombinationRcReference(request);
  const mappings=reference.report.replay.members.slice(0,2).map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))}));
  const input={referenceRequest:request,reference,expectedReferenceSHA256:reference.reportSHA256,hoopMembers:mappings},saved=structuredClone(input),o=await buildBimRcHoopReference(input),r=o.report;
+ await assertBimHoopMappingIsolation(input,o);
  assert.deepEqual(input,saved);assert.equal(r.status,'partial-hoop-reference');assert.equal(r.hoops.members.length,2);assert.equal(r.coverage.length,reference.report.coverage.length);assert.equal(r.coverage.filter(v=>v.status==='missing-explicit-hoop-mapping').length,2);assert.equal(r.quantityRelease,false);assert.equal(o.reportSHA256,await hashJSON(JSON.parse(o.files['hoop-reference.json'])));
  for(const m of r.hoops.members){assert.equal(m.status,'conditional-nominal-candidate');const g=m.ring,d=g.diameterMm,rad=g.innerRadiusMm+d/2,w=g.outerWidthMm-d,h=g.outerHeightMm-d,L=2*(w+h)-8*rad+2*Math.PI*rad;near(m.totalNominalMassKg,m.rings.length*L*Math.PI*(d/2)**2*g.densityKgM3/1e9,1e-8);assert.equal(m.screened.cases.length,4);}
  assert.ok(r.coverage.filter(v=>v.status!=='conditional-nominal-candidate').every(v=>v.nominalHoopMassKg===null));
@@ -2579,6 +2606,7 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
   return {request:{hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments},combination};
  };
  const {request,combination}=await make(project);await assertBimRcLocalFailureIsolation(request.hoopRequest.referenceRequest);
+ await assertBimHoopMappingIsolation(request.hoopRequest,request.hoopReference,request);
  const pkg=await buildBimRcCageReference(request),selected=pkg.report.coverage.filter(v=>v.status==='nominal-cage-reference');
  assert.equal(selected.length,2,JSON.stringify(pkg.report.coverage));assert.equal(pkg.report.coverage.length,32);assert.equal(selected.find(v=>v.memberId==='C0-0-1').hostSection.orientation,'swapped');assert.equal(selected.find(v=>v.memberId==='BX1-0-2').hostSection.orientation,'aligned');
  // Independent Cartesian bar-centerline check against declared building origin and explicit member axes.
