@@ -10,7 +10,7 @@ const signed=(axis,a)=>(axis[0]==='+'?1:-1)*a[axis[1]==='y'?'Vy':'Vz'];
 const hand=(x,y)=>(x[1]==='y'?1:-1)*(x[0]==='+'?1:-1)*(y[0]==='+'?1:-1);
 export async function selectRcMultiSurfaceHoops(raw){
  checkJSON(raw);
- const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members','coverageMode'],'coupled hoop candidate');
+ const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members','coverageMode','invalidHoopPolicy'],'coupled hoop candidate');
  if(p.format!=='tensorarchitect-rc-multi-surface-hoop-candidate'||p.schemaVersion!==1)fail('Unsupported format');
  const replay=await replayRcMultiSurfaceFrame(p.replayRequest),replaySHA256=await hashJSON(replay);
  if(replaySHA256!==p.expectedReplaySHA256)fail('Stale replay result');
@@ -19,30 +19,40 @@ export async function selectRcMultiSurfaceHoops(raw){
  if(Object.hasOwn(p,'coverageMode')&&!partial)fail('Unsupported hoop coverage mode');
  if(!mappings.length||mappings.length!==replay.members.length||(!partial&&replay.omittedMemberIds.length))fail('Complete frame member coverage required; explicit selected-member mode permits only declared RC omissions');
  if(mappings.some(q=>!replay.members.some(m=>m.memberId===q.memberId)))fail('Unknown hoop member mapping');
+ const isolate=Object.hasOwn(p,'invalidHoopPolicy');
+ if(isolate&&(!partial||p.invalidHoopPolicy!=='isolate-explicit-hoop'))fail('Unsupported invalid hoop policy');
  const output=[];
  for(const m of replay.members){
   const q=plain(mappings.find(v=>v.memberId===m.memberId),['memberId','objectId','sectionSHA256','geometry','steel','truss','stations','candidates'],'hoop mapping');
   if(q.objectId!==m.objectId||q.sectionSHA256!==m.sectionSHA256)fail('Stale hoop host/section');
   const section=p.replayRequest.members.find(v=>v.memberId===m.memberId).section;
+  const cases=m.actions.map(a=>({id:a.caseId+':'+a.station,VxN:signed(m.sectionAxes.x,a.frameActionsSI),VyN:signed(m.sectionAxes.y,a.frameActionsSI),torqueNmm:1000*hand(m.sectionAxes.x,m.sectionAxes.y)*a.frameActionsSI.T,source:a.demand.source}));
+  // Both endpoints retained; RC replay verifies nodal-only end equilibrium.
+  // Never silently substitute independent component extrema.
+  const actionSHA256=await hashJSON({replaySHA256,memberId:m.memberId,actions:m.actions,sectionAxes:m.sectionAxes});
+  const L=m.lengthM*1e6;if(!Number.isSafeInteger(Math.round(L))||Math.abs(L-Math.round(L))>1e-6||L<1||L>100000000)fail('Unsupported replay member length');
+  // Replay-derived actions and identity must fail globally, not be labelled bad design inputs.
+  if(!cases.length||cases.length>64||new Set(cases.map(v=>v.id)).size!==cases.length||cases.some(v=>typeof v.id!=='string'||!v.id.trim()||v.id.length>4000||typeof v.source!=='string'||!v.source.trim()||v.source.length>4000||!Number.isFinite(v.VxN)||Math.abs(v.VxN)>1e12||!Number.isFinite(v.VyN)||Math.abs(v.VyN)>1e12||!Number.isFinite(v.torqueNmm)||Math.abs(v.torqueNmm)>1e15))fail('Unsupported replay shear/torsion actions');
+  try{
   const g=plain(q.geometry,['diameterMm','coverMm','innerRadiusMm','densityKgM3','surfaceChordToleranceMm','radialSides','geometrySource','densitySource'],'hoop geometry');
   const st=plain(q.steel,['yieldMPa','effectiveStressMPa','source'],'steel'),tr=plain(q.truss,['leverArmXmm','leverArmYmm','cotTheta','source'],'truss');
   const cover=finite(g.coverMm,'cover',0,1000),diameter=finite(g.diameterMm,'diameter',1,100);
-  const dUm=diameter*1000,L=m.lengthM*1e6;if(!Number.isSafeInteger(dUm)||!Number.isSafeInteger(Math.round(L))||Math.abs(L-Math.round(L))>1e-6)fail('Micrometre precision required');
+  const dUm=diameter*1000;if(!Number.isSafeInteger(dUm))fail('Micrometre precision required');
   const outerWidthMm=section.widthMm-2*cover,outerHeightMm=section.depthMm-2*cover;
   const ring=createRcClosedHoopGeometry({diameterMm:diameter,outerWidthMm,outerHeightMm,innerRadiusMm:g.innerRadiusMm,densityKgM3:g.densityKgM3,surfaceChordToleranceMm:g.surfaceChordToleranceMm,radialSides:g.radialSides,stationMm:0,geometrySource:g.geometrySource,densitySource:g.densitySource});
   // The truss lever arms are supplied explicitly; reject values larger than the ring centreline spans.
   if(tr.leverArmXmm>outerHeightMm-diameter||tr.leverArmYmm>outerWidthMm-diameter)fail('Truss lever arm outside ring');
   const s=plain(q.stations,['endCoverUm','minimumClearGapUm','firstCenterUm','lastCenterUm','source'],'stations');
-  const cases=m.actions.map(a=>({id:a.caseId+':'+a.station,VxN:signed(m.sectionAxes.x,a.frameActionsSI),VyN:signed(m.sectionAxes.y,a.frameActionsSI),torqueNmm:1000*hand(m.sectionAxes.x,m.sectionAxes.y)*a.frameActionsSI.T,source:a.demand.source}));
-  // Both endpoints retained; RC replay verifies nodal-only end equilibrium.
-  // Never silently substitute independent component extrema.
-  const actionSHA256=await hashJSON({replaySHA256,memberId:m.memberId,actions:m.actions,sectionAxes:m.sectionAxes});
   const screened=screenRcClosedHoopShearTorsion({format:'tensorarchitect-rc-closed-hoop-shear-torsion',schemaVersion:1,hostId:m.objectId,sourceActionSHA256:actionSHA256,model:{effectiveCellAreaMm2:ring.enclosedCenterlineAreaMm2,leverArmXmm:tr.leverArmXmm,leverArmYmm:tr.leverArmYmm,diameterUm:dUm,steelYieldMPa:st.yieldMPa,effectiveSteelStressMPa:st.effectiveStressMPa,cotTheta:tr.cotTheta,geometrySource:g.geometrySource,steelSource:st.source,applicabilitySource:tr.source},stations:{...s,lengthUm:Math.round(L)},cases,candidates:q.candidates});
   const selected=screened.trials.find(t=>t.id===screened.selectedCandidateId);
   const sectionEquilibriumDemonstrated=m.actions.every(a=>a.sectionalCheck.converged);
   const accepted=Boolean(selected&&sectionEquilibriumDemonstrated);
   const rings=accepted?selected.layout.stationsUm.map((stationUm,i)=>({id:m.memberId+'-hoop-'+(i+1),stationUm})): [];
   output.push({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,sectionAxes:m.sectionAxes,actionSHA256,sectionEquilibriumDemonstrated,screened,status:accepted?'conditional-nominal-candidate':'blocked',ring:{diameterMm:diameter,outerWidthMm,outerHeightMm,innerRadiusMm:g.innerRadiusMm,centerlineRadiusMm:ring.centerlineRadiusMm,centerlineMm:ring.centerlineMm,centerlineLengthMm:ring.centerlineLengthMm,enclosedCenterlineAreaMm2:ring.enclosedCenterlineAreaMm2,nominalMassKg:ring.nominalMassKg,densityKgM3:g.densityKgM3,geometrySource:g.geometrySource,densitySource:g.densitySource},rings,totalNominalMassKg:rings.length*ring.nominalMassKg});
+  }catch(e){
+   if(!isolate||!(e instanceof TypeError||e instanceof RangeError))throw e;
+   output.push({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,sectionAxes:m.sectionAxes,actionSHA256,sectionEquilibriumDemonstrated:m.actions.every(a=>a.sectionalCheck.converged),status:'blocked-invalid-hoop-mapping',reason:e.message,screened:null,ring:null,rings:[],totalNominalMassKg:null});
+  }
  }
  return {format:'tensorarchitect-rc-multi-surface-hoop-candidate-result',schemaVersion:1,inputSHA256:await hashJSON(p),replaySHA256,sourceRevision:replay.sourceRevision,sourceModelSHA256:replay.sourceModelSHA256,combinationResultSHA256:replay.combinationResultSHA256,members:output,status:replay.omittedMemberIds.length?(output.every(v=>v.status==='conditional-nominal-candidate')?'partial-conditional-nominal-candidates':'partial-blocked-members-present'):(output.every(v=>v.status==='conditional-nominal-candidate')?'conditional-nominal-candidates':'blocked-members-present'),...(partial?{coverageMode:p.coverageMode,omittedMemberIds:replay.omittedMemberIds,quantityRelease:false}:{}),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Nominal closed rounded rings in local section coordinates, not fabricated hooks or a verified cage. No longitudinal bar clearance, joint closure, anchorage, concrete strut or longitudinal torsion checks.','Explicit synthetic or reviewed geometry, truss and material inputs only; no inferred code applicability or capacity. Both nodal-only end actions retained. No actual BIM admission, stability or seismic approval.']};
 }

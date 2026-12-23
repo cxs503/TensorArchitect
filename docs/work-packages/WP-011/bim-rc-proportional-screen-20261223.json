@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public synthetic two-storey frame/wall/plate proportional N/Mx/My trial screens only",
+  "baseSHA": "46d717a74fe048c63825fb51e5b6f04c3d3cc4e2",
+  "artifact": {
+    "id": 17612546000,
+    "sha256": "244a303b00a91afd92ea5295aff4ed16f9f1b740f1543b061a883c062be1e90f",
+    "zipCRC": "pass",
+    "buildManifestDistMatches": 494,
+    "buildManifestMismatches": 0,
+    "missingServerOrOtherSourceFiles": 37,
+    "sourceDirty": true
+  },
+  "sourceBlobs": {
+    "rc-bim-combination-reference.js": "8d8b4a1afac4c79923d3cd9df0920418b2de4daf",
+    "rc-reviewed-coupled-biaxial.js": "0a5d1357bbbb14a1ef22d6d21270b92a0557a7e2",
+    "rc-biaxial-demand.js": "6503e0622fed877fff1c92b137c039ee0a7140b7",
+    "rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+    "rc-bim-proportional-screen.js": "a4a453ebb14267b0fd1e111f936d4ea1180dc52c",
+    "rc-bim-proportional-screen.test.mjs": "7db6d4e19e834297946c95d25bbe422ba1103dff"
+  },
+  "runtime": "Node v22.16.0",
+  "command": "node --test tests/structural/rc-bim-proportional-screen.test.mjs",
+  "passed": 3,
+  "failed": 0,
+  "elapsedMs": 10301.070874,
+  "baselineResults": [
+    {
+      "bays": 1,
+      "footings": true,
+      "members": 20,
+      "actions": 40,
+      "witnesses": 117,
+      "maxIndependent": 0.000002387165705289296,
+      "partialActions": 36,
+      "reactionN": 23999.9999999991,
+      "revisedReactionN": 24899.99999999906,
+      "blockedRows": 20
+    },
+    {
+      "bays": 2,
+      "footings": false,
+      "members": 32,
+      "actions": 64,
+      "witnesses": 192,
+      "maxIndependent": 0.00008425679708701228,
+      "partialActions": 60,
+      "reactionN": 80999.99999999987,
+      "revisedReactionN": 82799.99999999988,
+      "blockedRows": 32
+    }
+  ],
+  "overload": {
+    "excluded": 8,
+    "unknown": 2,
+    "coverage": 20
+  },
+  "independentMethod": "192x192 concrete composite midpoint, 32x32 steel patch replacement; normalized differences <= 0.002, solver residual <= 1e-8; exact retained simultaneous actions, stale and duplicate factors rejected, missing slab loads block numeric output, two invalid local mappings isolate, revised slab pressure recomputed",
+  "limitations": "Same parametric fixture generator, distinct grid scale and supports, only one explicit combination each, trial factors 1, 1.25, 4 are synthetic probes not code factors. No full source checkout/root CI or local planning scripts. Not a capacity surface, code safety, whole building approval, physical reinforcement geometry, real project, shear/torsion, continuous length, stability, or release. Specialist wrapper import added for exact CI; shared registration owner review required.",
+  "priorPR": {
+    "number": 624,
+    "head": "310687b27042976e9b14795567e0254e1bafd03b",
+    "merge": "a75bdbb9e0667232d58cb7b55fd65b050db5c9c6",
+    "prCI": 51205517049,
+    "prCIConclusion": "failure: platform-plan scope; 11 shared paths",
+    "pushCI": 51205505213,
+    "pushCIConclusion": "success",
+    "mainCI": 51208200409,
+    "mainCIConclusion": "success"
+  }
+}

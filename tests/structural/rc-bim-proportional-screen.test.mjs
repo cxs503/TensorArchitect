@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
+import {buildBimCombinationRcReference} from '../../dist/core/structural-detailing/rc-bim-combination-reference.js';
+import {buildBimRcProportionalScreen} from '../../dist/core/structural-detailing/rc-bim-proportional-screen.js';
+const src='Public synthetic proportional trial, not a project design condition';
+// Independent generated multi-storey grids; all connections, supports and loads explicit.
+function fixture({bays,width,depth,height,pressure,nodal,footings}){
+ const project=createBimDemoProject({id:'SYN-RAY-'+bays}),template=project.bim.elements.find(o=>o.category==='column');
+ project.bim.elements=[];project.bim.assignments=[];project.walls=[];project.openings=[];project.spaces=[];project.levels[1].elevation=height;project.levels.forEach(l=>{l.height=height;l.slabThickness=.25;});
+ const members=[],nodes=[],plates=[],walls=[],feet=[],nid=(x,y,z)=>`N${x}-${y}-${z}`;
+ const B=bays+1,L=bays*width;
+ project.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'W-A',name:'A',buildingId:project.buildings[0].id,x:0,y:0},{id:'W-B',name:'B',buildingId:project.buildings[0].id,x:L,y:0}],walls:[],openings:[],rooms:[],slabs:[],constraints:[]};
+ const elem=(id,category,levelId,geometry)=>project.bim.elements.push({...structuredClone(template),id,name:id,category,typeId:'TYPE-'+category.toUpperCase(),levelId,geometry});
+ const member=(id,category,levelId,a,b,from,to,localY)=>{elem('O-'+id,category,levelId,{kind:'segment',start:a,end:b,section:'rectangle',width:.4,height:.25,wallThickness:0});members.push({id,objectId:'O-'+id,from,to,localY,orientation:'forward',connectionSource:src,materialId:'M',sectionId:'S'});};
+ for(let z=0;z<3;z++)for(let y=0;y<2;y++)for(let x=0;x<B;x++){
+  const id=nid(x,y,z);nodes.push({id,restraints:Array(6).fill(z===0),supportSource:src});
+  if(z===0&&footings){const fid='BASE-'+id;elem(fid,'foundation',project.levels[0].id,{kind:'box',x:width*x-.5,y:depth*y-.5,z:-.5,width:1,depth:1,height:.5,rotation:0});feet.push({id:'F-'+id,objectId:fid,nodeId:id,subgradeModulusNPerM3:40e6,source:src,referencePlane:'top',geometrySource:src});}
+ }
+ for(let z=1;z<=2;z++){
+  const levelId=project.levels[z-1].id;
+  for(let x=0;x<B;x++)nodes.push({id:`WT${x}-${z}`,restraints:Array(6).fill(false),supportSource:src});
+  for(let y=0;y<2;y++)for(let x=0;x<B;x++){
+   const a=[width*x,depth*y,0],b=[width*x,depth*y,height],id=`C${x}-${y}-${z}`;
+   if(y===0){const top=[width*x,0,height-.25];member(id,'column',levelId,a,top,nid(x,y,z-1),`WT${x}-${z}`,[1,0,0]);member(id+'-stub','column',levelId,top,b,`WT${x}-${z}`,nid(x,y,z),[1,0,0]);}
+   else member(id,'column',levelId,a,b,nid(x,y,z-1),nid(x,y,z),[1,0,0]);
+   if(x)member(`BX${x}-${y}-${z}`,'beam',levelId,[width*(x-1),depth*y,height],b,nid(x-1,y,z),nid(x,y,z),[0,1,0]);
+   if(y)member(`BY${x}-${y}-${z}`,'beam',levelId,[width*x,0,height],b,nid(x,0,z),nid(x,y,z),[-1,0,0]);
+  }
+  const objectId='SLAB-'+z;elem(objectId,'slab',levelId,{kind:'extrusion',profile:[[0,0],[L,0],[L,depth],[0,depth]],holes:[],z:height-.075,height:.15});
+  const gridX=Array.from({length:B},(_,x)=>x/bays),gridY=[0,1],nodeConditions=[],connections=[];
+  for(let y=0;y<2;y++)for(let x=0;x<B;x++){const id=`N${x}:${y}`;nodeConditions.push({id,fixed:[false,false,false],supportSource:src});connections.push({surfaceNodeId:id,frameNodeId:nid(x,y,z),source:src});}
+  plates.push({id:'P'+z,objectId,source:src,connections,parameters:{gridX,gridY,EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,sources:{geometry:src,material:src,foundation:src,shearCorrection:src},nodeConditions,cellLoads:Array.from({length:bays},(_,x)=>({id:`E${x}:0`,pressurePa:pressure,source:src}))}});
+  const wallId='WALL-'+z,wn=[],wc=[];
+  project.bim.authoring.walls.push({id:wallId,name:wallId,levelId,startNodeId:'W-A',endNodeId:'W-B',thickness:.15,heightMode:'fixed',height:height-.25,materialId:'MAT-CONCRETE',kind:'internal'});
+  for(let j=0;j<2;j++)for(let i=0;i<B;i++){const id=`W${i}:${j}`;wn.push({id,fixed:[z===1&&j===0,z===1&&j===0],force:[0,0],supportSource:src,loadSource:src});wc.push({surfaceNodeId:id,frameNodeId:j===0?nid(i,0,z-1):`WT${i}-${z}`,source:src});}
+  walls.push({id:'W'+z,objectId:wallId,source:src,connections:wc,parameters:{subdivisionsU:bays,subdivisionsV:1,EPa:30e9,nu:.2,sources:{geometry:src,material:src,mesh:src},nodes:wn,openingSources:[]}});
+ }
+ return {project,members,nodes,plates,walls,feet,nodal,vertical:2*L*depth*pressure+4*B*nodal};
+}
+const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-145,-70],[-145,70],[145,-70],[145,70]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+async function make(f){
+ const project=normalizeBuildingProject(f.project),sha=await hashJSON(project),g={project,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-RAY',basis:{source:src},memberAssignments:f.members,nodeConditions:f.nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:f.nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-f.nodal],moments:[0,0,0]}))}]},plates:f.plates,walls:f.walls,footings:f.feet},q=structuredClone(g);
+ q.frame.loadCases[0].id='Q';for(const l of q.frame.loadCases[0].nodalLoads)l.forces[2]*=.5;for(const p of q.plates)for(const c of p.parameters.cellLoads)c.pressurePa*=.5;
+ const input={expectedProjectSHA256:sha,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}],combinations:[{id:'C',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:1}]}]};
+ const combination=await runPreparedBimBuildingCombinations(input);assert.equal(combination.report.status,'candidate-combinations-solved',JSON.stringify(combination.report.gaps));
+ const a=combination.report.independentWrenchAudits[0];assert.ok(Math.abs(a.reactionForceN[2]-1.5*f.vertical)<=1e-8*1.5*f.vertical);assert.ok(a.relativeForceError<=1e-8&&a.relativeMomentError<=1e-8);
+ const request={project,combinationReport:combination.report,expectedReportSHA256:combination.reportSHA256,members:f.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}))};
+ return {request,input,reaction:a.reactionForceN[2]};
+}
+function independent(s,strain,n=192){
+ const r=[0,0,0],e=(x,y)=>strain.center+strain.gradientXPerMm*x+strain.gradientYPerMm*y;
+ const c=t=>t<=0?0:t>=s.concrete.peakStrain?s.concrete.strengthMPa:s.concrete.strengthMPa*(2*t/s.concrete.peakStrain-(t/s.concrete.peakStrain)**2),st=t=>Math.max(-s.steel.yieldMPa,Math.min(s.steel.yieldMPa,s.steel.modulusMPa*t));
+ const add=(cx,cy,b,h,stress,k)=>{const dx=b/k,dy=h/k;for(let i=0;i<k;i++)for(let j=0;j<k;j++){const x=cx-b/2+(i+.5)*dx,y=cy-h/2+(j+.5)*dy,f=stress(e(x,y))*dx*dy;r[0]+=f;r[1]+=f*y;r[2]+=f*x;}};
+ add(0,0,s.widthMm,s.depthMm,c,n);for(const p of s.patches)add(p.xMm,p.yMm,p.widthMm,p.depthMm,t=>st(t)-c(t),32);return [r[0]/1000,r[1]/1e6,r[2]/1e6];
+}
+async function screen(referenceRequest,factors=[1,1.25,4]){const base=await buildBimCombinationRcReference(referenceRequest),input={referenceRequest,expectedReferenceSHA256:base.reportSHA256,factors,factorSource:src};return {input,result:await buildBimRcProportionalScreen(input)};}
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM proportional screen entire '+cfg.bays+'-bay building and isolated revisions',async()=>{
+ const f=fixture(cfg),{request,reaction,input:combinationInput}=await make(f),{input,result}=await screen(request),r=result.report;
+ assert.equal(r.coverage.length,f.members.length);assert.equal(r.actions.length,2*f.members.length);assert.equal(r.quantityRelease,false);assert.equal(r.wholeBuildingVerified,false);assert.equal(result.reportSHA256,await hashJSON(JSON.parse(result.files['proportional-screen.json'])));
+ let max=0,witnesses=0;for(const a of r.actions)for(const t of a.trials){for(const k of ['axialKN','momentXKNm','momentYKNm'])assert.equal(t.demand[k],a.demand[k]*t.factor);if(t.status==='admissible-equilibrium-witness'){const actual=independent(section,t.strain),target=[t.demand.axialKN,t.demand.momentXKNm,t.demand.momentYKNm];max=Math.max(max,...actual.map((v,i)=>Math.abs(v-target[i])/Math.max(1,Math.abs(target[i]))));assert.ok(t.maxScaledResidual<=1e-8);witnesses++;}}
+ assert.ok(witnesses>0&&max<.002);assert.ok(r.actions.every(a=>a.zeroDemand?a.trials.length===1:a.trials.length===3));
+ const bad=structuredClone(request);bad.members[0].section.widthMm+=20;bad.members[1].section.concrete.strengthMPa=0;
+ const partial=(await screen(bad)).result.report;assert.equal(partial.coverage.filter(v=>v.status==='blocked-invalid-section-mapping').length,2);assert.deepEqual(partial.actions,r.actions.filter(a=>!bad.members.slice(0,2).some(m=>m.memberId===a.memberId)));
+ await assert.rejects(()=>buildBimRcProportionalScreen({...input,expectedReferenceSHA256:'0'.repeat(64)}),/Stale/);await assert.rejects(()=>buildBimRcProportionalScreen({...input,factors:[1,1]}),/strictly/);
+ const missing=structuredClone(combinationInput);missing.cases[0].input.plates[0].parameters.cellLoads=[];const blocked=await runPreparedBimBuildingCombinations(missing),blockedScreen=(await screen({...request,combinationReport:blocked.report,expectedReportSHA256:blocked.reportSHA256})).result;assert.equal(blockedScreen.report.actions.length,0);assert.ok(!('proportional-trials.csv' in blockedScreen.files));
+ const revised=structuredClone(f);revised.project.revision++;revised.plates[0].parameters.cellLoads[0].pressurePa*=1.1;revised.vertical+=cfg.width*cfg.depth*cfg.pressure*.1;
+ const next=await make(revised),updated=(await screen(next.request)).result;assert.notEqual(updated.report.referenceSHA256,r.referenceSHA256);assert.notDeepEqual(updated.report.actions.map(a=>a.demand),r.actions.map(a=>a.demand));await assert.rejects(()=>buildBimRcProportionalScreen({...input,referenceRequest:next.request}),/Stale/);
+ console.log('PROPORTIONAL_EVIDENCE',JSON.stringify({bays:cfg.bays,footings:cfg.footings,members:f.members.length,actions:r.actions.length,witnesses,maxIndependent:max,partialActions:partial.actions.length,reaction,revisedReaction:next.reaction,blockedRows:blockedScreen.report.coverage.length}));
+});
+test('BIM proportional screen distinguishes necessary exclusion from unknown inversion',async()=>{
+ const f=fixture({bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500000,footings:false}),{request}=await make(f),{result}=await screen(request,[1,4]);
+ const excluded=result.report.actions.flatMap(a=>a.trials.filter(t=>t.status==='excluded-by-necessary-bound'));
+ assert.ok(excluded.length>0);assert.ok(excluded.every(t=>t.stressBound.necessaryBoundExceeded&&t.stressBound.upperFactor<1-1e-10));assert.ok(result.report.coverage.some(v=>v.status==='necessary-bound-exceeded-at-trial'));assert.equal(result.report.readyForConstruction,false);
+ const unknown=result.report.actions.flatMap(a=>a.trials.filter(t=>t.status==='equilibrium-not-demonstrated'));assert.ok(unknown.every(t=>!t.stressBound.necessaryBoundExceeded));
+ console.log('PROPORTIONAL_LIMIT_EVIDENCE',JSON.stringify({excluded:excluded.length,unknown:unknown.length,coverage:result.report.coverage.length}));
+});

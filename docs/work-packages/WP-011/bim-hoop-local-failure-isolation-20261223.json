@@ -1,0 +1,139 @@
+{
+  "format": "tensorarchitect-structural-specialist-execution",
+  "date": "2026-12-23",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": 7975753580,
+  "priorHead": "68f6944e8919e69d33cc33e51945e016966864e7",
+  "observedMain": "7b4fe9de303627664d6e38c2520efa6a7d7cc42d",
+  "source": {
+    "artifactId": 17615300381,
+    "artifactSHA256": "c8ed2d1f2367ec80b49e19ada082f0d42663ce92cd39a92a970f1d77396e38cf",
+    "outerAndNestedZipCRC": "pass",
+    "manifestHashesMatched": 532,
+    "sourceDirty": true,
+    "checkout": false,
+    "node": "22.16.0",
+    "priorExactPRCI": 51214945044,
+    "priorExactPushCI": 51214935785,
+    "priorRequiredJobs": "5/5 each success"
+  },
+  "before": {
+    "command": "node --test --test-name-pattern='BIM hoop reference|BIM cage reference checks physical axes' tests/structural/wall-plate-frame.test.mjs",
+    "pass": 0,
+    "fail": 2,
+    "rawFailures": [
+      {
+        "test": "BIM hoop reference replays explicit subsets, independent nominal mass and stale source isolation",
+        "name": "RangeError",
+        "error": "outer width",
+        "stack": "createRcClosedHoopGeometry (rc-closed-hoop-geometry.js:10:53) -> selectRcMultiSurfaceHoops (rc-multi-surface-hoop-candidate.js:32:14) -> buildBimRcHoopReference (rc-bim-hoop-reference.js:31:9)"
+      },
+      {
+        "test": "BIM cage reference checks physical axes on a different two-bay frame/wall/slab building",
+        "name": "RangeError",
+        "error": "outer width",
+        "stack": "createRcClosedHoopGeometry (rc-closed-hoop-geometry.js:10:53) -> selectRcMultiSurfaceHoops (rc-multi-surface-hoop-candidate.js:32:14) -> buildBimRcHoopReference (rc-bim-hoop-reference.js:31:9)"
+      }
+    ]
+  },
+  "after": {
+    "command": "node --test --test-name-pattern='coupled RC hoop candidate|BIM RC reference|BIM hoop reference|BIM cage reference' tests/structural/wall-plate-frame.test.mjs",
+    "pass": 6,
+    "fail": 0,
+    "durationMs": 21310.480628,
+    "planCheck": "pass, PR changed-file range not checked locally",
+    "planRender": "pass",
+    "fixtures": [
+      {
+        "frameMembers": 16,
+        "mapped": 2,
+        "remainingPerNegative": 1,
+        "negativeVariants": 3,
+        "downstreamCageChecked": false,
+        "allBlocked": 2,
+        "baselineRings": [
+          11,
+          11
+        ],
+        "baselineNominalMassKg": [
+          4.689962976093107,
+          4.689962976093107
+        ]
+      },
+      {
+        "frameMembers": 32,
+        "mapped": 2,
+        "remainingPerNegative": 1,
+        "negativeVariants": 3,
+        "downstreamCageChecked": true,
+        "allBlocked": 2,
+        "baselineRings": [
+          11,
+          11
+        ],
+        "baselineNominalMassKg": [
+          4.689962976093107,
+          4.689962976093107
+        ],
+        "baselineCageMassKg": [
+          17.84781897609311,
+          18.073898976093105
+        ],
+        "verticalReactionN": 80999.99999999987
+      }
+    ]
+  },
+  "verification": [
+    "Same-version actual coupled analysis and simultaneous signed shear/torsion replay; nominal rounded-ring mass independently checked by circumference and circular steel area in first fixture.",
+    "Three mapping negatives per fixture: cover 200 mm exceeds section, effective steel stress > yield, missing truss. One other member retains exactly identical replay, screen, rings and nominal mass. All-invalid case retains null quantity and no hoop candidate CSV.",
+    "Bad object identity and wrong source digest reject globally. Strict direct selector existing negative tests preserved. Second building actual cage replay rejects old hoop report; after fresh hoop report, blocked member has no geometry files and null mass; remaining member geometry JSON and nominal mass exact, new binding SHA. Original requests unchanged."
+  ],
+  "interface": {
+    "existingEntry": "buildBimRcHoopReference",
+    "request": "referenceRequest, reference, expectedReferenceSHA256, explicit hoopMembers; model/project revision and member/object/section identity checked",
+    "units": "geometry mm, density kg/m3, steel MPa, truss lever arms mm, stations and pitch micrometres, actions N and N*m converted to N*mm for torque",
+    "internalPolicy": "invalidHoopPolicy: isolate-explicit-hoop only with selected-members-only; default remains strict",
+    "outputs": [
+      "hoop-reference.json",
+      "hoop-coverage.csv",
+      "hoop-candidates.csv only if at least one mapping not locally invalid"
+    ],
+    "blockedStatus": "blocked-invalid-hoop-mapping",
+    "reason": "explicit validation error, no inferred parameters",
+    "downstream": "buildBimRcCageReference receives fresh reference; blocked-hoop has no files and null quantity"
+  },
+  "sourceBlobs": [
+    {
+      "path": "dist/core/structural-detailing/rc-multi-surface-hoop-candidate.js",
+      "sha": "731e346301b644bd937e2c831e475ef19119d5c0",
+      "bytes": 8554
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-bim-hoop-reference.js",
+      "sha": "cc02252bfae5e3f3ee5d5b5c65638f98a235f4a5",
+      "bytes": 5177
+    },
+    {
+      "path": "tests/structural/wall-plate-frame.test.mjs",
+      "sha": "fcb5caed20190752948f2b216b125222a1f001b8",
+      "bytes": 278818
+    }
+  ],
+  "limits": [
+    "Two synthetic building fixtures with 16/32 frame members, only 2 explicitly mapped hoop members per building; no all-member reinforcement coverage.",
+    "This is ideal hoop shear-flow screening, not concrete strut, longitudinal torsion, full member/continuous capacity, seismic, code or structural signoff. No inferred material, geometry, quantity or budget release.",
+    "Local verification used prior exact-head CI archive and current tested delta, not latest complete main checkout. Exact current PR CI and shared registration by integration owner; private project not accessed; no merge or deployment. Historical missing-package gap not remeasured."
+  ]
+}
