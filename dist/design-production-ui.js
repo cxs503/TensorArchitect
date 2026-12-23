@@ -57,6 +57,45 @@ export async function prepareCurrentCrossServiceTask(controller,{readCurrent,rea
  const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
  return {taskId,objectCount:objectIds.length,retainedAllowanceCount:t.input.allowances.length,removedObjectIds,removedAllowanceCount};
 }
+/** Prepare one room's horizontal finish task from the current saved model.
+ * Old measurement, elevation and pricing conditions are not approved for a new
+ * revision by changing their hash. The caller must save the old workspace and
+ * explicitly confirm a reset before the task is prepared for new inputs. */
+export async function prepareCurrentHorizontalFinishTask(controller,{spaceId,readCurrent,readSelection=readPlatformProjectContext,confirmReset=async()=>false}){
+ const start=controller.state(),ticket=controller.beginReplacement(),selected=clone(readSelection());
+ if(!spaceId||!selected.projectId||!start.workspace.project||start.invalidCount||start.busy||start.exporting)throw new Error('请先选择已保存工程的房间并完成编辑。');
+ const guard=()=>{const now=readSelection(),state=controller.state();if(!controller.canReplace(ticket)||now.projectId!==selected.projectId||now.buildingDocumentId!==selected.buildingDocumentId||state.busy||state.exporting)throw new Error('工程、模型或输入已变化，请重新选择。');};
+ const previous=start.workspace.project,previousDigest=await hashJSON(previous);guard();
+ async function read(){
+  const x=await readCurrent(),r=clone(x.buildingRecord);guard();
+  if(x.projectId!==selected.projectId||!r||selected.buildingDocumentId&&r.id!==selected.buildingDocumentId)throw new Error('当前工程模型不符。');
+  const next=attachProductionProjectModel(start.workspace,r,{projectId:selected.projectId}),model=next.project,raw=JSON.stringify(model),digest=await hashJSON(model);
+  if(r.bytes!==utf8.encode(raw).length||r.sha256!==await sha256(raw))throw new Error('已保存模型摘要不符。');
+  if(model.id!==previous.id||model.revision<previous.revision||model.revision===previous.revision&&digest!==previousDigest)throw new Error('模型标识、修订或同版内容冲突。');
+  guard();return {r,next,model,digest};
+ }
+ const same=(a,b)=>a.r.id===b.r.id&&a.r.revision===b.r.revision&&a.r.sha256===b.r.sha256&&a.digest===b.digest;
+ const first=await read(),fresh=await read();if(!same(first,fresh))throw new Error('保存模型已变化。');
+ const room=listHorizontalFinishRooms(fresh.model).find(r=>r.id===spaceId);if(!room)throw new Error('当前房间已删除、拆除或不支持完成面计量，请核对模型。');
+ const matches=start.workspace.tasks.filter(t=>t.toolId==='interiors.finishes'&&t.input.horizontalFinish&&t.spaceIds.includes(spaceId));
+ if(matches.length>1)throw new Error('此房间有多个完成面任务，请先核对任务。');
+ const old=matches[0],key=buildingProjectKey(fresh.model),prior=old?.input.horizontalFinish;
+ if(old&&(old.spaceIds.length!==1||old.objectIds.length||prior?.selections?.length!==1||prior.selections[0]?.spaceId!==spaceId||old.bindings.length!==1||old.bindings[0].source.kind!=='project'||old.bindings[0].targetPath.join('.')!=='project'))throw new Error('原完成面任务的对象、条件或参数绑定不符；请先核对，不能自动重置。');
+ const current=old&&old.projectKey===key&&prior.expectedProjectSHA256===fresh.digest&&prior.expectedRevision===fresh.model.revision;
+ if(current){if(previousDigest!==fresh.digest)throw new Error('旧工作与当前任务模型版本不一致，请先核对。');return {taskId:old.id,reset:false};}
+ if(old&&!current){
+  const accepted=await confirmReset({taskId:old.id,spaceId,previousRevision:prior.expectedRevision,currentRevision:fresh.model.revision});guard();
+  if(accepted!==true)return {discarded:true};
+  const after=await read();if(!same(fresh,after))throw new Error('保存模型已变化。');
+ }
+ const next=fresh.next,ids=new Set(next.tasks.map(t=>t.id));let n=1;while(ids.has('task-'+n))n++;
+ const taskId=old?.id??'task-'+n,t=old?next.tasks.find(t=>t.id===taskId):engine.createProductionTask('interiors.finishes',{taskId,project:fresh.model});
+ t.title=(room.name+' · 楼地面与吊顶').slice(0,500);t.spaceIds=[spaceId];t.projectKey=key;
+ if(!current){t.input=emptyHorizontalFinishInput(fresh.model,fresh.digest,spaceId);t.basis={status:'provisional',source:''};}
+ if(!old)next.tasks.push(t);
+ const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
+ return {taskId,reset:!!old&&!current};
+}
 export function createProductionController(api=engine,{onChange=()=>{}}={}){
  let workspace=api.createDesignProduction(),report=null,generation=0,busy=false,exporting=false,token=0,replacementIntent=0,synthetic=false,editTexts={};
  const invalid=()=>Object.values(editTexts).filter(v=>v.error);
@@ -435,42 +474,15 @@ function launch(){
  $('production-filter').onchange=()=>{toolFilter=$('production-filter').value;renderTools();};
  $('production-results').onclick=guarded(event=>{const resultButton=event.target.closest('[data-download-task-result]');if(resultButton){const task=controller.state().report?.tasks.find(t=>t.id===resultButton.dataset.downloadTaskResult);if(!task?.result)throw new Error('当前成果已失效，请重新运行');download(task.id+'-complete-result.json',JSON.stringify({inputSHA256:task.inputSHA256,resultSHA256:task.resultSHA256,result:task.result})+'\n');return;}const button=event.target.closest('[data-download-generated-model]');if(!button)return;const task=controller.state().report?.tasks.find(t=>t.id===button.dataset.downloadGeneratedModel);if(task?.status!=='calculated'||!task.result?.results?.generatedProject)throw new Error('该任务没有当前可用的生成模型，请重新运行');download(task.id+'-generated-model.tensorarchitect-building.json',json(task.result.results.generatedProject));notice('已下载本次计算关联的钢筋 BIM。可在 BIM 工作台导入继续编辑；交付包同时包含该模型的 IFC。');});
  async function openHorizontalRoomTask(spaceId){
-  const state=controller.state(), ticket=controller.beginReplacement();
-  if(!spaceId||!state.workspace.project)throw new Error('请先选择当前模型的房间');
-  if(state.invalidCount||state.busy||state.exporting||projectExportPending)throw new Error('请先完成当前编辑或等待交付结束');
-  const room=listHorizontalFinishRooms(state.workspace.project).find(entry=>entry.id===spaceId);
-  if(!room)throw new Error('房间已改变，请刷新当前模型');
-  const first=await readCurrentModel(), record=first.buildingRecord;
-  if(!record)throw new Error('请先保存并选择项目模型');
-  const digest=await hashJSON(record.project);
-  if(await hashJSON(state.workspace.project)!==digest)throw new Error('请先重新绑定当前模型，再核对房间');
-  const latest=await readCurrentModel();
-  if(!controller.canReplace(ticket)||first.projectId!==latest.projectId||record.id!==latest.buildingRecord?.id||
-     record.revision!==latest.buildingRecord?.revision||record.sha256!==latest.buildingRecord?.sha256)throw new Error('选择或模型已变化，请重新核对');
-  const matches=state.workspace.tasks.filter(task=>task.toolId==='interiors.finishes'&&task.input.horizontalFinish&&task.spaceIds.includes(spaceId));
-  if(matches.length>1)throw new Error('此房间有多个完成面任务，请在任务列表核对');
-  const existing=matches[0];
-  const taskId=existing?.id??nextTaskId(state.workspace.tasks);
-  if(!existing||existing.input.horizontalFinish.expectedProjectSHA256!==digest||existing.projectKey!==buildingProjectKey(record.project)){
-   controller.edit(w=>{
-    if(existing){
-     const task=w.tasks.find(entry=>entry.id===taskId);
-     task.input.horizontalFinish.expectedProjectSHA256=digest;
-     task.input.horizontalFinish.expectedRevision=record.project.revision;
-     task.projectKey=buildingProjectKey(record.project);task.basis.status='provisional';
-    }else{
-     const task=engine.createProductionTask('interiors.finishes',{taskId,project:w.project});
-     task.title=room.name+' · 楼地面与吊顶';task.spaceIds=[spaceId];task.input=emptyHorizontalFinishInput(w.project,digest,spaceId);
-     w.tasks.push(task);
-    }
-   });
-  }
-  renderTasks();
-  const article=$('production-tasks').querySelector('[data-task="'+CSS.escape(taskId)+'"]');
-  article.querySelector('details').open=true;
-  article.querySelector('[data-task-field="input"]').closest('details').open=true;
-  article.scrollIntoView({block:'nearest'});
-  notice('已打开房间完成面任务。请核对当前版的扣减、标高和价格来源后重算。');
+  if(projectExportPending||saveOperation)throw new Error('请先完成当前保存或交付。');
+  const result=await prepareCurrentHorizontalFinishTask(controller,{spaceId,readCurrent:readCurrentModel,confirmReset:async diff=>{
+   if(!globalThis.confirm('房间 '+diff.spaceId+' 的模型版本已变化。将先保存旧任务条件，再清空本任务的标高、扣减、净高目标和量价条件以便重新确认；其他任务保留。继续？'))return false;
+   await saveProjectInput();return true;
+  }});
+  if(result.discarded){notice('取消变更，原工作保留。');return;}
+  renderAll();const article=$('production-tasks').querySelector('[data-task="'+CSS.escape(result.taskId)+'"]');
+  article.querySelector('details').open=true;article.querySelector('[data-task-field="input"]').closest('details').open=true;article.scrollIntoView({block:'nearest'});
+  notice(result.reset?'已保留旧版输入，当前任务待补新版条件；填写来源后重算。':'已打开房间完成面任务。请核对当前版的扣减、标高和价格来源后重算。');
  }
  function nextTaskId(tasks){
   const ids=new Set(tasks.map(task=>task.id));let n=1;
