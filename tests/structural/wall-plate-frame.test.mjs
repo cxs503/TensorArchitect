@@ -2412,6 +2412,37 @@ test('BIM RC reference replays simultaneous combinations, independently integrat
  console.log('BIM RC reference evidence',JSON.stringify({memberCount:r.replay.members.length,actionCount:r.replay.members.flatMap(m=>m.actions).length,maxIndependent,missing:r.coverage.filter(v=>v.status!=='discrete-equilibrium-witnesses').length,after:after.report.replay.unproven.length}));
 });
 
+
+// Verify the actual whole-building solve still serves all unaffected member checks.
+async function assertBimRcLocalFailureIsolation(request,checkHoops=false){
+ const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
+ const inventory=request.combinationReport.combinations.results[0].request.model.frame.members,section=request.members[0].section;
+ const full={...request,members:inventory.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}))};
+ const baseline=await buildBimCombinationRcReference(full),all=baseline.report.replay.members;
+ assert.equal(all.length,inventory.length);assert.equal(all.flatMap(m=>m.actions).length,2*inventory.length*request.combinationReport.combinations.results.length);
+ const bad=structuredClone(full);bad.members[0].section.widthMm+=20;bad.members[1].section.concrete.strengthMPa=0;
+ const saved=structuredClone(bad),actual=await buildBimCombinationRcReference(bad),r=actual.report;
+ assert.deepEqual(bad,saved);assert.equal(r.status,'partial-reference');assert.equal(r.replay.members.length,all.length-2);assert.deepEqual(r.replay.members,all.slice(2));
+ const blocked=r.coverage.filter(v=>v.status==='blocked-invalid-section-mapping');assert.equal(blocked.length,2);assert.ok(blocked.every(v=>v.actionCount===0&&v.reason));
+ assert.match(blocked.find(v=>v.memberId===bad.members[0].memberId).reason,/gross rectangular geometry/);assert.match(blocked.find(v=>v.memberId===bad.members[1].memberId).reason,/fc/);
+ assert.ok(r.replay.blockedMembers.every(v=>!r.replay.members.some(m=>m.memberId===v.memberId)));assert.equal(actual.files['rc-end-actions.csv'].trimEnd().split('\r\n').length,1+all.slice(2).flatMap(m=>m.actions).length);assert.ok(actual.files['rc-member-coverage.csv'].includes('blocked-invalid-section-mapping'));assert.equal(r.quantityRelease,false);
+ const wrong=structuredClone(bad);wrong.members[1].objectId='wrong-object';await assert.rejects(()=>buildBimCombinationRcReference(wrong),/mapping differs/);
+ const stale=structuredClone(bad);stale.project.revision++;await assert.rejects(()=>buildBimCombinationRcReference(stale),/Stale/);
+ const only=await buildBimCombinationRcReference({...bad,members:bad.members.slice(0,2)});assert.equal(only.report.status,'blocked-section-mappings');assert.equal(only.report.replay.members.length,0);assert.ok(!('rc-end-actions.csv' in only.files));
+ if(checkHoops){
+  const template={geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(all[2].lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))};
+  const hoopMembers=await Promise.all(bad.members.slice(0,3).map(async m=>({...structuredClone(template),memberId:m.memberId,objectId:m.objectId,sectionSHA256:await hashJSON(m.section)})));
+  const hoopInput={referenceRequest:bad,reference:actual,expectedReferenceSHA256:actual.reportSHA256,hoopMembers},h=await buildBimRcHoopReference(hoopInput);
+  assert.equal(h.report.hoops.members.length,1);assert.equal(h.report.hoops.members[0].memberId,all[2].memberId);assert.equal(h.report.hoops.members[0].status,'conditional-nominal-candidate');assert.ok(h.report.coverage.filter(v=>blocked.some(b=>b.memberId===v.memberId)).every(v=>v.status==='blocked-invalid-section-mapping'&&v.nominalRingCount===null&&v.nominalHoopMassKg===null));
+  const blockedOnly=await buildBimRcHoopReference({...hoopInput,hoopMembers:hoopMembers.slice(0,2)});assert.equal(blockedOnly.report.hoops,null);assert.ok(!('hoop-candidates.csv' in blockedOnly.files));
+ }
+ console.log('BIM RC local failure isolation evidence',JSON.stringify({frameMembers:inventory.length,baselineActions:all.flatMap(m=>m.actions).length,remainingMembers:r.replay.members.length,remainingActions:r.replay.members.flatMap(m=>m.actions).length,baselineUnproven:baseline.report.replay.unproven.length,remainingUnproven:r.replay.unproven.length,blocked:blocked.map(v=>({id:v.memberId,reason:v.reason})),allBlocked:only.report.status,hoopChecked:checkHoops}));
+}
+test('BIM RC reference isolates local invalid mappings in all frame members of footing building',async()=>{
+ const {request}=await bimRcReferenceInput(await boundWallsFixture());await assertBimRcLocalFailureIsolation(request,true);
+});
+
 test('BIM hoop reference replays explicit subsets, independent nominal mass and stale source isolation',async()=>{
  const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
@@ -2547,7 +2578,8 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
   const assignments=reference.report.replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,bars:section.patches.map(b=>({id:b.id,xMm:b.xMm,yMm:b.yMm,diameterMm:Math.sqrt(4*b.widthMm*b.depthMm/Math.PI)})),geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:32,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:1}));
   return {request:{hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments},combination};
  };
- const {request,combination}=await make(project),pkg=await buildBimRcCageReference(request),selected=pkg.report.coverage.filter(v=>v.status==='nominal-cage-reference');
+ const {request,combination}=await make(project);await assertBimRcLocalFailureIsolation(request.hoopRequest.referenceRequest);
+ const pkg=await buildBimRcCageReference(request),selected=pkg.report.coverage.filter(v=>v.status==='nominal-cage-reference');
  assert.equal(selected.length,2,JSON.stringify(pkg.report.coverage));assert.equal(pkg.report.coverage.length,32);assert.equal(selected.find(v=>v.memberId==='C0-0-1').hostSection.orientation,'swapped');assert.equal(selected.find(v=>v.memberId==='BX1-0-2').hostSection.orientation,'aligned');
  // Independent Cartesian bar-centerline check against declared building origin and explicit member axes.
  const origin=[project.buildings[0].x*1000,project.buildings[0].y*1000,0];

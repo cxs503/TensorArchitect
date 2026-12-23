@@ -1,6 +1,7 @@
 /** Fresh coupled combinations -> simultaneous discrete RC section demands. SI frame forces. */
 import {solveMultiSurfaceLoadCombinations} from '../structural/multi-surface-load-combinations.js';
 import {solveRcBiaxialDemand} from './rc-biaxial-demand.js';
+import {evaluateRcBiaxialStrain} from './rc-biaxial-strain.js';
 import {checkJSON,plain,rows,unique,id,text,choice,finite,hashJSON,csv} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const axes=['+y','-y','+z','-z'];
@@ -18,7 +19,7 @@ function stations(e,L){
  return [{station:'end-i',xM:0,frameActionsSI:i},{station:'end-j',xM:L,frameActionsSI:j}];
 }
 export async function replayRcMultiSurfaceFrame(raw){
- checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','combinationRequest','expectedCombinationInputSHA256','expectedCombinationResultSHA256','members'],'multi-surface RC replay');
+ checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','combinationRequest','expectedCombinationInputSHA256','expectedCombinationResultSHA256','members','invalidSectionPolicy'],'multi-surface RC replay');
  if(p.format!=='tensorarchitect-rc-multi-surface-frame-replay'||p.schemaVersion!==1)fail('Unsupported replay format');
  const inputDigest=digest(p.expectedCombinationInputSHA256,'combination input'),resultDigest=digest(p.expectedCombinationResultSHA256,'combination result');
  if(await hashJSON(p.combinationRequest)!==inputDigest)fail('Stale combination input');
@@ -27,16 +28,31 @@ export async function replayRcMultiSurfaceFrame(raw){
  const f=r.results[0].request.model.frame,members=rows(p.members,'selected members',256);
  if(!members.length)fail('Explicit section mappings required');unique(members.map(m=>id(m.memberId)),'member mapping IDs');
  if(2*members.length*r.results.length>512)fail('Discrete station budget exceeded');
- const output=[];
+ const isolate=Object.hasOwn(p,'invalidSectionPolicy');
+ if(isolate&&p.invalidSectionPolicy!=='isolate-explicit-section')fail('Unsupported invalid section policy');
+ const output=[],blockedMembers=[];
  for(const m of members){
   plain(m,['memberId','objectId','sectionId','materialId','sectionAxes','basis','section'],'section mapping');
-  const member=f.members.find(v=>v.id===id(m.memberId)),basis=text(m.basis,'section mapping basis',4000);
+  const member=f.members.find(v=>v.id===id(m.memberId));
   if(!member||member.objectId!==id(m.objectId)||member.sectionId!==id(m.sectionId)||member.materialId!==id(m.materialId))fail('Member/object/section/material identity mismatch');
-  const sec=f.sections.find(v=>v.id===member.sectionId),map=plain(m.sectionAxes,['x','y'],'section axes'),x=choice(map.x,axes,'x axis'),y=choice(map.y,axes,'y axis');
-  if(x[1]===y[1])fail('Orthogonal signed transverse axes required');
-  const b=finite(m.section.widthMm,'section width',50,10000)/1000,h=finite(m.section.depthMm,'section depth',50,10000)/1000;
-  const ix=b*h**3/12,iy=h*b**3/12;
-  if(!sec||!near(sec.A,b*h)||!near(sec.Iy,x[1]==='y'?ix:iy)||!near(sec.Iz,x[1]==='z'?ix:iy))fail('Explicit gross rectangular geometry does not match analysis section');
+  const sec=f.sections.find(v=>v.id===member.sectionId);
+  if(!sec)fail('Analysis section missing');
+  let basis,x,y;
+  // Only the explicit member-local mapping preflight can be isolated. Identity,
+  // fresh global replay and actual numerical demand errors still fail closed.
+  try{
+   basis=text(m.basis,'section mapping basis',4000);
+   const map=plain(m.sectionAxes,['x','y'],'section axes');x=choice(map.x,axes,'x axis');y=choice(map.y,axes,'y axis');
+   if(x[1]===y[1])fail('Orthogonal signed transverse axes required');
+   plain(m.section,['widthMm','depthMm','patches','concrete','steel','source'],'section');
+   const b=finite(m.section.widthMm,'section width',50,10000)/1000,h=finite(m.section.depthMm,'section depth',50,10000)/1000;
+   const ix=b*h**3/12,iy=h*b**3/12;
+   if(!near(sec.A,b*h)||!near(sec.Iy,x[1]==='y'?ix:iy)||!near(sec.Iz,x[1]==='z'?ix:iy))fail('Explicit gross rectangular geometry does not match analysis section');
+   if(isolate)evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:m.section,strain:{center:0,gradientXPerMm:0,gradientYPerMm:0,source:'Explicit section input preflight'}});
+  }catch(e){
+   if(!isolate||!(e instanceof TypeError||e instanceof RangeError))throw e;
+   blockedMembers.push({memberId:member.id,objectId:member.objectId,status:'blocked-invalid-section-mapping',reason:e.message});continue;
+  }
   const a=f.nodes.find(v=>v.id===member.from),z=f.nodes.find(v=>v.id===member.to),L=Math.hypot(...a.position.map((v,i)=>z.position[i]-v));
   if(!(L>0))fail('Invalid member length');
   const sectionSHA256=await hashJSON(m.section),actions=[];
@@ -53,7 +69,7 @@ export async function replayRcMultiSurfaceFrame(raw){
  }
  const omittedMemberIds=f.members.filter(v=>!output.some(m=>m.memberId===v.id)).map(v=>v.id);
  const unproven=output.flatMap(m=>m.actions.filter(a=>!a.sectionalCheck.converged).map(a=>({memberId:m.memberId,caseId:a.caseId,station:a.station})));
- return {format:'tensorarchitect-rc-multi-surface-frame-replay-result',schemaVersion:1,status:unproven.length?'section-equilibrium-not-demonstrated':'discrete-equilibrium-witnesses',inputSHA256:await hashJSON(p),sourceRevision:r.sourceRevision,sourceModelSHA256:r.sourceModelSHA256,combinationInputSHA256:inputDigest,combinationResultSHA256:resultDigest,selectedCaseIds:r.results.map(c=>c.id),omittedMemberIds,members:output,unproven,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,fullLengthVerified:false,limitations:['Fresh coupled static nodal-only combinations; no componentwise envelope synthesis. Both end stations, constant N/V/T and linearly varying M; continuous resistance not established.','Gross rectangular geometry checked against elastic analysis A/Iy/Iz; explicit section-axis, material and centroid mapping still requires engineering review. No stiffness/steel/self-weight feedback.','Existing biaxial solver proves discrete equilibrium witnesses only, not capacity. Shear/torsion recorded but not checked. No surface/foundation design, second-order, seismic, anchorage or engineering approval.']};
+ return {format:'tensorarchitect-rc-multi-surface-frame-replay-result',schemaVersion:1,status:blockedMembers.length?(output.length?'partial-section-mappings':'blocked-section-mappings'):unproven.length?'section-equilibrium-not-demonstrated':'discrete-equilibrium-witnesses',...(isolate?{blockedMembers}:{}),inputSHA256:await hashJSON(p),sourceRevision:r.sourceRevision,sourceModelSHA256:r.sourceModelSHA256,combinationInputSHA256:inputDigest,combinationResultSHA256:resultDigest,selectedCaseIds:r.results.map(c=>c.id),omittedMemberIds,members:output,unproven,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,fullLengthVerified:false,limitations:['Fresh coupled static nodal-only combinations; no componentwise envelope synthesis. Both end stations, constant N/V/T and linearly varying M; continuous resistance not established.','Gross rectangular geometry checked against elastic analysis A/Iy/Iz; explicit section-axis, material and centroid mapping still requires engineering review. No stiffness/steel/self-weight feedback.','Existing biaxial solver proves discrete equilibrium witnesses only, not capacity. Shear/torsion recorded but not checked. No surface/foundation design, second-order, seismic, anchorage or engineering approval.']};
 }
 export function rcMultiSurfaceActionsCSV(r){
  return csv([['sourceRevision','sourceModelSHA256','combinationResultSHA256','memberId','objectId','sectionId','materialId','sectionSHA256','caseId','caseModelSHA256','station','xM','N_N','Vy_N','Vz_N','T_Nm','My_Nm','Mz_Nm','RcN_kN','RcMx_kNm','RcMy_kNm','equilibriumWitness','maxScaledResidual'],...r.members.flatMap(m=>m.actions.map(a=>[r.sourceRevision,r.sourceModelSHA256,r.combinationResultSHA256,m.memberId,m.objectId,m.sectionId,m.materialId,m.sectionSHA256,a.caseId,a.caseModelSHA256,a.station,a.xM,...['N','Vy','Vz','T','My','Mz'].map(k=>a.frameActionsSI[k]),a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm,a.sectionalCheck.converged,a.sectionalCheck.maxScaledResidual]))]);
