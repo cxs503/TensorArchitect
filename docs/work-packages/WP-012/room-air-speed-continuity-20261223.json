@@ -1,0 +1,74 @@
+{
+  "schema": "tensorarchitect.engineering-evidence/1",
+  "workPackage": "WP-012",
+  "base": "46d717a74fe048c63825fb51e5b6f04c3d3cc4e2",
+  "sourceArtifact": {
+    "id": 17612117062,
+    "sha256": "914df714b4e44b5b1f6f94f91cb12a89bbdf9bd692df6a9bfc6b0881b99117ca",
+    "publishChecksums": "10/10 matched",
+    "baseBlobs": "4/4 matched"
+  },
+  "runtime": "Node 22.16.0",
+  "scope": "Public synthetic two- and four-floor fixtures of the same generator; no private data.",
+  "before": {
+    "command": "node --test --test-name-pattern='speed continuity' tests/hvac/room-condition-air-handoff.test.mjs",
+    "passed": 0,
+    "failed": 2,
+    "error": "air task differs from verified room/fan service; actual blocked-air-input, expected calculated"
+  },
+  "after": {
+    "command": "node --test --test-name-pattern='speed continuity|same four-floor duty|pressure revision|four floors, same service' tests/hvac/room-condition-air-handoff.test.mjs",
+    "passed": 5,
+    "failed": 0,
+    "durationMs": 17460.585775,
+    "planning": [
+      "npm run plan:check passed (no PR scope check)",
+      "npm run plan:render -- --check passed"
+    ]
+  },
+  "reference": "At constant density and quadratic resistance, flow scales by speed ratio and return pressure by ratio squared; independent moisture and enthalpy balance; relative tolerance 1e-8 with absolute floor 1e-8.",
+  "cases": [
+    {
+      "floors": 2,
+      "ratio": 0.9,
+      "baselineDryAirKgS": 3.9507841970119073,
+      "revisedDryAirKgS": 3.5557057773107177,
+      "baselineCriticalPa": 10.856610786985168,
+      "revisedCriticalPa": 8.793854737457986,
+      "condensateKgS": 0.022746079166741418,
+      "coolingW": 128586.59225680528,
+      "paths": 22
+    },
+    {
+      "floors": 4,
+      "ratio": 0.9,
+      "baselineDryAirKgS": 4.516735312396663,
+      "revisedDryAirKgS": 4.065061781156999,
+      "baselineCriticalPa": 15.434371936155586,
+      "revisedCriticalPa": 12.501841268286041,
+      "condensateKgS": 0.026004462371975387,
+      "coolingW": 147006.66323064003,
+      "paths": 44
+    }
+  ],
+  "negativeTests": [
+    "old whole receipt rejected",
+    "old return input hash blocks changed condition only",
+    "missing speed source blocks changed condition only",
+    "independent condition digest unchanged"
+  ],
+  "outputs": [
+    "Existing version-bound return path/duct/summary CSV; no new UI."
+  ],
+  "limitations": [
+    "Fixed-speed affinity scaling, not automatic controls or manufacturer speed-specific curve.",
+    "Prescribed return flow, not coupled four-path pressure equilibrium.",
+    "Two sizes of same fixture generator; no full local CI, no actual building, no construction approval or deployment."
+  ],
+  "testedBlobs": {
+    "dist/core/hvac/room-condition-fan-handoff.js": "648554c4ade60a86559f4f05a73f1f7a99112542",
+    "dist/core/hvac/room-condition-air-handoff.js": "f0c6c97c12b1ce142de1f2ebf69ef7bdc21e22c1",
+    "dist/core/hvac/room-condition-return-pressure.js": "c2d3e150665f5ee71fa103ce7305af6f9c4c75f2",
+    "tests/hvac/room-condition-air-handoff.test.mjs": "91234b0af19fd843091d05e71cce82dc63318a39"
+  }
+}
