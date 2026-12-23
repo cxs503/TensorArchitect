@@ -1,0 +1,86 @@
+{
+  "workPackage": "WP-012",
+  "base": "2d01d5c1768b7c83ad017980a4fb68f4479326e1",
+  "archive": {
+    "run": 51251683167,
+    "artifact": 17630445127,
+    "sha256": "6e83bc012535d007dfde92bf32931b81b05d6c2dc4eb47fe6cb5d272869792fa",
+    "basis": "main c12e590; target handoff, geometry helper and connector solver match fixed-base blobs; remaining dependency tree not individually checked against latest main"
+  },
+  "blobs": {
+    "source": "9baf502fb7daf50cd6bf5fb9dcd5ea5df0c6c35f",
+    "test": "d7158bf39c0de2edebc291ec588bbca66f4fa5dd",
+    "specialistImport": "26c3527faa4b31a595a6a57551a7d5dc443822a6"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/connector-schedule.test.mjs",
+    "before": {
+      "passed": 0,
+      "failed": 2,
+      "error": "Cannot read properties of undefined (reading 'csv')",
+      "note": "same assertions in archive-local fixture with import paths adapted"
+    },
+    "after": {
+      "passed": 2,
+      "failed": 0
+    },
+    "cases": [
+      {
+        "floors": 2,
+        "rooms": 22,
+        "connectorSection": "circle",
+        "components": 58,
+        "devices": 51,
+        "ducts": 9,
+        "grossOuterLateralAreaM2": 15.42477796076938,
+        "flowM3S": 0.6348449341650343,
+        "revisedFlowM3S": 0.5760235949809279,
+        "blocked": "blocked-room-coverage"
+      },
+      {
+        "floors": 4,
+        "rooms": 44,
+        "connectorSection": "rectangle",
+        "components": 106,
+        "devices": 95,
+        "ducts": 13,
+        "grossOuterLateralAreaM2": 24,
+        "flowM3S": 0.8841533795289452,
+        "revisedFlowM3S": 0.7323016576845763,
+        "blocked": "blocked-room-coverage"
+      }
+    ],
+    "checks": [
+      "independent per-row straight length, hollow inner area and gross outside lateral area",
+      "unique component/device identity",
+      "fan shaft power and coil cooling duty from solved operating point",
+      "no rows for blocked condition",
+      "local K +10 changes flow; unchanged quantities; old receipt rejected",
+      "explicit unselected devices and no construction approval"
+    ]
+  },
+  "interface": {
+    "entry": "buildRoomConditionConnectorSchedules(raw,receipt)",
+    "inputs": "existing verified batchInput/batchReceipt/connectorConditions plus matching receipt; pressure Pa, flows m3/s and kg/s dry air, capacities W, coordinates m, geometric areas m2, dimensionless local K",
+    "newTables": [
+      "components",
+      "ductGeometry",
+      "devices"
+    ],
+    "sharedRegistration": "existing specialist import; integration to verify root reachability and receiving consumers"
+  },
+  "limitations": [
+    "No full latest-tree local checkout or plan check; exact PR CI required",
+    "Same synthetic generator, different scales and sections; no manufacturer selection, fitting/junction/insulation quantities, pricing, drawing or BIM writeback",
+    "No real project, sign-off, deployment or specialist merge",
+    "Historical missing source packages not recovered"
+  ],
+  "priorCI": {
+    "premergeRun": 51251664228,
+    "platformPlan": "failure",
+    "verify": "skipped",
+    "mergedMainRun": 51251683167,
+    "conclusion": "all returned jobs success"
+  }
+}

@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {buildRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+const S='public synthetic independent engineering schedule reference';
+async function fixture(floorCount){
+ const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
+ const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
+ const pressurePa=101325,state=(temperatureC,relativeHumidity)=>({temperatureC,relativeHumidity,source:S}),supply=state(15,.6),returnAir=state(26,.55),outdoor=state(34,.65);
+ const moist=a=>psychrometricState({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}}),sa=moist(supply),vs=sa.specificVolumeM3PerKgDryAir,vr=moist(returnAir).specificVolumeM3PerKgDryAir,vo=moist(outdoor).specificVolumeM3PerKgDryAir;
+ const coeff=new Map(),paths=[],reference=[],l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),origin=[b.x,b.y,l.elevation];
+ const add=(id,category,k,v,geometry)=>{p.bim.elements.push({id,name:id,category,levelId:l.id,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:geometry??(category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0})});coeff.set(id,{k,v});return id;};
+ const roles=['cr','exhaust','recirc','outside','mixer','coil','fan'],ks=[3,21,16,15,0,4,0],vols=[vr,vr,vr,vo,.85,.85,vs];
+ roles.forEach((id,i)=>add(id,'equipment',ks[i],vols[i],{kind:'box',x:2*i,y:0,z:0,width:1,depth:1,height:1,rotation:0}));add('cs','duct',2,vs);
+ for(let j=1;j<floorCount;j++){add('S-riser-'+j,'duct',.5+j*.2,vs);add('R-riser-'+j,'duct',.6+j*.15,vr);}
+ for(const [f,l] of p.levels.entries())for(const r of p.spaces.filter(r=>r.levelId===l.id)){const i=paths.length;paths.push({spaceId:r.id,supply:Array.from({length:f},(_,k)=>'S-riser-'+(k+1)),return:Array.from({length:floorCount-1-f},(_,k)=>'R-riser-'+(k+1)).reverse()});reference.push(.04+.0003*i);}
+ const flows=new Map();for(const [i,r] of paths.entries())for(const id of [...r.supply,...r.return])flows.set(id,(flows.get(id)??0)+reference[i]);
+ for(const [i,r] of paths.entries()){const loss=[...r.supply,...r.return].reduce((s,k)=>s+coeff.get(k).k*flows.get(k)**2,0),terminal=(80-loss)/reference[i]**2;r.supply.push(add('S-terminal-'+i,'equipment',terminal*.55,vs));r.return.unshift(add('R-terminal-'+i,'equipment',terminal*.45,vr));}
+ const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
+ for(const [j,[id,u,v]] of pairs.entries()){const center=j===3?.7:.1*(j+1),a=[2*roles.indexOf(u)+1,center,.5],z=[2*roles.indexOf(v),center,.5],objectId='ahu-connector-'+j;add(objectId,'duct',0,vs,{kind:'segment',start:a,end:z,...(floorCount===2?{section:'circle',diameter:.3}:{section:'rectangle',width:.3,height:.2}),wallThickness:.01});connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});}
+ const project=normalizeBuildingProject(p),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ for(const c of connections){const d=c.ducts[0],object=by.get(d.objectId),level=project.levels.find(v=>v.id===object.levelId),building=project.buildings.find(v=>v.id===level.buildingId),system=project.bim.systems.find(v=>v.id===object.systemId);d.objectContextSHA256=await hashJSON({object,level,building,system});}
+ const component=async objectId=>{const {k,v}=coeff.get(objectId);return {objectId,objectSHA256:await hashJSON(by.get(objectId)),lossK:k/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:S};};
+ const group=ids=>Promise.all(ids.map(component)),m=reference.reduce((s,x)=>s+x,0),q=m*vs,P=80+(2+3+4+5.76)*m*m;
+ const rooms=await Promise.all(paths.map(async r=>({...r,supply:await group(r.supply),return:await group(r.return),minimumSupplyM3S:.01,maximumSupplyM3S:1,minimumOutdoorDryAirKgS:.001,source:S})));
+ const loopInput={sharedTree:true,project,expectedProjectSHA256:await hashJSON(project),topologySource:S,fan:{objectId:'fan',objectSHA256:await hashJSON(by.get('fan')),specificVolumeM3PerKgDryAir:vs,humidityRatio:sa.humidityRatio,densityKgM3:(1+sa.humidityRatio)/vs,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:P+q,totalEfficiency:.5},{flowM3S:10,totalPressurePa:P+q-10,totalEfficiency:.5}]},commonSupply:await group(['cs']),commonReturn:await group(['cr']),internal:await group(['coil']),recirculation:await group(['recirc']),outdoor:await group(['outside']),exhaust:await group(['exhaust']),rooms};
+ const interfaceInput={loopInput,mixerObjectId:'mixer',connections},ductConditions=connections.flatMap(c=>c.ducts.map(d=>({objectId:d.objectId,objectContextSHA256:d.objectContextSHA256,darcyFactor:.02,localK:.1,minimumFlowM3S:0,maximumFlowM3S:10,maximumVelocityMS:100,source:S}))),request={interfaceInput,interfaceInputSHA256:await hashJSON(interfaceInput),ductConditions,pressurePa,pressureSource:S,supply,returnAir,outdoor,coil:{objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e7,maximumReheatW:1e7,maximumCondensateKgS:10,source:S}};
+ const roomInput=rooms.map(x=>({spaceId:x.spaceId,terminalId:x.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
+ const good={conditionId:'base',conditionSource:S,supply:{temperatureC:15,relativeHumidity:.6,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},rooms:roomInput},missing=structuredClone(good);missing.conditionId='missing';delete missing.rooms[0].boundaries;
+ const batchInput={project,expectedProjectSHA256:loopInput.expectedProjectSHA256,conditions:[good,missing]},batchReceipt=await buildRoomConditionBatch(batchInput);
+ return {batchInput,batchReceipt,connectorConditions:[{conditionId:'base',request}]};
+}
+const parse=t=>{const [header,...body]=t.csv.trim().replace(/^\ufeff/,'').split('\r\n').map(line=>line.slice(1,-1).split('\",\"'));return body.map(a=>Object.fromEntries(header.map((k,i)=>[k,a[i]])));};
+const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),a+' != '+b);
+for(const floors of [2,4])test('verified connector schedule '+floors+' floors',async()=>{
+ const input=await fixture(floors),receipt=await buildRoomConditionConnectorHandoff(input),r=receipt.conditions[0].delivery?.results;
+ assert.ok(r?.conserved,JSON.stringify(receipt.conditions.map(c=>c.reason)));assert.ok(r.thermalDuty?.capacityPassed);
+ const out=await buildRoomConditionConnectorSchedules(input,receipt),q=parse(out.tables.ductGeometry),d=parse(out.tables.devices),c=parse(out.tables.components),project=input.batchInput.project;
+ assert.equal(out.tables.summary.rowCount,2);assert.equal(c.length,r.components.length);assert.equal(new Set(c.map(x=>x.objectId)).size,c.length);assert.equal(new Set(d.map(x=>x.objectId)).size,d.length);assert.ok([...q,...d,...c].every(x=>x.conditionId==='base'&&x.projectSHA256===receipt.association.projectSHA256));
+ for(const row of q){const g=project.bim.elements.find(e=>e.id===row.objectId).geometry,L=Math.hypot(...g.end.map((v,i)=>v-g.start[i]));near(+row.lengthM,L);near(+row.grossOuterLateralAreaM2,L*(g.section==='circle'?Math.PI*g.diameter:2*(g.width+g.height)));near(+row.innerAreaM2,g.section==='circle'?Math.PI*(g.diameter-2*g.wallThickness)**2/4:(g.width-2*g.wallThickness)*(g.height-2*g.wallThickness));}
+ near(+d.find(x=>x.role==='fan').shaftPowerW,r.fan.operatingPoint.shaftPowerW);near(+d.find(x=>x.role==='coil').coolingW,r.thermalDuty.thermal.coolingW);assert.ok(d.every(x=>x.selectionStatus==='unselected'));assert.equal(out.readyForConstruction,false);
+ const changed=structuredClone(input);changed.connectorConditions[0].request.ductConditions[0].localK+=10;await assert.rejects(()=>buildRoomConditionConnectorSchedules(changed,receipt),/stale or altered/);const revised=await buildRoomConditionConnectorHandoff(changed),out2=await buildRoomConditionConnectorSchedules(changed,revised);assert.notEqual(revised.conditions[0].actualFlowM3S,receipt.conditions[0].actualFlowM3S);assert.deepEqual(parse(out2.tables.ductGeometry).map(x=>[x.objectId,x.lengthM,x.innerAreaM2,x.grossOuterLateralAreaM2]),q.map(x=>[x.objectId,x.lengthM,x.innerAreaM2,x.grossOuterLateralAreaM2]));
+ console.log(JSON.stringify({floors,rooms:r.roomRows.length,components:c.length,devices:d.length,ducts:q.length,areaM2:q.reduce((s,x)=>s+Number(x.grossOuterLateralAreaM2),0),flow:receipt.conditions[0].actualFlowM3S,revisedFlow:revised.conditions[0].actualFlowM3S,blocked:receipt.conditions[1].status}));
+});

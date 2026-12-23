@@ -597,3 +597,5 @@ test('duct clearance blocks unconfirmed insulation while retaining bare diagnost
   console.log('insulation evidence isolation',JSON.stringify({floorCount,rooms:portInput.interfaceInput.loopInput.rooms.length,pairs:base.coverage.expectedPairs,missingCompared:base.coverage.bodyCompared,zeroCompared:zero.receipt.coverage.bodyCompared,thickCompared:thick.receipt.coverage.bodyCompared,staleCompared:stale.receipt.coverage.bodyCompared,invalidCompared:invalid.receipt.coverage.bodyCompared,barePotential:base.rows.filter(r=>r.bareBodyStatus==='potential-contact-or-overlap').length,staleScheduleRejected:true}));
  }
 });
+
+import './connector-schedule.test.mjs';
