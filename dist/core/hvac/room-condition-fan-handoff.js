@@ -7,9 +7,9 @@ const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(
 /** Derive one explicitly declared fixed-speed curve from the supplied same-fan baseline.
  * Fan affinity laws: Q scales with N, total pressure with N²; efficiency ordinate is retained.
  * This is not a controller or a substitute for a manufacturer's speed-specific test curve. */
-function prepareConditionFan(record){
+export function prepareConditionFan(record){
  const fanInput=clone(record.fanInput);
- if(record.fanSpeedRatio===null&&record.fanSpeedSource===null)return {fanInput,fanSpeed:{mode:'provided-curve',speedRatio:null,source:null,basis:null}};
+ if(record.fanSpeedRatio==null&&record.fanSpeedSource==null)return {fanInput,fanSpeed:{mode:'provided-curve',speedRatio:null,source:null,basis:null}};
  const ratio=record.fanSpeedRatio;
  if(typeof ratio!=='number'||!Number.isFinite(ratio)||ratio<0.5||ratio>1.5)throw new RangeError('fan speed ratio must be explicitly bounded to 0.5..1.5');
  if(typeof record.fanSpeedSource!=='string'||!record.fanSpeedSource.trim())throw new TypeError('fan speed ratio source is required');
