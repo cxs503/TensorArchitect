@@ -69,3 +69,25 @@ test('connector-inclusive thermal delivery uses the same operating point and sou
  const connectorPressureInput=await input(),x={connectorPressureInput,coil:{...coil,maximumCoolingW:0}},y=await buildAirLoopConnectorThermal(x);assert.equal(y.results.thermalDuty.capacityPassed,false);assert.ok(y.issues.some(a=>a.id==='thermal-duty'));
  await assert.rejects(()=>buildAirLoopConnectorThermal({...x,coil:{...coil,objectId:'fan'}}));await assert.rejects(()=>buildAirLoopConnectorThermal({...x,coil:null}));await assert.rejects(()=>buildAirLoopConnectorThermal({...x,connectorPressureInput:{...connectorPressureInput,interfaceInputSHA256:'stale'}}));
 });
+
+// WP-012: capture the same four-path pressure/coil inputs before asynchronous hashing.
+test('connector pressure and thermal deliveries isolate edits made while calculations are pending',async()=>{
+ const {buildAirLoopConnectorThermal:thermal}=await import('../../dist/core/hvac/air-loop-connector-pressure.js');
+ const coil={objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:S};
+ for(const i of [0,5]){
+  const x=await input(i),original=structuredClone(x),base=await solve(original);
+  const pending=solve(x);x.ductConditions[0].localK+=2;
+  const old=await pending,revised=await solve(x);
+  assert.deepEqual(old,base);assert.equal(old.results.association.inputSHA256,await hashJSON(original));
+  assert.notEqual(revised.results.totalDryAirKgS,base.results.totalDryAirKgS);
+  const t={connectorPressureInput:original,coil:structuredClone(coil)},saved=structuredClone(t),before=await thermal(saved);
+  const inflight=thermal(t);t.coil.maximumCoolingW=0;t.connectorPressureInput.ductConditions[0].localK+=2;
+  const first=await inflight,after=await thermal(t);
+  assert.deepEqual(first,before);assert.equal(first.results.association.inputSHA256,await hashJSON(saved));
+  assert.equal(before.results.thermalDuty.capacityPassed,true);assert.equal(after.results.thermalDuty.capacityPassed,false);
+  assert.deepEqual(after.results.components,revised.results.components);
+  assert.ok(Math.abs(after.results.massResidualKgS)<1e-9);assert.ok(Math.abs(after.results.maxPressureResidualPa)<1e-9);
+  assert.equal(after.readyForConstruction,false);
+  console.log('connector snapshot',JSON.stringify({i,beforeFlow:before.results.totalDryAirKgS,afterFlow:after.results.totalDryAirKgS,beforeCoolingW:before.results.thermalDuty.thermal.coolingW,afterCoolingW:after.results.thermalDuty.thermal.coolingW,massResidual:after.results.massResidualKgS,pressureResidual:after.results.maxPressureResidualPa}));
+ }
+});

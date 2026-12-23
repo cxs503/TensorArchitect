@@ -15,12 +15,12 @@ const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
 export async function buildAirLoopConnectorPressure(raw){return solveConnector(raw,null);}
 /** Same operating point for connector losses and thermal duty, no separate ideal solve for duty. */
 export async function buildAirLoopConnectorThermal(raw){
- checkJSON(raw);exact(raw,['connectorPressureInput','coil'],'connector thermal');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['connectorPressureInput','coil'],'connector thermal');
  if(!raw.coil||typeof raw.coil!=='object'||Array.isArray(raw.coil))throw new TypeError('explicit coil capacity required');
  return solveConnector(raw.connectorPressureInput,raw);
 }
 async function solveConnector(raw,thermalInput){
- checkJSON(raw);exact(raw,['interfaceInput','interfaceInputSHA256','ductConditions'],'connector pressure');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['interfaceInput','interfaceInputSHA256','ductConditions'],'connector pressure');
  const input=raw.interfaceInput;
  if(await hashJSON(input)!==raw.interfaceInputSHA256)throw new RangeError('stale interface input');
  const diagnostic=await buildAirLoopEquipmentInterface(input),geometry=diagnostic.results.equipmentInterfaces;
@@ -83,7 +83,7 @@ async function prepareConnectorLosses(x,geometry,ductConditions,{returnAir,outdo
 /** Current shared-tree six-interface pressure and ideal coil solve.
  * Source-bound geometry and loss conditions, explicit air states. No installation approval. */
 export async function buildSharedTreeConnectorThermal(raw){
- checkJSON(raw);exact(raw,['interfaceInput','interfaceInputSHA256','ductConditions','pressurePa','pressureSource','supply','returnAir','outdoor','coil'],'shared-tree connector thermal');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['interfaceInput','interfaceInputSHA256','ductConditions','pressurePa','pressureSource','supply','returnAir','outdoor','coil'],'shared-tree connector thermal');
  const input=raw.interfaceInput;
  if(await hashJSON(input)!==raw.interfaceInputSHA256)throw new RangeError('stale interface input');
  const diagnostic=await buildSharedTreeEquipmentInterfaces(input),geometry=diagnostic.geometry;

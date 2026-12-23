@@ -359,6 +359,13 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const ductConditions=connections.flatMap(c=>c.ducts.map(d=>({objectId:d.objectId,objectContextSHA256:d.objectContextSHA256,darcyFactor:.02,localK:.1,minimumFlowM3S:0,maximumFlowM3S:10,maximumVelocityMS:100,source:S})));
  const request={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ductConditions,pressurePa,pressureSource:S,supply,returnAir,outdoor,coil:{objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e7,maximumReheatW:1e7,maximumCondensateKgS:10,source:S}};
  const a=await buildSharedTreeConnectorThermal(request),r=a.results,budget=r.connectorPressure;
+ const snapshotInput=structuredClone(request),snapshotPending=buildSharedTreeConnectorThermal(snapshotInput);
+ snapshotInput.ductConditions[0].localK+=10;snapshotInput.coil.maximumCoolingW=0;
+ assert.deepEqual(await snapshotPending,a);
+ const snapshotChanged=await buildSharedTreeConnectorThermal(snapshotInput);
+ assert.notEqual(snapshotChanged.results.outdoorFraction,r.outdoorFraction);assert.equal(snapshotChanged.results.thermalDuty.capacityPassed,false);
+ assert.equal(snapshotChanged.results.association.inputSHA256,await hashJSON(snapshotInput));
+ console.log('shared-tree snapshot',JSON.stringify({rooms:r.roomRows.length,before:r.totalDryAirKgS,after:snapshotChanged.results.totalDryAirKgS,coolingBefore:r.thermalDuty.thermal.coolingW,coolingAfter:snapshotChanged.results.thermalDuty.thermal.coolingW}));
  assert.equal(r.roomRows.length,44);assert.ok(r.conserved);assert.ok(budget.pressureBudgetCalculated);assert.equal(budget.rows.length,6);assert.ok(r.thermalDuty?.balanced);assert.ok(r.thermalDuty?.capacityPassed);assert.equal(a.readyForConstruction,false);
  const near=(x,z)=>assert.ok(Math.abs(x-z)<=1e-8*Math.max(1,Math.abs(z)),x+' != '+z);
  for(const q of budget.rows){const m=['collector-exhaust','outdoor-mixer'].includes(q.interfaceId)?r.outdoorDryAirKgS:['collector-recirc','recirc-mixer'].includes(q.interfaceId)?r.recirculatedDryAirKgS:r.totalDryAirKgS;

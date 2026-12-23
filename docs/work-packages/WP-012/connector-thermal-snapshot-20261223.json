@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-23",
+  "base": "b83c352edd0123845aca39a822a8455c640c1e35",
+  "claim": [
+    7977363705,
+    7977386707
+  ],
+  "method": "Snapshot JSON inputs synchronously before first await in existing connector pressure/thermal/shared-tree interfaces. No change to equations.",
+  "artifact": {
+    "id": 17618611792,
+    "sha256": "0e923ba3452cdfe56c4497d75ddb5e56e5de00459de1ac4c8dfbaa10bd4d3d0a",
+    "note": "Archive-backed Node 22.16.0; not exact full local checkout. Three changed base blobs plus production-data, combined-air-loop test and root registration verified against main."
+  },
+  "before": {
+    "command": "node --test --test-name-pattern='isolate edits' tests/hvac/air-loop-connector-pressure.test.mjs",
+    "passed": 0,
+    "failed": 1,
+    "error": "deepStrictEqual: in-flight changed connector condition affected original result"
+  },
+  "developmentFailure": "Initial shared-tree test addition had duplicate changed variable; renamed before rerun.",
+  "after": [
+    {
+      "command": "node --test tests/hvac/air-loop-connector-pressure.test.mjs",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+      "passed": 28,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "passed": true
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "passed": true
+    }
+  ],
+  "independent": [
+    {
+      "cases": 6,
+      "checks": 102,
+      "maxScaledError": 4.371411977525619e-16
+    },
+    {
+      "cases": 6,
+      "checks": 42,
+      "maxScaledError": 3.463057980091546e-10
+    }
+  ],
+  "units": {
+    "dryAir": "kg/s",
+    "cooling": "W",
+    "massResidual": "kg/s",
+    "pressureResidual": "Pa",
+    "localK": "dimensionless"
+  },
+  "cases": [
+    {
+      "i": 0,
+      "beforeFlow": 0.04621755339386949,
+      "afterFlow": 0.0437685679352714,
+      "beforeCoolingW": 2163.7069039085736,
+      "afterCoolingW": 1975.6608237370433,
+      "massResidual": 6.938893903907228e-18,
+      "pressureResidual": 3.885780586188048e-16
+    },
+    {
+      "i": 5,
+      "beforeFlow": 0.044433708807324376,
+      "afterFlow": 0.04230656195907874,
+      "beforeCoolingW": 2070.2005989575496,
+      "afterCoolingW": 1906.0710895672619,
+      "massResidual": 6.938893903907228e-18,
+      "pressureResidual": 1.222980050563649e-16
+    },
+    {
+      "rooms": 44,
+      "before": 1.072128597001013,
+      "after": 0.8879924918677252,
+      "coolingBefore": 54555.49126112949,
+      "coolingAfter": 35297.15827955608
+    }
+  ],
+  "verified": "Original in-flight result remains identical; revised input gets new digest and insufficient coil capacity; existing missing/stale inputs rejected. Existing suite registered at root. Two-room and shared-tree 44-room public synthetic fixtures only.",
+  "limits": "Fixed-state passive quadratic single-fan topology; ideal thermal demand not actual delivered cooling when capacity fails. No full local CI, workbench UI, installed equipment, real project, approval or deployment."
+}
