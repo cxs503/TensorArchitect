@@ -1,6 +1,6 @@
 /** WP-012: extend the verified room/fan handoff with the existing return/coil task. */
 import {checkJSON,plain,id,rows,hashJSON} from '../production-data.js';
-import {buildRoomConditionFanHandoff} from './room-condition-fan-handoff.js';
+import {buildRoomConditionFanHandoff,prepareConditionFan} from './room-condition-fan-handoff.js';
 import {ROOM_AIR_SYSTEM_TOOL,runRoomAirSystemProductionTool} from '../project-tasks/room-air-system-production.js';
 const fields=['returnRoute','outdoor','outdoorFraction','outdoorFractionSource','roomOutdoorLimits','minimumCoilTemperatureC','minimumCoilTemperatureSource','capacityCandidates'];
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
@@ -19,7 +19,7 @@ export async function buildRoomConditionAirHandoff(raw){
   if(extra==null){conditions.push({...base,status:'blocked-air-input',reason:'Explicit return and outdoor/coil input missing'});continue;}
   try{
    exact(extra,fields,'air extension');
-   const f=x.fanConditions.find(v=>v.conditionId===c.conditionId).fanInput;
+   const {fanInput:f}=prepareConditionFan(x.fanConditions.find(v=>v.conditionId===c.conditionId));
    const room=x.batchReceipt.conditions.find(v=>v.conditionId===c.conditionId).completeRoomServiceFields;
    const input={...f,...room,...extra},airInputSHA256=await hashJSON(input);
    const airDelivery=await runRoomAirSystemProductionTool(ROOM_AIR_SYSTEM_TOOL,input),r=airDelivery.results;
