@@ -255,3 +255,5 @@ test('room coordination does not promote missing source dimensions to editor def
  request.expectedWorkspaceSHA256=await hashJSON(normalizeDesignProduction(w));
  await assert.rejects(createProductionDelivery(w,{roomCoordination:request}),/missing source dimensions/);
 });
+
+import './project-tasks/cross-service-production.test.mjs';
