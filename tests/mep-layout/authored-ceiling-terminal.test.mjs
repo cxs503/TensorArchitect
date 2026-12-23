@@ -64,3 +64,25 @@ test('world-coordinate drawing changes are reported even when local quantities a
  const noChange=await recheck({previous:current,current:same,expectedPreviousInputsSHA256:await hashJSON(current)});assert.ok(noChange.revision.rooms.every(r=>!r.worldGeometryChanged&&!r.changed));assert.equal(d.engineeringApproved,false);assert.equal(d.readyForConstruction,false);
  console.log(JSON.stringify({worldShiftM:1,affectedRooms:d.rooms.filter(r=>r.worldGeometryChanged).map(r=>r.spaceId),costDelta:d.knownSubtotalDelta,unchangedNextVersion:noChange.revision.rooms.every(r=>!r.changed),dxfReopened:2}));
 });
+
+test('authored terminal receives declared circular pipe checks without rectangular dimensions',async()=>{
+ const original=await build('clear'),before=JSON.stringify(original);
+ const bind=async input=>{input.project.revision++;input.project=normalizeBuildingProject(input.project);const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;for(const pair of input.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=input.project.revision;}};
+ for(const i of [0,1]){
+  const setup=structuredClone(original),terminal=setup.project.bim.elements.find(e=>e.id==='TERMINAL-'+i),g=terminal.geometry,a=g.rotation*Math.PI/180,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],pid='PIPE-TERMINAL-'+i;
+  const p=(x,z)=>[g.x+x*u[0]+g.depth/2*v[0],g.y+x*u[1]+g.depth/2*v[1],z];
+  setup.project.bim.systems.push({id:'TERMINAL-PIPE-SYS',name:'Synthetic plumbing',discipline:'plumbing',description:src});
+  setup.project.bim.elements.push({...structuredClone(terminal),id:pid,name:'Synthetic terminal obstacle',category:'pipe',systemId:'TERMINAL-PIPE-SYS',geometry:{kind:'segment',section:'circle',start:p(-.2,0),end:p(g.width+.2,0),diameter:.1,wallThickness:.005}});
+  setup.routes.push({segmentId:pid,geometrySource:src,wrappingM:.02,wrappingSource:src,requiredClearanceM:.03,clearanceSource:src});
+  let clear=null;
+  for(const [gap,bareExpected,statusExpected] of [[.12,'separated','clear-for-declared-envelope'],[0,'boundary-review','bare-envelope-review'],[-.02,'overlap','bare-envelope-review']]){
+   const input=structuredClone(setup),pipe=input.project.bim.elements.find(e=>e.id===pid).geometry,z=g.z+g.height+.05+gap;
+   pipe.start[2]=pipe.end[2]=z;await bind(input);const snapshot=JSON.stringify(input),res=(await coordinateAuthoredCeilingTerminals(input)).manifest,room=res.levels[i].rooms.find(r=>r.terminal?.equipmentId===terminal.id),ob=room.terminal.obstacles.find(c=>c.segmentId===pid);
+   assert.equal(ob.bare.relation,bareExpected);assert.equal(ob.status,statusExpected);assert.ok(Math.abs(ob.relation.marginM-(gap-.05))<1e-7);
+   assert.equal(room.issues.includes('terminal-pipe-envelope-review:'+pid),gap!==.12);assert.equal(res.levels[1-i].scopeClear,true);assert.ok(Math.abs(res.knownSubtotal-7379.2)<1e-7);assert.equal(res.coordinatedSelectedFinishTotal===null,gap!==.12);assert.equal(JSON.stringify(input),snapshot);
+   if(gap===.12){clear=res;const missing=structuredClone(input);missing.routes=missing.routes.filter(x=>x.segmentId!==pid);const mr=(await coordinateAuthoredCeilingTerminals(missing)).manifest;assert.equal(mr.coordinatedSelectedFinishTotal,null);assert.ok(mr.levels[i].rooms.some(r=>r.issues.includes('uncovered-nonterminal-services')));const stale=structuredClone(input);stale.project.revision++;await assert.rejects(coordinateAuthoredCeilingTerminals(stale),/stale project/);}
+   else assert.deepEqual(res.levels[1-i].rooms,clear.levels[1-i].rooms);
+  }
+ }
+ assert.equal(JSON.stringify(original),before);
+});
