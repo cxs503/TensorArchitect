@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-23",
+  "workPackage": "WP-010",
+  "baseline": "2d01d5c1768b7c83ad017980a4fb68f4479326e1",
+  "scope": "Additional native BIM object translational mass on explicitly identified frame node. No full building verification.",
+  "actualExecution": {
+    "runtime": "V8; exact new helper source and current shared validation functions; UTF-8 adapter only; module import/export adapted",
+    "fixtures": [
+      {
+        "floors": 2,
+        "frameNodes": 3,
+        "entries": 2,
+        "totalKg": 60,
+        "matrixEntriesChecked": 324,
+        "energy": 2383.8,
+        "referenceEnergy": 2383.7999999999997,
+        "absoluteError": 4.547473508864641e-13
+      },
+      {
+        "floors": 3,
+        "frameNodes": 4,
+        "entries": 3,
+        "totalKg": 120,
+        "matrixEntriesChecked": 576,
+        "energy": 5896,
+        "referenceEnergy": 5896,
+        "absoluteError": 0
+      }
+    ],
+    "negativeChecks": 10,
+    "passed": true
+  },
+  "nativeNodeIntegration": {
+    "command": "node --test --test-name-pattern='explicit nodal mass' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "status": "not executed locally; native Git DNS unavailable; exact CI required",
+    "fixtures": "two existing synthetic multistorey grids plus matrix energy/atomic check"
+  },
+  "limitations": [
+    "Two independent mass-matrix sizes, not full building solver execution in this run.",
+    "Only explicitly declared masses; no gravity/load generation, rotary inertia, slab in-plane or wall out-of-plane inertia.",
+    "Full native regression, planning gates, actual project review and integration registration not executed."
+  ]
+}
