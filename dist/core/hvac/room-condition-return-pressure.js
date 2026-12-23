@@ -2,6 +2,7 @@
  * Prescribed flow only, not a coupled four-path pressure equilibrium. */
 import {checkJSON,plain,id,rows,hashJSON,csv} from '../production-data.js';
 import {buildRoomConditionAirHandoff} from './room-condition-air-handoff.js';
+import {prepareConditionFan} from './room-condition-fan-handoff.js';
 import {buildRoomReturnPressure} from './room-return-pressure.js';
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
 export async function buildRoomConditionReturnPressure(raw){
@@ -19,7 +20,7 @@ export async function buildRoomConditionReturnPressure(raw){
   if(extra==null){conditions.push({...base,status:'blocked-pressure-input',reason:'Explicit return pressure conditions missing'});continue;}
   try{
    exact(extra,['returnInputSHA256','ductConditions','terminalConditions','availablePressurePa','pressureSource'],'pressure extension');
-   const a=x.airConditions.find(v=>v.conditionId===c.conditionId).airInput,f=x.fanHandoffInput.fanConditions.find(v=>v.conditionId===c.conditionId).fanInput;
+   const a=x.airConditions.find(v=>v.conditionId===c.conditionId).airInput,{fanInput:f}=prepareConditionFan(x.fanHandoffInput.fanConditions.find(v=>v.conditionId===c.conditionId));
    const room=x.fanHandoffInput.batchReceipt.conditions.find(v=>v.conditionId===c.conditionId).completeRoomServiceFields;
    const returnInput={roomServiceInput:{fanInput:f,...room},...a.returnRoute,outdoorFraction:a.outdoorFraction,fractionSource:a.outdoorFractionSource},r=c.airDelivery.results;
    if(await hashJSON(returnInput)!==r.association.returnInputSHA256||extra.returnInputSHA256!==r.association.returnInputSHA256)throw new RangeError('stale or mismatched return input');
