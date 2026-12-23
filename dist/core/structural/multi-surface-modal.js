@@ -2,13 +2,14 @@
 import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame} from './multi-surface-frame.js';
 import {solvePositiveDefinite} from '../bim-engineering-math.js';
 import {assembleFrameInertia,assembleWallMembraneInertia} from './component-inertia.js';
+import {readAdditionalNodalMass,applyAdditionalNodalMass} from './additional-nodal-mass.js';
 import {assembleMeshPlateDynamics,inverseEigen} from './mesh-plate-modal.js';
 import {checkJSON,plain,rows,id,unique,finite,text,hashJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),mul=(a,v)=>a.map(r=>dot(r,v));
 const norm=v=>Math.hypot(...v);
 export async function assembleMultiSurfaceModalSystem(raw){
- checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','staticRequest','surfaceMass','modeCount','residualMassReview'],'modal request');
+ checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','staticRequest','surfaceMass','modeCount','residualMassReview','additionalNodalMass'],'modal request');
  if(p.format!=='tensorarchitect-multi-surface-modal'||p.schemaVersion!==1)fail('Unsupported modal request');
  const s=await assembleMultiSurfaceFrameSystem(p.staticRequest),preload=await solveMultiSurfaceFrame(p.staticRequest);
  if(preload.footings.some(f=>f.pressurePa.some(x=>!(x>0))))fail('Strict positive footing contact required for tangent modes');
@@ -29,6 +30,14 @@ export async function assembleMultiSurfaceModalSystem(raw){
   if(isPlate)represented[2]+=a.physicalMassKg;else{represented[a.axis]+=a.physicalMassKg;represented[2]+=a.physicalMassKg;}
   components.push({id:v.id,objectId:v.objectId,type:v.type,massKg:a.physicalMassKg,...byId.get(v.id)});
  }
+ let additionalNodalMass=null;
+ if(Object.hasOwn(p,'additionalNodalMass')){
+  const bound=readAdditionalNodalMass(p.additionalNodalMass,s.p.expectedSourceModelSHA256,s.p.expectedSourceRevision);
+  const structuralObjectIds=[...fi.members.map(v=>v.objectId),...s.parts.map(v=>v.objectId),...s.m.footings.map(v=>v.objectId)];
+  additionalNodalMass=applyAdditionalNodalMass(M,s.fn,structuralObjectIds,bound);
+  for(let d=0;d<3;d++)represented[d]+=additionalNodalMass.totalKg;
+  components.push(...additionalNodalMass.entries.map(v=>({type:'additional-nodal',objectId:v.objectId,nodeId:v.nodeId,massKg:v.massKg,source:v.source})));
+ }
  const free=s.free;if(free.length>250)fail('Modal free DOF limit exceeded');
  // The dense eigensolver already computes the entire reduced basis; retain the existing 250-DOF budget.
  const count=finite(p.modeCount,'modeCount',1,free.length);if(!Number.isInteger(count))fail('Integer mode count required');
@@ -36,7 +45,7 @@ export async function assembleMultiSurfaceModalSystem(raw){
  const influence=[0,1,2].map(d=>s.dofs.map(v=>v.d===d?v.sign:0)),b=influence.map(v=>free.map(i=>dot(M[i],v))),partition=influence.map(v=>dot(v,mul(M,v)));
  const partitionError=Math.max(...partition.map((x,i)=>Math.abs(x/represented[i]-1)));
  if(!Number.isFinite(partitionError)||partitionError>1e-10)fail('Directional mass partition failed');
- return {p,s,preload,K,M:Mr,b,components,represented,partitionError,count,inputSHA256:await hashJSON(p)};
+ return {p,s,preload,K,M:Mr,b,components,represented,additionalNodalMass,partitionError,count,inputSHA256:await hashJSON(p)};
 }
 // Reduced residual inertia only; never infer unmodeled mass or combine with CQC.
 function residualInertiaReview(raw,K,M,b,all,count,projected,represented,free){
@@ -89,5 +98,5 @@ export async function solveMultiSurfaceModal(raw){
  const closure=Math.max(...totals.map((x,d)=>Math.abs(x-projected[d])/Math.max(1e-30,projected[d])));
  if(![residual,orthogonality,closure,...projected].every(Number.isFinite)||residual>1e-7||orthogonality>1e-8||closure>1e-10)fail('Modal residual, orthogonality or mass closure failed');
  const residualMassReview=Object.hasOwn(a.p,'residualMassReview')?residualInertiaReview(a.p.residualMassReview,K,M,b,all,count,projected,a.represented,s.free):null;
- return {format:'tensorarchitect-multi-surface-modal-result',schemaVersion:1,status:'candidate-modal',inputSHA256:a.inputSHA256,modelSHA256:s.sha,sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,components:a.components,freeDofIndices:s.free,...(residualMassReview?{residualMassReview}:{}),mass:{representedKg:a.represented,projectedKg:projected,cumulativeKg:cumulative,cumulativeRatio:cumulative.map((x,i)=>projected[i]>0?x/projected[i]:null)},modes:selected.map((x,i)=>({mode:i+1,frequencyHz:Math.sqrt(x.lambda)/(2*Math.PI),periodS:2*Math.PI/Math.sqrt(x.lambda),eigenvaluePerS2:x.lambda,relativeResidual:x.rel,effectiveMassKg:x.effective,participationFactorsKgSqrt:x.participation,freeMassNormalizedVector:x.v})),execution:{freeDofs:s.free.length,maxRelativeResidual:residual,maxMassOrthogonalityError:orthogonality,massPartitionRelativeError:a.partitionError,massClosureRelativeError:closure},engineeringApproved:false,readyForConstruction:false,limitations:['Small amplitude undeformed elastic tangent; positive static contact only, no geometric prestress or loss of contact under dynamic response.','Frame centerline inertia, plate bending only, wall in-plane only; no footing/soil inertia, nonstructural mass, in-plane plate inertia or wall out-of-plane inertia. Directional represented and projected masses are not total building mass.','No seismic spectrum, code compliance or construction approval.']};
+ return {format:'tensorarchitect-multi-surface-modal-result',schemaVersion:1,status:'candidate-modal',inputSHA256:a.inputSHA256,modelSHA256:s.sha,sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,components:a.components,...(a.additionalNodalMass?{additionalNodalMass:a.additionalNodalMass}:{}),freeDofIndices:s.free,...(residualMassReview?{residualMassReview}:{}),mass:{representedKg:a.represented,projectedKg:projected,cumulativeKg:cumulative,cumulativeRatio:cumulative.map((x,i)=>projected[i]>0?x/projected[i]:null)},modes:selected.map((x,i)=>({mode:i+1,frequencyHz:Math.sqrt(x.lambda)/(2*Math.PI),periodS:2*Math.PI/Math.sqrt(x.lambda),eigenvaluePerS2:x.lambda,relativeResidual:x.rel,effectiveMassKg:x.effective,participationFactorsKgSqrt:x.participation,freeMassNormalizedVector:x.v})),execution:{freeDofs:s.free.length,maxRelativeResidual:residual,maxMassOrthogonalityError:orthogonality,massPartitionRelativeError:a.partitionError,massClosureRelativeError:closure},engineeringApproved:false,readyForConstruction:false,limitations:['Small amplitude undeformed elastic tangent; positive static contact only, no geometric prestress or loss of contact under dynamic response.','Frame centerline inertia, plate bending only, wall in-plane only; no footing/soil inertia, undeclared nonstructural mass, in-plane plate inertia or wall out-of-plane inertia. Directional represented and projected masses are not total building mass.','No seismic spectrum, code compliance or construction approval.']};
 }
