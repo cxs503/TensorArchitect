@@ -170,3 +170,38 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  }
  console.log('EXPLICIT_NODAL_MASS_EVIDENCE',JSON.stringify({bays:cfg.bays,massBefore:b.mass.representedKg,massAfter:m.mass.representedKg,frequencyBefore:b.modes[0].frequencyHz,frequencyAfter:m.modes[0].frequencyHz,partition:m.execution.massPartitionRelativeError,closure:m.execution.massClosureRelativeError}));
 });
+
+test('distributed nodal mass explicit allocation and atomic rejection',()=>{
+ for(const floors of [2,5]){
+  const nodes=Array.from({length:floors+1},(_,i)=>({id:'N'+i,position:[0,0,3*i]})),n=nodes.length*6,M=Array.from({length:n},(_,i)=>Float64Array.from({length:n},(_,j)=>i===j?100:0));
+  const attachments=Array.from({length:floors},(_,i)=>({nodeId:'N'+(i+1),massKg:10*(i+1)})),total=attachments.reduce((s,v)=>s+v.massKg,0);
+  const raw={sourceModelSHA256:'a'.repeat(64),sourceRevision:1,entries:[{objectId:'EQ',massKg:total,source:src,attachments},{objectId:'FURN',nodeId:'N1',massKg:7,source:src}]};
+  const bound=readAdditionalNodalMass(raw,raw.sourceModelSHA256,1),a=applyAdditionalNodalMass(M,nodes,[],bound);
+  assert.equal(a.totalKg,total+7);assert.equal(a.entries.length,floors+1);assert.ok(a.entries.filter(v=>v.objectId==='EQ').every(v=>v.objectTotalMassKg===total));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const node=Math.floor(i/6),delta=i===j&&i%6<3?(attachments[node-1]?.massKg??0)+(node===1?7:0):0;assert.equal(M[i][j],(i===j?100:0)+delta);}
+  for(const mutate of [v=>v.entries[0].massKg++,v=>v.entries[0].nodeId='N1',v=>v.entries[0].attachments[1].nodeId='N1',v=>v.entries[0].attachments[0].massKg=0,v=>v.entries[0].attachments=[],v=>v.entries.push(v.entries[0]),v=>v.sourceRevision++]){
+   const bad=structuredClone(raw);mutate(bad);assert.throws(()=>readAdditionalNodalMass(bad,raw.sourceModelSHA256,1));
+  }
+  const snapshot=M.map(v=>Array.from(v)),bad=structuredClone(bound);bad.entries.at(-1).nodeId='absent';
+  assert.throws(()=>applyAdditionalNodalMass(M,nodes,[],bad),/Unknown/);assert.deepEqual(M.map(v=>Array.from(v)),snapshot);
+  assert.throws(()=>applyAdditionalNodalMass(M,nodes,['EQ'],bound),/overlaps/);assert.deepEqual(M.map(v=>Array.from(v)),snapshot);
+ }
+});
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM distributed nodal mass replay '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'EQ-D',name:'Synthetic distributed equipment',category:'equipment',typeId:'TYPE-EQUIPMENT',geometry:{kind:'box',x:.5,y:.5,z:.2,width:.2,depth:.3,height:.4,rotation:0}};
+ f.project.bim.elements.push(eq);
+ const {input:combinationInput}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),model=c.report.combinations.results[0].request.model;
+ const modalReview={caseId:'C',expectedCombinationResultSHA256:c.report.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src}))};
+ const input={combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview},base=await reviewBimBuildingModal(input);
+ const added=structuredClone(input);added.modalReview.additionalNodalMass={sourceModelSHA256:c.report.projectSHA256,sourceRevision:c.report.sourceRevision,entries:[{objectId:'EQ-D',massKg:1000,source:src,attachments:[{nodeId:'N0-1-2',massKg:400},{nodeId:'N0-1-1',massKg:600}]}]};
+ const snapshot=structuredClone(added),a=await reviewBimBuildingModal(added),m=a.report.modal.result,b=base.report.modal.result;
+ assert.deepEqual(added,snapshot);assert.equal(m.additionalNodalMass.totalKg,1000);assert.equal(m.additionalNodalMass.entries.length,2);
+ assert.ok(m.mass.representedKg.every((v,i)=>Math.abs(v-b.mass.representedKg[i]-1000)<1e-7));
+ assert.ok(m.modes.every((v,i)=>v.frequencyHz<=b.modes[i].frequencyHz*(1+1e-8)));assert.ok(m.modes.some((v,i)=>v.frequencyHz<b.modes[i].frequencyHz*(1-1e-6)));
+ assert.equal(a.report.modal.staticResultSHA256,base.report.modal.staticResultSHA256);assert.ok(a.files['additional-nodal-mass.csv'].includes('N0-1-2')&&a.files['additional-nodal-mass.csv'].includes('N0-1-1'));
+ assert.equal(m.engineeringApproved,false);assert.equal(a.report.readyForConstruction,false);
+ const changed=structuredClone(added);changed.modalReview.additionalNodalMass.entries[0].attachments[0].massKg=600;changed.modalReview.additionalNodalMass.entries[0].attachments[1].massKg=400;
+ const next=await reviewBimBuildingModal(changed);assert.notEqual(next.reportSHA256,a.reportSHA256);assert.equal(next.report.modal.result.additionalNodalMass.totalKg,1000);assert.equal(next.report.modal.staticResultSHA256,a.report.modal.staticResultSHA256);
+ const wrong=structuredClone(added);wrong.modalReview.additionalNodalMass.entries[0].attachments[0].massKg=399;await assert.rejects(()=>reviewBimBuildingModal(wrong),/sum to declared/);
+ const stale=structuredClone(added);stale.modalReview.additionalNodalMass.sourceRevision++;await assert.rejects(()=>reviewBimBuildingModal(stale),/Stale additional/);
+});
