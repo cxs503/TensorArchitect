@@ -8,7 +8,7 @@ import {normalizeBuildingProject} from '../building-project.js';
 const exact=(o,k,l)=>{plain(o,k,l);if(k.some(x=>!Object.hasOwn(o,x)))throw new TypeError(l+' missing fields');};
 const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 export async function buildRoomConditionConnectorHandoff(raw){
- checkJSON(raw);exact(raw,['batchInput','batchReceipt','connectorConditions'],'connector room handoff');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['batchInput','batchReceipt','connectorConditions'],'connector room handoff');
  const batch=await verifyRoomConditionBatch(raw.batchInput,raw.batchReceipt),byId=new Map();
  for(const e of rows(raw.connectorConditions,'connector conditions',50)){
   exact(e,['conditionId','request'],'connector condition');const k=id(e.conditionId);
@@ -36,7 +36,7 @@ export async function buildRoomConditionConnectorHandoff(raw){
  return {schema:'tensorarchitect.room-condition-connector-handoff/1',association,conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Prescribed room/air states and ideal coil at six-connector operating point; no physical port, installation, control or manufacturer approval.']};
 }
 export async function verifyRoomConditionConnectorHandoff(raw,receipt){
- checkJSON(receipt);const current=await buildRoomConditionConnectorHandoff(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionConnectorHandoff(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered connector room handoff');return current;
 }
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
