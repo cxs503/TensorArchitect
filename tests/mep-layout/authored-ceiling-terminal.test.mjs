@@ -86,3 +86,39 @@ test('authored terminal receives declared circular pipe checks without rectangul
  }
  assert.equal(JSON.stringify(original),before);
 });
+
+test('clear-to-clear route revision preserves affected room evidence without changing finish quantities',async()=>{
+ const {recalculateAuthoredCeilingTerminalRevision:recheck}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ const bind=async input=>{input.project.revision++;input.project=normalizeBuildingProject(input.project);const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;for(const pair of input.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=input.project.revision;}};
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+ for(const [i,moveM] of [[0,.05],[1,.10]]){
+  const previous=await build('clear'),original=JSON.stringify(previous),current=structuredClone(previous),segmentId='DUCT-'+i,g=current.project.bim.elements.find(e=>e.id===segmentId).geometry;
+  g.start[2]-=moveM;g.end[2]-=moveM;await bind(current);
+  const raw={previous,current,expectedPreviousInputsSHA256:await hashJSON(previous)},out=await recheck(raw),d=out.revision;
+  assert.equal(d.knownSubtotalDelta,0);assert.equal(d.coordinatedSelectedFinishDelta,0);
+  assert.deepEqual(d.rooms.filter(r=>r.changed).map(r=>r.spaceId).sort(),['F'+i+'-R0','F'+i+'-R1']);
+  for(const r of d.rooms){assert.equal(r.coordinationTransition,'clear-unchanged');assert.equal(r.worldGeometryChanged,false);assert.equal(r.ceilingNetDeltaM2,0);}
+  const affected=d.rooms.filter(r=>r.changed);
+  for(const room of affected){
+   const check=s=>s.serviceChecks.find(c=>c.segmentId===segmentId&&c.kind==='finished');
+   const a=check(room.before),b=check(room.after);
+   assert.equal(a.status,'clear-for-declared-envelope');assert.equal(b.status,a.status);
+   near(b.localStartM[2]-a.localStartM[2],-moveM);
+   near(b.localEndM[2]-a.localEndM[2],-moveM);
+   assert.notDeepEqual(a,b);
+   const published=out.manifest.levels.flatMap(l=>l.rooms).find(r=>r.spaceId===room.spaceId);
+   assert.deepEqual(published.serviceChecks,room.after.serviceChecks);
+   if(room.spaceId.endsWith('-R0')){
+    const top=i?2.6:2.5;
+    near(a.bare.maxSignedProjectionGapM,3.05-.10-top);
+    near(b.bare.maxSignedProjectionGapM,3.05-.10-top-moveM);
+   }else assert.equal(room.after.terminalId,null);
+  }
+  const unchanged=d.rooms.filter(r=>!r.changed);assert.equal(unchanged.length,2);
+  for(const room of unchanged)assert.deepEqual(room.before,room.after);
+  const stale=structuredClone(raw);stale.current.finishOptions.expectedRevision--;await assert.rejects(recheck(stale),/stale project/);
+  assert.equal(JSON.stringify(previous),original);assert.equal(d.engineeringApproved,false);assert.equal(d.readyForConstruction,false);
+  const f=out.files.find(f=>f.name==='ceiling-terminal-revision.json');assert.equal(await sha256(f.content),f.sha256);assert.deepEqual(JSON.parse(f.content),d);
+  console.log(JSON.stringify({level:i,routeMoveM:moveM,affected:affected.map(r=>r.spaceId),unchanged:unchanged.map(r=>r.spaceId),knownSubtotalDelta:d.knownSubtotalDelta}));
+ }
+});
