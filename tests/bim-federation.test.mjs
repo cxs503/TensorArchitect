@@ -203,3 +203,79 @@ test('index-only IFC keeps the source records through restoration and can later 
     assert.equal(updated.bim.federation.models[0].elements.filter(e=>e.mesh).length,1);
   }finally{api.Dispose();}
 });
+
+test('same project and common spatial, proxy or sibling GUIDs do not prove a source revision',async()=>{
+  const prior=models[1],data=fs.readFileSync(new URL(reference.fixtures[1].filename,root),'utf8');
+  const api=new IfcAPI();await api.Init();
+  try{
+    const read=text=>importIFCReference(new TextEncoder().encode(text),{api,sourceName:prior.sourceName});
+    const a=applyFederationCommands(createBimDemoProject(),[{op:'add',model:prior}]);
+    const moved=data.replace("Beam above","Beam at level 01");
+    const anchorClasses=['IFCBEAM','IFCCOLUMN','IFCSLAB','IFCWALL','IFCPIPESEGMENT'];
+    let unrelated=moved;
+    for(const k of anchorClasses){
+      const guid=prior.elements.find(e=>e.ifcClass===k).guid;
+      unrelated=unrelated.replaceAll(guid,'000000000000000000000'+anchorClasses.indexOf(k));
+    }
+    const fresh=await read(unrelated);
+    assert.ok(fresh.elements.some(e=>e.ifcClass==='IFCSITE'&&prior.elements.some(v=>v.guid===e.guid)));
+    assert.throws(()=>prepareFederationRevision(a,prior.id,fresh),/来源/);
+    assert.throws(()=>applyFederationCommands(a,[{op:'replace',id:prior.id,model:{...fresh,id:prior.id}}]),/换版/);
+    // A different source shares the same project and a pipe with the original model.
+    const sharedPipe=prior.elements.find(e=>e.ifcClass==='IFCPIPESEGMENT');
+    const siblingBytes=unrelated.replace('0000000000000000000004',sharedPipe.guid);
+    const sibling=await read(siblingBytes);
+    const p=applyFederationCommands(a,[{op:'add',model:sibling}]);
+    const old=serializeBuildingProject(p);
+    const candidate=await read(siblingBytes.replace('Hollow inclined supply pipe','Revised supply pipe'));
+    assert.notEqual(candidate.sourceSHA256,sibling.sourceSHA256);
+    assert.throws(()=>prepareFederationRevision(p,prior.id,candidate),/来源/);
+    const plan=prepareFederationRevision(p,sibling.id,candidate);
+    assert.deepEqual(plan.project.bim.federation.models[0],p.bim.federation.models[0]);
+    assert.equal(plan.project.bim.federation.models[1].sourceSHA256,candidate.sourceSHA256);
+    // Changing one GUID in a normal revision is an addition and removal, not a foreign file.
+    const change=await read(moved.replace(sharedPipe.guid,'0000000000000000000009'));
+    const updated=prepareFederationRevision(p,prior.id,change);
+    const receipt=federationRevisionReceipt(updated.project,updated.modelId);
+    assert.equal(receipt.counts.addedGuids,1);assert.equal(receipt.counts.removedGuids,1);
+    assert.equal(serializeBuildingProject(p),old);
+  }finally{api.Dispose();}
+});
+
+test('issue mapping cannot hide a changed reinforcement host class or missing mesh in actual IFC revisions',async()=>{
+  const prior=models[1],beam=prior.elements.find(e=>e.ifcClass==='IFCBEAM');
+  const data=fs.readFileSync(new URL(reference.fixtures[1].filename,root),'utf8');
+  const id=federationObjectId(prior.id,beam.expressId);
+  const base=applyFederationCommands(createBimDemoProject(),[{op:'add',model:prior}]);
+  const stamp='2026-12-26T00:00:00Z';
+  const issue={id:'HOST-ISSUE',title:'Host check',status:'open',priority:'high',discipline:'coordination',
+    createdAt:stamp,modifiedAt:stamp,comments:[],elementIds:[id]};
+  const noted=applyBimCommands(base,[{op:'add',collection:'issues',value:issue}]);
+  const bar={id:'HOST-BAR',name:'Linked reinforcement',category:'rebar',levelId:base.levels[0].id,
+    geometry:{kind:'segment',section:'circle',start:[0,0,0],end:[0,0,2],diameter:.016,wallThickness:0},
+    properties:[{set:'TA_Reinforcement',name:'HostId',type:'text',value:id,unit:''}]};
+  const p=applyBimCommands(noted,[{op:'add',collection:'elements',value:bar}]);
+  const original=serializeBuildingProject(p),api=new IfcAPI();await api.Init();
+  try{
+    const read=(text,opts={})=>importIFCReference(new TextEncoder().encode(text),{api,...opts});
+    const drift=await read(data.replace('=IFCBEAM(','=IFCDUCTSEGMENT('));
+    assert.equal(drift.elements.find(e=>e.guid===beam.guid).ifcClass,'IFCDUCTSEGMENT');
+    assert.throws(()=>prepareFederationRevision(p,prior.id,drift),/钢筋宿主.*类别/);
+    const changed=prepareFederationRevision(noted,prior.id,drift);
+    assert.equal(federationRevisionReceipt(changed.project,changed.modelId).counts.classChanges,1);
+    assert.equal(changed.project.provenance.geometryReviewed,false);
+    const noShape=await read(data.replace(/(=IFCBEAM\(.*?,#\d+,)#\d+,/,(_,prefix)=>prefix+'$,'));
+    assert.equal(noShape.elements.find(e=>e.guid===beam.guid).geometryStatus,'no-representation');
+    const indexed=await read(data.replace("Beam above","Beam index"),{indexOnly:true});
+    for(const incoming of [noShape,indexed]){
+      assert.throws(()=>prepareFederationRevision(p,prior.id,incoming),/钢筋宿主.*几何/);
+    }
+    const renumbered=await read(data.replace(new RegExp('#'+beam.expressId+'\\b','g'),'#1000001'));
+    const revision=prepareFederationRevision(p,prior.id,renumbered);
+    const reopened=parseBuildingProject(serializeBuildingProject(revision.project));
+    const target=federationObjectId(renumbered.id,1000001);
+    assert.deepEqual(reopened.bim.issues.find(i=>i.id===issue.id).elementIds,[target]);
+    assert.equal(reopened.bim.elements.find(e=>e.id===bar.id).properties.find(v=>v.name==='HostId').value,target);
+    assert.equal(serializeBuildingProject(p),original);
+  }finally{api.Dispose();}
+});

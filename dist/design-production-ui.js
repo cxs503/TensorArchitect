@@ -1,3 +1,4 @@
+import {renderImpactPanel,selectableImpactTask} from './project/model-impact-ui.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds} from './core/project-tasks/cross-service-production.js';
 import {mountDeliveryReview} from './project/delivery-review-ui.js';
 import * as engine from './core/design-production.js';
@@ -213,23 +214,33 @@ export function productionModelImpact(workspace,project){
  const tasks=w.tasks.map(t=>{const refs=[...new Set([...t.objectIds,...t.spaceIds])];return {id:t.id,enabled:t.enabled,modelLinked:!!modelLinkedTask(t),versionStale:stale.has(t.id),changedRefs:refs.filter(id=>changes.has(id)),changedLevelRefs:refs.filter(id=>changes.has((objects.get(id)??oldObjects.get(id))?.levelId)),missingRefs:refs.filter(id=>!objects.has(id)||t.spaceIds.includes(id)&&objects.get(id)?.category!=='space'),upstreamStaleIds:[...roots.get(t.id)].filter(id=>id!==t.id).sort()};});
  return {format:'tensorarchitect-production-model-impact',schemaVersion:1,modelId:next.id,previousRevision:previous.revision,currentRevision:next.revision,previousProjectKey:oldKey,currentProjectKey:key,changes:[...changes.values()].sort((a,b)=>a.id.localeCompare(b.id)),tasks,engineeringApproved:false,automaticReuseAllowed:false,limitation:'仅为模型差异与声明依赖提示；没有命中对象不证明输入等价，所有旧版绑定仍须核对重算。未校验规范、价格或专业签审。'};
 }
+const impactTickets=new WeakMap();
 /** An explicit rebind may replace model inputs only while the selected document
  * and its actual saved bytes remain the ones the user asked to read. */
-export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext,taskIds=null,previewOnly=false}){
+export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext,taskIds=null,previewOnly=false,reviewedPreview=null}){
  if(typeof loadProjectModel!=='function')throw new TypeError('需要当前项目模型读取函数');
  const start=controller.state();
  if(start.invalidCount)throw new Error('请先修正未完成的 JSON 编辑');
  if(!start.workspace.project&&start.workspace.tasks.some(t=>t.projectKey!==null))throw new Error('缺少旧任务的原模型，请先恢复来源模型再重新绑定。');
  const taskSelection=taskIds===null?null:clone(taskIds);
+ const review=impactTickets.get(reviewedPreview);
+ if(reviewedPreview!==null){
+  if(previewOnly||!review||review.controller!==controller||!controller.canReplace(review.ticket))throw new Error('原预览已失效，请重新预览。');
+  if(!Array.isArray(taskSelection)||!taskSelection.length||new Set(taskSelection).size!==taskSelection.length||taskSelection.some(id=>!review.eligible.has(id)))throw new Error('请选择预览中可重绑的任务，不能重复或包含缺失引用。');
+ }
+ if(start.busy||start.exporting)throw new Error('请先完成当前运行或交付。');
  const ticket=controller.beginReplacement(),selected=clone(readSelection());
+ if(review&&(review.projectId!==selected.projectId||review.documentId!==selected.buildingDocumentId))throw new Error('预览后工程或模型选择已变化，请重新预览。');
  const current=()=>{
   const after=readSelection();
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('重新绑定期间工程或模型选择已变化，当前输入保持不变，请重新绑定。');
-  return controller.canReplace(ticket);
+  const state=controller.state();
+  return !state.busy&&!state.exporting&&controller.canReplace(ticket);
  };
  if(!selected.projectId){if(!current())return {discarded:true};if(previewOnly)throw new Error('请先选择当前工程及已保存模型。');controller.rebind(taskSelection);return {discarded:false,record:null};}
  const record=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
  if(!record)throw new Error('当前工程尚未关联 BIM，请先保存并关联实际模型。');
+ if(review&&['id','revision','sha256','bytes'].some(k=>review[k]!==record[k]))throw new Error('预览后模型保存版本已变化，请重新预览。');
  if(selected.buildingDocumentId!==null&&record.id!==selected.buildingDocumentId)throw new Error('读取的 BIM 与当前选定文档不同，当前输入保持不变。');
  const workspace=controller.state().workspace,next=attachProductionProjectModel(workspace,record,{projectId:selected.projectId}),serialized=JSON.stringify(next.project);
  if(utf8.encode(serialized).length!==record.bytes||await sha256(serialized)!==record.sha256)throw new Error('BIM 保存内容与来源摘要不符，当前输入保持不变。');
@@ -237,7 +248,15 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  const fresh=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
  if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
  if(!current())return {discarded:true};
- if(previewOnly){const impact=productionModelImpact(workspace,next.project);return current()?{discarded:false,record:clone(record),impact}:{discarded:true};}
+ if(previewOnly){
+  const impact=productionModelImpact(workspace,next.project);
+  if(!current())return {discarded:true};
+  const result={discarded:false,record:clone(record),impact};
+  impactTickets.set(result,{controller,ticket,projectId:selected.projectId,documentId:selected.buildingDocumentId,
+   id:record.id,revision:record.revision,sha256:record.sha256,bytes:record.bytes,
+   eligible:new Set(impact.tasks.filter(selectableImpactTask).map(t=>t.id))});
+  return result;
+ }
  // Validate every selected reference on the candidate before committing any model/source change.
  applySelectedProductionRebind(next,taskSelection);controller.edit(w=>Object.assign(w,next));
  return {discarded:false,record:clone(record)};
@@ -273,8 +292,11 @@ function launch(){
  const impactButton=document.createElement('button'),impactSummary=document.createElement('pre');
  impactButton.type='button';impactButton.id='production-impact-preview';impactButton.className='button secondary';impactButton.textContent='预览模型变更影响';
  impactSummary.id='production-impact-summary';impactSummary.className='production-code';impactSummary.setAttribute('role','status');impactSummary.hidden=true;
- $('production-rebind').after(impactButton);$('production-rebind').parentElement.after(impactSummary);
- let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactSummary.hidden=true;impactSummary.textContent='';};
+ const impactPanel=document.createElement('section'),impactDetails=document.createElement('details'),caption=document.createElement('summary');
+ impactPanel.className='production-impact';impactPanel.setAttribute('aria-labelledby','impact-title');impactPanel.hidden=impactDetails.hidden=true;
+ caption.textContent='查看模型来源与全部任务状态';impactDetails.append(caption,impactSummary);
+ $('production-rebind').before(impactButton);$('production-rebind').parentElement.after(impactPanel,impactDetails);
+ let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
@@ -285,7 +307,7 @@ function launch(){
   $('production-state').textContent=s.busy?'正在运行':s.report?'已执行 '+s.report.summary.executedCount+' 项':'输入已更新，待运行';$('production-synthetic').hidden=!s.synthetic;
   $('production-model').textContent=s.workspace.project?s.workspace.project.name+' · 模型版次 '+s.workspace.project.revision+' · 工作区版次 '+s.workspace.revision:'尚未关联 BIM，可先运行独立专业计算。';
   if(latestModel&&(!s.workspace.project||buildingProjectKey(latestModel.project)!==buildingProjectKey(s.workspace.project)))$('production-model').textContent+=' · 当前项目模型已有其他版本；查看来源后，可点“重新绑定当前模型”接续并使旧成果失效。';
-  $('production-rebind').disabled=!s.workspace.project&&!latestModel;impactButton.disabled=!s.workspace.project||s.invalidCount>0||s.busy||s.exporting;$('production-run').disabled=s.busy||s.exporting||projectExportPending||currentTaskPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
+  $('production-rebind').disabled=!s.workspace.project&&!latestModel;impactButton.disabled=currentTaskPending||projectExportPending||!s.workspace.project||s.invalidCount>0||s.busy||s.exporting;$('production-run').disabled=s.busy||s.exporting||projectExportPending||currentTaskPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
   $('production-export').disabled=!s.canExport||projectExportPending||currentTaskPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
   if(lastGeneration!==s.generation){clearImpact();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
@@ -557,7 +579,24 @@ function launch(){
   clearImpact();const epoch=impactEpoch,context=await contextPromise;if(epoch!==impactEpoch)return;
   const result=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel,previewOnly:true});if(epoch!==impactEpoch||result.discarded)return;
   const p=result.impact,lines=[`读取快照：${result.record.id}@${result.record.revision} · SHA-256 ${result.record.sha256}`,`模型修订 ${p.previousRevision} → ${p.currentRevision}；差异对象/源记录 ${p.changes.length} 项`,p.limitation,...p.changes.slice(0,60).map(c=>`${c.kind} ${c.id} ${c.fields.join(', ')}`),...(p.changes.length>60?['仅显示前60项对象/源记录差异；下方任务引用检查覆盖全量。']:[]),...p.tasks.map(t=>`${t.id} · ${!t.enabled?'停用':t.versionStale?'旧版待重绑':t.upstreamStaleIds.length?'上游待重算':t.modelLinked?'当前绑定待核查':'未发现声明关联'} · 变更引用 ${t.changedRefs.join(', ')||'无'} · 楼层影响 ${t.changedLevelRefs.join(', ')||'无'} · 缺失引用 ${t.missingRefs.join(', ')||'无'} · 上游 ${t.upstreamStaleIds.join(', ')||'无'}`)];
-  impactSummary.textContent=lines.join('\n');impactSummary.hidden=false;notice('只读预览完成；未修改任务、旧成果或校审。正式重绑仍重新核对已保存模型。');
+  impactSummary.textContent=lines.join('\n');impactSummary.hidden=impactDetails.hidden=false;
+  renderImpactPanel(document,impactPanel,{preview:result,workspace:controller.state().workspace,
+   onDownload:()=>{const {id,revision,bytes,sha256}=result.record;download('model-impact-'+sha256.slice(0,12)+'.json',json({...p,document:{id,revision,bytes,sha256}}));},
+   onApply:guarded(async ids=>{
+    if(epoch!==impactEpoch)throw new Error('预览已过期，请重新预览。');
+    try{
+     await withCurrentTaskPreparation(async()=>{
+      const applied=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel,taskIds:ids,reviewedPreview:result});
+      if(applied.discarded){notice('读取期间输入或运行状态变化，未应用本次选择。请重新预览。');return;}
+      latestModel=applied.record;renderAll();notice('已重绑 '+ids.length+' 项，正在运行当前设计…');
+      const run=await controller.run();
+      notice(run.discarded?'运行期间输入已变更，旧结果已撤销。':'已重绑 '+ids.length+' 项，执行 '+run.report.summary.executedCount+' 项。请检查过期、受阻任务与校审状态。');
+     });
+    }catch(err){notice('请核对当前输入及运行状态后重新预览。');throw err;}
+    finally{if(epoch===impactEpoch)clearImpact();}
+   })
+  });
+  notice('只读预览完成，未修改任务、旧成果或校审。勾选前请核对模型及任务引用。');
  });
  $('production-rebind').onclick=guarded(async()=>{
   const context=await contextPromise,result=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel});

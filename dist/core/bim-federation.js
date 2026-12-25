@@ -44,6 +44,45 @@ export function importFederationReference(project, incoming) {
   }
   return applyFederationCommands(project,[{op:'replace',id:previous.id,model:replacement}]);
 }
+function projectGuid(model){
+  const projects=model.hierarchy.filter(h=>h.ifcClass==='IFCPROJECT');
+  return projects.length===1?projects[0].guid:null;
+}
+
+// The project, storeys, openings and generic proxies are often shared across
+// disciplines. Require continuity of actual typed products specific to one
+// registered source. This is a local consistency check, not sender authentication.
+const sourceClasses=new Set([
+  ...Object.keys(CATEGORIES).filter(k=>k!=='IFCSPACE'),
+  'IFCAIRTERMINAL','IFCAIRHANDLINGUNIT','IFCCHILLER','IFCBOILER','IFCFAN','IFCPUMP','IFCVALVE',
+  'IFCCABLESEGMENT','IFCCABLEFITTING','IFCELECTRICDISTRIBUTIONBOARD','IFCLIGHTFIXTURE',
+  'IFCFLOWSEGMENT','IFCFLOWTERMINAL','IFCFLOWFITTING','IFCFLOWMOVINGDEVICE','IFCENERGYCONVERSIONDEVICE',
+  'IFCSENSOR','IFCALARM','IFCFIRESUPPRESSIONTERMINAL','IFCSANITARYTERMINAL','IFCCURTAINWALL',
+  'IFCMEMBER','IFCPLATE','IFCRAMP','IFCRAMPFLIGHT','IFCCOVERING','IFCREINFORCINGMESH'
+]);
+function checkRevisionSource(models,previous,guid,after){
+  const owners=new Map();
+  for(const model of models){
+    if(projectGuid(model)!==guid)continue;
+    for(const element of model.elements){
+      const key=element.guid;
+      if(!key||!after.has(key))continue;
+      // A GUID also used by a sibling cannot establish the revision target.
+      owners.set(key,owners.has(key)?null:model);
+    }
+  }
+  const matches=new Set();
+  for(const model of models){
+    for(const {guid:key,ifcClass} of model.elements){
+      if(owners.get(key)===model&&sourceClasses.has(ifcClass)&&after.get(key).ifcClass===ifcClass){
+        matches.add(model);break;
+      }
+    }
+  }
+  if(matches.size!==1||!matches.has(previous))
+    throw new RangeError('无法唯一确认 IFC 换版来源。请核对目标专业和文件，至少保留一个仅属于该来源、类别一致的专业构件 GUID。若来源不同或构件全部重建，请作为独立参考模型导入。');
+}
+
 /** Prepare a single revision of one source model and its active cross-file references.
  * Historical document snapshots and conversion provenance keep their original IDs. */
 export function prepareFederationRevision(project,modelId,candidate){
@@ -53,10 +92,6 @@ export function prepareFederationRevision(project,modelId,candidate){
   if(previous.sourceSHA256===incoming.sourceSHA256)return {project,unchanged:true};
   if(project.bim.federation.models.some(m=>m!==previous&&(m.id===incoming.id||m.sourceSHA256===incoming.sourceSHA256)))
     throw new RangeError('该修订已作为另一个参考模型载入。');
-  const projectGuid=m=>{
-    const projects=m.hierarchy.filter(h=>h.ifcClass==='IFCPROJECT');
-    return projects.length===1?projects[0].guid:null;
-  };
   const guid=projectGuid(previous);
   if(!guid||guid!==projectGuid(incoming))throw new RangeError('两版必须具有同一个可核对的 IfcProject GUID。');
   const before=new Map(previous.elements.filter(e=>e.guid).map(e=>[e.guid,e]));
@@ -95,10 +130,18 @@ export function prepareFederationRevision(project,modelId,candidate){
     if(element.category!=='rebar')return element;
     const host=element.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId');
     if(!host||!byId.has(host.value))return element;
+    // Validate independently of the issue link cache: the same GUID can be
+    // used by both a coordination issue and a physical reinforcement host.
+    const old=byId.get(host.value),next=after.get(old.guid);
+    if(next&&next.ifcClass!==old.ifcClass)
+      throw new RangeError('钢筋宿主 '+old.guid+' 类别从 '+old.ifcClass+' 变为 '+next.ifcClass+'，请先核对并重新指定宿主。');
+    if(next&&(next.geometryStatus!=='mesh'||!next.mesh?.indices.length))
+      throw new RangeError('钢筋宿主 '+old.guid+' 缺少可用几何，请载入该构件网格后再换版。');
     record.rebarIds.push(element.id);
     return {...element,properties:element.properties.map(p=>p===host?{...p,value:bind(p.value)}:p)};
   });
   if(missing.size)throw new RangeError('换版中有 '+missing.size+' 个已关联构件缺少可对应的 GUID，请先核对相关议题或宿主：'+[...missing].slice(0,10).join('、'));
+  checkRevisionSource(project.bim.federation.models,previous,guid,after);
   const model={...incoming,visible:previous.visible,transform:previous.transform,revisionChange:record};
   const models=project.bim.federation.models.map(m=>m.id===previous.id?model:m);
   const result=normalizeBuildingProject({...project,revision:project.revision+1,provenance:{...project.provenance,geometryReviewed:false},
@@ -124,7 +167,7 @@ export function applyFederationCommands(input,commands,{expectedRevision}={}){
   if(!Array.isArray(commands)||!commands.length||commands.length>30)throw new RangeError('参考模型命令须为 1–30 项');const data=structuredClone(p.bim.federation??{schemaVersion:1,models:[]});
   for(const c of commands){if(!c||Object.keys(c).some(k=>!['op','id','model','transform','visible'].includes(k)))throw new TypeError('参考模型命令字段无效');const at=data.models.findIndex(m=>m.id===c.id);
     if(c.op==='add'){const m=normalizeIfcReferenceModel(c.model);if(data.models.some(v=>v.id===m.id))throw new Error('此参考模型已存在；更新请显式替换');data.models.push(m);}
-    else if(c.op==='replace'){if(at<0)throw new Error('待替换参考模型不存在');const m=normalizeIfcReferenceModel(c.model);if(m.id!==c.id)throw new Error('替换须保持模型 ID');data.models[at]=m;}
+    else if(c.op==='replace'){if(at<0)throw new Error('待替换参考模型不存在');const m=normalizeIfcReferenceModel(c.model);if(m.id!==c.id)throw new Error('替换须保持模型 ID');if(m.sourceSHA256!==data.models[at].sourceSHA256)throw new Error('IFC 原件已变化，请使用参考模型换版核对来源与宿主。');data.models[at]=m;}
     else if(c.op==='remove'){if(at<0)throw new Error('参考模型不存在');data.models.splice(at,1);}
     else if(c.op==='transform'){if(at<0)throw new Error('参考模型不存在');data.models[at].transform=normalizeFederationTransform(c.transform);}
     else if(c.op==='visibility'){if(at<0||typeof c.visible!=='boolean')throw new Error('参考模型显示状态无效');data.models[at].visible=c.visible;}
