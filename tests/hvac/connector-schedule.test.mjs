@@ -5,7 +5,7 @@ import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
 import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
-import {buildRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+import {buildRoomConditionConnectorHandoff,verifyRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
 const S='public synthetic independent engineering schedule reference';
 async function fixture(floorCount){
  const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
@@ -45,4 +45,26 @@ for(const floors of [2,4])test('verified connector schedule '+floors+' floors',a
  near(+d.find(x=>x.role==='fan').shaftPowerW,r.fan.operatingPoint.shaftPowerW);near(+d.find(x=>x.role==='coil').coolingW,r.thermalDuty.thermal.coolingW);assert.ok(d.every(x=>x.selectionStatus==='unselected'));assert.equal(out.readyForConstruction,false);
  const changed=structuredClone(input);changed.connectorConditions[0].request.ductConditions[0].localK+=10;await assert.rejects(()=>buildRoomConditionConnectorSchedules(changed,receipt),/stale or altered/);const revised=await buildRoomConditionConnectorHandoff(changed),out2=await buildRoomConditionConnectorSchedules(changed,revised);assert.notEqual(revised.conditions[0].actualFlowM3S,receipt.conditions[0].actualFlowM3S);assert.deepEqual(parse(out2.tables.ductGeometry).map(x=>[x.objectId,x.lengthM,x.innerAreaM2,x.grossOuterLateralAreaM2]),q.map(x=>[x.objectId,x.lengthM,x.innerAreaM2,x.grossOuterLateralAreaM2]));
  console.log(JSON.stringify({floors,rooms:r.roomRows.length,components:c.length,devices:d.length,ducts:q.length,areaM2:q.reduce((s,x)=>s+Number(x.grossOuterLateralAreaM2),0),flow:receipt.conditions[0].actualFlowM3S,revisedFlow:revised.conditions[0].actualFlowM3S,blocked:receipt.conditions[1].status}));
+});
+
+for(const floors of [2,4])test('connector handoff isolates in-flight revisions '+floors+' floors',async()=>{
+ const input=await fixture(floors),original=structuredClone(input),baseline=await buildRoomConditionConnectorHandoff(original);
+ assert.ok(baseline.conditions[0].delivery?.results?.conserved);
+ const pending=buildRoomConditionConnectorHandoff(input);
+ input.connectorConditions[0].request.ductConditions[0].localK+=10;
+ const next=await buildRoomConditionConnectorHandoff(input);
+ assert.notEqual(next.conditions[0].actualFlowM3S,baseline.conditions[0].actualFlowM3S);
+ assert.equal(baseline.association.connectorHandoffInputSHA256,await hashJSON(original));
+ assert.deepEqual(await pending,baseline);
+ const candidate=structuredClone(baseline),replayInput=structuredClone(original);
+ const verification=verifyRoomConditionConnectorHandoff(replayInput,candidate);
+ replayInput.connectorConditions[0].request.ductConditions[0].localK+=10;
+ candidate.conditions[0].actualFlowM3S=0;
+ assert.deepEqual(await verification,baseline);
+ await assert.rejects(()=>verifyRoomConditionConnectorHandoff(input,baseline),/stale or altered/);
+ await assert.rejects(()=>verifyRoomConditionConnectorHandoff(original,candidate),/stale or altered/);
+ const a=await buildRoomConditionConnectorSchedules(original,baseline),b=await buildRoomConditionConnectorSchedules(input,next);
+ assert.deepEqual(parse(a.tables.ductGeometry).map(x=>[x.objectId,x.lengthM,x.innerAreaM2]),parse(b.tables.ductGeometry).map(x=>[x.objectId,x.lengthM,x.innerAreaM2]));
+ assert.equal(next.conditions[1].status,'blocked-room-coverage');
+ console.log(JSON.stringify({floors,baselineFlowM3S:baseline.conditions[0].actualFlowM3S,revisedFlowM3S:next.conditions[0].actualFlowM3S,baselineInputSHA256:baseline.association.connectorHandoffInputSHA256,revisedInputSHA256:next.association.connectorHandoffInputSHA256}));
 });
