@@ -23,3 +23,7 @@ body[data-design-production] .sr-only{position:absolute;width:1px;height:1px;pad
 .impact-tag{font-size:14px;color:#205440;background:#dfefe6;border-radius:6px;padding:4px 7px}
 .impact-tag.missing{background:#fce8dc;color:#8c370d}
 @media(max-width:540px){.production-impact{padding:12px}.impact-row{grid-template-columns:20px minmax(0,1fr)}.impact-tag{grid-column:2;justify-self:start}}
+.production-basis{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.production-basis .field{flex:1 1 230px;min-width:0}
+.production-basis .field input{width:100%;box-sizing:border-box}
+.production-basis+small{display:block;font-size:14px;color:#466357;margin:6px 0 10px}

@@ -217,3 +217,22 @@ for(const [name,floors,width,depth] of [['review-office',2,28,18],['review-retai
   assert.equal(get(before,'pump').resultSHA256,get(report,'pump').resultSHA256);
  });
 }
+
+test('blank room schedule: task provenance is never silently treated as a calculation basis',async()=>{
+ const {applyTaskSource}=await import('../../dist/project/model-impact-ui.js');
+ const p=normalizeBuildingProject({...createBuildingProject({name:'source-office',floorCount:2,width:28,depth:18}),id:'source-office',revision:2});
+ const w=createDesignProduction({project:p});
+ w.tasks=['ready','later'].map(taskId=>createProductionTask('architecture.schedules',{taskId,project:p}));
+ const c=createProductionController();c.load(w);assert.throws(()=>applyTaskSource(c,'ready'),/请先填写/);
+ c.edit(v=>{v.tasks[0].basis.source='Synthetic office BIM R2';});
+ const blank=(await c.run(options)).report;assert.equal(blank.tasks[0].status,'blocked');assert.match(blank.tasks[0].error.message,/basis.source/);
+ const untouched=c.session().workspace.tasks[1];applyTaskSource(c,'ready');
+ assert.equal(c.state().report,null);assert.equal(c.state().workspace.tasks[0].basis.status,'provisional');
+ assert.deepEqual(c.session().workspace.tasks[1],untouched);
+ const report=(await c.run(options)).report;
+ assert.equal(report.tasks[0].status,'calculated');assert.equal(report.tasks[1].status,'blocked');
+ assert.equal(report.tasks[0].input.basis.source,'Synthetic office BIM R2');
+ c.edit(v=>{v.tasks[0].basis.source='Later note';});
+ const before=c.session();assert.throws(()=>applyTaskSource(c,'ready'),/已有计算依据/);assert.deepEqual(c.session(),before);
+ c.setJSON('task:later:input','{',()=>{});assert.throws(()=>applyTaskSource(c,'later'),/完成编辑/);assert.equal(c.state().invalidCount,1);
+});
