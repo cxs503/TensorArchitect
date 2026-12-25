@@ -118,7 +118,7 @@ test('clear-to-clear route revision preserves affected room evidence without cha
   for(const room of unchanged)assert.deepEqual(room.before,room.after);
   const stale=structuredClone(raw);stale.current.finishOptions.expectedRevision--;await assert.rejects(recheck(stale),/stale project/);
   assert.equal(JSON.stringify(previous),original);assert.equal(d.engineeringApproved,false);assert.equal(d.readyForConstruction,false);
-  const f=out.files.find(f=>f.name==='ceiling-terminal-revision.json');assert.equal(await sha256(f.content),f.sha256);assert.deepEqual(JSON.parse(f.content),d);
+  const f=out.files.find(f=>f.name==='ceiling-terminal-revision.json');assert.equal(await sha256(f.content),f.sha256);assert.equal(await hashJSON(JSON.parse(f.content)),await hashJSON(d));
   console.log(JSON.stringify({level:i,routeMoveM:moveM,affected:affected.map(r=>r.spaceId),unchanged:unchanged.map(r=>r.spaceId),knownSubtotalDelta:d.knownSubtotalDelta}));
  }
 });
