@@ -249,3 +249,41 @@ test('receiving a current ceiling review uses actual locator and DXF bytes and r
  const locator=missing.files.find(f=>f.name===m.reviewLocator.name),drawing=missing.files.find(f=>f.name===m.plans.find(p=>p.levelId===l.levelId).name);
  await assert.rejects(resolve({expected:{projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256},locator,drawing,selection:{levelId:l.levelId,spaceId:room.spaceId,issueId:'unbound-level-equipment'}}),/level-only/);
 });
+
+test('level-only ceiling review resolves exact current native objects without assigning a room',async()=>{
+ const {resolveAuthoredCeilingLevelReview:resolve}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ for(const i of [0,1]){
+  const input=await build('clear'),equipment='TERMINAL-'+i,service='DUCT-'+i;
+  input.terminals=input.terminals.filter(t=>t.equipmentId!==equipment);
+  input.routes=input.routes.filter(t=>t.segmentId!==service);
+  const out=await coordinateAuthoredCeilingTerminals(input),m=out.manifest,level=m.levels[i],locator=out.files.find(f=>f.name===m.reviewLocator.name);
+  assert.ok(level.unboundEquipmentIds.includes(equipment));assert.ok(level.uncoveredNonterminalServiceIds.includes(service));
+  assert.equal(m.levels[1-i].scopeClear,true);assert.equal(m.knownSubtotal,7379.2);assert.equal(m.coordinatedSelectedFinishTotal,null);
+  const expected={projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256};
+  for(const [issueId,objectId] of [['unbound-level-equipment',equipment],['uncovered-nonterminal-services',service]]){
+   const raw={expected,locator,project:input.project,selection:{levelId:level.levelId,issueId,objectId}},saved=JSON.stringify(raw);
+   const result=await resolve(raw),e=input.project.bim.elements.find(e=>e.id===objectId),l=input.project.levels.find(l=>l.id===level.levelId),b=input.project.buildings.find(b=>b.id===l.buildingId);
+   assert.equal(result.objectId,objectId);assert.deepEqual(result.sourceGeometry,e.geometry);assert.deepEqual(result.buildingLevelOriginM,[b.x,b.y,l.elevation]);assert.equal(result.spaceId,null);assert.equal(result.locationScope,'level-object-review-context');assert.equal(result.engineeringApproved,false);assert.equal(result.readyForConstruction,false);
+   for(const [mutate,pattern] of [
+    [x=>x.project.revision++,/native model/],
+    [x=>x.project.bim.elements.find(e=>e.id===objectId).name+=' changed',/native model/],
+    [x=>x.selection.levelId=m.levels[1-i].levelId,/review object/],
+    [x=>x.selection.objectId='missing',/review object/],
+    [x=>x.selection.issueId=issueId==='unbound-level-equipment'?'uncovered-nonterminal-services':'unbound-level-equipment',/review object/],
+    [x=>x.selection.spaceId='invented',/未知字段/],
+    [x=>x.locator.content+=' ',/digest mismatch/],
+    [x=>x.expected.projectRevision++,/stale or foreign/]
+   ]){const bad=structuredClone(raw);mutate(bad);await assert.rejects(resolve(bad),pattern);}
+   assert.equal(JSON.stringify(raw),saved);
+   const repaired=await build('clear');repaired.project.revision++;repaired.project=normalizeBuildingProject(repaired.project);const digest=await hashJSON(repaired.project);
+   repaired.finishOptions.expectedProjectSHA256=digest;repaired.finishOptions.expectedRevision=repaired.project.revision;
+   for(const pair of repaired.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=repaired.project.revision;}
+   const next=await coordinateAuthoredCeilingTerminals(repaired),n=next.manifest,nextLocator=next.files.find(f=>f.name===n.reviewLocator.name);
+   const nextExpected={projectId:n.projectId,projectRevision:n.projectRevision,projectSHA256:n.projectSHA256,inputsSHA256:n.inputsSHA256,locatorSHA256:n.reviewLocator.sha256};
+   assert.equal(n.knownSubtotal,m.knownSubtotal);assert.ok(n.levels[i].scopeClear);
+   await assert.rejects(resolve({...raw,expected:nextExpected,project:repaired.project}),/digest mismatch/);
+   await assert.rejects(resolve({...raw,expected:nextExpected,project:repaired.project,locator:nextLocator}),/review object/);
+  }
+  console.log(JSON.stringify({level:level.levelId,unboundEquipment:equipment,uncoveredService:service,knownSubtotal:m.knownSubtotal,scope:'level-object-review-context'}));
+ }
+});

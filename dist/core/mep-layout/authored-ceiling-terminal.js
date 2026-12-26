@@ -146,3 +146,39 @@ export async function resolveAuthoredCeilingReviewLocation(raw){
  await verify(drawing,d.name,'application/dxf',d.sha256);
  return {projectId:q.projectId,projectRevision:q.projectRevision,projectSHA256:q.projectSHA256,inputsSHA256:q.inputsSHA256,locatorSHA256:expected.locatorSHA256,levelId:selection.levelId,spaceId:selection.spaceId,issueId:selection.issueId,units:q.units,drawingUnits:q.drawingUnits,room,locationScope:'room-review-context',engineeringApproved:false,readyForConstruction:false};
 }
+
+async function readCeilingReviewLocator(expected,locator){
+ plain(expected,['projectId','projectRevision','projectSHA256','inputsSHA256','locatorSHA256'],'current receipt pins');
+ id(expected.projectId,'project');need(Number.isSafeInteger(expected.projectRevision)&&expected.projectRevision>=0,'invalid current revision');
+ const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ for(const k of ['projectSHA256','inputsSHA256','locatorSHA256'])need(digest(expected[k]),'invalid receipt digest '+k);
+ plain(locator,['name','mime','content','sha256'],'review file');
+ need(locator.name==='ceiling-review-locator.json'&&locator.mime==='application/json'&&typeof locator.content==='string','review file identity mismatch');
+ need(locator.sha256===expected.locatorSHA256&&await sha256(locator.content)===expected.locatorSHA256,'review file digest mismatch');
+ const q=JSON.parse(locator.content);checkJSON(q);
+ for(const k of ['projectId','projectRevision','projectSHA256','inputsSHA256'])need(q[k]===expected[k],'stale or foreign review '+k);
+ need(q.units==='m'&&q.drawingUnits==='mm'&&q.engineeringApproved===false&&q.readyForConstruction===false,'invalid review scope');
+ return q;
+}
+
+/** Resolve a level-only review object against the actual pinned native model.
+ * No room membership, collision witness, drawing entity or access clearance is inferred. */
+export async function resolveAuthoredCeilingLevelReview(raw){
+ checkJSON(raw);const {expected,locator,project,selection}=structuredClone(raw);
+ plain(raw,['expected','locator','project','selection'],'ceiling level review receiver');
+ plain(selection,['levelId','issueId','objectId'],'level review selection');
+ id(selection.levelId,'level');id(selection.objectId,'object');
+ const q=await readCeilingReviewLocator(expected,locator);
+ const fields={'unbound-level-equipment':'unboundEquipmentIds','uncovered-nonterminal-services':'uncoveredNonterminalServiceIds'};
+ need(Object.hasOwn(fields,selection.issueId),'unsupported level review issue');
+ const ls=q.levels.filter(l=>l.levelId===selection.levelId);need(ls.length===1,'review level missing or ambiguous');
+ need(ls[0][fields[selection.issueId]].filter(x=>x===selection.objectId).length===1,'review object missing or ambiguous');
+ need(project.id===expected.projectId&&project.revision===expected.projectRevision&&project.units==='m'&&await hashJSON(project)===expected.projectSHA256,'stale or foreign native model');
+ const levels=project.levels.filter(l=>l.id===selection.levelId),objects=project.bim.elements.filter(e=>e.id===selection.objectId);
+ need(levels.length===1&&objects.length===1,'native level or object missing or ambiguous');
+ const l=levels[0],e=objects[0],buildings=project.buildings.filter(b=>b.id===l.buildingId);
+ need(e.levelId===l.id&&['new','existing'].includes(e.phase)&&buildings.length===1,'native object level or phase mismatch');
+ need((e.category==='equipment')===(selection.issueId==='unbound-level-equipment'),'native object category mismatch');
+ const b=buildings[0];for(const v of [b.x,b.y,l.elevation])finite(v,'native coordinate origin');
+ return {projectId:q.projectId,projectRevision:q.projectRevision,projectSHA256:q.projectSHA256,inputsSHA256:q.inputsSHA256,locatorSHA256:expected.locatorSHA256,levelId:l.id,buildingId:b.id,issueId:selection.issueId,objectId:e.id,category:e.category,systemId:e.systemId??null,units:'m',sourceGeometry:e.geometry??null,buildingLevelOriginM:[b.x,b.y,l.elevation],spaceId:null,locationScope:'level-object-review-context',engineeringApproved:false,readyForConstruction:false};
+}
