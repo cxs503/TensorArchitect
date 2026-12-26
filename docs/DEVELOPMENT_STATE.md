@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## WP-018 #684 — Circular maintenance root regression repair (2026-12-26)
+
+Inspected main e92665a50462618f9b0e2154cf940f54c62682d3, push CI 51967873565: 3246 passed, 1 failed, publisher skipped. Validation artifact 17919829384 actually downloaded and ZIP CRC checked; failure is specialist-test-registration.test.mjs:62, unregistered mep-layout/authored-ceiling-round-maintenance.test.mjs (#683). Register the existing suite beside authored-ceiling-terminal in tests/architectural-design.test.mjs, preserve numerical and registration gates. No solver change or new engineering approval. Previous exact 179e913 main CI 51963995870 succeeded; its published artifact 17918348352 downloaded, outer SHA256 and 10 publish checksums verified; it is not the current main nor a deployment. Full exact PR CI and subsequent main verification required. Next: actual selected circular maintenance receiver execution, trusted version-bound workbench action, and joint review/candidate delivery; SCN-003/004/006/011 remain planned. No real project data or deployment.
+
 ## WP-006 #671 — Joint end-action delivery regression (2026-12-26)
 
 Exact inspected main `e61c655470cceb66900606f523f9898193e3baf5`, main run 51907922083 verify failed (3217 pass, 1 fail), publish skipped. Retained validation artifact 17896816520 SHA256 `9e920f17ad61ff4a4fade93d22b6398f9afd4e848e5b846250e70e6d58216323` downloaded, CRC valid. Whole-building RC attachment failed with “结构输出类型未登记”: #669 introduced `joints/end-actions.csv` but shared attachment whitelist omitted it. Only add that precise schema-3 CSV path and a calculation-book link when emitted. Existing semantic replay and per-file SHA checks unchanged. Extend the existing full-workspace regression to check the CSV MIME, signed fields and missing geometry, and reject rehashed tampering.
