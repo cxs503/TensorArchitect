@@ -36,13 +36,13 @@ export function assessEquipmentStructure(project,clearanceRows){
  return {rows,coverage:{equipment:equipment.length,authoredStructuralObjects:obstacles.length,expectedPairs:rows.length,bodyCompared:rows.filter(r=>!r.bodyStatus.startsWith('blocked')).length,maintenanceCompared:rows.filter(r=>!r.maintenanceStatus.startsWith('blocked')).length,unsupportedStructuralObjects:obstacles.filter(o=>!o.bound).map(o=>o.e.id),equipmentWithoutObstacles:equipment.filter(q=>!obstacles.some(o=>o.buildingId===q.buildingId)).map(q=>q.e.id),bodyPotentialPairs:rows.filter(r=>r.bodyStatus==='potential-contact-or-overlap').length,maintenancePotentialPairs:rows.filter(r=>r.maintenanceStatus==='potential-contact-or-overlap').length},engineeringApproved:false,readyForConstruction:false,limitations:['Authored live structural BIM elements in same building only. Derived and authoring slabs/walls, circular structural sections and other disciplines are not covered. Bounds enclose openings; contact/overlap is a review candidate, not exact collision. Candidate point is a bounding-box intersection midpoint, not a penetration or drilling location. Missing maintenance margins are blocked. Empty obstacle scope is not clearance approval.']};
 }
 export async function buildSharedTreeEquipmentStructureCoordination(raw){
- checkJSON(raw);plain(raw,['clearanceInput','clearanceInputSHA256'],'equipment structure coordination input');
+ checkJSON(raw);raw=structuredClone(raw);plain(raw,['clearanceInput','clearanceInputSHA256'],'equipment structure coordination input');
  if(await hashJSON(raw.clearanceInput)!==raw.clearanceInputSHA256)throw new RangeError('stale equipment clearance input');
  const clearance=await buildSharedTreeEquipmentClearance(raw.clearanceInput),project=normalizeBuildingProject(raw.clearanceInput.portFitInput.interfaceInput.loopInput.project);
  return {schema:'tensorarchitect.shared-tree-equipment-structure-coordination/1',association:{...clearance.association,structureCoordinationInputSHA256:await hashJSON(raw)},...assessEquipmentStructure(project,clearance.rows)};
 }
 export async function buildSharedTreeEquipmentStructureSchedule(raw,receipt){
- checkJSON(receipt);const current=await buildSharedTreeEquipmentStructureCoordination(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildSharedTreeEquipmentStructureCoordination(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered equipment structure receipt');
  const keys=['equipmentObjectId','equipmentLevelId','structureObjectId','structureLevelId','category','boundMinM','boundMaxM','geometryReason','bodyStatus','bodyAxisOverlapM','bodyCandidatePointM','maintenanceStatus','maintenanceAxisOverlapM','maintenanceCandidatePointM'];
  const safe=v=>Array.isArray(v)?v.join(';'):typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
