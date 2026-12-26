@@ -635,3 +635,45 @@ for(const groups of [2,5])test('replayed connection review exports editable stat
   const newer=structuredClone(f);newer.report.sourceRevision=2;newer.reviewSHA256=await hashJSON(newer.report);
   await assert.rejects(()=>run(newer,built),RangeError);
 });
+
+for(const groups of [2,5])test('connection artifact receiver regenerates bytes and refuses self-rehashed changes '+groups,async()=>{
+  const {exportExplicitConnectionReview,receiveExplicitConnectionReview}=await import('../../dist/core/structural-detailing/rc-shared-joint-review.js');
+  const f=await fixture(groups);
+  f.requests[1].request.concreteRangeMm=[200,300];
+  f.requests.push({id:'missing',mode:'anchorage',request:{...f.requests[0].request,limits:null}});
+  const built=await buildExplicitConnectionReceipt(f),issued=await exportExplicitConnectionReview({...f,...built});
+  const original=JSON.stringify({f,built,issued});
+  const receive=(bundle=issued,input=f,output=built)=>receiveExplicitConnectionReview({...input,...output,bundle});
+  assert.deepEqual(await receive(),issued);
+  const rehash=(bundle,i)=>{
+    const file=bundle.files[i];
+    bundle.manifest[i]={name:file.name,mime:file.mime,bytes:Buffer.byteLength(file.content),sha256:createHash('sha256').update(file.content).digest('hex')};
+  };
+  for(const i of [0,1,2]){
+    const altered=structuredClone(issued);
+    altered.files[i].content+='\n';rehash(altered,i);
+    await assert.rejects(()=>receive(altered),RangeError);
+  }
+  for(const edit of [
+    b=>{b.files.pop();b.manifest.pop();},
+    b=>{b.files.push(b.files[0]);b.manifest.push(b.manifest[0]);},
+    b=>{b.files[2].mime='text/plain';rehash(b,2);},
+    b=>{b.manifest[0].bytes++;},
+    b=>{b.readyForConstruction=true;},
+    b=>{b.sourceRevision=2;},
+    b=>{[b.files[0],b.files[1]]=[b.files[1],b.files[0]];[b.manifest[0],b.manifest[1]]=[b.manifest[1],b.manifest[0]];}
+  ]){
+    const bad=structuredClone(issued);edit(bad);
+    await assert.rejects(()=>receive(bad),RangeError);
+  }
+  const pendingBundle=structuredClone(issued),pending=receive(pendingBundle);
+  pendingBundle.files[0].content='changed while receiving';
+  assert.deepEqual(await pending,issued);
+  const changed=structuredClone(f);changed.requests[0].request.concreteRangeMm=[0,200];
+  const revised=await buildExplicitConnectionReceipt(changed);
+  await assert.rejects(()=>receive(issued,changed,revised),RangeError);
+  const regenerated=await exportExplicitConnectionReview({...changed,...revised});
+  assert.deepEqual(await receive(regenerated,changed,revised),regenerated);
+  assert.notEqual(regenerated.receiptSHA256,issued.receiptSHA256);
+  assert.equal(JSON.stringify({f,built,issued}),original);
+});
