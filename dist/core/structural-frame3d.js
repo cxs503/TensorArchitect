@@ -44,13 +44,26 @@ const multiply=(a,v)=>a.map(row=>dot(row,v));
 const toGlobal=(axes,v)=>[0,1,2].map(i=>axes.reduce((sum,row,j)=>sum+row[i]*v[j],0));
 function finiteResult(value,path='result'){if(typeof value==='number'&&!Number.isFinite(value))fail(path,'计算出现非有限数值','non_finite_result');if(Array.isArray(value))value.forEach((v,i)=>finiteResult(v,`${path}[${i}]`));else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))finiteResult(v,path+'.'+k);}
 
-export function normalizeFrame3D(input){
+// Bound the continuous static frame by the existing six-DOF coupled budget.
+// Independent frame, support motion, modal and external tools retain their limits.
+export const COUPLED_STATIC_DOF_LIMIT=650;
+export const COUPLED_STATIC_NODE_LIMIT=Math.floor(COUPLED_STATIC_DOF_LIMIT/DOFS.length);
+export function normalizeFrame3D(input){return normalizeBoundedFrame(input,LIMITS.nodes);}
+export function normalizeCoupledStaticFrame(input){
+  const model=normalizeBoundedFrame(input,COUPLED_STATIC_NODE_LIMIT);
+  const [load]=model.loadCases;
+  if(model.loadCases.length!==1||model.combinations.length||load.gravity||load.memberLoads.length||
+     model.nodes.some(n=>n.prescribed.some(v=>v!==0)))
+    fail('frame3d','One explicit nodal case only; no member gravity or prescribed motion');
+  return model;
+}
+function normalizeBoundedFrame(input,nodeLimit){
   const p='frame3d';object(input,p,['format','schemaVersion','id','name','units','basis','sourceRevision','sourceModelHash','nodes','materials','sections','members','loadCases','combinations','assumptions']);
   if(input.format!==undefined&&input.format!=='tensorarchitect-frame3d'||input.schemaVersion!==undefined&&input.schemaVersion!==1)fail(p,'不支持的模型格式或版本');
   object(input.units,p+'.units',Object.keys(UNITS));for(const [key,value] of Object.entries(UNITS))if(input.units[key]!==value)fail(p+'.units.'+key,'须明确为 '+value);
   object(input.basis,p+'.basis',['source','sourceDocumentHash','confirmedBy']);
   const basis={source:text(input.basis.source,p+'.basis.source'),sourceDocumentHash:optionalHash(input.basis.sourceDocumentHash,p+'.basis.sourceDocumentHash'),confirmedBy:input.basis.confirmedBy==null?null:text(input.basis.confirmedBy,p+'.basis.confirmedBy')};
-  const nodes=unique(rows(input.nodes,p+'.nodes',LIMITS.nodes,2).map((row,i)=>{
+  const nodes=unique(rows(input.nodes,p+'.nodes',nodeLimit,2).map((row,i)=>{
     const q=`${p}.nodes[${i}]`;object(row,q,['id','position','restraints','prescribed']);
     if(!Array.isArray(row.restraints)||row.restraints.length!==6||row.restraints.some(v=>typeof v!=='boolean'))fail(q+'.restraints','须显式提供 6 个布尔约束');rows(row.restraints,q+'.restraints',6,6);
     const prescribed=vector(row.prescribed??[0,0,0,0,0,0],6,q+'.prescribed',{min:-1e6,max:1e6});
@@ -78,7 +91,7 @@ export function normalizeFrame3D(input){
   const byMember=new Map(members.map(row=>[row.id,row]));
   const loadCases=unique(rows(input.loadCases,p+'.loadCases',LIMITS.loadCases,1).map((row,i)=>{
     const q=`${p}.loadCases[${i}]`;object(row,q,['id','name','source','nodalLoads','memberLoads','gravity']);
-    const nodalLoads=unique(rows(row.nodalLoads??[],q+'.nodalLoads',LIMITS.nodes).map((load,j)=>{
+    const nodalLoads=unique(rows(row.nodalLoads??[],q+'.nodalLoads',nodeLimit).map((load,j)=>{
       const r=`${q}.nodalLoads[${j}]`;object(load,r,['nodeId','forces','moments']);const nodeId=id(load.nodeId,r+'.nodeId');if(!byNode.has(nodeId))fail(r+'.nodeId','节点不存在');
       return {nodeId,forces:vector(load.forces,3,r+'.forces'),moments:vector(load.moments,3,r+'.moments')};
     }),q+'.nodalLoads','nodeId');
@@ -162,6 +175,10 @@ function prepare(model){
  */
 export function assembleFrame3DSystem(input){
   const model=normalizeFrame3D(input);
+  return {model,...prepare(model)};
+}
+export function assembleCoupledStaticFrame(input){
+  const model=normalizeCoupledStaticFrame(input);
   return {model,...prepare(model)};
 }
 function equivalentLoads(q,L){const [qx,qy,qz,mx]=q;return [qx*L/2,qy*L/2,qz*L/2,mx*L/2,-qz*L*L/12,qy*L*L/12,qx*L/2,qy*L/2,qz*L/2,mx*L/2,qz*L*L/12,-qy*L*L/12];}

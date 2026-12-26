@@ -1,5 +1,5 @@
 /** Professional candidate: multiple horizontal bending plates and vertical CST walls on one 3D frame; SI. */
-import {assembleFrame3DSystem} from '../structural-frame3d.js';
+import {assembleFrame3DSystem,assembleCoupledStaticFrame,COUPLED_STATIC_DOF_LIMIT} from '../structural-frame3d.js';
 import {assembleMeshMindlinPlate} from './mesh-mindlin-plate.js';
 import {assembleRectangularWallMembrane} from './rectangular-wall-membrane.js';
 import {evaluateUnilateralFooting} from './footing-unilateral-tangent.js';
@@ -10,12 +10,12 @@ const coincident=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))<=tol;
 const mul=(K,u)=>K.map(r=>dot(r,u));
 /** No automatic BIM admission: caller supplies object identities, explicit coincident links and revision. */
 export async function assembleMultiSurfaceFrameSystem(raw){return assembleMultiSurfaceFrame(raw,false);}
-async function assembleMultiSurfaceFrame(raw,motionMode){
+async function assembleMultiSurfaceFrame(raw,motionMode,assemble=assembleFrame3DSystem){
  checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','model','expectedModelSHA256','expectedSourceModelSHA256','expectedSourceRevision'],'multi surface request');
  if(p.format!=='tensorarchitect-multi-surface-frame'||p.schemaVersion!==1)fail('Unsupported multi surface request');
  const m=plain(p.model,['frame','plates','walls','footings'],'model'),sha=await hashJSON(m);
  if(sha!==p.expectedModelSHA256||! /^[a-f0-9]{64}$/.test(p.expectedSourceModelSHA256)||!Number.isSafeInteger(p.expectedSourceRevision)||p.expectedSourceRevision<0||m.frame.sourceRevision!==p.expectedSourceRevision||m.frame.sourceModelHash!==p.expectedSourceModelSHA256)fail('Stale or missing model binding');
- const f=assembleFrame3DSystem(m.frame),fn=f.model.nodes,byFrame=new Map(fn.map((n,i)=>[n.id,i]));
+ const f=assemble(m.frame),fn=f.model.nodes,byFrame=new Map(fn.map((n,i)=>[n.id,i]));
  if(f.model.loadCases.length!==1||f.model.combinations.length||f.model.loadCases[0].memberLoads.length||f.model.loadCases[0].gravity||(!motionMode&&f.prescribed.some(x=>x!==0)))fail('One explicit nodal case only; no member gravity or prescribed motion');
  if(motionMode&&(!Array.isArray(m.footings)||m.footings.length))fail('Prescribed support motion requires fixed-base model without Winkler footings');
  const frameObjects=f.model.members.map(v=>id(v.objectId,'explicit frame object ID'));unique(frameObjects,'frame object IDs');
@@ -46,7 +46,7 @@ async function assembleMultiSurfaceFrame(raw,motionMode){
  }
  const plates=rows(m.plates,'plates',30),walls=rows(m.walls,'walls',60);if(!plates.length||!walls.length)fail('Plate and wall components required');
  plates.forEach(v=>addSurface(v,'plate'));walls.forEach(v=>addSurface(v,'wall'));
- const nd=dofs.length;if(nd>650)fail('Coupled DOF limit exceeded');
+ const nd=dofs.length;if(nd>COUPLED_STATIC_DOF_LIMIT)fail('Coupled DOF limit exceeded');
  const K=Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
  for(let i=0;i<f.ndof;i++)K[i].set(f.K[i]);for(const l of f.model.loadCases[0].nodalLoads)F.set([...l.forces,...l.moments],f.index.get(l.nodeId));
  for(const v of parts){const {a,map,dim,sign}=v;for(let i=0;i<a.nd;i++){
@@ -72,7 +72,8 @@ export async function solveMultiSurfaceFrame(raw){return solveMultiSurfaceFrameI
 /** Explicit fixed-base kinematic candidate, not soil-structure interaction. Prescribed frame DOFs are source/model-bound; no automatic settlement mapping. */
 export async function solveMultiSurfaceFramePrescribedMotion(raw){return solveMultiSurfaceFrameInternal(raw,true);}
 async function solveMultiSurfaceFrameInternal(raw,motionMode){
- const {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u}=await assembleMultiSurfaceFrame(raw,motionMode);
+ const {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u}=await assembleMultiSurfaceFrame(raw,motionMode,
+   motionMode?assembleFrame3DSystem:assembleCoupledStaticFrame);
  const update=rhs=>solvePositiveDefinite(A,rhs).forEach((v,i)=>u[free[i]]+=v);update(free.map(i=>F[i]-(motionMode?dot(S[i],u):0)));
  const residual=()=>S.map((r,i)=>dot(r,u)-F[i]),backward=R=>Math.max(...free.map(i=>Math.abs(R[i])/Math.max(1e-30,S[i].reduce((s,x,j)=>s+Math.abs(x*u[j]),Math.abs(F[i])))));
  let R=residual();for(let i=0;i<4&&backward(R)>tol;i++){update(free.map(j=>-R[j]));R=residual();}

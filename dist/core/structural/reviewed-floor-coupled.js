@@ -11,6 +11,7 @@ import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
 import {selectRcMultiSurfaceHoops,rcMultiSurfaceHoopCSV} from '../structural-detailing/rc-multi-surface-hoop-candidate.js';
 
+import {COUPLED_STATIC_NODE_LIMIT} from '../structural-frame3d.js';
 const fail=m=>{throw new RangeError(m);};
 // Validate the caller's JSON before cloning; capture all inputs synchronously
 // so an edit during an await cannot change the model or its provenance.
@@ -36,7 +37,7 @@ export function checkReviewedCoupledTopology(audit,request){
     !digest(audit.projectSHA256)||!Number.isSafeInteger(audit.sourceRevision))fail('Unresolved or invalid floor topology');
  if(request.format!=='tensorarchitect-multi-surface-load-combinations'||request.schemaVersion!==1)fail('Invalid coupled combination request');
  const nodes=index(audit.nodes,'reviewed node'),members=index(audit.members,'reviewed member'),cases=index(request.cases,'primitive case');
- if(nodes.size>80)fail('Existing coupled frame node capacity exceeded');
+ if(nodes.size>COUPLED_STATIC_NODE_LIMIT)fail('Existing coupled frame node capacity exceeded');
  for(const n of nodes.values())if(!point(n.position)||!Array.isArray(n.restraints)||n.restraints.length!==6||
     !n.restraints.every(v=>typeof v==='boolean')||!source(n.supportSource)||!source(n.connectionSource))fail('Explicit reviewed support and connection required at '+n.id);
  const objects=new Set();

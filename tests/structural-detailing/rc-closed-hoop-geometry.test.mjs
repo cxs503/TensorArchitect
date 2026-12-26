@@ -9,3 +9,23 @@ test('analytic length, enclosed area, mass and explicit nonapproval',()=>{const 
 test('periodic oriented watertight mesh without caps and convergent volume',()=>{const a=make({...p(),surfaceChordToleranceMm:1,radialSides:8}),b=make(p()),va=mesh(a),vb=mesh(b);assert.ok(va>0&&vb>0);const ea=Math.abs(va/a.nominalVolumeMm3-1),eb=Math.abs(vb/b.nominalVolumeMm3-1);assert.ok(eb<ea&&eb<.005);assert.equal(b.verticesMm.length,b.ringCount*b.radialSides);assert.equal(b.triangles.length,2*b.verticesMm.length);for(const [x,y,z] of b.verticesMm){assert.ok(Math.abs(x)<=150+1e-8&&Math.abs(y)<=200+1e-8&&Math.abs(z-123)<=5+1e-8);}assert.ok(b.maxAxialSurfaceSagittaMm<=.01);console.log('volume relative errors',ea,eb,'vertices',b.verticesMm.length,'triangles',b.triangles.length);});
 test('independent perimeter and polygon area converge over 20 scaled rectangles',()=>{for(let j=1;j<=20;j++){const f=.5+j/10,q=p();for(const k of ['diameterMm','outerWidthMm','outerHeightMm','innerRadiusMm','surfaceChordToleranceMm'])q[k]*=f;q.outerHeightMm+=j;const g=make(q);let l=0,a=0;const c=g.centerlineMm;for(let i=0;i<c.length;i++){const [x,y]=c[i],[u,v]=c[(i+1)%c.length];l+=Math.hypot(u-x,v-y);a+=(x*v-y*u)/2;}assert.ok(Math.abs(l/g.centerlineLengthMm-1)<.001);assert.ok(Math.abs(a/g.enclosedCenterlineAreaMm2-1)<.001);}const a=make(p()),q=p();for(const k of ['diameterMm','outerWidthMm','outerHeightMm','innerRadiusMm','surfaceChordToleranceMm'])q[k]*=2;const b=make(q);near(b.centerlineLengthMm,2*a.centerlineLengthMm);near(b.enclosedCenterlineAreaMm2,4*a.enclosedCenterlineAreaMm2);near(b.nominalMassKg,8*a.nominalMassKg);});
 test('invalid dimensions, source, mesh budgets and fake joint claims rejected',()=>{const bad=[{diameterMm:0},{innerRadiusMm:4},{outerWidthMm:60},{outerHeightMm:60},{radialSides:8.5},{radialSides:129},{surfaceChordToleranceMm:0},{densityKgM3:0},{geometrySource:''},{densitySource:''},{stationMm:Infinity},{outerWidthMm:'300'},{forceTransferVerified:true},{outerWidthMm:30000,outerHeightMm:30000,innerRadiusMm:10000,surfaceChordToleranceMm:.0001,radialSides:128}];for(const patch of bad)assert.throws(()=>make({...p(),...patch}),RangeError);console.log('invalid inputs',bad.length);});
+
+import {meshTrig} from '../../dist/core/structural-detailing/rc-mesh-trig.js';
+
+test('portable ring sampling covers one turn, preserves chord budgets and keeps legacy calls unchanged',()=>{
+  const angularSampling='binary64-v1',trig=meshTrig(angularSampling);
+  assert.equal(meshTrig(),Math);
+  assert.throws(()=>make({...p(),angularSampling:'other'}),/sampling/);
+  assert.throws(()=>trig.cos(7),/angle/);
+  for(let i=-4096;i<=4096;i++){
+    const t=i*Math.PI/2048;
+    assert.ok(Math.abs(trig.sin(t)-Math.sin(t))<1e-15);
+    assert.ok(Math.abs(trig.cos(t)-Math.cos(t))<1e-15);
+  }
+  for(const surfaceChordToleranceMm of [1,.1,.01]){
+    const g=make({...p(),angularSampling,surfaceChordToleranceMm});
+    assert.ok(g.maxAxialSurfaceSagittaMm<=surfaceChordToleranceMm);
+    near(g.centerlineLengthMm,1160+50*Math.PI);
+    assert.ok(g.verticesMm.flat().every(Number.isFinite));
+  }
+});
