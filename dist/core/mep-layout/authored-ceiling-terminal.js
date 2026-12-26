@@ -23,6 +23,9 @@ export async function coordinateAuthoredCeilingTerminals(raw){
   for(const dr of level.rooms){const m=roomResults.get(dr.spaceId),h=m.rooms[0].horizontal,o=options.get(dr.spaceId),{u,v}=m.measurementReceipt.frame,origin=m.measurementReceipt.roomLocalOriginWorldM,local=q=>{const dx=q[0]-origin[0],dy=q[1]-origin[1];return [dx*u[0]+dy*u[1],dx*v[0]+dy*v[1],q[2]-origin[2]];},world=q=>[origin[0]+q[0]*u[0]+q[1]*v[0],origin[1]+q[0]*u[1]+q[1]*v[1],origin[2]+q[2]];
    const ext=h.ceiling.outerVertices.map(local),w=Math.max(...ext.map(p=>p[0])),d=Math.max(...ext.map(p=>p[1]));
    const s=bindings.get(dr.spaceId),issues=dr.issues.filter(x=>x!=='openings-require-coordination'&&x!=='uncovered-services');
+   // Keep review identity stable across severity changes. Exact status and world location
+   // remain in serviceChecks; a boundary review is not a confirmed collision.
+   for(const check of dr.checks)if(check.status!=='clear-for-declared-envelope')issues.push('service-zone-review:'+check.kind+':'+check.segmentId);
    if(h.floor.exclusions.length)issues.push('floor-openings-not-covered');
    if(level.uncoveredServiceIds.some(x=>!levelEquipment.some(e=>e.id===x)))issues.push('uncovered-nonterminal-services');
    if(unbound.length)issues.push('unbound-level-equipment');
