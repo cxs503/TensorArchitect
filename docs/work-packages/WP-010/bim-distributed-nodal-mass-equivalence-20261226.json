@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-26",
+  "workPackage": "WP-010",
+  "claim": 8082069849,
+  "scope": "Evidence-only whole-building replay of explicit three-node mass allocation equivalence against three separate explicit object entries. No support semantics or solver production edits.",
+  "base": "79e5b65fca1ff9d48a0a818ee0d59b9fd6cca3f6",
+  "testedPRHead": "19e3a1e635f404a9939daadd60efd2fb5cc3c225",
+  "testedCIMergeTree": "e6685a37b67152590e53259ae6fdfe6840cb3ee0",
+  "ci": {
+    "run": 51874148322,
+    "status": "success",
+    "jobsPassed": 5,
+    "publishJob": "skipped",
+    "validationArtifact": 17884458461,
+    "archiveSHA256": "bfb691f60de58597ff57ed7ad28a699081d9bb37fd5f5d1215c099718ed76a5d",
+    "crcPassed": true,
+    "tapBytes": 1047712,
+    "tests": 3167,
+    "pass": 3167,
+    "fail": 0,
+    "skipped": 0,
+    "distributedTests": [
+      "ok 2830 - distributed nodal mass explicit allocation and atomic rejection",
+      "ok 2831 - BIM distributed nodal mass replay 1 bay",
+      "ok 2832 - BIM distributed nodal mass replay 2 bay"
+    ]
+  },
+  "sourceRecovery": {
+    "artifact": 17884284895,
+    "archiveSHA256": "769cf8a938abfe19acb7c02a942d5f8bdcec70c78737178db8d22e98d9fc0c6c",
+    "verifiedManifestChecksums": 10,
+    "crcPassed": [
+      "publish",
+      "assets",
+      "source",
+      "vendor"
+    ],
+    "sourceDirty": true,
+    "sourceContentSHA256": "d87bf98563403a499421e7cd22690206c4a503fd49dc8f791b3b6af5013bba69",
+    "blobs": {
+      "dist/core/structural/additional-nodal-mass.js": "ab2bbfaf1958b6a1617e9b7621bc02e6d0957cdf",
+      "tests/structural/rc-bim-proportional-screen.test.mjs": "383b48d52ed6ded29bce77c8fb585594f390f5df"
+    }
+  },
+  "actualExecution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test --test-name-pattern='independent distribution equivalence' tests/structural/temporary-mass-equivalence.test.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 8706.148033,
+    "results": [
+      {
+        "bays": 2,
+        "footings": true,
+        "members": 32,
+        "forceN": 45043.1999999969,
+        "referenceForceN": 45043.200000000004,
+        "totalKg": 1368,
+        "frequencyRelativeError": 0,
+        "massAbsoluteError": 0,
+        "frequencyBefore": 3.903774339057286,
+        "frequencyAfter": 3.698467043771959,
+        "frequencyReallocated": 3.7003468161510633,
+        "residual": 1.599291418352709e-12,
+        "orthogonality": 2.026434575697067e-12,
+        "staticUnchanged": true,
+        "staleRejected": true,
+        "unknownNodeRejected": true
+      },
+      {
+        "bays": 3,
+        "footings": false,
+        "members": 44,
+        "forceN": 127185.59999999999,
+        "referenceForceN": 127185.6,
+        "totalKg": 1368,
+        "frequencyRelativeError": 0,
+        "massAbsoluteError": 0,
+        "frequencyBefore": 5.312093169708546,
+        "frequencyAfter": 5.102497277202417,
+        "frequencyReallocated": 5.103140554623287,
+        "residual": 3.135172011359066e-11,
+        "orthogonality": 6.146485508842119e-11,
+        "staticUnchanged": true,
+        "staleRejected": true,
+        "unknownNodeRejected": true
+      }
+    ],
+    "reproduction": "Use disposable checkout of tested PR head or recovered verified source and vendor archives. Copy tests/structural/rc-bim-proportional-screen.test.mjs to tests/structural/temporary-mass-equivalence.test.mjs, append witnessAppend, run command, then remove temporary file. No root test registration or production modifications.",
+    "witnessAppend": "\n// Independently represent the same explicit nodal mass as separate objects;\n// no inferred support, eccentricity or gravity; modal diagnostic only.\nfor(const cfg of [{bays:2,width:2.4,depth:3.6,height:3.1,pressure:730,nodal:400,footings:true},{bays:3,width:2.7,depth:4.1,height:3.5,pressure:1120,nodal:650,footings:false}])test('independent distribution equivalence '+cfg.bays+' bay',async()=>{\n const f=fixture(cfg),template=f.project.bim.elements.find(v=>v.category==='column');\n const ids=['EQ-GROUP','EQ-A','EQ-B','EQ-C'];\n for(const id of ids)f.project.bim.elements.push({...structuredClone(template),id,name:id,category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,properties:[],geometry:{kind:'box',x:0,y:cfg.depth,z:cfg.height,width:2*cfg.width+.1,depth:.3,height:.4,rotation:0}});\n const {input:combinationInput,reaction}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),model=c.report.combinations.results[0].request.model;\n const modalReview={caseId:'C',expectedCombinationResultSHA256:c.report.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src}))};\n const input={combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview};\n const parts=[{nodeId:'N0-1-2',massKg:123},{nodeId:'N1-1-2',massKg:456},{nodeId:'N2-1-2',massKg:789}],total=1368;\n const mass=(entries)=>({sourceModelSHA256:c.report.projectSHA256,sourceRevision:c.report.sourceRevision,entries});\n const group=structuredClone(input);group.modalReview.additionalNodalMass=mass([{objectId:ids[0],massKg:total,source:src,attachments:parts}]);\n const separate=structuredClone(input);separate.modalReview.additionalNodalMass=mass(parts.map((p,i)=>({objectId:ids[i+1],source:src,...p})));\n const before=await reviewBimBuildingModal(input),a=await reviewBimBuildingModal(group),b=await reviewBimBuildingModal(separate),m=a.report.modal.result,n=b.report.modal.result,base=before.report.modal.result;\n assert.equal(m.additionalNodalMass.totalKg,total);assert.equal(n.additionalNodalMass.totalKg,total);\n const frequencyRelativeError=Math.max(...m.modes.map((v,i)=>Math.abs(v.frequencyHz-n.modes[i].frequencyHz)/v.frequencyHz));assert.ok(frequencyRelativeError<=1e-12);\n const massAbsoluteError=Math.max(...m.mass.representedKg.map((v,i)=>Math.abs(v-base.mass.representedKg[i]-total)));assert.ok(massAbsoluteError<=1e-7);\n assert.ok(m.execution.maxRelativeResidual<1e-7&&m.execution.maxMassOrthogonalityError<1e-8);assert.equal(a.report.modal.staticResultSHA256,b.report.modal.staticResultSHA256);assert.equal(a.report.modal.staticResultSHA256,before.report.modal.staticResultSHA256);assert.equal(a.report.readyForConstruction,false);\n const changed=structuredClone(group);changed.modalReview.additionalNodalMass.entries[0].attachments[0].massKg+=200;changed.modalReview.additionalNodalMass.entries[0].attachments[2].massKg-=200;\n const next=await reviewBimBuildingModal(changed);assert.notEqual(next.reportSHA256,a.reportSHA256);assert.equal(next.report.modal.staticResultSHA256,a.report.modal.staticResultSHA256);assert.ok(next.report.modal.result.modes.some((v,i)=>Math.abs(v.frequencyHz-m.modes[i].frequencyHz)>1e-6));\n const stale=structuredClone(group);stale.modalReview.additionalNodalMass.sourceRevision++;await assert.rejects(()=>reviewBimBuildingModal(stale),/Stale additional/);\n const wrong=structuredClone(group);wrong.modalReview.additionalNodalMass.entries[0].attachments[2].nodeId='absent';await assert.rejects(()=>reviewBimBuildingModal(wrong),/Unknown/);\n console.log('MASS_EQUIVALENCE_WITNESS',JSON.stringify({bays:cfg.bays,footings:cfg.footings,members:f.members.length,forceN:reaction,referenceForceN:1.5*f.vertical,totalKg:total,frequencyRelativeError,massAbsoluteError,frequencyBefore:base.modes[0].frequencyHz,frequencyAfter:m.modes[0].frequencyHz,frequencyReallocated:next.report.modal.result.modes[0].frequencyHz,residual:m.execution.maxRelativeResidual,orthogonality:m.execution.maxMassOrthogonalityError,staticUnchanged:true,staleRejected:true,unknownNodeRejected:true}));\n});\n"
+  },
+  "integrationBlockers": {
+    "pr653": {
+      "run": 51873520760,
+      "artifact": 17884029842,
+      "sha256": "9378c819c2f02bf216907d8dce9433942072890b664ea41af863586c14d3bc20",
+      "tapBytes": 1048781,
+      "fullSummary": false,
+      "crcPassed": true,
+      "release": "release-failed"
+    },
+    "pr656": {
+      "run": 51871613351,
+      "artifact": 17884238134,
+      "sha256": "143d2b005f8cacbe06aeacff88fd22d79776bc953fe67265b7e135e6be7d04d9",
+      "tapBytes": 1048869,
+      "fullSummary": false,
+      "crcPassed": true,
+      "release": "release-failed"
+    },
+    "sharedFix": "#658, owned by integration, CI 51880483889 in progress at inspection; no duplicate changes. Failed TAP lacks summary; cannot treat as passing or infer numerical failure from truncation alone.",
+    "mount": "#653 still open, overlapping files untouched. Explicit per-node modeled support mapping remains required."
+  },
+  "limitations": [
+    "Same existing two-storey synthetic fixture family; different size and conditions, not independent external solver or design validation.",
+    "No physical mount inference, no rotary inertia, gravity load, response spectrum approval, private input, merge, deployment, or professional signoff.",
+    "New evidence-only commit needs fresh CI; existing green run applies to tested head only."
+  ]
+}
