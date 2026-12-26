@@ -2775,3 +2775,32 @@ test('whole-building RC attachments bind simultaneous actions, explicit cages an
   const fixture=await fourLevelBuilding();
   await checkCageDelivery(fixture.workspace.project,coupledBuildingPacket(fixture));
 });
+
+// Public synthetic candidates: preserve exact source and calculation witness at direct API entry.
+for(const [name,make,run,sourceKey] of [
+ ['plates',boundPlateFixture,runBimBoundMultiSurfacePlates,'plateSources'],
+ ['frame-footings',boundFrameFootingFixture,runBimBoundFrameFootings,'footingSources'],
+ ['authored-walls',boundWallsFixture,runBimBoundMultiSurfaceWalls,'wallSources']
+])test(`direct BIM bound ${name} snapshot isolates editor revisions and missing provenance`,async()=>{
+ const original=await make(),saved=structuredClone(original),baseline=await run(original);
+ near(baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);
+ assert.equal(baseline.inputSHA256,await hashJSON(saved));
+ const edit=structuredClone(original),pending=run(edit);
+ edit.project.revision++;
+ edit.staticRequest.model.plates[0].model.elements[0].pressurePa+=1000;
+ edit[sourceKey][0].source='Public synthetic revised source';
+ const during=await pending;
+ assert.deepEqual(during,baseline,'late editor changes must not enter a direct bound calculation or its receipt');
+ await assert.rejects(()=>run(edit),/Stale/);
+ await rebindPlateFixture(edit);
+ const revised=await run(edit);
+ near(revised.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),15000,1e-8);
+ assert.equal(revised.inputSHA256,await hashJSON(edit));
+ assert.notEqual(revised.inputSHA256,baseline.inputSHA256);
+ assert.notEqual(revised.modelSHA256,baseline.modelSHA256);
+ const missing=structuredClone(original);missing[sourceKey]=[];
+ const blocked=run(missing);missing[sourceKey]=structuredClone(original[sourceKey]);
+ await assert.rejects(()=>blocked,/source coverage/i);
+ assert.deepEqual(original,saved);
+ console.log('direct BIM snapshot',name,baseline.sourceRevision,revised.sourceRevision,baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),revised.result.footings.reduce((s,f)=>s+f.centerReaction[0],0));
+});

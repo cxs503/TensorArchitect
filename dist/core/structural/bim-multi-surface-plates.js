@@ -7,7 +7,8 @@ import {inspectBimMeshPlateGeometry} from './bim-mesh-plate.js';
 import {solveMultiSurfaceFrame} from './multi-surface-frame.js';
 const fail=m=>{throw new RangeError(m);};
 export async function runBimBoundMultiSurfacePlates(raw){
- checkJSON(raw);plain(raw,['project','staticRequest','plateSources'],'BIM-bound coupled plates');
+ // Snapshot before any asynchronous digest, including explicit source records.
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources'],'BIM-bound coupled plates');
  const project=normalizeBuildingProject(raw.project),p=structuredClone(raw.staticRequest),projectSHA256=await hashJSON(project);
  if(p.expectedSourceModelSHA256!==projectSHA256||p.expectedSourceRevision!==project.revision||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const plates=rows(p.model.plates,'coupled plates',30),sources=rows(raw.plateSources,'plate geometry sources',30).map(s=>{plain(s,['plateId','source'],'plate source');return {plateId:id(s.plateId),source:text(s.source,'geometry and structural role source',3000)};});
