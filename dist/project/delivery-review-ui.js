@@ -41,6 +41,20 @@ function render(doc, report) {
   const joints=structure?.jointReview;
   if(joints)fragment.append(el('p','共享节点 '+joints.joints+' 个，节点参考图 '+joints.referenceDXF+' 张，'+
     joints.clashCandidates+' 处交会候选，'+joints.missingJoints+' 个节点钢筋数据不全。锚固与连接仍待复核。'));
+  // Native replay proves only consistency with the frozen input; it is not live review or approval.
+  for (const [label,snapshot] of [['本版',current],['基准版',previous]]) {
+    if (!snapshot) continue;
+    const maintenance=snapshot.tasks.filter(t=>t.toolId==='interiors.mixed-maintenance.bim');
+    if (!maintenance.length) continue;
+    const rows=maintenance.map(t=>{
+      const r=t.mixedMaintenanceReceipt;
+      if (!r || r.nativeReplayVerified!==true) return t.title+' · '+t.id+'：未取得原生复算凭据（'+t.status+'）。';
+      return t.title+' · '+t.id+'：冻结输入复算一致；'+(r.selectedScopeClear?'所选包络净距满足':'所选范围仍需修正或复核')+
+        '；模型修订 '+r.projectRevision+'；模型 SHA-256 '+r.projectSHA256+'；凭据 SHA-256 '+r.receiptSHA256;
+    });
+    const details=group(label+'综合检修技术接收',rows);details.open=true;
+    fragment.append(details,el('p','仅核对冻结交付任务。未验证当前实时工作区、完整检修通道、专业签审或施工放行。','review-warning'));
+  }
   if (difference) {
     const changes = el('section',undefined,'review-changes');
     const model = !previous.modelIncluded && !current.modelIncluded ? '两包均无来源模型' :
