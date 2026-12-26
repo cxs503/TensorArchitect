@@ -128,7 +128,15 @@ export async function checkCageDelivery(project,packet) {
     assert.equal(joints.anchorageVerified,false);
     const drawing=result.files.find(f=>f.name.startsWith('whole-building/joints/')&&f.name.endsWith('.dxf'));
     assert.ok(drawing.content.includes('BINDING SHA256 '+joints.reviewSHA256));
-    for (const name of ['whole-building/joints/pairs.csv',drawing.name])
+    const actionPath='whole-building/joints/end-actions.csv';
+    const actions=result.files.find(f=>f.name===actionPath);
+    assert.equal(actions.mime,'text/csv');
+    assert.match(actions.content,/N_N,Vy_N,Vz_N,T_Nm,My_Nm,Mz_Nm/);
+    const actionRows=JSON.parse(result.files.find(f=>f.name==='whole-building/joints/review.json').content).endActions;
+    assert.equal(actionRows.filter(r=>r.status==='signed-end-action-reference').length,8);
+    assert.ok(actionRows.some(r=>r.status==='missing-geometry'));
+    assert.match(result.files.find(f=>f.name==='whole-building/calculation-book.html').content,/href="joints\/end-actions\.csv"/);
+    for (const name of ['whole-building/joints/pairs.csv',actionPath,drawing.name])
       await assert.rejects(receiveStageDelivery(await replaceSchedule(result.bytes,name)),/复算文件不一致/);
     assert.equal(receipt.wholeBuilding.memberReview.quantityRelease,false);
     const dxf='whole-building/cages/members/member-0001/section.dxf';
