@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import {runTestOutput} from './check-test-output.mjs';
 import {preparePDFJSAssets} from './vendor-pdfjs.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 preparePDFJSAssets(root);
@@ -24,10 +25,5 @@ for(const entry of ['index.html','project-intake.html','construction.html','engi
   }
 }
 const tests = fs.readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.mjs')).sort().map(n=>path.join(root,'tests',n));
-const result = spawnSync(process.execPath,['--test','--test-concurrency=4','--test-reporter=tap',...tests],{encoding:'utf8'});
-fs.writeFileSync(path.join(root,'docs/test-results.tap'),result.stdout + result.stderr);
-if(result.status!==0) { process.stdout.write(result.stdout);process.stderr.write(result.stderr);process.exit(result.status||1); }
-const passed = Number(result.stdout.match(/^# pass (\d+)$/m)?.[1]);
-const failed = Number(result.stdout.match(/^# fail (\d+)$/m)?.[1]);
-if(!Number.isFinite(passed)||failed!==0) throw new Error('Test summary missing or failing');
+const {passed,failed} = runTestOutput(['--test','--test-concurrency=4','--test-reporter=tap',...tests], path.join(root,'docs/test-results.tap'));
 console.log(JSON.stringify({syntaxFiles:runtime.length,tests:{passed,failed},status:'passed'}));
