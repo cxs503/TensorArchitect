@@ -662,3 +662,43 @@ export async function replayExplicitConnectionReceipt({report,reviewSHA256,recei
   if(rebuilt.receiptSHA256!==receiptSHA256)fail('Connection receipt replay differs');
   return rebuilt;
 }
+
+/** Review-only files for the caller's existing delivery flow. Replay before
+ * rendering; stations are millimetres along bar A, not building coordinates. */
+export async function exportExplicitConnectionReview(args){
+  const {receipt,receiptSHA256}=await replayExplicitConnectionReceipt(args);
+  const files=[],data=[['sourceRevision','reviewSHA256','receiptSHA256','requestId','mode','status','nodeId','memberId','objectId','end','barId','caseId','demandSignedN','availableLengthMm','requiredLengthMm','capacityKN','clearSpacingMm','reason','drawing']];
+  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]/.test(v)?"'"+v:v;
+  for(const [i,e] of receipt.entries.entries()){
+    const prefix=[receipt.sourceRevision,receipt.reviewSHA256,receiptSHA256,e.id,e.mode,e.status];
+    if(!e.result){data.push([...prefix,null,null,null,null,null,null,null,null,null,null,null,e.reason,null]);continue;}
+    const r=e.result,s=r.screen,inp=r.input,identities=e.mode==='lap'?[r.barA,r.barB]:[r.identity];
+    const drawing='connection-'+String(i+1).padStart(4,'0')+'.dxf';
+    const bars=e.mode==='lap'?[inp.bar,inp.otherBar]:[inp.bar];
+    const lo=Math.min(inp.concreteRangeMm[0],...bars.map(b=>b.rangeMm[0]));
+    const hi=Math.max(inp.concreteRangeMm[1],...bars.map(b=>b.rangeMm[1]));
+    const size=Math.max(10,(hi-lo)/80),primitives=[];
+    const line=(a,b,layer)=>primitives.push({type:'line',a,b,layer});
+    const note=(value,at)=>primitives.push({type:'text',value,at,size,layer:'NOTE'});
+    note('REVIEW ONLY / NOT FOR CONSTRUCTION / '+e.status,[lo,6*size]);
+    note('RECEIPT SHA256 '+receiptSHA256,[lo,4.5*size]);
+    note('REQUEST '+e.id+' / STATIONS mm / LATERAL SEPARATION SCHEMATIC',[lo,3*size]);
+    line([inp.concreteRangeMm[0],0],[inp.concreteRangeMm[1],0],'SYSTEM');
+    if(s.effectiveRangeMm)line([s.effectiveRangeMm[0],-size],[s.effectiveRangeMm[1],-size],'NOTE');
+    for(const [j,b] of bars.entries()){
+      const y=-(3+3*j)*size,k=identities[j],c=s.checks[j];
+      line([b.rangeMm[0],y],[b.rangeMm[1],y],'GEOMETRY');
+      note('BAR '+(j+1)+' / d='+b.diameterMm+' mm / available='+mm(c.availableLengthMm)+' / required='+mm(c.requiredLengthMm),[lo,y-size*1.5]);
+      data.push([...prefix,k.nodeId,k.memberId,k.objectId,k.end,k.barId,k.caseId,
+        e.mode==='lap'?r.physicalSpliceDemandSignedN:r.physicalStationDemandSignedN,
+        c.availableLengthMm,c.requiredLengthMm,c.capacityKN,s.clearSpacingMm,null,drawing]);
+    }
+    if(e.mode==='anchorage')line([inp.loadedStationMm,-size],[inp.loadedStationMm,-4*size],'NOTE');
+    files.push({name:drawing,mime:'application/dxf',content:exportProductionSheetDXF({primitives})});
+  }
+  files.unshift({name:'connection-review.csv',mime:'text/csv',content:csv(data.map(row=>row.map(safe)))},
+    {name:'connection-receipt.json',mime:'application/json',content:JSON.stringify(receipt)+'\n'});
+  const manifest=[];
+  for(const f of files)manifest.push({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)});
+  return {receiptSHA256,reviewSHA256:receipt.reviewSHA256,sourceRevision:receipt.sourceRevision,files,manifest,...noRelease};
+}
