@@ -132,6 +132,102 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  console.log('MODAL_EXPANSION_EVIDENCE',JSON.stringify({bays:cfg.bays,free:e.availableFreeDofs,counts:e.modeCounts,ratios:t.prefixes.map(v=>v.representedMassRatio),ceiling:e.maximumRepresentableRatio,status:e.status,responsePassed:e.responsePassed,lastWorst:t.comparisons.at(-1).worstChannel,limited:b.status}));
 });
 
+import {reviewBuildingModal} from '../../dist/core/structural/building-modal-review.js';
+
+// Same two-storey native fixture as the replay tests. The equipment starts at
+// world z=6. The node at z=3 is in the equipment's storey band but 3 m below it.
+async function mountFixture({support,node='N0-1-2',offset=false}={}){
+ const cfg={bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:false},f=fixture(cfg);
+ const properties=[];
+ if(support){
+  properties.push({set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:support});
+  if(node)properties.push({set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:node});
+ }
+ const eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'MOUNT-EQ',name:'Synthetic upper equipment',
+  category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,properties,
+  geometry:{kind:'box',x:offset ? .5 : 0,y:cfg.depth,z:cfg.height,width:.2,depth:.3,height:.4,rotation:0}};
+ f.project.bim.elements.push(eq);
+ const {input:combinationInput}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),model=c.report.combinations.results[0].request.model;
+ const modalReview={caseId:'C',expectedCombinationResultSHA256:c.report.combinationResultSHA256,source:src,modeCount:6,
+  surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src}))};
+ const input={combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview};
+ function place(nodeId){
+  const p=structuredClone(input);
+  p.modalReview.additionalNodalMass={sourceModelSHA256:c.report.projectSHA256,sourceRevision:c.report.sourceRevision,
+   entries:[{objectId:eq.id,nodeId,massKg:1000,source:src}]};
+  return p;
+ }
+ return {input,place,coupled:{...c.report,stageCalculated:true},project:combinationInput.cases[0].input.project};
+}
+function withSpectrum(p){
+ p.modalReview.spectrumReview={direction:'X',minimumModeledMassRatio:.9,
+  spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,
+   interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:2},{period:100,acceleration:2}]},
+  driftPairs:[{id:'D',lowerNodeId:'N0-1-1',upperNodeId:'N0-1-2',source:src}]};
+ return p;
+}
+
+test('BIM equipment at roof rejects lower, fixed-base and displaced existing nodes without reassignment',async()=>{
+ const {input,place}=await mountFixture(),base=await reviewBimBuildingModal(input);
+ const p=place('N0-1-2'),before=structuredClone(p),a=await reviewBimBuildingModal(p);
+ assert.deepEqual(p,before);
+ assert.ok(Math.abs(base.report.modal.result.modes[0].frequencyHz-7.9608142729)<1e-8);
+ assert.ok(Math.abs(a.report.modal.result.modes[0].frequencyHz-7.3274576906)<1e-8);
+ assert.equal(a.report.modal.staticResultSHA256,base.report.modal.staticResultSHA256);
+ assert.equal(a.report.status,'diagnostic-only-attachment-withheld');
+ const receipt=a.report.additionalMassAttachmentReview.entries[0];
+ assert.equal(receipt.status,'provisional-author-assertion');
+ assert.equal(receipt.distanceToObjectBoundsM,0);
+ assert.equal(receipt.physicalAttachmentVerified,false);
+ assert.equal(a.reportSHA256,await hashJSON(JSON.parse(a.files['modal-review.json'])));
+ assert.match(a.files['additional-nodal-mass.csv'],/provisional-author-assertion/);
+ assert.match(a.files['modal-modes.csv'],/diagnostic-only-attachment-withheld/);
+ assert.doesNotMatch(base.files['modal-modes.csv'],/physicalAttachmentVerified/);
+ for(const [node,pattern] of [['N0-1-1',/MOUNT-EQ at N0-1-1 .*gap 3 m/],['N0-1-0',/MOUNT-EQ at N0-1-0 .*gap 6 m/],['N1-1-2',/MOUNT-EQ at N1-1-2/]]){
+  const wrong=place(node),snapshot=structuredClone(wrong);
+  await assert.rejects(()=>reviewBimBuildingModal(wrong),pattern);
+  assert.deepEqual(wrong,snapshot);
+ }
+ await assert.rejects(()=>reviewBimBuildingModal(withSpectrum(p)),/attachment review withheld/);
+});
+
+test('BIM response requires a current declared support that actually meets the selected node',async()=>{
+ const {place,coupled,project}=await mountFixture({support:'SLAB-2'});
+ const p=withSpectrum(place('N0-1-2')),a=await reviewBimBuildingModal(p),receipt=a.report.additionalMassAttachmentReview;
+ assert.equal(a.report.status,'candidate-modal-review');
+ assert.equal(receipt.spectrumCandidateEligible,true);
+ assert.equal(receipt.entries[0].supportObjectId,'SLAB-2');
+ assert.equal(receipt.physicalAttachmentVerified,false);
+ assert.equal(a.report.engineeringApproved,false);
+ assert.ok(a.report.modal.spectrumReview.driftPairs[0].peakDriftRatio>0);
+ await assert.rejects(()=>reviewBimBuildingModal(place('N0-1-1')),/Modeled mass mount frame node differs/);
+ await assert.rejects(()=>reviewBuildingModal(coupled,p.modalReview),/Current BIM project required/);
+ const stale=structuredClone(project);
+ stale.bim.elements.at(-1).geometry.x+=1;
+ await assert.rejects(()=>reviewBuildingModal(coupled,p.modalReview,stale),/Stale mass attachment project context/);
+ for(const [cfg,pattern] of [[{support:'SLAB-1'},/not incident/],[{support:'SLAB-2',node:null},/Incomplete or invalid/],
+  [{support:'SLAB-2',offset:true},/conflicts with BIM geometry/]]){
+  const fixture=await mountFixture(cfg);
+  await assert.rejects(()=>reviewBimBuildingModal(fixture.place('N0-1-2')),pattern);
+ }
+});
+
+test('offset mass remains diagnostic only even through direct coupled review',async()=>{
+ const {place,coupled,project}=await mountFixture({offset:true});
+ const p=place('N0-1-0'),a=await reviewBimBuildingModal(p);
+ assert.equal(a.report.status,'diagnostic-only-attachment-withheld');
+ const d=a.report.additionalMassAttachmentReview.entries[0];
+ assert.equal(d.status,'withheld-unreviewed-geometry-mismatch');
+ assert.equal(d.levelBandMismatch,true);
+ assert.equal(d.verticalGapM,6);
+ assert.equal(d.horizontalGapM,.5);
+ assert.equal(d.frameNodeId,'N0-1-0');
+ for(const key of ['spectrumReview','residualMassReview','modeExpansion']){
+  const raw={...p.modalReview,[key]:{}};
+  await assert.rejects(()=>reviewBuildingModal(coupled,raw,project),/attachment review withheld/);
+ }
+});
+
 import {readAdditionalNodalMass,applyAdditionalNodalMass} from '../../dist/core/structural/additional-nodal-mass.js';
 test('explicit nodal mass matrix energy and atomic invalid attachment rejection',()=>{
  for(const floors of [2,3]){
@@ -196,6 +292,11 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  const added=structuredClone(input);added.modalReview.additionalNodalMass={sourceModelSHA256:c.report.projectSHA256,sourceRevision:c.report.sourceRevision,entries:[{objectId:'EQ-D',massKg:1000,source:src,attachments:[{nodeId:'N0-1-2',massKg:400},{nodeId:'N0-1-1',massKg:600}]}]};
  const snapshot=structuredClone(added),a=await reviewBimBuildingModal(added),m=a.report.modal.result,b=base.report.modal.result;
  assert.deepEqual(added,snapshot);assert.equal(m.additionalNodalMass.totalKg,1000);assert.equal(m.additionalNodalMass.entries.length,2);
+ assert.equal(a.report.status,'diagnostic-only-attachment-withheld');
+ assert.equal(a.report.additionalMassAttachmentReview.spectrumCandidateEligible,false);
+ assert.ok(a.report.additionalMassAttachmentReview.entries.every(e=>e.status==='withheld-distributed-support-unreviewed'&&e.objectTotalMassKg===1000&&!e.physicalAttachmentVerified));
+ assert.match(a.files['additional-nodal-mass.csv'],/objectTotalMassKg/);
+ await assert.rejects(()=>reviewBimBuildingModal(withSpectrum(structuredClone(added))),/attachment review withheld/);
  assert.ok(m.mass.representedKg.every((v,i)=>Math.abs(v-b.mass.representedKg[i]-1000)<1e-7));
  assert.ok(m.modes.every((v,i)=>v.frequencyHz<=b.modes[i].frequencyHz*(1+1e-8)));assert.ok(m.modes.some((v,i)=>v.frequencyHz<b.modes[i].frequencyHz*(1-1e-6)));
  assert.equal(a.report.modal.staticResultSHA256,base.report.modal.staticResultSHA256);assert.ok(a.files['additional-nodal-mass.csv'].includes('N0-1-2')&&a.files['additional-nodal-mass.csv'].includes('N0-1-1'));
@@ -204,4 +305,12 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  const next=await reviewBimBuildingModal(changed);assert.notEqual(next.reportSHA256,a.reportSHA256);assert.equal(next.report.modal.result.additionalNodalMass.totalKg,1000);assert.equal(next.report.modal.staticResultSHA256,a.report.modal.staticResultSHA256);
  const wrong=structuredClone(added);wrong.modalReview.additionalNodalMass.entries[0].attachments[0].massKg=399;await assert.rejects(()=>reviewBimBuildingModal(wrong),/sum to declared/);
  const stale=structuredClone(added);stale.modalReview.additionalNodalMass.sourceRevision++;await assert.rejects(()=>reviewBimBuildingModal(stale),/Stale additional/);
+});
+
+
+test('single modeled mount cannot certify explicitly distributed mass',async()=>{
+ const {place}=await mountFixture({support:'SLAB-2'}),p=place('N0-1-2');
+ const row=p.modalReview.additionalNodalMass.entries[0];delete row.nodeId;
+ row.attachments=[{nodeId:'N0-1-2',massKg:400},{nodeId:'N0-1-1',massKg:600}];
+ await assert.rejects(()=>reviewBimBuildingModal(p),/Distributed mass requires per-node modeled support evidence/);
 });

@@ -1,5 +1,23 @@
 # Ongoing architectural design platform work
 
+## Integration reconciliation of #653 (2026-12-26)
+
+Exact integration baseline 90b65e2eaaf09096baef942463cb17cc7e619da8. Preserve the whole-building UI import, CSS, accumulated state history and distributed nodal mass tests from main; apply the existing selective-rebind/IFC candidate on the same branch. Explicit distributed inertia remains diagnostic only without a per-node support contract; a single modeled mount cannot certify multiple attachments. Added regression assertions for withheld response, receipt total mass, and single-mount refusal. Full exact CI is required; no engineering acceptance or deployment is implied.
+
+## Reviewed model changes, IFC lineage and mass attachment (2026-12-26)
+
+Claims #651 and #652 against 37d01015b61a22f02f5e6671f309eba31ee7c408. WP-002/004/005/006/010. No scenario status promotion, extra project store, new product entry, or private project data.
+
+* In the production workbench use the saved-model impact preview to inspect upstream changes and missing objects. Download a revision-specific JSON list or explicitly select old tasks for rebind. The controller pins the preview to the active workspace generation, project, document, revision and verified bytes. A changed selection, replaced workspace, invalid reference or later saved document cannot apply that selection. The existing engine checks all enabled tasks after rebind. Unselected old tasks stay stale and amended inputs remain provisional.
+* Federation revision requires a target-specific professional element with matching GUID and class. Rebar hosts retain type and geometry requirements. Renumbering and ordinary issue refresh remain supported. A complete replacement without shared identity requires independent import. This is not source authorship verification.
+* Structural BIM modal and review paths check the current additional mass object, building, incident support, bounds and requested node, with 1 mm geometry comparison tolerance. Wrong nodes with a conflicting modeled attachment or a different matching node are rejected. Unconfirmed placements can yield diagnostic modes only. Mode and mass CSVs carry the review restrictions. A consistent TensorArchitectMassMount (SupportObjectId, FrameNodeId) opens candidate calculation only, without verifying the physical attachment. No changes to the numerical modal solver.
+
+Local evidence on the working tree: npm run plan:check and npm run plan:render -- --check passed. node --test on tests/bim-federation.test.mjs (16/16), tests/structural/rc-bim-proportional-screen.test.mjs (15/15) and tests/project-changes/selective-production-rebind.test.mjs (17/17). A 1000 kg two-storey roof case retained 7.3274576906 Hz at the modeled node and rejected 3 m and 6 m misplaced attachments. Two synthetic production workspaces showed a 0.1 m clearance change, unaffected independent pump hash and stale unselected tasks. Additional local DOM checks exercised selection and actual calculation on both models. No external engineering acceptance or release is inferred.
+
+Browser follow-up on the local preview: an empty architecture.schedules task still blocked on basis.source after entering task provenance. Promoted the separate calculation basis to the task card. Explicit reuse requires a nonempty note, no existing calculation source or competing binding, and valid editors. Repeated the cross-page check with the generic local office template. Saved two blank schedules, changed the model title (revision 1 to 2), reopened the original project, supplied the first task source and explicitly reused it, previewed and rebound only that task. Received 22 room rows and 32 opening rows with provisional basis. The other schedule remained stale. This test does not establish project accuracy or delivery readiness.
+
+Next: edit and review support evidence in the BIM workflow, verify saved revisions across professional drawings, calculations and quantity outputs, and re-open deliveries in independent receiving software. Physical support, whole-building analysis, regulated sign-off and end-to-end delivery remain unverified.
+
 ## Bounded sparse static solve and shared joint references (2026-12-26)
 
 Issue #659 builds on f4fa294383b08268d79aa098e29593ccff82b362. WP-002/004/005/006/010/011/016, REQ-002/007/008/010/013/014/015/027/028/029/032, SCN-003/004/006/007/008/016/017/018. All examples are synthetic. Project, saved model, input, combination and cage evidence stay linked. No planning or engineering acceptance status changes.

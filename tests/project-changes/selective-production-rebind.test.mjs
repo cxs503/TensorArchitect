@@ -160,3 +160,79 @@ for(const [name,floors,width,depth,roomWidth,roomDepth] of [['finish-retail',1,3
  const d=await c.delivery(options);assert.equal(d.manifest.readyForConstruction,false);assert.ok(d.files.some(f=>f.name===`tasks/${a.taskId}/tables/horizontal-finish-quantities.csv`));assert.ok(d.sheets.some(s=>s.taskId===a.taskId&&s.dxf));assert.deepEqual(history,prior);
  console.log('finish revision evidence',JSON.stringify({name,floors,oldArea:roomWidth*roomDepth,newArea:(roomWidth+1)*roomDepth,oldCost:get(r0,a.taskId).result.results.selectedScopeTotal,newCost:finished.result.results.selectedScopeTotal,priorSnapshotUnchanged:true,otherTaskUnchanged:true,independentPumpUnchanged:true,stageDrawings:d.sheets.filter(s=>s.taskId===a.taskId).length}));
 });
+
+for(const [name,floors,width,depth] of [['review-office',2,28,18],['review-retail',4,36,24]]){
+ test(name+': apply an exact impact preview once, preserving unselected bindings',async()=>{
+  const initial=normalizeBuildingProject({...createBuildingProject({name,floorCount:floors,width,depth}),id:name,revision:2});
+  const workspace=createDesignProduction({project:initial}),room=initial.spaces.find(s=>s.kind==='office');
+  const schedule=id=>{
+   const t=createProductionTask('architecture.schedules',{taskId:id,project:initial,example:true});
+   t.spaceIds=[room.id];return t;
+  };
+  const disabled=schedule('disabled');disabled.enabled=false;
+  const dependent=createProductionTask('plumbing.pump-input-power',{taskId:'dependent',example:true});
+  dependent.dependsOn=['second'];
+  workspace.tasks=[schedule('first'),schedule('second'),schedule('remaining'),disabled,dependent,
+   createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true})];
+  const c=createProductionController();c.load(workspace);
+  const before=(await c.run(options)).report,session=c.session(),get=(report,id)=>report.tasks.find(t=>t.id===id);
+  const next=structuredClone(initial);next.revision++;next.levels.find(l=>l.id===room.levelId).slabThickness-=.1;
+  const snapshot=async project=>{
+   const normalized=normalizeBuildingProject(project),raw=JSON.stringify(normalized);
+   return {id:'doc-'+name,revision:4,project:normalized,bytes:utf8.encode(raw).length,sha256:await sha256(raw)};
+  };
+  const receipt=await snapshot(next),selection={projectId:'platform-'+name,buildingDocumentId:receipt.id};
+  const args={readSelection:()=>selection,loadProjectModel:async()=>receipt};
+  const preview=()=>rebindCurrentProductionModel(c,{...args,previewOnly:true});
+  const apply=(reviewedPreview,overrides={})=>rebindCurrentProductionModel(c,{...args,reviewedPreview,taskIds:['first','second'],...overrides});
+  const first=await preview();
+  await assert.rejects(apply(structuredClone(first)),/预览/);
+  get(first.impact,'disabled').enabled=true;
+  for(const taskIds of [null,[],['first','first'],['first','disabled'],['first','pump'],['dependent'],['unknown']]){
+   await assert.rejects(apply(first,{taskIds}),/任务/);
+  }
+  const elsewhere=createProductionController();elsewhere.load(workspace);await rebindCurrentProductionModel(elsewhere,{...args,previewOnly:true});
+  await assert.rejects(rebindCurrentProductionModel(elsewhere,{...args,reviewedPreview:first,taskIds:['first']}),/预览/);
+  await assert.rejects(apply(first,{readSelection:()=>({...selection,projectId:'switched'})}),/选择已变化/);
+  // Two consistent reads of a later document must not authorize the old selection.
+  const altered=structuredClone(next);altered.levels[0].slabThickness+=.01;
+  const changed=await snapshot(altered),prior=await preview();prior.record.sha256=changed.sha256;
+  await assert.rejects(apply(prior,{loadProjectModel:async()=>changed}),/预览后模型/);
+  let n=0;
+  await assert.rejects(apply(await preview(),{loadProjectModel:async()=>++n===1?receipt:changed}),/保存版本已变化/);
+  assert.deepEqual(c.session(),session);assert.deepEqual(c.state().report,before);
+  const stale=await preview();c.load(workspace);await assert.rejects(apply(stale),/预览/);
+  const invalid=structuredClone(workspace);invalid.tasks[1].spaceIds=['deleted-space'];c.load(invalid);
+  const invalidSession=c.session();await assert.rejects(apply(await preview()),/引用/);assert.deepEqual(c.session(),invalidSession);
+  c.load(workspace);const fresh=await preview();assert.equal((await apply(fresh)).discarded,false);
+  await assert.rejects(apply(fresh),/预览/);
+  assert.equal(c.state().report,null);
+  const report=(await c.run(options)).report;
+  for(const id of ['first','second']){
+   assert.equal(get(c.state().workspace,id).basis.status,'provisional');assert.equal(get(report,id).status,'calculated');
+   const height=r=>get(r,id).result.results.rooms.find(s=>s.id===room.id).modelStructuralClearHeightM;
+   assert.ok(Math.abs(height(report)-height(before)-.1)<1e-9);
+  }
+  assert.equal(get(report,'remaining').status,'stale');assert.equal(get(report,'dependent').status,'calculated');
+  assert.equal(get(before,'pump').resultSHA256,get(report,'pump').resultSHA256);
+ });
+}
+
+test('blank room schedule: task provenance is never silently treated as a calculation basis',async()=>{
+ const {applyTaskSource}=await import('../../dist/project/model-impact-ui.js');
+ const p=normalizeBuildingProject({...createBuildingProject({name:'source-office',floorCount:2,width:28,depth:18}),id:'source-office',revision:2});
+ const w=createDesignProduction({project:p});
+ w.tasks=['ready','later'].map(taskId=>createProductionTask('architecture.schedules',{taskId,project:p}));
+ const c=createProductionController();c.load(w);assert.throws(()=>applyTaskSource(c,'ready'),/请先填写/);
+ c.edit(v=>{v.tasks[0].basis.source='Synthetic office BIM R2';});
+ const blank=(await c.run(options)).report;assert.equal(blank.tasks[0].status,'blocked');assert.match(blank.tasks[0].error.message,/basis.source/);
+ const untouched=c.session().workspace.tasks[1];applyTaskSource(c,'ready');
+ assert.equal(c.state().report,null);assert.equal(c.state().workspace.tasks[0].basis.status,'provisional');
+ assert.deepEqual(c.session().workspace.tasks[1],untouched);
+ const report=(await c.run(options)).report;
+ assert.equal(report.tasks[0].status,'calculated');assert.equal(report.tasks[1].status,'blocked');
+ assert.equal(report.tasks[0].input.basis.source,'Synthetic office BIM R2');
+ c.edit(v=>{v.tasks[0].basis.source='Later note';});
+ const before=c.session();assert.throws(()=>applyTaskSource(c,'ready'),/已有计算依据/);assert.deepEqual(c.session(),before);
+ c.setJSON('task:later:input','{',()=>{});assert.throws(()=>applyTaskSource(c,'later'),/完成编辑/);assert.equal(c.state().invalidCount,1);
+});
