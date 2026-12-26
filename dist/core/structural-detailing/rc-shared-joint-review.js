@@ -1,6 +1,6 @@
 /** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
  * bar references only. No bar is extended and no splice is inferred. */
-import {csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {checkJSON,csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
 import {checkRcStraightBond} from './rc-straight-bond.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
@@ -484,6 +484,8 @@ export async function buildSharedJointReview({frame,pkg}){
  * Section reference force is not presumed to act at the setback bar end.
  * Caller must retain the request and exact report for replay; no automatic approval. */
 export async function reviewExplicitStraightAnchorage({report,reviewSHA256,request}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  if(request!=null){checkJSON(request);request=structuredClone(request);}
   const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
@@ -525,4 +527,138 @@ export async function reviewExplicitStraightAnchorage({report,reviewSHA256,reque
       loadedPointMm:bar.pointMm.map((x,i)=>x+request.loadedStationMm*direction[i])},
     input,sectionReferenceSignedN:reference.exactAxialForceN,physicalStationDemandSignedN:request.demandSignedN,
     demandTransferInferred:false,screen,...noRelease};
+}
+
+/** Explicit two-bar lap screening on existing physical straight segments.
+ * Common station origin is bar A's joint-side point, positive toward its far end.
+ * Concrete interval and force at the splice are supplied reviewed conditions,
+ * not inferred from end section forces, host projection or apparent overlap. */
+export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  if(request!=null){checkJSON(request);request=structuredClone(request);}
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
+     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+    fail('Stale straight lap joint report');
+  if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
+     request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
+     !source(request.demandSource)||!source(request.geometrySource)||!source(request.concreteSource)||
+     !source(request.spacingSource)||!source(request.limitsA?.source)||!source(request.limitsB?.source)||
+     !Number.isFinite(request.demandSignedN))fail('Explicit current lap demand, geometry, concrete and limits required');
+  const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
+  function resolve(identity){
+    if(!identity||!keys.every(k=>source(identity[k]))||
+       !['caseModelSHA256','bindingSHA256','actionSHA256'].every(k=>digest(identity[k])))
+      fail('Missing lap identity');
+    const matches=report.barStressReferences.filter(row=>keys.every(k=>row[k]===identity[k]));
+    if(matches.length!==1||matches[0].status!=='nominal-bar-stress-reference'||
+       !Number.isFinite(matches[0].exactAxialForceN))fail('Missing admissible current lap stress reference');
+    const joints=report.joints.filter(j=>j.nodeId===identity.nodeId);
+    const ends=joints.length===1?joints[0].ends.filter(e=>['memberId','objectId','end'].every(k=>e[k]===identity[k])):[];
+    const bars=ends.length===1?(ends[0].bars??[]).filter(b=>b.barId===identity.barId):[];
+    if(bars.length!==1)fail('Missing or ambiguous physical lap bar');
+    const bar=bars[0],direction=ends[0].direction;
+    if(!xyz(bar.pointMm)||!xyz(bar.farMm)||!xyz(direction)||Math.abs(norm(direction)-1)>directionTol||
+       !Number.isFinite(bar.diameterMm)||bar.diameterMm<=0||bar.diameterMm!==matches[0].diameterMm)
+      fail('Invalid physical lap geometry');
+    const span=sub(bar.farMm,bar.pointMm),length=dot(span,direction);
+    if(length<=0||!near(span,scale(direction,length)))fail('Nonstraight physical lap bar');
+    return {bar,direction,length,reference:matches[0],identity:Object.fromEntries(keys.map(k=>[k,identity[k]]))};
+  }
+  const a=resolve(request.barA),b=resolve(request.barB);
+  if(!['nodeId','caseId','caseModelSHA256'].every(k=>a.identity[k]===b.identity[k])||
+     ['memberId','objectId','barId'].every(k=>a.identity[k]===b.identity[k]))
+    fail('Lap requires distinct bars at one node and same load case');
+  if(Math.min(norm(sub(a.direction,b.direction)),norm(sub(a.direction,scale(b.direction,-1))))>directionTol)
+    fail('Nonparallel lap axes');
+  const origin=a.bar.pointMm,axis=a.direction;
+  const start=sub(b.bar.pointMm,origin),finish=sub(b.bar.farMm,origin);
+  const s=dot(start,axis),e=dot(finish,axis);
+  const lateral=sub(start,scale(axis,s)),endLateral=sub(finish,scale(axis,e));
+  if(!near(lateral,endLateral))fail('Nonparallel physical lap segments');
+  const input={mode:'lap',forceKN:Math.abs(request.demandSignedN)/1000,
+    bar:{id:'A',rangeMm:[0,a.length],diameterMm:a.bar.diameterMm,axisMm:[0,0],source:request.geometrySource},
+    otherBar:{id:'B',rangeMm:[Math.min(s,e),Math.max(s,e)],diameterMm:b.bar.diameterMm,
+      axisMm:[norm(lateral),0],source:request.geometrySource},
+    concreteRangeMm:request.concreteRangeMm,limits:request.limitsA,otherLimits:request.limitsB,
+    minimumClearSpacingMm:request.minimumClearSpacingMm,maximumClearSpacingMm:request.maximumClearSpacingMm,
+    spacingSource:request.spacingSource,basis:request.demandSource};
+  const screen=checkRcStraightBond(input);
+  return {format:'tensorarchitect-explicit-straight-lap-screen',schemaVersion:1,reviewSHA256,
+    sourceRevision:report.sourceRevision,combinationResultSHA256:report.combinationResultSHA256,
+    barA:a.identity,barB:b.identity,requestSHA256:await hashJSON(request),
+    geometry:{originMm:origin,axis,pointAMm:a.bar.pointMm,farAMm:a.bar.farMm,
+      pointBMm:b.bar.pointMm,farBMm:b.bar.farMm,stationOrigin:'bar-A-joint-side-point',
+      axisDistanceMm:norm(lateral),concreteSource:request.concreteSource},
+    input,sectionReferenceSignedN:[a.reference.exactAxialForceN,b.reference.exactAxialForceN],
+    physicalSpliceDemandSignedN:request.demandSignedN,demandTransferInferred:false,screen,...noRelease};
+}
+
+/** Replayable, explicitly scoped straight connection screening receipt.
+ * A pass is only a screen under supplied conditions, never a release.
+ * Missing/invalid local conditions are isolated; mixed revisions are rejected.
+ * The caller supplies the trusted current report hash and persists the receipt. */
+export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});requests=structuredClone(requests);
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !/^[a-f0-9]{64}$/.test(reviewSHA256??'')||!(/^[a-f0-9]{64}$/.test(report.projectSHA256??''))||
+     !(/^[a-f0-9]{64}$/.test(report.combinationResultSHA256??''))||report.sourceRevision==null||
+     await hashJSON(report)!==reviewSHA256)fail('Stale connection receipt source');
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});
+  if(!Array.isArray(requests)||!requests.length||requests.length>128)fail('Connection request count');
+  const entries=[],ids=new Set();
+  for(const item of requests){
+    if(!item||typeof item!=='object'||Array.isArray(item)||
+       Object.keys(item).some(k=>!['id','mode','request'].includes(k))||
+       typeof item.id!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(item.id))||
+       ids.has(item.id)||!['anchorage','lap'].includes(item.mode)||
+       !item.request||typeof item.request!=='object'||Array.isArray(item.request))
+      fail('Invalid or duplicate connection request');
+    ids.add(item.id);
+    for(const [key,value] of Object.entries({reviewSHA256,sourceRevision:report.sourceRevision,
+      combinationResultSHA256:report.combinationResultSHA256}))
+      if(Object.hasOwn(item.request,key)&&item.request[key]!==value)
+        fail('Mixed connection request source');
+  }
+  // Snapshot the actual persisted requests, including incomplete conditions.
+  const saved=JSON.parse(JSON.stringify(requests));
+  for(const item of saved){
+    const requestSHA256=await hashJSON(item.request);
+    let result;
+    try{
+      result=await (item.mode==='anchorage'?reviewExplicitStraightAnchorage:reviewExplicitStraightLap)
+        ({report,reviewSHA256,request:item.request});
+    }catch(error){
+      if(!(error instanceof RangeError))throw error;
+      entries.push({id:item.id,mode:item.mode,requestSHA256,status:'blocked',reason:error.message,result:null});
+      continue;
+    }
+    entries.push({id:item.id,mode:item.mode,requestSHA256,
+      status:result.screen.pass?'screen-pass':'screen-fail',reason:null,result});
+  }
+  const receipt={format:'tensorarchitect-explicit-connection-receipt',schemaVersion:1,
+    projectSHA256:report.projectSHA256,sourceRevision:report.sourceRevision,
+    combinationResultSHA256:report.combinationResultSHA256,reviewSHA256,
+    requests:saved,entries,coverage:'explicit-requests-only',
+    counts:{requested:entries.length,screenPass:entries.filter(e=>e.status==='screen-pass').length,
+      screenFail:entries.filter(e=>e.status==='screen-fail').length,blocked:entries.filter(e=>e.status==='blocked').length},
+    ...noRelease};
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});
+  return {receipt,receiptSHA256:await hashJSON(receipt)};
+}
+
+/** Recompute from the current trusted report, not just a supplied receipt hash. */
+export async function replayExplicitConnectionReceipt({report,reviewSHA256,receipt,receiptSHA256}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});receipt=structuredClone(receipt);
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});
+  if(receipt?.format!=='tensorarchitect-explicit-connection-receipt'||receipt.schemaVersion!==1||
+     !/^[a-f0-9]{64}$/.test(receiptSHA256??'')||await hashJSON(receipt)!==receiptSHA256)
+    fail('Invalid connection receipt digest');
+  const rebuilt=await buildExplicitConnectionReceipt({report,reviewSHA256,requests:receipt.requests});
+  if(rebuilt.receiptSHA256!==receiptSHA256)fail('Connection receipt replay differs');
+  return rebuilt;
 }
