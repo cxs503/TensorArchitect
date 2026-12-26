@@ -8,7 +8,8 @@ import {runBimBoundMultiSurfacePlates} from './bim-multi-surface-plates.js';
 const fail=m=>{throw new RangeError(m);},EPS=1e-8;
 const close=(a,b)=>typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<=EPS;
 export async function runBimBoundFrameFootings(raw){
- checkJSON(raw);plain(raw,['project','staticRequest','plateSources','footingSources'],'BIM-bound frame, plates and footings');
+ // Snapshot before any asynchronous digest, including explicit source records.
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources','footingSources'],'BIM-bound frame, plates and footings');
  const project=normalizeBuildingProject(raw.project),p=structuredClone(raw.staticRequest),projectSHA256=await hashJSON(project);
  if(p.expectedSourceModelSHA256!==projectSHA256||p.expectedSourceRevision!==project.revision||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const f=p.model.frame,objects=listBimObjects(project),lookup=new Map(objects.map(o=>[o.id,o]));

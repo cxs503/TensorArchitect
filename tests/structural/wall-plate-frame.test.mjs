@@ -2271,6 +2271,45 @@ async function preparedBuildingInput(q){
  const f=q.staticRequest.model.frame,m=q.staticRequest.model;
  return {project:q.project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(q.project)),partialScopeSource:'Public synthetic candidate; unassigned nonparticipating objects remain unverified',frame:{modelId:f.id,basis:f.basis,memberAssignments:f.members.map(v=>({...v,orientation:'forward',connectionSource:src})),nodeConditions:f.nodes.map(({position,...v})=>({...v,supportSource:src})),materials:f.materials,sections:f.sections,loadCases:f.loadCases},plates:m.plates.map((v,k)=>{const grid=k?[0,.25,.75,1]:[0,1],p=v.model,nodeConditions=grid.flatMap((y,j)=>grid.map((x,i)=>({id:`N${i}:${j}`,fixed:[false,false,false],supportSource:src}))),cellLoads=[];for(let j=0;j<grid.length-1;j++)for(let i=0;i<grid.length-1;i++)if(!k||i!==1||j!==1)cellLoads.push({id:`E${i}:${j}`,pressurePa:1000,source:src});return {id:v.id,objectId:v.objectId,source:src,connections:k?v.connections:['N0:0','N1:0','N1:1','N0:1'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'T'+i,source:src})),parameters:{gridX:grid,gridY:grid,EPa:p.EPa,nu:p.nu,shearCorrection:p.shearCorrection,foundationModulusNPerM3:p.foundationModulusNPerM3,sources:p.sources,nodeConditions,cellLoads}};}),walls:m.walls.map(v=>({id:v.id,objectId:v.objectId,source:src,connections:v.connections,parameters:{subdivisionsU:v.model.subdivisionsU,subdivisionsV:v.model.subdivisionsV,EPa:v.model.EPa,nu:v.model.nu,sources:v.model.sources,nodes:v.model.nodes,openingSources:q.project.bim.authoring.openings.filter(o=>o.wallId===v.objectId).map(o=>({objectId:o.id,source:src}))}})),footings:m.footings.map(({centerM,lengthM,widthM,...v})=>({...v,referencePlane:'top',geometrySource:src}))};
 }
+// A live editor may mutate its caller-owned request while the first SHA-256 is pending.
+async function assertPreparedCalculationSnapshot(input,expectedReactionN,addedAreaM2){
+ const {runBimBuildingCalculationReport:run}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const original=structuredClone(input),baseline=await run(original);
+ assert.equal(baseline.report.status,'candidate-solved',JSON.stringify(baseline.report.gaps));
+ near(baseline.report.independentVerticalBalance.supportVerticalN,expectedReactionN,1e-8);
+ assert.equal(baseline.report.inputSHA256,await hashJSON(original));
+ const edited=structuredClone(original),pending=run(edited);
+ edited.project.revision++;
+ edited.plates[0].parameters.cellLoads[0].pressurePa+=1000;
+ const during=await pending;
+ console.log('prepared BIM concurrent edit',JSON.stringify({mapped:baseline.report.coverage.mapped.length,revision:baseline.report.sourceRevision,expectedReactionN,actualReactionN:during.report.independentVerticalBalance?.supportVerticalN,inputMatches:during.report.inputSHA256===baseline.report.inputSHA256}));
+ assert.equal(during.report.inputSHA256,baseline.report.inputSHA256,'input witness must identify the original snapshot');
+ assert.equal(during.report.sourceRevision,baseline.report.sourceRevision);
+ assert.equal(during.report.modelSHA256,baseline.report.modelSHA256);
+ assert.equal(during.reportSHA256,baseline.reportSHA256);
+ assert.deepEqual(during.files,baseline.files);
+ await assert.rejects(()=>run(edited),/Stale/);
+ edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));
+ const revised=await run(edited);
+ assert.equal(revised.report.status,'candidate-solved',JSON.stringify(revised.report.gaps));
+ near(revised.report.independentVerticalBalance.supportVerticalN,expectedReactionN+1000*addedAreaM2,1e-8);
+ assert.ok(revised.report.independentVerticalBalance.relativeError<=1e-8);
+ assert.notEqual(revised.reportSHA256,baseline.reportSHA256);
+ assert.notEqual(revised.report.modelSHA256,baseline.report.modelSHA256);
+ assert.equal(revised.report.inputSHA256,await hashJSON(edited));
+ const missing=structuredClone(original);missing.plates[0].parameters.cellLoads=[];
+ const blockedPending=run(missing);missing.plates[0].parameters.cellLoads=structuredClone(original.plates[0].parameters.cellLoads);
+ const blocked=await blockedPending;
+ assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.analysisResult,null);
+ assert.ok(blocked.report.gaps.some(g=>g.objectId===original.plates[0].objectId));
+ assert.deepEqual(Object.keys(blocked.files).sort(),['calculation-report.json','gaps.csv']);
+ assert.deepEqual(input,original);
+}
+
+test('prepared BIM calculation snapshot preserves original window building and missing conditions during editor changes',async()=>{
+ await assertPreparedCalculationSnapshot(await preparedBuildingInput(await boundWallsFixture()),11000,4);
+});
+
 test('BIM building preparation composes all component inputs and replays window revision',async()=>{
  const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
  const q=await boundWallsFixture(),input=await preparedBuildingInput(q),saved=structuredClone(input),r=await runPreparedBimBuilding(input);
@@ -2597,6 +2636,7 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  }
  const make=async model=>{
   const normalized=normalizeBuildingProject(model),sha=await hashJSON(normalized),g={project:normalized,expectedProjectSHA256:sha,partialScopeSource:'Independent synthetic two-bay fixed-base frame/wall/slab subset; architectural background and non-frame components not approved',frame:{modelId:'F-SECOND',basis:{source:src},memberAssignments:members,nodeConditions:nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-500],moments:[0,0,0]}))}]},plates,walls,footings:[]},q=structuredClone(g);
+  if(model===project)await assertPreparedCalculationSnapshot(g,54000,12);
   q.frame.loadCases[0].id='Q';for(const l of q.frame.loadCases[0].nodalLoads)l.forces[2]*=.5;for(const p of q.plates)for(const c of p.parameters.cellLoads)c.pressurePa*=.5;
   const combination=await runPreparedBimBuildingCombinations({expectedProjectSHA256:sha,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}],combinations:[{id:'C',source:src,factors:[{caseId:'G',factor:1},{caseId:'Q',factor:1}]}]});
   assert.equal(combination.report.status,'candidate-combinations-solved',JSON.stringify(combination.report.gaps));
@@ -2734,4 +2774,33 @@ test('whole-building packet round-trips order-sensitive cross-level source witne
 test('whole-building RC attachments bind simultaneous actions, explicit cages and actual DXF bytes',async()=>{
   const fixture=await fourLevelBuilding();
   await checkCageDelivery(fixture.workspace.project,coupledBuildingPacket(fixture));
+});
+
+// Public synthetic candidates: preserve exact source and calculation witness at direct API entry.
+for(const [name,make,run,sourceKey] of [
+ ['plates',boundPlateFixture,runBimBoundMultiSurfacePlates,'plateSources'],
+ ['frame-footings',boundFrameFootingFixture,runBimBoundFrameFootings,'footingSources'],
+ ['authored-walls',boundWallsFixture,runBimBoundMultiSurfaceWalls,'wallSources']
+])test(`direct BIM bound ${name} snapshot isolates editor revisions and missing provenance`,async()=>{
+ const original=await make(),saved=structuredClone(original),baseline=await run(original);
+ near(baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);
+ assert.equal(baseline.inputSHA256,await hashJSON(saved));
+ const edit=structuredClone(original),pending=run(edit);
+ edit.project.revision++;
+ edit.staticRequest.model.plates[0].model.elements[0].pressurePa+=1000;
+ edit[sourceKey][0].source='Public synthetic revised source';
+ const during=await pending;
+ assert.deepEqual(during,baseline,'late editor changes must not enter a direct bound calculation or its receipt');
+ await assert.rejects(()=>run(edit),/Stale/);
+ await rebindPlateFixture(edit);
+ const revised=await run(edit);
+ near(revised.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),15000,1e-8);
+ assert.equal(revised.inputSHA256,await hashJSON(edit));
+ assert.notEqual(revised.inputSHA256,baseline.inputSHA256);
+ assert.notEqual(revised.modelSHA256,baseline.modelSHA256);
+ const missing=structuredClone(original);missing[sourceKey]=[];
+ const blocked=run(missing);missing[sourceKey]=structuredClone(original[sourceKey]);
+ await assert.rejects(()=>blocked,/source coverage/i);
+ assert.deepEqual(original,saved);
+ console.log('direct BIM snapshot',name,baseline.sourceRevision,revised.sourceRevision,baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),revised.result.footings.reduce((s,f)=>s+f.centerReaction[0],0));
 });
