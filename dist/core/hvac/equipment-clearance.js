@@ -19,7 +19,7 @@ export function boxOverlap(a,b){
  return {intersects:minimumAxisOverlapM>1e-9,minimumAxisOverlapM};
 }
 export async function buildSharedTreeEquipmentClearance(raw){
- checkJSON(raw);plain(raw,['portFitInput','portFitInputSHA256','clearances'],'equipment clearance input');
+ checkJSON(raw);raw=structuredClone(raw);plain(raw,['portFitInput','portFitInputSHA256','clearances'],'equipment clearance input');
  const input=raw.portFitInput;
  if(await hashJSON(input)!==raw.portFitInputSHA256)throw new RangeError('stale clearance port-fit input');
  const portFit=await buildSharedTreePortFit(input),interfaces=await buildSharedTreeEquipmentInterfaces(input.interfaceInput);
@@ -50,7 +50,7 @@ export async function buildSharedTreeEquipmentClearance(raw){
  return {schema:'tensorarchitect.shared-tree-equipment-clearance/1',association:{...portFit.association,clearanceInputSHA256:await hashJSON(raw)},portCoverage:portFit.coverage,rows:result,coverage:{expectedEquipment:equipment.length,bodyPairChecks:equipment.length*(equipment.length-1)/2,clearanceChecked:result.filter(r=>!r.status.startsWith('blocked')).length,blocked:result.filter(r=>r.status.startsWith('blocked')).length,bodyConflictEquipment:result.filter(r=>r.bodyConflicts.length).length,maintenanceConflictEquipment:result.filter(r=>r.maintenanceConflicts.length).length},engineeringApproved:false,readyForConstruction:false,limitations:['Seven equipment boxes only: no ducts, connected flanges, insulation, access route, structure or other discipline objects checked. Overlapping access envelopes alone are not assessed. Explicit source margins, not manufacturer acceptance. Port checks are separate diagnostics for the declared six connectors; no port check means no mapped opening, not a pass.']};
 }
 export async function buildSharedTreeEquipmentClearanceSchedule(raw,receipt){
- checkJSON(receipt);const current=await buildSharedTreeEquipmentClearance(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildSharedTreeEquipmentClearance(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered clearance receipt');
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  return {rowCount:current.rows.length,csv:csv([['projectSHA256','clearanceInputSHA256','objectId','role','levelId','status','marginsM','bodyConflicts','maintenanceConflicts','comparedBodies','source','portChecks'],...current.rows.map(r=>[current.association.projectSHA256,current.association.clearanceInputSHA256,r.objectId,r.role,r.levelId,r.status,r.marginsM?.join(';'),r.bodyConflicts.join(';'),r.maintenanceConflicts.join(';'),r.comparedBodies,safe(r.source),JSON.stringify(r.portChecks)])]),readyForConstruction:false};

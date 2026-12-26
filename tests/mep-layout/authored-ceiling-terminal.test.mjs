@@ -122,3 +122,33 @@ test('clear-to-clear route revision preserves affected room evidence without cha
   console.log(JSON.stringify({level:i,routeMoveM:moveM,affected:affected.map(r=>r.spaceId),unchanged:unchanged.map(r=>r.spaceId),knownSubtotalDelta:d.knownSubtotalDelta}));
  }
 });
+
+test('located service zone review identity opens, persists through severity and resolves only after recheck',async()=>{
+ const {recalculateAuthoredCeilingTerminalRevision:recheck}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ const bind=async input=>{input.project.revision++;input.project=normalizeBuildingProject(input.project);const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;for(const pair of input.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=input.project.revision;}};
+ const run=async(previous,current)=>recheck({previous,current,expectedPreviousInputsSHA256:await hashJSON(previous)});
+ for(const [i,top] of [[0,2.5],[1,2.6]]){
+  const original=await build('clear'),saved=JSON.stringify(original),id='DUCT-'+i,issue='service-zone-review:finished:'+id,space='F'+i+'-R0';
+  const move=async(previous,z)=>{const current=structuredClone(previous),g=current.project.bim.elements.find(e=>e.id===id).geometry;g.start[2]=g.end[2]=z;await bind(current);return current;};
+  const contact=await move(original,top+.10),overlap=await move(contact,top-.05),restored=await move(overlap,3.05);
+  const pick=o=>o.revision.rooms.find(r=>r.spaceId===space),witness=s=>s.serviceChecks.find(c=>c.kind==='finished'&&c.segmentId===id);
+  const opened=await run(original,contact),retained=await run(contact,overlap),closed=await run(overlap,restored);
+  const a=pick(opened),b=pick(retained),c=pick(closed);
+  assert.equal(a.coordinationTransition,'introduced-review');assert.ok(a.issueChanges.added.includes(issue));
+  assert.equal(witness(a.after).status,'bare-boundary-review');
+  assert.equal(b.coordinationTransition,'persisting-review');assert.ok(b.issueChanges.retained.includes(issue));assert.ok(!b.issueChanges.added.includes(issue)&&!b.issueChanges.removed.includes(issue));
+  assert.equal(witness(b.after).status,'bare-envelope-conflict');
+  assert.equal(c.coordinationTransition,'resolved-review');assert.ok(c.issueChanges.removed.includes(issue));assert.equal(witness(c.after).status,'clear-for-declared-envelope');
+  for(const [out,expectedGap] of [[opened,0],[retained,-.15],[closed,3.05-.10-top]]){
+   const r=pick(out),w=witness(r.after);assert.ok(Math.abs(w.bare.maxSignedProjectionGapM-expectedGap)<1e-7);
+   assert.equal(w.worldStartM.length,3);assert.equal(w.worldEndM.length,3);assert.equal(w.roomFrame.originWorldM.length,3);
+   assert.equal(out.revision.knownSubtotalDelta,0);assert.equal(r.ceilingNetDeltaM2,0);
+   assert.ok(out.revision.rooms.filter(q=>q.spaceId.startsWith('F'+(1-i)+'-')).every(q=>!q.changed));
+   assert.equal(out.revision.engineeringApproved,false);assert.equal(out.revision.readyForConstruction,false);
+  }
+  assert.equal(opened.revision.currentCoordinatedSelectedFinishTotal,null);assert.equal(retained.revision.currentCoordinatedSelectedFinishTotal,null);assert.equal(closed.revision.currentCoordinatedSelectedFinishTotal,7379.2);
+  const stale=structuredClone(restored);stale.finishOptions.expectedRevision--;await assert.rejects(run(overlap,stale),/stale project/);
+  assert.equal(JSON.stringify(original),saved);
+  console.log(JSON.stringify({level:i,issue,opened:a.issueChanges.added,retained:b.issueChanges.retained,removed:c.issueChanges.removed,knownSubtotalDelta:closed.revision.knownSubtotalDelta}));
+ }
+});

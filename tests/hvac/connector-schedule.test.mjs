@@ -110,3 +110,33 @@ for(const floors of [2,4])test('installation detail schedules preserve structura
  const empty=await buildRoomConditionConnectorInstallation(input,receipt,[]),noDetails=await buildRoomConditionConnectorInstallationSchedules(input,receipt,[],empty);assert.equal(noDetails.tables.structure.rowCount,0);assert.equal(noDetails.summary.rowCount,2);assert.equal(noDetails.readyForConstruction,false);
  console.log(JSON.stringify({floors,flowM3S:next.conditions[0].actualFlowM3S,bodyAxisOverlapM:beam.bodyAxisOverlapM,maintenanceAxisOverlapM:r.maintenanceAxisOverlapM,rows:Object.fromEntries(Object.entries(b.tables).map(([k,v])=>[k,v.rowCount]))}));
 });
+
+import {buildSharedTreePortFit,buildSharedTreePortFitSchedule} from '../../dist/core/hvac/equipment-port-fit.js';
+import {buildSharedTreeEquipmentClearance,buildSharedTreeEquipmentClearanceSchedule} from '../../dist/core/hvac/equipment-clearance.js';
+import {buildSharedTreeEquipmentStructureCoordination,buildSharedTreeEquipmentStructureSchedule} from '../../dist/core/hvac/equipment-structure-coordination.js';
+for(const floors of [2,4])test('standalone installation tools isolate in-flight revisions '+floors+' floors',async()=>{
+ const {request}=(await fixture(floors,true)).connectorConditions[0];
+ const g=(await buildSharedTreeEquipmentInterfaces(request.interfaceInput)).geometry;
+ const fan=g.equipment.find(e=>e.objectId==='fan'),coil=g.equipment.find(e=>e.objectId==='coil'),link=g.interfaces.find(e=>e.id==='coil-fan');
+ const opening={normalM:[1,0,0],source:S,...(floors===2?{section:'circle',diameterM:.28}:{section:'rectangle',widthM:.28,heightM:.18,widthAxisM:[0,1,0],ductWidthAxisM:[0,1,0]})};
+ const portInput={interfaceInput:request.interfaceInput,interfaceInputSHA256:request.interfaceInputSHA256,ports:[{interfaceId:link.id,side:'from',objectContextSHA256:coil.objectContextSHA256,ductContextSHA256:link.segments[0].contextSHA256,opening}]};
+ const clearInput={portFitInput:portInput,portFitInputSHA256:await hashJSON(portInput),clearances:[{objectId:'fan',objectContextSHA256:fan.objectContextSHA256,marginsM:[0,0,0,0,0,0],source:S}]};
+ const structuralInput={clearanceInput:clearInput,clearanceInputSHA256:await hashJSON(clearInput)};
+ const cases=[
+  [buildSharedTreePortFit,buildSharedTreePortFitSchedule,portInput,x=>x.ports.splice(0,1),x=>x.rows[0].status='altered','portFitInputSHA256'],
+  [buildSharedTreeEquipmentClearance,buildSharedTreeEquipmentClearanceSchedule,clearInput,x=>x.clearances[0].marginsM[0]=.4,x=>x.rows[0].status='altered','clearanceInputSHA256'],
+  [buildSharedTreeEquipmentStructureCoordination,buildSharedTreeEquipmentStructureSchedule,structuralInput,x=>x.clearanceInput.clearances[0].marginsM[0]=.4,x=>x.rows[0].bodyStatus='altered','structureCoordinationInputSHA256']];
+ for(const [build,schedule,original,edit,tamper,digest] of cases){
+  const base=await build(original),expected=await schedule(original,base),input=structuredClone(original),receipt=structuredClone(base);
+  assert.equal(base.association[digest],await hashJSON(original));
+  const pending=build(input);edit(input);assert.deepEqual(await pending,base);
+  const exportInput=structuredClone(original),exporting=schedule(exportInput,receipt);edit(exportInput);tamper(receipt);assert.deepEqual(await exporting,expected);
+  await assert.rejects(()=>schedule(original,receipt),/stale or altered/);
+  await assert.rejects(()=>schedule(input,base),/stale/);
+ }
+ const revised=structuredClone(structuralInput);revised.clearanceInput.clearances[0].marginsM[0]=.4;revised.clearanceInputSHA256=await hashJSON(revised.clearanceInput);
+ const a=await buildSharedTreeEquipmentStructureCoordination(structuralInput),b=await buildSharedTreeEquipmentStructureCoordination(revised),r=x=>x.rows.find(v=>v.equipmentObjectId==='fan');
+ assert.ok(Math.abs(r(a).maintenanceAxisOverlapM+.2)<1e-9);assert.ok(Math.abs(r(b).maintenanceAxisOverlapM-.2)<1e-9);
+ assert.equal(r(a).bodyAxisOverlapM,r(b).bodyAxisOverlapM);assert.equal(b.readyForConstruction,false);
+ console.log(JSON.stringify({floors,oldOverlapM:r(a).maintenanceAxisOverlapM,newOverlapM:r(b).maintenanceAxisOverlapM,standaloneTools:cases.length}));
+});
