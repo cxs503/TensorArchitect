@@ -53,7 +53,7 @@ function memberSummary(m) {
     nodeSummary(m.jointReview);
 }
 
-function memberBook(m) {
+function memberBook(m,hasJointActions=false) {
   if(!m)return '';
   const link=(name,label)=>'<a href="'+e(name)+'">'+e(label)+'</a>';
   const links=[link('member-end-actions.csv','同组合局部端力及轴向基底'),link('member-controls.csv','分量极值与控制组合')];
@@ -62,6 +62,7 @@ function memberBook(m) {
   if(m.cages)links.push(link('cages/coverage.csv','钢筋笼构件清单'),link('cages/manifest.json','参考图文件摘要'));
   const joints=m.jointReview;
   if(joints)links.push(link('joints/review.json','节点与几何依据'),link('joints/pairs.csv','构件对与净距'),link('joints/bars.csv','钢筋端头坐标'));
+  if(joints&&hasJointActions)links.push(link('joints/end-actions.csv','同工况有符号节点端力参考（非锚固或承载力验收）'));
   const nodeLinks=joints?'<h3>节点协调参考图</h3><p>1∶1 毫米制，按节点查看三向投影。缺失构件不得作为零间隙处理。</p><ul>'+
     joints.drawings.map(v=>'<li>'+link(v.path,v.nodeId+' · 节点 DXF')+'</li>').join('')+'</ul>':'';
   const data='<h3>梁柱计算明细</h3><p>原始局部端力沿构件 I 至 J 方向，力用 N、力矩用 N·m。'+
@@ -102,7 +103,7 @@ export function wholeBuildingIndexHTML(entry, {links=true}={}) {
     link(root+'gaps.csv','全部缺项') + ' · ' + link(root+'packet.json','复算条件') + '</p>';
 }
 
-function calculationBook(projectName,report) {
+function calculationBook(projectName,report,hasJointActions=false) {
   return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
     '<title>整栋结构复核 · '+e(projectName)+'</title><style>body{max-width:1080px;margin:auto;padding:28px;font:15px/1.6 system-ui;color:#183f3e}'+
     'table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd9db;padding:8px;text-align:left}th{background:#eef5f3}'+
@@ -115,7 +116,7 @@ function calculationBook(projectName,report) {
       table(['楼层','构件','下端','上端','Δx mm','Δy mm','缩短 mm','水平位移比'],c.columnResponses.map(r =>
         [r.levelId,r.objectId,r.lowerNodeId,r.upperNodeId,num(1000*r.dxM),num(1000*r.dyM),num(1000*r.shorteningM),num(r.horizontalDriftRatio)])) +
       '</details>').join('') +
-    memberBook(report.memberReview) +
+    memberBook(report.memberReview,hasJointActions) +
     '<h3>模型与工况依据</h3><p>竖向外力与反力按全局 Z 轴带符号计入。计算组合和楼层截面数据来自同一版分析模型。'+
     '静力平衡不能代替抗震、承载力、配筋、构造和地基专项审查。</p>' +
     '<ul>'+report.limitations.map(v=>'<li>'+e(v)+'</li>').join('')+'</ul>' +
@@ -139,12 +140,12 @@ async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,
   const attachments = Object.keys(files).map(name => {
     const memberFile=/^(?:member-end-actions|member-controls|rc-actions|rc-coverage|hoop-candidates|hoop-coverage)\.csv$/.test(name);
     const cageFile=/^cages\/(?:(?:coverage\.(?:csv|json)|manifest\.json|actions\.csv|nominal-hoops\.csv)|members\/member-\d{4}\/(?:(?:section|elevation)\.dxf|(?:geometry|calculation)\.json|schedule\.csv))$/.test(name);
-    const jointFile=report.schemaVersion===3 && /^joints\/(?:review\.json|(?:pairs|bars)\.csv|joint-\d{4}\.dxf)$/.test(name);
+    const jointFile=report.schemaVersion===3 && /^joints\/(?:review\.json|(?:pairs|bars|end-actions)\.csv|joint-\d{4}\.dxf)$/.test(name);
     if (!Object.hasOwn(titles,name) && !memberFile && !cageFile && !jointFile) throw new Error('结构输出类型未登记');
     if (typeof files[name] !== 'string') throw new Error('缺少结构复核原件 ' + name);
     return {name:root+name,content:files[name],mime:name.endsWith('.dxf')?'application/dxf':name.endsWith('.csv')?'text/csv':'application/json'};
   });
-  attachments.push({name:root+'calculation-book.html',content:calculationBook(baseline.project.name,report),mime:'text/html'});
+  attachments.push({name:root+'calculation-book.html',content:calculationBook(baseline.project.name,report,Object.hasOwn(files,'joints/end-actions.csv')),mime:'text/html'});
   const {status,sourceRevision,cases,floors,gaps,coverage} = report;
   const entry = {schemaVersion:report.schemaVersion,projectId:baseline.project.id,documentId:baseline.model.documentId,
     modelSHA256:baseline.model.sha256,workspaceSHA256:baseline.production.workspaceSHA256,
