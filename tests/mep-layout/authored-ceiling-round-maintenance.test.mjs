@@ -89,3 +89,47 @@ test('mixed maintenance review preserves native evidence and missing/unselected 
   }
  }
 });
+
+import {receiveAuthoredCeilingMixedMaintenance as receive} from '../../dist/core/mep-layout/authored-ceiling-mixed-maintenance.js';
+test('mixed maintenance receipt replays trusted current model and rejects rehashed or mixed-revision files',async()=>{
+ const asMixed=({pipes,...shared})=>({...shared,obstacles:pipes.map(p=>({objectId:p.objectId,geometrySource:p.geometrySource,wrappingM:p.insulationM,wrappingSource:p.insulationSource}))});
+ for(const i of [0,1]){
+  const trustedInput=asMixed((await make(i,.12,true,1,i)).raw),out=await mixed(trustedInput);
+  const input={trustedInput,files:out.files},saved=JSON.stringify(input);
+  const accepted=await receive(input);
+  assert.deepEqual(accepted.report,out.report);
+  assert.equal(accepted.receipt.nativeReplayVerified,true);
+  assert.equal(accepted.receipt.completeAccessVerified,false);
+  assert.equal(accepted.receipt.engineeringApproved,false);
+  assert.equal(accepted.receipt.readyForConstruction,false);
+  assert.equal(accepted.receiptSHA256,await hashJSON(accepted.receipt));
+  assert.equal(JSON.stringify(input),saved);
+  assert.deepEqual(await receive({...input,files:[...out.files].reverse()}),accepted);
+  await assert.rejects(receive({...input,files:out.files.slice(1)}),/coverage mismatch/);
+  await assert.rejects(receive({...input,files:[out.files[0],out.files[0],out.files[2]]}));
+  const extra=structuredClone(input);extra.files[0].name='not-the-issued-file.json';
+  await assert.rejects(receive(extra),/native replay mismatch/);
+  const altered=structuredClone(input);altered.files[0].content+=' ';
+  await assert.rejects(receive(altered),/digest mismatch/);
+  altered.files[0].sha256=await sha256(altered.files[0].content);
+  await assert.rejects(receive(altered),/native replay mismatch/);
+  const forged=structuredClone(input),last=forged.files.at(-1),report=JSON.parse(last.content);
+  report.engineeringApproved=true;report.completeAccessVerified=true;
+  last.content=JSON.stringify(report,null,2)+'\n';last.sha256=await sha256(last.content);
+  await assert.rejects(receive(forged),/native replay mismatch/);
+  const next=asMixed((await make(i,-.02,true,2,i)).raw),revised=await mixed(next);
+  await assert.rejects(receive({trustedInput:next,files:out.files}),/native replay mismatch/);
+  await assert.rejects(receive({trustedInput:next,files:[revised.files[0],out.files[1],revised.files[2]]}),/native replay mismatch/);
+  const updated=await receive({trustedInput:next,files:revised.files});
+  assert.equal(updated.receipt.selectedScopeClear,false);
+  assert.equal(updated.report.checks.find(c=>c.kernel==='circular').status,'bare-envelope-conflict');
+  assert.deepEqual(updated.report.checks.find(c=>c.kernel==='rectangular').evidence,accepted.report.checks.find(c=>c.kernel==='rectangular').evidence);
+  const missing=structuredClone(trustedInput);delete missing.obstacles[1].wrappingSource;
+  const partial=await mixed(missing);
+  const reopened=await receive({trustedInput:missing,files:partial.files});
+  assert.equal(reopened.receipt.nativeReplayVerified,true);
+  assert.equal(reopened.receipt.selectedScopeClear,false);
+  assert.equal(reopened.report.unreviewed[0].reason,'missing-explicit-obstacle-basis');
+  await assert.rejects(receive({trustedInput:missing,files:out.files}));
+ }
+});
