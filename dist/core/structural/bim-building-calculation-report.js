@@ -3,6 +3,7 @@
  * SI, +Z upward; no formal design or approval. */
 import {checkJSON,hashJSON,csv} from '../production-data.js';
 import {runPreparedBimBuilding,preparedBimBuildingGapCSV} from './bim-building-model-input.js';
+import {reviewGlobalWrench} from './global-wrench-review.js';
 const sum=a=>a.reduce((s,v)=>s+v,0);
 const fail=m=>{throw new RangeError(m);};
 function area(points){
@@ -36,6 +37,7 @@ export async function runBimBuildingCalculationReport(raw){
  const run=await runPreparedBimBuilding(raw),s=run.result?.result??null,request=run.staticRequest;
  if(s&&(s.sourceModelSHA256!==run.projectSHA256||s.sourceRevision!==run.sourceRevision||s.modelSHA256!==request.expectedModelSHA256||await hashJSON(request.model)!==s.modelSHA256))fail('Calculation report version mismatch');
  const audit=s?verticalAudit(request.model,s):null;
+ const wrench=s?reviewGlobalWrench(request.model,s):null;
  const candidate={
   format:'tensorarchitect-bim-building-calculation-report',schemaVersion:1,
   projectSHA256:run.projectSHA256,sourceRevision:run.sourceRevision,inputSHA256:run.inputSHA256,
@@ -43,7 +45,7 @@ export async function runBimBuildingCalculationReport(raw){
   units:{length:'m',translation:'m',rotation:'rad',force:'N',moment:'N m',stress:'Pa',pressure:'Pa'},
   coverage:{mapped:run.prepared,unmapped:run.unmapped,partialScopeSource:run.partialScopeSource},
   gaps:run.gaps,frameIssues:run.frameIssues,boundaryReview:run.result?.boundaryReview??null,
-  independentVerticalBalance:audit,solverExecution:s?.execution??null,
+  independentVerticalBalance:audit,independentGlobalWrench:wrench,solverExecution:s?.execution??null,
   analysisRequest:request,analysisResult:s,
   limitations:s?[...s.limitations,...run.result.limitations]:['No successful coupled solution; numerical result schedules are unavailable.'],
   wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false
