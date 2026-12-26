@@ -1,6 +1,6 @@
 /** One version-bound selected maintenance review across existing native receivers.
  * Same-level inventory is an audit of modeled objects, not a physical obstruction survey. */
-import {checkJSON,plain,rows,unique,id,text,finite,hashJSON,sha256,json} from '../production-data.js';
+import {checkJSON,plain,rows,unique,id,text,finite,hashJSON,sha256,json,validateFileNames} from '../production-data.js';
 import {resolveAuthoredCeilingLevelReview,reviewAuthoredCeilingMaintenance} from './authored-ceiling-terminal.js';
 import {reviewAuthoredCeilingRoundMaintenance} from './authored-ceiling-round-maintenance.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
@@ -60,4 +60,32 @@ export async function reviewAuthoredCeilingMixedMaintenance(raw){
  const unselectedModeledObjects=inventory.filter(e=>!selected.has(e.id)).map(e=>({objectId:e.id,category:e.category,geometryKind:e.geometry?.kind??null,reason:'not-selected-for-review'}));
  const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,zone,checks,unreviewed,unselectedModeledObjects,selectedCount:ids.length,reviewedCount:checks.length,modeledSameLevelCount:inventory.length,selectedScopeClear:unreviewed.length===0&&checks.length===ids.length&&checks.every(c=>c.status==='clear-for-declared-envelope'),modeledSameLevelInventoryReviewed:unselectedModeledObjects.length===0&&unreviewed.length===0,components:componentFiles.map(f=>({name:f.name,sha256:f.sha256})),completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:'Explicit selected same-level rectangular and circular service envelopes; unsupported/missing/unselected modeled objects retained. Same-level modeled inventory does not establish the physical obstacle inventory, access route, other levels, manufacturer requirement or approval.'};
  const content=json(report);return {report,files:[...componentFiles,{name:'ceiling-mixed-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
+}
+
+/** Reopen a previously emitted maintenance package using the active task's
+ * trusted input, not input reconstructed from the uploaded result. Exact native
+ * replay is required; SHA-256 alone cannot authenticate a rehashed forgery. */
+export async function receiveAuthoredCeilingMixedMaintenance(raw){
+ checkJSON(raw,{maxBytes:32*1024*1024});
+ plain(raw,['trustedInput','files'],'mixed maintenance receipt');
+ checkJSON(raw.trustedInput);checkJSON(raw.files);
+ const {trustedInput,files}=structuredClone(raw);
+ const received=rows(files,'maintenance receipt files',3);
+ need(received.length>0,'maintenance receipt files required');
+ for(const f of received){
+  plain(f,['name','mime','content','sha256'],'maintenance receipt file');
+  need(typeof f.name==='string'&&f.mime==='application/json'&&typeof f.content==='string'&&typeof f.sha256==='string'&&/^[a-f0-9]{64}$/.test(f.sha256),'invalid maintenance receipt file');
+ }
+ validateFileNames(received);
+ for(const f of received)need(await sha256(f.content)===f.sha256,'maintenance receipt digest mismatch');
+ const replay=await reviewAuthoredCeilingMixedMaintenance(trustedInput);
+ const byName=new Map(received.map(f=>[f.name,f]));
+ need(received.length===replay.files.length,'maintenance receipt file coverage mismatch');
+ for(const f of replay.files){
+  const actual=byName.get(f.name);
+  need(actual&&actual.mime===f.mime&&actual.sha256===f.sha256&&actual.content===f.content,'maintenance receipt native replay mismatch: '+f.name);
+ }
+ const report=replay.report;
+ const receipt={projectId:report.projectId,projectRevision:report.projectRevision,projectSHA256:report.projectSHA256,maintenanceInputsSHA256:report.maintenanceInputsSHA256,locatorSHA256:report.locatorSHA256,files:replay.files.map(f=>({name:f.name,sha256:f.sha256})),nativeReplayVerified:true,selectedScopeClear:report.selectedScopeClear,completeAccessVerified:false,engineeringApproved:false,readyForConstruction:false};
+ return {receipt,report,receiptSHA256:await hashJSON(receipt)};
 }
