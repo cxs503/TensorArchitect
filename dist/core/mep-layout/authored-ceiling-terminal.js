@@ -10,6 +10,22 @@ import {horizontalCylinderZoneRelation} from './horizontal-pipe-zone.js';
 import {segmentBoxDistance} from './pipe-clearance.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 const EPS=1e-8,need=(ok,m)=>{if(!ok)throw new RangeError(m);},key=(s,o)=>JSON.stringify([s,o]);
+function buildCeilingReviewLocator(manifest){
+ const levels=manifest.levels.map(level=>{
+  const plan=manifest.plans.find(p=>p.levelId===level.levelId);
+  if(!plan)throw new RangeError('review drawing missing for '+level.levelId);
+  const rooms=level.rooms.filter(room=>!room.scopeClear).map(room=>{
+   const groups=plan.groups.filter(g=>g.spaceId===room.spaceId),boundary=groups.find(g=>g.kind==='room');
+   if(!boundary)throw new RangeError('review room drawing missing for '+room.spaceId);
+   return {spaceId:room.spaceId,levelId:level.levelId,issues:[...room.issues],reviewState:'requires-review',scopeClear:false,
+    drawing:{name:plan.name,sha256:plan.sha256,roomBoundary:boundary,groups},
+    serviceChecks:room.serviceChecks.filter(c=>c.status!=='clear-for-declared-envelope'),
+    heightReview:room.heightReview,terminal:room.terminal};
+  });
+  return {levelId:level.levelId,rooms,unboundEquipmentIds:level.unboundEquipmentIds,uncoveredNonterminalServiceIds:level.uncoveredNonterminalServiceIds};
+ });
+ return {projectId:manifest.projectId,projectRevision:manifest.projectRevision,projectSHA256:manifest.projectSHA256,inputsSHA256:manifest.inputsSHA256,units:'m',drawingUnits:'mm',levels,engineeringApproved:false,readyForConstruction:false,scope:'Review-only localization from computed room and drawing receipts. Unbound equipment and uncovered services are level-only candidates, not inferred room assignments.'};
+}
 export async function coordinateAuthoredCeilingTerminals(raw){
  checkJSON(raw);const input=structuredClone(raw);plain(input,['project','finishOptions','routes','terminals'],'authored ceiling terminals');
  const {project,finishOptions,routes}=input,finish=await measureAuthoredIndependentRoomPairs(project,finishOptions),duct=await coordinateAuthoredFinishDucts({project,finishOptions,routes});
@@ -66,13 +82,14 @@ export async function coordinateAuthoredCeilingTerminals(raw){
   }
   // Duct receiver already aggregates every independently measured pair once per level.
   // Reuse its finish-only totals, not its coordinated total (ceiling openings are reviewed here).
-  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,unboundEquipmentIds:unbound,knownSubtotal:level.knownFinishSubtotal,coordinatedSelectedFinishTotal:scopeClear?level.finishOnlyTotal:null,scopeClear});
+  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,unboundEquipmentIds:unbound,uncoveredNonterminalServiceIds:level.uncoveredServiceIds.filter(x=>!levelEquipment.some(e=>e.id===x)),knownSubtotal:level.knownFinishSubtotal,coordinatedSelectedFinishTotal:scopeClear?level.finishOnlyTotal:null,scopeClear});
   const xmax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[0]))),ymax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[1])));const notes=['CEILING TERMINAL - REVIEW ONLY','LEVEL '+l.id+' REV '+project.revision,'WORLD XY 1:1 mm; plane elevations in receipt','GEOMETRY room / TABLE void / FRAME net patches / SYSTEM terminal',...rooms.map(r=>r.spaceId+' NET '+r.ceilingNetM2.toFixed(3)+' m2 '+(r.terminal?r.terminal.equipmentId+' '+r.terminal.status:'NO MATCHED TERMINAL'))];notes.forEach((value,i)=>primitives.push({type:'text',value,at:[(xmax+.5)*1000,(ymax-i*.2)*1000],size:80,layer:'NOTE'}));
   const name='ceiling-terminal-'+String(plans.length+1).padStart(3,'0')+'.dxf',content=exportProductionSheetDXF({primitives});files.push({name,mime:'application/dxf',content,sha256:await sha256(content)});plans.push({name,sha256:files.at(-1).sha256,levelId:l.id,groups,entityCount:primitives.length});
  }
  const manifest={projectId:finish.projectId,projectRevision:finish.projectRevision,projectSHA256:finish.projectSHA256,inputsSHA256:await hashJSON(input),finishOptionsSHA256:finish.optionsSHA256,levels,plans,knownSubtotal:finish.knownSubtotal,coordinatedSelectedFinishTotal:levels.every(l=>l.coordinatedSelectedFinishTotal!==null)?finish.knownSubtotal:null,coverageDenominator:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Explicit independently measured room pairs, one selected mechanical box per authored rectangular room, explicit ceiling exclusion, selected same-level horizontal rectangular ducts/trays and circular pipes. Terminal bounding-box and clearance checks are conservative; pipe finite-envelope contact/overlap is separate from capsule clearance review. No ceiling thickness, terminal connection, access route, maintenance, other systems, complete coverage or approval.'};
  const table=csv([['modelSHA256','level','space','equipment','opening','gross_m2','deduction_m2','net_m2','known_ceiling_amount','scope_clear'],...levels.flatMap(l=>l.rooms.map(r=>[manifest.projectSHA256,l.levelId,r.spaceId,r.terminal?.equipmentId,r.terminal?.openingId,r.ceilingGrossM2,r.ceilingDeductionM2,r.ceilingNetM2,r.ceilingAmount,r.scopeClear]))]);
- files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});return {manifest,files};
+ files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});
+ const reviewContent=json(buildCeilingReviewLocator(manifest)),reviewFile={name:'ceiling-review-locator.json',mime:'application/json',content:reviewContent,sha256:await sha256(reviewContent)};files.push(reviewFile);manifest.reviewLocator={name:reviewFile.name,sha256:reviewFile.sha256};return {manifest,files};
 }
 
 /** Re-execute two native model revisions for the same explicit ceiling/terminal scope.
