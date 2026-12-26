@@ -205,3 +205,25 @@ for(const c of layouts){
  console.log(JSON.stringify({name:c.name,nodes:nodes.length,objects:p.entries.length,before:{massKg:a.massKg,energyJ:a.energyJ,nodeMassKg:a.nodeMassKg},after:{massKg:b.massKg,energyJ:b.energyJ,nodeMassKg:b.nodeMassKg},negativeCases:3,unchangedOtherNodes:true}));
 }
 });
+
+for(const floors of [2,4])test('connector gravity review retains explicit unfactored weight and rejects mixed revisions '+floors+' floors',async()=>{
+ const {buildRoomConditionConnectorGravityReview,verifyRoomConditionConnectorGravityReview}=await import('../../dist/core/hvac/room-condition-connector-handoff.js');
+ const input=await fixture(floors,true,p=>{p.bim.elements.find(e=>e.id==='fan').properties=[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'review-beam'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:'mount-node'}];});
+ const receipt=await buildRoomConditionConnectorHandoff(input),p=input.batchInput.project;
+ const evidence={projectSHA256:receipt.association.projectSHA256,sourceRevision:p.revision,equipment:await Promise.all([['fan',120],['coil',80]].map(async ([objectId,massKg])=>({objectId,massKg,objectSHA256:await hashJSON(p.bim.elements.find(e=>e.id===objectId)),source:S})))};
+ const firstMass=await buildRoomConditionConnectorMassHandoff(input,receipt,evidence),bind=async m=>({projectSHA256:evidence.projectSHA256,sourceRevision:p.revision,massReceiptSHA256:await hashJSON(m),accelerationMS2:9.81,source:S});
+ const basis=await bind(firstMass),first=await buildRoomConditionConnectorGravityReview(input,receipt,evidence,firstMass,basis);
+ const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+ approx(first.coverage.knownVerticalWeightN,-1962);approx(first.coverage.candidateVerticalWeightN,-1177.2);
+ assert.equal(first.rows.find(v=>v.objectId==='coil').structuralReviewEligible,false);approx(first.rows.find(v=>v.objectId==='coil').verticalWeightN,-784.8);
+ assert.equal(first.rows.filter(v=>v.verticalWeightN===null).length,first.coverage.expectedEquipment-2);assert.equal(first.table.rowCount,first.coverage.expectedEquipment);assert.equal(first.readyForConstruction,false);
+ const changed=structuredClone(evidence);changed.equipment[0].massKg=150;const nextMass=await buildRoomConditionConnectorMassHandoff(input,receipt,changed),nextBasis=await bind(nextMass),next=await buildRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,nextBasis);
+ approx(next.coverage.knownVerticalWeightN,-2256.3);approx(next.coverage.candidateVerticalWeightN,-1471.5);approx(next.coverage.knownVerticalWeightN-first.coverage.knownVerticalWeightN,-294.3);
+ assert.deepEqual(first.rows.filter(v=>v.objectId!=='fan'),next.rows.filter(v=>v.objectId!=='fan'));
+ await assert.rejects(()=>buildRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,basis),/stale gravity review binding/);
+ await assert.rejects(()=>verifyRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,nextBasis,first),/stale or altered gravity review/);
+ const altered=structuredClone(next);altered.rows.find(v=>v.objectId==='fan').verticalWeightN=0;await assert.rejects(()=>verifyRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,nextBasis,altered),/stale or altered gravity review/);
+ for(const bad of [{...basis,accelerationMS2:0},{...basis,source:''}])await assert.rejects(()=>buildRoomConditionConnectorGravityReview(input,receipt,evidence,firstMass,bad));
+ const pending=buildRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,nextBasis);nextBasis.accelerationMS2=10;assert.deepEqual(await pending,next);
+ console.log(JSON.stringify({floors,scope:first.coverage.expectedEquipment,knownBeforeN:first.coverage.knownVerticalWeightN,knownAfterN:next.coverage.knownVerticalWeightN,candidateBeforeN:first.coverage.candidateVerticalWeightN,candidateAfterN:next.coverage.candidateVerticalWeightN,unweighted:first.coverage.expectedEquipment-2}));
+});
