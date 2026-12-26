@@ -322,6 +322,20 @@ async function assertMixedMaintenanceReceipt(bytes){
  assert.equal(details.findings.find(f=>f.kind==='rectangular').metric.kind,'separating-axis-projection-gap');
  assert.equal(Object.isFrozen(details.findings),true);
  const source=await readStageDeliveryMembers(bytes),enc=s=>new TextEncoder().encode(s),read=(m,n)=>JSON.parse(new TextDecoder().decode(m.get(n)));
+ const {maintenanceLocator,verifyMaintenanceLocator,locatorFragment,readLocatorFragment}=await import('../dist/core/project/maintenance-locator.js');
+ const model=normalizeBuildingProject(read(source,'design-production.json').project),context={projectId:review.projectId,buildingDocumentId:review.modelDocumentId};
+ const record={id:review.modelDocumentId,revision:review.modelRevision,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),project:model};
+ const pin=maintenanceLocator(review,'maint','MAINT-PIPE');
+ assert.deepEqual(readLocatorFragment(locatorFragment(pin)),pin);assert.equal(await verifyMaintenanceLocator(pin,context,record),'MAINT-PIPE');
+ await assert.rejects(verifyMaintenanceLocator(pin,{...context,projectId:'foreign'},record),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator(pin,context,{...record,revision:record.revision+1}),/不一致/);
+ const corrupt=structuredClone(record);corrupt.project.bim.elements.find(e=>e.id==='MAINT-PIPE').geometry.start[2]+=.01;
+ await assert.rejects(verifyMaintenanceLocator(pin,context,corrupt),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator({...pin,objectId:'unknown'},context,record),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator({...pin,levelId:'unknown'},context,record),/不一致/);
+ assert.throws(()=>readLocatorFragment(locatorFragment(pin)+'&objectId=other'),/不一致/);
+ assert.throws(()=>maintenanceLocator(review,'independent','MAINT-PIPE'),/不一致/);
+
  for(const mode of ['knownSubtotal','task-approval']){
   const m=new Map(source),manifest=read(m,'manifest.json'),index=read(m,'delivery-index.json'),report=read(m,'production-report.json'),workspace=read(m,'design-production.json'),baseline=read(m,'project-baseline.json'),sheets=read(m,'drawing-index.json'),task=read(m,'tasks/maint/execution.json');
   const replace=async(n,s)=>{const bytes=enc(s);m.set(n,bytes);for(const f of [manifest.files,index.files]){const row=f.find(x=>x.name===n);if(row){row.bytes=bytes.length;row.sha256=await sha256(bytes)}}};
