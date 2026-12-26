@@ -554,12 +554,25 @@ test('shared AHU coordination retains object-local port issues, missing evidence
   d.objectContextSHA256=await hashJSON({object,level,building,system});for(const v of changed.ports.filter(v=>v.interfaceId===c.id))v.ductContextSHA256=d.objectContextSHA256;
   changed.interfaceInputSHA256=await hashJSON(changed.interfaceInput);
   const revision=await make(changed),missing=structuredClone(changed);missing.ports=missing.ports.filter(v=>!(v.interfaceId==='outdoor-mixer'&&v.side==='to'));const partial=await make(missing);
-  const project=r=>({interfaceId:r.interfaceId,side:r.side,ductObjectId:r.ductObjectId,status:r.status,issues:r.issues});
+  const project=r=>({interfaceId:r.interfaceId,side:r.side,ductObjectId:r.ductObjectId,status:r.status,issues:r.issues,openingAreaM2:r.openingAreaM2,ductAreaM2:r.ductAreaM2,minFaceEdgeClearanceM:r.minFaceEdgeClearanceM,normalDot:r.normalDot,source:r.source});
   for(const v of [baseline,revision,partial]){
    for(const row of v.equipment.rows)assert.deepEqual(row.portChecks,v.ports.rows.filter(p=>p.objectId===row.objectId).map(project));
    for(const row of v.ducts.rows)assert.deepEqual(row.portChecks,v.ports.rows.filter(p=>p.objectId===row.equipmentObjectId&&p.ductObjectId===row.ductObjectId).map(project));
    assert.equal(v.equipment.rows.flatMap(r=>r.portChecks).length,12);assert.equal(v.ducts.rows.flatMap(r=>r.portChecks).length,12);
    assert.equal(v.equipment.readyForConstruction,false);assert.equal(v.ducts.readyForConstruction,false);
+   // Verify the enriched receipts against independent aperture dimensions, not only the port-fit producer.
+   for(const r of v.equipment.rows.flatMap(row=>row.portChecks)){
+    if(v===partial&&r.interfaceId==='outdoor-mixer'&&r.side==='to'){
+     assert.equal(r.status,'blocked-missing-port');
+     for(const key of ['openingAreaM2','ductAreaM2','minFaceEdgeClearanceM','normalDot','source'])assert.equal(r[key],null);
+     continue;
+    }
+    const j=Number(r.ductObjectId.split('-').at(-1)),center=j===3?(v===baseline?.7:.45):.1*(j+1);
+    assert.ok(Math.abs(r.openingAreaM2-.28*.18)<1e-12);
+    assert.ok(Math.abs(r.ductAreaM2-(.3-2*.01)*(.2-2*.01))<1e-12);
+    assert.ok(Math.abs(r.minFaceEdgeClearanceM-(Math.min(center,1-center)-.14))<1e-12);
+    assert.ok(Math.abs(r.normalDot-1)<1e-12);assert.equal(r.source,S);
+   }
   }
   const mixer=v=>v.equipment.rows.find(r=>r.objectId==='mixer'),pair=v=>v.ducts.rows.find(r=>r.equipmentObjectId==='mixer'&&r.ductObjectId==='ahu-connector-3');
   assert.equal(mixer(baseline).portChecks.filter(r=>r.status==='clear-opening-fit').length,3);

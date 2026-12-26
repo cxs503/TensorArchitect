@@ -140,3 +140,21 @@ for(const floors of [2,4])test('standalone installation tools isolate in-flight 
  assert.equal(r(a).bodyAxisOverlapM,r(b).bodyAxisOverlapM);assert.equal(b.readyForConstruction,false);
  console.log(JSON.stringify({floors,oldOverlapM:r(a).maintenanceAxisOverlapM,newOverlapM:r(b).maintenanceAxisOverlapM,standaloneTools:cases.length}));
 });
+
+for(const floors of [2,4])test('installation schedules retain numerical aperture evidence '+floors+' floors',async()=>{
+ const input=await fixture(floors,true),receipt=await buildRoomConditionConnectorHandoff(input),request=input.connectorConditions[0].request;
+ const g=(await buildSharedTreeEquipmentInterfaces(request.interfaceInput)).geometry,coil=g.equipment.find(e=>e.objectId==='coil'),link=g.interfaces.find(e=>e.id==='coil-fan');
+ const opening={normalM:[1,0,0],source:S,...(floors===2?{section:'circle',diameterM:.28}:{section:'rectangle',widthM:.28,heightM:.18,widthAxisM:[0,1,0],ductWidthAxisM:[0,1,0]})};
+ const conditions=[{conditionId:'base',interfaceInputSHA256:request.interfaceInputSHA256,ports:[{interfaceId:link.id,side:'from',objectContextSHA256:coil.objectContextSHA256,ductContextSHA256:link.segments[0].contextSHA256,opening}],clearances:[]}];
+ const first=await buildRoomConditionConnectorInstallation(input,receipt,conditions),s=await buildRoomConditionConnectorInstallationSchedules(input,receipt,conditions,first);
+ const rows=parse(s.tables.ports),port=rows.find(r=>r.interfaceId===link.id&&r.side==='from'),area=floors===2?Math.PI*.28**2/4:.28*.18;
+ assert.equal(rows.length,12);assert.equal(port.status,'clear-opening-fit');assert.equal(port.source,S);near(+port.openingAreaM2,area);near(+port.ductAreaM2,area);near(+port.minFaceEdgeClearanceM,.26);near(+port.normalDot,1);
+ assert.ok(rows.filter(r=>r.status==='blocked-missing-port').every(r=>['openingAreaM2','ductAreaM2','minFaceEdgeClearanceM','normalDot','source'].every(k=>r[k]==='')));
+ const revised=structuredClone(conditions),o=revised[0].ports[0].opening;if(floors===2)o.diameterM=.26;else o.widthM=.26;
+ const next=await buildRoomConditionConnectorInstallation(input,receipt,revised),t=await buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,next),p=parse(t.tables.ports).find(r=>r.interfaceId===link.id&&r.side==='from');
+ assert.equal(p.status,'requires-correction');near(+p.openingAreaM2,floors===2?Math.PI*.26**2/4:.26*.18);near(+p.ductAreaM2,area);assert.equal(next.conditions[0].actualFlowM3S,first.conditions[0].actualFlowM3S);
+ await assert.rejects(()=>buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,first),/stale or altered/);
+ const tampered=structuredClone(next);tampered.conditions[0].clearance.rows.find(r=>r.objectId==='coil').portChecks.find(r=>r.interfaceId===link.id&&r.side==='from').ductAreaM2=99;
+ await assert.rejects(()=>buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,tampered),/stale or altered/);
+ console.log(JSON.stringify({floors,openingAreaM2:+port.openingAreaM2,revisedOpeningAreaM2:+p.openingAreaM2,ductAreaM2:+p.ductAreaM2,edgeClearanceM:+port.minFaceEdgeClearanceM,normalDot:+port.normalDot,flowM3S:next.conditions[0].actualFlowM3S}));
+});
