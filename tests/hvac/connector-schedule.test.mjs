@@ -287,3 +287,28 @@ for(const floors of [2,4])test('replayed connector coil candidate review '+floor
  const changed=structuredClone(input);changed.connectorConditions[0].request.ductConditions[0].localK+=10;const rr=await buildRoomConditionConnectorHandoff(changed);await assert.rejects(()=>build(changed,rr,pendingCopy),/stale coil candidate binding/);
  console.log(JSON.stringify({floors,rooms:r.roomRows.length,dryAirKgS:m,coolingW:cooling,reheatW:reheat,condensateKgS:water,pressureLossPa,coolingMarginW:row('matching').margins.coolingW,revisedMatching:next.coverage.matchingCandidates,blockedConditions:1}));
 });
+
+for(const floors of [2,4])test('replay alternative fan duty and service '+floors+' floors',async()=>{
+ const {buildRoomConditionConnectorFanReview:build,verifyRoomConditionConnectorFanReview:verify}=await import('../../dist/core/hvac/room-condition-connector-handoff.js');
+ const input=await fixture(floors),receipt=await buildRoomConditionConnectorHandoff(input),c=receipt.conditions[0],r=c.delivery.results,f=input.connectorConditions[0].request.interfaceInput.loopInput.fan;
+ assert.ok(r.conserved);const inputDigest=await hashJSON(input),K=r.fan.input.system.resistancePaPerM6S2,P=f.curve[0].totalPressurePa*1.5;
+ const candidate={conditionId:c.conditionId,candidateId:'alternate',requestSHA256:c.requestSHA256,objectId:f.objectId,objectSHA256:f.objectSHA256,model:'Synthetic fan A',catalogRevision:'r1',source:S,densityKgM3:f.densityKgM3,curve:[{flowM3S:0,totalPressurePa:P,totalEfficiency:.6},{flowM3S:10,totalPressurePa:P-20,totalEfficiency:.6}]};
+ const bad=structuredClone(candidate);bad.candidateId='density';bad.densityKgM3+=.05;
+ const stale=structuredClone(candidate);stale.candidateId='stale';stale.objectSHA256='0'.repeat(64);
+ const absent=structuredClone(candidate);absent.candidateId='absent';delete absent.source;
+ const weak=structuredClone(candidate);weak.candidateId='weak';weak.curve=[{flowM3S:0,totalPressurePa:.01,totalEfficiency:.5},{flowM3S:10,totalPressurePa:0,totalEfficiency:.5}];
+ const evidence={projectSHA256:receipt.association.projectSHA256,sourceRevision:input.batchInput.project.revision,connectorReceiptSHA256:await hashJSON(receipt),candidates:[candidate,bad,stale,absent,weak]};
+ const first=await build(input,receipt,evidence),row=first.rows[0],op=row.operatingPoint;
+ const q=2*P/(2+Math.sqrt(4+4*K*P));near(op.flowM3S,q);near(op.fanTotalPressurePa,K*q*q);near(op.shaftPowerW,q*K*q*q/.6);assert.ok(row.massResidualKgS<=1e-10*Math.max(1,row.roomRows.reduce((a,x)=>a+x.actualDryAirKgS,0)));assert.ok(row.maxPressureResidualPa<=1e-10*Math.max(1,op.fanTotalPressurePa));
+ assert.ok(op.flowM3S>c.actualFlowM3S);assert.equal(row.roomRows.length,r.roomRows.length);near(row.roomRows.reduce((a,x)=>a+x.actualFlowM3S,0),q);
+ const d=r.thermalDuty,t=d.thermal,m=d.totalDryAirKgS*q/c.actualFlowM3S,a=d.mixed.outlet,b=t.supply,tc=t.coilTemperatureC,w=b.humidityRatio,h=(T,w)=>1006*T+w*(2501000+1860*T);
+ near(row.coolingW,m*(h(a.temperatureC,a.humidityRatio)-h(tc,w)-(a.humidityRatio-w)*4180*tc));near(row.reheatW,m*(1006+1860*w)*(b.temperatureC-tc));near(row.condensateKgS,m*(a.humidityRatio-w));
+ assert.equal(row.servicePassedRooms,row.roomRows.filter(x=>x.servicePassed).length);assert.equal(row.status,row.servicePassedRooms===row.expectedRooms&&row.connectorRangesCovered&&row.componentRangesCovered&&row.coilCapacityPassed?'candidate-service-match':'requires-service-correction');
+ assert.equal(first.rows[1].status,'requires-density-requalification');assert.equal(first.rows[2].status,'blocked-stale-candidate');assert.equal(first.rows[3].status,'blocked-invalid-candidate');assert.equal(first.rows[4].status,'requires-service-correction');assert.ok(first.rows[4].servicePassedRooms<row.expectedRooms);assert.equal(first.rows.at(-1).status,'blocked-unsolved-baseline');
+ const replayInput=structuredClone(input),request=replayInput.connectorConditions[0].request;request.interfaceInput.loopInput.fan=row.revisedFan;request.interfaceInputSHA256=row.revisedInterfaceInputSHA256;
+ assert.equal(await hashJSON(request),row.revisedRequestSHA256);const replay=await buildRoomConditionConnectorHandoff(replayInput);assert.equal(await hashJSON(replay),row.revisedHandoffSHA256);assert.deepEqual(replay.conditions[1],receipt.conditions[1]);
+ const revised=structuredClone(evidence);revised.candidates[0].curve[0].totalPressurePa+=10;revised.candidates[0].curve[1].totalPressurePa+=10;const next=await build(input,receipt,revised);assert.ok(next.rows[0].operatingPoint.flowM3S>op.flowM3S);assert.deepEqual(first.rows.slice(1),next.rows.slice(1));
+ await assert.rejects(()=>verify(input,receipt,revised,first),/stale or altered/);const changed=structuredClone(first);changed.rows[0].operatingPoint.shaftPowerW=0;await assert.rejects(()=>verify(input,receipt,evidence,changed),/stale or altered/);
+ const pending=build(input,receipt,evidence);evidence.candidates[0].curve[0].totalPressurePa=0;assert.deepEqual(await pending,first);assert.equal(await hashJSON(input),inputDigest);assert.equal(first.readyForConstruction,false);
+ console.log(JSON.stringify({floors,rooms:r.roomRows.length,baselineFlowM3S:c.actualFlowM3S,alternateFlowM3S:q,pressurePa:op.fanTotalPressurePa,shaftPowerW:op.shaftPowerW,coolingW:row.coolingW,reheatW:row.reheatW,condensateKgS:row.condensateKgS,served:row.servicePassedRooms,weakServed:first.rows[4].servicePassedRooms,alternateStatus:row.status,massResidualKgS:row.massResidualKgS,maxPressureResidualPa:row.maxPressureResidualPa}));
+});
