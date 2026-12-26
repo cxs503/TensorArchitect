@@ -121,7 +121,15 @@ export async function checkCageDelivery(project,packet) {
     assert.equal(cages.coverage.filter(v=>v.nominalMassKg===null).length,30);
     assert.equal(result.sheets.length,drawingRegister.summary.taskDrawingCount);
     const receipt=await receiveStageDelivery(result.bytes,{expectedSHA256:result.zipSHA256});
+    assert.equal(wholeBuilding.schemaVersion,3);
     assert.equal(receipt.wholeBuilding.memberReview.referenceDXF,4);
+    const joints=receipt.wholeBuilding.jointReview;
+    assert.ok(joints.missingJoints>0 && joints.referenceDXF>0);
+    assert.equal(joints.anchorageVerified,false);
+    const drawing=result.files.find(f=>f.name.startsWith('whole-building/joints/')&&f.name.endsWith('.dxf'));
+    assert.ok(drawing.content.includes('BINDING SHA256 '+joints.reviewSHA256));
+    for (const name of ['whole-building/joints/pairs.csv',drawing.name])
+      await assert.rejects(receiveStageDelivery(await replaceSchedule(result.bytes,name)),/复算文件不一致/);
     assert.equal(receipt.wholeBuilding.memberReview.quantityRelease,false);
     const dxf='whole-building/cages/members/member-0001/section.dxf';
     assert.ok(result.files.some(f=>f.name===dxf&&f.mime==='application/dxf'));
@@ -132,5 +140,58 @@ export async function checkCageDelivery(project,packet) {
     await assert.rejects(runWholeBuildingStatic(project,bad),/Stale reviewed hoop receipt/);
     await assert.rejects(runWholeBuildingStatic(project,{...packet,cageReview:input.cageReview}),/requires a current reviewed hoop/);
     await assert.rejects(runWholeBuildingStatic(project,input,{legacyV1:true}),/requires a current reviewed hoop/);
+  }finally{building.close();platform.close();}
+}
+
+// Exercise the issued ZIP, the technical receiver and the project review on
+// the same bytes. Neither receiver is handed the precomputed static report.
+export async function checkSkylineDelivery(project,packet) {
+  const {reviewProductionDelivery}=await import('../../dist/core/project/delivery-review.js');
+  const indexedDB=new IDBFactory(),building=await openBuildingLibrary({indexedDB}),platform=await openPlatformProjectLibrary({indexedDB});
+  try{
+    const model=await building.create(project);
+    const record=await platform.ensureProjectForAlias({kind:'building',id:model.id,scope:'local'},{name:'Skyline 256'});
+    const workspace=attachProductionProjectModel(createDesignProduction({name:record.name}),model,{projectId:record.id});
+    workspace.tasks=[createProductionTask('architecture.schedules',{taskId:'arch',project:model.project,example:true})];
+    const controller=createProductionController();
+    controller.load(workspace);
+    await controller.run();
+    const store=createProductionProjectStore(platform,record.id);
+    await store.load();
+    const readCurrent=async()=>({platformProject:await platform.get(record.id),selectedBuildingId:model.id,
+      buildingRecord:await building.get(model.id),productionRecord:await platform.getWorkspace(record.id,'production')});
+    const result=await exportCurrentProjectProduction(controller,{saveCurrent:()=>store.save(controller.session()),readCurrent,
+      options:{wholeBuildingPacket:packet}});
+    const {wholeBuilding,drawingRegister}=result.deliveryIndex;
+    assert.equal(wholeBuilding.schemaVersion,3);
+    assert.equal(wholeBuilding.modelSHA256,model.sha256);
+    assert.equal(wholeBuilding.workspaceSHA256,drawingRegister.workspaceSHA256);
+    assert.match(result.files.find(f=>f.name==='whole-building/calculation-book.html').content,/Skyline 稀疏静力求解/);
+    const {bytes,zipSHA256:expectedSHA256}=result;
+    const receipt=await receiveStageDelivery(bytes,{expectedSHA256});
+    assert.equal(receipt.verification,'matched-issued-archive');
+    assert.equal(receipt.wholeBuilding.recomputed,true);
+    assert.equal(receipt.wholeBuilding.reportSHA256,wholeBuilding.reportSHA256);
+    assert.deepEqual(receipt.wholeBuilding.staticSolver,wholeBuilding.summary.staticSolver);
+    assert.deepEqual(receipt.wholeBuilding.staticSolver.map(r=>r.id),['Base','Eccentric']);
+    for(const row of receipt.wholeBuilding.staticSolver){
+      assert.equal(row.method,'skyline-v1');
+      assert.equal(row.frameNodes,256);
+      assert.equal(row.freeDofs,1344);
+    }
+    assert.equal(receipt.wholeBuilding.memberReview.endRows,1524);
+    assert.equal(receipt.wholeBuilding.memberReview.controlRows,9144);
+    assert.equal(receipt.wholeBuilding.wholeBuildingVerified,false);
+    assert.equal(receipt.drawingRegister.reconstructed,true);
+    const review=await reviewProductionDelivery(bytes,{expectedSHA256,expectedProjectId:record.id});
+    assert.equal(review.archiveSHA256,expectedSHA256);
+    assert.equal(review.modelSHA256,model.sha256);
+    assert.deepEqual(review.wholeBuilding,receipt.wholeBuilding);
+    assert.deepEqual(review.drawingRegister,receipt.drawingRegister);
+    for(const record of [receipt,receipt.wholeBuilding,review]){
+      assert.equal(record.engineeringApproved,false);
+      assert.equal(record.readyForConstruction,false);
+    }
+    return {bytes,receipt,review};
   }finally{building.close();platform.close();}
 }

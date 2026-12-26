@@ -1,0 +1,218 @@
+/** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
+ * bar references only. No bar is extended and no splice is inferred. */
+import {csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {exportProductionSheetDXF} from '../production-drawings.js';
+import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
+
+const tolMm=1e-5, directionTol=1e-10;
+const fail=message=>{throw new RangeError(message);};
+const scale=(p,k)=>p.map(x=>x*k);
+const sub=(p,q)=>p.map((x,i)=>x-q[i]);
+const dot=(p,q)=>p.reduce((s,x,i)=>s+x*q[i],0);
+const norm=p=>Math.hypot(...p);
+const xyz=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+const near=(p,q)=>xyz(p)&&xyz(q)&&norm(sub(p,q))<=tolMm;
+const mm=x=>Math.round(x*1e6)/1e6;
+const noRelease={anchorageVerified:false,continuityVerified:false,quantityRelease:false,
+  regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false};
+
+function endpoint(m,end,node,other,g){
+  const delta=sub(other,node),length=norm(delta);
+  if(length<1)fail('Degenerate shared member');
+  const direction=scale(delta,1/length);
+  const common={memberId:m.id,objectId:m.objectId,end,direction};
+  if(!g)return {...common,bars:null};
+  const from=end==='from';
+  if(g.units!=='mm'||g.hostId!==m.objectId||!near(from?g.originMm:g.endMm,node)||
+     !near(from?g.endMm:g.originMm,other)||g.readyForConstruction!==false||g.engineeringApproved!==false)
+    fail('Stale shared joint host '+m.id);
+  const bars=rows(g.solids,'longitudinal bars',128).map(b=>{
+    const pointMm=from?b.startMm:b.endMm,farMm=from?b.endMm:b.startMm;
+    if(!xyz(pointMm)||!xyz(farMm)||!Number.isFinite(b.diameterMm)||b.diameterMm<1||b.diameterMm>100)
+      fail('Invalid joint bar geometry');
+    const setbackMm=dot(sub(pointMm,node),direction),span=sub(farMm,pointMm),run=dot(span,direction);
+    if(setbackMm< -tolMm||run<.001||run+setbackMm>length+tolMm||
+       !near(span,scale(direction,run))||Math.abs(setbackMm-(from?g.startCoverMm:g.endCoverMm))>tolMm)
+      fail('Joint bar axis, extent or setback differs from host');
+    return {barId:id(b.id),pointMm,farMm,diameterMm:b.diameterMm,setbackMm:mm(setbackMm)};
+  });
+  if(!bars.length)fail('Empty reviewed bar set');
+  unique(bars.map(v=>v.barId),'joint bar ids');
+  return {...common,bars};
+}
+
+// For opposing parallel runs the ends are flat disks. Their separation is
+// exact for coaxial host directions. Else use finite segment distance minus
+// radii, a conservative lower bound near a flat end. A negative bound alone
+// does not establish overlap of the actual fabricated steel.
+function comparePair(a,b,budget){
+  const opposed=norm(sub(a.direction,scale(b.direction,-1)))<=directionTol;
+  const base={memberA:a.memberId,objectA:a.objectId,memberB:b.memberId,objectB:b.objectId,opposed,
+    alignedBars:null,minGapMm:null,clashCandidates:null};
+  if(!a.bars||!b.bars)return {...base,status:'missing-geometry'};
+  if(a.bars.length*b.bars.length>budget.left)return {...base,status:'comparison-limit'};
+  budget.left-=a.bars.length*b.bars.length;
+  const aligned=[],risks=[];
+  let closest=null,diameterChanges=0;
+  for(const x of a.bars)for(const y of b.bars){
+    const ids={barA:x.barId,barB:y.barId},r=(x.diameterMm+y.diameterMm)/2;
+    let witness;
+    if(opposed){
+      const diff=sub(x.pointMm,y.pointMm),axial=dot(a.direction,diff);
+      const lateral=norm(sub(diff,scale(a.direction,axial)));
+      const gap=Math.hypot(Math.max(0,axial),Math.max(0,lateral-r));
+      witness={...ids,gapMm:mm(gap),lateralMm:mm(lateral),axialMm:mm(axial),aMm:x.pointMm,bMm:y.pointMm};
+      if(lateral<=tolMm){
+        const sameDiameter=Math.abs(x.diameterMm-y.diameterMm)<=tolMm;
+        aligned.push({...ids,sameDiameter,axialMm:mm(axial)});
+        if(!sameDiameter)diameterChanges++;
+      }
+    }else{
+      const v=segmentSegmentDistance(...[x.pointMm,x.farMm,y.pointMm,y.farMm].map(p=>scale(p,.001)));
+      witness={...ids,gapMm:mm(v.distanceM*1000-r),
+        aMm:scale(v.aPointM,1000).map(mm),bMm:scale(v.bPointM,1000).map(mm)};
+    }
+    if(!closest||witness.gapMm<closest.gapMm)closest=witness;
+    if(witness.gapMm<=tolMm)risks.push(witness);
+  }
+  const allAligned=opposed&&aligned.length===a.bars.length&&aligned.length===b.bars.length&&
+    new Set(aligned.map(p=>p.barA)).size===aligned.length&&new Set(aligned.map(p=>p.barB)).size===aligned.length;
+  const status=opposed?(!allAligned?'offset-or-unmatched':diameterChanges?'diameter-change':'aligned-unverified'):
+    (risks.length?'envelope-review':'separated-envelopes');
+  return {...base,status,method:opposed?'parallel-end-disks':'finite-capsule-bound',
+    alignedBars:opposed?aligned.length:null,minGapMm:closest.gapMm,clashCandidates:risks.length,
+    closest,risks,...(opposed?{aligned,diameterChanges}:{})};
+}
+
+/** Pure geometry on actual straight-bar solids. Missing entries stay unknown.
+ * Project integration requires the verified package adapter below. */
+export function inspectSharedJoints(frame,byMember){
+  if(frame.units?.length!=='m')fail('Metric frame required');
+  const vertices=rows(frame.nodes,'nodes',4096),members=rows(frame.members,'members',4096);
+  unique(vertices.map(v=>id(v.id)),'joint node ids');
+  unique(members.map(m=>id(m.id)),'joint member ids');
+  unique(members.map(m=>id(m.objectId)),'joint object ids');
+  const nodes=new Map(vertices.map(v=>{
+    if(!xyz(v.position))fail('Invalid joint position');
+    return [v.id,{nodeId:v.id,positionMm:scale(v.position,1000),ends:[]}];
+  }));
+  const unknown=new Set(byMember.keys());
+  for(const m of members){
+    unknown.delete(m.id);
+    const a=nodes.get(m.from),b=nodes.get(m.to);
+    if(!a||!b||a===b)fail('Missing or repeated joint node');
+    a.ends.push(endpoint(m,'from',a.positionMm,b.positionMm,byMember.get(m.id)));
+    b.ends.push(endpoint(m,'to',b.positionMm,a.positionMm,byMember.get(m.id)));
+  }
+  if(unknown.size)fail('Unknown joint cage host');
+  const joints=[...nodes.values()].filter(j=>j.ends.length>1);
+  const budget={left:100000};
+  let count=0;
+  for(const [i,j] of joints.entries()){
+    const pairs=[];
+    count+=j.ends.length*(j.ends.length-1)/2;
+    if(count>12000)fail('Shared joint pair budget exceeded');
+    for(const [k,b] of j.ends.entries())for(let n=0;n<k;n++)pairs.push(comparePair(j.ends[n],b,budget));
+    const missing=j.ends.filter(e=>!e.bars).map(e=>e.memberId);
+    Object.assign(j,{pairs,missing,openEnds:j.ends.reduce((s,e)=>s+(e.bars?.length??0),0),
+      drawing:j.ends.some(e=>e.bars)?'joints/joint-'+String(i+1).padStart(4,'0')+'.dxf':null});
+  }
+  return joints;
+}
+
+// Orthogonal centreline views in world axes. Each actual bar is cropped
+// independently, so gaps between adjacent members remain visible.
+export function drawJointReference(joint,reviewSHA256){
+  const origin=joint.positionMm,primitives=[];
+  const line=(a,b,layer='GEOMETRY')=>primitives.push({type:'line',a,b,layer});
+  const note=(value,at,size)=>primitives.push({type:'text',value,at,size,layer:'NOTE'});
+  const ends=joint.ends.flatMap(e=>e.bars??[]);
+  if(!ends.length||!(/^[0-9a-f]{64}$/).test(reviewSHA256))fail('Joint geometry and reference digest required');
+  const R=Math.max(250,...ends.map(b=>1.5*(norm(sub(b.pointMm,origin))+b.diameterMm)));
+  const size=R/32;
+  note('JOINT '+joint.nodeId,[-R,1.46*R],size*1.4);
+  note('BINDING SHA256 '+reviewSHA256,[-R,1.35*R],size);
+  note('REFERENCE ONLY / NOT FOR CONSTRUCTION / ANCHORAGE AND SPLICES UNVERIFIED',[-R,1.24*R],size);
+  note('XYZ mm '+origin.map(mm).join(' ')+' / CROPPED 1:1 / COLUMN AND BEAM BAR AXES',[-R,1.13*R],size);
+  for(const [i,[x,y,label]] of [[0,1,'XY'],[0,2,'XZ'],[1,2,'YZ']].entries()){
+    const cx=i*2.4*R;
+    const view=p=>[cx+p[x]-origin[x],p[y]-origin[y]];
+    line([cx-R,0],[cx+R,0],'SYSTEM');line([cx,-R],[cx,R],'SYSTEM');
+    note(label+' / mm',[cx-R,1.03*R],size);
+    for(const b of ends){
+      const a=view(b.pointMm),z=view(b.farMm),d=sub(z,a);
+      if(norm(d)<=tolMm){
+        primitives.push({type:'circle',center:a,radius:b.diameterMm/2,layer:'GEOMETRY'});
+      }else{
+        const t=Math.min(1,...d.map((v,k)=>v?((k?0:cx)+Math.sign(v)*R-a[k])/v:1));
+        line(a,[a[0]+t*d[0],a[1]+t*d[1]]);
+      }
+    }
+    for(const pair of joint.pairs){
+      for(const risk of pair.risks??[]){
+        const middle=risk.aMm.map((x,k)=>(x+risk.bMm[k])/2),pt=view(middle);
+        if(Math.abs(pt[0]-cx)<=R&&Math.abs(pt[1])<=R)
+          primitives.push({type:'circle',center:pt,radius:size,layer:'NOTE'});
+      }
+    }
+  }
+  note('NOTE RINGS = ENVELOPE / CONTACT REVIEW, SEE pairs.csv / MISSING '+joint.missing.length,[-R,-1.13*R],size);
+  joint.ends.forEach((end,i)=>note(end.memberId+' / '+end.objectId+' / '+end.end+' / '+
+    (end.bars?end.bars.length+' OPEN ENDS':'NO GEOMETRY'),[-R,-R*(1.25+i*.09)],size));
+  return exportProductionSheetDXF({primitives});
+}
+
+function schedules(joints,hash){
+  const pairs=[['combinationResultSHA256','nodeId','memberA','objectA','memberB','objectB','status','opposed','alignedBars','minGapMm','clashCandidates']];
+  const bars=[['combinationResultSHA256','nodeId','memberId','objectId','end','barId','diameterMm','xMm','yMm','zMm','setbackMm','anchorageVerified']];
+  for(const j of joints){
+    for(const p of j.pairs)pairs.push([hash,j.nodeId,p.memberA,p.objectA,p.memberB,p.objectB,p.status,p.opposed,p.alignedBars,p.minGapMm,p.clashCandidates]);
+    for(const e of j.ends)for(const b of e.bars??[])bars.push([hash,j.nodeId,e.memberId,e.objectId,e.end,b.barId,b.diameterMm,...b.pointMm,b.setbackMm,false]);
+  }
+  return {'joints/pairs.csv':csv(pairs),'joints/bars.csv':csv(bars)};
+}
+
+/** Input must come from the current solver and verifyReviewedCagePackage.
+ * Recheck source, coverage and geometry file identity at the handoff. */
+export async function buildSharedJointReview({frame,pkg}){
+  const {report:r,manifest,manifestSHA256}=pkg;
+  if(frame.sourceModelHash!==r.projectSHA256||frame.sourceRevision!==r.sourceRevision||
+     await hashJSON(manifest)!==manifestSHA256||await hashJSON(r)!==manifest.reportSHA256)
+    fail('Shared joint reference is stale');
+  const geometry=new Map(),filesByName=new Map(pkg.files.map(f=>[f.name,f]));
+  const digests=new Map(manifest.files.map(f=>[f.name,f.sha256]));
+  const members=new Map(frame.members.map(m=>[m.id,m.objectId]));
+  for(const c of r.coverage){
+    if(members.get(c.memberId)!==c.objectId||!members.delete(c.memberId))fail('Unmatched cage member at joint');
+    if(c.status!=='nominal-cage-reference')continue;
+    const name=c.fileNames.find(f=>f.endsWith('/geometry.json')),file=filesByName.get(name);
+    if(!file||await sha256(file.content)!==digests.get(name))fail('Stale joint geometry file');
+    geometry.set(c.memberId,JSON.parse(file.content).longitudinal);
+  }
+  const joints=inspectSharedJoints(frame,geometry);
+  const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,
+    projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationResultSHA256:r.combinationResultSHA256,
+    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,...noRelease,
+    limitations:['只核对同一已审节点相邻构件的名义直纵筋，未建模的锚固、搭接、弯钩、箍筋交会及实体传力未验证。',
+      '反向平行杆按平端圆盘间距，其他杆按有限线段胶囊包络下界。接触或交会仅作几何复核提示。',
+      '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。']};
+  const reviewSHA256=await hashJSON(report),pairs=joints.flatMap(j=>j.pairs);
+  const drawings=joints.filter(j=>j.drawing).map(j=>({nodeId:j.nodeId,path:j.drawing}));
+  const summary={joints:joints.length,memberPairs:pairs.length,opposedPairs:pairs.filter(p=>p.opposed).length,
+    alignedPairs:pairs.filter(p=>p.status==='aligned-unverified').length,
+    offsetPairs:pairs.filter(p=>p.status==='offset-or-unmatched').length,
+    diameterChangePairs:pairs.filter(p=>p.status==='diameter-change').length,
+    limitedPairs:pairs.filter(p=>p.status==='comparison-limit').length,
+    missingJoints:joints.filter(j=>j.missing.length).length,
+    openEnds:joints.reduce((s,j)=>s+j.openEnds,0),clashCandidates:pairs.reduce((s,p)=>s+(p.clashCandidates??0),0),
+    drawings,referenceDXF:drawings.length,reviewSHA256,...noRelease};
+  const files={'joints/review.json':JSON.stringify(report)+'\n',...schedules(joints,r.combinationResultSHA256)};
+  let bytes=Object.values(files).reduce((s,v)=>s+utf8.encode(v).length,0);
+  for(const j of joints)if(j.drawing){
+    const dxf=drawJointReference(j,reviewSHA256);
+    bytes+=utf8.encode(dxf).length;
+    if(bytes>32*1024*1024)fail('Joint references exceed 32 MiB');
+    files[j.drawing]=dxf;
+  }
+  return {summary,files};
+}

@@ -261,7 +261,23 @@ try{
   await page.locator('#production-whole-check').click();
   await page.waitForSelector('#production-whole-gaps:enabled');
   assert.match(await whole.textContent(),/待补结构条件/);
+  const mode=page.locator('#production-whole-skyline');
+  const pairs=page.locator('#production-whole-joints');
+  const recalculate=async()=>{
+    await page.locator('#production-whole-check').click();
+    await page.waitForFunction(()=>!document.querySelector('#production-whole-check').disabled);
+    return page.locator('#production-whole-status').textContent();
+  };
+  await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'packet.json'));
+  await mode.selectOption('skyline-v1');
+  assert.match(await recalculate(),/已复算/);
+  assert.match(await whole.textContent(),/Skyline 稀疏静力求解/);
   await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'rc-packet.json'));
+  assert.match(await recalculate(),/重建同版复核包/);
+  assert.equal(await whole.textContent(),'');
+  assert.equal(await pairs.isDisabled(),true);
+  await mode.selectOption('input');
+  check('Explicit Skyline recomputes a plain packet and refuses to silently rebind a previously reviewed cage');
   await page.locator('#production-whole-check').click();
   await page.waitForFunction(()=>!document.querySelector('#production-whole-gaps').disabled||
     document.querySelector('#production-whole-status').textContent.startsWith('未附入交付包'));
@@ -285,6 +301,17 @@ try{
   assert.deepEqual(received.wholeBuilding.memberReview,{endRows:128,controlRows:768,rcStations:128,
     cageReferences:32,referenceDXF:64,quantityRelease:false});
   assert.match(await whole.textContent(),/64 张截面与立面参考 DXF/);
+  const joint=received.wholeBuilding.jointReview;
+  assert.equal(joint.referenceDXF,16);
+  assert.equal(joint.memberPairs,84);
+  assert.equal(joint.openEnds,240);
+  assert.equal(joint.clashCandidates,88);
+  assert.equal(joint.anchorageVerified,false);
+  assert.equal(joint.quantityRelease,false);
+  assert.match(await whole.textContent(),/16 张三视图参考 DXF/);
+  const csv=fs.readFileSync(await download('#production-whole-joints','joint-pairs.csv'),'utf8');
+  assert.equal(csv.trim().split('\n').length,85);
+  check('The joint download covers all member pairs and the receipt records unresolved geometry',joint);
   const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
   const nodeReceipt=await receiveStageDelivery(new Uint8Array(fs.readFileSync(archive)),{expectedSHA256:issuedSHA256});
   assert.deepEqual(nodeReceipt.wholeBuilding,received.wholeBuilding);
@@ -314,6 +341,7 @@ try{
   await page.locator('#production-whole-reset').click();
   assert.equal(await whole.textContent(),'');
   assert.equal(await page.locator('#production-files').textContent(),'');
+  assert.equal(await pairs.isDisabled(),true);
   check('Narrow-screen structural review fits and clearing its packet retracts the previous export');
 
   assert.deepEqual(report.serverMutations,[]);assert.deepEqual(report.pageErrors,[]);

@@ -36,6 +36,11 @@ function render(doc, report) {
     (members.rcStations===null?'未附试配截面。':'复算 '+members.rcStations+' 个端截面工况。')+
     (members.referenceDXF===null?'未附钢筋笼参考图。':'已核对 '+members.cageReferences+' 个构件、'+members.referenceDXF+
       ' 张配筋参考 DXF，不计入施工图或核准工程量。')));
+  if (structure?.staticSolver) fragment.append(el('p','已独立重开 Skyline 稀疏静力记录，框架节点 '+
+    structure.staticSolver[0].frameNodes+' 个，组合 '+structure.staticSolver.length+' 个。'));
+  const joints=structure?.jointReview;
+  if(joints)fragment.append(el('p','共享节点 '+joints.joints+' 个，节点参考图 '+joints.referenceDXF+' 张，'+
+    joints.clashCandidates+' 处交会候选，'+joints.missingJoints+' 个节点钢筋数据不全。锚固与连接仍待复核。'));
   if (difference) {
     const changes = el('section',undefined,'review-changes');
     const model = !previous.modelIncluded && !current.modelIncluded ? '两包均无来源模型' :

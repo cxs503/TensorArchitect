@@ -1,6 +1,8 @@
 /** WP-010. Public manufactured solution, SI. Every joint is named in the
  * construction schedule. Neither nearest-neighbour ties nor guessed loads. */
 import test from 'node:test';
+import './static-skyline.test.mjs';
+import {checkSkylineDelivery} from '../project-delivery/whole-building.test.mjs';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
@@ -9,13 +11,14 @@ import {createDesignProduction} from '../../dist/core/design-production.js';
 import {previewStructuralWorkflow} from '../../dist/core/project-structural-workflow.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {verifyAndAuditFloorConnectivity} from '../../dist/core/structural/floor-connectivity-audit.js';
+import {runReviewedFloorCoupled} from '../../dist/core/structural/reviewed-floor-coupled.js';
 import {runWholeBuildingStatic} from '../../dist/core/structural/whole-building-static.js';
 import {normalizeFrame3D} from '../../dist/core/structural-frame3d.js';
 
 const source='Manufactured axial series',H=3,E=30e9,A=.1,P=5000,K=20e6;
 const near=(v,w)=>assert.ok(Math.abs(v-w)<=1e-8*Math.abs(w),v+' != '+w);
 
-async function grid(nx,ny,floors){
+async function grid(nx,ny,floors,singleYLine=false){
   const project=createBimProject({id:'PUBLIC-COUPLED-GRID',floorCount:floors});
   project.walls=[];project.spaces=[];project.openings=[];
   const b=project.buildings[0],levels=project.levels;
@@ -49,7 +52,7 @@ async function grid(nx,ny,floors){
       }
       member('column',node(i-1,x,y),nodeId,levels[i-1]);
       if(x)member('beam',node(i,x-1,y),nodeId,levels[i-1]);
-      if(y)member('beam',node(i,x,y-1),nodeId,levels[i-1]);
+      if(y&&(!singleYLine||x===0))member('beam',node(i,x,y-1),nodeId,levels[i-1]);
       nodes.push({id:pt(x,y),xM:2*x,yM:2*y,fixed:[false,false,false],supportSource:source});
       connections.push({surfaceNodeId:pt(x,y),frameNodeId:nodeId,source});
       if(x&&y)elements.push({id:'Q'+x+'_'+y,pressurePa:1000,source,
@@ -101,21 +104,88 @@ async function grid(nx,ny,floors){
   return {workspace,packet:{review:{objectIds,auditInput,expectedAuditSHA256},conditions,geometrySources}};
 }
 
-for(const [nx,ny,floors] of [[5,4,4],[6,3,5]]){
-  const n=nx*ny,count=n*(floors+1),members=(3*n-nx-ny)*floors;
+function addEccentricCase(packet,nx,ny,floors){
+  // A roof corner load exercises bending, shear and torsion that vanish
+  // in the uniform axial patch. Use a separate, explicitly load-only case.
+  const gx=structuredClone(packet.conditions.cases[0]);
+  gx.id=gx.loadCase.id='GX';
+  gx.loadCase.nodalLoads=[{nodeId:'N'+floors+'_'+(nx-1)+'_'+(ny-1),forces:[225,-180,-700],moments:[63,-72,80]}];
+  for(const p of gx.plates)for(const e of p.model.elements)e.pressurePa=0;
+  packet.conditions.cases.push(gx);
+  packet.conditions.combinations[0].factors.push({caseId:'GX',factor:0});
+  packet.conditions.combinations.push({id:'Eccentric',source,factors:[{caseId:'G',factor:1},{caseId:'GX',factor:1}]});
+}
+
+function splitWall(packet){
+  const wall=packet.conditions.cases[0].walls[0];
+  wall.model.subdivisionsU=2;
+  for(const v of wall.connections)v.surfaceNodeId=v.surfaceNodeId.replace('W1:','W2:');
+  for(const v of wall.model.nodes)v.id=v.id.replace('W1:','W2:');
+  for(const z of [0,1])wall.model.nodes.push({...wall.model.nodes[0],id:'W1:'+z});
+}
+
+const skyline='skyline-v1';
+function capture(label,workspace,packet,files){
+  const out=process.env.TA_SKYLINE_GRID_CAPTURE;
+  if(!out)return;
+  for(const [name,body] of [['skyline',files['review.json']],['project',JSON.stringify(workspace.project)],['packet',JSON.stringify(packet)]])
+    writeFileSync(join(out,name+'-'+label+'.json'),body,{flag:'wx'});
+}
+
+function checkSkyline(results,freeDofs){
+  assert.deepEqual(results.map(c=>c.id),['Base','Eccentric']);
+  for(const {request,result} of results){
+    assert.equal(request.model.staticSolver,skyline);
+    const e=result.execution;
+    assert.equal(e.staticSolver.method,skyline);
+    assert.equal(e.staticSolver.freeDofs,freeDofs);
+    assert.equal(e.freeDofs,freeDofs);
+    assert.ok(e.staticSolver.profileEntries>0 && e.staticSolver.profileEntries<freeDofs*(freeDofs+1)/2);
+    for(const key of ['freeBackwardError','forceResidual','momentResidual','energyResidual'])
+      assert.ok(e[key]>=0 && e[key]<=1e-8,key);
+  }
+}
+
+// Compare every DOF and simultaneous end action against the original dense
+// path on identical records. Never combine unlike physical units in a norm.
+function compareDense(earlier,current){
+  for(const [i,{id,request,result}] of current.entries()){
+    const old=earlier[i];
+    const {staticSolver,...model}=request.model;
+    assert.equal(old.id,id);
+    assert.equal(staticSolver,skyline);
+    assert.equal(old.result.execution.staticSolver,undefined);
+    assert.deepEqual(model,old.request.model);
+    assert.notEqual(request.expectedModelSHA256,old.request.expectedModelSHA256);
+    for(const [group,field] of [['frameNodes','displacement'],['frameNodes','reaction'],['frameMembers','localEndForces']]){
+      const ref=old.result[group],actual=result[group];
+      assert.deepEqual(actual.map(r=>r.id),ref.map(r=>r.id));
+      const a=actual.flatMap(r=>r[field]),b=ref.flatMap(r=>r[field]);
+      assert.equal(a.length,b.length);
+      for(const offset of [0,3]){
+        let delta=0,scale=0;
+        for(let j=offset;j<b.length;j+=6)for(let k=j;k<j+3;k++){
+          delta=Math.max(delta,Math.abs(a[k]-b[k]));
+          scale=Math.max(scale,Math.abs(b[k]));
+        }
+        const limit=id==='Base'&&offset ? (field==='displacement'?1e-12:1e-6) : 1e-8*scale;
+        assert.ok(delta<=limit,id+' '+field+' '+offset+': '+delta+' > '+limit);
+      }
+    }
+  }
+}
+
+// The 256-node layout has a single transverse beam line at x=0 on each
+// storey. All elevated grid points remain attached to the plate and column.
+// This explicit framing stays within the unchanged 400-member contract.
+for(const [nx,ny,floors,singleYLine=false] of [[5,4,4],[6,3,5],[6,4,4],[4,4,10],[8,8,3,true]]){
+  const n=nx*ny,count=n*(floors+1),members=(singleYLine?2*n-1:3*n-nx-ny)*floors;
   test('whole building: '+count+' frame nodes, explicit Q4/wall/footings and closed-form axial solution',async()=>{
-    const {workspace,packet}=await grid(nx,ny,floors);
-    // A roof corner load exercises bending, shear and torsion that vanish
-    // in the uniform axial patch. Use a separate, explicitly load-only case.
-    const gx=structuredClone(packet.conditions.cases[0]);
-    gx.id=gx.loadCase.id='GX';
-    gx.loadCase.nodalLoads=[{nodeId:'N'+floors+'_'+(nx-1)+'_'+(ny-1),forces:[225,-180,-700],moments:[63,-72,80]}];
-    for(const p of gx.plates)for(const e of p.model.elements)e.pressurePa=0;
-    packet.conditions.cases.push(gx);
-    packet.conditions.combinations[0].factors.push({caseId:'GX',factor:0});
-    packet.conditions.combinations.push({id:'Eccentric',source,factors:[{caseId:'G',factor:1},{caseId:'GX',factor:1}]});
+    const {workspace,packet}=await grid(nx,ny,floors,singleYLine);
+    addEccentricCase(packet,nx,ny,floors);
+    if(count>108)packet.conditions.staticSolver=skyline;
     const {report,files}=await runWholeBuildingStatic(workspace,packet);
-    const solved=JSON.parse(files['review.json']).coupled.combinations.results[0];
+    const results=JSON.parse(files['review.json']).coupled.combinations.results,solved=results[0];
     const frame=solved.request.model.frame,c=report.cases[0];
     assert.equal(frame.nodes.length,count);
     assert.equal(frame.members.length,members);
@@ -149,7 +219,43 @@ for(const [nx,ny,floors] of [[5,4,4],[6,3,5]]){
     assert.equal(report.engineeringApproved,false);
     assert.equal(report.wholeBuildingVerified,false);
     const out=process.env.TA_COUPLED_GRID_CAPTURE;
-    if(out)writeFileSync(join(out,count+'.json'),files['review.json'],{flag:'wx'});
+    if(out && count<=108)writeFileSync(join(out,count+'.json'),files['review.json'],{flag:'wx'});
+    if(count===108){
+      packet.conditions.staticSolver='unknown';
+      await assert.rejects(()=>runWholeBuildingStatic(workspace,packet),/Unsupported coupled static solver/);
+      packet.conditions.staticSolver=skyline;
+      const trial=await runWholeBuildingStatic(workspace,packet);
+      const {combinationRequest,combinations}=JSON.parse(trial.files['review.json']).coupled;
+      const alternative=combinations.results;
+      checkSkyline(alternative,6*count-3*n);
+      compareDense(results,alternative);
+      // Keep the edited primitive's hash valid so this tests the same-solver
+      // rule itself, independently of the ordinary stale-model check.
+      const second=combinationRequest.cases[1].request;
+      delete second.model.staticSolver;
+      second.expectedModelSHA256=await hashJSON(second.model);
+      await assert.rejects(()=>runReviewedFloorCoupled(workspace,packet.review,combinationRequest,
+        packet.geometrySources),/same static solver/);
+      capture(count,workspace,packet,trial.files);
+    }else if(count>108){
+      checkSkyline(results,6*count-3*n);
+      assert.equal(report.memberReview.endRows,4*members);
+      assert.equal(report.memberReview.controlRows,24*members);
+      capture(count,workspace,packet,files);
+      if(count===256){
+        for(const options of [{legacyV1:true},{legacyV2:true}])
+          await assert.rejects(()=>runWholeBuildingStatic(workspace,packet,options),/requires a v3/);
+        const {bytes,receipt,review}=await checkSkylineDelivery(workspace.project,packet);
+        assert.equal(receipt.wholeBuilding.reportSHA256,await hashJSON(report));
+        assert.deepEqual(receipt.wholeBuilding.staticSolver,report.staticSolver);
+        const dir=process.env.TA_SKYLINE_GRID_CAPTURE;
+        if(dir){
+          writeFileSync(join(dir,'256-stage.zip'),bytes,{flag:'wx'});
+          writeFileSync(join(dir,'256-receipt.json'),JSON.stringify(receipt,null,2),{flag:'wx'});
+          writeFileSync(join(dir,'256-review.json'),JSON.stringify(review,null,2),{flag:'wx'});
+        }
+      }
+    }
   });
 }
 
@@ -157,10 +263,32 @@ test('whole building: reject a continuous oversized frame and 652 coupled DOFs i
   const a=await grid(6,4,4);
   await assert.rejects(()=>runWholeBuildingStatic(a.workspace,a.packet),/node capacity|nodes/);
   const {workspace,packet}=await grid(6,3,5);
-  const wall=packet.conditions.cases[0].walls[0];
-  wall.model.subdivisionsU=2;
-  for(const v of wall.connections)v.surfaceNodeId=v.surfaceNodeId.replace('W1:','W2:');
-  for(const v of wall.model.nodes)v.id=v.id.replace('W1:','W2:');
-  for(const z of [0,1])wall.model.nodes.push({...wall.model.nodes[0],id:'W1:'+z});
+  splitWall(packet);
   await assert.rejects(()=>runWholeBuildingStatic(workspace,packet),/DOF limit/);
+});
+
+test('whole building skyline: explicit wall-only DOFs are solved and counted against the limit',async()=>{
+  const {workspace,packet}=await grid(6,3,5);
+  splitWall(packet);
+  addEccentricCase(packet,6,3,5);
+  packet.conditions.staticSolver=skyline;
+  const {report,files}=await runWholeBuildingStatic(workspace,packet);
+  const results=JSON.parse(files['review.json']).coupled.combinations.results;
+  checkSkyline(results,652-18*3);
+  assert.equal(report.status,'whole-static-candidate');
+  assert.equal(report.readyForConstruction,false);
+  assert.equal(report.engineeringApproved,false);
+  assert.equal(report.wholeBuildingVerified,false);
+  for(const {result} of results){
+    const wall=result.surfaces.find(s=>s.type==='wall');
+    const interior=wall.nodes.filter(n=>n.id.startsWith('W1:'));
+    assert.equal(interior.length,2);
+    assert.deepEqual(interior.flatMap(n=>n.globalDofIndices).sort((a,b)=>a-b),[648,649,650,651]);
+    for(const n of interior)assert.ok(n.localResidual.every(v=>Math.abs(v)<1e-6));
+  }
+  capture(652,workspace,packet,files);
+  const oversized=await grid(8,8,3,true);
+  splitWall(oversized.packet);
+  oversized.packet.conditions.staticSolver=skyline;
+  await assert.rejects(()=>runWholeBuildingStatic(oversized.workspace,oversized.packet),/DOF limit/);
 });
