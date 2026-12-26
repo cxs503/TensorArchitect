@@ -53,7 +53,20 @@ function render(doc, report) {
         '；模型修订 '+r.projectRevision+'；模型 SHA-256 '+r.projectSHA256+'；凭据 SHA-256 '+r.receiptSHA256;
     });
     const details=group(label+'综合检修技术接收',rows);details.open=true;
-    fragment.append(details,el('p','仅核对冻结交付任务。未验证当前实时工作区、完整检修通道、专业签审或施工放行。','review-warning'));
+    for (const t of maintenance) {
+      const f=t.mixedMaintenanceFindings;
+      if (!f) continue;
+      const where='建筑 '+f.buildingId+' / 楼层 '+f.levelId+' / 设备 '+f.hostObjectId+' / 检修区 '+f.zoneId+
+        (f.spaceId===null?' / 房间未定位':' / 房间 '+f.spaceId);
+      const metricName={'conservative-capsule-margin':'保守胶囊净距裕量','separating-axis-projection-gap':'分离轴投影间隙（非实际最短距离）'};
+      const findings=f.findings.map(x=>x.objectId+' · '+x.status+' · '+
+        ({reviewed:'已校核',unreviewed:'未审',unselected:'未选择'}[x.scope])+
+        (x.metric?'；'+metricName[x.metric.kind]+' '+(x.metric.valueM*1000).toFixed(3)+' mm':'；无已校核数值')+
+        (x.missing.length?'；缺项 '+x.missing.join('、'):''));
+      const issues=group('冻结对象定位 · '+t.id,findings);issues.open=f.findings.some(x=>x.status!=='clear-for-declared-envelope');
+      details.append(el('p',where+'；要求净距 '+(f.requiredClearanceM*1000).toFixed(3)+' mm；所选 '+f.selectedCount+' / 已审 '+f.reviewedCount+'，同层已建模 '+f.modeledSameLevelCount),issues);
+    }
+    fragment.append(details,el('p','仅核对冻结交付任务。对象 ID 可用于查找原版模型；不得将冻结结果当作当前实时工作区、完整检修通道、专业签审或施工放行。','review-warning'));
   }
   if (difference) {
     const changes = el('section',undefined,'review-changes');
