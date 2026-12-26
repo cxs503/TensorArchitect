@@ -300,6 +300,46 @@ export function jointBarStrainRows(joints,endActions,geometry,calculations){
   return out;
 }
 
+/** Nominal disk stress at the solved section, not actual bond force at a setback tip. */
+export function jointBarStressRows(strains,calculations){
+  const out=[];
+  for(const row of strains){
+    const {nodeId,memberId,objectId,end,caseId,station,caseModelSHA256,bindingSHA256,actionSHA256,barId}=row;
+    const base={nodeId,memberId,objectId,end,caseId,station,caseModelSHA256,bindingSHA256,actionSHA256,barId};
+    if(row.status!=='nominal-bar-strain-reference'){out.push({...base,status:row.status});continue;}
+    const calc=calculations.get(memberId),s=calc?.section?.steel,eu=calc?.section?.concrete?.ultimateStrain;
+    if(calc?.binding?.memberId!==memberId||calc.binding.objectId!==objectId||
+       calc.bindingSHA256!==bindingSHA256||calc.binding.actionSHA256!==actionSHA256||
+       !/^[0-9a-f]{64}$/.test(calc.binding.sectionSHA256??'')||!s||
+       typeof s.source!=='string'||!s.source.trim()||s.source.length>4000||
+       !Number.isFinite(s.yieldMPa)||s.yieldMPa<10||s.yieldMPa>2000||
+       !Number.isFinite(s.modulusMPa)||s.modulusMPa<10000||s.modulusMPa>400000||
+       !Number.isFinite(eu)||eu<=0||!Number.isFinite(s.ultimateStrain)||
+       s.ultimateStrain<Math.max(eu,s.yieldMPa/s.modulusMPa)||s.ultimateStrain>.2)
+      fail('Missing or inconsistent reviewed joint steel material');
+    const lo=row.minStrain,hi=row.maxStrain,ec=row.centroidStrain,d=row.diameterMm;
+    if(![lo,hi,ec,d].every(Number.isFinite)||lo>ec||ec>hi||d<=0||d>100||
+       Math.abs(ec-(lo/2+hi/2))>1e-12)
+      fail('Invalid joint bar strain interval');
+    const material={sectionSHA256:calc.binding.sectionSHA256,steelSource:s.source,
+      yieldMPa:s.yieldMPa,modulusMPa:s.modulusMPa,ultimateStrain:s.ultimateStrain};
+    if(Math.max(Math.abs(lo),Math.abs(hi))>s.ultimateStrain+1e-12){
+      out.push({...base,...material,status:'physical-bar-strain-limit-exceeded'});continue;
+    }
+    const stress=e=>Math.max(-s.yieldMPa,Math.min(s.yieldMPa,s.modulusMPa*e));
+    const low=stress(lo),high=stress(hi),center=stress(ec),area=Math.PI*d*d/4;
+    const ey=s.yieldMPa/s.modulusMPa;
+    const exact=(lo>=-ey&&hi<=ey)||hi<=-ey||lo>=ey;
+    out.push({...base,...material,status:'nominal-bar-stress-reference',diameterMm:d,areaMm2:area,
+      minStressMPa:low,maxStressMPa:high,centroidStressMPa:center,
+      minAxialForceBoundN:area*low,maxAxialForceBoundN:area*high,
+      exactAxialForceN:exact?area*center:null,
+      forceMethod:exact?'affine-or-constant-disk-integral':'stress-extrema-bounds-only',
+      anchorageVerified:false});
+  }
+  return out;
+}
+
 function schedules(joints,hash){
   const pairs=[['combinationResultSHA256','nodeId','memberA','objectA','memberB','objectB','status','opposed','alignedBars','minGapMm','clashCandidates']];
   const bars=[['combinationResultSHA256','nodeId','memberId','objectId','end','barId','diameterMm','xMm','yMm','zMm','setbackMm','anchorageVerified']];
@@ -379,19 +419,22 @@ export async function buildSharedJointReview({frame,pkg}){
        binding.geometrySHA256!==await hashJSON(record)||await hashJSON(binding)!==calc.bindingSHA256||
        calc.bindingSHA256!==c.bindingSHA256||!/^[0-9a-f]{64}$/.test(binding.actionSHA256??''))
       fail('Stale joint calculation binding');
+    if(!calc.section||await hashJSON(calc.section)!==binding.sectionSHA256)fail('Stale or missing reviewed joint section');
     await verifyJointActionBinding(calc);
     geometry.set(memberId,record.longitudinal);calculations.set(memberId,calc);
   }
   const joints=inspectSharedJoints(frame,geometry),endActions=jointEndActionRows(frame,joints,calculations);
   const barStrainReferences=jointBarStrainRows(joints,endActions,geometry,calculations);
+  const barStressReferences=jointBarStressRows(barStrainReferences,calculations);
   const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,
     projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationResultSHA256:r.combinationResultSHA256,
-    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,endActions,barStrainReferences,...noRelease,
+    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,endActions,barStrainReferences,barStressReferences,...noRelease,
     limitations:['只核对同一已审节点相邻构件的名义直纵筋，未建模的锚固、搭接、弯钩、箍筋交会及实体传力未验证。',
       '反向平行杆按平端圆盘间距，其他杆按有限线段胶囊包络下界。接触或交会仅作几何复核提示。',
       '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。',
       '节点端内力仅为同工况有符号局部截面作用参考；不表示节点平衡、钢筋锚固或搭接承载力。',
-      '名义圆筋盘面应变范围从已收敛的等面积截面平截面应变见证与实际几何计算，压正拉负；不表示实际圆筋截面平衡、应力、粘结或锚固长度。']};
+      '名义圆筋盘面应变范围从已收敛的等面积截面平截面应变见证与实际几何计算，压正拉负；不表示实际圆筋截面平衡、粘结或锚固长度。',
+      '逐根名义钢筋应力采用同版截面明确材料的弹性理想塑性关系；仅全弹性或同向全屈服时给出精确圆盘轴力积分，其他为应力极值力界。不是退让端实际粘结力或连接承载力。']};
   const reviewSHA256=await hashJSON(report),pairs=joints.flatMap(j=>j.pairs);
   const drawings=joints.filter(j=>j.drawing).map(j=>({nodeId:j.nodeId,path:j.drawing}));
   const summary={joints:joints.length,memberPairs:pairs.length,opposedPairs:pairs.filter(p=>p.opposed).length,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows,jointBarStressRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -301,4 +301,53 @@ function exerciseJointBarStrains(run,check,reject){
 test('joint bar strain references bind actual disk geometry to same-case admissible section witnesses',()=>{
   assert.deepEqual(exerciseJointBarStrains(jointBarStrainRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
     {records:14,negative:16,unknown:14,changed:2});
+});
+
+function exerciseJointBarStress(run,check,reject){
+  let valid=0,mixed=0,unknown=0,negative=0,changed=0;
+  for(const levels of [2,5]){
+    const rows=[],calc=new Map(),hash='a'.repeat(64),binding='b'.repeat(64),action='c'.repeat(64);
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId,fy=360+20*i,E=180000+10000*i,ey=fy/E;
+      calc.set(memberId,{binding:{memberId,objectId,sectionSHA256:hash,actionSHA256:action},bindingSHA256:binding,
+        section:{concrete:{ultimateStrain:.0035},steel:{yieldMPa:fy,modulusMPa:E,ultimateStrain:.02,source:'Synthetic explicit steel '+i}}});
+      const base={nodeId:'J'+i,memberId,objectId,end:'from',caseId:'G',station:'end-i',
+        caseModelSHA256:hash,bindingSHA256:binding,actionSHA256:action,diameterMm:16+2*i};
+      for(const [j,lo,hi] of [[0,-.5*ey,.25*ey],[1,-2*ey,-1.5*ey],[2,1.5*ey,2*ey],[3,-2*ey,.5*ey],[4,-.03,.001]])
+        rows.push({...base,barId:'B'+j,status:'nominal-bar-strain-reference',minStrain:lo,maxStrain:hi,centroidStrain:(lo+hi)/2});
+      rows.push({...base,barId:'missing',status:'section-equilibrium-not-demonstrated'});
+    }
+    const before=JSON.stringify(rows),out=run(rows,calc);
+    check(out.length===6*levels,'complete rows');
+    for(let i=0;i<levels;i++){
+      const fy=360+20*i,area=Math.PI*(16+2*i)**2/4,group=out.slice(i*6,i*6+6);
+      const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(b));
+      for(const [j,expected] of [[0,-fy/8],[1,-fy],[2,fy]]){
+        check(group[j].status==='nominal-bar-stress-reference'&&close(group[j].exactAxialForceN,area*expected),'analytic disk mean force');
+        valid++;
+      }
+      let sum=0,w=0;const n=4096;
+      for(let k=0;k<n;k++){const x=-1+(k+.5)*2/n,weight=Math.sqrt(1-x*x);
+        const f=x*1.25-.75;sum+=weight*(f<-1?-fy:f>1?fy:fy*f);w+=weight;}
+      const ref=area*sum/w,g=group[3];
+      check(g.exactAxialForceN===null&&close(g.minAxialForceBoundN,-fy*area)&&close(g.maxAxialForceBoundN,.5*fy*area)&&
+        g.minAxialForceBoundN<=ref&&ref<=g.maxAxialForceBoundN,'mixed disk bounded, not a false exact force');mixed++;
+      check(group[4].status==='physical-bar-strain-limit-exceeded'&&group[5].status==='section-equilibrium-not-demonstrated'&&
+        !Object.hasOwn(group[4],'minStressMPa')&&!Object.hasOwn(group[5],'minStressMPa'),'unknowns have no numeric demand');unknown+=2;
+    }
+    const copy=()=>new Map(JSON.parse(JSON.stringify([...calc])));
+    const revision=structuredClone(rows);revision[0].minStrain*=.5;revision[0].centroidStrain=(revision[0].minStrain+revision[0].maxStrain)/2;
+    check(run(revision,calc).filter((v,k)=>JSON.stringify(v)!==JSON.stringify(out[k])).length===1&&JSON.stringify(rows)===before,'isolated recompute');changed++;
+    for(const edit of [(r,c)=>{delete c.get('M0').section;},(r,c)=>{c.get('M0').section.steel.source='';},
+      (r,c)=>{c.get('M0').section.steel.modulusMPa=0;},(r,c)=>{c.get('M0').section.steel.ultimateStrain=.001;},
+      (r,c)=>{c.get('M0').binding.objectId='other';},(r,c)=>{r[0].bindingSHA256='wrong';},
+      (r,c)=>{r[0].minStrain=1;},(r,c)=>{r[0].diameterMm=NaN;}]){
+      const rs=structuredClone(rows),cs=copy();edit(rs,cs);reject(()=>run(rs,cs));negative++;
+    }
+  }
+  return {valid,mixed,unknown,negative,changed};
+}
+test('joint steel stress references use reviewed material and bound mixed-yield disk force',()=>{
+  assert.deepEqual(exerciseJointBarStress(jointBarStressRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
+    {valid:21,mixed:7,unknown:14,negative:16,changed:2});
 });
