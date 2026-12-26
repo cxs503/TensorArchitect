@@ -189,7 +189,8 @@ test('same-revision ceiling review locator binds actual drawing and object evide
     assert.equal(r.drawing.name,plan.name);assert.equal(r.drawing.sha256,await sha256(out.files.find(f=>f.name===plan.name).content));
     assert.deepEqual(r.drawing.groups,groups);assert.deepEqual(r.drawing.roomBoundary,groups.find(g=>g.kind==='room'));
     assert.deepEqual(r.heightReview,original.heightReview);assert.deepEqual(r.terminal,original.terminal);
-    assert.deepEqual(r.serviceChecks,original.serviceChecks.filter(c=>c.status!=='clear-for-declared-envelope'));
+    // Compare the persisted JSON representation: JSON encodes IEEE -0 as 0.
+    assert.deepEqual(r.serviceChecks,JSON.parse(JSON.stringify(original.serviceChecks.filter(c=>c.status!=='clear-for-declared-envelope'))));
     assert.equal(Object.hasOwn(r,'unboundEquipmentIds'),false);
    }
   }
