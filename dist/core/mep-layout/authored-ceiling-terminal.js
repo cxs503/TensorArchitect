@@ -10,6 +10,22 @@ import {horizontalCylinderZoneRelation} from './horizontal-pipe-zone.js';
 import {segmentBoxDistance} from './pipe-clearance.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 const EPS=1e-8,need=(ok,m)=>{if(!ok)throw new RangeError(m);},key=(s,o)=>JSON.stringify([s,o]);
+function buildCeilingReviewLocator(manifest){
+ const levels=manifest.levels.map(level=>{
+  const plan=manifest.plans.find(p=>p.levelId===level.levelId);
+  if(!plan)throw new RangeError('review drawing missing for '+level.levelId);
+  const rooms=level.rooms.filter(room=>!room.scopeClear).map(room=>{
+   const groups=plan.groups.filter(g=>g.spaceId===room.spaceId),boundary=groups.find(g=>g.kind==='room');
+   if(!boundary)throw new RangeError('review room drawing missing for '+room.spaceId);
+   return {spaceId:room.spaceId,levelId:level.levelId,issues:[...room.issues],reviewState:'requires-review',scopeClear:false,
+    drawing:{name:plan.name,sha256:plan.sha256,roomBoundary:boundary,groups},
+    serviceChecks:room.serviceChecks.filter(c=>c.status!=='clear-for-declared-envelope'),
+    heightReview:room.heightReview,terminal:room.terminal};
+  });
+  return {levelId:level.levelId,rooms,unboundEquipmentIds:level.unboundEquipmentIds,uncoveredNonterminalServiceIds:level.uncoveredNonterminalServiceIds};
+ });
+ return {projectId:manifest.projectId,projectRevision:manifest.projectRevision,projectSHA256:manifest.projectSHA256,inputsSHA256:manifest.inputsSHA256,units:'m',drawingUnits:'mm',levels,engineeringApproved:false,readyForConstruction:false,scope:'Review-only localization from computed room and drawing receipts. Unbound equipment and uncovered services are level-only candidates, not inferred room assignments.'};
+}
 export async function coordinateAuthoredCeilingTerminals(raw){
  checkJSON(raw);const input=structuredClone(raw);plain(input,['project','finishOptions','routes','terminals'],'authored ceiling terminals');
  const {project,finishOptions,routes}=input,finish=await measureAuthoredIndependentRoomPairs(project,finishOptions),duct=await coordinateAuthoredFinishDucts({project,finishOptions,routes});
@@ -66,13 +82,14 @@ export async function coordinateAuthoredCeilingTerminals(raw){
   }
   // Duct receiver already aggregates every independently measured pair once per level.
   // Reuse its finish-only totals, not its coordinated total (ceiling openings are reviewed here).
-  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,unboundEquipmentIds:unbound,knownSubtotal:level.knownFinishSubtotal,coordinatedSelectedFinishTotal:scopeClear?level.finishOnlyTotal:null,scopeClear});
+  const scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,unboundEquipmentIds:unbound,uncoveredNonterminalServiceIds:level.uncoveredServiceIds.filter(x=>!levelEquipment.some(e=>e.id===x)),knownSubtotal:level.knownFinishSubtotal,coordinatedSelectedFinishTotal:scopeClear?level.finishOnlyTotal:null,scopeClear});
   const xmax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[0]))),ymax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[1])));const notes=['CEILING TERMINAL - REVIEW ONLY','LEVEL '+l.id+' REV '+project.revision,'WORLD XY 1:1 mm; plane elevations in receipt','GEOMETRY room / TABLE void / FRAME net patches / SYSTEM terminal',...rooms.map(r=>r.spaceId+' NET '+r.ceilingNetM2.toFixed(3)+' m2 '+(r.terminal?r.terminal.equipmentId+' '+r.terminal.status:'NO MATCHED TERMINAL'))];notes.forEach((value,i)=>primitives.push({type:'text',value,at:[(xmax+.5)*1000,(ymax-i*.2)*1000],size:80,layer:'NOTE'}));
   const name='ceiling-terminal-'+String(plans.length+1).padStart(3,'0')+'.dxf',content=exportProductionSheetDXF({primitives});files.push({name,mime:'application/dxf',content,sha256:await sha256(content)});plans.push({name,sha256:files.at(-1).sha256,levelId:l.id,groups,entityCount:primitives.length});
  }
  const manifest={projectId:finish.projectId,projectRevision:finish.projectRevision,projectSHA256:finish.projectSHA256,inputsSHA256:await hashJSON(input),finishOptionsSHA256:finish.optionsSHA256,levels,plans,knownSubtotal:finish.knownSubtotal,coordinatedSelectedFinishTotal:levels.every(l=>l.coordinatedSelectedFinishTotal!==null)?finish.knownSubtotal:null,coverageDenominator:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Explicit independently measured room pairs, one selected mechanical box per authored rectangular room, explicit ceiling exclusion, selected same-level horizontal rectangular ducts/trays and circular pipes. Terminal bounding-box and clearance checks are conservative; pipe finite-envelope contact/overlap is separate from capsule clearance review. No ceiling thickness, terminal connection, access route, maintenance, other systems, complete coverage or approval.'};
  const table=csv([['modelSHA256','level','space','equipment','opening','gross_m2','deduction_m2','net_m2','known_ceiling_amount','scope_clear'],...levels.flatMap(l=>l.rooms.map(r=>[manifest.projectSHA256,l.levelId,r.spaceId,r.terminal?.equipmentId,r.terminal?.openingId,r.ceilingGrossM2,r.ceilingDeductionM2,r.ceilingNetM2,r.ceilingAmount,r.scopeClear]))]);
- files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});return {manifest,files};
+ files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});
+ const reviewContent=json(buildCeilingReviewLocator(manifest)),reviewFile={name:'ceiling-review-locator.json',mime:'application/json',content:reviewContent,sha256:await sha256(reviewContent)};files.push(reviewFile);manifest.reviewLocator={name:reviewFile.name,sha256:reviewFile.sha256};return {manifest,files};
 }
 
 /** Re-execute two native model revisions for the same explicit ceiling/terminal scope.
@@ -98,4 +115,34 @@ export async function recalculateAuthoredCeilingTerminalRevision(raw){
  for(const [k,r] of old){const s=next.get(k);need(oldWorld.has(k)&&newWorld.has(k),'selected room drawing geometry missing');const x=snapshot(r,oldWorld.get(k)),y=snapshot(s,newWorld.get(k));const coordinationTransition=x.scopeClear?(y.scopeClear?'clear-unchanged':'introduced-review'):(y.scopeClear?'resolved-review':'persisting-review');const oldIssues=new Set(x.issues),newIssues=new Set(y.issues),issueChanges={added:[...newIssues].filter(i=>!oldIssues.has(i)).sort(),removed:[...oldIssues].filter(i=>!newIssues.has(i)).sort(),retained:[...newIssues].filter(i=>oldIssues.has(i)).sort()};rooms.push({levelId:r.levelId,spaceId:r.spaceId,before:x,after:y,coordinationTransition,issueChanges,worldGeometryChanged:x.worldGeometrySHA256!==y.worldGeometrySHA256,changed:await hashJSON(x)!==await hashJSON(y),ceilingNetDeltaM2:delta(x.ceilingNetM2,y.ceilingNetM2),ceilingAmountDelta:delta(x.ceilingAmount,y.ceilingAmount)});}
  const revision={projectId:b.projectId,previousRevision:a.projectRevision,currentRevision:b.projectRevision,previousProjectSHA256:a.projectSHA256,currentProjectSHA256:b.projectSHA256,previousInputsSHA256:a.inputsSHA256,currentInputsSHA256:b.inputsSHA256,previousCoordinatedSelectedFinishTotal:a.coordinatedSelectedFinishTotal,currentCoordinatedSelectedFinishTotal:b.coordinatedSelectedFinishTotal,coordinatedSelectedFinishDelta:delta(a.coordinatedSelectedFinishTotal,b.coordinatedSelectedFinishTotal),knownSubtotalDelta:delta(a.knownSubtotal,b.knownSubtotal),rooms,previousFiles:before.files.map(({name,sha256})=>({name,sha256})),currentFiles:after.files.map(({name,sha256})=>({name,sha256})),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Fixed selected rooms, rates, clearances and terminal bindings; reported changes cover compared coordination fields and emitted room world geometry, and declared room service checks, not all model or discipline dependencies.'};
  const content=json(revision);return {revision,manifest:b,files:[...after.files,{name:'ceiling-terminal-revision.json',mime:'application/json',content,sha256:await sha256(content)}]};
+}
+
+/** Resolve a room-level issue from trusted current task pins and actual persisted files. */
+export async function resolveAuthoredCeilingReviewLocation(raw){
+ checkJSON(raw);const {expected,locator,drawing,selection}=structuredClone(raw);
+ plain(raw,['expected','locator','drawing','selection'],'ceiling review receiver');
+ plain(expected,['projectId','projectRevision','projectSHA256','inputsSHA256','locatorSHA256'],'current receipt pins');
+ plain(selection,['levelId','spaceId','issueId'],'review selection');
+ id(expected.projectId,'project');id(selection.levelId,'level');id(selection.spaceId,'space');text(selection.issueId,'issue',500);
+ need(Number.isSafeInteger(expected.projectRevision)&&expected.projectRevision>=0,'invalid current revision');
+ const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ for(const k of ['projectSHA256','inputsSHA256','locatorSHA256'])need(digest(expected[k]),'invalid receipt digest '+k);
+ const verify=async(f,name,mime,sha)=>{
+  plain(f,['name','mime','content','sha256'],'review file');
+  need(f.name===name&&f.mime===mime&&typeof f.content==='string','review file identity mismatch');
+  need(digest(sha)&&f.sha256===sha&&await sha256(f.content)===sha,'review file digest mismatch');
+ };
+ await verify(locator,'ceiling-review-locator.json','application/json',expected.locatorSHA256);
+ const q=JSON.parse(locator.content);checkJSON(q);
+ for(const k of ['projectId','projectRevision','projectSHA256','inputsSHA256'])need(q[k]===expected[k],'stale or foreign review '+k);
+ need(q.units==='m'&&q.drawingUnits==='mm'&&q.engineeringApproved===false&&q.readyForConstruction===false,'invalid review scope');
+ const levels=q.levels.filter(l=>l.levelId===selection.levelId);need(levels.length===1,'review level missing or ambiguous');
+ const rooms=levels[0].rooms.filter(r=>r.spaceId===selection.spaceId);need(rooms.length===1,'review room missing or ambiguous');
+ const room=rooms[0];need(room.levelId===selection.levelId&&room.reviewState==='requires-review'&&room.scopeClear===false,'invalid room review');
+ need(room.issues.filter(i=>i===selection.issueId).length===1,'review issue missing or ambiguous');
+ need(!['unbound-level-equipment','uncovered-nonterminal-services'].includes(selection.issueId),'level-only evidence cannot be assigned to a room');
+ const d=room.drawing;
+ need(d.roomBoundary.kind==='room'&&d.roomBoundary.spaceId===selection.spaceId&&d.groups.some(g=>g.kind==='room'&&g.spaceId===selection.spaceId),'review room drawing missing');
+ await verify(drawing,d.name,'application/dxf',d.sha256);
+ return {projectId:q.projectId,projectRevision:q.projectRevision,projectSHA256:q.projectSHA256,inputsSHA256:q.inputsSHA256,locatorSHA256:expected.locatorSHA256,levelId:selection.levelId,spaceId:selection.spaceId,issueId:selection.issueId,units:q.units,drawingUnits:q.drawingUnits,room,locationScope:'room-review-context',engineeringApproved:false,readyForConstruction:false};
 }
