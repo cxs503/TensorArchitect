@@ -10,7 +10,7 @@ const sum=a=>a.reduce((s,x)=>s+x,0), parallel=a=>1/sum(a.map(k=>1/Math.sqrt(k)))
 const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
 export async function buildSingleFanAirLoop(raw){
- checkJSON(raw);const shared=Object.hasOwn(raw,'sharedTree');if(shared&&raw.sharedTree!==true)throw new TypeError('sharedTree must be true');
+ checkJSON(raw);raw=structuredClone(raw);const shared=Object.hasOwn(raw,'sharedTree');if(shared&&raw.sharedTree!==true)throw new TypeError('sharedTree must be true');
  exact(raw,['project','expectedProjectSHA256','topologySource','fan','commonSupply','commonReturn','internal','recirculation','outdoor','exhaust','rooms',...(shared?['sharedTree']:[])],'air loop');
  const p=normalizeBuildingProject(raw.project),digest=await hashJSON(p),topologySource=text(raw.topologySource,'topology source');
  if(raw.expectedProjectSHA256!==digest)throw new RangeError('stale project');

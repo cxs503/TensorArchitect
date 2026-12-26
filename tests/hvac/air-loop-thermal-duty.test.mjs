@@ -22,3 +22,30 @@ async function fixture(i=0){
 }
 test('12 independently calculated operating points and moist-air balances',async()=>{for(let i=0;i<12;i++){const x=await fixture(i),y=await solve(x),d=y.results.thermalDuty,f=.25+i*.05,vs=x.loopInput.fan.specificVolumeM3PerKgDryAir,P=30+i,slope=P*vs/10,m=2*P/(slope+Math.sqrt(slope*slope+44*P));assert.equal(y.status,'calculated',JSON.stringify(y.issues));near(d.totalDryAirKgS,m);near(d.outdoorFraction,f);const wm=f*w(32,.65)+(1-f)*w(25,.5),hm=f*h(32,w(32,.65))+(1-f)*h(25,w(25,.5)),wc=w(10,1);near(d.mixed.outlet.humidityRatio,wm);near(d.thermal.coilTemperatureC,10);near(d.thermal.coolingW,m*(hm-h(10,wc)-(wm-wc)*4180*10));near(d.thermal.reheatW,m*(1006+1860*wc)*6);near(d.thermal.condensateKgS,m*(wm-wc));assert.equal(y.engineeringApproved,false);assert.ok(y.results.uncoveredSpaceIds.length);if(i===2&&process.env.TA_THERMAL_OUTPUT){const dir=process.env.TA_THERMAL_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/input.json',JSON.stringify(x,null,2)+'\n');writeFileSync(dir+'/calculation.json',JSON.stringify(y,null,2)+'\n');for(const t of y.tables)writeFileSync(dir+'/'+t.id+'.csv',csv([t.columns.map(c=>c.key),...t.rows.map(r=>t.columns.map(c=>r[c.key]))]));}}});
 test('stale, mismatched state, capacity and service limitations remain explicit',async()=>{for(const change of [x=>x.loopInput.expectedProjectSHA256='0'.repeat(64),x=>x.supply.temperatureC=18,x=>x.coil.objectId='fan',x=>x.outdoor.source='']){const x=await fixture();change(x);await assert.rejects(()=>solve(x));}for(const change of [x=>x.coil.maximumCoolingW=0,x=>x.coil.minimumTemperatureC=15,x=>x.loopInput.rooms[0].minimumSupplyM3S=9,x=>x.loopInput.internal[0].specificVolumeM3PerKgDryAir=.7]){const x=await fixture();change(x);const y=await solve(x);assert.equal(y.status,'requires-correction');assert.equal(y.readyForConstruction,false);}});
+
+
+// Direct production calls must own immutable inputs before the first asynchronous hash.
+for(const i of [0,5])test('direct air loop and thermal duty isolate in-flight input changes '+i,async()=>{
+ const {buildSingleFanAirLoop:airLoop}=await import('../../dist/core/hvac/single-fan-air-loop.js');
+ const x=await fixture(i),original=structuredClone(x);
+ const before=await solve(original),beforeLoop=await airLoop(original.loopInput);
+ const pending=solve(x),pendingLoop=airLoop(x.loopInput);
+ x.loopInput.fan.curve[0].totalPressurePa*=2;
+ x.coil.maximumCoolingW=0;
+ const old=await pending,oldLoop=await pendingLoop;
+ const after=await solve(x),afterLoop=await airLoop(x.loopInput);
+ assert.equal(old.results.association.inputSHA256,await hashJSON(original));
+ assert.equal(oldLoop.results.association.inputSHA256,await hashJSON(original.loopInput));
+ assert.deepEqual(old,before);assert.deepEqual(oldLoop,beforeLoop);
+ assert.equal(after.results.association.inputSHA256,await hashJSON(x));
+ assert.equal(afterLoop.results.association.inputSHA256,await hashJSON(x.loopInput));
+ assert.notEqual(after.results.totalDryAirKgS,before.results.totalDryAirKgS);
+ assert.equal(before.results.thermalDuty.capacityPassed,true);
+ assert.equal(after.results.thermalDuty.capacityPassed,false);
+ for(const [input,result] of [[original,before],[x,after]]){
+  const P=input.loopInput.fan.curve[0].totalPressurePa,vs=input.loopInput.fan.specificVolumeM3PerKgDryAir,slope=P*vs/10,m=2*P/(slope+Math.sqrt(slope*slope+44*P));
+  near(result.results.totalDryAirKgS,m);near(result.results.massResidualKgS,0);near(result.results.maxPressureResidualPa,0);
+  assert.equal(result.readyForConstruction,false);
+ }
+ console.log('direct snapshot reference',JSON.stringify({i,beforeDryAirKgS:before.results.totalDryAirKgS,afterDryAirKgS:after.results.totalDryAirKgS,beforeCoolingW:before.results.thermalDuty.thermal.coolingW,afterCoolingW:after.results.thermalDuty.thermal.coolingW,beforeCapacityPassed:before.results.thermalDuty.capacityPassed,afterCapacityPassed:after.results.thermalDuty.capacityPassed}));
+});
