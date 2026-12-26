@@ -826,3 +826,17 @@ Integration #527, WP-006. Preserve the existing native project and geometry roun
 ## CI TAP retention repair (2026-12-26)
 
 Integration #657; fixed main 79e5b65fca1ff9d48a0a818ee0d59b9fd6cca3f6. Exact main CI 51866807124 six jobs succeeded; publish bundle 17882437388 SHA256 113d4dd2566fd6ed214b3b1464baf11fc6ffa36934afe8995dc0de92fd00e32f, ZIP CRC and ten checksums verified, source/vendor extracted, base check.mjs and plan Git blobs verified. Publisher reports workerDeployed:false. #653 and #656 verify failed; failure artifacts 17884029842 and 17884238134 CRC verified; retained TAP lengths 1048781 and 1048869 bytes respectively, no complete summary. #53 independently reproduced Node default maxBuffer ENOBUFS for #654. Fix test runner bound to 16 MiB with explicit error preservation and bounded failure console, keep existing nonzero/missing/failing summary refusal. Actual Node22.16.0 focused regression 1/1: real child Node TAP >1 MiB, forced overflow, nonzero and missing/failing summaries; initial fixture byte count and inherited NODE_TEST_CONTEXT failures corrected, no engineering gate change. Planning check/render check and 14 planning tests passed. No full local CI, merge, release or engineering approval; exact new CI required. Next: incorporate verified runner repair into #653/#656/#654 without overlapping professional work; re-run exact full tests, then integrate in order.
+
+## Independent stage register readback (2026-12-26)
+
+Issue #661, base f4fa294383b08268d79aa098e29593ccff82b362. WP-006 / WP-016, REQ-002/027/028/029/032, SCN-003/006/008/017. Run on an original issued archive with the SHA-256 retained separately at issue time. This read-only CLI requires Node 24 with the repository dependencies and the Python geometry environment. It replays the local stage receiver before opening any CAD source. CAD programs embedded in a package are never executed.
+
+    python scripts/project-acceptance/stage-register-readback.py stage.zip --expected-sha256 "$ISSUED_SHA" --out checked.json
+
+The JSON retains the actual discipline and family scope, current and independent task use, file hashes and edit results. The only IFC counted is the coordination source. Each supported DXF receives a temporary 1 mm translation of one primitive. The IFC edit changes a single represented element name and verifies records, GUIDs, geometry and spatial assignments on reopening. No changes to the originals, planning status or authorization flags. Supported drawing entities are millimetre LINE/CIRCLE/TEXT and the model profile is IFC4 with represented extrusions. Unreviewed attachments, native DWG and GUI applications need separate checks.
+
+    D=$(mktemp -d)
+    TA_REGISTER_CAPTURE="$D" node --test tests/project-delivery/drawing-register.test.mjs
+    python tests/project-acceptance/test_stage_register.py "$D"
+
+Local synthetic regression with the compatible #660 receiver passed 4 Node tests. The independent script checked 139 editable DXFs (123 task, 10 reference, 6 coordination), 1 source IFC and 7 rejection paths. Of the task sheets, 28 were current and 95 independent. Of 33 families, 25 were still missing and 4 reference-only. Next, link application-specific edit records and professional review decisions to each drawing revision.

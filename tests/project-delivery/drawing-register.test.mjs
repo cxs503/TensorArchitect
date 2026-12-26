@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {IDBFactory} from 'fake-indexeddb';
 import {openBuildingLibrary} from '../../dist/core/building-library.js';
@@ -198,4 +200,10 @@ test('all ten disciplines generate, archive and reconstruct their actual sheets 
   }
   assert.equal(received.professionalReceipt, false);
   assert.equal(received.readyForConstruction, false);
+  // Optional exact, synthetic export for independent receiving. No customer input.
+  const capture = process.env.TA_REGISTER_CAPTURE;
+  if (capture) {
+    await writeFile(join(capture,'ten.zip'), packet.bytes, {flag:'wx'});
+    await writeFile(join(capture,'ten-receipt.json'), JSON.stringify(received,null,2)+'\n', {flag:'wx'});
+  }
 });
