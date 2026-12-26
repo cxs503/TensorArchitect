@@ -59,7 +59,7 @@ export async function buildReviewedFloorCoupledCagePackage(workspace,review,cond
   const axes=m.actions[0].localAxes;
   if(!m.actions.every(v=>equal(v.localAxes,axes)))fail('Inconsistent solved axes');
   const sectionX=axis(m.sectionAxes.x,axes),sectionY=axis(m.sectionAxes.y,axes);
-  const geometry=plain(a.geometry,['sideCoverMm','startCoverMm','endCoverMm','minimumGapMm','densityKgM3','sides','geometrySource','densitySource','clearanceSource'],'explicit bar geometry');
+  const geometry=plain(a.geometry,['angularSampling','sideCoverMm','startCoverMm','endCoverMm','minimumGapMm','densityKgM3','sides','geometrySource','densitySource','clearanceSource'],'explicit bar geometry');
   const bars=matchReviewedCircularPatches(p,a.bars);
   let g,c;
   try{

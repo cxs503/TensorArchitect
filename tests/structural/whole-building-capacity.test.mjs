@@ -1,0 +1,166 @@
+/** WP-010. Public manufactured solution, SI. Every joint is named in the
+ * construction schedule. Neither nearest-neighbour ties nor guessed loads. */
+import test from 'node:test';
+import {writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {createDesignProduction} from '../../dist/core/design-production.js';
+import {previewStructuralWorkflow} from '../../dist/core/project-structural-workflow.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {verifyAndAuditFloorConnectivity} from '../../dist/core/structural/floor-connectivity-audit.js';
+import {runWholeBuildingStatic} from '../../dist/core/structural/whole-building-static.js';
+import {normalizeFrame3D} from '../../dist/core/structural-frame3d.js';
+
+const source='Manufactured axial series',H=3,E=30e9,A=.1,P=5000,K=20e6;
+const near=(v,w)=>assert.ok(Math.abs(v-w)<=1e-8*Math.abs(w),v+' != '+w);
+
+async function grid(nx,ny,floors){
+  const project=createBimProject({id:'PUBLIC-COUPLED-GRID',floorCount:floors});
+  project.walls=[];project.spaces=[];project.openings=[];
+  const b=project.buildings[0],levels=project.levels;
+  Object.assign(b,{x:0,y:0});
+  for(const [i,l] of levels.entries())Object.assign(l,{elevation:i*H,height:i===floors-1?H+.1:H,slabThickness:.1});
+  project.bim.suppressedDerivedIds=levels.map(l=>'slab-'+l.id);
+  const authored=project.bim.authoring={schemaVersion:1,grids:[],openings:[],rooms:[],constraints:[],slabs:[],
+    nodes:[{id:'WL',name:'A',x:0,y:0,buildingId:b.id},{id:'WR',name:'B',x:2,y:0,buildingId:b.id}],
+    walls:[{id:'TOPWALL',name:'Top wall',levelId:levels.at(-1).id,startNodeId:'WL',endNodeId:'WR',heightMode:'fixed',height:H,thickness:.1}]};
+  const joints=new Map(),spans=new Map(),supports=[],expectedBeams=[],footings=[],plates=[],nodalLoads=[];
+  const node=(i,x,y)=>'N'+i+'_'+x+'_'+y,pt=(x,y)=>'P'+x+'_'+y;
+  function member(category,from,to,level){
+    const id='M'+spans.size,levelId=level.id,local=k=>joints.get(k).position.map((v,i)=>i===2?v-level.elevation:v);
+    project.bim.elements.push({id,name:id,category,levelId,geometry:{kind:'segment',
+      start:local(from),end:local(to),section:'rectangle',width:.4,height:.25,wallThickness:0}});
+    spans.set(id,{from,to});
+    if(category==='beam')expectedBeams.push({levelId,from,to,source});
+  }
+  for(let i=0;i<=floors;i++){
+    const nodes=[],elements=[],connections=[];
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+      const nodeId=node(i,x,y),position=[2*x,2*y,H*i];
+      joints.set(nodeId,{nodeId,position,endpointIds:[],source});
+      supports.push({nodeId,restraints:Array(6).fill(i===0),source});
+      if(!i){
+        const id='F'+nodeId;
+        project.bim.elements.push({id,name:id,category:'foundation',levelId:levels[0].id,
+          geometry:{kind:'box',x:2*x-.5,y:2*y-.5,z:-.5,width:1,depth:1,height:.5,rotation:0}});
+        footings.push({id,objectId:id,nodeId,centerM:position,lengthM:1,widthM:1,subgradeModulusNPerM3:K,source});
+        continue;
+      }
+      member('column',node(i-1,x,y),nodeId,levels[i-1]);
+      if(x)member('beam',node(i,x-1,y),nodeId,levels[i-1]);
+      if(y)member('beam',node(i,x,y-1),nodeId,levels[i-1]);
+      nodes.push({id:pt(x,y),xM:2*x,yM:2*y,fixed:[false,false,false],supportSource:source});
+      connections.push({surfaceNodeId:pt(x,y),frameNodeId:nodeId,source});
+      if(x&&y)elements.push({id:'Q'+x+'_'+y,pressurePa:1000,source,
+        nodeIds:[pt(x-1,y-1),pt(x,y-1),pt(x,y),pt(x-1,y)]});
+      // Each adjacent 2x2 m Q4 contributes 1 kN at this corner. Superpose
+      // nodal forces to give P per column per level. The top wall has nu=0
+      // and half-area t*L/2 = A per end, so it carries P per side in parallel.
+      const area=(x===0||x===nx-1?1:2)*(y===0||y===ny-1?1:2);
+      const wallForce=y===0&&x<=1?(i===floors?-P:i===floors-1?P:0):0;
+      nodalLoads.push({nodeId,forces:[0,0,1000*area-P+wallForce],moments:[0,0,0]});
+    }
+    if(!i)continue;
+    const id='SLAB'+i;
+    authored.slabs.push({id,name:id,category:'slab',levelId:levels[i-1].id,
+      profile:[[0,0],[2*(nx-1),0],[2*(nx-1),2*(ny-1)],[0,2*(ny-1)]],thickness:.1,z:H-.05});
+    plates.push({id,objectId:id,elevationM:H*i,elevationSource:source,connections,
+      model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.1,EPa:E,nu:.2,
+        shearCorrection:5/6,foundationModulusNPerM3:0,nodes,elements,
+        sources:{geometry:source,material:source,foundation:source,shearCorrection:source}}});
+  }
+  const wall={id:'W',objectId:'TOPWALL',connections:[],model:{format:'tensorarchitect-rectangular-wall-membrane',
+    schemaVersion:1,axis:'+X',originM:[0,0,(floors-1)*H],lengthM:2,heightM:H,subdivisionsU:1,subdivisionsV:1,
+    EPa:E,nu:0,thicknessM:.1,sources:{geometry:source,material:source,mesh:source},nodes:[]}};
+  for(const z of [0,1])for(const x of [0,1]){
+    const id='W'+x+':'+z;
+    wall.model.nodes.push({id,fixed:[false,false],force:[0,0],supportSource:source,loadSource:source});
+    wall.connections.push({surfaceNodeId:id,frameNodeId:node(floors-1+z,x,0),source});
+  }
+  const workspace=createDesignProduction({project}),objectIds=[...spans.keys()];
+  const preview=await previewStructuralWorkflow(workspace,{objectIds});
+  assert.equal(preview.canApply,true);
+  for(const assignment of preview.geometryDraft.memberAssignments){
+    const span=spans.get(assignment.objectId);
+    for(const side of ['from','to'])joints.get(span[side]).endpointIds.push(assignment[side]);
+  }
+  const auditInput={expectedPreviewSHA256:preview.previewSHA256,expectedProjectSHA256:preview.project.sha256,
+    toleranceM:1e-8,groups:[...joints.values()],supports,expectedBeams};
+  const audit=await verifyAndAuditFloorConnectivity(preview,auditInput,preview.project.sha256);
+  assert.deepEqual(audit.issues,[]);
+  const expectedAuditSHA256=await hashJSON(audit);
+  const conditions={expectedAuditSHA256,zeroPrescribedSource:source,
+    memberProperties:objectIds.map(objectId=>({objectId,materialId:'M',sectionId:'S',source})),
+    frame:{id:'GRID',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source},
+      materials:[{id:'M',E,G:12.5e9,density:2500,source}],sections:[{id:'S',A,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source}]},
+    cases:[{id:'G',source,loadCase:{id:'G',source,nodalLoads},plates,walls:[wall],footings}],
+    combinations:[{id:'Base',source,factors:[{caseId:'G',factor:1}]}]};
+  const geometrySources={plateSources:plates.map(p=>({plateId:p.id,source})),wallSources:[{wallId:wall.id,source}],
+    footingSources:footings.map(f=>({footingId:f.id,referencePlane:'top',source}))};
+  return {workspace,packet:{review:{objectIds,auditInput,expectedAuditSHA256},conditions,geometrySources}};
+}
+
+for(const [nx,ny,floors] of [[5,4,4],[6,3,5]]){
+  const n=nx*ny,count=n*(floors+1),members=(3*n-nx-ny)*floors;
+  test('whole building: '+count+' frame nodes, explicit Q4/wall/footings and closed-form axial solution',async()=>{
+    const {workspace,packet}=await grid(nx,ny,floors);
+    // A roof corner load exercises bending, shear and torsion that vanish
+    // in the uniform axial patch. Use a separate, explicitly load-only case.
+    const gx=structuredClone(packet.conditions.cases[0]);
+    gx.id=gx.loadCase.id='GX';
+    gx.loadCase.nodalLoads=[{nodeId:'N'+floors+'_'+(nx-1)+'_'+(ny-1),forces:[225,-180,-700],moments:[63,-72,80]}];
+    for(const p of gx.plates)for(const e of p.model.elements)e.pressurePa=0;
+    packet.conditions.cases.push(gx);
+    packet.conditions.combinations[0].factors.push({caseId:'GX',factor:0});
+    packet.conditions.combinations.push({id:'Eccentric',source,factors:[{caseId:'G',factor:1},{caseId:'GX',factor:1}]});
+    const {report,files}=await runWholeBuildingStatic(workspace,packet);
+    const solved=JSON.parse(files['review.json']).coupled.combinations.results[0];
+    const frame=solved.request.model.frame,c=report.cases[0];
+    assert.equal(frame.nodes.length,count);
+    assert.equal(frame.members.length,members);
+    assert.equal(frame.loadCases[0].nodalLoads.length,n*floors);
+    assert.throws(()=>normalizeFrame3D(frame),/nodes/);
+    assert.equal(report.status,'whole-static-candidate');
+    assert.equal(report.coverage.analysisObjects,members+n+floors+1);
+    assert.equal(report.coverage.unrepresentedLiveObjects,0);
+    assert.equal(c.storeyCuts.length,floors);
+    assert.ok(c.storeyCuts.every(v=>v.status==='balanced'));
+    assert.equal(c.columnResponses.length,n*floors);
+    assert.equal(c.footingReactions.length,n);
+    near(c.reactionZN,n*floors*P);
+    const eccentric=report.cases[1];
+    assert.equal(eccentric.id,'Eccentric');
+    near(eccentric.reactionZN,n*floors*P+700);
+    assert.ok(eccentric.columnResponses.some(v=>v.horizontalDriftRatio>1e-7));
+    assert.ok(eccentric.storeyCuts.every(v=>v.status==='balanced'));
+    assert.ok(eccentric.relativeForceError<=1e-8&&eccentric.relativeMomentError<=1e-8);
+    for(const f of c.footingReactions)near(f.verticalN,floors*P);
+    for(const v of c.columnResponses){
+      const j=Number(v.upperNodeId.slice(1).split('_')[0]);
+      near(v.shorteningM,(floors+1-j)*P*H/(E*A));
+      assert.ok(v.horizontalDriftRatio<1e-12);
+    }
+    for(const v of solved.result.frameNodes){
+      const j=v.position[2]/H;
+      near(v.displacement[2],-floors*P/K-j*(2*floors+1-j)*P*H/(2*E*A));
+    }
+    assert.equal(report.readyForConstruction,false);
+    assert.equal(report.engineeringApproved,false);
+    assert.equal(report.wholeBuildingVerified,false);
+    const out=process.env.TA_COUPLED_GRID_CAPTURE;
+    if(out)writeFileSync(join(out,count+'.json'),files['review.json'],{flag:'wx'});
+  });
+}
+
+test('whole building: reject a continuous oversized frame and 652 coupled DOFs including wall-only nodes',async()=>{
+  const a=await grid(6,4,4);
+  await assert.rejects(()=>runWholeBuildingStatic(a.workspace,a.packet),/node capacity|nodes/);
+  const {workspace,packet}=await grid(6,3,5);
+  const wall=packet.conditions.cases[0].walls[0];
+  wall.model.subdivisionsU=2;
+  for(const v of wall.connections)v.surfaceNodeId=v.surfaceNodeId.replace('W1:','W2:');
+  for(const v of wall.model.nodes)v.id=v.id.replace('W1:','W2:');
+  for(const z of [0,1])wall.model.nodes.push({...wall.model.nodes[0],id:'W1:'+z});
+  await assert.rejects(()=>runWholeBuildingStatic(workspace,packet),/DOF limit/);
+});
