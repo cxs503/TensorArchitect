@@ -68,3 +68,23 @@ for(const floors of [2,4])test('connector handoff isolates in-flight revisions '
  assert.equal(next.conditions[1].status,'blocked-room-coverage');
  console.log(JSON.stringify({floors,baselineFlowM3S:baseline.conditions[0].actualFlowM3S,revisedFlowM3S:next.conditions[0].actualFlowM3S,baselineInputSHA256:baseline.association.connectorHandoffInputSHA256,revisedInputSHA256:next.association.connectorHandoffInputSHA256}));
 });
+
+import {buildRoomConditionConnectorInstallation,verifyRoomConditionConnectorInstallation} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+import {buildSharedTreeEquipmentInterfaces} from '../../dist/core/hvac/air-loop-equipment-interface.js';
+for(const floors of [2,4])test('connector duty and installation same-version handoff '+floors+' floors',async()=>{
+ const input=await fixture(floors),receipt=await buildRoomConditionConnectorHandoff(input),request=input.connectorConditions[0].request;
+ assert.ok(receipt.conditions[0].delivery?.results?.conserved);
+ const g=(await buildSharedTreeEquipmentInterfaces(request.interfaceInput)).geometry;
+ const fan=g.equipment.find(e=>e.objectId==='fan'),clearances=[{objectId:'fan',objectContextSHA256:fan.objectContextSHA256,marginsM:[0,0,0,0,0,0],source:S}];
+ const connection=g.interfaces.find(e=>e.id==='coil-fan'),coil=g.equipment.find(e=>e.objectId==='coil'),opening={normalM:[1,0,0],source:S,...(floors===2?{section:'circle',diameterM:.28}:{section:'rectangle',widthM:.28,heightM:.18,widthAxisM:[0,1,0],ductWidthAxisM:[0,1,0]})};
+ const ports=[{interfaceId:connection.id,side:'from',objectContextSHA256:coil.objectContextSHA256,ductContextSHA256:connection.segments[0].contextSHA256,opening}];
+ const c=[{conditionId:'base',interfaceInputSHA256:request.interfaceInputSHA256,ports,clearances}];
+ const a=await buildRoomConditionConnectorInstallation(input,receipt,c),r=a.conditions[0];
+ assert.equal(r.actualFlowM3S,receipt.conditions[0].actualFlowM3S);assert.equal(r.clearance.portCoverage.expectedPorts,12);assert.equal(r.clearance.portCoverage.fitCount,1);assert.equal(r.clearance.coverage.clearanceChecked,1);assert.equal(r.clearance.coverage.blocked,6);assert.equal(r.structure.coverage.authoredStructuralObjects,0);assert.equal(r.structure.coverage.equipmentWithoutObstacles.length,7);assert.equal(a.conditions[1].status,'blocked-room-coverage');assert.equal(a.readyForConstruction,false);
+ const revised=structuredClone(c);revised[0].clearances[0].marginsM[0]=1.1;
+ const b=await buildRoomConditionConnectorInstallation(input,receipt,revised);assert.equal(b.conditions[0].actualFlowM3S,r.actualFlowM3S);assert.deepEqual(b.conditions[0].clearance.rows.find(v=>v.objectId==='fan').maintenanceConflicts,['coil']);assert.notEqual(a.association.installationInputSHA256,b.association.installationInputSHA256);
+ await assert.rejects(()=>verifyRoomConditionConnectorInstallation(input,receipt,revised,a),/stale or altered/);
+ const stale=structuredClone(c);stale[0].interfaceInputSHA256='0'.repeat(64);assert.equal((await buildRoomConditionConnectorInstallation(input,receipt,stale)).conditions[0].status,'blocked-stale-installation');
+ assert.equal((await buildRoomConditionConnectorInstallation(input,receipt,[])).conditions[0].status,'blocked-installation-input');
+ console.log(JSON.stringify({floors,flowM3S:r.actualFlowM3S,portCoverage:r.clearance.portCoverage,clearanceCoverage:r.clearance.coverage,revisedFanConflicts:b.conditions[0].clearance.rows.find(v=>v.objectId==='fan').maintenanceConflicts,structuralCoverage:r.structure.coverage}));
+});
