@@ -72,7 +72,7 @@ function rejectOverlappingOpenings(output,given,interfaces,objects){
 }
 
 export async function buildSharedTreePortFit(raw){
- checkJSON(raw);plain(raw,['interfaceInput','interfaceInputSHA256','ports'],'port fit input');
+ checkJSON(raw);raw=structuredClone(raw);plain(raw,['interfaceInput','interfaceInputSHA256','ports'],'port fit input');
  const input=raw.interfaceInput;
  if(await hashJSON(input)!==raw.interfaceInputSHA256)throw new RangeError('stale port fit interface input');
  const result=await buildSharedTreeEquipmentInterfaces(input),p=normalizeBuildingProject(input.loopInput.project);
@@ -102,7 +102,7 @@ export async function buildSharedTreePortFit(raw){
  return {schema:'tensorarchitect.shared-tree-port-fit/1',association:{...result.association,portFitInputSHA256:await hashJSON(raw)},rows:output,coverage:{expectedPorts:12,fitCount,blocked:output.filter(r=>r.status.startsWith('blocked-')).length,requiresCorrection:output.filter(r=>r.status==='requires-correction').length},engineeringApproved:false,readyForConstruction:false,limitations:['Clear aperture fit and same-face overlap only; explicit frame evidence, no flange, external envelope, other collisions, leakage or installed equipment approval.']};
 }
 export async function buildSharedTreePortFitSchedule(raw,receipt){
- checkJSON(receipt);const current=await buildSharedTreePortFit(raw);
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildSharedTreePortFit(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered port fit receipt');
  const keys=['interfaceId','side','objectId','ductObjectId','status','openingAreaM2','ductAreaM2','minFaceEdgeClearanceM','normalDot','source'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
