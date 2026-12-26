@@ -603,3 +603,35 @@ for(const groups of [2,5]){
  assert.deepEqual(await pending,original);
  });
 }
+
+for(const groups of [2,5])test('replayed connection review exports editable station DXF and per-bar CSV '+groups,async()=>{
+  const {exportExplicitConnectionReview}=await import('../../dist/core/structural-detailing/rc-shared-joint-review.js');
+  const f=await fixture(groups);
+  f.requests[1].request.concreteRangeMm=[200,300];
+  f.requests.push({id:'missing',mode:'anchorage',request:{...f.requests[0].request,limits:null}});
+  const original=JSON.stringify(f),built=await buildExplicitConnectionReceipt(f);
+  const run=(input=f,output=built)=>exportExplicitConnectionReview({...input,...output});
+  const out=await run();
+  assert.equal(out.files.length,2*groups+2);assert.equal(out.quantityRelease,false);
+  const table=out.files[0].content;
+  assert.match(table,/"anchor-0","anchorage","screen-pass","J0","M0A","host-0A","from","A","G"/);
+  assert.match(table,/"700","300"/);assert.match(table,/"lap-0","lap","screen-fail"/);
+  assert.match(table,/"missing","anchorage","blocked"/);
+  assert.equal(JSON.parse(out.files[1].content).entries.length,2*groups+1);
+  for(const [i,file] of out.files.entries()){
+    assert.equal(out.manifest[i].sha256,createHash('sha256').update(file.content).digest('hex'));
+    assert.equal(out.manifest[i].bytes,Buffer.byteLength(file.content));
+    if(i>=2){assert.match(file.content,/\$INSUNITS\n70\n4\n/);assert.ok(file.content.includes(out.receiptSHA256));}
+  }
+  const dxf=out.files[2].content;
+  assert.match(dxf,/10\n0\n20\n-?\d+(?:\.\d+)?\n30\n0\n11\n900\n/);
+  assert.match(dxf,/10\n100\n20\n-?\d+(?:\.\d+)?\n30\n0\n11\n800\n/);
+  const edited=structuredClone(f);edited.requests[0].request.concreteRangeMm=[0,200];
+  const revised=await buildExplicitConnectionReceipt(edited),next=await run(edited,revised);
+  assert.notEqual(next.receiptSHA256,out.receiptSHA256);assert.match(next.files[0].content,/"100","300"/);
+  assert.equal(JSON.stringify(f),original);
+  const stale=structuredClone(built);stale.receipt.entries[0].result.screen.pass=false;
+  stale.receiptSHA256=await hashJSON(stale.receipt);await assert.rejects(()=>run(f,stale),RangeError);
+  const newer=structuredClone(f);newer.report.sourceRevision=2;newer.reviewSHA256=await hashJSON(newer.report);
+  await assert.rejects(()=>run(newer,built),RangeError);
+});
