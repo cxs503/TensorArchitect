@@ -190,3 +190,26 @@ export async function verifyRoomConditionConnectorMassHandoff(raw,receipt,massIn
  checkJSON(massReceipt);massReceipt=structuredClone(massReceipt);const current=await buildRoomConditionConnectorMassHandoff(raw,receipt,massInput);
  if(await hashJSON(current)!==await hashJSON(massReceipt))throw new RangeError('stale or altered equipment mass receipt');return current;
 }
+
+/** Unfactored vertical weight review, not a support reaction or structural load case. */
+export async function buildRoomConditionConnectorGravityReview(raw,receipt,massInput,massReceipt,gravityInput){
+ for(const v of [raw,receipt,massInput,massReceipt,gravityInput])checkJSON(v);
+ [raw,receipt,massInput,massReceipt,gravityInput]=[raw,receipt,massInput,massReceipt,gravityInput].map(v=>structuredClone(v));
+ exact(gravityInput,['projectSHA256','sourceRevision','massReceiptSHA256','accelerationMS2','source'],'gravity review input');
+ const mass=await verifyRoomConditionConnectorMassHandoff(raw,receipt,massInput,massReceipt),a=mass.association;
+ const massReceiptSHA256=await hashJSON(mass);
+ if(gravityInput.projectSHA256!==a.projectSHA256||gravityInput.sourceRevision!==a.sourceRevision||gravityInput.massReceiptSHA256!==massReceiptSHA256)throw new RangeError('stale gravity review binding');
+ const g=finite(gravityInput.accelerationMS2,'gravity acceleration m/s2',1e-9,100),source=text(gravityInput.source,'gravity source',4000);
+ const rows=mass.rows.map(v=>({...v,verticalWeightN:v.massKg===null?null:-v.massKg*g,gravitySource:source,structuralReviewEligible:v.status==='candidate-structural-review'}));
+ const sum=rs=>rs.reduce((s,v)=>s+(v.verticalWeightN??0),0),eligible=rows.filter(v=>v.structuralReviewEligible);
+ const association={...a,massReceiptSHA256,gravityInputSHA256:await hashJSON(gravityInput)};
+ const coverage={...mass.coverage,knownVerticalWeightN:sum(rows),candidateVerticalWeightN:sum(eligible)};
+ const keys=['objectId','objectSHA256','levelId','buildingId','massKg','source','supportObjectId','frameNodeId','status','verticalWeightN','gravitySource','structuralReviewEligible','reason'];
+ const prefix=['projectSHA256','sourceRevision','massReceiptSHA256','gravityInputSHA256'];
+ return {schema:'tensorarchitect.room-condition-connector-gravity-review/1',association,gravity:{accelerationMS2:g,source,axis:'global-negative-z'},coverage,rows,table:{rowCount:rows.length,csv:serialize([[...prefix,...keys],...rows.map(v=>[...prefix.map(k=>association[k]),...keys.map(k=>v[k])])])},wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Unfactored equipment weight in N, global negative Z only. No inferred support reactions, nodal loads, load combinations, operating fluid additions or whole-building completeness. Explicit mount only identifies review candidates.']};
+}
+export async function verifyRoomConditionConnectorGravityReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt){
+ checkJSON(gravityReceipt);gravityReceipt=structuredClone(gravityReceipt);
+ const current=await buildRoomConditionConnectorGravityReview(raw,receipt,massInput,massReceipt,gravityInput);
+ if(await hashJSON(current)!==await hashJSON(gravityReceipt))throw new RangeError('stale or altered gravity review receipt');return current;
+}
