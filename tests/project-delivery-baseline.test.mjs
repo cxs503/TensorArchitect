@@ -1,3 +1,6 @@
+import './project-delivery/drawing-register.test.mjs';
+import {reviewProductionDelivery,compareDeliveryReviews} from '../dist/core/project/delivery-review.js';
+import {createWholeBuildingReview} from '../dist/project/whole-building-ui.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -264,4 +267,45 @@ test('the receiver reads sheet and calculation input marks even when file invent
   const zipped=createDesignArchive([...mixed].map(([name,content])=>({name,content})));
   await assert.rejects(receiveStageDelivery(zipped),message);
  }
+});
+
+test('whole-building inventory attaches to its saved model only, without an implicit solve',async t=>{
+ const f=await fixture(t),read=async()=>({...await f.readCurrent(),projectId:f.project.id});
+ const review=createWholeBuildingReview(f.controller,read),preview=await review.prepare();
+ assert.equal(preview.report.status,'inventory');
+ assert.equal(preview.report.cases.length,0);
+ const attachment=review.capture();
+ const exported=await exportCurrentProjectProduction(f.controller,{readCurrent:f.readCurrent,saveCurrent:f.saveCurrent,options:attachment.options});
+ attachment.check(exported.projectBaseline);
+ const receipt=await receiveStageDelivery(exported.bytes);
+ const withAttachment=await reviewProductionDelivery(exported.bytes);
+ const noAttachment=await production.createProductionDelivery(f.controller.state().workspace,{projectBaseline:exported.projectBaseline});
+ const without=await reviewProductionDelivery(noAttachment.bytes);
+ assert.equal(compareDeliveryReviews(withAttachment,without).wholeBuildingChange,'removed');
+ assert.equal(compareDeliveryReviews(without,withAttachment).wholeBuildingChange,'added');
+ assert.equal(compareDeliveryReviews(withAttachment,withAttachment).wholeBuildingChange,'unchanged');
+ assert.equal(receipt.wholeBuilding.status,'inventory');
+ assert.equal(receipt.wholeBuilding.caseCount,0);
+ assert.ok(receipt.wholeBuilding.gapCount>0);
+ assert.equal(receipt.wholeBuilding.wholeBuildingVerified,false);
+ const changed=structuredClone(exported.projectBaseline);changed.model.revision++;
+ assert.throws(()=>attachment.check(changed),/预览/);
+ review.clear();
+ assert.throws(()=>attachment.check(exported.projectBaseline),/失效/);
+ assert.deepEqual(review.capture().options,{});
+ await review.prepare();
+ f.controller.edit(w=>w.name+=' V2');
+ assert.throws(()=>review.capture(),/失效/);
+});
+
+test('same-byte document resave cancels an in-flight structural preview',async t=>{
+ const f=await fixture(t);
+ let n=0;
+ const read=async()=>{
+  if(++n===2)await f.building.save(f.model.id,f.model.project,{expectedRevision:1});
+  return {...await f.readCurrent(),projectId:f.project.id};
+ };
+ const review=createWholeBuildingReview(f.controller,read);
+ await assert.rejects(review.prepare(),/复算期间/);
+ assert.deepEqual(review.capture().options,{});
 });

@@ -25,12 +25,22 @@ function render(doc, report) {
   }
   heading.append(totals);
   fragment.append(heading,el('p','仅核对阶段包的技术一致性。图纸数量不代表施工图深度，未据此判定规范合规、专业签审或施工放行。','review-warning'));
+  const register=current.drawingRegister,structure=current.wholeBuilding;
+  if (register) fragment.append(el('p','逐张核对 '+register.disciplineCount+' 个专业，'+register.deliverableCount+' 类成果中 '+
+    register.missingDeliverableCount+' 类缺失，'+register.referenceOnlyDeliverableCount+' 类仅参考。另核对 '+
+    register.coordinationDrawingCount+' 张协调底图，'+register.sourceIFCCount+' 份来源 IFC。'));
+  if (structure) fragment.append(el('p','整栋结构复算一致 · '+structure.caseCount+' 个组合，'+structure.gapCount+
+    ' 项待核。'+(structure.caseCount?'本次仅核对所附分析范围。':'仅核对清单，未执行静力求解。')));
   if (difference) {
     const changes = el('section',undefined,'review-changes');
     const model = !previous.modelIncluded && !current.modelIncluded ? '两包均无来源模型' :
       difference.modelChanged ? '模型内容或交付范围有变化' : '模型内容相同';
     changes.append(el('h3','任务对比 · R'+difference.fromRevision+' → R'+difference.toRevision),
       el('p',model+'。按任务标识比较配置、输入、结果与执行状态，校审意见单列。'));
+    if (difference.wholeBuildingChange) {
+      const label={added:'新增',removed:'移除',changed:'变更',unchanged:'未变'}[difference.wholeBuildingChange];
+      changes.append(el('p','结构附件'+label+'。请单独核对结构条件和复算结果，任务状态不涵盖此附件。'));
+    }
     const before = new Map(previous.tasks.map(t=>[t.id,t])), after = new Map(current.tasks.map(t=>[t.id,t]));
     for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','摘要与状态不变']]) {
       const items = difference[key].map(id=>{

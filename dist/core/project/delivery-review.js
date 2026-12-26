@@ -153,6 +153,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     modelDocumentId:receipt.model?.documentId ?? null, modelIncluded:receipt.model?.included ?? false,
     archiveSHA256:receipt.archiveSHA256, verification:receipt.verification, createdAt:report.createdAt,
     fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
+    wholeBuilding:receipt.wholeBuilding, drawingRegister:receipt.drawingRegister,
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
     staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
     changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
@@ -223,6 +224,9 @@ export function compareDeliveryReviews(previous,current) {
   return {
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
+    ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:
+      !previous.wholeBuilding ? 'added' : !current.wholeBuilding ? 'removed' :
+      previous.wholeBuilding.reportSHA256===current.wholeBuilding.reportSHA256 ? 'unchanged' : 'changed'} : {}),
     added, removed, changed, unchanged, dependencyImpacts, reviewChanges,
   };
 }
