@@ -116,3 +116,33 @@ export async function recalculateAuthoredCeilingTerminalRevision(raw){
  const revision={projectId:b.projectId,previousRevision:a.projectRevision,currentRevision:b.projectRevision,previousProjectSHA256:a.projectSHA256,currentProjectSHA256:b.projectSHA256,previousInputsSHA256:a.inputsSHA256,currentInputsSHA256:b.inputsSHA256,previousCoordinatedSelectedFinishTotal:a.coordinatedSelectedFinishTotal,currentCoordinatedSelectedFinishTotal:b.coordinatedSelectedFinishTotal,coordinatedSelectedFinishDelta:delta(a.coordinatedSelectedFinishTotal,b.coordinatedSelectedFinishTotal),knownSubtotalDelta:delta(a.knownSubtotal,b.knownSubtotal),rooms,previousFiles:before.files.map(({name,sha256})=>({name,sha256})),currentFiles:after.files.map(({name,sha256})=>({name,sha256})),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Fixed selected rooms, rates, clearances and terminal bindings; reported changes cover compared coordination fields and emitted room world geometry, and declared room service checks, not all model or discipline dependencies.'};
  const content=json(revision);return {revision,manifest:b,files:[...after.files,{name:'ceiling-terminal-revision.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
+
+/** Resolve a room-level issue from trusted current task pins and actual persisted files. */
+export async function resolveAuthoredCeilingReviewLocation(raw){
+ checkJSON(raw);const {expected,locator,drawing,selection}=structuredClone(raw);
+ plain(raw,['expected','locator','drawing','selection'],'ceiling review receiver');
+ plain(expected,['projectId','projectRevision','projectSHA256','inputsSHA256','locatorSHA256'],'current receipt pins');
+ plain(selection,['levelId','spaceId','issueId'],'review selection');
+ id(expected.projectId,'project');id(selection.levelId,'level');id(selection.spaceId,'space');text(selection.issueId,'issue',500);
+ need(Number.isSafeInteger(expected.projectRevision)&&expected.projectRevision>=0,'invalid current revision');
+ const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ for(const k of ['projectSHA256','inputsSHA256','locatorSHA256'])need(digest(expected[k]),'invalid receipt digest '+k);
+ const verify=async(f,name,mime,sha)=>{
+  plain(f,['name','mime','content','sha256'],'review file');
+  need(f.name===name&&f.mime===mime&&typeof f.content==='string','review file identity mismatch');
+  need(digest(sha)&&f.sha256===sha&&await sha256(f.content)===sha,'review file digest mismatch');
+ };
+ await verify(locator,'ceiling-review-locator.json','application/json',expected.locatorSHA256);
+ const q=JSON.parse(locator.content);checkJSON(q);
+ for(const k of ['projectId','projectRevision','projectSHA256','inputsSHA256'])need(q[k]===expected[k],'stale or foreign review '+k);
+ need(q.units==='m'&&q.drawingUnits==='mm'&&q.engineeringApproved===false&&q.readyForConstruction===false,'invalid review scope');
+ const levels=q.levels.filter(l=>l.levelId===selection.levelId);need(levels.length===1,'review level missing or ambiguous');
+ const rooms=levels[0].rooms.filter(r=>r.spaceId===selection.spaceId);need(rooms.length===1,'review room missing or ambiguous');
+ const room=rooms[0];need(room.levelId===selection.levelId&&room.reviewState==='requires-review'&&room.scopeClear===false,'invalid room review');
+ need(room.issues.filter(i=>i===selection.issueId).length===1,'review issue missing or ambiguous');
+ need(!['unbound-level-equipment','uncovered-nonterminal-services'].includes(selection.issueId),'level-only evidence cannot be assigned to a room');
+ const d=room.drawing;
+ need(d.roomBoundary.kind==='room'&&d.roomBoundary.spaceId===selection.spaceId&&d.groups.some(g=>g.kind==='room'&&g.spaceId===selection.spaceId),'review room drawing missing');
+ await verify(drawing,d.name,'application/dxf',d.sha256);
+ return {projectId:q.projectId,projectRevision:q.projectRevision,projectSHA256:q.projectSHA256,inputsSHA256:q.inputsSHA256,locatorSHA256:expected.locatorSHA256,levelId:selection.levelId,spaceId:selection.spaceId,issueId:selection.issueId,units:q.units,drawingUnits:q.drawingUnits,room,locationScope:'room-review-context',engineeringApproved:false,readyForConstruction:false};
+}
