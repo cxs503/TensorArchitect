@@ -201,7 +201,7 @@ export function productionModelImpact(workspace,project){
  const previous=w.project,key=buildingProjectKey(next),oldKey=buildingProjectKey(previous),diff=compareBimProjects(previous,next);
  const changes=new Map([...diff.added.map(o=>[o.id,{id:o.id,kind:'added',fields:[]}]),...diff.removed.map(o=>[o.id,{id:o.id,kind:'removed',fields:[]}]),...diff.modified.map(o=>[o.id,{id:o.id,kind:'modified',fields:o.fields}])]);
  // The existing geometry comparison omits some source attributes (e.g. space use).
- for(const collection of ['spaces','walls','openings','levels']){
+ for(const collection of ['spaces','walls','openings','levels','buildings']){
   const a=new Map(previous[collection].map(o=>[o.id,o])),b=new Map(next[collection].map(o=>[o.id,o]));
   for(const id of new Set([...a.keys(),...b.keys()]))if(JSON.stringify(a.get(id))!==JSON.stringify(b.get(id))){
    const row=changes.get(id)??{id,kind:a.has(id)?b.has(id)?'modified':'removed':'added',fields:[]};row.fields=[...new Set([...row.fields,'source:'+collection])];changes.set(id,row);
@@ -212,7 +212,7 @@ export function productionModelImpact(workspace,project){
  const roots=new Map(w.tasks.map(t=>[t.id,new Set(stale.has(t.id)?[t.id]:[])]));
  // Normalization has already rejected cycles and unknown task IDs.
  for(let i=0;i<w.tasks.length;i++){let changed=false;for(const t of w.tasks){const r=roots.get(t.id);for(const dep of [...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])for(const root of roots.get(dep))if(!r.has(root)){r.add(root);changed=true;}}if(!changed)break;}
- const tasks=w.tasks.map(t=>{const refs=[...new Set([...t.objectIds,...t.spaceIds])];return {id:t.id,enabled:t.enabled,modelLinked:!!modelLinkedTask(t),versionStale:stale.has(t.id),changedRefs:refs.filter(id=>changes.has(id)),changedLevelRefs:refs.filter(id=>changes.has((objects.get(id)??oldObjects.get(id))?.levelId)),missingRefs:refs.filter(id=>!objects.has(id)||t.spaceIds.includes(id)&&objects.get(id)?.category!=='space'),upstreamStaleIds:[...roots.get(t.id)].filter(id=>id!==t.id).sort()};});
+ const tasks=w.tasks.map(t=>{const refs=[...new Set([...t.objectIds,...t.spaceIds])];return {id:t.id,enabled:t.enabled,modelLinked:!!modelLinkedTask(t),versionStale:stale.has(t.id),changedRefs:refs.filter(id=>changes.has(id)),changedLevelRefs:refs.filter(id=>[objects.get(id),oldObjects.get(id)].some(o=>o&&changes.has(o.levelId))),changedBuildingRefs:refs.filter(id=>[objects.get(id),oldObjects.get(id)].some(o=>o&&changes.has(o.buildingId))),missingRefs:refs.filter(id=>!objects.has(id)||t.spaceIds.includes(id)&&objects.get(id)?.category!=='space'),upstreamStaleIds:[...roots.get(t.id)].filter(id=>id!==t.id).sort()};});
  return {format:'tensorarchitect-production-model-impact',schemaVersion:1,modelId:next.id,previousRevision:previous.revision,currentRevision:next.revision,previousProjectKey:oldKey,currentProjectKey:key,changes:[...changes.values()].sort((a,b)=>a.id.localeCompare(b.id)),tasks,engineeringApproved:false,automaticReuseAllowed:false,limitation:'仅为模型差异与声明依赖提示；没有命中对象不证明输入等价，所有旧版绑定仍须核对重算。未校验规范、价格或专业签审。'};
 }
 const impactTickets=new WeakMap();
@@ -589,7 +589,7 @@ function launch(){
  impactButton.onclick=guarded(async()=>{
   clearImpact();const epoch=impactEpoch,context=await contextPromise;if(epoch!==impactEpoch)return;
   const result=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel,previewOnly:true});if(epoch!==impactEpoch||result.discarded)return;
-  const p=result.impact,lines=[`读取快照：${result.record.id}@${result.record.revision} · SHA-256 ${result.record.sha256}`,`模型修订 ${p.previousRevision} → ${p.currentRevision}；差异对象/源记录 ${p.changes.length} 项`,p.limitation,...p.changes.slice(0,60).map(c=>`${c.kind} ${c.id} ${c.fields.join(', ')}`),...(p.changes.length>60?['仅显示前60项对象/源记录差异；下方任务引用检查覆盖全量。']:[]),...p.tasks.map(t=>`${t.id} · ${!t.enabled?'停用':t.versionStale?'旧版待重绑':t.upstreamStaleIds.length?'上游待重算':t.modelLinked?'当前绑定待核查':'未发现声明关联'} · 变更引用 ${t.changedRefs.join(', ')||'无'} · 楼层影响 ${t.changedLevelRefs.join(', ')||'无'} · 缺失引用 ${t.missingRefs.join(', ')||'无'} · 上游 ${t.upstreamStaleIds.join(', ')||'无'}`)];
+  const p=result.impact,lines=[`读取快照：${result.record.id}@${result.record.revision} · SHA-256 ${result.record.sha256}`,`模型修订 ${p.previousRevision} → ${p.currentRevision}；差异对象/源记录 ${p.changes.length} 项`,p.limitation,...p.changes.slice(0,60).map(c=>`${c.kind} ${c.id} ${c.fields.join(', ')}`),...(p.changes.length>60?['仅显示前60项对象/源记录差异；下方任务引用检查覆盖全量。']:[]),...p.tasks.map(t=>`${t.id} · ${!t.enabled?'停用':t.versionStale?'旧版待重绑':t.upstreamStaleIds.length?'上游待重算':t.modelLinked?'当前绑定待核查':'未发现声明关联'} · 变更引用 ${t.changedRefs.join(', ')||'无'} · 楼层影响 ${t.changedLevelRefs.join(', ')||'无'} · 所属建筑影响 ${t.changedBuildingRefs.join(', ')||'无'} · 缺失引用 ${t.missingRefs.join(', ')||'无'} · 上游 ${t.upstreamStaleIds.join(', ')||'无'}`)];
   impactSummary.textContent=lines.join('\n');impactSummary.hidden=impactDetails.hidden=false;
   renderImpactPanel(document,impactPanel,{preview:result,workspace:controller.state().workspace,
    onDownload:()=>{const {id,revision,bytes,sha256}=result.record;download('model-impact-'+sha256.slice(0,12)+'.json',json({...p,document:{id,revision,bytes,sha256}}));},
