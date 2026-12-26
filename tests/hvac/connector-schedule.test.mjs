@@ -227,3 +227,34 @@ for(const floors of [2,4])test('connector gravity review retains explicit unfact
  const pending=buildRoomConditionConnectorGravityReview(input,receipt,changed,nextMass,nextBasis);nextBasis.accelerationMS2=10;assert.deepEqual(await pending,next);
  console.log(JSON.stringify({floors,scope:first.coverage.expectedEquipment,knownBeforeN:first.coverage.knownVerticalWeightN,knownAfterN:next.coverage.knownVerticalWeightN,candidateBeforeN:first.coverage.candidateVerticalWeightN,candidateAfterN:next.coverage.candidateVerticalWeightN,unweighted:first.coverage.expectedEquipment-2}));
 });
+
+
+test('declared two-support reaction equilibrium on independent layouts and invalid range',async()=>{
+ const {computeDeclaredTwoSupportVerticalReactions:solve}=await import('../../dist/core/hvac/room-condition-connector-handoff.js');
+ for(const [weight,span,station,left,right] of [[-1177.2,4,1,882.9,294.3],[-2943,6,4,981,1962],[-500,2,2,0,500]]){
+  const r=solve(weight,span,station);near(r.leftReactionN,left);near(r.rightReactionN,right);near(r.leftReactionN+r.rightReactionN,-weight);near(r.rightReactionN*span,-weight*station);near(r.forceResidualN,0);near(r.momentResidualNM,0);
+ }
+ for(const args of [[-10,0,0],[-10,2,3],[-10,2,-1],[10,2,1],[-10,Infinity,1]])assert.throws(()=>solve(...args),RangeError);
+});
+for(const floors of [2,4])test('version-bound two-support candidate reactions isolate missing evidence '+floors+' floors',async()=>{
+ const {buildRoomConditionConnectorGravityReview,buildRoomConditionConnectorSupportReview:build,verifyRoomConditionConnectorSupportReview:verify}=await import('../../dist/core/hvac/room-condition-connector-handoff.js');
+ const input=await fixture(floors,true,p=>{p.bim.elements.find(e=>e.id==='fan').properties=[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'review-beam'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:'mount-node'}];});
+ const receipt=await buildRoomConditionConnectorHandoff(input),p=input.batchInput.project;
+ const evidence={projectSHA256:receipt.association.projectSHA256,sourceRevision:p.revision,equipment:await Promise.all([['fan',120],['coil',80]].map(async ([objectId,massKg])=>({objectId,massKg,objectSHA256:await hashJSON(p.bim.elements.find(e=>e.id===objectId)),source:S})))};
+ const mass=await buildRoomConditionConnectorMassHandoff(input,receipt,evidence);
+ const gravityInput={projectSHA256:evidence.projectSHA256,sourceRevision:p.revision,massReceiptSHA256:await hashJSON(mass),accelerationMS2:9.81,source:S};
+ const gravity=await buildRoomConditionConnectorGravityReview(input,receipt,evidence,mass,gravityInput),args=[input,receipt,evidence,mass,gravityInput,gravity];
+ const q={projectSHA256:evidence.projectSHA256,sourceRevision:p.revision,gravityReceiptSHA256:await hashJSON(gravity),equipment:[{objectId:'fan',objectSHA256:evidence.equipment[0].objectSHA256,supportObjectId:'review-beam',leftNodeId:'left',rightNodeId:'right',spanM:4,stationM:1,idealization:'horizontal-simple-two-support-point-load',source:S}]};
+ const first=await build(...args,q),f=first.rows.find(v=>v.objectId==='fan');
+ assert.equal(f.status,'candidate-two-support-review');near(f.leftReactionN,882.9);near(f.rightReactionN,294.3);near(first.coverage.candidateTransferredActionN,-1177.2);assert.equal(first.coverage.candidateSupportEquipment,1);assert.equal(first.readyForConstruction,false);
+ assert.equal(first.rows.find(v=>v.objectId==='coil').status,'blocked-weight-or-mount');assert.equal(first.rows.find(v=>v.objectId==='coil').leftReactionN,null);
+ const revised=structuredClone(q);revised.equipment[0].stationM=3;
+ const next=await build(...args,revised),n=next.rows.find(v=>v.objectId==='fan');near(n.leftReactionN,294.3);near(n.rightReactionN,882.9);assert.deepEqual(first.rows.filter(v=>v.objectId!=='fan'),next.rows.filter(v=>v.objectId!=='fan'));
+ await assert.rejects(()=>verify(...args,revised,first),/stale or altered/);const tampered=structuredClone(next);tampered.rows.find(v=>v.objectId==='fan').leftReactionN=0;await assert.rejects(()=>verify(...args,revised,tampered),/stale or altered/);
+ const old={...q,sourceRevision:p.revision+1};await assert.rejects(()=>build(...args,old),/stale support review binding/);
+ const missing=await build(...args,{...q,equipment:[]});assert.equal(missing.rows.find(v=>v.objectId==='fan').status,'blocked-missing-support-evidence');
+ const invalid=structuredClone(q);invalid.equipment[0].rightNodeId='left';assert.equal((await build(...args,invalid)).rows.find(v=>v.objectId==='fan').status,'blocked-invalid-support-evidence');
+ const stale=structuredClone(q);stale.equipment[0].objectSHA256='0'.repeat(64);assert.equal((await build(...args,stale)).rows.find(v=>v.objectId==='fan').status,'blocked-stale-support-evidence');
+ const pending=build(...args,revised);revised.equipment[0].stationM=2;assert.deepEqual(await pending,next);
+ console.log(JSON.stringify({floors,scope:first.rows.length,leftBeforeN:f.leftReactionN,rightBeforeN:f.rightReactionN,leftAfterN:n.leftReactionN,rightAfterN:n.rightReactionN,forceResidualN:n.forceResidualN,momentResidualNM:n.momentResidualNM}));
+});

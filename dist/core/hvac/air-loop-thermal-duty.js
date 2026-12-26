@@ -9,7 +9,7 @@ export async function buildAirLoopThermalDuty(raw){return solveThermal(raw,false
 /** Used only after source-bound connector preparation; validates serial states. */
 export async function buildAirLoopThermalDutyWithConnectors(raw){return solveThermal(raw,true);}
 async function solveThermal(raw,allowConnectors){
- checkJSON(raw);exact(raw,['loopInput','pressurePa','pressureSource','supply','returnAir','outdoor','coil'],'loop thermal duty');
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['loopInput','pressurePa','pressureSource','supply','returnAir','outdoor','coil'],'loop thermal duty');
  const x=raw.loopInput,p=raw.pressurePa,ps=text(raw.pressureSource,'pressure source');
  const air=a=>{exact(a,['temperatureC','relativeHumidity','source'],'air state');const s=text(a.source,'state source');return psychrometricState({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,pressurePa:p,sources:{temperatureC:s,relativeHumidity:s,pressurePa:ps}});};
  const supply=air(raw.supply),ret=air(raw.returnAir),oa=air(raw.outdoor),c=raw.coil;
