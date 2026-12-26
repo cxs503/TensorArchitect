@@ -236,3 +236,30 @@ test('blank room schedule: task provenance is never silently treated as a calcul
  const before=c.session();assert.throws(()=>applyTaskSource(c,'ready'),/已有计算依据/);assert.deepEqual(c.session(),before);
  c.setJSON('task:later:input','{',()=>{});assert.throws(()=>applyTaskSource(c,'later'),/完成编辑/);assert.equal(c.state().invalidCount,1);
 });
+
+for(const [use,floors,width,depth] of [['office-building-impact',2,28,18],['workshop-building-impact',4,36,24]]){
+ test(`${use}: parent building source changes identify only referenced objects in that building`,async()=>{
+  const p=createBuildingProject({name:use,floorCount:floors,width,depth});p.id=use;p.revision=2;
+  p.site.width=180;
+  p.buildings.push({id:'SECOND',name:'Independent annex',x:100,y:12,width:15,depth:12,locked:false});
+  p.levels.push({id:'ANNEX-L1',buildingId:'SECOND',name:'Annex level',elevation:0,height:4,slabThickness:.3,locked:false});
+  p.spaces.push({id:'ANNEX-ROOM',name:'Annex space',levelId:'ANNEX-L1',programId:null,kind:'service',x:1,y:1,width:8,depth:6,locked:false});
+  const initial=normalizeBuildingProject(p),space=initial.spaces[0],w=createDesignProduction({project:initial});
+  const schedule=(id,ref)=>{const t=createProductionTask('architecture.schedules',{taskId:id,project:initial,example:true});t.spaceIds=[ref];return t;};
+  w.tasks=[schedule('main',space.id),schedule('annex','ANNEX-ROOM'),createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true})];
+  const c=createProductionController();c.load(w);const before=await c.run(options),prior=c.session();
+  const next=structuredClone(initial);next.revision++;next.buildings[0].x+=.5;next.buildings[0].name+=' revised';
+  const model=normalizeBuildingProject(next),raw=JSON.stringify(model),record={id:'doc-'+use,revision:3,project:model,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  const args={readSelection:()=>({projectId:'platform-'+use,buildingDocumentId:record.id}),loadProjectModel:async()=>record};
+  const preview=await rebindCurrentProductionModel(c,{...args,previewOnly:true}),impact=preview.impact,get=(r,id)=>r.tasks.find(t=>t.id===id);
+  assert.ok(impact.changes.find(x=>x.id===initial.buildings[0].id)?.fields.includes('source:buildings'));
+  assert.deepEqual(get(impact,'main').changedBuildingRefs,[space.id]);
+  assert.deepEqual(get(impact,'annex').changedBuildingRefs,[]);
+  assert.deepEqual(get(impact,'pump').changedBuildingRefs,[]);
+  assert.equal(get(impact,'annex').versionStale,true);assert.equal(get(impact,'pump').versionStale,false);
+  assert.deepEqual(c.session(),prior);assert.deepEqual(c.state().report,before.report);
+  await rebindCurrentProductionModel(c,{...args,taskIds:['main'],reviewedPreview:preview});
+  const after=(await c.run(options)).report;
+  assert.equal(get(after,'main').status,'calculated');assert.equal(get(after,'annex').status,'stale');assert.equal(get(after,'pump').resultSHA256,get(before.report,'pump').resultSHA256);
+ });
+}
