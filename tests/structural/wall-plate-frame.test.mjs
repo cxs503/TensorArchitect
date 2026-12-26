@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './wall-plate-frame-modal.test.mjs';
+import './whole-building-capacity.test.mjs';
+import {checkFourFloorDelivery,checkCageDelivery} from '../project-delivery/whole-building.test.mjs';
 import './wall-opening-membrane.test.mjs';
 import {assembleRectangularWallMembrane} from '../../dist/core/structural/rectangular-wall-membrane.js';
 import {solveWallPlateFrameCoupling} from '../../dist/core/structural/plate-frame-coupling.js';
@@ -2623,3 +2625,113 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
 });
 
 import './rc-bim-proportional-screen.test.mjs';
+
+import {runWholeBuildingStatic} from '../../dist/core/structural/whole-building-static.js';
+
+test('whole-building static replay binds every floor and independently checks the axial series',async()=>{
+  const fixture=await fourLevelBuilding(),project=fixture.workspace.project,packet=coupledBuildingPacket(fixture);
+  const {report,reportSHA256,files}=await runWholeBuildingStatic(fixture.workspace,packet);
+  assert.equal(report.status,'whole-static-candidate');
+  assert.equal(report.projectSHA256,await hashJSON(project));
+  assert.equal(report.packetSHA256,await hashJSON(packet));
+  assert.equal(files['packet.json'],JSON.stringify(packet)+'\n','preserve source witness field order');
+  assert.equal(reportSHA256,await hashJSON(JSON.parse(files['whole-static.json'])));
+  const {reviewSHA256,...body}=JSON.parse(files['review.json']);
+  assert.equal(reviewSHA256,report.reviewSHA256);
+  assert.equal(reviewSHA256,await hashJSON(body));
+  assert.deepEqual(report.gaps,[]);
+  assert.equal(report.coverage.analysisObjects,41);
+  assert.equal(report.floors.length,4);
+  assert.equal(report.cases.length,2);
+  for(const [i,c] of report.cases.entries()){
+    near(c.reactionZN,16000+i*1000,1e-8);
+    assert.equal(c.storeyCuts.length,4);
+    assert.ok(c.storeyCuts.every(v=>v.status==='balanced'));
+    assert.equal(c.columnResponses.length,16);
+    assert.equal(c.footingReactions.length,4);
+    assert.ok(c.footingReactions.every(v=>Math.max(v.relativeForceError,v.relativeMomentError)<=1e-8));
+  }
+  // Uniform plate pressures on four levels. Each column supports P per
+  // floor above, including its own; the end displacement jump is N*H/(EA).
+  for(const v of report.cases[0].columnResponses){
+    const j=Number(v.upperNodeId[1]);
+    near(v.shorteningM,(5-j)*P*H/(E*A),1e-8);
+    assert.ok(v.horizontalDriftRatio<1e-12);
+  }
+  for(const f of report.cases[0].footingReactions)near(f.verticalN,4000,1e-8);
+  for(const [name,n] of [['balance',2],['gaps',0],['column-response',32],['storey-cuts',8],['footing-reactions',8]])
+    assert.equal(files[name+'.csv'].trim().split('\r\n').length,n+1);
+  for(const k of ['wholeBuildingVerified','engineeringApproved','readyForConstruction'])assert.equal(report[k],false);
+  // A receipt received as sorted JSON and a production workspace with
+  // unrelated task metadata must produce the exact same structural bytes.
+  const again=await runWholeBuildingStatic({...fixture.workspace,revision:5},JSON.parse(files['packet.json']));
+  assert.deepEqual(again.files,files);
+  await checkFourFloorDelivery(project,packet);
+  const next=structuredClone(project);
+  next.revision++;
+  await assert.rejects(()=>runWholeBuildingStatic(next,packet),/Stale|变更/);
+});
+
+test('whole-building static pressure recovery follows signed overturning from eccentric lateral actions',async()=>{
+  const fixture=await fourLevelBuilding(),packet=coupledBuildingPacket(fixture);
+  const p=fixture.frame.nodes.find(n=>n.id==='N2_1').position;
+  for(const c of packet.conditions.cases)c.loadCase.nodalLoads.push({nodeId:'N2_1',forces:[15,10,0],moments:[1,2,3]});
+  const {report}=await runWholeBuildingStatic(fixture.workspace.project,packet);
+  assert.equal(report.status,'whole-static-candidate');
+  for(const [i,c] of report.cases.entries()){
+    const total=16000+i*1000;
+    let rz=0,mx=0,my=0;
+    for(const f of c.footingReactions){
+      const [x,y]=fixture.frame.nodes.find(n=>n.id===f.nodeId).position;
+      rz+=f.verticalN;mx+=f.mxNm+y*f.verticalN;my+=f.myNm-x*f.verticalN;
+    }
+    near(rz,total,1e-8);
+    near(mx,total+p[2]*10-1,1e-8);
+    near(my,-total-p[2]*15-2,1e-8);
+    assert.ok(c.columnResponses.some(v=>v.horizontalDriftRatio>1e-8));
+  }
+});
+
+test('whole-building static keeps inventory, partial coverage and missing beam evidence out of full scope',async()=>{
+  const fixture=await reviewedBoundWallsFixture(),packet=coupledBuildingPacket(fixture);
+  const inventory=await runWholeBuildingStatic(fixture.workspace);
+  assert.equal(inventory.report.status,'inventory');
+  assert.equal(inventory.report.cases.length,0);
+  assert.ok(inventory.report.gaps.some(g=>g.code==='review-required'));
+  assert.equal(inventory.files['balance.csv'].trim().split('\r\n').length,1);
+  const partial=await runWholeBuildingStatic(fixture.workspace,packet);
+  assert.equal(partial.report.status,'selected-static');
+  assert.equal(partial.report.cases.length,2);
+  assert.ok(partial.report.gaps.some(v=>v.code==='unrepresented-object'&&v.objectId));
+  await assert.rejects(()=>runWholeBuildingStatic(fixture.workspace,{conditions:packet.conditions}),/Complete reviewed/);
+  const full=await fourLevelBuilding(),next=coupledBuildingPacket(full);
+  next.review.auditInput.expectedBeams.pop();
+  delete next.review.expectedAuditSHA256;
+  const fresh=await buildBuildingReview(full.workspace,{review:next.review});
+  next.conditions.expectedAuditSHA256=next.review.expectedAuditSHA256=fresh.connectivity.auditSHA256;
+  const omitted=await runWholeBuildingStatic(full.workspace,next);
+  assert.equal(omitted.report.coverage.unrepresentedLiveObjects,0);
+  assert.equal(omitted.report.status,'selected-static');
+  assert.deepEqual(omitted.report.gaps.map(g=>g.code),['unreviewed-beam-span']);
+});
+
+test('whole-building packet round-trips order-sensitive cross-level source witnesses',async()=>{
+  const {workspace:{project}}=await fourLevelBuilding(),projectSHA256=await hashJSON(project);
+  const level=project.levels[0];
+  const frame={id:'origin',levelId:level.id,elevationM:level.elevation,sourceSHA256:'a'.repeat(64),
+    frameSHA256:'b'.repeat(64),units:'m',coordinates:'global-XY'};
+  const line=(id,y)=>({id,source:'generic test line',startM:[0,y],endM:[4,y]});
+  const pair={id:'pair',frameId:frame.id,sourceSHA256:frame.sourceSHA256,frameSHA256:frame.frameSHA256,
+    axis:'X',sideA:[line('edge1',0)],sideB:[line('edge2',0.2)]};
+  const packet={crossLevel:{projectSHA256,unmappedWallFaces:{projectSHA256,frames:[frame],pairs:[pair]}}};
+  const first=await runWholeBuildingStatic(project,packet);
+  assert.equal(JSON.parse(first.files['review.json']).crossLevelTransfer.sourceWallMappingProposals.length,1);
+  const reopened=await runWholeBuildingStatic(project,JSON.parse(first.files['packet.json']));
+  assert.equal(reopened.reportSHA256,first.reportSHA256);
+  assert.equal(reopened.files['review.json'],first.files['review.json']);
+});
+
+test('whole-building RC attachments bind simultaneous actions, explicit cages and actual DXF bytes',async()=>{
+  const fixture=await fourLevelBuilding();
+  await checkCageDelivery(fixture.workspace.project,coupledBuildingPacket(fixture));
+});

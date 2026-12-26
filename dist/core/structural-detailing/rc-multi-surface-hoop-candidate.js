@@ -34,12 +34,12 @@ export async function selectRcMultiSurfaceHoops(raw){
   // Replay-derived actions and identity must fail globally, not be labelled bad design inputs.
   if(!cases.length||cases.length>64||new Set(cases.map(v=>v.id)).size!==cases.length||cases.some(v=>typeof v.id!=='string'||!v.id.trim()||v.id.length>4000||typeof v.source!=='string'||!v.source.trim()||v.source.length>4000||!Number.isFinite(v.VxN)||Math.abs(v.VxN)>1e12||!Number.isFinite(v.VyN)||Math.abs(v.VyN)>1e12||!Number.isFinite(v.torqueNmm)||Math.abs(v.torqueNmm)>1e15))fail('Unsupported replay shear/torsion actions');
   try{
-  const g=plain(q.geometry,['diameterMm','coverMm','innerRadiusMm','densityKgM3','surfaceChordToleranceMm','radialSides','geometrySource','densitySource'],'hoop geometry');
+  const g=plain(q.geometry,['angularSampling','diameterMm','coverMm','innerRadiusMm','densityKgM3','surfaceChordToleranceMm','radialSides','geometrySource','densitySource'],'hoop geometry');
   const st=plain(q.steel,['yieldMPa','effectiveStressMPa','source'],'steel'),tr=plain(q.truss,['leverArmXmm','leverArmYmm','cotTheta','source'],'truss');
   const cover=finite(g.coverMm,'cover',0,1000),diameter=finite(g.diameterMm,'diameter',1,100);
   const dUm=diameter*1000;if(!Number.isSafeInteger(dUm))fail('Micrometre precision required');
   const outerWidthMm=section.widthMm-2*cover,outerHeightMm=section.depthMm-2*cover;
-  const ring=createRcClosedHoopGeometry({diameterMm:diameter,outerWidthMm,outerHeightMm,innerRadiusMm:g.innerRadiusMm,densityKgM3:g.densityKgM3,surfaceChordToleranceMm:g.surfaceChordToleranceMm,radialSides:g.radialSides,stationMm:0,geometrySource:g.geometrySource,densitySource:g.densitySource});
+  const ring=createRcClosedHoopGeometry({angularSampling:g.angularSampling,diameterMm:diameter,outerWidthMm,outerHeightMm,innerRadiusMm:g.innerRadiusMm,densityKgM3:g.densityKgM3,surfaceChordToleranceMm:g.surfaceChordToleranceMm,radialSides:g.radialSides,stationMm:0,geometrySource:g.geometrySource,densitySource:g.densitySource});
   // The truss lever arms are supplied explicitly; reject values larger than the ring centreline spans.
   if(tr.leverArmXmm>outerHeightMm-diameter||tr.leverArmYmm>outerWidthMm-diameter)fail('Truss lever arm outside ring');
   const s=plain(q.stations,['endCoverUm','minimumClearGapUm','firstCenterUm','lastCenterUm','source'],'stations');

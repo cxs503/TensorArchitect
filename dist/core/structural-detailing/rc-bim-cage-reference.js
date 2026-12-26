@@ -12,7 +12,7 @@ const axis=(s,axes)=>axes[s[1]==='y'?1:2].map(v=>s[0]==='+'?v:-v);
 // Match the actual native solid, not just the elastic gross A/I of an analysis trial.
 // The segment basis is the native BIM geometry convention; a vertical box uses its explicit rotation.
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
-function physicalHostSection(project,objectId,section,x,y,from,to){
+export function physicalHostSection(project,objectId,section,x,y,from,to){
  const host=project.bim.elements.find(e=>e.id===objectId),level=project.levels.find(l=>l.id===host?.levelId),building=project.buildings.find(b=>b.id===level?.buildingId),g=host?.geometry;
  if(!host||!level||!building||!['beam','column'].includes(host.category)||host.phase==='demolished')fail('Live native BIM beam/column host required');
  let start,end,hx,hy,width,height;

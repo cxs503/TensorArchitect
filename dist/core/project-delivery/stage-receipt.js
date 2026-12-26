@@ -2,6 +2,8 @@
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
 import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames} from '../production-data.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
+import {verifyWholeBuildingAttachment} from './whole-building.js';
+import {buildDrawingRegister} from './drawing-register.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
@@ -163,6 +165,15 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   if (baseline.model?.included) {
     requireMatch(same(read('bim-and-coordination/model-and-coordination/project.tensorarchitect-building.json'), workspace.project), '交付的来源模型与冻结输入不符。');
   }
+  let drawingRegister=null;
+  if (Object.hasOwn(index,'drawingRegister') || Object.hasOwn(manifest,'drawingRegisterVersion') ||
+      Object.hasOwn(index,'wholeBuilding') || Object.hasOwn(manifest,'wholeBuilding')) {
+    requireMatch(manifest.drawingRegisterVersion===1 && index.drawingRegister?.schemaVersion===1, '全专业图纸核对目录缺失或版本不支持。');
+    const rebuilt=await buildDrawingRegister({workspace,baseline,report,sheets,contents:members});
+    requireMatch(same(index.drawingRegister,rebuilt), '全专业图纸清单与本版任务重建结果不一致。');
+    drawingRegister={reconstructed:true,...rebuilt.summary};
+  }
+  const wholeBuilding=await verifyWholeBuildingAttachment({workspace,baseline,manifest,index,files,read});
   const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
   const expectedReviews = workspace.reviews.map(review => ({...review,
     status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
@@ -173,6 +184,6 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
     project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
-    drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
