@@ -105,7 +105,7 @@ function coverageFixture(stories){
   const frame={members:Array.from({length:stories*3},(_,i)=>({id:'M'+i,objectId:'O'+i}))};
   const coverage=frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,
     status:i%3===2?'missing-explicit-cage-assignment':'nominal-cage-reference',
-    fileNames:i%3===2?[]:['members/'+m.id+'/geometry.json','members/'+m.id+'/schedule.csv']}));
+    fileNames:i%3===2?[]:['geometry.json','schedule.csv','calculation.json','section.dxf','elevation.dxf'].map(n=>'members/'+m.id+'/'+n)}));
   const files=coverage.flatMap(c=>c.fileNames.map(name=>({name,content:'synthetic identity fixture '+name})));
   files.push({name:'coverage.json',content:'synthetic non-member file'});
   const pkg={report:{coverage},files,manifest:{files:files.map(f=>({name:f.name,sha256:'digest-'+f.name}))}};
@@ -120,6 +120,10 @@ function exerciseCoverage(index,check,reject){
     check(found.every(row=>row.file.name==='members/'+row.memberId+'/geometry.json'&&row.sha256==='digest-'+row.file.name),'exact geometry binding');
     check(!found.some(row=>Number(row.memberId.slice(1))%3===2),'explicit missing cages excluded');
     accepted++;
+    // Replay can deliberately cover a subset of the full frame. Omitted non-cage hosts remain unknown.
+    const partial=JSON.parse(JSON.stringify(pkg));partial.report.coverage.splice(2,1);
+    check(index(frame,partial).length===found.length,'non-replayed host does not invent geometry');
+    accepted++;
     const edits=[
       x=>x.files.push({...x.files[0]}),
       x=>x.manifest.files.push({...x.manifest.files[0]}),
@@ -133,7 +137,11 @@ function exerciseCoverage(index,check,reject){
       x=>{x.report.coverage[0].memberId='unknown';},
       x=>{x.report.coverage.push({...x.report.coverage[0]});},
       x=>{x.report.coverage[0].fileNames.push('unknown');},
-      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[0].fileNames[0]);}
+      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[0].fileNames[0]);},
+      x=>{x.report.coverage.shift();},
+      x=>{const n=x.report.coverage[0].fileNames.pop();x.files=x.files.filter(f=>f.name!==n);x.manifest.files=x.manifest.files.filter(f=>f.name!==n);},
+      x=>{const a=x.report.coverage[0].fileNames,b=x.report.coverage[1].fileNames;[a[1],b[1]]=[b[1],a[1]];},
+      x=>{const name='members/orphan/geometry.json';x.files.push({name,content:'orphan'});x.manifest.files.push({name,sha256:'digest-'+name});}
     ];
     for(const edit of edits){
       const copy=JSON.parse(JSON.stringify(pkg));edit(copy);
@@ -146,5 +154,5 @@ function exerciseCoverage(index,check,reject){
 test('joint package mapping rejects ambiguous, duplicate, missing or reassigned file identities',()=>{
   const result=exerciseCoverage(indexSharedJointPackage,(ok,label)=>assert.ok(ok,label),
     call=>assert.throws(call,RangeError));
-  assert.deepEqual(result,{accepted:2,rejected:26});
+  assert.deepEqual(result,{accepted:4,rejected:34});
 });
