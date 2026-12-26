@@ -1,6 +1,6 @@
 /** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
  * bar references only. No bar is extended and no splice is inferred. */
-import {checkJSON,csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {canonicalJSON,checkJSON,csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
 import {checkRcStraightBond} from './rc-straight-bond.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
@@ -701,4 +701,16 @@ export async function exportExplicitConnectionReview(args){
   const manifest=[];
   for(const f of files)manifest.push({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)});
   return {receiptSHA256,reviewSHA256:receipt.reviewSHA256,sourceRevision:receipt.sourceRevision,files,manifest,...noRelease};
+}
+
+/** Receive the original review-only bundle against a trusted current report
+ * and receipt. A self-rehashed file inventory is not proof of correct content.
+ * Edited CAD is a new candidate, not the originally issued review artifact. */
+export async function receiveExplicitConnectionReview({report,reviewSHA256,receipt,receiptSHA256,bundle}){
+  checkJSON(bundle,{maxBytes:64*1024*1024,maxItems:300000});
+  bundle=structuredClone(bundle);
+  const expected=await exportExplicitConnectionReview({report,reviewSHA256,receipt,receiptSHA256});
+  if(canonicalJSON(bundle)!==canonicalJSON(expected))
+    fail('Connection review artifact content or manifest differs from replay');
+  return expected;
 }
