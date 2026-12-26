@@ -258,3 +258,32 @@ for(const floors of [2,4])test('version-bound two-support candidate reactions is
  const pending=build(...args,revised);revised.equipment[0].stationM=2;assert.deepEqual(await pending,next);
  console.log(JSON.stringify({floors,scope:first.rows.length,leftBeforeN:f.leftReactionN,rightBeforeN:f.rightReactionN,leftAfterN:n.leftReactionN,rightAfterN:n.rightReactionN,forceResidualN:n.forceResidualN,momentResidualNM:n.momentResidualNM}));
 });
+
+for(const floors of [2,4])test('replayed connector coil candidate review '+floors+' floors',async()=>{
+ const {buildRoomConditionConnectorCoilReview:build,verifyRoomConditionConnectorCoilReview:verify}=await import('../../dist/core/hvac/room-condition-connector-handoff.js');
+ const input=await fixture(floors),receipt=await buildRoomConditionConnectorHandoff(input),c=receipt.conditions[0],r=c.delivery.results,d=r.thermalDuty,t=d.thermal,m=d.totalDryAirKgS;
+ assert.ok(r.conserved&&d.matches&&d.balanced&&r.connectorPressure.allRangesCovered);
+ const a=d.mixed.outlet,b=t.supply,pressureLossPa=r.components.find(x=>x.objectId===d.coilObjectId).lossPa;
+ const point={dryAirKgS:m,pressurePa:a.pressurePa,inletTemperatureC:a.temperatureC,inletHumidityRatio:a.humidityRatio,supplyTemperatureC:b.temperatureC,supplyHumidityRatio:b.humidityRatio,pressureLossPa};
+ const h=(T,w)=>1006*T+w*(2501000+1860*T),wc=b.humidityRatio,tc=t.coilTemperatureC;
+ const cooling=m*(h(a.temperatureC,a.humidityRatio)-h(tc,wc)-(a.humidityRatio-wc)*4180*tc),reheat=m*(1006+1860*wc)*(b.temperatureC-tc),water=m*(a.humidityRatio-wc);
+ near(cooling,t.coolingW);near(reheat,t.reheatW);near(water,t.condensateKgS);near(pressureLossPa,4*(m*a.specificVolumeM3PerKgDryAir/.85)**2);near(t.energyResidualW,0);near(t.waterResidualKgS,0);
+ const candidate={conditionId:c.conditionId,candidateId:'matching',requestSHA256:c.requestSHA256,objectId:d.coilObjectId,objectSHA256:d.coilObjectSHA256,model:'Synthetic rating A',catalogRevision:'synthetic-r1',source:S,point,capacities:{maximumCoolingW:cooling+500,maximumReheatW:reheat+100,maximumCondensateKgS:water+.001,minimumCoilTemperatureC:0}};
+ const low=structuredClone(candidate);low.candidateId='low';low.capacities.maximumCoolingW=cooling-100;
+ const loss=structuredClone(candidate);loss.candidateId='different-loss';loss.point.pressureLossPa+=1;
+ const stale=structuredClone(candidate);stale.candidateId='stale';stale.objectSHA256='0'.repeat(64);
+ const invalid=structuredClone(candidate);invalid.candidateId='invalid';delete invalid.source;
+ const evidence={projectSHA256:receipt.association.projectSHA256,sourceRevision:input.batchInput.project.revision,connectorReceiptSHA256:await hashJSON(receipt),candidates:[candidate,low,loss,stale,invalid]};
+ const first=await build(input,receipt,evidence),row=k=>first.rows.find(x=>x.candidateId===k);
+ assert.equal(row('matching').status,'candidate-duty-match');near(row('matching').margins.coolingW,500);near(row('matching').margins.reheatW,100);near(row('matching').margins.condensateKgS,.001);
+ assert.equal(row('low').status,'requires-capacity-correction');near(row('low').margins.coolingW,-100);
+ assert.equal(row('different-loss').status,'requires-point-requalification');assert.equal(row('stale').status,'blocked-stale-candidate');assert.equal(row('invalid').status,'blocked-invalid-candidate');assert.equal(first.rows.at(-1).status,'blocked-unsolved-duty');
+ assert.deepEqual(first.coverage,{expectedConditions:2,conditionsWithCandidate:1,submittedCandidates:5,matchingCandidates:1});assert.equal(first.table.rowCount,6);assert.equal(first.readyForConstruction,false);assert.equal(first.sourceEvidenceVerified,false);
+ const revised=structuredClone(evidence);revised.candidates[0].capacities.maximumCoolingW=cooling-50;const next=await build(input,receipt,revised);assert.equal(next.coverage.matchingCandidates,0);assert.deepEqual(first.rows.slice(1),next.rows.slice(1));
+ await assert.rejects(()=>verify(input,receipt,revised,first),/stale or altered/);const tampered=structuredClone(first);tampered.rows[0].margins.coolingW=999;await assert.rejects(()=>verify(input,receipt,evidence,tampered),/stale or altered/);
+ const pending=build(input,receipt,evidence);const pendingCopy=structuredClone(evidence);evidence.candidates[0].point.dryAirKgS+=1;assert.deepEqual(await pending,first);
+ const empty=await build(input,receipt,{...pendingCopy,candidates:[]});assert.equal(empty.rows[0].status,'blocked-missing-candidate');assert.equal(empty.rows[1].status,'blocked-unsolved-duty');
+ await assert.rejects(()=>build(input,receipt,{...pendingCopy,candidates:[candidate,candidate]}),/duplicate/);
+ const changed=structuredClone(input);changed.connectorConditions[0].request.ductConditions[0].localK+=10;const rr=await buildRoomConditionConnectorHandoff(changed);await assert.rejects(()=>build(changed,rr,pendingCopy),/stale coil candidate binding/);
+ console.log(JSON.stringify({floors,rooms:r.roomRows.length,dryAirKgS:m,coolingW:cooling,reheatW:reheat,condensateKgS:water,pressureLossPa,coolingMarginW:row('matching').margins.coolingW,revisedMatching:next.coverage.matchingCandidates,blockedConditions:1}));
+});
