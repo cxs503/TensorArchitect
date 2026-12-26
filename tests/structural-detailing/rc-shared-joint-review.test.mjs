@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -105,7 +105,7 @@ function coverageFixture(stories){
   const frame={members:Array.from({length:stories*3},(_,i)=>({id:'M'+i,objectId:'O'+i}))};
   const coverage=frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,
     status:i%3===2?'missing-explicit-cage-assignment':'nominal-cage-reference',
-    fileNames:i%3===2?[]:['members/'+m.id+'/geometry.json','members/'+m.id+'/schedule.csv']}));
+    fileNames:i%3===2?[]:['geometry.json','schedule.csv','calculation.json','section.dxf','elevation.dxf'].map(n=>'members/'+m.id+'/'+n)}));
   const files=coverage.flatMap(c=>c.fileNames.map(name=>({name,content:'synthetic identity fixture '+name})));
   files.push({name:'coverage.json',content:'synthetic non-member file'});
   const pkg={report:{coverage},files,manifest:{files:files.map(f=>({name:f.name,sha256:'digest-'+f.name}))}};
@@ -120,6 +120,10 @@ function exerciseCoverage(index,check,reject){
     check(found.every(row=>row.file.name==='members/'+row.memberId+'/geometry.json'&&row.sha256==='digest-'+row.file.name),'exact geometry binding');
     check(!found.some(row=>Number(row.memberId.slice(1))%3===2),'explicit missing cages excluded');
     accepted++;
+    // Replay can deliberately cover a subset of the full frame. Omitted non-cage hosts remain unknown.
+    const partial=JSON.parse(JSON.stringify(pkg));partial.report.coverage.splice(2,1);
+    check(index(frame,partial).length===found.length,'non-replayed host does not invent geometry');
+    accepted++;
     const edits=[
       x=>x.files.push({...x.files[0]}),
       x=>x.manifest.files.push({...x.manifest.files[0]}),
@@ -133,7 +137,11 @@ function exerciseCoverage(index,check,reject){
       x=>{x.report.coverage[0].memberId='unknown';},
       x=>{x.report.coverage.push({...x.report.coverage[0]});},
       x=>{x.report.coverage[0].fileNames.push('unknown');},
-      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[0].fileNames[0]);}
+      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[0].fileNames[0]);},
+      x=>{x.report.coverage.shift();},
+      x=>{const n=x.report.coverage[0].fileNames.pop();x.files=x.files.filter(f=>f.name!==n);x.manifest.files=x.manifest.files.filter(f=>f.name!==n);},
+      x=>{const a=x.report.coverage[0].fileNames,b=x.report.coverage[1].fileNames;[a[1],b[1]]=[b[1],a[1]];},
+      x=>{const name='members/orphan/geometry.json';x.files.push({name,content:'orphan'});x.manifest.files.push({name,sha256:'digest-'+name});}
     ];
     for(const edit of edits){
       const copy=JSON.parse(JSON.stringify(pkg));edit(copy);
@@ -146,5 +154,54 @@ function exerciseCoverage(index,check,reject){
 test('joint package mapping rejects ambiguous, duplicate, missing or reassigned file identities',()=>{
   const result=exerciseCoverage(indexSharedJointPackage,(ok,label)=>assert.ok(ok,label),
     call=>assert.throws(call,RangeError));
-  assert.deepEqual(result,{accepted:2,rejected:26});
+  assert.deepEqual(result,{accepted:4,rejected:34});
+});
+
+function exerciseEndActions(run,check,reject){
+  let valid=0,negative=0,changed=0,records=0;
+  const digest='a'.repeat(64),other='b'.repeat(64);
+  for(const levels of [2,5]){
+    const frame={nodes:Array.from({length:levels+1},(_,i)=>node('N'+i,[0,0,3*i])),
+      members:Array.from({length:levels},(_,i)=>member('M'+i,'N'+i,'N'+(i+1)))};
+    const joints=frame.nodes.slice(1,-1).map((n,i)=>({nodeId:n.id,ends:[
+      {memberId:'M'+i,objectId:'host-M'+i,end:'to',bars:[{}]},
+      {memberId:'M'+(i+1),objectId:'host-M'+(i+1),end:'from',bars:[{}]}]}));
+    const calculations=new Map(frame.members.map((m,i)=>[m.id,{binding:{memberId:m.id,objectId:m.objectId,actionSHA256:digest},bindingSHA256:digest,
+      actions:['G','Q'].flatMap((caseId,k)=>['end-i','end-j'].map((station,j)=>({caseId,station,xM:j*3,caseModelSHA256:k?other:digest,
+        frameActionsSI:{N:-100*(i+1)*(k+1),Vy:10*(j? -1:1),Vz:-20,T:30,My:40+j,Mz:-50-j},sectionalCheck:{converged:k===0}})))}]));
+    const clone=m=>new Map(JSON.parse(JSON.stringify([...m])));
+    const actual=run(frame,joints,calculations);
+    check(actual.length===4*(levels-1),'complete joint case coverage');
+    for(const a of actual){
+      const i=Number(a.memberId.slice(1)),k=a.caseId==='Q'?1:0,j=a.end==='to'?1:0;
+      check(a.frameActionsSI.N===-100*(i+1)*(k+1)&&a.frameActionsSI.Vy===(j?-10:10)&&a.frameActionsSI.Mz===-50-j,'independent signed endpoint reference');
+      check(a.equilibriumWitness===(k===0),'unconverged preserved');
+    }
+    records+=actual.length;valid++;
+    const revised=clone(calculations);revised.get('M0').actions[1].frameActionsSI.N=-987;
+    const after=run(frame,joints,revised);
+    check(after.filter((a,i)=>JSON.stringify(a)!==JSON.stringify(actual[i])).length===1&&after[0].frameActionsSI.N===-987,'isolated changed end action');
+    changed++;
+    const missing=clone(calculations);missing.delete('M0');
+    const partial=run(frame,joints,missing);
+    check(partial[0].status==='missing-calculation'&&partial[0].caseId===null&&!partial[0].frameActionsSI,'missing is not zero');
+    valid++;
+    for(const edit of [
+      c=>{c.get('M0').binding.objectId='other';},
+      c=>{c.get('M0').actions.pop();},
+      c=>{c.get('M0').actions.push(c.get('M0').actions[0]);},
+      c=>{c.get('M0').actions[0].frameActionsSI.N=NaN;},
+      c=>{c.get('M0').actions[0].xM=1;},
+      c=>{c.get('M0').actions[0].caseModelSHA256=other;},
+      c=>{c.get('M0').actions[0].sectionalCheck.converged='yes';},
+      c=>{c.get('M0').actions.splice(2,2);}
+    ]){
+      const invalid=clone(calculations);edit(invalid);reject(()=>run(frame,joints,invalid));negative++;
+    }
+  }
+  return {valid,negative,changed,records};
+}
+test('joint end action ledger retains simultaneous signed forces, missing coverage and changed stations',()=>{
+  assert.deepEqual(exerciseEndActions(jointEndActionRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
+    {valid:4,negative:16,changed:2,records:20});
 });
