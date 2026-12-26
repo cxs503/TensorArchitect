@@ -26,6 +26,8 @@ export async function coordinateAuthoredCeilingTerminals(raw){
    // Keep review identity stable across severity changes. Exact status and world location
    // remain in serviceChecks; a boundary review is not a confirmed collision.
    for(const check of dr.checks)if(check.status!=='clear-for-declared-envelope')issues.push('service-zone-review:'+check.kind+':'+check.segmentId);
+   const heightReview={clearHeightM:h.clearHeightM,requiredClearHeightM:h.requiredClearHeightM,marginM:h.marginM,status:h.heightStatus,source:h.clearHeightSource};
+   if(heightReview.status!=='above-target')issues.push('finished-clear-height-review');
    if(h.floor.exclusions.length)issues.push('floor-openings-not-covered');
    if(level.uncoveredServiceIds.some(x=>!levelEquipment.some(e=>e.id===x)))issues.push('uncovered-nonterminal-services');
    if(unbound.length)issues.push('unbound-level-equipment');
@@ -60,7 +62,7 @@ export async function coordinateAuthoredCeilingTerminals(raw){
     }
     const footprint=xy.map(world);outline(footprint,'SYSTEM',{kind:'equipment',spaceId:dr.spaceId,openingId:s.openingId,equipmentId:e.id});terminal={...s,projectionSHA256,projectionReportSHA256:await hashJSON(report),status:c.status,minimumEdgeGapM:c.minimumEdgeGapM,belowPlaneM:c.belowPlaneM,abovePlaneM:c.abovePlaneM,geometryLocalMinM:lo,geometryLocalMaxM:hi,equipmentWorldFootprint:footprint,obstacles};
    }
-   const scopeClear=issues.length===0&&dr.checks.length>0&&dr.checks.every(x=>x.status==='clear-for-declared-envelope')&&h.heightStatus==='above-target';rooms.push({spaceId:dr.spaceId,levelId:l.id,ceilingGrossM2:h.ceiling.grossAreaM2,ceilingDeductionM2:h.ceiling.deductionM2,ceilingNetM2:h.ceiling.netAreaM2,ceilingAmount:h.ceiling.amount,serviceChecks:dr.checks,terminal,issues,scopeClear});
+   const scopeClear=issues.length===0&&dr.checks.length>0&&dr.checks.every(x=>x.status==='clear-for-declared-envelope')&&h.heightStatus==='above-target';rooms.push({spaceId:dr.spaceId,levelId:l.id,ceilingGrossM2:h.ceiling.grossAreaM2,ceilingDeductionM2:h.ceiling.deductionM2,ceilingNetM2:h.ceiling.netAreaM2,ceilingAmount:h.ceiling.amount,serviceChecks:dr.checks,heightReview,terminal,issues,scopeClear});
   }
   // Duct receiver already aggregates every independently measured pair once per level.
   // Reuse its finish-only totals, not its coordinated total (ceiling openings are reviewed here).
@@ -90,7 +92,7 @@ export async function recalculateAuthoredCeilingTerminalRevision(raw){
  // clearances and scalar quantities. Ignore drawing entity order and revision notes.
  const worldGeometryByRoom=async m=>{const groups=new Map();for(const plan of m.plans)for(const g of plan.groups){const k=key(plan.levelId,g.spaceId),{firstEntityOrdinal,...geometry}=g;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(geometry);}return new Map(await Promise.all([...groups].map(async ([k,v])=>[k,await hashJSON(v)])));};
  const oldWorld=await worldGeometryByRoom(a),newWorld=await worldGeometryByRoom(b);
- const snapshot=(r,worldGeometrySHA256)=>({worldGeometrySHA256,scopeClear:r.scopeClear,issues:r.issues,ceilingGrossM2:r.ceilingGrossM2,ceilingDeductionM2:r.ceilingDeductionM2,ceilingNetM2:r.ceilingNetM2,ceilingAmount:r.ceilingAmount,terminalId:r.terminal?.equipmentId??null,terminalStatus:r.terminal?.status??null,minimumEdgeGapM:r.terminal?.minimumEdgeGapM??null,terminalLocalMinM:r.terminal?.geometryLocalMinM??null,terminalLocalMaxM:r.terminal?.geometryLocalMaxM??null,obstacles:r.terminal?.obstacles??[],serviceChecks:r.serviceChecks});
+ const snapshot=(r,worldGeometrySHA256)=>({worldGeometrySHA256,scopeClear:r.scopeClear,issues:r.issues,heightReview:r.heightReview,ceilingGrossM2:r.ceilingGrossM2,ceilingDeductionM2:r.ceilingDeductionM2,ceilingNetM2:r.ceilingNetM2,ceilingAmount:r.ceilingAmount,terminalId:r.terminal?.equipmentId??null,terminalStatus:r.terminal?.status??null,minimumEdgeGapM:r.terminal?.minimumEdgeGapM??null,terminalLocalMinM:r.terminal?.geometryLocalMinM??null,terminalLocalMaxM:r.terminal?.geometryLocalMaxM??null,obstacles:r.terminal?.obstacles??[],serviceChecks:r.serviceChecks});
  const byRoom=m=>new Map(m.levels.flatMap(l=>l.rooms.map(r=>[key(l.levelId,r.spaceId),r]))),old=byRoom(a),next=byRoom(b);need(old.size===next.size&&[...old.keys()].every(k=>next.has(k)),'selected room/level identity changed');
  const delta=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?y-x:null,rooms=[];
  for(const [k,r] of old){const s=next.get(k);need(oldWorld.has(k)&&newWorld.has(k),'selected room drawing geometry missing');const x=snapshot(r,oldWorld.get(k)),y=snapshot(s,newWorld.get(k));const coordinationTransition=x.scopeClear?(y.scopeClear?'clear-unchanged':'introduced-review'):(y.scopeClear?'resolved-review':'persisting-review');const oldIssues=new Set(x.issues),newIssues=new Set(y.issues),issueChanges={added:[...newIssues].filter(i=>!oldIssues.has(i)).sort(),removed:[...oldIssues].filter(i=>!newIssues.has(i)).sort(),retained:[...newIssues].filter(i=>oldIssues.has(i)).sort()};rooms.push({levelId:r.levelId,spaceId:r.spaceId,before:x,after:y,coordinationTransition,issueChanges,worldGeometryChanged:x.worldGeometrySHA256!==y.worldGeometrySHA256,changed:await hashJSON(x)!==await hashJSON(y),ceilingNetDeltaM2:delta(x.ceilingNetM2,y.ceilingNetM2),ceilingAmountDelta:delta(x.ceilingAmount,y.ceilingAmount)});}

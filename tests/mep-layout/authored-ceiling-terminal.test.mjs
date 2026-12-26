@@ -152,3 +152,21 @@ test('located service zone review identity opens, persists through severity and 
   console.log(JSON.stringify({level:i,issue,opened:a.issueChanges.added,retained:b.issueChanges.retained,removed:c.issueChanges.removed,knownSubtotalDelta:closed.revision.knownSubtotalDelta}));
  }
 });
+
+
+test('explicit finished clear-height witness distinguishes boundary and deficit without inventing a target',async()=>{
+ const {recalculateAuthoredCeilingTerminalRevision:recheck}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ for(const [i,extra,status] of [[0,0,'boundary-review'],[1,.05,'below-target']]){
+  const previous=await build('clear'),current=structuredClone(previous),saved=JSON.stringify(previous),space='F'+i+'-R1';
+  const option=current.finishOptions.pairs[i].rooms.find(o=>o.spaceId===space),expected=option.ceiling.offsetM-option.floor.offsetM;
+  option.requiredClearHeightM=expected+extra;option.clearHeightSource='explicit synthetic target variant';
+  const initial=await coordinateAuthoredCeilingTerminals(previous),out=await coordinateAuthoredCeilingTerminals(current),room=out.manifest.levels[i].rooms.find(r=>r.spaceId===space),w=room.heightReview;
+  assert.equal(w.status,status);assert.ok(Math.abs(w.clearHeightM-expected)<1e-9);assert.ok(Math.abs(w.requiredClearHeightM-expected-extra)<1e-9);assert.ok(Math.abs(w.marginM+extra)<1e-9);assert.equal(w.source,option.clearHeightSource);
+  assert.ok(room.issues.includes('finished-clear-height-review'));assert.equal(room.scopeClear,false);assert.equal(room.terminal,null);assert.ok(room.serviceChecks.every(c=>c.status==='clear-for-declared-envelope'));
+  assert.deepEqual(out.manifest.levels[1-i],initial.manifest.levels[1-i]);assert.equal(out.manifest.knownSubtotal,initial.manifest.knownSubtotal);assert.equal(out.manifest.coordinatedSelectedFinishTotal,null);assert.equal(out.manifest.engineeringApproved,false);
+  const stale=structuredClone(current);stale.finishOptions.expectedRevision--;await assert.rejects(coordinateAuthoredCeilingTerminals(stale),/stale project/);
+  const changed=structuredClone(current);changed.project.revision++;changed.project=normalizeBuildingProject(changed.project);const digest=await hashJSON(changed.project);changed.finishOptions.expectedProjectSHA256=digest;changed.finishOptions.expectedRevision=changed.project.revision;for(const pair of changed.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=changed.project.revision;}
+  await assert.rejects(recheck({previous,current:changed,expectedPreviousInputsSHA256:await hashJSON(previous)}),/fixed selection/);assert.equal(JSON.stringify(previous),saved);
+  console.log(JSON.stringify({space,heightReview:w,knownSubtotal:out.manifest.knownSubtotal}));
+ }
+});

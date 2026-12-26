@@ -1,0 +1,7 @@
+# WP-018 Finished clear-height review witness — 2026-12-26
+
+Baseline 8871aaecaede3a8eafe42ec802e24425726b22cf; claim #54 comment 8085116815. Synthetic-only. REQ-021/024, SCN-003/004.
+
+The existing horizontal finish engine computes the clear height, declared target, signed margin and boundary/deficit/above-target status. The terminal receiver already blocks the coordinated total when the target is not exceeded, but previously could omit an issue identity for that condition. Reuse the computed values without changing geometry, thresholds, prices or approval. Room receipt adds heightReview (metres, signed actual minus target, explicit target source); non-above-target rooms carry finished-clear-height-review. Revision snapshot retains that witness for downstream review. It is a room-scoped review, not a regulatory finding or acceptance. A change to declared conditions is still rejected by the fixed-selection revision comparator; fresh calculation is required.
+
+Reproduction: node --test tests/mep-layout/authored-ceiling-terminal.test.mjs; npm run plan:check; npm run plan:render -- --check. Added native receiver test for 2.50 m boundary and 2.60 m actual vs 2.65 m target in separate selected rooms, independent other-floor preservation, unchanged known subtotal, stale rejection and fixed-selection refusal. Expected margin 0 and -0.05 m respectively. New test not yet executed at submission; no independent client or actual-project signoff. Shared workbench registration by integrator; no merge or deploy by worker.
