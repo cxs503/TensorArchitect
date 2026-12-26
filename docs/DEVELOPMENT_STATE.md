@@ -1,5 +1,13 @@
 # Ongoing architectural design platform work
 
+## WP-002/004/005/006 #690 — Mixed maintenance technical receipt in existing review (2026-12-27)
+
+Exact base cdffdbd59898164cf83ff40113091e259fcf4405 after #695. Exact PR 52007529214 five required jobs passed, publisher skipped; validation artifact 17936141131 CRC and GitHub digest matched, TAP 3264 pass/0 fail including mixed maintenance production regression. Publication artifact 17936356997 outer/inner CRC and all 10 checksums verified; source/vendor restored from tested PR merge tree d7841763703a28b911b662487b04bdf7800b2295. All four edited base blobs match current main.
+
+Preserve the existing read-only project delivery review and two-version comparison. Carry the actual native mixed-maintenance receipt into the per-task review record and downloadable JSON; show both versions' scoped clearance/correction, missing receipt, frozen model revision and hashes in the existing review panel. No receipt inferred for other tools; no live model verification, complete access, authorship, professional approval or construction permission implied.
+
+Native Node 22.16.0: four previously generated synthetic ZIPs (two sizes, before/after) replayed using both stage and project review; exact receipt equality, two clear/two correction, no independent pump receipt, immutable receipt and no formal signoff all checked. New generation not counted. Existing registered advanced integration test extended with same receipt checks. Syntax and plan:check/render passed. New full CI and actual browser interaction pending; SCN-003/004/006/011 remain planned. Next: verify the existing panel with real browser and current-project review/recompute, then cross-professional version coordination.
+
 ## WP-004/005/006/018 #690 — Semantic stage receipt integration (2026-12-27)
 
 Exact main 9418fb260d8e17833f39b5f327b4313e21623427 (#691/#692 merged); run 52003145172 six jobs passed; publish artifact 17933968470 SHA256 4da375e7a4e5d1ec0720cd1c1b882cd20251180cdfa386322207b59ed1301363 outer/inner CRC and all ten checksums verified. Publisher workerDeployed:false. The previously preserved candidate was applied to the exact two unchanged main blobs; reuse the native receiver and the same production result builder. Frozen task evidence is replayed from the frozen input and actual archive native files; check complete result, including cost, status and report. Receipt explicitly records inputScope=frozen-delivery-task, liveWorkspaceVerified=false. No source authorship, current live model, professional or construction approval is inferred.

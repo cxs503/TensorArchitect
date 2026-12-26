@@ -298,6 +298,13 @@ async function assertMixedMaintenanceReceipt(bytes){
  const {buildDrawingRegister}=await import('../dist/core/project-delivery/drawing-register.js');
  const original=await receiveStageDelivery(bytes),receipt=original.tasks.find(t=>t.id==='maint').mixedMaintenanceReceipt;
  assert.equal(receipt.nativeReplayVerified,true);assert.equal(receipt.inputScope,'frozen-delivery-task');assert.equal(receipt.liveWorkspaceVerified,false);assert.equal(receipt.engineeringApproved,false);
+ const {reviewProductionDelivery}=await import('../dist/core/project/delivery-review.js');
+ const review=await reviewProductionDelivery(bytes), row=review.tasks.find(t=>t.id==='maint');
+ assert.deepEqual(row.mixedMaintenanceReceipt,receipt);
+ assert.equal(row.mixedMaintenanceReceipt.selectedScopeClear,false);
+ assert.equal(review.engineeringApproved,false);assert.equal(review.professionalSignoff,false);
+ assert.equal(Object.isFrozen(row.mixedMaintenanceReceipt),true);
+ assert.ok(!review.tasks.find(t=>t.id==='independent').mixedMaintenanceReceipt);
  const source=await readStageDeliveryMembers(bytes),enc=s=>new TextEncoder().encode(s),read=(m,n)=>JSON.parse(new TextDecoder().decode(m.get(n)));
  for(const mode of ['knownSubtotal','task-approval']){
   const m=new Map(source),manifest=read(m,'manifest.json'),index=read(m,'delivery-index.json'),report=read(m,'production-report.json'),workspace=read(m,'design-production.json'),baseline=read(m,'project-baseline.json'),sheets=read(m,'drawing-index.json'),task=read(m,'tasks/maint/execution.json');
