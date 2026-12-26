@@ -188,3 +188,20 @@ for(const floors of [2,4])test('connector mass handoff preserves candidate subse
  const invalidMount=await buildRoomConditionConnectorMassHandoff(revisedInput,revisedReceipt,currentEvidence);assert.equal(invalidMount.rows.find(v=>v.objectId==='fan').status,'blocked-invalid-mount');assert.equal(invalidMount.candidateAdditionalNodalMass,null);
  console.log(JSON.stringify({floors,scope:expected,knownMassKg:first.coverage.knownMassKg,candidateMassKg:first.coverage.candidateMassKg,revisedCandidateMassKg:next.coverage.candidateMassKg,diagonal:assemble(next).diagonal,blockedConditions:first.coverage.blockedConditions,flow:receipt.conditions[0].actualFlowM3S}));
 });
+
+test('connector mass receiving matrix preserves independent multi-support energy and rejects mixed versions',()=>{
+const h='a'.repeat(64),rev=4,source='independent synthetic input';
+const layouts=[{name:'plant-room-two-supports',base:[90,130],entries:[['fan-a','A',120],['pump-a','A',80],['ahu-b','B',310]],v:[[1,2,3],[2,0,-1]]},{name:'distributed-commercial-floor',base:[110,180,150],entries:[['fan-c','A',65],['ahu-d','B',240],['pump-d','C',95],['fan-e','C',70]],v:[[0,2,0],[1,1,1],[3,-1,2]]}];
+for(const c of layouts){
+ const nodes=c.base.map((_,i)=>({id:'ABC'[i],position:[i*3,0,i*4]}));const fresh=()=>Array.from({length:6*nodes.length},(_,i)=>Array.from({length:6*nodes.length},(_,j)=>i===j?c.base[Math.floor(i/6)]:0));
+ const p={sourceModelSHA256:h,sourceRevision:rev,entries:c.entries.map(([objectId,nodeId,massKg])=>({objectId,nodeId,massKg,source}))};
+ const apply=q=>{const M=fresh(),r=applyAdditionalNodalMass(M,nodes,['structural-beam'],readAdditionalNodalMass(q,h,rev));return {M,r};};
+ const verify=q=>{const {M,r}=apply(q),b=fresh(),by=nodes.map(n=>q.entries.filter(e=>e.nodeId===n.id).reduce((s,e)=>s+e.massKg,0));
+ for(let i=0;i<M.length;i++)for(let j=0;j<M.length;j++)assert.equal(M[i][j],b[i][j]+(i===j&&i%6<3?by[Math.floor(i/6)]:0));
+ const v=c.v.flatMap(x=>[...x,0,0,0]);const energy=.5*v.reduce((s,x,i)=>s+x*(M[i][i]-b[i][i])*x,0);const ref=.5*q.entries.reduce((s,e)=>s+e.massKg*c.v[nodes.findIndex(n=>n.id===e.nodeId)].reduce((a,x)=>a+x*x,0),0);assert.equal(energy,ref);assert.equal(r.totalKg,by.reduce((s,x)=>s+x,0));return {massKg:r.totalKg,energyJ:energy,nodeMassKg:by,M};};
+ const a=verify(p),q=structuredClone(p);q.entries[0].massKg+=25;const b=verify(q);assert.equal(b.massKg-a.massKg,25);assert.deepEqual(a.M.slice(6),b.M.slice(6));
+ const invalid=structuredClone(p);invalid.entries.at(-1).nodeId='missing';const M=fresh();assert.throws(()=>applyAdditionalNodalMass(M,nodes,[],readAdditionalNodalMass(invalid,h,rev)),/Unknown additional mass frame node/);assert.deepEqual(M,fresh());
+ assert.throws(()=>readAdditionalNodalMass(p,h,rev+1),/Stale/);const dup=structuredClone(p);dup.entries.push(dup.entries[0]);assert.throws(()=>readAdditionalNodalMass(dup,h,rev),/duplicate|重复/i);
+ console.log(JSON.stringify({name:c.name,nodes:nodes.length,objects:p.entries.length,before:{massKg:a.massKg,energyJ:a.energyJ,nodeMassKg:a.nodeMassKg},after:{massKg:b.massKg,energyJ:b.energyJ,nodeMassKg:b.nodeMassKg},negativeCases:3,unchangedOtherNodes:true}));
+}
+});
