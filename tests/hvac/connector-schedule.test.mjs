@@ -7,7 +7,7 @@ import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
 import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
 import {buildRoomConditionConnectorHandoff,verifyRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
 const S='public synthetic independent engineering schedule reference';
-async function fixture(floorCount){
+async function fixture(floorCount,obstacle=false){
  const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
  const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
  const pressurePa=101325,state=(temperatureC,relativeHumidity)=>({temperatureC,relativeHumidity,source:S}),supply=state(15,.6),returnAir=state(26,.55),outdoor=state(34,.65);
@@ -22,6 +22,7 @@ async function fixture(floorCount){
  for(const [i,r] of paths.entries()){const loss=[...r.supply,...r.return].reduce((s,k)=>s+coeff.get(k).k*flows.get(k)**2,0),terminal=(80-loss)/reference[i]**2;r.supply.push(add('S-terminal-'+i,'equipment',terminal*.55,vs));r.return.unshift(add('R-terminal-'+i,'equipment',terminal*.45,vr));}
  const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
  for(const [j,[id,u,v]] of pairs.entries()){const center=j===3?.7:.1*(j+1),a=[2*roles.indexOf(u)+1,center,.5],z=[2*roles.indexOf(v),center,.5],objectId='ahu-connector-'+j;add(objectId,'duct',0,vs,{kind:'segment',start:a,end:z,...(floorCount===2?{section:'circle',diameter:.3}:{section:'rectangle',width:.3,height:.2}),wallThickness:.01});connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});}
+ if(obstacle){add('review-beam','beam',0,vs,{kind:'box',x:11.5,y:0,z:0,width:.3,depth:1,height:1,rotation:0});p.bim.elements.at(-1).systemId=null;}
  const project=normalizeBuildingProject(p),by=new Map(project.bim.elements.map(e=>[e.id,e]));
  for(const c of connections){const d=c.ducts[0],object=by.get(d.objectId),level=project.levels.find(v=>v.id===object.levelId),building=project.buildings.find(v=>v.id===level.buildingId),system=project.bim.systems.find(v=>v.id===object.systemId);d.objectContextSHA256=await hashJSON({object,level,building,system});}
  const component=async objectId=>{const {k,v}=coeff.get(objectId);return {objectId,objectSHA256:await hashJSON(by.get(objectId)),lossK:k/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:S};};
@@ -87,4 +88,25 @@ for(const floors of [2,4])test('connector duty and installation same-version han
  const stale=structuredClone(c);stale[0].interfaceInputSHA256='0'.repeat(64);assert.equal((await buildRoomConditionConnectorInstallation(input,receipt,stale)).conditions[0].status,'blocked-stale-installation');
  assert.equal((await buildRoomConditionConnectorInstallation(input,receipt,[])).conditions[0].status,'blocked-installation-input');
  console.log(JSON.stringify({floors,flowM3S:r.actualFlowM3S,portCoverage:r.clearance.portCoverage,clearanceCoverage:r.clearance.coverage,revisedFanConflicts:b.conditions[0].clearance.rows.find(v=>v.objectId==='fan').maintenanceConflicts,structuralCoverage:r.structure.coverage}));
+});
+
+import {buildRoomConditionConnectorInstallationSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+for(const floors of [2,4])test('installation detail schedules preserve structural candidates '+floors+' floors',async()=>{
+ const input=await fixture(floors,true),receipt=await buildRoomConditionConnectorHandoff(input),request=input.connectorConditions[0].request;
+ const g=(await buildSharedTreeEquipmentInterfaces(request.interfaceInput)).geometry,fan=g.equipment.find(e=>e.objectId==='fan');
+ const conditions=[{conditionId:'base',interfaceInputSHA256:request.interfaceInputSHA256,ports:[],clearances:[{objectId:'fan',objectContextSHA256:fan.objectContextSHA256,marginsM:[0,0,0,0,0,0],source:S}]}];
+ const first=await buildRoomConditionConnectorInstallation(input,receipt,conditions),a=await buildRoomConditionConnectorInstallationSchedules(input,receipt,conditions,first);
+ assert.equal(a.summary.rowCount,2);assert.equal(a.tables.equipment.rowCount,7);assert.equal(a.tables.ports.rowCount,12);assert.equal(a.tables.structure.rowCount,7);
+ assert.ok(parse(a.tables.equipment).every(r=>r.structuralObstacleScope==='authored-candidates-only'));
+ assert.ok(parse(a.tables.ports).every(r=>r.status==='blocked-missing-port'));
+ const beam=first.conditions[0].structure.rows.find(r=>r.equipmentObjectId==='fan');assert.equal(beam.bodyStatus,'separated-outer-bound');near(beam.bodyAxisOverlapM,-.2);
+ const revised=structuredClone(conditions);revised[0].clearances[0].marginsM[0]=.4;
+ const next=await buildRoomConditionConnectorInstallation(input,receipt,revised),b=await buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,next),r=next.conditions[0].structure.rows.find(r=>r.equipmentObjectId==='fan');
+ assert.equal(r.maintenanceStatus,'potential-contact-or-overlap');near(r.maintenanceAxisOverlapM,.2);assert.equal(r.bodyStatus,beam.bodyStatus);assert.equal(next.conditions[0].actualFlowM3S,first.conditions[0].actualFlowM3S);
+ assert.ok(parse(b.tables.structure).every(row=>row.installationInputSHA256===b.association.installationInputSHA256));assert.ok(parse(b.tables.structure).some(row=>row.equipmentObjectId==='fan'&&row.maintenanceStatus==='potential-contact-or-overlap'));
+ await assert.rejects(()=>buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,first),/stale or altered/);
+ const tampered=structuredClone(next);tampered.conditions[0].structure.rows[0].bodyStatus='separated-outer-bound';tampered.conditions[0].structure.rows[0].bodyAxisOverlapM=99;
+ await assert.rejects(()=>buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,tampered),/stale or altered/);
+ const empty=await buildRoomConditionConnectorInstallation(input,receipt,[]),noDetails=await buildRoomConditionConnectorInstallationSchedules(input,receipt,[],empty);assert.equal(noDetails.tables.structure.rowCount,0);assert.equal(noDetails.summary.rowCount,2);assert.equal(noDetails.readyForConstruction,false);
+ console.log(JSON.stringify({floors,flowM3S:next.conditions[0].actualFlowM3S,bodyAxisOverlapM:beam.bodyAxisOverlapM,maintenanceAxisOverlapM:r.maintenanceAxisOverlapM,rows:Object.fromEntries(Object.entries(b.tables).map(([k,v])=>[k,v.rowCount]))}));
 });
