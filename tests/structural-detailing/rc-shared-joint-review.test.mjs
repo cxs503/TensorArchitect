@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawJointReference,inspectSharedJoints} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -99,4 +99,52 @@ test('shared joint refuses changed member, stale world bar position or bad coord
   assert.throws(()=>inspectSharedJoints(frame,new Map([['absent',a]])),/Unknown joint/);
   frame.nodes.push(node('J',[0,0,3]));
   assert.throws(()=>inspect(frame,a,b),/重复/);
+});
+
+function coverageFixture(stories){
+  const frame={members:Array.from({length:stories*3},(_,i)=>({id:'M'+i,objectId:'O'+i}))};
+  const coverage=frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,
+    status:i%3===2?'missing-explicit-cage-assignment':'nominal-cage-reference',
+    fileNames:i%3===2?[]:['members/'+m.id+'/geometry.json','members/'+m.id+'/schedule.csv']}));
+  const files=coverage.flatMap(c=>c.fileNames.map(name=>({name,content:'synthetic identity fixture '+name})));
+  files.push({name:'coverage.json',content:'synthetic non-member file'});
+  const pkg={report:{coverage},files,manifest:{files:files.map(f=>({name:f.name,sha256:'digest-'+f.name}))}};
+  return {frame,pkg};
+}
+function exerciseCoverage(index,check,reject){
+  let accepted=0,rejected=0;
+  for(const stories of [2,5]){
+    const {frame,pkg}=coverageFixture(stories);
+    const found=index(frame,pkg);
+    check(found.length===stories*2,'nominal cage count');
+    check(found.every(row=>row.file.name==='members/'+row.memberId+'/geometry.json'&&row.sha256==='digest-'+row.file.name),'exact geometry binding');
+    check(!found.some(row=>Number(row.memberId.slice(1))%3===2),'explicit missing cages excluded');
+    accepted++;
+    const edits=[
+      x=>x.files.push({...x.files[0]}),
+      x=>x.manifest.files.push({...x.manifest.files[0]}),
+      x=>x.files.pop(),
+      x=>{x.manifest.files[0].name='unknown';},
+      x=>{x.report.coverage[0].fileNames=[];},
+      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[1].fileNames[0]);},
+      x=>{x.report.coverage[1].fileNames[0]=x.report.coverage[0].fileNames[0];},
+      x=>{x.report.coverage[2].fileNames=[x.files[0].name];},
+      x=>{x.report.coverage[0].objectId='unknown';},
+      x=>{x.report.coverage[0].memberId='unknown';},
+      x=>{x.report.coverage.push({...x.report.coverage[0]});},
+      x=>{x.report.coverage[0].fileNames.push('unknown');},
+      x=>{x.report.coverage[0].fileNames.push(x.report.coverage[0].fileNames[0]);}
+    ];
+    for(const edit of edits){
+      const copy=JSON.parse(JSON.stringify(pkg));edit(copy);
+      reject(()=>index(frame,copy));rejected++;
+    }
+  }
+  return {accepted,rejected};
+}
+
+test('joint package mapping rejects ambiguous, duplicate, missing or reassigned file identities',()=>{
+  const result=exerciseCoverage(indexSharedJointPackage,(ok,label)=>assert.ok(ok,label),
+    call=>assert.throws(call,RangeError));
+  assert.deepEqual(result,{accepted:2,rejected:26});
 });
