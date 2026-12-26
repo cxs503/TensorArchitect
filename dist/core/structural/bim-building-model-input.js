@@ -9,7 +9,8 @@ import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 import {runBimBoundFrameFootings} from './bim-bound-frame-footings.js';
 const fail=m=>{throw new RangeError(m)};
 export async function runPreparedBimBuilding(raw){
- checkJSON(raw);plain(raw,['project','expectedProjectSHA256','frame','plates','walls','footings','partialScopeSource'],'building preparation');
+ // Freeze the validated caller input before the first asynchronous digest.
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','expectedProjectSHA256','frame','plates','walls','footings','partialScopeSource'],'building preparation');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(raw.expectedProjectSHA256!==projectSHA256)fail('Stale BIM building preparation');
  const bound={project,expectedProjectSHA256:projectSHA256},objects=listBimObjects(project),lookup=new Map(objects.map(o=>[o.id,o]));
