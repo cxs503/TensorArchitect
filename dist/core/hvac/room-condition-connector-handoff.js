@@ -1,10 +1,12 @@
 /** WP-012: actual six-connector operating point to current room demand. */
-import {checkJSON,plain,id,rows,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,id,rows,hashJSON,csv,finite,text} from '../production-data.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {bindRoomPressureCondition,evaluateRoomPressureService} from './room-condition-pressure-handoff.js';
 import {buildSharedTreeConnectorThermal} from './air-loop-connector-pressure.js';
 import {measureScheduleDuct} from './room-condition-system-schedules.js';
 import {normalizeBuildingProject} from '../building-project.js';
+import {listBimObjects} from '../bim-model.js';
+import {readAdditionalNodalMass} from '../structural/additional-nodal-mass.js';
 import {buildSharedTreeEquipmentClearance} from './equipment-clearance.js';
 import {assessEquipmentStructure} from './equipment-structure-coordination.js';
 const exact=(o,k,l)=>{plain(o,k,l);if(k.some(x=>!Object.hasOwn(o,x)))throw new TypeError(l+' missing fields');};
@@ -132,4 +134,59 @@ export async function buildRoomConditionConnectorInstallationSchedules(raw,recei
   for(const s of c.structure?.rows??[])append('structure',s);
  }
  return {schema:'tensorarchitect.room-condition-connector-installation-schedules/1',association:a,summary:verified.summary,tables:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,{rowCount:v.length-1,csv:serialize(v)}])),engineeringApproved:false,readyForConstruction:false,limitations:['Review candidates only. Empty structure table or missing port/clearance evidence is not approval. Summary retains blocked conditions. Coordinates and dimensions in m; no support, penetration or manufacturer selection.']};
+}
+
+
+/** Candidate operating-equipment inertia handoff, never an inferred gravity load or support approval. */
+export async function buildRoomConditionConnectorMassHandoff(raw,receipt,massInput){
+ checkJSON(raw);checkJSON(receipt);checkJSON(massInput);
+ raw=structuredClone(raw);receipt=structuredClone(receipt);massInput=structuredClone(massInput);
+ exact(massInput,['projectSHA256','sourceRevision','equipment'],'equipment mass input');
+ const y=await verifyRoomConditionConnectorHandoff(raw,receipt),project=normalizeBuildingProject(raw.batchInput.project);
+ const projectSHA256=await hashJSON(project),sourceRevision=project.revision;
+ if(projectSHA256!==y.association.projectSHA256||massInput.projectSHA256!==projectSHA256||massInput.sourceRevision!==sourceRevision)throw new RangeError('stale equipment mass project binding');
+ const elements=new Map(project.bim.elements.map(e=>[e.id,e])),objects=new Map(listBimObjects(project).map(e=>[e.id,e])),scope=new Set();
+ const conditions=y.conditions.map(c=>{
+  if(c.actualFlowM3S===null)return {conditionId:c.conditionId,status:c.status,requestSHA256:c.requestSHA256,equipmentObjectIds:[],reason:c.reason};
+  const r=c.delivery.results,ids=[...new Set([...r.components,...r.equipmentInterfaces.equipment].map(v=>v.objectId))].filter(k=>elements.get(k)?.category==='equipment').sort();
+  for(const k of ids)scope.add(k);
+  return {conditionId:c.conditionId,status:'calculated-duty-only',requestSHA256:c.requestSHA256,equipmentObjectIds:ids,reason:null};
+ });
+ const evidence=new Map();
+ for(const v of rows(massInput.equipment,'equipment mass records',500)){
+  plain(v,['objectId','objectSHA256','massKg','source'],'equipment mass record');const k=id(v.objectId);
+  if(!scope.has(k)||evidence.has(k))throw new RangeError('unknown or duplicate operating equipment mass '+k);evidence.set(k,v);
+ }
+ const ledger=[],entries=[];
+ for(const k of [...scope].sort()){
+  const e=elements.get(k),objectSHA256=await hashJSON(e),v=evidence.get(k),level=project.levels.find(l=>l.id===e.levelId);
+  const base={objectId:k,objectSHA256,levelId:e.levelId,buildingId:level.buildingId,massKg:null,source:null,supportObjectId:null,frameNodeId:null,status:'blocked-missing-mass',reason:'Explicit equipment operating mass and source required'};
+  if(e.phase==='demolished'){ledger.push({...base,status:'blocked-inactive-equipment',reason:'Equipment is demolished'});continue;}
+  if(!v){ledger.push(base);continue;}
+  if(v.objectSHA256!==objectSHA256){ledger.push({...base,status:'blocked-stale-mass',reason:'Mass evidence object version differs'});continue;}
+  let massKg,source;
+  try{massKg=finite(v.massKg,'equipment operating mass kg',1e-9,1e9);source=text(v.source,'equipment mass source',4000);}catch(err){if(!(err instanceof TypeError||err instanceof RangeError))throw err;ledger.push({...base,status:'blocked-mass-evidence',reason:err.message});continue;}
+  const row={...base,massKg,source,status:'blocked-missing-mount',reason:'Current BIM must explicitly author support object and frame node'};
+  const props=e.properties.filter(p=>p.set==='TensorArchitectMassMount');
+  if(!props.length){ledger.push(row);continue;}
+  try{
+   const get=name=>{const p=props.find(v=>v.name===name);if(!p||p.type!=='text'||p.unit)throw new RangeError('Incomplete modeled mass mount '+name);return id(p.value);};
+   row.supportObjectId=get('SupportObjectId');row.frameNodeId=get('FrameNodeId');const support=objects.get(row.supportObjectId);
+   if(!support||support.id===k||support.phase==='demolished'||support.buildingId!==level.buildingId)throw new RangeError('Invalid current modeled support');
+   row.status='candidate-structural-review';row.reason='Explicit model mount; structural incidence, geometry and physical support still require review';
+   entries.push({objectId:k,nodeId:row.frameNodeId,massKg,source});
+  }catch(err){if(!(err instanceof TypeError||err instanceof RangeError))throw err;row.status='blocked-invalid-mount';row.reason=err.message;}
+  ledger.push(row);
+ }
+ const candidateAdditionalNodalMass=entries.length?{sourceModelSHA256:projectSHA256,sourceRevision,entries}:null;
+ if(candidateAdditionalNodalMass)readAdditionalNodalMass(candidateAdditionalNodalMass,projectSHA256,sourceRevision);
+ const coverage={expectedEquipment:scope.size,knownMassEquipment:ledger.filter(v=>v.massKg!==null).length,candidateEquipment:entries.length,knownMassKg:ledger.reduce((s,v)=>s+(v.massKg??0),0),candidateMassKg:entries.reduce((s,v)=>s+v.massKg,0),blockedConditions:conditions.filter(v=>v.status!=='calculated-duty-only').length};
+ const association={...y.association,sourceRevision,massInputSHA256:await hashJSON(massInput)},keys=['objectId','objectSHA256','levelId','buildingId','massKg','source','supportObjectId','frameNodeId','status','reason'];
+ const prefix=['projectSHA256','sourceRevision','connectorHandoffInputSHA256','massInputSHA256'];
+ const table=serialize([[...prefix,...keys],...ledger.map(v=>[...prefix.map(k=>association[k]),...keys.map(k=>v[k])])]);
+ return {schema:'tensorarchitect.room-condition-connector-mass-handoff/1',association,conditions,coverage,rows:ledger,candidateAdditionalNodalMass,table:{rowCount:ledger.length,csv:table},wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only equipment in replayed calculated duty conditions is scoped; blocked conditions and unscoped building equipment are not counted. Candidate mass is a partial explicit inertia input, not whole-building mass, gravity load, physical mounting or manufacturer approval. Structural receiver must independently review modeled support and frame-node incidence.']};
+}
+export async function verifyRoomConditionConnectorMassHandoff(raw,receipt,massInput,massReceipt){
+ checkJSON(massReceipt);massReceipt=structuredClone(massReceipt);const current=await buildRoomConditionConnectorMassHandoff(raw,receipt,massInput);
+ if(await hashJSON(current)!==await hashJSON(massReceipt))throw new RangeError('stale or altered equipment mass receipt');return current;
 }
