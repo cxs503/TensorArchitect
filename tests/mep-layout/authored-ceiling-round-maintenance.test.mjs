@@ -14,7 +14,7 @@ function getFixture(){
  }
  return JSON.parse(fs.readFileSync(fixture,'utf8'));
 }
-async function make(i,gap,extra=false,revision=1,variant=0){
+async function make(i,gap,extra=false,revision=1,variant=0,slope=0){
  const input=getFixture(),p=input.project,e=p.bim.elements.find(e=>e.id==='TERMINAL-'+i);
  input.terminals=input.terminals.filter(t=>t.equipmentId!==e.id);p.revision+=revision;
  const l=p.levels.find(l=>l.id===e.levelId),b=p.buildings.find(b=>b.id===l.buildingId);
@@ -23,6 +23,10 @@ async function make(i,gap,extra=false,revision=1,variant=0){
  const cx=(zone.minLocalM[0]+zone.maxLocalM[0])/2,cy=(zone.minLocalM[1]+zone.maxLocalM[1])/2,pz=z+size+diameter/2+gap;
  p.bim.systems.push({id:'MAINT-PIPE-SYS',name:src,discipline:'plumbing',description:src});
  p.bim.elements.push({...structuredClone(e),id:'MAINT-PIPE',name:src,category:'pipe',systemId:'MAINT-PIPE-SYS',geometry:{kind:'segment',section:'circle',start:[cx-w*.75,cy,pz],end:[cx+w*.75,cy,pz],diameter,wallThickness:.005}});
+ if(slope!==0){
+  const g=p.bim.elements.find(x=>x.id==='MAINT-PIPE').geometry;
+  g.start[0]=cx-w*.25;g.end[0]=cx+w*.25;g.end[2]+=slope;
+ }
  const specs=[{objectId:'MAINT-PIPE',geometrySource:src,insulationM:.02,insulationSource:src}];
  if(extra){const g=p.bim.elements.find(x=>x.id==='DUCT-'+i);specs.push({objectId:g.id,geometrySource:src,insulationM:0,insulationSource:src});}
  input.project=normalizeBuildingProject(p);const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;
@@ -131,5 +135,34 @@ test('mixed maintenance receipt replays trusted current model and rejects rehash
   assert.equal(reopened.receipt.selectedScopeClear,false);
   assert.equal(reopened.report.unreviewed[0].reason,'missing-explicit-obstacle-basis');
   await assert.rejects(receive({trustedInput:missing,files:out.files}));
+ }
+});
+
+test('sloped straight pipes use one-sided capsule clearance proof without inferring collision',async()=>{
+ const asMixed=({pipes,...shared})=>({...shared,obstacles:pipes.map(p=>({objectId:p.objectId,geometrySource:p.geometrySource,wrappingM:p.insulationM,wrappingSource:p.insulationSource}))});
+ for(const i of [0,1]){
+  const slope=.08+.08*i;
+  const trustedInput=asMixed((await make(i,.12,true,1,i,slope)).raw);
+  const saved=JSON.stringify(trustedInput);
+  const issued=await mixed(trustedInput),accepted=await receive({trustedInput,files:issued.files});
+  const circle=accepted.report.checks.find(c=>c.kernel==='circular').evidence,rect=accepted.report.checks.find(c=>c.kernel==='rectangular').evidence;
+  assert.equal(circle.classificationMethod,'capsule-containment-clearance-proof');
+  assert.equal(circle.bareRelation,null);assert.equal(circle.wrappedRelation,null);
+  assert.ok(Math.abs(circle.capsule.marginM-.05)<1e-8);
+  assert.equal(accepted.receipt.selectedScopeClear,true);
+  assert.equal(accepted.receipt.completeAccessVerified,false);
+  assert.equal(accepted.receipt.engineeringApproved,false);
+  assert.equal(JSON.stringify(trustedInput),saved);
+  for(const [revision,gap,margin] of [[2,.07,0],[3,-.02,-.09]]){
+   const current=asMixed((await make(i,gap,true,revision,i,slope)).raw),out=await mixed(current);
+   await assert.rejects(receive({trustedInput:current,files:issued.files}));
+   const reopened=await receive({trustedInput:current,files:out.files});
+   const unknown=reopened.report.unreviewed.find(c=>c.objectId==='MAINT-PIPE');
+   assert.equal(unknown.reason,'nonhorizontal-finite-envelope-unsupported');
+   assert.ok(Math.abs(unknown.capsule.marginM-margin)<1e-8);
+   assert.equal(reopened.report.checks.some(c=>c.objectId==='MAINT-PIPE'),false);
+   assert.equal(reopened.receipt.selectedScopeClear,false);
+   assert.deepEqual(reopened.report.checks.find(c=>c.kernel==='rectangular').evidence,rect);
+  }
  }
 });
