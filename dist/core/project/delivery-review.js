@@ -108,6 +108,7 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
     tasks.push({
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
       prerequisiteEvidence:file.prerequisiteEvidence,
+      ...(file.mixedMaintenanceReceipt ? {mixedMaintenanceReceipt:file.mixedMaintenanceReceipt} : {}),
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
       dependencyIds:[...new Set([...request.dependsOn, ...request.bindings.filter(b => b.source.kind === 'task').map(b => b.source.id)])].sort(),
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
