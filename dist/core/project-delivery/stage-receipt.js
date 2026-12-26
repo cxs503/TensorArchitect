@@ -1,6 +1,7 @@
 /** Read a frozen delivery without executing any received file or changing a project. */
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
 import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames} from '../production-data.js';
+import {MIXED_MAINTENANCE_TOOL,receiveMixedMaintenanceProductionEvidence} from '../project-tasks/mixed-maintenance-production.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {verifyWholeBuildingAttachment} from './whole-building.js';
 import {buildDrawingRegister} from './drawing-register.js';
@@ -105,6 +106,24 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       requireMatch(item.calculationBook === stem + '/calculation-book.html' && files.has(item.calculationBook), '计算书与任务不符：' + id);
       requireMatch(decoder.decode(members.get(item.calculationBook)).includes('<p>输入 SHA-256：' + task.inputSHA256 + '</p>'), '计算书标注的输入不符：' + id);
     }
+    let mixedMaintenanceReceipt=null;
+    if(task.toolId===MIXED_MAINTENANCE_TOOL){
+      const prefix=stem+'/maintenance-review/';
+      const received=[...files.values()].filter(f=>f.name.startsWith(prefix));
+      if(task.result===null){requireMatch(!received.length,'未执行检修任务包含原生校核文件：'+id);}
+      else{
+        const declared=task.result.results.reviewFiles;
+        requireMatch(Array.isArray(declared)&&declared.length===received.length&&received.length<=4,'检修任务文件覆盖不符：'+id);
+        const actual=received.map(f=>({name:f.name.slice(prefix.length),mime:f.mime,content:decoder.decode(members.get(f.name)),sha256:f.sha256}));
+        const byName=new Map(actual.map(f=>[f.name,f]));
+        requireMatch(declared.every(f=>same(f,byName.get(f.name))),'检修任务原生文件与执行记录不符：'+id);
+        const native=await receiveMixedMaintenanceProductionEvidence(task.input,actual);
+        requireMatch(same(native.report,task.result.results.report),'检修任务报告与原生复算不符：'+id);
+        requireMatch(same(native.productionResult,task.result),'检修任务完整生产成果与原生复算不符：'+id);
+        requireMatch(task.status===(native.report.selectedScopeClear?'calculated':'requires-correction'),'检修任务状态与原生复算不符：'+id);
+        mixedMaintenanceReceipt={...native.receipt,receiptSHA256:native.receiptSHA256,inputScope:'frozen-delivery-task',liveWorkspaceVerified:false};
+      }
+    }
     const drawingFiles = [];
     for (const drawing of item.drawings) {
       const sheet = remainingSheets.get(drawing.id);
@@ -116,7 +135,7 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       drawingFiles.push({id:drawing.id, dxf:files.get(sheet.dxf), svg:files.get(sheet.svg)});
     }
     tasks.push({id, toolId:task.toolId, status:task.status, inputSHA256:task.inputSHA256, resultSHA256:task.resultSHA256,
-      calculationBook:item.calculationBook === null ? null : files.get(item.calculationBook), drawings:drawingFiles, prerequisiteEvidence});
+      calculationBook:item.calculationBook === null ? null : files.get(item.calculationBook), drawings:drawingFiles, prerequisiteEvidence,...(mixedMaintenanceReceipt?{mixedMaintenanceReceipt}:{})});
   }
   requireMatch(!remainingSheets.size, '有图纸未对应到实际任务。');
   return tasks;

@@ -1,5 +1,11 @@
 # Ongoing architectural design platform work
 
+## WP-004/005/006/018 #690 — Semantic stage receipt integration (2026-12-27)
+
+Exact main 9418fb260d8e17833f39b5f327b4313e21623427 (#691/#692 merged); run 52003145172 six jobs passed; publish artifact 17933968470 SHA256 4da375e7a4e5d1ec0720cd1c1b882cd20251180cdfa386322207b59ed1301363 outer/inner CRC and all ten checksums verified. Publisher workerDeployed:false. The previously preserved candidate was applied to the exact two unchanged main blobs; reuse the native receiver and the same production result builder. Frozen task evidence is replayed from the frozen input and actual archive native files; check complete result, including cost, status and report. Receipt explicitly records inputScope=frozen-delivery-task, liveWorkspaceVerified=false. No source authorship, current live model, professional or construction approval is inferred.
+
+Native Node 22.16.0 replay against four existing frozen synthetic ZIPs (two geometry sizes and two revisions): four original packages received, eight internally rehashed cost/approval forgeries rejected at full-result comparison. Fresh generation not counted. Added regression to the existing registered advanced integration test; fresh full regression and browser verification pending exact CI. plan:check and plan:render -- --check passed locally; no threshold change, no private data. Next: integrate verified receipt display and current-workspace review/recompute, then multidisciplinary revision and independent CAD/BIM receiving. SCN-003/004/006/011 remain planned.
+
 ## WP-004/005/006/018 #690 — Current-project mixed maintenance production (2026-12-27)
 
 Exact starting main 27b9b2519ea44391ee3a343cc3ef379d8ab13897 after #688. Add current-workspace tool interiors.mixed-maintenance.bim; it regenerates the native review locator from declared finish/route/terminal inputs, binds the current model hash/revision and declared object/space IDs, preserves selected and unreviewed scope, and emits original native review files with checked SHA-256 in the candidate delivery. The existing production workbench JSON editor is used, not a new page or fabricated project. Engineering approval, complete access and construction readiness are not inferred. No private data.
