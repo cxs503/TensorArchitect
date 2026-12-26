@@ -1,6 +1,7 @@
 /** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
  * bar references only. No bar is extended and no splice is inferred. */
 import {csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {checkRcStraightBond} from './rc-straight-bond.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
 
@@ -476,4 +477,52 @@ export async function buildSharedJointReview({frame,pkg}){
     files[j.drawing]=dxf;
   }
   return {summary,files};
+}
+
+/** Follow-on callable for an explicitly reviewed physical straight anchorage.
+ * Stations are mm along the actual bar, from its joint-side point toward farMm.
+ * Section reference force is not presumed to act at the setback bar end.
+ * Caller must retain the request and exact report for replay; no automatic approval. */
+export async function reviewExplicitStraightAnchorage({report,reviewSHA256,request}){
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
+     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+    fail('Stale straight anchorage joint report');
+  if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
+     request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
+     !source(request.demandSource)||!source(request.geometrySource)||!source(request.limits?.source)||
+     !Number.isFinite(request.demandSignedN))
+    fail('Explicit current physical-station demand, geometry and reviewed limits required');
+  const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
+  if(!keys.every(k=>source(request[k]))||!['caseModelSHA256','bindingSHA256','actionSHA256'].every(k=>digest(request[k])))
+    fail('Missing anchorage demand identity');
+  const matches=report.barStressReferences.filter(row=>keys.every(k=>row[k]===request[k]));
+  if(matches.length!==1||matches[0].status!=='nominal-bar-stress-reference'||
+     !Number.isFinite(matches[0].exactAxialForceN))
+    fail('Missing or non-admissible current bar stress reference');
+  const reference=matches[0];
+  const joints=report.joints.filter(j=>j.nodeId===request.nodeId);
+  const ends=joints.length===1?joints[0].ends.filter(e=>['memberId','objectId','end'].every(k=>e[k]===request[k])):[];
+  const bars=ends.length===1?(ends[0].bars??[]).filter(b=>b.barId===request.barId):[];
+  if(bars.length!==1)fail('Missing or ambiguous physical anchorage bar');
+  const bar=bars[0],direction=ends[0].direction;
+  if(!xyz(bar.pointMm)||!xyz(bar.farMm)||!xyz(direction)||Math.abs(norm(direction)-1)>directionTol||
+     !Number.isFinite(bar.diameterMm)||bar.diameterMm<=0||bar.diameterMm!==reference.diameterMm)
+    fail('Invalid physical anchorage geometry');
+  const span=sub(bar.farMm,bar.pointMm),length=dot(span,direction);
+  if(length<=0||!near(span,scale(direction,length)))fail('Nonstraight physical anchorage bar');
+  const input={mode:'anchorage',forceKN:Math.abs(request.demandSignedN)/1000,
+    bar:{id:bar.barId,rangeMm:[0,length],diameterMm:bar.diameterMm,axisMm:[0,0],source:request.geometrySource},
+    loadedStationMm:request.loadedStationMm,direction:request.direction,concreteRangeMm:request.concreteRangeMm,
+    limits:request.limits,basis:request.demandSource};
+  const screen=checkRcStraightBond(input);
+  return {format:'tensorarchitect-explicit-straight-anchorage-screen',schemaVersion:1,
+    reviewSHA256,sourceRevision:report.sourceRevision,combinationResultSHA256:report.combinationResultSHA256,
+    identity:Object.fromEntries(keys.map(k=>[k,request[k]])),requestSHA256:await hashJSON(request),
+    geometry:{pointMm:bar.pointMm,farMm:bar.farMm,lengthMm:length,stationOrigin:'joint-side-bar-point',
+      loadedPointMm:bar.pointMm.map((x,i)=>x+request.loadedStationMm*direction[i])},
+    input,sectionReferenceSignedN:reference.exactAxialForceN,physicalStationDemandSignedN:request.demandSignedN,
+    demandTransferInferred:false,screen,...noRelease};
 }
