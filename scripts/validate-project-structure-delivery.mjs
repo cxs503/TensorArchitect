@@ -235,6 +235,10 @@ try{
   // the deployed assets and exercise the actual JSON upload and ZIP download.
   execFileSync(process.execPath,['--test','--test-name-pattern=independent four-level axial series',
     'tests/structural/wall-plate-frame.test.mjs'],{cwd:root,env:{...process.env,TA_PUBLIC_BUILDING_REVIEW:downloadDirectory}});
+  const {reviewedCagePacket}=await import('../tests/project-delivery/rc-delivery-fixture.mjs');
+  const loadFixture=name=>JSON.parse(fs.readFileSync(path.join(downloadDirectory,name+'.json'),'utf8'));
+  const input=await reviewedCagePacket(loadFixture('project'),loadFixture('packet'));
+  fs.writeFileSync(path.join(downloadDirectory,'rc-packet.json'),JSON.stringify(input),{flag:'wx'});
   const multi=await page.evaluate(async model=>{
     const {openBuildingLibrary}=await import('/core/building-library.js');
     const {openPlatformProjectLibrary}=await import('/core/platform-project.js');
@@ -257,9 +261,11 @@ try{
   await page.locator('#production-whole-check').click();
   await page.waitForSelector('#production-whole-gaps:enabled');
   assert.match(await whole.textContent(),/待补结构条件/);
-  await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'packet.json'));
+  await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'rc-packet.json'));
   await page.locator('#production-whole-check').click();
-  await page.waitForSelector('#production-whole-gaps:enabled');
+  await page.waitForFunction(()=>!document.querySelector('#production-whole-gaps').disabled||
+    document.querySelector('#production-whole-status').textContent.startsWith('未附入交付包'));
+  assert.ok(await page.locator('#production-whole-gaps').isEnabled(),await page.locator('#production-whole-status').textContent());
   assert.match(await whole.textContent(),/整栋静力候选/);
   assert.match(await whole.textContent(),/已映射 41 \/ 41/);
   await run();
@@ -276,6 +282,19 @@ try{
   assert.equal(received.wholeBuilding.recomputed,true);
   assert.equal(received.wholeBuilding.caseCount,2);
   assert.equal(received.wholeBuilding.gapCount,0);
+  assert.deepEqual(received.wholeBuilding.memberReview,{endRows:128,controlRows:768,rcStations:128,
+    cageReferences:32,referenceDXF:64,quantityRelease:false});
+  assert.match(await whole.textContent(),/64 张截面与立面参考 DXF/);
+  const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
+  const nodeReceipt=await receiveStageDelivery(new Uint8Array(fs.readFileSync(archive)),{expectedSHA256:issuedSHA256});
+  assert.deepEqual(nodeReceipt.wholeBuilding,received.wholeBuilding);
+  check('Chromium export reopens in Node with all 64 CAD references and simultaneous end forces',
+    {memberReview:nodeReceipt.wholeBuilding.memberReview,reportSHA256:nodeReceipt.wholeBuilding.reportSHA256});
+  const save=process.env.TA_PUBLIC_CAGE_CAPTURE;
+  if(save){
+    fs.copyFileSync(archive,path.join(save,'four-storey.zip'),fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(save,'four-storey-receipt.json'),JSON.stringify(received,null,2)+'\n',{flag:'wx'});
+  }
   assert.equal(received.drawingRegister.deliverableCount,33);
   assert.equal(received.drawingRegister.sourceIFCCount,1);
   assert.equal(received.readyForConstruction,false);

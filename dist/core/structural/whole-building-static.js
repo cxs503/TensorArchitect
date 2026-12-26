@@ -4,6 +4,7 @@
  */
 import {PRODUCTION_FORMAT,normalizeDesignProduction} from '../design-production.js';
 import {checkJSON,hashJSON,canonicalJSON,csv} from '../production-data.js';
+import {buildWholeMemberFiles} from './whole-building-members.js';
 import {buildBuildingReview} from './building-review.js';
 
 const close=(x,y)=>Math.abs(x-y)<=1e-8; // m, compare reviewed coordinates only
@@ -167,17 +168,30 @@ function schedules(report){
 /** The structural packet is bound to project content and topology. Rebuild its
  * review on a fresh project-only workspace so unrelated task edits do not
  * change the calculation bytes. The caller separately binds the delivery. */
-export async function runWholeBuildingStatic(workspace,packet={}){
+export async function runWholeBuildingStatic(workspace,packet={}, {legacyV1=false}={}){
   const input=structuredClone(checkJSON(workspace));
   packet=structuredClone(checkJSON(packet));
   const project=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input).project:input;
   if(!project)throw new RangeError('Current BIM required');
-  const review=await buildBuildingReview(project,packet);
-  const report=JSON.parse(json(checkJSON(staticReport(review,packet))));
+  if(!packet||typeof packet!=='object'||Array.isArray(packet))throw new TypeError('Building packet required');
+  const {cageReview,...analysis}=packet;
+  if(cageReview!==undefined&&(legacyV1||!analysis.rcReview?.hoopReview))
+    throw new RangeError('Cage reference requires a current reviewed hoop result and v2 attachment');
+  const review=await buildBuildingReview(project,analysis);
+  const body=staticReport(review,analysis);
+  const details=review.coupled&&!legacyV1?await buildWholeMemberFiles(project,packet,review):null;
+  if(details){
+    body.schemaVersion=2;
+    body.memberReview=details.summary;
+    // The analytical review binds its own inputs. The outer report additionally
+    // covers the separate explicit assignment of longitudinal bars.
+    body.packetSHA256=await hashJSON(packet);
+  }
+  const report=JSON.parse(json(checkJSON(body)));
   // The existing cross-level wall witness encodes frame and fragment keys in
   // their original insertion order. Preserve it when replaying the input. The
   // semantic hash is canonical, the delivery manifest also binds the bytes.
   const files={'whole-static.json':json(report),'review.json':json(review),
-    'packet.json':JSON.stringify(packet)+'\n',...schedules(report)};
+    'packet.json':JSON.stringify(packet)+'\n',...schedules(report),...details?.files};
   return {report,reportSHA256:await hashJSON(report),files};
 }

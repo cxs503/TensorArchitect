@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './wall-plate-frame-modal.test.mjs';
-import {checkFourFloorDelivery} from '../project-delivery/whole-building.test.mjs';
+import './whole-building-capacity.test.mjs';
+import {checkFourFloorDelivery,checkCageDelivery} from '../project-delivery/whole-building.test.mjs';
 import './wall-opening-membrane.test.mjs';
 import {assembleRectangularWallMembrane} from '../../dist/core/structural/rectangular-wall-membrane.js';
 import {solveWallPlateFrameCoupling} from '../../dist/core/structural/plate-frame-coupling.js';
@@ -2728,4 +2729,9 @@ test('whole-building packet round-trips order-sensitive cross-level source witne
   const reopened=await runWholeBuildingStatic(project,JSON.parse(first.files['packet.json']));
   assert.equal(reopened.reportSHA256,first.reportSHA256);
   assert.equal(reopened.files['review.json'],first.files['review.json']);
+});
+
+test('whole-building RC attachments bind simultaneous actions, explicit cages and actual DXF bytes',async()=>{
+  const fixture=await fourLevelBuilding();
+  await checkCageDelivery(fixture.workspace.project,coupledBuildingPacket(fixture));
 });

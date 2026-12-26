@@ -31,6 +31,11 @@ function render(doc, report) {
     register.coordinationDrawingCount+' 张协调底图，'+register.sourceIFCCount+' 份来源 IFC。'));
   if (structure) fragment.append(el('p','整栋结构复算一致 · '+structure.caseCount+' 个组合，'+structure.gapCount+
     ' 项待核。'+(structure.caseCount?'本次仅核对所附分析范围。':'仅核对清单，未执行静力求解。')));
+  const members=structure?.memberReview;
+  if (members) fragment.append(el('p','重建 '+members.endRows+' 组构件端力及 '+members.controlRows+' 条分量极值。'+
+    (members.rcStations===null?'未附试配截面。':'复算 '+members.rcStations+' 个端截面工况。')+
+    (members.referenceDXF===null?'未附钢筋笼参考图。':'已核对 '+members.cageReferences+' 个构件、'+members.referenceDXF+
+      ' 张配筋参考 DXF，不计入施工图或核准工程量。')));
   if (difference) {
     const changes = el('section',undefined,'review-changes');
     const model = !previous.modelIncluded && !current.modelIncluded ? '两包均无来源模型' :

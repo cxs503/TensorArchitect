@@ -19,6 +19,39 @@ function table(head, rows) {
     '</tbody></table></div>';
 }
 
+function memberSummary(m) {
+  if(!m)return '';
+  const {rc,hoops,cages}=m;
+  return '<h4>梁柱端力与配筋复核</h4><p>'+m.members+' 根杆件 · '+m.endRows+' 组同工况端力 · '+
+    m.controlRows+' 条分量极值。每条极值保留全部并列控制组合，截面复核采用同一组合的完整内力。</p>'+
+    (rc?'<p>显式试配 '+rc.members+' / '+m.members+' 根。'+rc.stations+' 个端截面工况中，'+rc.unproven+' 个未证明平衡。</p>':
+      '<p>未提供试配截面，未计算配筋。</p>')+
+    (hoops?'<p>箍筋候选覆盖 '+hoops.members+' / '+m.members+' 根，共 '+hoops.rings+' 道理想箍圈。</p>':'')+
+    (cages?'<p>已复核 '+cages.received+' / '+m.members+' 个钢筋笼参考模型，'+cages.referenceDXF+
+      ' 张截面与立面参考 DXF。'+cages.bars+' 根直筋、'+cages.rings+' 道箍圈。'+
+      (cages.received?'已出参考图的构件名义合计 '+num(cages.nominalMassKg)+' kg。':'')+
+      '未出图的构件用量未知。未核节点、锚固、下料及施工签审。</p>':'');
+}
+
+function memberBook(m) {
+  if(!m)return '';
+  const link=(name,label)=>'<a href="'+e(name)+'">'+e(label)+'</a>';
+  const links=[link('member-end-actions.csv','同组合局部端力及轴向基底'),link('member-controls.csv','分量极值与控制组合')];
+  if(m.rc)links.push(link('rc-actions.csv','截面平衡记录'),link('rc-coverage.csv','试配范围'));
+  if(m.hoops)links.push(link('hoop-candidates.csv','箍筋站位'),link('hoop-coverage.csv','箍筋覆盖范围'));
+  if(m.cages)links.push(link('cages/coverage.csv','钢筋笼构件清单'),link('cages/manifest.json','参考图文件摘要'));
+  const data='<h3>梁柱计算明细</h3><p>原始局部端力沿构件 I 至 J 方向，力用 N、力矩用 N·m。'+
+    '截面表另按截面受力约定换算。分量极值不得拼成新工况。离散截面平衡不代表承载力满足要求。</p><p>'+
+    links.join(' · ')+'</p>';
+  if(!m.cages)return data;
+  const labels={'section.dxf':'截面 DXF','elevation.dxf':'立面 DXF','schedule.csv':'钢筋表',
+    'geometry.json':'局部及空间几何','calculation.json':'计算依据'};
+  return data+'<h3>逐构件配筋参考图</h3><p>毫米制 1∶1。仅含等面积换算的试配直筋和理想闭合箍圈，不计入全专业施工图数量。</p><ul>'+
+    m.cages.coverage.map(row=>'<li>'+e(row.objectId)+' · '+e(row.memberId)+'　'+
+      (row.fileNames.length?row.fileNames.map(path=>link('cages/'+path,labels[path.split('/').at(-1)])).join(' · '):
+        '未出图 · '+e(row.status)+(row.reason?' · '+e(row.reason):''))+'</li>').join('')+'</ul>';
+}
+
 export function wholeBuildingHTML(report) {
   const cases = report.cases;
   return '<h3>整栋结构 · ' + e(labels[report.status]) + '</h3>' +
@@ -32,6 +65,7 @@ export function wholeBuildingHTML(report) {
       cases.map(row => [row.id,num(row.appliedZN),num(row.reactionZN),num(row.relativeVerticalError),
         num(Number.isFinite(row.peakFrameTranslationM) ? row.peakFrameTranslationM * 1000 : null)])) :
       '<p>本次没有可复算的静力结果。支座、连接、截面、材料和荷载均须有来源。</p>') +
+    memberSummary(report.memberReview) +
     (report.gaps.length ? '<details open><summary>待核事项（前 20 条）</summary>' +
       table(['楼层','对象','原因'],report.gaps.slice(0,20).map(row => [row.levelId || '—',row.objectId || '—',row.message || row.code])) + '</details>' : '');
 }
@@ -57,6 +91,7 @@ function calculationBook(projectName,report) {
       table(['楼层','构件','下端','上端','Δx mm','Δy mm','缩短 mm','水平位移比'],c.columnResponses.map(r =>
         [r.levelId,r.objectId,r.lowerNodeId,r.upperNodeId,num(1000*r.dxM),num(1000*r.dyM),num(1000*r.shorteningM),num(r.horizontalDriftRatio)])) +
       '</details>').join('') +
+    memberBook(report.memberReview) +
     '<h3>模型与工况依据</h3><p>竖向外力与反力按全局 Z 轴带符号计入。计算组合和楼层截面数据来自同一版分析模型。'+
     '静力平衡不能代替抗震、承载力、配筋、构造和地基专项审查。</p>' +
     '<ul>'+report.limitations.map(v=>'<li>'+e(v)+'</li>').join('')+'</ul>' +
@@ -66,24 +101,30 @@ function calculationBook(projectName,report) {
 }
 
 export async function buildWholeBuildingAttachment(workspace, baseline, packet, expectedReportSHA256) {
+  return rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,false);
+}
+
+async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,legacyV1) {
   if (!baseline?.model?.included || !workspace.project) throw new Error('整栋结构复算需要已冻结的当前项目 BIM。');
   const {runWholeBuildingStatic} = await import('../structural/whole-building-static.js');
-  const {report,reportSHA256,files} = await runWholeBuildingStatic(workspace,packet);
+  const {report,reportSHA256,files} = await runWholeBuildingStatic(workspace,packet,{legacyV1});
   if (report.projectSHA256 !== await hashJSON(workspace.project) ||
       report.sourceRevision !== baseline.model.modelRevision ||
       (expectedReportSHA256 !== undefined && reportSHA256 !== expectedReportSHA256))
     throw new Error('整栋结构结果与本次冻结模型或预览不一致，请重新核对条件。');
   const attachments = Object.keys(files).map(name => {
-    if (!Object.hasOwn(titles,name)) throw new Error('结构输出类型未登记');
+    const memberFile=/^(?:member-end-actions|member-controls|rc-actions|rc-coverage|hoop-candidates|hoop-coverage)\.csv$/.test(name);
+    const cageFile=/^cages\/(?:(?:coverage\.(?:csv|json)|manifest\.json|actions\.csv|nominal-hoops\.csv)|members\/member-\d{4}\/(?:(?:section|elevation)\.dxf|(?:geometry|calculation)\.json|schedule\.csv))$/.test(name);
+    if (!Object.hasOwn(titles,name) && !memberFile && !cageFile) throw new Error('结构输出类型未登记');
     if (typeof files[name] !== 'string') throw new Error('缺少结构复核原件 ' + name);
-    return {name:root+name,content:files[name],mime:name.endsWith('.csv')?'text/csv':'application/json'};
+    return {name:root+name,content:files[name],mime:name.endsWith('.dxf')?'application/dxf':name.endsWith('.csv')?'text/csv':'application/json'};
   });
   attachments.push({name:root+'calculation-book.html',content:calculationBook(baseline.project.name,report),mime:'text/html'});
   const {status,sourceRevision,cases,floors,gaps,coverage} = report;
-  const entry = {schemaVersion:1,projectId:baseline.project.id,documentId:baseline.model.documentId,
+  const entry = {schemaVersion:report.schemaVersion,projectId:baseline.project.id,documentId:baseline.model.documentId,
     modelSHA256:baseline.model.sha256,workspaceSHA256:baseline.production.workspaceSHA256,
     reportSHA256,packetSHA256:report.packetSHA256,reviewSHA256:report.reviewSHA256,
-    summary:{status,sourceRevision,coverage,floors,gaps,
+    summary:{status,sourceRevision,coverage,floors,gaps,...(report.memberReview?{memberReview:report.memberReview}:{}),
       cases:cases.map(({id,appliedZN,reactionZN,relativeVerticalError,peakFrameTranslationM})=>
         ({id,appliedZN,reactionZN,relativeVerticalError,peakFrameTranslationM}))},
     engineeringApproved:false,wholeBuildingVerified:false,readyForConstruction:false};
@@ -94,8 +135,8 @@ export async function verifyWholeBuildingAttachment({workspace,baseline,manifest
   const present = [...files.keys()].filter(name=>name.startsWith(root));
   if (!present.length && !Object.hasOwn(index,'wholeBuilding') && !Object.hasOwn(manifest,'wholeBuilding')) return null;
   const marker=manifest.wholeBuilding;
-  if (marker?.schemaVersion !== 1 || !marker.reportSHA256 || !index.wholeBuilding) throw new Error('整栋结构目录或结果标识缺失。');
-  const {entry,attachments}=await buildWholeBuildingAttachment(workspace,baseline,read(root+'packet.json'),marker.reportSHA256);
+  if (![1,2].includes(marker?.schemaVersion) || !marker.reportSHA256 || index.wholeBuilding?.schemaVersion!==marker.schemaVersion) throw new Error('整栋结构目录或结果标识缺失。');
+  const {entry,attachments}=await rebuildAttachment(workspace,baseline,read(root+'packet.json'),marker.reportSHA256,marker.schemaVersion===1);
   if (await hashJSON(entry)!==await hashJSON(index.wholeBuilding) || present.length!==attachments.length)
     throw new Error('整栋结构复算与交付目录不一致。');
   for (const f of attachments) {
@@ -103,7 +144,10 @@ export async function verifyWholeBuildingAttachment({workspace,baseline,manifest
     if (actual?.mime!==f.mime || actual.sha256!==await sha256(utf8.encode(f.content)))
       throw new Error('整栋结构复算文件不一致 · '+f.name);
   }
-  return {status:entry.summary.status,reportSHA256:entry.reportSHA256,packetSHA256:entry.packetSHA256,
+  const m=entry.summary.memberReview;
+  return {...(m?{memberReview:{endRows:m.endRows,controlRows:m.controlRows,rcStations:m.rc?.stations??null,
+    cageReferences:m.cages?.received??null,referenceDXF:m.cages?.referenceDXF??null,quantityRelease:false}}:{}),
+    status:entry.summary.status,reportSHA256:entry.reportSHA256,packetSHA256:entry.packetSHA256,
     caseCount:entry.summary.cases.length,gapCount:entry.summary.gaps.length,recomputed:true,
     wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }

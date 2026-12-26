@@ -5,16 +5,21 @@ import {createProductionController,createProductionProjectStore,attachProduction
 import {openBuildingLibrary} from '../../dist/core/building-library.js';
 import {openPlatformProjectLibrary} from '../../dist/core/platform-project.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
-import {createDesignArchive,readBCFArchive} from '../../dist/core/bim-exchange.js';
+import {readStageDeliveryMembers} from '../../dist/core/project-intake-archive.js';
+import {reviewedCagePacket} from './rc-delivery-fixture.mjs';
+import {createDesignArchive} from '../../dist/core/bim-exchange.js';
 import {sha256,utf8} from '../../dist/core/production-data.js';
 import {runWholeBuildingStatic} from '../../dist/core/structural/whole-building-static.js';
 
 // Rebuild both file inventories. A corrupt schedule must still fail semantic replay.
-async function replaceSchedule(bytes) {
-  const members=await readBCFArchive(bytes);
+async function replaceSchedule(bytes,path='whole-building/balance.csv') {
+  const members=await readStageDeliveryMembers(bytes);
   const read=name=>JSON.parse(new TextDecoder().decode(members.get(name)));
-  const path='whole-building/balance.csv', index=read('delivery-index.json'), manifest=read('manifest.json');
-  members.set(path,utf8.encode('wrong-reaction\n'));
+  const index=read('delivery-index.json'), manifest=read('manifest.json');
+  const before=new TextDecoder().decode(members.get(path));
+  const changed=path.endsWith('.dxf')?before.replace('BINDING SHA256','ALTERED SHA256'):'wrong-reaction\n';
+  assert.notEqual(changed,before);
+  members.set(path,utf8.encode(changed));
   async function update(rows,name) {
     const row=rows.find(f=>f.name===name);
     row.bytes=members.get(name).length;
@@ -69,6 +74,14 @@ export async function checkFourFloorDelivery(project,packet) {
     assert.match(text('delivery-index.html'),/whole-building\/calculation-book\.html/);
     assert.match(text('whole-building/calculation-book.html'),/楼层截面传力/);
     assert.match(text('whole-building/balance.csv'),/-16000/);
+    assert.equal(wholeBuilding.schemaVersion,2);
+    assert.equal(wholeBuilding.summary.memberReview.members,32);
+    assert.equal(receipt.wholeBuilding.memberReview.endRows,128);
+    assert.equal(receipt.wholeBuilding.memberReview.controlRows,768);
+    assert.equal(receipt.wholeBuilding.memberReview.rcStations,null);
+    assert.equal(text('whole-building/member-end-actions.csv').trim().split('\r\n').length,129);
+    assert.equal(text('whole-building/member-controls.csv').trim().split('\r\n').length,769);
+    await assert.rejects(receiveStageDelivery(await replaceSchedule(result.bytes,'whole-building/member-end-actions.csv')),/复算文件不一致/);
     await assert.rejects(receiveStageDelivery(await replaceSchedule(result.bytes)),/复算文件不一致/);
     await assert.rejects(createProductionDelivery(controller.state().workspace,options),/项目基线/);
     await assert.rejects(createProductionDelivery(controller.state().workspace,{...options,projectBaseline:result.projectBaseline,
@@ -77,4 +90,47 @@ export async function checkFourFloorDelivery(project,packet) {
     building.close();
     platform.close();
   }
+}
+
+export async function checkCageDelivery(project,packet) {
+  const input=await reviewedCagePacket(project,packet,2);
+  const indexedDB=new IDBFactory(),building=await openBuildingLibrary({indexedDB}),platform=await openPlatformProjectLibrary({indexedDB});
+  try{
+    const model=await building.create(project);
+    const record=await platform.ensureProjectForAlias({kind:'building',id:model.id,scope:'local'},{name:'RC references'});
+    const workspace=attachProductionProjectModel(createDesignProduction({name:record.name}),model,{projectId:record.id});
+    workspace.tasks=[createProductionTask('architecture.schedules',{taskId:'arch',project:model.project,example:true})];
+    const controller=createProductionController();
+    controller.load(workspace);
+    await controller.run();
+    const store=createProductionProjectStore(platform,record.id);
+    await store.load();
+    const readCurrent=async()=>({platformProject:await platform.get(record.id),selectedBuildingId:model.id,
+      buildingRecord:await building.get(model.id),productionRecord:await platform.getWorkspace(record.id,'production')});
+    const result=await exportCurrentProjectProduction(controller,{saveCurrent:()=>store.save(controller.session()),readCurrent,
+      options:{wholeBuildingPacket:input}});
+    const {wholeBuilding,drawingRegister}=result.deliveryIndex;
+    const {rc,hoops,cages}=wholeBuilding.summary.memberReview;
+    assert.equal(rc.stations,128);
+    assert.equal(rc.unproven,0);
+    assert.equal(hoops.rings,432);
+    assert.equal(cages.received,2);
+    assert.equal(cages.unreceived,30);
+    assert.equal(cages.referenceDXF,4);
+    assert.equal(cages.bars,8);
+    assert.equal(cages.coverage.filter(v=>v.nominalMassKg===null).length,30);
+    assert.equal(result.sheets.length,drawingRegister.summary.taskDrawingCount);
+    const receipt=await receiveStageDelivery(result.bytes,{expectedSHA256:result.zipSHA256});
+    assert.equal(receipt.wholeBuilding.memberReview.referenceDXF,4);
+    assert.equal(receipt.wholeBuilding.memberReview.quantityRelease,false);
+    const dxf='whole-building/cages/members/member-0001/section.dxf';
+    assert.ok(result.files.some(f=>f.name===dxf&&f.mime==='application/dxf'));
+    assert.match(result.files.find(f=>f.name==='whole-building/calculation-book.html').content,/member-0001\/section\.dxf/);
+    await assert.rejects(receiveStageDelivery(await replaceSchedule(result.bytes,dxf)),/复算文件不一致/);
+    const bad=structuredClone(input);
+    bad.cageReview.expectedReceiptSHA256='0'.repeat(64);
+    await assert.rejects(runWholeBuildingStatic(project,bad),/Stale reviewed hoop receipt/);
+    await assert.rejects(runWholeBuildingStatic(project,{...packet,cageReview:input.cageReview}),/requires a current reviewed hoop/);
+    await assert.rejects(runWholeBuildingStatic(project,input,{legacyV1:true}),/requires a current reviewed hoop/);
+  }finally{building.close();platform.close();}
 }

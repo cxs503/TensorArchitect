@@ -2,7 +2,7 @@
  * and rigid rectangular footing plan/reference-plane receipts. No soil inference. */
 import {normalizeBuildingProject} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
-import {buildStructuralModelFromBim} from '../structural-design.js';
+import {buildCoupledStaticModelFromBim} from '../structural-design.js';
 import {checkJSON,plain,rows,id,text,unique,hashJSON,csv} from '../production-data.js';
 import {runBimBoundMultiSurfacePlates} from './bim-multi-surface-plates.js';
 const fail=m=>{throw new RangeError(m);},EPS=1e-8;
@@ -13,7 +13,7 @@ export async function runBimBoundFrameFootings(raw){
  if(p.expectedSourceModelSHA256!==projectSHA256||p.expectedSourceRevision!==project.revision||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const f=p.model.frame,objects=listBimObjects(project),lookup=new Map(objects.map(o=>[o.id,o]));
  // Reuse the existing axis validator. Do not substitute its normalized model for the actual supplied solve.
- const frame=await buildStructuralModelFromBim({project,modelId:f.id,name:f.name??f.id,basis:f.basis,toleranceM:EPS,nodes:f.nodes,memberAssignments:f.members,materials:f.materials,sections:f.sections,loadCases:f.loadCases,combinations:f.combinations??[],assumptions:f.assumptions??[]});
+ const frame=await buildCoupledStaticModelFromBim({project,modelId:f.id,name:f.name??f.id,basis:f.basis,toleranceM:EPS,nodes:f.nodes,memberAssignments:f.members,materials:f.materials,sections:f.sections,loadCases:f.loadCases,combinations:f.combinations??[],assumptions:f.assumptions??[]});
  if(!frame.results.model||frame.results.project.sha256!==projectSHA256)fail('Frame axes or explicit topology not verified');
  const memberBindings=[];
  for(const m of frame.results.mapping){const o=lookup.get(m.objectId);if(o.source!=='bim'||o.phase==='demolished')fail('Explicit live BIM frame member required');
