@@ -11,7 +11,7 @@ import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
 import {selectRcMultiSurfaceHoops,rcMultiSurfaceHoopCSV} from '../structural-detailing/rc-multi-surface-hoop-candidate.js';
 
-import {COUPLED_STATIC_NODE_LIMIT} from '../structural-frame3d.js';
+import {coupledStaticNodeLimit} from '../structural-frame3d.js';
 const fail=m=>{throw new RangeError(m);};
 // Validate the caller's JSON before cloning; capture all inputs synchronously
 // so an edit during an await cannot change the model or its provenance.
@@ -37,7 +37,10 @@ export function checkReviewedCoupledTopology(audit,request){
     !digest(audit.projectSHA256)||!Number.isSafeInteger(audit.sourceRevision))fail('Unresolved or invalid floor topology');
  if(request.format!=='tensorarchitect-multi-surface-load-combinations'||request.schemaVersion!==1)fail('Invalid coupled combination request');
  const nodes=index(audit.nodes,'reviewed node'),members=index(audit.members,'reviewed member'),cases=index(request.cases,'primitive case');
- if(nodes.size>COUPLED_STATIC_NODE_LIMIT)fail('Existing coupled frame node capacity exceeded');
+ const staticSolver=request.cases[0].request?.model?.staticSolver;
+ if(nodes.size>coupledStaticNodeLimit(staticSolver))fail('Existing coupled frame node capacity exceeded');
+ for(const c of cases.values())if(c.request?.model?.staticSolver!==staticSolver)
+   fail('All primitive cases must use the same static solver');
  for(const n of nodes.values())if(!point(n.position)||!Array.isArray(n.restraints)||n.restraints.length!==6||
     !n.restraints.every(v=>typeof v==='boolean')||!source(n.supportSource)||!source(n.connectionSource))fail('Explicit reviewed support and connection required at '+n.id);
  const objects=new Set();
@@ -135,9 +138,9 @@ export async function runReviewedFloorCoupled(workspace,review,request,geometryS
  */
 export async function buildReviewedCoupledRequest(audit,conditions){
  audit=snapshot(audit);conditions=snapshot(conditions);
- plain(conditions,['expectedAuditSHA256','frame','memberProperties','zeroPrescribedSource','cases','combinations'],'coupled engineering conditions');
+ plain(conditions,['expectedAuditSHA256','frame','memberProperties','zeroPrescribedSource','cases','combinations','staticSolver'],'coupled engineering conditions');
  if(conditions.expectedAuditSHA256!==await hashJSON(audit))fail('Stale engineering conditions: audit digest mismatch');
- const mapping=mapReviewedCoupledFrameTopology(audit,conditions.memberProperties,conditions.zeroPrescribedSource);
+ const mapping=mapReviewedCoupledFrameTopology(audit,conditions.memberProperties,conditions.zeroPrescribedSource,conditions.staticSolver);
  plain(conditions.frame,['id','name','units','basis','materials','sections'],'explicit frame conditions');
  const materials=index(conditions.frame.materials,'material'),sections=index(conditions.frame.sections,'section');
  for(const m of mapping.members)if(!materials.has(m.materialId)||!sections.has(m.sectionId))fail('Unknown material or section for '+m.objectId);
@@ -151,6 +154,7 @@ export async function buildReviewedCoupledRequest(audit,conditions){
   for(const k of ['plates','walls','footings'])if(!Array.isArray(c[k]))fail('Explicit '+k+' required');
   const frame={...structuredClone(conditions.frame),sourceRevision:audit.sourceRevision,sourceModelHash:audit.projectSHA256,nodes:structuredClone(mapping.nodes),members:structuredClone(mapping.members),loadCases:[structuredClone(c.loadCase)],combinations:[],assumptions:['Explicit zero prescribed displacement basis: '+mapping.zeroPrescribedSource]};
   const model={frame,plates:structuredClone(c.plates),walls:structuredClone(c.walls),footings:structuredClone(c.footings)};
+  if(conditions.staticSolver!==undefined)model.staticSolver=conditions.staticSolver;
   request.cases.push({id:c.id,source:c.source,request:{format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceModelSHA256:audit.projectSHA256,expectedSourceRevision:audit.sourceRevision,expectedModelSHA256:await hashJSON(model)}});
  }
  checkReviewedCoupledTopology(audit,request);

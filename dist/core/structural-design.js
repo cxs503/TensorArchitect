@@ -112,8 +112,8 @@ export async function buildStructuralModelFromBim(input){
 }
 // Used only for the same axis, topology and material checks before a coupled
 // static solve. It does not change the external analysis exchange contract.
-export async function buildCoupledStaticModelFromBim(input){
-  return buildBoundFrameModel(input,normalizeCoupledStaticFrame);
+export async function buildCoupledStaticModelFromBim(input,method){
+  return buildBoundFrameModel(input,model=>normalizeCoupledStaticFrame(model,method));
 }
 async function buildBoundFrameModel(input,normalize){
   preflight(input);object(input,'input',['project','modelId','name','basis','toleranceM','nodes','memberAssignments','materials','sections','loadCases','combinations','assumptions']);

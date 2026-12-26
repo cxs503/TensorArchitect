@@ -168,7 +168,7 @@ function schedules(report){
 /** The structural packet is bound to project content and topology. Rebuild its
  * review on a fresh project-only workspace so unrelated task edits do not
  * change the calculation bytes. The caller separately binds the delivery. */
-export async function runWholeBuildingStatic(workspace,packet={}, {legacyV1=false}={}){
+export async function runWholeBuildingStatic(workspace,packet={}, {legacyV1=false,legacyV2=false}={}){
   const input=structuredClone(checkJSON(workspace));
   packet=structuredClone(checkJSON(packet));
   const project=input.format===PRODUCTION_FORMAT?normalizeDesignProduction(input).project:input;
@@ -177,11 +177,20 @@ export async function runWholeBuildingStatic(workspace,packet={}, {legacyV1=fals
   const {cageReview,...analysis}=packet;
   if(cageReview!==undefined&&(legacyV1||!analysis.rcReview?.hoopReview))
     throw new RangeError('Cage reference requires a current reviewed hoop result and v2 attachment');
+  const skyline=analysis.conditions?.staticSolver==='skyline-v1';
+  if(skyline && (legacyV1||legacyV2))throw new RangeError('Skyline analysis requires a v3 structural attachment');
   const review=await buildBuildingReview(project,analysis);
   const body=staticReport(review,analysis);
-  const details=review.coupled&&!legacyV1?await buildWholeMemberFiles(project,packet,review):null;
+  const details=review.coupled&&!legacyV1?await buildWholeMemberFiles(project,packet,review,{includeJoints:!legacyV2}):null;
   if(details){
-    body.schemaVersion=2;
+    body.schemaVersion=skyline||details.summary.jointReview?3:2;
+    if(skyline){
+      body.staticSolver=review.coupled.combinations.results.map(({id,result})=>{
+        const {staticSolver,freeBackwardError,forceResidual,momentResidual,energyResidual}=result.execution;
+        if(staticSolver?.method!=='skyline-v1')throw new RangeError('Missing skyline execution record');
+        return {id,frameNodes:result.scope.frameNodes,...staticSolver,freeBackwardError,forceResidual,momentResidual,energyResidual};
+      });
+    }
     body.memberReview=details.summary;
     // The analytical review binds its own inputs. The outer report additionally
     // covers the separate explicit assignment of longitudinal bars.

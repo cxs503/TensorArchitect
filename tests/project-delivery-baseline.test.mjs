@@ -1,4 +1,5 @@
 import './project-delivery/drawing-register.test.mjs';
+import './structural-detailing/rc-shared-joint-review.test.mjs';
 import {reviewProductionDelivery,compareDeliveryReviews} from '../dist/core/project/delivery-review.js';
 import {createWholeBuildingReview} from '../dist/project/whole-building-ui.js';
 import test from 'node:test';

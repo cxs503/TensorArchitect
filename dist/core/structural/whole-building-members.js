@@ -2,6 +2,7 @@
  * RC trials. No inference of reinforcement or assembly from component extrema. */
 import {csv,hashJSON} from '../production-data.js';
 import {createDesignProduction} from '../design-production.js';
+import {buildSharedJointReview} from '../structural-detailing/rc-shared-joint-review.js';
 import {physicalHostSection} from '../structural-detailing/rc-bim-cage-reference.js';
 import {buildReviewedCoupledMemberDemands} from './reviewed-coupled-member-demands.js';
 import {buildReviewedFloorCoupledCagePackage} from '../structural-detailing/rc-reviewed-hoop-cage-package.js';
@@ -16,7 +17,7 @@ function checkHost(project,model,member,section) {
     model.nodes.find(n=>n.id===member.from).position,model.nodes.find(n=>n.id===member.to).position);
 }
 
-export async function buildWholeMemberFiles(project,packet,review) {
+export async function buildWholeMemberFiles(project,packet,review,{includeJoints=true}={}) {
   const c=review.coupled,book=review.calculationBook,rc=book.rcBook;
   const d=await buildReviewedCoupledMemberDemands(c,{projectSHA256:review.project.sha256,
     sourceRevision:review.project.revision,auditSHA256:c.auditSHA256,
@@ -65,6 +66,17 @@ export async function buildWholeMemberFiles(project,packet,review) {
     // package. The ZIP receiver additionally compares every original byte hash.
     const check=await verifyReviewedCagePackage(pkg,{manifestSHA256:pkg.manifestSHA256,
       hoopReceiptSHA256:cageReview.expectedReceiptSHA256});
+    if(includeJoints){
+      // Use only the cage package just verified against this exact solve.
+      const jointReview=await buildSharedJointReview({frame:first.request.model.frame,pkg});
+      const nodes=JSON.parse(jointReview.files['joints/review.json']).joints;
+      summary.jointReview={...jointReview.summary,nodes:nodes.map(j=>({
+        nodeId:j.nodeId,drawing:j.drawing,openEnds:j.openEnds,missing:j.missing,
+        candidates:j.pairs.reduce((s,p)=>s+(p.clashCandidates??0),0),
+        incomplete:j.pairs.some(p=>p.status==='comparison-limit'||p.clashCandidates==null)
+      }))};
+      Object.assign(files,jointReview.files);
+    }
     for(const f of pkg.files)files['cages/'+f.name]=f.content;
     files['cages/manifest.json']=JSON.stringify(pkg.manifest)+'\n';
     summary.cages={manifestSHA256:check.manifestSHA256,received:check.received.length,

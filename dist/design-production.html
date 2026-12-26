@@ -34,9 +34,17 @@
    <p>不选文件可先查各层缺少的构件、洞口和连接。计算时请载入本模型的结构复核包，包含节点与支座审查、荷载组合及墙板基础的几何依据。</p>
    <p class="field-help">可从上次交付包的 whole-building/packet.json 恢复条件。此处选择仅用于本次交付。梁柱条件模板无法代替整栋复核包。</p>
    <label class="field"><span>整栋结构复核包（可选）</span><input id="production-whole-packet" type="file" accept=".json,application/json"></label>
+   <label class="field"><span>整栋静力求解方式</span>
+    <select id="production-whole-skyline">
+     <option value="input">沿用复核包条件</option>
+     <option value="skyline-v1">Skyline 稀疏求解</option>
+    </select>
+   </label>
+   <p class="field-help">稀疏求解上限为 256 个框架节点、400 根杆件、1536 个总自由度。超出计算预算时会停止。已有配筋复核的项目须用同一求解方式重建复核包。</p>
    <div class="action-row">
     <button id="production-whole-check" type="button" class="button primary" disabled>核对本版并附入交付包</button>
     <button id="production-whole-gaps" type="button" class="button secondary" disabled>下载结构缺项</button>
+    <button id="production-whole-joints" type="button" class="button secondary" disabled>下载节点联查表</button>
     <button id="production-whole-reset" type="button" class="button secondary">移除结构附件</button>
    </div>
    <p id="production-whole-status" role="status">请先关联已保存的项目 BIM。未核对时仍可继续其他专业。</p>

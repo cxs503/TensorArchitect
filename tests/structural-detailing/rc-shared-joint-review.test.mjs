@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {drawJointReference,inspectSharedJoints} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+
+const source='Public analytic test, explicit 20 mm nominal bar and rectangular section';
+const node=(id,position)=>({id,position});
+const member=(id,from,to)=>({id,objectId:'host-'+id,from,to});
+const axial=()=>({
+  units:{length:'m'},nodes:[node('J',[0,0,3]),node('B',[0,0,0]),node('T',[0,0,6])],
+  members:[member('lower','B','J'),member('upper','J','T')]
+});
+function cage(frame,index,xMm,options={}){
+  const m=frame.members[index];
+  const point=id=>frame.nodes.find(n=>n.id===id).position.map(x=>1000*x);
+  return createRcLongitudinalBarSolids({
+    hostId:m.objectId,originMm:point(m.from),endMm:point(m.to),sectionX:[1,0,0],
+    widthMm:350,heightMm:400,sideCoverMm:25,startCoverMm:20,endCoverMm:30,minimumGapMm:10,
+    densityKgM3:7850,sides:16,geometrySource:source,densitySource:source,clearanceSource:source,
+    bars:[{id:'bar'+index,xMm,yMm:0,diameterMm:20}],...options
+  });
+}
+function inspect(frame,a,b){
+  return inspectSharedJoints(frame,new Map([[frame.members[0].id,a],[frame.members[1].id,b]]))[0];
+}
+
+test('opposing straight runs retain flat-end gaps, offset, section changes and missing bars',()=>{
+  const frame=axial();
+  const lower=cage(frame,0,52),upper=cage(frame,1,52);
+  const j=inspect(frame,lower,upper),pair=j.pairs[0];
+  assert.equal(j.nodeId,'J');assert.equal(j.openEnds,2);
+  assert.equal(pair.status,'aligned-unverified');
+  assert.equal(pair.alignedBars,1);
+  assert.equal(pair.minGapMm,50);
+  assert.equal(pair.aligned[0].axialMm,50);
+  // Disks of radius 10 mm and axes 60 mm apart leave a 40 mm lateral gap.
+  const shifted=inspect(frame,lower,cage(frame,1,-8)).pairs[0];
+  assert.equal(shifted.status,'offset-or-unmatched');
+  assert.equal(shifted.closest.lateralMm,60);
+  assert.equal(shifted.minGapMm,Number(Math.sqrt(40**2+50**2).toFixed(6)));
+  const other=cage(frame,1,0,{bars:[{id:'B1',xMm:52,yMm:0,diameterMm:16}]});
+  assert.equal(inspect(frame,lower,other).pairs[0].status,'diameter-change');
+  const missing=inspectSharedJoints(frame,new Map([['lower',lower]]))[0];
+  assert.deepEqual(missing.missing,['upper']);assert.equal(missing.pairs[0].minGapMm,null);
+  assert.equal(missing.pairs[0].clashCandidates,null);
+  const empty=inspectSharedJoints(frame,new Map())[0];
+  assert.equal(empty.drawing,null);assert.equal(empty.pairs[0].status,'missing-geometry');
+});
+
+test('angle, translation and reversed endpoint identity do not create an implicit connection',()=>{
+  const frame=axial();
+  frame.nodes=[node('J',[210,-2,51]),node('B',[208.2,-4.4,51]),node('T',[211.8,.4,51])];
+  frame.members[1]=member('upper','T','J');
+  const ends=frame.members.map((_,i)=>cage(frame,i,52,{sectionX:[0,0,1]}));
+  const j=inspect(frame,...ends),p=j.pairs[0];
+  assert.equal(p.status,'aligned-unverified');
+  assert.equal(p.minGapMm,60);
+  assert.equal(p.closest.lateralMm,0);
+  assert.deepEqual(j.ends.map(e=>e.end),['to','to']);
+  // Coincident positions with different reviewed IDs have no shared node.
+  frame.nodes.push(node('other',[210,-2,51]));
+  frame.members[1].to='other';
+  assert.deepEqual(inspectSharedJoints(frame,new Map([['lower',ends[0]],['upper',ends[1]]])),[]);
+});
+
+test('orthogonal bar envelope uses finite segments, exact 3D witnesses and actual scales in XY, XZ, YZ',async()=>{
+  const frame={units:{length:'m'},nodes:[node('J',[0,0,3]),node('X',[3,0,3]),node('Y',[0,4,3])],
+    members:[member('beamX','J','X'),member('beamY','J','Y')]};
+  const beamX=cage(frame,0,80,{sectionX:[0,1,0]});
+  const beamY=cage(frame,1,100);
+  const j=inspect(frame,beamX,beamY),p=j.pairs[0];
+  assert.equal(p.method,'finite-capsule-bound');
+  assert.equal(p.minGapMm,-20);
+  assert.equal(p.clashCandidates,1);
+  assert.deepEqual(p.closest.aMm,[100,80,3000]);
+  assert.deepEqual(p.closest.bMm,p.closest.aMm);
+  const outside=inspect(frame,beamX,cage(frame,1,100,{startCoverMm:125})).pairs[0];
+  assert.equal(outside.minGapMm,25);
+  assert.equal(outside.clashCandidates,0);
+  const displaced=cage(frame,1,0,{bars:[{id:'B',xMm:100,yMm:55,diameterMm:20}]});
+  assert.equal(inspect(frame,beamX,displaced).pairs[0].minGapMm,35);
+  const digest=await hashJSON(j),dxf=drawJointReference(j,digest);
+  assert.match(dxf,/\$INSUNITS\n70\n4\n/);
+  for(const mark of ['JOINT J','BINDING SHA256 '+digest,'XY / mm','XZ / mm','YZ / mm','ANCHORAGE AND SPLICES UNVERIFIED'])
+    assert.ok(dxf.includes(mark),mark);
+  assert.ok(dxf.includes('LINE\n8\nTA_GEOMETRY\n10\n20\n20\n80\n30\n0\n11\n250\n21\n80\n'));
+  assert.equal((dxf.match(/CIRCLE\n8\nTA_GEOMETRY/g)??[]).length,2);
+  assert.equal((dxf.match(/CIRCLE\n8\nTA_NOTE/g)??[]).length,3);
+});
+
+test('shared joint refuses changed member, stale world bar position or bad coordinates',()=>{
+  const frame=axial(),a=cage(frame,0,0),b=cage(frame,1,0);
+  for(const edit of [x=>{x.hostId='other';},x=>{x.originMm[2]+=1;},
+    x=>{x.solids[0].startMm[0]+=1;},x=>{x.solids[0].endMm[2]=NaN;}]) {
+    const next=structuredClone(b);edit(next);
+    assert.throws(()=>inspect(frame,a,next),/joint|Joint/);
+  }
+  assert.throws(()=>inspectSharedJoints(frame,new Map([['absent',a]])),/Unknown joint/);
+  frame.nodes.push(node('J',[0,0,3]));
+  assert.throws(()=>inspect(frame,a,b),/重复/);
+});

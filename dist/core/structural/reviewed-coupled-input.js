@@ -2,7 +2,7 @@
  * Pure mapping only: the caller must authenticate the audit against current BIM.
  * No node snapping, inferred properties, or assumed support conditions.
  */
-import {COUPLED_STATIC_NODE_LIMIT} from '../structural-frame3d.js';
+import {coupledStaticNodeLimit} from '../structural-frame3d.js';
 const fail=m=>{throw new RangeError(m);};
 const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=2000;
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -12,11 +12,11 @@ function index(rows,label){
  for(const row of rows){if(!row||!source(row.id)||out.has(row.id))fail('Invalid or duplicate '+label);out.set(row.id,row);}
  return out;
 }
-export function mapReviewedCoupledFrameTopology(audit,memberProperties,zeroPrescribedSource){
+export function mapReviewedCoupledFrameTopology(audit,memberProperties,zeroPrescribedSource,staticSolver){
  if(!audit||audit.format!=='tensorarchitect-floor-connectivity-audit'||audit.schemaVersion!==1||audit.topologyReviewClear!==true||!Array.isArray(audit.issues)||audit.issues.length||! /^[a-f0-9]{64}$/.test(audit.projectSHA256)||!Number.isSafeInteger(audit.sourceRevision)||audit.sourceRevision<0)fail('Unresolved or invalid floor topology');
  if(!source(zeroPrescribedSource))fail('Explicit zero prescribed displacement source required');
  const nodes=index(audit.nodes,'reviewed node'),members=index(audit.members,'reviewed member');
- if(nodes.size<2||nodes.size>COUPLED_STATIC_NODE_LIMIT)fail('Existing coupled frame node capacity exceeded');
+ if(nodes.size<2||nodes.size>coupledStaticNodeLimit(staticSolver))fail('Existing coupled frame node capacity exceeded');
  if(!Array.isArray(memberProperties)||memberProperties.length!==members.size)fail('Exact member property assignments required');
  const assignments=new Map();
  for(const p of memberProperties){

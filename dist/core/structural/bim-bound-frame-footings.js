@@ -13,7 +13,7 @@ export async function runBimBoundFrameFootings(raw){
  if(p.expectedSourceModelSHA256!==projectSHA256||p.expectedSourceRevision!==project.revision||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const f=p.model.frame,objects=listBimObjects(project),lookup=new Map(objects.map(o=>[o.id,o]));
  // Reuse the existing axis validator. Do not substitute its normalized model for the actual supplied solve.
- const frame=await buildCoupledStaticModelFromBim({project,modelId:f.id,name:f.name??f.id,basis:f.basis,toleranceM:EPS,nodes:f.nodes,memberAssignments:f.members,materials:f.materials,sections:f.sections,loadCases:f.loadCases,combinations:f.combinations??[],assumptions:f.assumptions??[]});
+ const frame=await buildCoupledStaticModelFromBim({project,modelId:f.id,name:f.name??f.id,basis:f.basis,toleranceM:EPS,nodes:f.nodes,memberAssignments:f.members,materials:f.materials,sections:f.sections,loadCases:f.loadCases,combinations:f.combinations??[],assumptions:f.assumptions??[]},p.model.staticSolver);
  if(!frame.results.model||frame.results.project.sha256!==projectSHA256)fail('Frame axes or explicit topology not verified');
  const memberBindings=[];
  for(const m of frame.results.mapping){const o=lookup.get(m.objectId);if(o.source!=='bim'||o.phase==='demolished')fail('Explicit live BIM frame member required');

@@ -19,6 +19,25 @@ function table(head, rows) {
     '</tbody></table></div>';
 }
 
+function nodeSummary(j) {
+  if(!j)return '';
+  return '<h4>共享节点 · 纵筋几何联查</h4><p>'+j.joints+' 个共享节点，'+j.memberPairs+' 对相邻构件，'+
+    j.openEnds+' 个已建模端头待核锚固。'+j.clashCandidates+' 处包络接触或交会候选，'+
+    j.missingJoints+' 个节点缺少部分钢筋笼，'+j.limitedPairs+' 对超出比较范围。</p>'+
+    '<p>相向构件中，'+j.alignedPairs+' 对轴线对齐，'+j.offsetPairs+' 对错位或未匹配，'+j.diameterChangePairs+
+    ' 对变径。对齐不证明已连接。未核搭接、锚固、弯钩或受力传递。</p>'+
+    '<details><summary>逐节点检查 · '+j.referenceDXF+' 张三视图参考 DXF</summary>'+
+    table(['节点','已知端头','交会候选','缺笼构件','范围'],j.nodes.map(n=>[n.nodeId,n.openEnds,n.candidates,
+      n.missing.join('、')||'—',n.incomplete?'不完整':'仅几何']))+'</details>';
+}
+
+function solverTable(rows) {
+  if(!rows)return '';
+  return '<h4>Skyline 稀疏静力求解</h4>'+
+    table(['组合','框架节点','自由度（自由）','剖面存储项','后向误差','力残差','力矩残差','能量残差'],
+      rows.map(r=>[r.id,r.frameNodes,r.freeDofs,r.profileEntries,num(r.freeBackwardError),num(r.forceResidual),num(r.momentResidual),num(r.energyResidual)]));
+}
+
 function memberSummary(m) {
   if(!m)return '';
   const {rc,hoops,cages}=m;
@@ -30,7 +49,8 @@ function memberSummary(m) {
     (cages?'<p>已复核 '+cages.received+' / '+m.members+' 个钢筋笼参考模型，'+cages.referenceDXF+
       ' 张截面与立面参考 DXF。'+cages.bars+' 根直筋、'+cages.rings+' 道箍圈。'+
       (cages.received?'已出参考图的构件名义合计 '+num(cages.nominalMassKg)+' kg。':'')+
-      '未出图的构件用量未知。未核节点、锚固、下料及施工签审。</p>':'');
+      (m.jointReview?'未出图的构件用量未知。未核下料与施工签审。</p>':'未出图的构件用量未知。未核节点、锚固、下料及施工签审。</p>'):'')+
+    nodeSummary(m.jointReview);
 }
 
 function memberBook(m) {
@@ -40,13 +60,17 @@ function memberBook(m) {
   if(m.rc)links.push(link('rc-actions.csv','截面平衡记录'),link('rc-coverage.csv','试配范围'));
   if(m.hoops)links.push(link('hoop-candidates.csv','箍筋站位'),link('hoop-coverage.csv','箍筋覆盖范围'));
   if(m.cages)links.push(link('cages/coverage.csv','钢筋笼构件清单'),link('cages/manifest.json','参考图文件摘要'));
+  const joints=m.jointReview;
+  if(joints)links.push(link('joints/review.json','节点与几何依据'),link('joints/pairs.csv','构件对与净距'),link('joints/bars.csv','钢筋端头坐标'));
+  const nodeLinks=joints?'<h3>节点协调参考图</h3><p>1∶1 毫米制，按节点查看三向投影。缺失构件不得作为零间隙处理。</p><ul>'+
+    joints.drawings.map(v=>'<li>'+link(v.path,v.nodeId+' · 节点 DXF')+'</li>').join('')+'</ul>':'';
   const data='<h3>梁柱计算明细</h3><p>原始局部端力沿构件 I 至 J 方向，力用 N、力矩用 N·m。'+
     '截面表另按截面受力约定换算。分量极值不得拼成新工况。离散截面平衡不代表承载力满足要求。</p><p>'+
     links.join(' · ')+'</p>';
   if(!m.cages)return data;
   const labels={'section.dxf':'截面 DXF','elevation.dxf':'立面 DXF','schedule.csv':'钢筋表',
     'geometry.json':'局部及空间几何','calculation.json':'计算依据'};
-  return data+'<h3>逐构件配筋参考图</h3><p>毫米制 1∶1。仅含等面积换算的试配直筋和理想闭合箍圈，不计入全专业施工图数量。</p><ul>'+
+  return data+nodeLinks+'<h3>逐构件配筋参考图</h3><p>毫米制 1∶1。仅含等面积换算的试配直筋和理想闭合箍圈，不计入全专业施工图数量。</p><ul>'+
     m.cages.coverage.map(row=>'<li>'+e(row.objectId)+' · '+e(row.memberId)+'　'+
       (row.fileNames.length?row.fileNames.map(path=>link('cages/'+path,labels[path.split('/').at(-1)])).join(' · '):
         '未出图 · '+e(row.status)+(row.reason?' · '+e(row.reason):''))+'</li>').join('')+'</ul>';
@@ -65,7 +89,7 @@ export function wholeBuildingHTML(report) {
       cases.map(row => [row.id,num(row.appliedZN),num(row.reactionZN),num(row.relativeVerticalError),
         num(Number.isFinite(row.peakFrameTranslationM) ? row.peakFrameTranslationM * 1000 : null)])) :
       '<p>本次没有可复算的静力结果。支座、连接、截面、材料和荷载均须有来源。</p>') +
-    memberSummary(report.memberReview) +
+    solverTable(report.staticSolver) + memberSummary(report.memberReview) +
     (report.gaps.length ? '<details open><summary>待核事项（前 20 条）</summary>' +
       table(['楼层','对象','原因'],report.gaps.slice(0,20).map(row => [row.levelId || '—',row.objectId || '—',row.message || row.code])) + '</details>' : '');
 }
@@ -101,13 +125,13 @@ function calculationBook(projectName,report) {
 }
 
 export async function buildWholeBuildingAttachment(workspace, baseline, packet, expectedReportSHA256) {
-  return rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,false);
+  return rebuildAttachment(workspace,baseline,packet,expectedReportSHA256);
 }
 
-async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,legacyV1) {
+async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,version) {
   if (!baseline?.model?.included || !workspace.project) throw new Error('整栋结构复算需要已冻结的当前项目 BIM。');
   const {runWholeBuildingStatic} = await import('../structural/whole-building-static.js');
-  const {report,reportSHA256,files} = await runWholeBuildingStatic(workspace,packet,{legacyV1});
+  const {report,reportSHA256,files} = await runWholeBuildingStatic(workspace,packet,{legacyV1:version===1,legacyV2:version===2});
   if (report.projectSHA256 !== await hashJSON(workspace.project) ||
       report.sourceRevision !== baseline.model.modelRevision ||
       (expectedReportSHA256 !== undefined && reportSHA256 !== expectedReportSHA256))
@@ -115,7 +139,8 @@ async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,
   const attachments = Object.keys(files).map(name => {
     const memberFile=/^(?:member-end-actions|member-controls|rc-actions|rc-coverage|hoop-candidates|hoop-coverage)\.csv$/.test(name);
     const cageFile=/^cages\/(?:(?:coverage\.(?:csv|json)|manifest\.json|actions\.csv|nominal-hoops\.csv)|members\/member-\d{4}\/(?:(?:section|elevation)\.dxf|(?:geometry|calculation)\.json|schedule\.csv))$/.test(name);
-    if (!Object.hasOwn(titles,name) && !memberFile && !cageFile) throw new Error('结构输出类型未登记');
+    const jointFile=report.schemaVersion===3 && /^joints\/(?:review\.json|(?:pairs|bars)\.csv|joint-\d{4}\.dxf)$/.test(name);
+    if (!Object.hasOwn(titles,name) && !memberFile && !cageFile && !jointFile) throw new Error('结构输出类型未登记');
     if (typeof files[name] !== 'string') throw new Error('缺少结构复核原件 ' + name);
     return {name:root+name,content:files[name],mime:name.endsWith('.dxf')?'application/dxf':name.endsWith('.csv')?'text/csv':'application/json'};
   });
@@ -124,7 +149,7 @@ async function rebuildAttachment(workspace,baseline,packet,expectedReportSHA256,
   const entry = {schemaVersion:report.schemaVersion,projectId:baseline.project.id,documentId:baseline.model.documentId,
     modelSHA256:baseline.model.sha256,workspaceSHA256:baseline.production.workspaceSHA256,
     reportSHA256,packetSHA256:report.packetSHA256,reviewSHA256:report.reviewSHA256,
-    summary:{status,sourceRevision,coverage,floors,gaps,...(report.memberReview?{memberReview:report.memberReview}:{}),
+    summary:{status,sourceRevision,coverage,floors,gaps,...(report.staticSolver?{staticSolver:report.staticSolver}:{}),...(report.memberReview?{memberReview:report.memberReview}:{}),
       cases:cases.map(({id,appliedZN,reactionZN,relativeVerticalError,peakFrameTranslationM})=>
         ({id,appliedZN,reactionZN,relativeVerticalError,peakFrameTranslationM}))},
     engineeringApproved:false,wholeBuildingVerified:false,readyForConstruction:false};
@@ -135,8 +160,8 @@ export async function verifyWholeBuildingAttachment({workspace,baseline,manifest
   const present = [...files.keys()].filter(name=>name.startsWith(root));
   if (!present.length && !Object.hasOwn(index,'wholeBuilding') && !Object.hasOwn(manifest,'wholeBuilding')) return null;
   const marker=manifest.wholeBuilding;
-  if (![1,2].includes(marker?.schemaVersion) || !marker.reportSHA256 || index.wholeBuilding?.schemaVersion!==marker.schemaVersion) throw new Error('整栋结构目录或结果标识缺失。');
-  const {entry,attachments}=await rebuildAttachment(workspace,baseline,read(root+'packet.json'),marker.reportSHA256,marker.schemaVersion===1);
+  if (![1,2,3].includes(marker?.schemaVersion) || !marker.reportSHA256 || index.wholeBuilding?.schemaVersion!==marker.schemaVersion) throw new Error('整栋结构目录或结果标识缺失。');
+  const {entry,attachments}=await rebuildAttachment(workspace,baseline,read(root+'packet.json'),marker.reportSHA256,marker.schemaVersion);
   if (await hashJSON(entry)!==await hashJSON(index.wholeBuilding) || present.length!==attachments.length)
     throw new Error('整栋结构复算与交付目录不一致。');
   for (const f of attachments) {
@@ -144,8 +169,14 @@ export async function verifyWholeBuildingAttachment({workspace,baseline,manifest
     if (actual?.mime!==f.mime || actual.sha256!==await sha256(utf8.encode(f.content)))
       throw new Error('整栋结构复算文件不一致 · '+f.name);
   }
-  const m=entry.summary.memberReview;
-  return {...(m?{memberReview:{endRows:m.endRows,controlRows:m.controlRows,rcStations:m.rc?.stations??null,
+  const m=entry.summary.memberReview, joints=m?.jointReview;
+  const extra={};
+  if(entry.summary.staticSolver)extra.staticSolver=entry.summary.staticSolver;
+  if(joints){
+    const {nodes,drawings,...summary}=joints;
+    extra.jointReview=summary;
+  }
+  return {...extra,...(m?{memberReview:{endRows:m.endRows,controlRows:m.controlRows,rcStations:m.rc?.stations??null,
     cageReferences:m.cages?.received??null,referenceDXF:m.cages?.referenceDXF??null,quantityRelease:false}}:{}),
     status:entry.summary.status,reportSHA256:entry.reportSHA256,packetSHA256:entry.packetSHA256,
     caseCount:entry.summary.cases.length,gapCount:entry.summary.gaps.length,recomputed:true,
