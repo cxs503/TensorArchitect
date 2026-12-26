@@ -5,7 +5,7 @@ export const selectableImpactTask=t=>t.enabled&&t.versionStale&&!t.missingRefs.l
 export function renderImpactPanel(doc,panel,{preview,workspace,onApply,onDownload}){
  const {impact:p}=preview;
  const tasks=new Map(workspace.tasks.map(t=>[t.id,t]));
- const affected=p.tasks.filter(t=>t.versionStale||t.missingRefs.length||t.upstreamStaleIds.length||t.changedRefs.length||t.changedLevelRefs.length);
+ const affected=p.tasks.filter(t=>t.versionStale||t.missingRefs.length||t.upstreamStaleIds.length||t.changedRefs.length||t.changedLevelRefs.length||t.changedBuildingRefs.length);
  const el=(tag,text,cls)=>{
   const n=doc.createElement(tag);
   if(text!==undefined)n.textContent=text;
@@ -33,7 +33,7 @@ export function renderImpactPanel(doc,panel,{preview,workspace,onApply,onDownloa
   const status=!t.enabled?'已停用':t.missingRefs.length?'引用缺失':t.versionStale?'待重绑':'需复核';
   const notes=[],task=tasks.get(t.id);
   if(task&&hasCalculationSource(task)&&!task.input.basis.source?.trim())notes.push('请核对计算依据来源或其输入绑定');
-  for(const [name,ids] of [['已变更',t.changedRefs],['所在楼层有变化',t.changedLevelRefs],['需修复引用',t.missingRefs],['上游待重绑',t.upstreamStaleIds]]){
+  for(const [name,ids] of [['已变更',t.changedRefs],['所在楼层有变化',t.changedLevelRefs],['所属建筑有变化',t.changedBuildingRefs],['需修复引用',t.missingRefs],['上游待重绑',t.upstreamStaleIds]]){
    if(ids.length)notes.push(name+' · '+ids.join('、'));
   }
   const c=el('input');c.type='checkbox';c.value=t.id;c.disabled=!selectableImpactTask(t);

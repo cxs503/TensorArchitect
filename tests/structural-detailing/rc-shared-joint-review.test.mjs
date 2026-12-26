@@ -553,3 +553,53 @@ test('explicit connection receipt replays mixed outcomes and rejects stale or re
   assert.deepEqual(await exerciseConnectionReceipt(buildExplicitConnectionReceipt,replayExplicitConnectionReceipt,hashJSON,
     (ok,label)=>assert.ok(ok,label),call=>assert.rejects(call,RangeError)),{models:2,rows:21,negative:16,changes:2});
 });
+
+async function fixture(groups){
+ const digest='a'.repeat(64),joints=[],barStressReferences=[],requests=[];
+ for(let i=0;i<groups;i++){
+ const A={nodeId:'J'+i,memberId:'M'+i+'A',objectId:'host-'+i+'A',end:'from',barId:'A',caseId:'G',caseModelSHA256:digest,bindingSHA256:digest,actionSHA256:digest};
+ const B={...A,memberId:'M'+i+'B',objectId:'host-'+i+'B',barId:'B'},z=3000*i,d=16+2*i;
+ joints.push({nodeId:A.nodeId,ends:[{...A,direction:[0,0,1],bars:[{barId:'A',diameterMm:d,pointMm:[0,0,z],farMm:[0,0,z+900]}]},{...B,direction:[0,0,-1],bars:[{barId:'B',diameterMm:d,pointMm:[50,0,z+1000],farMm:[50,0,z+200]}]}]});
+ barStressReferences.push(...[A,B].map(x=>({...x,status:'nominal-bar-stress-reference',diameterMm:d,exactAxialForceN:-2000})));
+ const limits={bondMPa:2,steelMPa:400,minimumLengthMm:200,source:'Synthetic reviewed limits'},common={sourceRevision:1,combinationResultSHA256:digest,conditionsReviewed:true,geometrySource:'Synthetic geometry',demandSource:'Synthetic demand',demandSignedN:-Math.PI*d*2*300,concreteRangeMm:[0,800]};
+ requests.push({id:'anchor-'+i,mode:'anchorage',request:{...common,...A,limits,loadedStationMm:100,direction:1}}, {id:'lap-'+i,mode:'lap',request:{...common,barA:A,barB:B,limitsA:limits,limitsB:limits,concreteSource:'Synthetic concrete',spacingSource:'Synthetic spacing',minimumClearSpacingMm:10,maximumClearSpacingMm:50,concreteRangeMm:[0,800]}});
+ }
+ const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,sourceRevision:1,projectSHA256:digest,combinationResultSHA256:digest,joints,barStressReferences};
+ const reviewSHA256=await hashJSON(report);for(const item of requests)item.request.reviewSHA256=reviewSHA256;
+ return {report,reviewSHA256,requests};
+}
+for(const groups of [2,5]){
+ test('anchorage report input snapshot '+groups,async()=>{
+ const f=await fixture(groups),r=f.requests[0].request;
+ const original=await reviewExplicitStraightAnchorage({...f,request:r});assert.equal(original.screen.pass,true);
+ const pending=reviewExplicitStraightAnchorage({...f,request:r});f.report.joints[0].ends[0].bars[0].farMm[2]=200;
+ const actual=await pending;console.log(JSON.stringify({groups,original:original.screen.checks[0].availableLengthMm,actual:actual.screen.checks[0].availableLengthMm,oldHash:actual.reviewSHA256===f.reviewSHA256,changedReport:await hashJSON(f.report)!==f.reviewSHA256}));
+ assert.deepEqual(actual,original);
+ });
+ test('lap report input snapshot '+groups,async()=>{
+ const f=await fixture(groups),r=f.requests[1].request;
+ const original=await reviewExplicitStraightLap({...f,request:r});assert.equal(original.screen.pass,true);
+ const pending=reviewExplicitStraightLap({...f,request:r});f.report.joints[0].ends[1].bars[0].farMm[2]=700;
+ const actual=await pending;console.log(JSON.stringify({groups,original:original.screen.checks[0].availableLengthMm,actual:actual.screen.checks[0].availableLengthMm,oldHash:actual.reviewSHA256===f.reviewSHA256}));
+ assert.deepEqual(actual,original);
+ });
+ test('batch request input snapshot '+groups,async()=>{
+ const f=await fixture(groups);f.requests[0].request.concreteRangeMm=[0,200];
+ const original=await buildExplicitConnectionReceipt(f);assert.equal(original.receipt.entries[0].status,'screen-fail');
+ const pending=buildExplicitConnectionReceipt(f);f.requests[0].request.concreteRangeMm=[0,800];
+ const actual=await pending;console.log(JSON.stringify({groups,original:original.receipt.entries[0].status,actual:actual.receipt.entries[0].status}));
+ assert.deepEqual(actual,original);
+ });
+}
+for(const groups of [2,5]){
+ test('replay receipt input snapshot '+groups,async()=>{
+ const f=await fixture(groups),original=await buildExplicitConnectionReceipt(f),receipt=structuredClone(original.receipt);
+ const pending=replayExplicitConnectionReceipt({...f,receipt,receiptSHA256:original.receiptSHA256});receipt.requests[0].request.concreteRangeMm=[0,200];
+ assert.deepEqual(await pending,original);
+ });
+ test('anchorage request input snapshot '+groups,async()=>{
+ const f=await fixture(groups),r=f.requests[0].request,original=await reviewExplicitStraightAnchorage({...f,request:r});
+ const pending=reviewExplicitStraightAnchorage({...f,request:r});r.concreteRangeMm=[0,200];
+ assert.deepEqual(await pending,original);
+ });
+}

@@ -484,6 +484,8 @@ export async function buildSharedJointReview({frame,pkg}){
  * Section reference force is not presumed to act at the setback bar end.
  * Caller must retain the request and exact report for replay; no automatic approval. */
 export async function reviewExplicitStraightAnchorage({report,reviewSHA256,request}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  if(request!=null){checkJSON(request);request=structuredClone(request);}
   const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
@@ -532,6 +534,8 @@ export async function reviewExplicitStraightAnchorage({report,reviewSHA256,reque
  * Concrete interval and force at the splice are supplied reviewed conditions,
  * not inferred from end section forces, host projection or apparent overlap. */
 export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  if(request!=null){checkJSON(request);request=structuredClone(request);}
   const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
@@ -597,6 +601,8 @@ export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
  * Missing/invalid local conditions are isolated; mixed revisions are rejected.
  * The caller supplies the trusted current report hash and persists the receipt. */
 export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});requests=structuredClone(requests);
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
      !/^[a-f0-9]{64}$/.test(reviewSHA256??'')||!(/^[a-f0-9]{64}$/.test(report.projectSHA256??''))||
      !(/^[a-f0-9]{64}$/.test(report.combinationResultSHA256??''))||report.sourceRevision==null||
@@ -646,6 +652,8 @@ export async function buildExplicitConnectionReceipt({report,reviewSHA256,reques
 
 /** Recompute from the current trusted report, not just a supplied receipt hash. */
 export async function replayExplicitConnectionReceipt({report,reviewSHA256,receipt,receiptSHA256}){
+  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});receipt=structuredClone(receipt);
   checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});
   if(receipt?.format!=='tensorarchitect-explicit-connection-receipt'||receipt.schemaVersion!==1||
      !/^[a-f0-9]{64}$/.test(receiptSHA256??'')||await hashJSON(receipt)!==receiptSHA256)
