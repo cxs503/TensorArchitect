@@ -526,3 +526,68 @@ export async function reviewExplicitStraightAnchorage({report,reviewSHA256,reque
     input,sectionReferenceSignedN:reference.exactAxialForceN,physicalStationDemandSignedN:request.demandSignedN,
     demandTransferInferred:false,screen,...noRelease};
 }
+
+/** Explicit two-bar lap screening on existing physical straight segments.
+ * Common station origin is bar A's joint-side point, positive toward its far end.
+ * Concrete interval and force at the splice are supplied reviewed conditions,
+ * not inferred from end section forces, host projection or apparent overlap. */
+export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
+     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+    fail('Stale straight lap joint report');
+  if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
+     request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
+     !source(request.demandSource)||!source(request.geometrySource)||!source(request.concreteSource)||
+     !source(request.spacingSource)||!source(request.limitsA?.source)||!source(request.limitsB?.source)||
+     !Number.isFinite(request.demandSignedN))fail('Explicit current lap demand, geometry, concrete and limits required');
+  const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
+  function resolve(identity){
+    if(!identity||!keys.every(k=>source(identity[k]))||
+       !['caseModelSHA256','bindingSHA256','actionSHA256'].every(k=>digest(identity[k])))
+      fail('Missing lap identity');
+    const matches=report.barStressReferences.filter(row=>keys.every(k=>row[k]===identity[k]));
+    if(matches.length!==1||matches[0].status!=='nominal-bar-stress-reference'||
+       !Number.isFinite(matches[0].exactAxialForceN))fail('Missing admissible current lap stress reference');
+    const joints=report.joints.filter(j=>j.nodeId===identity.nodeId);
+    const ends=joints.length===1?joints[0].ends.filter(e=>['memberId','objectId','end'].every(k=>e[k]===identity[k])):[];
+    const bars=ends.length===1?(ends[0].bars??[]).filter(b=>b.barId===identity.barId):[];
+    if(bars.length!==1)fail('Missing or ambiguous physical lap bar');
+    const bar=bars[0],direction=ends[0].direction;
+    if(!xyz(bar.pointMm)||!xyz(bar.farMm)||!xyz(direction)||Math.abs(norm(direction)-1)>directionTol||
+       !Number.isFinite(bar.diameterMm)||bar.diameterMm<=0||bar.diameterMm!==matches[0].diameterMm)
+      fail('Invalid physical lap geometry');
+    const span=sub(bar.farMm,bar.pointMm),length=dot(span,direction);
+    if(length<=0||!near(span,scale(direction,length)))fail('Nonstraight physical lap bar');
+    return {bar,direction,length,reference:matches[0],identity:Object.fromEntries(keys.map(k=>[k,identity[k]]))};
+  }
+  const a=resolve(request.barA),b=resolve(request.barB);
+  if(!['nodeId','caseId','caseModelSHA256'].every(k=>a.identity[k]===b.identity[k])||
+     ['memberId','objectId','barId'].every(k=>a.identity[k]===b.identity[k]))
+    fail('Lap requires distinct bars at one node and same load case');
+  if(Math.min(norm(sub(a.direction,b.direction)),norm(sub(a.direction,scale(b.direction,-1))))>directionTol)
+    fail('Nonparallel lap axes');
+  const origin=a.bar.pointMm,axis=a.direction;
+  const start=sub(b.bar.pointMm,origin),finish=sub(b.bar.farMm,origin);
+  const s=dot(start,axis),e=dot(finish,axis);
+  const lateral=sub(start,scale(axis,s)),endLateral=sub(finish,scale(axis,e));
+  if(!near(lateral,endLateral))fail('Nonparallel physical lap segments');
+  const input={mode:'lap',forceKN:Math.abs(request.demandSignedN)/1000,
+    bar:{id:'A',rangeMm:[0,a.length],diameterMm:a.bar.diameterMm,axisMm:[0,0],source:request.geometrySource},
+    otherBar:{id:'B',rangeMm:[Math.min(s,e),Math.max(s,e)],diameterMm:b.bar.diameterMm,
+      axisMm:[norm(lateral),0],source:request.geometrySource},
+    concreteRangeMm:request.concreteRangeMm,limits:request.limitsA,otherLimits:request.limitsB,
+    minimumClearSpacingMm:request.minimumClearSpacingMm,maximumClearSpacingMm:request.maximumClearSpacingMm,
+    spacingSource:request.spacingSource,basis:request.demandSource};
+  const screen=checkRcStraightBond(input);
+  return {format:'tensorarchitect-explicit-straight-lap-screen',schemaVersion:1,reviewSHA256,
+    sourceRevision:report.sourceRevision,combinationResultSHA256:report.combinationResultSHA256,
+    barA:a.identity,barB:b.identity,requestSHA256:await hashJSON(request),
+    geometry:{originMm:origin,axis,pointAMm:a.bar.pointMm,farAMm:a.bar.farMm,
+      pointBMm:b.bar.pointMm,farBMm:b.bar.farMm,stationOrigin:'bar-A-joint-side-point',
+      axisDistanceMm:norm(lateral),concreteSource:request.concreteSource},
+    input,sectionReferenceSignedN:[a.reference.exactAxialForceN,b.reference.exactAxialForceN],
+    physicalSpliceDemandSignedN:request.demandSignedN,demandTransferInferred:false,screen,...noRelease};
+}
