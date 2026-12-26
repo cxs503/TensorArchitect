@@ -260,3 +260,51 @@ export async function verifyRoomConditionConnectorSupportReview(raw,receipt,mass
  const current=await buildRoomConditionConnectorSupportReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput);
  if(await hashJSON(current)!==await hashJSON(supportReceipt))throw new RangeError('stale or altered support review receipt');return current;
 }
+
+/** Review explicitly sourced coil/reheat performance at the replayed operating point only. */
+export async function buildRoomConditionConnectorCoilReview(raw,receipt,evidence){
+ checkJSON(raw);checkJSON(receipt);checkJSON(evidence);raw=structuredClone(raw);receipt=structuredClone(receipt);evidence=structuredClone(evidence);
+ const y=await verifyRoomConditionConnectorHandoff(raw,receipt),project=normalizeBuildingProject(raw.batchInput.project);
+ exact(evidence,['projectSHA256','sourceRevision','connectorReceiptSHA256','candidates'],'coil candidate evidence');
+ const projectSHA256=await hashJSON(project),connectorReceiptSHA256=await hashJSON(y);
+ if(evidence.projectSHA256!==projectSHA256||evidence.sourceRevision!==project.revision||evidence.connectorReceiptSHA256!==connectorReceiptSHA256)throw new RangeError('stale coil candidate binding');
+ const byCondition=new Map(y.conditions.map(c=>[c.conditionId,[]])),seen=new Set();
+ for(const v of rows(evidence.candidates,'coil candidates',500)){
+  const conditionId=id(v.conditionId),candidateId=id(v.candidateId),key=JSON.stringify([conditionId,candidateId]);
+  if(!byCondition.has(conditionId)||seen.has(key))throw new RangeError('unknown condition or duplicate coil candidate');seen.add(key);byCondition.get(conditionId).push(v);
+ }
+ const pointKeys=['dryAirKgS','pressurePa','inletTemperatureC','inletHumidityRatio','supplyTemperatureC','supplyHumidityRatio','pressureLossPa'];
+ const capacityKeys=['maximumCoolingW','maximumReheatW','maximumCondensateKgS','minimumCoilTemperatureC'];
+ const ledger=[];
+ for(const c of y.conditions){
+  const r=c.actualFlowM3S===null?null:c.delivery.results,d=r?.thermalDuty,t=d?.thermal,component=r?.components?.find(v=>v.objectId===d?.coilObjectId);
+  const resolved=!!(r?.conserved&&r.connectorPressure?.allRangesCovered&&r.components?.every(v=>v.withinRange)&&d?.matches&&d.balanced&&t?.balanced&&component?.withinRange);
+  const point=resolved?{dryAirKgS:d.totalDryAirKgS,pressurePa:d.mixed.outlet.pressurePa,inletTemperatureC:d.mixed.outlet.temperatureC,inletHumidityRatio:d.mixed.outlet.humidityRatio,supplyTemperatureC:t.supply.temperatureC,supplyHumidityRatio:t.supply.humidityRatio,pressureLossPa:component.lossPa}:null;
+  const duty=resolved?{coolingW:t.coolingW,reheatW:t.reheatW,condensateKgS:t.condensateKgS,coilTemperatureC:t.coilTemperatureC}:null;
+  for(const v of byCondition.get(c.conditionId).length?byCondition.get(c.conditionId):[null]){
+   const base={conditionId:c.conditionId,requestSHA256:c.requestSHA256,objectId:d?.coilObjectId??null,objectSHA256:d?.coilObjectSHA256??null,candidateId:v?.candidateId??null,model:null,catalogRevision:null,source:null,point,duty,declaredPoint:null,capacities:null,margins:null,status:'blocked-unsolved-duty',reason:'Conserved in-range thermal duty required'};
+   if(!resolved){ledger.push(base);continue;}
+   if(!v){ledger.push({...base,status:'blocked-missing-candidate',reason:'Explicit performance evidence required'});continue;}
+   if(v.requestSHA256!==c.requestSHA256||v.objectId!==base.objectId||v.objectSHA256!==base.objectSHA256){ledger.push({...base,status:'blocked-stale-candidate',reason:'Candidate not bound to this duty and coil object'});continue;}
+   try{
+    exact(v,['conditionId','candidateId','requestSHA256','objectId','objectSHA256','model','catalogRevision','source','point','capacities'],'coil candidate');
+    const model=text(v.model,'coil model'),catalogRevision=text(v.catalogRevision,'catalog revision'),source=text(v.source,'performance source',4000);
+    exact(v.point,pointKeys,'rated point');exact(v.capacities,capacityKeys,'rated capacities');
+    const declaredPoint=Object.fromEntries(pointKeys.map(k=>[k,finite(v.point[k],k,0,1e12)])),capacities=Object.fromEntries(capacityKeys.map(k=>[k,finite(v.capacities[k],k,0,k==='minimumCoilTemperatureC'?60:k==='maximumCondensateKgS'?1e4:1e12)]));
+    const row={...base,model,catalogRevision,source,declaredPoint,capacities};
+    if(!pointKeys.every(k=>close(point[k],declaredPoint[k]))){ledger.push({...row,status:'requires-point-requalification',reason:'Rated air states, flow or pressure loss differ; no interpolation or pressure substitution'});continue;}
+    const margins={coolingW:capacities.maximumCoolingW-duty.coolingW,reheatW:capacities.maximumReheatW-duty.reheatW,condensateKgS:capacities.maximumCondensateKgS-duty.condensateKgS,coilTemperatureC:duty.coilTemperatureC-capacities.minimumCoilTemperatureC};
+    const passed=Object.values(margins).every(v=>v>=0);
+    ledger.push({...row,margins,status:passed?'candidate-duty-match':'requires-capacity-correction',reason:passed?'Declared performance covers this point only':'Declared capacity or minimum coil temperature does not cover this duty'});
+   }catch(err){if(!(err instanceof TypeError||err instanceof RangeError))throw err;ledger.push({...base,status:'blocked-invalid-candidate',reason:err.message});}
+  }
+ }
+ const association={...y.association,sourceRevision:project.revision,connectorReceiptSHA256,coilEvidenceSHA256:await hashJSON(evidence)};
+ const prefix=['projectSHA256','sourceRevision','connectorReceiptSHA256','coilEvidenceSHA256'],keys=['conditionId','requestSHA256','objectId','objectSHA256','candidateId','model','catalogRevision','source','status','reason'];
+ const table=serialize([[...prefix,...keys,...pointKeys,...pointKeys.map(k=>'rated_'+k),...capacityKeys,'coolingW','reheatW','condensateKgS','coilTemperatureC','coolingMarginW','reheatMarginW','condensateMarginKgS','temperatureMarginC'],...ledger.map(v=>[...prefix.map(k=>association[k]),...keys.map(k=>v[k]),...pointKeys.map(k=>v.point?.[k]),...pointKeys.map(k=>v.declaredPoint?.[k]),...capacityKeys.map(k=>v.capacities?.[k]),...['coolingW','reheatW','condensateKgS','coilTemperatureC'].map(k=>v.duty?.[k]),...['coolingW','reheatW','condensateKgS','coilTemperatureC'].map(k=>v.margins?.[k])])]);
+ return {schema:'tensorarchitect.room-condition-connector-coil-review/1',association,rows:ledger,coverage:{expectedConditions:y.conditions.length,conditionsWithCandidate:y.conditions.filter(c=>ledger.some(v=>v.conditionId===c.conditionId&&v.status==='candidate-duty-match')).length,submittedCandidates:evidence.candidates.length,matchingCandidates:ledger.filter(v=>v.status==='candidate-duty-match').length},table:{rowCount:ledger.length,csv:table},sourceEvidenceVerified:false,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit sourced rating at one replayed fixed-state point only. Numerical equality is not a manufacturer tolerance; no interpolation, substitution, automatic selection, change of pressure curve, refrigerant/water-side validation, electrical, geometry, installation or approval. Candidate evidence must be independently verified.']};
+}
+export async function verifyRoomConditionConnectorCoilReview(raw,receipt,evidence,review){
+ checkJSON(review);review=structuredClone(review);const current=await buildRoomConditionConnectorCoilReview(raw,receipt,evidence);
+ if(await hashJSON(current)!==await hashJSON(review))throw new RangeError('stale or altered coil candidate review');return current;
+}
