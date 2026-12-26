@@ -74,7 +74,7 @@ export async function buildReviewedFloorCoupledCagePackage(workspace,review,cond
   const binding={hoopReceiptSHA256:h.receiptSHA256,memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,assignmentSHA256:await hashJSON(a),geometrySHA256:await hashJSON(geometryRecord),actionSHA256:hoop.actionSHA256};
   const bindingSHA256=await hashJSON(binding),drawings=renderScreenedCageReference(g,c,'BINDING SHA256 '+bindingSHA256);
   const schedule=csv([['id','kind','stationMm','diameterMm','nominalLengthMm','nominalMassKg','bindingSHA256'],...g.solids.map(b=>[b.id,'straight','',b.diameterMm,b.lengthMm,b.massKg,bindingSHA256]),...c.schedule.map(b=>[b.id,'ideal-ring',b.stationMm,b.diameterMm,b.nominalLengthMm,b.nominalMassKg,bindingSHA256])]);
-  const calc={binding,bindingSHA256,actions:m.actions,hoopScreen:hoop.screened,nominalLongitudinalMassKg:g.totalMassKg,nominalHoopMassKg:c.hoopMassKg,engineeringApproved:false,readyForConstruction:false};
+  const calc={binding,bindingSHA256,actionContext:{replaySHA256:h.rc.replaySHA256,sectionAxes:m.sectionAxes},actions:m.actions,hoopScreen:hoop.screened,nominalLongitudinalMassKg:g.totalMassKg,nominalHoopMassKg:c.hoopMassKg,engineeringApproved:false,readyForConstruction:false};
   const prefix='members/member-'+String(i+1).padStart(4,'0')+'/';
   for(const [name,content] of [['section.dxf',drawings.sectionDxf],['elevation.dxf',drawings.elevationDxf],['geometry.json',JSON.stringify(geometryRecord)+'\n'],['calculation.json',JSON.stringify(calc,null,2)+'\n'],['schedule.csv',schedule]]){
    await add(prefix+name,content);row.fileNames.push(prefix+name);
