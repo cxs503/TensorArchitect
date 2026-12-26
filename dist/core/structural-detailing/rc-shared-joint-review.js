@@ -162,6 +162,24 @@ export function drawJointReference(joint,reviewSHA256){
   return exportProductionSheetDXF({primitives});
 }
 
+/** Reproduce the existing hoop source digest from the actual calculation payload.
+ * A syntactically valid digest or rehashed file manifest alone is not enough. */
+export async function verifyJointActionBinding(calc){
+  const binding=calc?.binding,ctx=calc?.actionContext,screen=calc?.hoopScreen;
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const axes=['+y','-y','+z','-z'];
+  if(!binding||typeof binding.memberId!=='string'||!binding.memberId||
+     typeof binding.objectId!=='string'||!binding.objectId||!digest(binding.actionSHA256)||
+     !digest(ctx?.replaySHA256)||!axes.includes(ctx?.sectionAxes?.x)||!axes.includes(ctx?.sectionAxes?.y)||
+     ctx.sectionAxes.x[1]===ctx.sectionAxes.y[1]||!Array.isArray(calc.actions)||!calc.actions.length||
+     screen?.hostId!==binding.objectId||screen?.sourceActionSHA256!==binding.actionSHA256)
+    fail('Missing or mismatched joint action provenance; regenerate reviewed cage package');
+  const actual=await hashJSON({replaySHA256:ctx.replaySHA256,memberId:binding.memberId,
+    actions:calc.actions,sectionAxes:ctx.sectionAxes});
+  if(actual!==binding.actionSHA256)fail('Joint signed action content differs from reviewed hoop digest');
+  return actual;
+}
+
 const jointForceKeys=['N','Vy','Vz','T','My','Mz'];
 /** Preserve simultaneous signed local end actions; never infer a splice or
  * convert an equilibrium witness into a capacity/anchorage approval. */
@@ -298,6 +316,7 @@ export async function buildSharedJointReview({frame,pkg}){
        binding.geometrySHA256!==await hashJSON(record)||await hashJSON(binding)!==calc.bindingSHA256||
        calc.bindingSHA256!==c.bindingSHA256||!/^[0-9a-f]{64}$/.test(binding.actionSHA256??''))
       fail('Stale joint calculation binding');
+    await verifyJointActionBinding(calc);
     geometry.set(memberId,record.longitudinal);calculations.set(memberId,calc);
   }
   const joints=inspectSharedJoints(frame,geometry),endActions=jointEndActionRows(frame,joints,calculations);
