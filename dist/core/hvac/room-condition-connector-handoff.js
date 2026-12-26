@@ -213,3 +213,50 @@ export async function verifyRoomConditionConnectorGravityReview(raw,receipt,mass
  const current=await buildRoomConditionConnectorGravityReview(raw,receipt,massInput,massReceipt,gravityInput);
  if(await hashJSON(current)!==await hashJSON(gravityReceipt))throw new RangeError('stale or altered gravity review receipt');return current;
 }
+
+
+/** Explicit vertical point load on an ideal horizontal simply supported member. Reactions on member are +Z; transferred candidate actions are -Z. */
+export function computeDeclaredTwoSupportVerticalReactions(verticalWeightN,spanM,stationM){
+ if(![verticalWeightN,spanM,stationM].every(v=>typeof v==='number'&&Number.isFinite(v))||verticalWeightN>=0||spanM<=0||stationM<0||stationM>spanM)throw new RangeError('invalid downward weight or two-support load station');
+ const weightN=-verticalWeightN,rightReactionN=weightN*(stationM/spanM),leftReactionN=weightN-rightReactionN;
+ const forceResidualN=leftReactionN+rightReactionN-weightN,momentResidualNM=rightReactionN*spanM-weightN*stationM;
+ if(![leftReactionN,rightReactionN,forceResidualN,momentResidualNM].every(Number.isFinite)||Math.abs(forceResidualN)>1e-10*Math.max(1,weightN)||Math.abs(momentResidualNM)>1e-10*Math.max(1,weightN*spanM))throw new RangeError('two-support equilibrium residual');
+ return {leftReactionN,rightReactionN,forceResidualN,momentResidualNM};
+}
+
+export async function buildRoomConditionConnectorSupportReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput){
+ for(const v of [raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput])checkJSON(v);
+ [raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput]=[raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput].map(v=>structuredClone(v));
+ exact(supportInput,['projectSHA256','sourceRevision','gravityReceiptSHA256','equipment'],'two-support review input');
+ const gravity=await verifyRoomConditionConnectorGravityReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt),a=gravity.association,gravityReceiptSHA256=await hashJSON(gravity);
+ if(supportInput.projectSHA256!==a.projectSHA256||supportInput.sourceRevision!==a.sourceRevision||supportInput.gravityReceiptSHA256!==gravityReceiptSHA256)throw new RangeError('stale support review binding');
+ const byId=new Map(),scope=new Set(gravity.rows.map(v=>v.objectId));
+ for(const v of rows(supportInput.equipment,'two-support records',500)){
+  plain(v,['objectId','objectSHA256','supportObjectId','leftNodeId','rightNodeId','spanM','stationM','idealization','source'],'two-support record');
+  const k=id(v.objectId);if(!scope.has(k)||byId.has(k))throw new RangeError('unknown or duplicate support review equipment');byId.set(k,v);
+ }
+ const ledger=gravity.rows.map(v=>{
+  const base={objectId:v.objectId,objectSHA256:v.objectSHA256,levelId:v.levelId,buildingId:v.buildingId,supportObjectId:v.supportObjectId,verticalWeightN:v.verticalWeightN,leftNodeId:null,rightNodeId:null,spanM:null,stationM:null,leftReactionN:null,rightReactionN:null,leftActionN:null,rightActionN:null,forceResidualN:null,momentResidualNM:null,source:null};
+  if(!v.structuralReviewEligible)return {...base,status:'blocked-weight-or-mount',reason:v.reason};
+  const q=byId.get(v.objectId);
+  if(!q)return {...base,status:'blocked-missing-support-evidence',reason:'Explicit support geometry, station and source required'};
+  if(q.objectSHA256!==v.objectSHA256||q.supportObjectId!==v.supportObjectId)return {...base,status:'blocked-stale-support-evidence',reason:'Evidence differs from current equipment or modeled support'};
+  try{
+   if(q.idealization!=='horizontal-simple-two-support-point-load')throw new RangeError('unsupported support idealization');
+   const leftNodeId=id(q.leftNodeId),rightNodeId=id(q.rightNodeId);
+   if(leftNodeId===rightNodeId)throw new RangeError('distinct support nodes required');
+   const source=text(q.source,'support idealization and geometry source',4000),spanM=finite(q.spanM,'span m',1e-6,1e5),stationM=finite(q.stationM,'station from left m',0,spanM);
+   const r=computeDeclaredTwoSupportVerticalReactions(v.verticalWeightN,spanM,stationM);
+   return {...base,leftNodeId,rightNodeId,spanM,stationM,...r,leftActionN:-r.leftReactionN,rightActionN:-r.rightReactionN,source,status:'candidate-two-support-review',reason:'Independent structural geometry, support incidence and load case review required'};
+  }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;return {...base,status:'blocked-invalid-support-evidence',reason:e.message};}
+ });
+ const candidates=ledger.filter(v=>v.status==='candidate-two-support-review'),sum=k=>candidates.reduce((s,v)=>s+v[k],0);
+ const association={...a,gravityReceiptSHA256,supportInputSHA256:await hashJSON(supportInput)};
+ const prefix=['projectSHA256','sourceRevision','gravityReceiptSHA256','supportInputSHA256'],keys=['objectId','objectSHA256','levelId','buildingId','supportObjectId','verticalWeightN','leftNodeId','rightNodeId','spanM','stationM','leftReactionN','rightReactionN','leftActionN','rightActionN','forceResidualN','momentResidualNM','source','status','reason'];
+ return {schema:'tensorarchitect.room-condition-connector-support-review/1',association,coverage:{...gravity.coverage,candidateSupportEquipment:candidates.length,blockedSupportEquipment:ledger.length-candidates.length,candidateSupportedWeightN:sum('verticalWeightN'),candidateTransferredActionN:sum('leftActionN')+sum('rightActionN')},rows:ledger,table:{rowCount:ledger.length,csv:serialize([[...prefix,...keys],...ledger.map(v=>[...prefix.map(k=>association[k]),...keys.map(k=>v[k])])])},wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only explicit horizontal simply supported point-load idealization, vertical equipment self-weight; no member self-weight, eccentricity, torsion, dynamic loads, load combinations, uplift or actual support incidence validation. Reaction is upward on member; action downward on supports. Candidate rows are not approved structural loads. Missing values stay null.']};
+}
+export async function verifyRoomConditionConnectorSupportReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput,supportReceipt){
+ checkJSON(supportReceipt);supportReceipt=structuredClone(supportReceipt);
+ const current=await buildRoomConditionConnectorSupportReview(raw,receipt,massInput,massReceipt,gravityInput,gravityReceipt,supportInput);
+ if(await hashJSON(current)!==await hashJSON(supportReceipt))throw new RangeError('stale or altered support review receipt');return current;
+}
