@@ -166,3 +166,38 @@ test('sloped straight pipes use one-sided capsule clearance proof without inferr
   }
  }
 });
+
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {checkPipeClearances} from '../../dist/core/mep-layout/pipe-clearance.js';
+
+test('native pipe clearance across independently generated building scales and axis directions',async()=>{
+ const source='independent synthetic geometry and clearance conditions';
+ for(const [name,floorCount,width,depth,diameter,wrapping,axis] of [['small-office',1,28,18,.10,.02,'diagonal'],['large-office',3,40,28,.20,.03,'vertical']]){
+  const base=createBimProject({id:name,name,floorCount,width,depth}),levelId=base.levels.at(-1).id;
+  const zone={id:'ZONE',kind:'maintenance',hostId:'EQUIPMENT',levelId,minLocalM:[2,2,1],maxLocalM:[4,4,2],requiredClearanceM:.05,source};
+  const common={typeId:null,materialId:null,phase:'new',locked:false,description:source,classification:null,properties:[],levelId};
+  base.bim.systems.push({id:'PIPE-SYSTEM',name:source,discipline:'plumbing',description:source});
+  base.bim.elements.push({...common,id:'EQUIPMENT',name:'Equipment',category:'equipment',systemId:null,geometry:{kind:'box',x:2,y:2,z:.4,width:2,depth:2,height:.4,rotation:0}});
+  const makePipe=(id,gap,other=false)=>{
+   const radius=diameter/2+wrapping,offset=radius+.05+gap;
+   const points=other?[[2.5,2.5,2+offset],[3.5,3.5,2+offset]]:axis==='vertical'?[[4+offset,3,1.25],[4+offset,3,1.75]]:[[2.5,2.5,2+offset+.12],[3.5,3.5,2+offset]];
+   return {...common,id,name:id,category:'pipe',systemId:'PIPE-SYSTEM',geometry:{kind:'segment',section:'circle',start:points[0],end:points[1],diameter,wallThickness:.005}};
+  };
+  const make=async(gap,revision,reverse=false)=>{
+   const p=structuredClone(base);p.revision=revision;p.bim.elements.push(makePipe('TARGET',gap),makePipe('CONTROL',.20,true));
+   if(reverse){const g=p.bim.elements.find(e=>e.id==='TARGET').geometry;[g.start,g.end]=[g.end,g.start];}
+   const project=normalizeBuildingProject(p);
+   return {project,expectedProjectSHA256:await hashJSON(project),pipes:['TARGET','CONTROL'].map(objectId=>({objectId,geometrySource:source,insulationM:wrapping,insulationSource:source})),zones:[zone],pipePairs:[]};
+  };
+  const check=(r,id)=>r.checks.find(c=>c.objectIds[0]===id);
+  let original,control;
+  for(const [i,gap,expected] of [[0,.05,'clear-for-declared-envelope'],[1,0,'boundary-review'],[2,-.04,'insufficient-clearance'],[3,-.08,'envelope-conflict']]){
+   const raw=await make(gap,base.revision+i),snapshot=JSON.stringify(raw),out=await checkPipeClearances(raw),target=check(out,'TARGET');
+   assert.equal(target.status,expected);assert.ok(Math.abs(target.marginM-gap)<1e-8);assert.equal(out.scopeClear,i===0);assert.equal(out.engineeringApproved,false);assert.equal(out.readyForConstruction,false);assert.equal(JSON.stringify(raw),snapshot);
+   const reversed=await checkPipeClearances(await make(gap,base.revision+i,true));assert.ok(Math.abs(check(reversed,'TARGET').marginM-gap)<1e-8);assert.equal(check(reversed,'TARGET').status,expected);
+   if(i===0){original=raw;control=check(out,'CONTROL');}else{assert.deepEqual(check(out,'CONTROL'),control);await assert.rejects(checkPipeClearances({...original,project:raw.project}),/stale or mismatched/);}
+   const missing=structuredClone(raw);delete missing.pipes[0].insulationSource;await assert.rejects(checkPipeClearances(missing));
+   console.log(JSON.stringify({name,floorCount,width,depth,axis,gap,targetMarginM:target.marginM,status:target.status,reverseStatus:check(reversed,'TARGET').status,unchangedControl:true}));
+  }
+ }
+});
