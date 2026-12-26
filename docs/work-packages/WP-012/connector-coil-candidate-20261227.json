@@ -1,0 +1,73 @@
+{
+  "schema": "tensorarchitect.wp012.coil-candidate-validation/1",
+  "date": "2026-12-27",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "55b71ed4855ec97dc418213928921f6775d972ef",
+  "runtimeArtifact": {
+    "id": 17932262187,
+    "source": "PR 693 exact test-merge runtime",
+    "sha256": "12e565511b0e6ba443ae9cc1e2673f8c72a53cc28866d3364ccad7d75f991465",
+    "crc": "passed",
+    "ownedOriginalBlob": "d3a9693ff5fc6af59e8a46f1f777f360cc6229c3",
+    "productionDataBlob": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "patchedSourceBlob": "0abe0cd5b4311e11e5d18615bbd643dd9848e5db",
+  "appendedTestBlob": "c054194054d94ce861b403303ee1f5c2c0955b06",
+  "sourceDeltaSHA256": "dfc60aa59277fe2d53f7be7481a5fd6b10404a35f9d60d85ad4d689468500203",
+  "testDeltaSHA256": "69d4e2cc17b14378a349fab7c5495b245a2a1475f371acd2f2ba4dd013b4612f",
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/connector-schedule.test.mjs",
+    "scope": "Actual runtime archive, locally transcribed existing fixture and the two new native tests only. Full original test file and root/plan gates pending exact PR CI.",
+    "passed": 2,
+    "failed": 0,
+    "priorFailures": [
+      "Initial extraction omitted vendor/earcut.js; extracted unchanged vendor directory from same artifact.",
+      "Local transcription omitted specific volume access for return/outdoor states, yielding nonfinite commonReturn lossK; corrected transcription to repository fixture.",
+      "Initial independent pressure reference 4*m^2 failed both cases; corrected to 4*(m*v_mixed/0.85)^2, because original coefficient is specified in volume flow at 0.85 m3/kg dry air. No solver or tolerance change."
+    ]
+  },
+  "inputs": {
+    "point": "dryAirKgS kg/s dry air; pressurePa and pressureLossPa Pa; inletTemperatureC and supplyTemperatureC Celsius; inletHumidityRatio and supplyHumidityRatio kg/kg dry air",
+    "capacities": "maximumCoolingW and maximumReheatW W; maximumCondensateKgS kg/s; minimumCoilTemperatureC Celsius",
+    "binding": "projectSHA256, sourceRevision, connectorReceiptSHA256, conditionId, requestSHA256, objectId/objectSHA256, candidateId, model, catalogRevision, source"
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "dryAirKgS": 0.7698415545532901,
+      "coolingW": 38544.36982828117,
+      "reheatW": 6035.754079313682,
+      "condensateKgS": 0.008158665316015874,
+      "pressureLossPa": 2.556717363730707,
+      "coolingMarginW": 500,
+      "revisedMatching": 0,
+      "blockedConditions": 1
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "dryAirKgS": 1.0721642018855027,
+      "coolingW": 54557.30302323532,
+      "reheatW": 8406.040719612209,
+      "condensateKgS": 0.01162631422848822,
+      "pressureLossPa": 4.96909414183778,
+      "coolingMarginW": 499.99999999998545,
+      "revisedMatching": 0,
+      "blockedConditions": 1
+    }
+  ],
+  "independentReference": "Ideal moist-air enthalpy and condensate balance; reheat from sensible heat capacity; coil pressure drop from original volume coefficient. Test checks water and energy residuals at 1e-9 relative/absolute numerical scale.",
+  "perCase": "One of five synthetic candidates matches; cooling deficit, changed pressure drop, stale object, missing source rejected; incomplete room condition separately blocked. Reduced capacity invalidates original review without altering other rows. Duplicate, edited receipt, changed connector duty, missing candidate and in-flight evidence changes tested.",
+  "output": "buildRoomConditionConnectorCoilReview returns version-bound JSON and table.csv; verifyRoomConditionConnectorCoilReview replays and checks receipt. No UI/task shared registration performed.",
+  "limitations": "Two sizes of one public synthetic project family, not distinct-use projects or real manufacturer data. No actual equipment selection, manufacturer qualification, interpolation, network replacement, actual project acceptance, deployment or formal signoff."
+}
