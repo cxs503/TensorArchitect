@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -235,4 +235,70 @@ test('reviewed signed action content is bound to the hoop digest, not only its s
       assert.equal(await verifyJointActionBinding(calc),actionSHA256);
     }
   }
+});
+
+/** Independent affine strain projection on translated/rotated synthetic
+ * multi-storey bar disks. Does not claim a new global solve. */
+function exerciseJointBarStrains(run,check,reject){
+  let records=0,negative=0,unknown=0,changed=0;
+  for(const levels of [2,5]){
+    const local=[[0,0,1],[1,0,0],[0,1,0]],section=levels===2?{x:'+y',y:'+z'}:{x:'-z',y:'+y'};
+    const axes=levels===2?{x:[1,0,0],y:[0,1,0],z:[0,0,1]}:{x:[0,-1,0],y:[1,0,0],z:[0,0,1]};
+    const joints=[],ledger=[],geometry=new Map(),calculations=new Map();
+    const hash='a'.repeat(64);
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId,nodeId='J'+i,end=i%2?'to':'from';
+      const positionMm=[18000,-4000,3000*i],direction=[0,0,end==='from'?1:-1];
+      const solids=[{id:'A',xMm:-40,yMm:60,diameterMm:20},{id:'B',xMm:50,yMm:-30,diameterMm:16}];
+      const bars=solids.map(b=>({barId:b.id,diameterMm:b.diameterMm,pointMm:levels===2?
+        [positionMm[0]+b.xMm,positionMm[1]+b.yMm,positionMm[2]+20*direction[2]]:
+        [positionMm[0]+b.yMm,positionMm[1]-b.xMm,positionMm[2]+20*direction[2]]}));
+      joints.push({nodeId,positionMm,ends:[{memberId,objectId,end,direction,bars}]});
+      geometry.set(memberId,{hostId:objectId,axes,solids});
+      const station=end==='from'?'end-i':'end-j';
+      const actions=['G','Q'].map((caseId,k)=>({caseId,station,caseModelSHA256:hash,localAxes:local,
+        sectionalCheck:{converged:k===0,witness:k===0?{strain:{center:-.0001*(i+1),gradientXPerMm:.000003,gradientYPerMm:-.000004}}:null}}));
+      calculations.set(memberId,{actionContext:{sectionAxes:section},actions});
+      ledger.push(...actions.map((a,k)=>({nodeId,memberId,objectId,end,status:'signed-end-action-reference',caseId:a.caseId,
+        station,caseModelSHA256:hash,bindingSHA256:hash,actionSHA256:hash,equilibriumWitness:k===0})));
+    }
+    const original=run(joints,ledger,geometry,calculations),valid=original.filter(v=>v.status==='nominal-bar-strain-reference');
+    check(valid.length===2*levels,'bar coverage');
+    for(const v of valid){
+      const i=Number(v.memberId.slice(1)),center=-.0001*(i+1)+(v.barId==='A'?-.00036:.00027),amp=v.barId==='A'?.00005:.00004;
+      check(Math.abs(v.centroidStrain-center)<1e-14&&Math.abs(v.minStrain-center+amp)<1e-14&&
+        Math.abs(v.maxStrain-center-amp)<1e-14&&v.tensionPossible===(center-amp<0)&&v.compressionPossible===(center+amp>0),'independent disk strain range');
+    }
+    records+=valid.length;
+    const withheld=original.filter(v=>v.status==='section-equilibrium-not-demonstrated');
+    check(withheld.length===2*levels&&withheld.every(v=>!Object.hasOwn(v,'minStrain')),'no unconverged numeric demand');
+    unknown+=withheld.length;
+    const clone=m=>new Map(JSON.parse(JSON.stringify([...m])));
+    const revision=clone(calculations);revision.get('M0').actions[0].sectionalCheck.witness.strain.center-=.0002;
+    const after=run(joints,ledger,geometry,revision);
+    check(after.filter((v,k)=>JSON.stringify(v)!==JSON.stringify(original[k])).length===2&&
+      JSON.stringify(run(joints,ledger,geometry,calculations))===JSON.stringify(original),'only changed member case recomputed, original unchanged');
+    changed++;
+    for(const edit of [
+      (j,l,g,c)=>{c.get('M0').actions[0].caseModelSHA256='b'.repeat(64);},
+      (j,l,g,c)=>{c.get('M0').actions[0].sectionalCheck.witness=null;},
+      (j,l,g,c)=>{c.get('M0').actions[0].sectionalCheck.witness.strain.center=NaN;},
+      (j,l,g,c)=>{g.get('M0').axes.x=[0,0,1];},
+      (j,l,g,c)=>{g.get('M0').solids[0].xMm+=1;},
+      (j,l,g,c)=>{g.get('M0').solids[0].diameterMm+=1;},
+      (j,l,g,c)=>{l[0].nodeId='unknown';},
+      (j,l,g,c)=>{c.get('M0').actions[0].localAxes[0]=[1,0,0];}
+    ]){
+      const j=JSON.parse(JSON.stringify(joints)),l=JSON.parse(JSON.stringify(ledger)),g=clone(geometry),c=clone(calculations);
+      edit(j,l,g,c);reject(()=>run(j,l,g,c));negative++;
+    }
+    const absent=JSON.parse(JSON.stringify(ledger));absent[0].status='missing-calculation';absent[0].caseId=null;
+    const partial=run(joints,absent,geometry,calculations);
+    check(partial[0].status==='missing-calculation'&&!Object.hasOwn(partial[0],'minStrain'),'missing not zero');
+  }
+  return {records,negative,unknown,changed};
+}
+test('joint bar strain references bind actual disk geometry to same-case admissible section witnesses',()=>{
+  assert.deepEqual(exerciseJointBarStrains(jointBarStrainRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
+    {records:14,negative:16,unknown:14,changed:2});
 });
