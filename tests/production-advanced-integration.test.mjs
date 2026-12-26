@@ -284,7 +284,29 @@ test('mixed maintenance production binds current model, isolates missing basis, 
   ws.project.revision++;const pipe=ws.project.bim.elements.find(e=>e.id==='MAINT-PIPE');pipe.geometry.start[2]-=.14;pipe.geometry.end[2]-=.14;
   assert.equal((await runDesignProduction(ws)).tasks[0].status,'stale');t.projectKey=buildingProjectKey(ws.project);assert.equal((await runDesignProduction(ws)).tasks[0].status,'blocked');await pin();
   const revised=await runDesignProduction(ws),next=revised.tasks[0];assert.equal(next.status,'requires-correction',JSON.stringify(next.error));assert.ok(Math.abs(next.result.results.report.checks.find(c=>c.kernel==='circular').evidence.capsule.marginM+.09)<1e-8);assert.deepEqual(next.result.results.report.checks.find(c=>c.kernel==='rectangular').evidence,report.checks.find(c=>c.kernel==='rectangular').evidence);assert.equal(revised.tasks[1].resultSHA256,initial.tasks[1].resultSHA256);
-  const delivery=await createProductionDelivery(ws,{createdAt:'2026-12-27T00:00:00Z'});const native=delivery.files.find(f=>f.name==='tasks/maint/maintenance-review/ceiling-mixed-maintenance-review.json');assert.ok(native);assert.equal(JSON.parse(native.content).selectedScopeClear,false);assert.equal(delivery.report.readyForConstruction,false);
+  const model=normalizeBuildingProject(ws.project),normalized=normalizeDesignProduction(ws),baseline={format:'tensorarchitect-project-production-baseline',schemaVersion:1,scope:'project-stage-delivery',project:{id:'SYNTHETIC-PLATFORM',name:'Synthetic maintenance receipt',revision:1,sha256:await hashJSON({synthetic:true})},model:{documentId:'SYNTHETIC-DOCUMENT',revision:1,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),modelId:model.id,modelRevision:model.revision,projectKey:buildingProjectKey(model),included:true},production:{revision:1,sha256:await hashJSON({synthetic:true,normalized}),workspaceSHA256:await hashJSON(normalized)},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+  const delivery=await createProductionDelivery(ws,{createdAt:'2026-12-27T00:00:00Z',projectBaseline:baseline});await assertMixedMaintenanceReceipt(delivery.bytes);const native=delivery.files.find(f=>f.name==='tasks/maint/maintenance-review/ceiling-mixed-maintenance-review.json');assert.ok(native);assert.equal(JSON.parse(native.content).selectedScopeClear,false);assert.equal(delivery.report.readyForConstruction,false);
  }
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+// Exercise coherent rehashing, not just a broken checksum. Frozen input is not live project approval.
+async function assertMixedMaintenanceReceipt(bytes){
+ const {readStageDeliveryMembers}=await import('../dist/core/project-intake-archive.js');
+ const {createDesignArchive}=await import('../dist/core/bim-exchange.js');
+ const {sha256,json}=await import('../dist/core/production-data.js');
+ const {buildDrawingRegister}=await import('../dist/core/project-delivery/drawing-register.js');
+ const original=await receiveStageDelivery(bytes),receipt=original.tasks.find(t=>t.id==='maint').mixedMaintenanceReceipt;
+ assert.equal(receipt.nativeReplayVerified,true);assert.equal(receipt.inputScope,'frozen-delivery-task');assert.equal(receipt.liveWorkspaceVerified,false);assert.equal(receipt.engineeringApproved,false);
+ const source=await readStageDeliveryMembers(bytes),enc=s=>new TextEncoder().encode(s),read=(m,n)=>JSON.parse(new TextDecoder().decode(m.get(n)));
+ for(const mode of ['knownSubtotal','task-approval']){
+  const m=new Map(source),manifest=read(m,'manifest.json'),index=read(m,'delivery-index.json'),report=read(m,'production-report.json'),workspace=read(m,'design-production.json'),baseline=read(m,'project-baseline.json'),sheets=read(m,'drawing-index.json'),task=read(m,'tasks/maint/execution.json');
+  const replace=async(n,s)=>{const bytes=enc(s);m.set(n,bytes);for(const f of [manifest.files,index.files]){const row=f.find(x=>x.name===n);if(row){row.bytes=bytes.length;row.sha256=await sha256(bytes)}}};
+  if(mode==='knownSubtotal')task.result.results.upstream.knownSubtotal+=10000;
+  else task.result.engineeringApproved=true;
+  task.resultSHA256=await hashJSON({inputSHA256:task.inputSHA256,result:task.result});report.tasks[report.tasks.findIndex(t=>t.id===task.id)]=task;index.tasks.find(t=>t.id===task.id).resultSHA256=task.resultSHA256;
+  await replace('tasks/maint/execution.json',json(task));await replace('production-report.json',json(report));await replace('tasks/maint/calculation-book.html',productionCalculationBook(task.toolId,task.input,task.result,{taskId:task.id,inputSHA256:task.inputSHA256,resultSHA256:task.resultSHA256,createdAt:report.createdAt,dataFiles:{input:'resolved-input.json',execution:'execution.json',tables:'tables-index.json'}}));
+  index.drawingRegister=await buildDrawingRegister({workspace,baseline,report,sheets,contents:m});await replace('delivery-index.json',json(index));m.set('manifest.json',enc(json(manifest)));
+  await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...m].map(([name,content])=>({name,content})))),/完整生产成果/);
+ }
+}
