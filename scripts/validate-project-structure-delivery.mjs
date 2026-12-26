@@ -231,6 +231,119 @@ try{
     const screenshot=stem+(width<768?'-mobile.png':'-desktop.png');await page.screenshot({path:screenshot,fullPage:true});report.screenshots.push({path:path.relative(root,screenshot),sha256:hash(fs.readFileSync(screenshot))});
     check('Current structural task and delivery controls fit '+width+'px without horizontal page overflow',layout);
   }
+  // Reuse the independent four-level calculation fixture. Keep it outside
+  // the deployed assets and exercise the actual JSON upload and ZIP download.
+  execFileSync(process.execPath,['--test','--test-name-pattern=independent four-level axial series',
+    'tests/structural/wall-plate-frame.test.mjs'],{cwd:root,env:{...process.env,TA_PUBLIC_BUILDING_REVIEW:downloadDirectory}});
+  const {reviewedCagePacket}=await import('../tests/project-delivery/rc-delivery-fixture.mjs');
+  const loadFixture=name=>JSON.parse(fs.readFileSync(path.join(downloadDirectory,name+'.json'),'utf8'));
+  const input=await reviewedCagePacket(loadFixture('project'),loadFixture('packet'));
+  fs.writeFileSync(path.join(downloadDirectory,'rc-packet.json'),JSON.stringify(input),{flag:'wx'});
+  const multi=await page.evaluate(async model=>{
+    const {openBuildingLibrary}=await import('/core/building-library.js');
+    const {openPlatformProjectLibrary}=await import('/core/platform-project.js');
+    const {createProductionController,createProductionProjectStore,attachProductionProjectModel}=await import('/design-production-ui.js');
+    const {createDesignProduction,createProductionTask}=await import('/core/design-production.js');
+    const building=await openBuildingLibrary(),platform=await openPlatformProjectLibrary();
+    try {
+      const record=await building.create(model);
+      const project=await platform.ensureProjectForAlias({kind:'building',id:record.id,scope:'local'},{name:'Public four-storey replay'});
+      const workspace=attachProductionProjectModel(createDesignProduction({name:project.name}),record,{projectId:project.id});
+      workspace.tasks=[createProductionTask('architecture.schedules',{taskId:'arch',project:record.project,example:true})];
+      const controller=createProductionController(),store=createProductionProjectStore(platform,project.id);
+      controller.load(workspace);await store.load();await store.save(controller.session());
+      return {id:project.id,doc:record.id,sha:record.sha256};
+    } finally { building.close();platform.close(); }
+  },JSON.parse(fs.readFileSync(path.join(downloadDirectory,'project.json'),'utf8')));
+  await page.goto(origin+'/design-production.html?platformProject='+encodeURIComponent(multi.id)+'&project='+encodeURIComponent(multi.doc));
+  await page.waitForSelector('#production-whole-check:enabled');
+  const whole=page.locator('#production-whole-result');
+  await page.locator('#production-whole-check').click();
+  await page.waitForSelector('#production-whole-gaps:enabled');
+  assert.match(await whole.textContent(),/待补结构条件/);
+  const mode=page.locator('#production-whole-skyline');
+  const pairs=page.locator('#production-whole-joints');
+  const recalculate=async()=>{
+    await page.locator('#production-whole-check').click();
+    await page.waitForFunction(()=>!document.querySelector('#production-whole-check').disabled);
+    return page.locator('#production-whole-status').textContent();
+  };
+  await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'packet.json'));
+  await mode.selectOption('skyline-v1');
+  assert.match(await recalculate(),/已复算/);
+  assert.match(await whole.textContent(),/Skyline 稀疏静力求解/);
+  await page.locator('#production-whole-packet').setInputFiles(path.join(downloadDirectory,'rc-packet.json'));
+  assert.match(await recalculate(),/重建同版复核包/);
+  assert.equal(await whole.textContent(),'');
+  assert.equal(await pairs.isDisabled(),true);
+  await mode.selectOption('input');
+  check('Explicit Skyline recomputes a plain packet and refuses to silently rebind a previously reviewed cage');
+  await page.locator('#production-whole-check').click();
+  await page.waitForFunction(()=>!document.querySelector('#production-whole-gaps').disabled||
+    document.querySelector('#production-whole-status').textContent.startsWith('未附入交付包'));
+  assert.ok(await page.locator('#production-whole-gaps').isEnabled(),await page.locator('#production-whole-status').textContent());
+  assert.match(await whole.textContent(),/整栋静力候选/);
+  assert.match(await whole.textContent(),/已映射 41 \/ 41/);
+  await run();
+  const archive=await download('#production-export','four-storey.zip');
+  const issuedSHA256=hash(fs.readFileSync(archive));
+  await page.locator('#stage-receiving > summary').click();
+  await page.locator('#stage-receive-file').setInputFiles(archive);
+  await page.locator('#stage-receive-hash').fill(issuedSHA256);
+  await page.locator('#stage-receive-check').click();
+  await page.waitForSelector('#stage-receive-save:enabled');
+  const received=JSON.parse(fs.readFileSync(await download('#stage-receive-save','four-storey-receipt.json'),'utf8'));
+  assert.equal(received.archiveSHA256,issuedSHA256);
+  assert.equal(received.model.sha256,multi.sha);
+  assert.equal(received.wholeBuilding.recomputed,true);
+  assert.equal(received.wholeBuilding.caseCount,2);
+  assert.equal(received.wholeBuilding.gapCount,0);
+  assert.deepEqual(received.wholeBuilding.memberReview,{endRows:128,controlRows:768,rcStations:128,
+    cageReferences:32,referenceDXF:64,quantityRelease:false});
+  assert.match(await whole.textContent(),/64 张截面与立面参考 DXF/);
+  const joint=received.wholeBuilding.jointReview;
+  assert.equal(joint.referenceDXF,16);
+  assert.equal(joint.memberPairs,84);
+  assert.equal(joint.openEnds,240);
+  assert.equal(joint.clashCandidates,88);
+  assert.equal(joint.anchorageVerified,false);
+  assert.equal(joint.quantityRelease,false);
+  assert.match(await whole.textContent(),/16 张三视图参考 DXF/);
+  const csv=fs.readFileSync(await download('#production-whole-joints','joint-pairs.csv'),'utf8');
+  assert.equal(csv.trim().split('\n').length,85);
+  check('The joint download covers all member pairs and the receipt records unresolved geometry',joint);
+  const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
+  const nodeReceipt=await receiveStageDelivery(new Uint8Array(fs.readFileSync(archive)),{expectedSHA256:issuedSHA256});
+  assert.deepEqual(nodeReceipt.wholeBuilding,received.wholeBuilding);
+  check('Chromium export reopens in Node with all 64 CAD references and simultaneous end forces',
+    {memberReview:nodeReceipt.wholeBuilding.memberReview,reportSHA256:nodeReceipt.wholeBuilding.reportSHA256});
+  const save=process.env.TA_PUBLIC_CAGE_CAPTURE;
+  if(save){
+    fs.copyFileSync(archive,path.join(save,'four-storey.zip'),fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(save,'four-storey-receipt.json'),JSON.stringify(received,null,2)+'\n',{flag:'wx'});
+  }
+  assert.equal(received.drawingRegister.deliverableCount,33);
+  assert.equal(received.drawingRegister.sourceIFCCount,1);
+  assert.equal(received.readyForConstruction,false);
+  check('Four-storey inventory, reviewed static solve and downloaded ZIP replay match the saved model and actual drawings',
+    {issuedSHA256,wholeBuilding:received.wholeBuilding,drawingRegister:received.drawingRegister});
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const narrow=await page.evaluate(()=>{
+    const viewport=document.documentElement.clientWidth;
+    const controls=['production-whole-packet','production-whole-check','stage-receive-hash','stage-receive-check'].map(id=>{
+      const {left,right}=document.getElementById(id).getBoundingClientRect();
+      return {id,left,right};
+    });
+    return {viewport,controls,width:document.documentElement.scrollWidth};
+  });
+  assert.ok(narrow.width<=narrow.viewport+1 && narrow.controls.every(c=>c.left>=0&&c.right<=narrow.viewport+1),JSON.stringify(narrow));
+  await page.locator('#production-whole-reset').click();
+  assert.equal(await whole.textContent(),'');
+  assert.equal(await page.locator('#production-files').textContent(),'');
+  assert.equal(await pairs.isDisabled(),true);
+  check('Narrow-screen structural review fits and clearing its packet retracts the previous export');
+
   assert.deepEqual(report.serverMutations,[]);assert.deepEqual(report.pageErrors,[]);
   assert.ok(report.blockedExternalRequests.every(r=>['GET','HEAD'].includes(r.method)));
   for(const [file,sha256] of servedSources)if(hash(fs.readFileSync(path.join(root,file)))!==sha256)report.sourceChanges.push({path:file,before:sha256,after:hash(fs.readFileSync(path.join(root,file)))});

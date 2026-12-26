@@ -51,6 +51,10 @@ export function reviewBimMassAttachments(project,selected,bound){
   if(!level||!building)fail('Unknown source mass building or level '+o.id);
   if(!inBuilding(node.id,building.id))fail('No current mass support in source building for '+o.id+' at '+node.id);
   const modeled=authoredMount(o),supportObjectId=modeled?.supportObjectId??null;
+  const distributed=Object.hasOwn(v,'objectTotalMassKg');
+  // A single modeled mount cannot certify distributed mass. Unbound
+  // distributed inertia stays diagnostic until per-node support is reviewed.
+  if(distributed&&modeled)fail('Distributed mass requires per-node modeled support evidence; single mount cannot certify '+o.id);
   if(modeled&&modeled.frameNodeId!==node.id)fail('Modeled mass mount frame node differs from requested attachment '+o.id);
   if(modeled&&incident.get(node.id).get(supportObjectId)!==building.id)
    fail('Mass mount support '+supportObjectId+' is not incident to frame node '+node.id+' in the source building');
@@ -62,12 +66,12 @@ export function reviewBimMassAttachments(project,selected,bound){
   // An offset lumped mass can be a deliberate numerical approximation. If a
   // different mapped node meets the object bounds, reject the contradiction.
   // With no matching node, retain diagnostic modes only for unbound entries.
-  if(geometryMismatch&&(modeled||frame.nodes.some(n=>n.id!==node.id&&inBuilding(n.id,building.id)&&Math.hypot(...gapToBounds(n.position,bounds))<=EPS)))
+  if(!distributed&&geometryMismatch&&(modeled||frame.nodes.some(n=>n.id!==node.id&&inBuilding(n.id,building.id)&&Math.hypot(...gapToBounds(n.position,bounds))<=EPS)))
    fail('Additional mass attachment conflicts with BIM geometry for '+o.id+' at '+node.id+' (gap '+distanceToObjectBoundsM+' m)');
-  const status=geometryMismatch?'withheld-unreviewed-geometry-mismatch':modeled?'modeled-mount-consistent':'provisional-author-assertion';
+  const status=distributed?'withheld-distributed-support-unreviewed':geometryMismatch?'withheld-unreviewed-geometry-mismatch':modeled?'modeled-mount-consistent':'provisional-author-assertion';
   return {objectId:o.id,objectLevelId:level.id,objectBuildingId:building.id,objectLevelElevationM:level.elevation,
    objectWorldBoundsM:bounds,frameNodeId:node.id,frameNodePositionM:position,massKg:v.massKg,
-   distanceToObjectBoundsM,horizontalGapM:Math.hypot(gap[0],gap[1]),verticalGapM:gap[2],
+   ...(distributed?{objectTotalMassKg:v.objectTotalMassKg}:{}),distanceToObjectBoundsM,horizontalGapM:Math.hypot(gap[0],gap[1]),verticalGapM:gap[2],
    levelBandMismatch,buildingFootprintMismatch,geometryMismatch,geometryComparisonToleranceM:EPS,
    modeledBinding:modeled,supportObjectId,status,spectrumCandidateEligible:status==='modeled-mount-consistent',physicalAttachmentVerified:false};
  });

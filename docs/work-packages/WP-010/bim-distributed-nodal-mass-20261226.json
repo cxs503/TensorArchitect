@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-26",
+  "workPackage": "WP-010",
+  "baseline": "37d01015b61a22f02f5e6671f309eba31ee7c408",
+  "scope": "Explicit source-bound native-object translational mass distribution to multiple declared frame nodes; no inferred load or support.",
+  "actualExecution": {
+    "runtime": "V8 exact candidate helper and exact current shared validators; ESM and UTF-8 host adapter only",
+    "fixtures": [
+      {
+        "floors": 2,
+        "frameNodes": 3,
+        "distributedKg": 30,
+        "totalKg": 37,
+        "entries": 3,
+        "matrixEntriesChecked": 324,
+        "energy": 2259.98,
+        "referenceEnergy": 2259.9799999999996,
+        "absoluteError": 4.547473508864641e-13
+      },
+      {
+        "floors": 5,
+        "frameNodes": 6,
+        "distributedKg": 150,
+        "totalKg": 157,
+        "entries": 6,
+        "matrixEntriesChecked": 1296,
+        "energy": 19066.58,
+        "referenceEnergy": 19066.58,
+        "absoluteError": 0
+      }
+    ],
+    "negativeChecks": 18,
+    "passed": true
+  },
+  "nativeNodeIntegration": {
+    "command": "node --test --test-name-pattern='distributed nodal mass' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "status": "not executed locally; native git DNS failed; exact CI required"
+  },
+  "limitations": [
+    "Mass matrix test is not full building execution.",
+    "No gravity, rotational inertia, eccentricity, inferred attachment or engineering approval.",
+    "Native whole-building tests, planning gate and exact current-base CI remain pending."
+  ]
+}

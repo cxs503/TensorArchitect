@@ -95,3 +95,53 @@ test('authored room circular pipe: clear, boundary, conflict, missing, stale and
  }
  assert.equal(JSON.stringify(initial),original);
 });
+
+test('declared service witnesses retain model-world endpoints and room frame for object location',async()=>{
+ const initial=await build('clear'),original=JSON.stringify(initial),baseline=await coordinateAuthoredFinishDucts(initial);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+ const vec=(a,b)=>{assert.equal(a.length,b.length);a.forEach((x,i)=>near(x,b[i]));};
+ const inspect=(result,input)=>{
+  assert.equal(result.projectSHA256,input.finishOptions.expectedProjectSHA256);
+  assert.equal(result.projectRevision,input.project.revision);
+  let count=0;
+  for(const level of result.levels){
+   const l=input.project.levels.find(q=>q.id===level.levelId),b=input.project.buildings.find(q=>q.id===l.buildingId);
+   for(const room of level.rooms)for(const check of room.checks){
+    const g=input.project.bim.elements.find(q=>q.id===check.segmentId).geometry;
+    const {u,v,originWorldM:o}=check.roomFrame;
+    vec(u,room.frame.u);vec(v,room.frame.v);vec(o,room.originWorldM);
+    near(Math.hypot(...u),1);near(Math.hypot(...v),1);near(u[0]*v[0]+u[1]*v[1],0);
+    const expected=p=>[b.x+p[0],b.y+p[1],l.elevation+p[2]];
+    const restore=p=>[o[0]+u[0]*p[0]+v[0]*p[1],o[1]+u[1]*p[0]+v[1]*p[1],o[2]+p[2]];
+    vec(check.worldStartM,expected(g.start));vec(check.worldEndM,expected(g.end));
+    vec(restore(check.localStartM),check.worldStartM);vec(restore(check.localEndM),check.worldEndM);
+    assert.equal(check.status,'clear-for-declared-envelope');count++;
+   }
+  }
+  assert.ok(count>0);return count;
+ };
+ const count=inspect(baseline,initial);
+ for(const [dx,dy] of [[7.25,-11.5],[-3.5,8.125]]){
+  const input=structuredClone(initial);input.project.buildings[0].x+=dx;input.project.buildings[0].y+=dy;input.project.revision++;
+  input.project=normalizeBuildingProject(input.project);
+  const digest=await hashJSON(input.project);input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;
+  for(const pair of input.finishOptions.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=digest;room.expectedRevision=input.project.revision;}
+  const before=JSON.stringify(input),res=await coordinateAuthoredFinishDucts(input);
+  assert.equal(inspect(res,input),count);near(res.knownSubtotal,baseline.knownSubtotal);
+  near(res.coordinatedSelectedFinishTotal,baseline.coordinatedSelectedFinishTotal);
+  for(const level of res.levels)for(const room of level.rooms){
+   const previous=baseline.levels.find(l=>l.levelId===level.levelId).rooms.find(r=>r.spaceId===room.spaceId);
+   for(const check of room.checks){
+    const old=previous.checks.find(q=>q.segmentId===check.segmentId&&q.kind===check.kind);
+    vec(check.worldStartM,old.worldStartM.map((x,i)=>x+[dx,dy,0][i]));
+    vec(check.worldEndM,old.worldEndM.map((x,i)=>x+[dx,dy,0][i]));
+    vec(check.localStartM,old.localStartM);vec(check.localEndM,old.localEndM);
+    assert.equal(check.status,old.status);
+   }
+  }
+  const stale=structuredClone(input);stale.finishOptions.expectedRevision--;await assert.rejects(coordinateAuthoredFinishDucts(stale),/stale project/);
+  assert.equal(JSON.stringify(input),before);assert.equal(res.engineeringApproved,false);
+  console.log(JSON.stringify({dx,dy,locatedChecks:count,knownSubtotal:res.knownSubtotal}));
+ }
+ assert.equal(JSON.stringify(initial),original);
+});

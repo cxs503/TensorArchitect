@@ -29,11 +29,11 @@ export async function reviewBimBuildingModal(raw){
    if(d.objectId!==v.objectId||d.frameNodeId!==v.nodeId||d.massKg!==v.massKg)throw new RangeError('Changed additional mass attachment receipt');
    return [...prefix,modal.caseId,v.objectId,v.nodeId,v.massKg,...v.nodePositionM,v.source,d.objectLevelId,d.objectBuildingId,
     d.objectLevelElevationM,d.distanceToObjectBoundsM,d.levelBandMismatch,d.buildingFootprintMismatch,d.status,d.supportObjectId,
-    d.spectrumCandidateEligible,d.physicalAttachmentVerified];
+    d.spectrumCandidateEligible,d.physicalAttachmentVerified,...(a.entries.some(e=>Object.hasOwn(e,'objectTotalMassKg'))?[d.objectTotalMassKg??d.massKg]:[])];
   });
   files['additional-nodal-mass.csv']=csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','objectId','frameNodeId',
    'massKg','nodeXM','nodeYM','nodeZM','source','objectLevelId','objectBuildingId','objectLevelElevationM','distanceToObjectBoundsM',
-   'levelBandMismatch','buildingFootprintMismatch','attachmentStatus','supportObjectId','spectrumCandidateEligible','physicalAttachmentVerified'],...rows]);
+   'levelBandMismatch','buildingFootprintMismatch','attachmentStatus','supportObjectId','spectrumCandidateEligible','physicalAttachmentVerified',...(a.entries.some(e=>Object.hasOwn(e,'objectTotalMassKg'))?['objectTotalMassKg']:[])],...rows]);
  }
  return {report,reportSHA256:await hashJSON(report),files};
 }

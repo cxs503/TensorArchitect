@@ -1,5 +1,6 @@
 import {renderImpactPanel,selectableImpactTask,hasCalculationSource,applyTaskSource} from './project/model-impact-ui.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds} from './core/project-tasks/cross-service-production.js';
+import {mountWholeBuildingReview} from './project/whole-building-ui.js';
 import {mountDeliveryReview} from './project/delivery-review-ui.js';
 import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
@@ -288,7 +289,7 @@ function tableHTML(table,max=40){return '<div class="production-table-scroll"><t
 function download(name,content,mime='application/json'){const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function launch(){
  const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,plate=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false,currentTaskPending=false;
- let drainagePreview=null, drainageBusy=false;
+ let drainagePreview=null, drainageBusy=false, wholeBuilding=null;
  const impactButton=document.createElement('button'),impactSummary=document.createElement('pre');
  impactButton.type='button';impactButton.id='production-impact-preview';impactButton.className='button secondary';impactButton.textContent='预览模型变更影响';
  impactSummary.id='production-impact-summary';impactSummary.className='production-code';impactSummary.setAttribute('role','status');impactSummary.hidden=true;
@@ -312,7 +313,7 @@ function launch(){
   if(lastGeneration!==s.generation){clearImpact();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
-  renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);
+  renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);wholeBuilding?.render(s,projectExportPending);
  }
  function renderStructural(){
   if(!structural||!$('production-structure-preview-result'))return;
@@ -409,6 +410,8 @@ function launch(){
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或模型选择已变化，当前输入保持不变。');
   latestModel=buildingRecord;return {projectId:selected.projectId,selectedBuildingId:selected.buildingDocumentId,platformProject,buildingRecord};
  };
+ wholeBuilding=mountWholeBuildingReview({document,controller,readCurrent:readCurrentModel,download,
+  invalidateExport:()=>{deliveryReview.invalidateExport();$('production-files').replaceChildren();}});
  structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentModel});
  plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentModel});
  const drainage=createDrainageWorkflow(controller,readCurrentModel);
@@ -636,9 +639,12 @@ function launch(){
    const model=result.model?.included?'，模型存档修订 '+result.model.revision:'';
    const corrections=result.tasks.filter(task=>task.status==='requires-correction').length;
    const requests=result.reviews.filter(row=>row.status==='current-record'&&row.decision==='changes-requested').length;
+   const register=result.drawingRegister,structure=result.wholeBuilding;
+   const replay=(register?'已按本版重建 '+register.disciplineCount+' 个专业的图纸清单，'+register.missingDeliverableCount+' 类待补。':'该旧包未核对全专业应交图纸。')+
+    (structure?'结构复算一致，'+structure.caseCount+' 个组合，'+structure.gapCount+' 项待核。':'无整栋复算附件。');
    const reviewSource=result.indexedReviews?'':'旧版目录未列校审意见，已核对包内生产报告。';
    receiveStatus.textContent=result.project.name+' · 生产修订 '+result.production.revision+model+'。'+version+
-    '已核对 '+result.memberCount+' 个文件、'+result.tasks.length+' 项任务和 '+result.drawingCount+' 张生产图。需修正的任务 '+corrections+' 项，本版要求修改的意见 '+requests+' 条。'+reviewSource+'专业签收待登记。';
+    '已核对 '+result.memberCount+' 个文件、'+result.tasks.length+' 项任务和 '+result.drawingCount+' 张生产图。需修正的任务 '+corrections+' 项，本版要求修改的意见 '+requests+' 条。'+reviewSource+replay+'专业签收待登记。';
   }catch(err){if(generation===receiveGeneration)receiveStatus.textContent=err.message??String(err);}
   finally{if(generation===receiveGeneration)receiveCheck.disabled=false;}
  };
@@ -659,7 +665,9 @@ function launch(){
    if(after.projectId!==projectId||after.buildingDocumentId!==selection.buildingDocumentId)throw new Error('读取期间项目或模型选择已变化，旧成果未下载');
    return {platformProject,selectedBuildingId:selection.buildingDocumentId,buildingRecord,productionRecord,intake};
   };
-  const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent}):await controller.delivery();
+  const attachment=wholeBuilding.capture();
+  const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options:attachment.options}):await controller.delivery();
+  attachment.check(d.projectBaseline);
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];

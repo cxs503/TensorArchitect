@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-26",
+  "workPackage": "WP-010",
+  "claim": 8083090324,
+  "base": "33c8faecfe7e6774738ae785b268f50d80b58031",
+  "sourcePath": "dist/core/structural/static-skyline.js",
+  "sourceBlob": "cc85bf0f75cb8129523370751af2273d325201bd",
+  "command": "node scripts/structural/verify-skyline-story-torsion.mjs",
+  "actualExecution": "V8 evaluation of exact fetched solver with only ESM export keywords removed; same run() body as committed native Node script. No mock, no full BIM assembly or native Node run in this turn.",
+  "acceptance": "Maximum relative error <=1e-8, missing restraint rejected, changed second-storey stiffness leaves first-floor displacement unchanged and changes roof rotation.",
+  "units": "m, rad, N, N m, N/m",
+  "results": [
+    {
+      "base": {
+        "stories": 4,
+        "freeDofs": 12,
+        "changed": false,
+        "reverse": false,
+        "displacementRelativeError": 1.3347916746267168e-15,
+        "freeResidualRelativeError": 5.385165997339707e-15,
+        "baseReactionRelativeError": 1.3676612056735764e-15,
+        "storyCutRelativeError": 1.7053025658242404e-15,
+        "linearityRelativeError": 0,
+        "topUxM": 0.014741038776958246,
+        "topUyM": -0.007380954815466824,
+        "topRzRad": 0.0007105489154209105,
+        "baseReactionN_N_Nm": [
+          -12000,
+          5319.999999999993,
+          -5950.000000000001
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 12,
+          "nonzeroEntries": 91,
+          "profileEntries": 46,
+          "maxHalfBandwidth": 5,
+          "workBound": 81
+        }
+      },
+      "reordered": {
+        "stories": 4,
+        "freeDofs": 12,
+        "changed": false,
+        "reverse": true,
+        "displacementRelativeError": 1.5561080809363062e-15,
+        "freeResidualRelativeError": 6.442254137558241e-15,
+        "baseReactionRelativeError": 1.3642420526593924e-15,
+        "storyCutRelativeError": 1.684249447727645e-15,
+        "linearityRelativeError": 0,
+        "topUxM": 0.014741038776958225,
+        "topUyM": -0.007380954815466835,
+        "topRzRad": 0.0007105489154209107,
+        "baseReactionN_N_Nm": [
+          -11999.999999999984,
+          5320.000000000004,
+          -5950
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 12,
+          "nonzeroEntries": 91,
+          "profileEntries": 46,
+          "maxHalfBandwidth": 5,
+          "workBound": 81
+        }
+      },
+      "revised": {
+        "stories": 4,
+        "freeDofs": 12,
+        "changed": true,
+        "reverse": false,
+        "displacementRelativeError": 1.3347916746267168e-15,
+        "freeResidualRelativeError": 6.8212102632969615e-15,
+        "baseReactionRelativeError": 1.3676612056735764e-15,
+        "storyCutRelativeError": 3.209981300375041e-15,
+        "linearityRelativeError": 0,
+        "topUxM": 0.013842047876761979,
+        "topUyM": -0.007365889350799552,
+        "topRzRad": 0.0005252303677438589,
+        "baseReactionN_N_Nm": [
+          -11999.999999999987,
+          5319.999999999993,
+          -5949.999999999997
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 12,
+          "nonzeroEntries": 91,
+          "profileEntries": 46,
+          "maxHalfBandwidth": 5,
+          "workBound": 81
+        }
+      },
+      "orderRelativeError": 2.076342604974891e-15,
+      "unaffectedFirstFloorRelativeError": 1.0871028996367344e-15,
+      "topRotationChangeRad": 0.00018531854767705157,
+      "missingBaseRestraintRejection": "Singular or ill-conditioned static stiffness"
+    },
+    {
+      "base": {
+        "stories": 9,
+        "freeDofs": 27,
+        "changed": false,
+        "reverse": false,
+        "displacementRelativeError": 4.904329447201701e-15,
+        "freeResidualRelativeError": 2.6028302320475248e-14,
+        "baseReactionRelativeError": 4.7158984536374055e-15,
+        "storyCutRelativeError": 2.2826533691555845e-14,
+        "linearityRelativeError": 0,
+        "topUxM": 0.09137975380879919,
+        "topUyM": -0.03967033658027557,
+        "topRzRad": 0.002675350880029489,
+        "baseReactionN_N_Nm": [
+          -54000.000000000255,
+          20519.99999999999,
+          -15299.999999999996
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 27,
+          "nonzeroEntries": 196,
+          "profileEntries": 116,
+          "maxHalfBandwidth": 5,
+          "workBound": 211
+        }
+      },
+      "reordered": {
+        "stories": 9,
+        "freeDofs": 27,
+        "changed": false,
+        "reverse": true,
+        "displacementRelativeError": 6.780644578222051e-15,
+        "freeResidualRelativeError": 4.279975067166721e-14,
+        "baseReactionRelativeError": 5.318682466508352e-15,
+        "storyCutRelativeError": 1.2055680257418932e-14,
+        "linearityRelativeError": 0,
+        "topUxM": 0.09137975380879909,
+        "topUyM": -0.03967033658027581,
+        "topRzRad": 0.002675350880029484,
+        "baseReactionN_N_Nm": [
+          -54000.00000000016,
+          20520.00000000011,
+          -15299.999999999967
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 27,
+          "nonzeroEntries": 196,
+          "profileEntries": 116,
+          "maxHalfBandwidth": 5,
+          "workBound": 211
+        }
+      },
+      "revised": {
+        "stories": 9,
+        "freeDofs": 27,
+        "changed": true,
+        "reverse": false,
+        "displacementRelativeError": 5.3873127934848055e-15,
+        "freeResidualRelativeError": 3.851977560450049e-14,
+        "baseReactionRelativeError": 4.581158497819194e-15,
+        "storyCutRelativeError": 1.4979912735083525e-14,
+        "linearityRelativeError": 0,
+        "topUxM": 0.08813425011738182,
+        "topUyM": -0.03961594779705221,
+        "topRzRad": 0.0020063207147156055,
+        "baseReactionN_N_Nm": [
+          -54000.00000000025,
+          20519.99999999999,
+          -15300.000000000015
+        ],
+        "stats": {
+          "method": "skyline-v1",
+          "ordering": "rcm",
+          "freeDofs": 27,
+          "nonzeroEntries": 196,
+          "profileEntries": 116,
+          "maxHalfBandwidth": 5,
+          "workBound": 211
+        }
+      },
+      "orderRelativeError": 6.3710749084745074e-15,
+      "unaffectedFirstFloorRelativeError": 1.0189522702402903e-15,
+      "topRotationChangeRad": 0.0006690301653138834,
+      "missingBaseRestraintRejection": "Singular or ill-conditioned static stiffness"
+    }
+  ],
+  "limitations": [
+    "Reduced rigid-floor shear/torsion idealization with explicitly specified synthetic springs; not a full beam/wall/slab/foundation FEM, seismic design, code check, real project or signoff.",
+    "No production solver changes, no shared test registration. Current full CI and plan gates not run locally; Git DNS failure."
+  ]
+}

@@ -1678,6 +1678,9 @@
         "scripts/render-platform-plan.mjs",
         "scripts/source-archive.py",
         "scripts/verify-platform-plan.mjs",
+        "scripts/check.mjs",
+        "scripts/check-test-output.mjs",
+        "tests/check-test-output.test.mjs",
         "tests/platform-plan.test.mjs",
         "tests/test_source_archive.py",
         "tests/specialist-test-registration.test.mjs"

@@ -3,6 +3,7 @@
  * Six DOFs/node, rigid joints, straight prismatic members, principal section axes.
  * Numerical equilibrium is not a material, seismic or regulatory design check.
  */
+import {SKYLINE_LIMITS, useStaticSkyline, StaticSparseMatrix, factorStaticSkyline} from './structural/static-skyline.js';
 import {stableEngineeringHash} from './bim-engineering-math.js';
 
 const LIMITS=Object.freeze({nodes:80,members:400,loadCases:16,combinations:24,resultSamplePoints:60000});
@@ -44,13 +45,29 @@ const multiply=(a,v)=>a.map(row=>dot(row,v));
 const toGlobal=(axes,v)=>[0,1,2].map(i=>axes.reduce((sum,row,j)=>sum+row[i]*v[j],0));
 function finiteResult(value,path='result'){if(typeof value==='number'&&!Number.isFinite(value))fail(path,'计算出现非有限数值','non_finite_result');if(Array.isArray(value))value.forEach((v,i)=>finiteResult(v,`${path}[${i}]`));else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))finiteResult(v,path+'.'+k);}
 
-export function normalizeFrame3D(input){
+// Default dense continuous static frame budget. Only explicit skyline statics use a separate budget.
+// Independent frame, support motion, modal and external tools retain their limits.
+export const COUPLED_STATIC_DOF_LIMIT=650;
+export const COUPLED_STATIC_NODE_LIMIT=Math.floor(COUPLED_STATIC_DOF_LIMIT/DOFS.length);
+export function normalizeFrame3D(input){return normalizeBoundedFrame(input,LIMITS.nodes);}
+export function coupledStaticNodeLimit(method){
+  return useStaticSkyline(method)?SKYLINE_LIMITS.frameNodes:COUPLED_STATIC_NODE_LIMIT;
+}
+export function normalizeCoupledStaticFrame(input,method){
+  const model=normalizeBoundedFrame(input,coupledStaticNodeLimit(method));
+  const [load]=model.loadCases;
+  if(model.loadCases.length!==1||model.combinations.length||load.gravity||load.memberLoads.length||
+     model.nodes.some(n=>n.prescribed.some(v=>v!==0)))
+    fail('frame3d','One explicit nodal case only; no member gravity or prescribed motion');
+  return model;
+}
+function normalizeBoundedFrame(input,nodeLimit){
   const p='frame3d';object(input,p,['format','schemaVersion','id','name','units','basis','sourceRevision','sourceModelHash','nodes','materials','sections','members','loadCases','combinations','assumptions']);
   if(input.format!==undefined&&input.format!=='tensorarchitect-frame3d'||input.schemaVersion!==undefined&&input.schemaVersion!==1)fail(p,'不支持的模型格式或版本');
   object(input.units,p+'.units',Object.keys(UNITS));for(const [key,value] of Object.entries(UNITS))if(input.units[key]!==value)fail(p+'.units.'+key,'须明确为 '+value);
   object(input.basis,p+'.basis',['source','sourceDocumentHash','confirmedBy']);
   const basis={source:text(input.basis.source,p+'.basis.source'),sourceDocumentHash:optionalHash(input.basis.sourceDocumentHash,p+'.basis.sourceDocumentHash'),confirmedBy:input.basis.confirmedBy==null?null:text(input.basis.confirmedBy,p+'.basis.confirmedBy')};
-  const nodes=unique(rows(input.nodes,p+'.nodes',LIMITS.nodes,2).map((row,i)=>{
+  const nodes=unique(rows(input.nodes,p+'.nodes',nodeLimit,2).map((row,i)=>{
     const q=`${p}.nodes[${i}]`;object(row,q,['id','position','restraints','prescribed']);
     if(!Array.isArray(row.restraints)||row.restraints.length!==6||row.restraints.some(v=>typeof v!=='boolean'))fail(q+'.restraints','须显式提供 6 个布尔约束');rows(row.restraints,q+'.restraints',6,6);
     const prescribed=vector(row.prescribed??[0,0,0,0,0,0],6,q+'.prescribed',{min:-1e6,max:1e6});
@@ -78,7 +95,7 @@ export function normalizeFrame3D(input){
   const byMember=new Map(members.map(row=>[row.id,row]));
   const loadCases=unique(rows(input.loadCases,p+'.loadCases',LIMITS.loadCases,1).map((row,i)=>{
     const q=`${p}.loadCases[${i}]`;object(row,q,['id','name','source','nodalLoads','memberLoads','gravity']);
-    const nodalLoads=unique(rows(row.nodalLoads??[],q+'.nodalLoads',LIMITS.nodes).map((load,j)=>{
+    const nodalLoads=unique(rows(row.nodalLoads??[],q+'.nodalLoads',nodeLimit).map((load,j)=>{
       const r=`${q}.nodalLoads[${j}]`;object(load,r,['nodeId','forces','moments']);const nodeId=id(load.nodeId,r+'.nodeId');if(!byNode.has(nodeId))fail(r+'.nodeId','节点不存在');
       return {nodeId,forces:vector(load.forces,3,r+'.forces'),moments:vector(load.moments,3,r+'.moments')};
     }),q+'.nodalLoads','nodeId');
@@ -144,14 +161,22 @@ function memberMatrices(member,model,byNode,byMaterial,bySection){
   for(let i=0;i<12;i++)for(let j=0;j<12;j++)for(let h=0;h<12;h++)global[i][j]+=T[h][i]*kt[h][j];
   return {member,a,b,L,axes,k,T,global,material,section};
 }
-function prepare(model){
+function prepare(model,skyline=false){
   const byNode=new Map(model.nodes.map(row=>[row.id,row])),byMaterial=new Map(model.materials.map(row=>[row.id,row])),bySection=new Map(model.sections.map(row=>[row.id,row]));
-  const index=new Map(model.nodes.map((row,i)=>[row.id,i*6])),ndof=model.nodes.length*6,K=Array.from({length:ndof},()=>new Float64Array(ndof));
-  const prepared=model.members.map(member=>{const item=memberMatrices(member,model,byNode,byMaterial,bySection),ia=index.get(member.from),ib=index.get(member.to),dofs=[0,1,2,3,4,5].map(i=>ia+i).concat([0,1,2,3,4,5].map(i=>ib+i));for(let i=0;i<12;i++)for(let j=0;j<12;j++)K[dofs[i]][dofs[j]]+=item.global[i][j];return {...item,dofs};});
+  const index=new Map(model.nodes.map((row,i)=>[row.id,i*6])),ndof=model.nodes.length*6,
+    K=skyline?new StaticSparseMatrix(ndof):Array.from({length:ndof},()=>new Float64Array(ndof));
+  const prepared=model.members.map(member=>{const item=memberMatrices(member,model,byNode,byMaterial,bySection),ia=index.get(member.from),ib=index.get(member.to),dofs=[0,1,2,3,4,5].map(i=>ia+i).concat([0,1,2,3,4,5].map(i=>ib+i));
+    for(let i=0;i<12;i++)for(let j=0;j<12;j++){
+      if(skyline)K.add(dofs[i],dofs[j],item.global[i][j]);
+      else K[dofs[i]][dofs[j]]+=item.global[i][j];
+    }
+    return {...item,dofs};
+  });
   const free=[],fixed=[],prescribed=new Float64Array(ndof);
   for(let i=0;i<model.nodes.length;i++)for(let j=0;j<6;j++)if(model.nodes[i].restraints[j]){fixed.push(6*i+j);prescribed[6*i+j]=model.nodes[i].prescribed[j];}else free.push(6*i+j);
   if(!fixed.length)fail('restraints','模型没有支座约束','unstable_model');
-  const solve=factorPositiveDefinite(free.map(i=>free.map(j=>K[i][j])));
+  // Check frame stability independently, before surfaces or soil can brace it.
+  const solve=skyline?factorStaticSkyline(K,free).solve:factorPositiveDefinite(free.map(i=>free.map(j=>K[i][j])));
   return {K,prepared,index,free,fixed,prescribed,solve,ndof};
 }
 /**
@@ -163,6 +188,10 @@ function prepare(model){
 export function assembleFrame3DSystem(input){
   const model=normalizeFrame3D(input);
   return {model,...prepare(model)};
+}
+export function assembleCoupledStaticFrame(input,method){
+  const model=normalizeCoupledStaticFrame(input,method);
+  return {model,...prepare(model,useStaticSkyline(method))};
 }
 function equivalentLoads(q,L){const [qx,qy,qz,mx]=q;return [qx*L/2,qy*L/2,qz*L/2,mx*L/2,-qz*L*L/12,qy*L*L/12,qx*L/2,qy*L/2,qz*L/2,mx*L/2,qz*L*L/12,-qy*L*L/12];}
 function buildCaseLoads(loadCase,prepared){

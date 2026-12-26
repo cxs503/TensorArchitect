@@ -1,5 +1,6 @@
 /** Professional candidate: multiple horizontal bending plates and vertical CST walls on one 3D frame; SI. */
-import {assembleFrame3DSystem} from '../structural-frame3d.js';
+import {SKYLINE_LIMITS,useStaticSkyline,StaticSparseMatrix,factorStaticSkyline} from './static-skyline.js';
+import {assembleFrame3DSystem,assembleCoupledStaticFrame,COUPLED_STATIC_DOF_LIMIT} from '../structural-frame3d.js';
 import {assembleMeshMindlinPlate} from './mesh-mindlin-plate.js';
 import {assembleRectangularWallMembrane} from './rectangular-wall-membrane.js';
 import {evaluateUnilateralFooting} from './footing-unilateral-tangent.js';
@@ -7,15 +8,22 @@ import {solvePositiveDefinite} from '../bim-engineering-math.js';
 import {checkJSON,plain,rows,finite,id,text,unique,hashJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);},tol=1e-8,dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const coincident=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))<=tol;
-const mul=(K,u)=>K.map(r=>dot(r,u));
+const mul=(K,u)=>K instanceof StaticSparseMatrix?K.multiply(u):K.map(r=>dot(r,u));
+function addEntry(K,i,j,value){
+ if(K instanceof StaticSparseMatrix)K.add(i,j,value);
+ else K[i][j]+=value;
+}
 /** No automatic BIM admission: caller supplies object identities, explicit coincident links and revision. */
 export async function assembleMultiSurfaceFrameSystem(raw){return assembleMultiSurfaceFrame(raw,false);}
-async function assembleMultiSurfaceFrame(raw,motionMode){
+async function assembleMultiSurfaceFrame(raw,motionMode,assemble=assembleFrame3DSystem){
  checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','model','expectedModelSHA256','expectedSourceModelSHA256','expectedSourceRevision'],'multi surface request');
  if(p.format!=='tensorarchitect-multi-surface-frame'||p.schemaVersion!==1)fail('Unsupported multi surface request');
- const m=plain(p.model,['frame','plates','walls','footings'],'model'),sha=await hashJSON(m);
+ const allowed=['frame','plates','walls','footings'];
+ if(assemble===assembleCoupledStaticFrame)allowed.push('staticSolver');
+ const m=plain(p.model,allowed,'model'),sha=await hashJSON(m);
+ const skyline=useStaticSkyline(m.staticSolver);
  if(sha!==p.expectedModelSHA256||! /^[a-f0-9]{64}$/.test(p.expectedSourceModelSHA256)||!Number.isSafeInteger(p.expectedSourceRevision)||p.expectedSourceRevision<0||m.frame.sourceRevision!==p.expectedSourceRevision||m.frame.sourceModelHash!==p.expectedSourceModelSHA256)fail('Stale or missing model binding');
- const f=assembleFrame3DSystem(m.frame),fn=f.model.nodes,byFrame=new Map(fn.map((n,i)=>[n.id,i]));
+ const f=assemble(m.frame,m.staticSolver),fn=f.model.nodes,byFrame=new Map(fn.map((n,i)=>[n.id,i]));
  if(f.model.loadCases.length!==1||f.model.combinations.length||f.model.loadCases[0].memberLoads.length||f.model.loadCases[0].gravity||(!motionMode&&f.prescribed.some(x=>x!==0)))fail('One explicit nodal case only; no member gravity or prescribed motion');
  if(motionMode&&(!Array.isArray(m.footings)||m.footings.length))fail('Prescribed support motion requires fixed-base model without Winkler footings');
  const frameObjects=f.model.members.map(v=>id(v.objectId,'explicit frame object ID'));unique(frameObjects,'frame object IDs');
@@ -46,14 +54,15 @@ async function assembleMultiSurfaceFrame(raw,motionMode){
  }
  const plates=rows(m.plates,'plates',30),walls=rows(m.walls,'walls',60);if(!plates.length||!walls.length)fail('Plate and wall components required');
  plates.forEach(v=>addSurface(v,'plate'));walls.forEach(v=>addSurface(v,'wall'));
- const nd=dofs.length;if(nd>650)fail('Coupled DOF limit exceeded');
- const K=Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
- for(let i=0;i<f.ndof;i++)K[i].set(f.K[i]);for(const l of f.model.loadCases[0].nodalLoads)F.set([...l.forces,...l.moments],f.index.get(l.nodeId));
+ const nd=dofs.length;if(nd>(skyline?SKYLINE_LIMITS.dofs:COUPLED_STATIC_DOF_LIMIT))fail('Coupled DOF limit exceeded');
+ const K=skyline?new StaticSparseMatrix(nd,f.K):Array.from({length:nd},()=>new Float64Array(nd)),F=new Float64Array(nd);
+ if(!skyline)for(let i=0;i<f.ndof;i++)K[i].set(f.K[i]);
+ for(const l of f.model.loadCases[0].nodalLoads)F.set([...l.forces,...l.moments],f.index.get(l.nodeId));
  for(const v of parts){const {a,map,dim,sign}=v;for(let i=0;i<a.nd;i++){
   const si=v.links.has(Math.floor(i/dim))?sign[i%dim]:1;F[map[i]]+=si*a.F[i];
-  for(let j=0;j<a.nd;j++){const sj=v.links.has(Math.floor(j/dim))?sign[j%dim]:1;K[map[i]][map[j]]+=si*sj*a.K[i][j];}
+  for(let j=0;j<a.nd;j++){const sj=v.links.has(Math.floor(j/dim))?sign[j%dim]:1;addEntry(K,map[i],map[j],si*sj*a.K[i][j]);}
  }}
- const S=K.map(r=>Float64Array.from(r)),feet=rows(m.footings,'footings',fn.length).map(v=>{
+ const S=skyline?new StaticSparseMatrix(nd,K):K.map(r=>Float64Array.from(r)),feet=rows(m.footings,'footings',fn.length).map(v=>{
   plain(v,['id','objectId','nodeId','centerM','lengthM','widthM','subgradeModulusNPerM3','source'],'footing');const j=byFrame.get(v.nodeId);
   if(j===undefined||!fn[j].restraints.every(Boolean))fail('Footing requires initially fixed frame node');
   ids.push(id(v.id));objects.push(id(v.objectId));text(v.source,'footing source',4000);
@@ -63,8 +72,11 @@ async function assembleMultiSurfaceFrame(raw,motionMode){
   return {...v,c,L,B,k,d:[6*j+2,6*j+3,6*j+4],H:[[1,dy,-dx],[0,1,0],[0,0,1]],D:[k*L*B,k*L*B**3/12,k*L*B*L**2/12]};
  });unique(ids,'component IDs');unique(objects,'component object IDs');unique(feet.map(v=>v.nodeId),'footing support');
  for(let i=0;i<feet.length;i++)for(let j=0;j<i;j++){const a=feet[i],b=feet[j];if(Math.abs(a.c[0]-b.c[0])<(a.L+b.L)/2&&Math.abs(a.c[1]-b.c[1])<(a.B+b.B)/2)fail('Overlapping footings');}
- for(const v of feet)for(let i=0;i<3;i++){fixed[v.d[i]]=false;for(let j=0;j<3;j++)S[v.d[i]][v.d[j]]+=v.D.reduce((s,d,h)=>s+v.H[h][i]*d*v.H[h][j],0);}
- const free=fixed.flatMap((v,i)=>v?[]:[i]),A=free.map(i=>free.map(j=>S[i][j])),u=new Float64Array(nd);if(!free.length)fail('No free DOFs');
+ for(const v of feet)for(let i=0;i<3;i++){
+  fixed[v.d[i]]=false;
+  for(let j=0;j<3;j++)addEntry(S,v.d[i],v.d[j],v.D.reduce((s,d,h)=>s+v.H[h][i]*d*v.H[h][j],0));
+ }
+ const free=fixed.flatMap((v,i)=>v?[]:[i]),A=skyline?null:free.map(i=>free.map(j=>S[i][j])),u=new Float64Array(nd);if(!free.length)fail('No free DOFs');
  if(motionMode)u.set(f.prescribed);
  return {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u};
 }
@@ -72,9 +84,15 @@ export async function solveMultiSurfaceFrame(raw){return solveMultiSurfaceFrameI
 /** Explicit fixed-base kinematic candidate, not soil-structure interaction. Prescribed frame DOFs are source/model-bound; no automatic settlement mapping. */
 export async function solveMultiSurfaceFramePrescribedMotion(raw){return solveMultiSurfaceFrameInternal(raw,true);}
 async function solveMultiSurfaceFrameInternal(raw,motionMode){
- const {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u}=await assembleMultiSurfaceFrame(raw,motionMode);
- const update=rhs=>solvePositiveDefinite(A,rhs).forEach((v,i)=>u[free[i]]+=v);update(free.map(i=>F[i]-(motionMode?dot(S[i],u):0)));
- const residual=()=>S.map((r,i)=>dot(r,u)-F[i]),backward=R=>Math.max(...free.map(i=>Math.abs(R[i])/Math.max(1e-30,S[i].reduce((s,x,j)=>s+Math.abs(x*u[j]),Math.abs(F[i])))));
+ const {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u}=await assembleMultiSurfaceFrame(raw,motionMode,
+   motionMode?assembleFrame3DSystem:assembleCoupledStaticFrame);
+ const skyline=S instanceof StaticSparseMatrix?factorStaticSkyline(S,free):null;
+ const solve=skyline?skyline.solve:rhs=>solvePositiveDefinite(A,rhs);
+ const update=rhs=>solve(rhs).forEach((v,i)=>u[free[i]]+=v);
+ update(free.map(i=>F[i]-(motionMode?dot(S[i],u):0)));
+ const residual=()=>mul(S,u).map((v,i)=>v-F[i]);
+ const absAction=i=>skyline?S.absoluteAction(i,u,Math.abs(F[i])):S[i].reduce((s,x,j)=>s+Math.abs(x*u[j]),Math.abs(F[i]));
+ const backward=R=>Math.max(...free.map(i=>Math.abs(R[i])/Math.max(1e-30,absAction(i))));
  let R=residual();for(let i=0;i<4&&backward(R)>tol;i++){update(free.map(j=>-R[j]));R=residual();}
  const soil=new Float64Array(nd);let soilEnergy=0;
  const footings=feet.map(v=>{const q=v.d.map(i=>u[i]),c=v.H.map(r=>dot(r,q)),pressurePa=[-1,1].flatMap(x=>[-1,1].map(y=>-v.k*(c[0]+c[1]*y*v.B/2-c[2]*x*v.L/2)));
@@ -90,6 +108,7 @@ async function solveMultiSurfaceFrameInternal(raw,motionMode){
  const roundoffF=[0,0,0],roundoffM=[0,0,0];let roundoffEnergy=0;
  if(motionMode)for(let i=0;i<nd;i++){const v=S[i].reduce((s,k,j)=>s+Math.abs(k*u[j]),Math.abs(F[i]))*64*Number.EPSILON/tol,{pos:[x,y,z],d}=dofs[i];roundoffEnergy+=v*Math.abs(u[i]);if(d<3){roundoffF[d]+=v;const a=[0,0,0];a[d]=v;[Math.abs(y*a[2])+Math.abs(z*a[1]),Math.abs(z*a[0])+Math.abs(x*a[2]),Math.abs(x*a[1])+Math.abs(y*a[0])].forEach((q,j)=>roundoffM[j]+=q);}else roundoffM[d-3]+=v;}
  const relative=(v,s,roundoff)=>Math.max(...v.map(Math.abs))/Math.max(1e-30,...s,...roundoff),structuralEnergy=.5*dot(u,mul(K,u)),loadWork=dot(F,u),supportWork=motionMode?R.reduce((s,x,i)=>s+(fixed[i]?x*u[i]:0),0):0,work=loadWork+supportWork,execution={freeDofs:free.length,freeBackwardError:backward(R),forceResidual:relative(forces,fs,roundoffF),momentResidual:relative(moments,ms,roundoffM),energyResidual:Math.abs(2*(structuralEnergy+soilEnergy)-work)/Math.max(1e-30,2*Math.abs(structuralEnergy+soilEnergy)+Math.abs(work),roundoffEnergy),structuralEnergyJ:structuralEnergy,soilEnergyJ:soilEnergy,externalWorkJ:work,globalForceErrorN:forces,globalMomentErrorNm:moments};
+ if(skyline)execution.staticSolver=skyline.stats;
  if(motionMode)Object.assign(execution,{appliedLoadWorkJ:loadWork,prescribedSupportWorkJ:supportWork,roundoffForceScaleN:roundoffF,roundoffMomentScaleNm:roundoffM,roundoffEnergyScaleJ:roundoffEnergy});
  if(![...u,...R,execution.freeBackwardError,execution.forceResidual,execution.momentResidual,execution.energyResidual].every(Number.isFinite)||Math.max(execution.freeBackwardError,execution.forceResidual,execution.momentResidual,execution.energyResidual)>tol)fail('Global equilibrium or energy failed');
  const surfaces=parts.map(v=>{const {a,map,dim,sign}=v,q=map.map((j,i)=>u[j]*(v.links.has(Math.floor(i/dim))?sign[i%dim]:1)),r=mul(a.K,q).map((x,i)=>x-a.F[i]);return {id:v.id,objectId:v.objectId,type:v.type,connections:v.connections,nodes:a.nodes.map((n,i)=>({id:n.id,position:v.pos[i],localDisplacement:q.slice(dim*i,dim*i+dim),localResidual:r.slice(dim*i,dim*i+dim),localAppliedLoad:Array.from(a.F.slice(dim*i,dim*i+dim)),globalDofIndices:map.slice(dim*i,dim*i+dim)})),elements:a.elements.map(e=>{const ue=e.dof.map(i=>q[i]);if(v.type==='wall'){const strain=e.B.map(row=>dot(row,ue));return {id:e.id,nodeIds:e.nodeIds,strain,stress:e.D.map(row=>dot(row,strain))};}const {B,g,w}=a.matrix(e,0,0),cur=B.map(row=>dot(row,ue));return {id:e.id,nodeIds:e.ids.map(i=>a.nodes[i].id),centerDeflectionM:dot(w,ue),bendingMomentPerWidthNmPerM:a.Db.map(row=>dot(row,cur)),transverseShearPerWidthNPerM:g.map(row=>a.S*dot(row,ue))};})};});

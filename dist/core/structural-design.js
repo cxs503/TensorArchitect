@@ -1,7 +1,7 @@
 /** Structural analysis exchange and bounded section design. All design assumptions are explicit. */
 import {normalizeBuildingProject} from './building-project.js';
 import {listBimObjects,createBimProject} from './bim-model.js';
-import {normalizeFrame3D} from './structural-frame3d.js';
+import {normalizeFrame3D,normalizeCoupledStaticFrame} from './structural-frame3d.js';
 
 const VERSION='1.0.0';
 const FRAME_UNITS=Object.freeze({length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'});
@@ -108,11 +108,19 @@ function verifyAxes(project,model,toleranceM){
 }
 
 export async function buildStructuralModelFromBim(input){
+  return buildBoundFrameModel(input,normalizeFrame3D);
+}
+// Used only for the same axis, topology and material checks before a coupled
+// static solve. It does not change the external analysis exchange contract.
+export async function buildCoupledStaticModelFromBim(input,method){
+  return buildBoundFrameModel(input,model=>normalizeCoupledStaticFrame(model,method));
+}
+async function buildBoundFrameModel(input,normalize){
   preflight(input);object(input,'input',['project','modelId','name','basis','toleranceM','nodes','memberAssignments','materials','sections','loadCases','combinations','assumptions']);
   const project=normalizeBuildingProject(input.project),toleranceM=number(input.toleranceM,'toleranceM',0,.01),projectSHA256=await shaJSON(project);
   const members=array(input.memberAssignments,'memberAssignments',400,1).map((r,i)=>{object(r,'memberAssignments.'+i,['id','objectId','from','to','materialId','sectionId','localY']);return clone(r);});
   for(const [i,m] of array(input.materials,'materials',100,1).entries())if(m.density==null)fail('materials.'+i+'.density','建模须明确材料密度，不按材料名称推定');
-  const model=normalizeFrame3D({format:'tensorarchitect-frame3d',schemaVersion:1,id:id(input.modelId,'modelId'),name:input.name??input.modelId,units:{...FRAME_UNITS},basis:input.basis,nodes:input.nodes,materials:input.materials,sections:input.sections,members,loadCases:input.loadCases,combinations:input.combinations??[],sourceRevision:project.revision,sourceModelHash:projectSHA256,assumptions:input.assumptions??[]});
+  const model=normalize({format:'tensorarchitect-frame3d',schemaVersion:1,id:id(input.modelId,'modelId'),name:input.name??input.modelId,units:{...FRAME_UNITS},basis:input.basis,nodes:input.nodes,materials:input.materials,sections:input.sections,members,loadCases:input.loadCases,combinations:input.combinations??[],sourceRevision:project.revision,sourceModelHash:projectSHA256,assumptions:input.assumptions??[]});
   const {objects,mapping}=verifyAxes(project,model,toleranceM),usedNodes=new Set(model.members.flatMap(m=>[m.from,m.to]));
   for(const n of model.nodes)if(!usedNodes.has(n.id))fail('nodes.'+n.id,'节点未被任何杆件使用');
   const issues=[];
