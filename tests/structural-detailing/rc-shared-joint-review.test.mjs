@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {createHash} from 'node:crypto';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows,jointBarStressRows,reviewExplicitStraightAnchorage} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -204,4 +205,214 @@ function exerciseEndActions(run,check,reject){
 test('joint end action ledger retains simultaneous signed forces, missing coverage and changed stations',()=>{
   assert.deepEqual(exerciseEndActions(jointEndActionRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
     {valid:4,negative:16,changed:2,records:20});
+});
+
+test('reviewed signed action content is bound to the hoop digest, not only its syntax',async()=>{
+  for(const levels of [2,5]){
+    const actionContext={replaySHA256:'a'.repeat(64),sectionAxes:{x:'+y',y:'+z'}};
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId;
+      const actions=['G','Q'].flatMap((caseId,k)=>['end-i','end-j'].map((station,j)=>({caseId,station,xM:j*3,
+        frameActionsSI:{N:-100*(i+1)*(k+1),Vy:j?-10:10,Vz:20,T:30,My:40,Mz:-50}})));
+      const payload={...actionContext,memberId,actions};
+      const actionSHA256=await hashJSON(payload);
+      const independent=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(independent).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+independent(v[k])).join(',')+'}';
+      assert.equal(actionSHA256,createHash('sha256').update(independent(payload)).digest('hex'));
+      const calc={binding:{memberId,objectId,actionSHA256},actionContext,actions,hoopScreen:{hostId:objectId,sourceActionSHA256:actionSHA256}};
+      assert.equal(await verifyJointActionBinding(calc),actionSHA256);
+      for(const edit of [c=>{c.actions[0].frameActionsSI.N+=1;},c=>{c.actions.reverse();},
+        c=>{c.actionContext.replaySHA256='b'.repeat(64);},c=>{c.actionContext.sectionAxes.x='-y';},
+        c=>{delete c.actionContext;},c=>{c.binding.memberId='another';},
+        c=>{c.hoopScreen.hostId='other';},c=>{c.hoopScreen.sourceActionSHA256='b'.repeat(64);},
+        c=>{c.actionContext.sectionAxes.y='+y';},c=>{c.actions=[];}]){
+        const invalid=structuredClone(calc);edit(invalid);
+        await assert.rejects(()=>verifyJointActionBinding(invalid),RangeError);
+      }
+      const changed=structuredClone(calc);changed.actions[0].frameActionsSI.N-=10;
+      changed.binding.actionSHA256=await hashJSON({...changed.actionContext,memberId,actions:changed.actions});
+      changed.hoopScreen.sourceActionSHA256=changed.binding.actionSHA256;
+      assert.notEqual(await verifyJointActionBinding(changed),actionSHA256);
+      assert.equal(await verifyJointActionBinding(calc),actionSHA256);
+    }
+  }
+});
+
+/** Independent affine strain projection on translated/rotated synthetic
+ * multi-storey bar disks. Does not claim a new global solve. */
+function exerciseJointBarStrains(run,check,reject){
+  let records=0,negative=0,unknown=0,changed=0;
+  for(const levels of [2,5]){
+    const local=[[0,0,1],[1,0,0],[0,1,0]],section=levels===2?{x:'+y',y:'+z'}:{x:'-z',y:'+y'};
+    const axes=levels===2?{x:[1,0,0],y:[0,1,0],z:[0,0,1]}:{x:[0,-1,0],y:[1,0,0],z:[0,0,1]};
+    const joints=[],ledger=[],geometry=new Map(),calculations=new Map();
+    const hash='a'.repeat(64);
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId,nodeId='J'+i,end=i%2?'to':'from';
+      const positionMm=[18000,-4000,3000*i],direction=[0,0,end==='from'?1:-1];
+      const solids=[{id:'A',xMm:-40,yMm:60,diameterMm:20},{id:'B',xMm:50,yMm:-30,diameterMm:16}];
+      const bars=solids.map(b=>({barId:b.id,diameterMm:b.diameterMm,pointMm:levels===2?
+        [positionMm[0]+b.xMm,positionMm[1]+b.yMm,positionMm[2]+20*direction[2]]:
+        [positionMm[0]+b.yMm,positionMm[1]-b.xMm,positionMm[2]+20*direction[2]]}));
+      joints.push({nodeId,positionMm,ends:[{memberId,objectId,end,direction,bars}]});
+      geometry.set(memberId,{hostId:objectId,axes,solids});
+      const station=end==='from'?'end-i':'end-j';
+      const actions=['G','Q'].map((caseId,k)=>({caseId,station,caseModelSHA256:hash,localAxes:local,
+        sectionalCheck:{converged:k===0,witness:k===0?{strain:{center:-.0001*(i+1),gradientXPerMm:.000003,gradientYPerMm:-.000004}}:null}}));
+      calculations.set(memberId,{actionContext:{sectionAxes:section},actions});
+      ledger.push(...actions.map((a,k)=>({nodeId,memberId,objectId,end,status:'signed-end-action-reference',caseId:a.caseId,
+        station,caseModelSHA256:hash,bindingSHA256:hash,actionSHA256:hash,equilibriumWitness:k===0})));
+    }
+    const original=run(joints,ledger,geometry,calculations),valid=original.filter(v=>v.status==='nominal-bar-strain-reference');
+    check(valid.length===2*levels,'bar coverage');
+    for(const v of valid){
+      const i=Number(v.memberId.slice(1)),center=-.0001*(i+1)+(v.barId==='A'?-.00036:.00027),amp=v.barId==='A'?.00005:.00004;
+      check(Math.abs(v.centroidStrain-center)<1e-14&&Math.abs(v.minStrain-center+amp)<1e-14&&
+        Math.abs(v.maxStrain-center-amp)<1e-14&&v.tensionPossible===(center-amp<0)&&v.compressionPossible===(center+amp>0),'independent disk strain range');
+    }
+    records+=valid.length;
+    const withheld=original.filter(v=>v.status==='section-equilibrium-not-demonstrated');
+    check(withheld.length===2*levels&&withheld.every(v=>!Object.hasOwn(v,'minStrain')),'no unconverged numeric demand');
+    unknown+=withheld.length;
+    const clone=m=>new Map(JSON.parse(JSON.stringify([...m])));
+    const revision=clone(calculations);revision.get('M0').actions[0].sectionalCheck.witness.strain.center-=.0002;
+    const after=run(joints,ledger,geometry,revision);
+    check(after.filter((v,k)=>JSON.stringify(v)!==JSON.stringify(original[k])).length===2&&
+      JSON.stringify(run(joints,ledger,geometry,calculations))===JSON.stringify(original),'only changed member case recomputed, original unchanged');
+    changed++;
+    for(const edit of [
+      (j,l,g,c)=>{c.get('M0').actions[0].caseModelSHA256='b'.repeat(64);},
+      (j,l,g,c)=>{c.get('M0').actions[0].sectionalCheck.witness=null;},
+      (j,l,g,c)=>{c.get('M0').actions[0].sectionalCheck.witness.strain.center=NaN;},
+      (j,l,g,c)=>{g.get('M0').axes.x=[0,0,1];},
+      (j,l,g,c)=>{g.get('M0').solids[0].xMm+=1;},
+      (j,l,g,c)=>{g.get('M0').solids[0].diameterMm+=1;},
+      (j,l,g,c)=>{l[0].nodeId='unknown';},
+      (j,l,g,c)=>{c.get('M0').actions[0].localAxes[0]=[1,0,0];}
+    ]){
+      const j=JSON.parse(JSON.stringify(joints)),l=JSON.parse(JSON.stringify(ledger)),g=clone(geometry),c=clone(calculations);
+      edit(j,l,g,c);reject(()=>run(j,l,g,c));negative++;
+    }
+    const absent=JSON.parse(JSON.stringify(ledger));absent[0].status='missing-calculation';absent[0].caseId=null;
+    const partial=run(joints,absent,geometry,calculations);
+    check(partial[0].status==='missing-calculation'&&!Object.hasOwn(partial[0],'minStrain'),'missing not zero');
+  }
+  return {records,negative,unknown,changed};
+}
+test('joint bar strain references bind actual disk geometry to same-case admissible section witnesses',()=>{
+  assert.deepEqual(exerciseJointBarStrains(jointBarStrainRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
+    {records:14,negative:16,unknown:14,changed:2});
+});
+
+function exerciseJointBarStress(run,check,reject){
+  let valid=0,mixed=0,unknown=0,negative=0,changed=0;
+  for(const levels of [2,5]){
+    const rows=[],calc=new Map(),hash='a'.repeat(64),binding='b'.repeat(64),action='c'.repeat(64);
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId,fy=360+20*i,E=180000+10000*i,ey=fy/E;
+      calc.set(memberId,{binding:{memberId,objectId,sectionSHA256:hash,actionSHA256:action},bindingSHA256:binding,
+        section:{concrete:{ultimateStrain:.0035},steel:{yieldMPa:fy,modulusMPa:E,ultimateStrain:.02,source:'Synthetic explicit steel '+i}}});
+      const base={nodeId:'J'+i,memberId,objectId,end:'from',caseId:'G',station:'end-i',
+        caseModelSHA256:hash,bindingSHA256:binding,actionSHA256:action,diameterMm:16+2*i};
+      for(const [j,lo,hi] of [[0,-.5*ey,.25*ey],[1,-2*ey,-1.5*ey],[2,1.5*ey,2*ey],[3,-2*ey,.5*ey],[4,-.03,.001]])
+        rows.push({...base,barId:'B'+j,status:'nominal-bar-strain-reference',minStrain:lo,maxStrain:hi,centroidStrain:(lo+hi)/2});
+      rows.push({...base,barId:'missing',status:'section-equilibrium-not-demonstrated'});
+    }
+    const before=JSON.stringify(rows),out=run(rows,calc);
+    check(out.length===6*levels,'complete rows');
+    for(let i=0;i<levels;i++){
+      const fy=360+20*i,area=Math.PI*(16+2*i)**2/4,group=out.slice(i*6,i*6+6);
+      const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(b));
+      for(const [j,expected] of [[0,-fy/8],[1,-fy],[2,fy]]){
+        check(group[j].status==='nominal-bar-stress-reference'&&close(group[j].exactAxialForceN,area*expected),'analytic disk mean force');
+        valid++;
+      }
+      let sum=0,w=0,compression=0,tension=0;const n=32768;
+      for(let k=0;k<n;k++){const x=-1+(k+.5)*2/n,weight=Math.sqrt(1-x*x);
+        const f=x*1.25-.75,s=Math.max(-fy,Math.min(fy,fy*f));sum+=weight*s;w+=weight;
+        compression+=weight*Math.max(0,s);tension+=weight*Math.max(0,-s);}
+      const ref=area*sum/w,g=group[3];
+      const quadratureClose=(a,b)=>Math.abs(a-b)<=2e-6*fy*area;
+      check(g.forceMethod==='piecewise-analytic-disk-integral'&&close(g.minAxialForceBoundN,-fy*area)&&close(g.maxAxialForceBoundN,.5*fy*area)&&
+        quadratureClose(g.exactAxialForceN,ref)&&quadratureClose(g.compressionResultantN,area*compression/w)&&
+        quadratureClose(g.tensionResultantN,area*tension/w)&&close(g.exactAxialForceN,g.compressionResultantN-g.tensionResultantN),
+        'mixed disk analytic integral, split signs and independent quadrature');mixed++;
+      check(group[4].status==='physical-bar-strain-limit-exceeded'&&group[5].status==='section-equilibrium-not-demonstrated'&&
+        !Object.hasOwn(group[4],'minStressMPa')&&!Object.hasOwn(group[5],'minStressMPa'),'unknowns have no numeric demand');unknown+=2;
+    }
+    const copy=()=>new Map(JSON.parse(JSON.stringify([...calc])));
+    const revision=structuredClone(rows);revision[0].minStrain*=.5;revision[0].centroidStrain=(revision[0].minStrain+revision[0].maxStrain)/2;
+    check(run(revision,calc).filter((v,k)=>JSON.stringify(v)!==JSON.stringify(out[k])).length===1&&JSON.stringify(rows)===before,'isolated recompute');changed++;
+    for(const edit of [(r,c)=>{delete c.get('M0').section;},(r,c)=>{c.get('M0').section.steel.source='';},
+      (r,c)=>{c.get('M0').section.steel.modulusMPa=0;},(r,c)=>{c.get('M0').section.steel.ultimateStrain=.001;},
+      (r,c)=>{c.get('M0').binding.objectId='other';},(r,c)=>{r[0].bindingSHA256='wrong';},
+      (r,c)=>{r[0].minStrain=1;},(r,c)=>{r[0].diameterMm=NaN;}]){
+      const rs=structuredClone(rows),cs=copy();edit(rs,cs);reject(()=>run(rs,cs));negative++;
+    }
+  }
+  return {valid,mixed,unknown,negative,changed};
+}
+test('joint steel stress references integrate reviewed material across mixed-yield disks',()=>{
+  assert.deepEqual(exerciseJointBarStress(jointBarStressRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
+    {valid:21,mixed:7,unknown:14,negative:16,changed:2});
+});
+
+async function exerciseExplicitStraightAnchorage(run,hash,check,reject){
+  let analytic=0,failed=0,negative=0,changed=0;
+  const digest='a'.repeat(64);
+  for(const levels of [2,5]){
+    const joints=[],barStressReferences=[];
+    for(let i=0;i<levels;i++){
+      const identity={nodeId:'J'+i,memberId:'M'+i,objectId:'host-'+i,end:i%2?'to':'from',barId:'B'+i,
+        caseId:'G',caseModelSHA256:digest,bindingSHA256:digest,actionSHA256:digest};
+      const d=16+2*i,L=900+100*i,sign=i%2?-1:1,pointMm=[1200*i,500,3000*i];
+      joints.push({nodeId:identity.nodeId,ends:[{memberId:identity.memberId,objectId:identity.objectId,end:identity.end,
+        direction:[0,0,sign],bars:[{barId:identity.barId,diameterMm:d,pointMm,farMm:[pointMm[0],pointMm[1],pointMm[2]+sign*L]}]}]});
+      barStressReferences.push({...identity,status:'nominal-bar-stress-reference',diameterMm:d,exactAxialForceN:-12345-i});
+    }
+    const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,sourceRevision:1,
+      projectSHA256:digest,combinationResultSHA256:digest,joints,barStressReferences};
+    const reviewSHA256=await hash(report),before=JSON.stringify(report),requests=[],results=[];
+    for(let i=0;i<levels;i++){
+      const ref=barStressReferences[i],d=ref.diameterMm,force=Math.PI*d*2*300;
+      const {status,diameterMm,exactAxialForceN,...identity}=ref;
+      const request={...identity,reviewSHA256,sourceRevision:1,combinationResultSHA256:digest,conditionsReviewed:true,
+        geometrySource:'Synthetic explicit embedded straight segment',demandSource:'Synthetic explicit station force',
+        demandSignedN:i%2?force:-force,loadedStationMm:100,direction:i%2?-1:1,
+        concreteRangeMm:[0,700],limits:{bondMPa:2,steelMPa:400,minimumLengthMm:200,source:'Synthetic reviewed limits'}};
+      if(i%2){request.loadedStationMm=600;}
+      const result=await run({report,reviewSHA256,request});
+      const row=result.screen.checks[0];
+      check(Math.abs(row.requiredLengthMm-300)<1e-9&&Math.abs(row.availableLengthMm-600)<1e-9&&
+        Math.abs(row.bondCapacityKN-Math.PI*d*2*600/1000)<1e-9&&result.screen.pass&&
+        result.sectionReferenceSignedN===ref.exactAxialForceN&&result.physicalStationDemandSignedN===request.demandSignedN&&
+        result.demandTransferInferred===false&&result.anchorageVerified===false&&result.engineeringApproved===false,
+        'actual interval and independent force/length calculation');
+      analytic++;requests.push(request);results.push(result);
+      const short={...request,concreteRangeMm:i%2?[500,700]:[0,200]};
+      const bad=await run({report,reviewSHA256,request:short});
+      check(!bad.screen.pass&&bad.screen.checks[0].availableLengthMm===100,'short embedment fails screen');failed++;
+    }
+    for(const edit of [
+      x=>{delete x.demandSignedN;},x=>{x.conditionsReviewed=false;},x=>{x.sourceRevision=2;},
+      x=>{x.reviewSHA256='b'.repeat(64);},x=>{x.caseModelSHA256='b'.repeat(64);},
+      x=>{x.barId='unknown';},x=>{x.geometrySource='';},x=>{x.limits.bondMPa=0;},
+      x=>{x.loadedStationMm=10000;},x=>{delete x.concreteRangeMm;},x=>{x.direction=0;}
+    ]){
+      const req=JSON.parse(JSON.stringify(requests[0]));edit(req);
+      await reject(()=>run({report,reviewSHA256,request:req}));negative++;
+    }
+    const stale=JSON.parse(before);stale.joints[0].ends[0].bars[0].farMm[2]-=50;
+    await reject(()=>run({report:stale,reviewSHA256,request:requests[0]}));negative++;
+    const revisedHash=await hash(stale);
+    const revised=await run({report:stale,reviewSHA256:revisedHash,request:{...requests[0],reviewSHA256:revisedHash,concreteRangeMm:[0,890]}});
+    check(revised.geometry.lengthMm===850&&revised.screen.checks[0].availableLengthMm===750&&
+      revised.requestSHA256!==results[0].requestSHA256&&JSON.stringify(report)===before,'changed geometry recomputed, original unchanged');
+    const other=await run({report,reviewSHA256,request:requests[1]});
+    check(JSON.stringify(other)===JSON.stringify(results[1]),'unrelated original request unchanged');changed++;
+  }
+  return {analytic,failed,negative,changed};
+}
+test('explicit straight anchorage uses actual bar extent, reviewed physical demand and exact joint report',async()=>{
+  assert.deepEqual(await exerciseExplicitStraightAnchorage(reviewExplicitStraightAnchorage,hashJSON,
+    (ok,label)=>assert.ok(ok,label),call=>assert.rejects(call,RangeError)),{analytic:7,failed:7,negative:24,changed:2});
 });

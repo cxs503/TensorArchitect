@@ -1,6 +1,7 @@
 /** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
  * bar references only. No bar is extended and no splice is inferred. */
 import {csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {checkRcStraightBond} from './rc-straight-bond.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
 
@@ -162,6 +163,24 @@ export function drawJointReference(joint,reviewSHA256){
   return exportProductionSheetDXF({primitives});
 }
 
+/** Reproduce the existing hoop source digest from the actual calculation payload.
+ * A syntactically valid digest or rehashed file manifest alone is not enough. */
+export async function verifyJointActionBinding(calc){
+  const binding=calc?.binding,ctx=calc?.actionContext,screen=calc?.hoopScreen;
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const axes=['+y','-y','+z','-z'];
+  if(!binding||typeof binding.memberId!=='string'||!binding.memberId||
+     typeof binding.objectId!=='string'||!binding.objectId||!digest(binding.actionSHA256)||
+     !digest(ctx?.replaySHA256)||!axes.includes(ctx?.sectionAxes?.x)||!axes.includes(ctx?.sectionAxes?.y)||
+     ctx.sectionAxes.x[1]===ctx.sectionAxes.y[1]||!Array.isArray(calc.actions)||!calc.actions.length||
+     screen?.hostId!==binding.objectId||screen?.sourceActionSHA256!==binding.actionSHA256)
+    fail('Missing or mismatched joint action provenance; regenerate reviewed cage package');
+  const actual=await hashJSON({replaySHA256:ctx.replaySHA256,memberId:binding.memberId,
+    actions:calc.actions,sectionAxes:ctx.sectionAxes});
+  if(actual!==binding.actionSHA256)fail('Joint signed action content differs from reviewed hoop digest');
+  return actual;
+}
+
 const jointForceKeys=['N','Vy','Vz','T','My','Mz'];
 /** Preserve simultaneous signed local end actions; never infer a splice or
  * convert an equilibrium witness into a capacity/anchorage approval. */
@@ -217,6 +236,128 @@ export function jointEndActionRows(frame,joints,calculations){
     }
   }
   return output;
+}
+
+/** Map an admissible section strain witness to the actual nominal bar disk.
+ * Compression is positive. This is demand triage only, not bond, stress,
+ * anchorage length, circular-fiber equilibrium or construction approval. */
+export function jointBarStrainRows(joints,endActions,geometry,calculations){
+  const jointMap=new Map(joints.map(j=>[j.nodeId,j])),out=[];
+  const push=row=>{if(out.length>=65536)fail('Joint bar strain row budget exceeded');out.push(row);};
+  for(const row of endActions){
+    const j=jointMap.get(row.nodeId),end=j?.ends.find(e=>e.memberId===row.memberId&&e.end===row.end);
+    if(!end||end.objectId!==row.objectId)fail('Joint bar strain endpoint mismatch');
+    const base={nodeId:row.nodeId,memberId:row.memberId,objectId:row.objectId,end:row.end,
+      caseId:row.caseId,station:row.station??null,caseModelSHA256:row.caseModelSHA256??null,
+      bindingSHA256:row.bindingSHA256??null,actionSHA256:row.actionSHA256??null};
+    if(!end.bars||row.status!=='signed-end-action-reference'){
+      for(const bar of end.bars??[null])push({...base,barId:bar?.barId??null,status:row.status});
+      continue;
+    }
+    const calc=calculations.get(row.memberId),g=geometry.get(row.memberId);
+    const action=calc?.actions.find(a=>a.caseId===row.caseId&&a.station===row.station);
+    if(!action||action.caseModelSHA256!==row.caseModelSHA256||!g||g.hostId!==row.objectId||
+       action.sectionalCheck?.converged!==row.equilibriumWitness)
+      fail('Stale joint bar strain case or geometry');
+    const actualBars=new Map(g.solids.map(b=>[b.id,b]));
+    if(actualBars.size!==g.solids.length||actualBars.size!==end.bars.length)
+      fail('Joint strain bar coverage mismatch');
+    if(!row.equilibriumWitness){
+      for(const bar of end.bars)push({...base,barId:bar.barId,status:'section-equilibrium-not-demonstrated'});
+      continue;
+    }
+    const strain=action.sectionalCheck.witness?.strain,local=action.localAxes,section=calc.actionContext?.sectionAxes;
+    const axes=['+y','-y','+z','-z'];
+    if(!strain||!['center','gradientXPerMm','gradientYPerMm'].every(k=>Number.isFinite(strain[k]))||
+       !Array.isArray(local)||local.length!==3||!local.every(xyz)||
+       !axes.includes(section?.x)||!axes.includes(section?.y)||section.x[1]===section.y[1]||
+       !['x','y','z'].every(k=>xyz(g.axes?.[k]))||!xyz(j.positionMm)||!xyz(end.direction))
+      fail('Missing admissible strain witness or explicit section axes');
+    const axis=s=>scale(local[s[1]==='y'?1:2],s[0]==='+'?1:-1);
+    const vectorNear=(a,b)=>norm(sub(a,b))<=directionTol;
+    if(local.some(a=>Math.abs(norm(a)-1)>directionTol)||
+       Math.abs(dot(local[0],local[1]))>directionTol||Math.abs(dot(local[0],local[2]))>directionTol||
+       Math.abs(dot(local[1],local[2]))>directionTol||
+       !vectorNear(g.axes.x,axis(section.x))||!vectorNear(g.axes.y,axis(section.y))||
+       !vectorNear(g.axes.z,local[0])||!vectorNear(end.direction,scale(local[0],end.end==='from'?1:-1)))
+      fail('Joint strain axes differ from solved member and bar geometry');
+    const gradient=Math.hypot(strain.gradientXPerMm,strain.gradientYPerMm);
+    for(const bar of end.bars){
+      const solid=actualBars.get(bar.barId);
+      if(!solid||!xyz(bar.pointMm)||!Number.isFinite(bar.diameterMm)||bar.diameterMm<=0||
+         !Number.isFinite(solid.xMm)||!Number.isFinite(solid.yMm)||
+         solid.diameterMm!==bar.diameterMm)fail('Missing joint bar disk geometry');
+      const offset=sub(bar.pointMm,j.positionMm),x=dot(offset,g.axes.x),y=dot(offset,g.axes.y);
+      if(Math.abs(x-solid.xMm)>tolMm||Math.abs(y-solid.yMm)>tolMm)
+        fail('Joint bar disk centroid differs from mapped section');
+      const center=strain.center+strain.gradientXPerMm*x+strain.gradientYPerMm*y;
+      const radius=bar.diameterMm/2,amplitude=radius*gradient,minimum=center-amplitude,maximum=center+amplitude;
+      if(![center,minimum,maximum].every(Number.isFinite))fail('Nonfinite joint bar strain');
+      push({...base,barId:bar.barId,status:'nominal-bar-strain-reference',diameterMm:bar.diameterMm,
+        sectionXMm:x,sectionYMm:y,centroidStrain:center,minStrain:minimum,maxStrain:maximum,
+        tensionPossible:minimum<0,compressionPossible:maximum>0});
+    }
+  }
+  return out;
+}
+
+/** Nominal disk stress at the solved section, not actual bond force at a setback tip. */
+// Integrate the positive part of a bounded affine stress on a unit disk.
+// The normalized strip weight is 2 sqrt(1-x*x)/pi, -1 <= x <= 1.
+function positiveDiskStress(center,amplitude,fy){
+  if(amplitude===0)return Math.max(0,Math.min(fy,center));
+  const clamp=x=>Math.max(-1,Math.min(1,x));
+  const root=x=>Math.sqrt(Math.max(0,1-x*x));
+  const cdf=x=>(Math.asin(x)+x*root(x))/Math.PI+.5;
+  const moment=x=>-2*root(x)**3/(3*Math.PI);
+  const a=clamp(-center/amplitude),b=clamp((fy-center)/amplitude);
+  const mass=Math.max(0,cdf(b)-cdf(a));
+  const linear=Math.max(0,Math.min(fy*mass,center*mass+amplitude*(moment(b)-moment(a))));
+  return Math.max(0,Math.min(fy,linear+fy*(1-cdf(b))));
+}
+
+export function jointBarStressRows(strains,calculations){
+  const out=[];
+  for(const row of strains){
+    const {nodeId,memberId,objectId,end,caseId,station,caseModelSHA256,bindingSHA256,actionSHA256,barId}=row;
+    const base={nodeId,memberId,objectId,end,caseId,station,caseModelSHA256,bindingSHA256,actionSHA256,barId};
+    if(row.status!=='nominal-bar-strain-reference'){out.push({...base,status:row.status});continue;}
+    const calc=calculations.get(memberId),s=calc?.section?.steel,eu=calc?.section?.concrete?.ultimateStrain;
+    if(calc?.binding?.memberId!==memberId||calc.binding.objectId!==objectId||
+       calc.bindingSHA256!==bindingSHA256||calc.binding.actionSHA256!==actionSHA256||
+       !/^[0-9a-f]{64}$/.test(calc.binding.sectionSHA256??'')||!s||
+       typeof s.source!=='string'||!s.source.trim()||s.source.length>4000||
+       !Number.isFinite(s.yieldMPa)||s.yieldMPa<10||s.yieldMPa>2000||
+       !Number.isFinite(s.modulusMPa)||s.modulusMPa<10000||s.modulusMPa>400000||
+       !Number.isFinite(eu)||eu<=0||!Number.isFinite(s.ultimateStrain)||
+       s.ultimateStrain<Math.max(eu,s.yieldMPa/s.modulusMPa)||s.ultimateStrain>.2)
+      fail('Missing or inconsistent reviewed joint steel material');
+    const lo=row.minStrain,hi=row.maxStrain,ec=row.centroidStrain,d=row.diameterMm;
+    if(![lo,hi,ec,d].every(Number.isFinite)||lo>ec||ec>hi||d<=0||d>100||
+       Math.abs(ec-(lo/2+hi/2))>1e-12)
+      fail('Invalid joint bar strain interval');
+    const material={sectionSHA256:calc.binding.sectionSHA256,steelSource:s.source,
+      yieldMPa:s.yieldMPa,modulusMPa:s.modulusMPa,ultimateStrain:s.ultimateStrain};
+    if(Math.max(Math.abs(lo),Math.abs(hi))>s.ultimateStrain+1e-12){
+      out.push({...base,...material,status:'physical-bar-strain-limit-exceeded'});continue;
+    }
+    const stress=e=>Math.max(-s.yieldMPa,Math.min(s.yieldMPa,s.modulusMPa*e));
+    const low=stress(lo),high=stress(hi),center=stress(ec),area=Math.PI*d*d/4;
+    const ey=s.yieldMPa/s.modulusMPa;
+    const affineOrConstant=(lo>=-ey&&hi<=ey)||hi<=-ey||lo>=ey;
+    const amplitude=s.modulusMPa*(hi/2-lo/2),offset=s.modulusMPa*ec;
+    const compression=area*positiveDiskStress(offset,amplitude,s.yieldMPa);
+    const tension=area*positiveDiskStress(-offset,amplitude,s.yieldMPa);
+    const resultant=affineOrConstant?area*center:compression-tension;
+    out.push({...base,...material,status:'nominal-bar-stress-reference',diameterMm:d,areaMm2:area,
+      minStressMPa:low,maxStressMPa:high,centroidStressMPa:center,
+      minAxialForceBoundN:area*low,maxAxialForceBoundN:area*high,
+      exactAxialForceN:resultant,
+      compressionResultantN:compression,tensionResultantN:tension,
+      forceMethod:affineOrConstant?'affine-or-constant-disk-integral':'piecewise-analytic-disk-integral',
+      anchorageVerified:false});
+  }
+  return out;
 }
 
 function schedules(joints,hash){
@@ -298,16 +439,22 @@ export async function buildSharedJointReview({frame,pkg}){
        binding.geometrySHA256!==await hashJSON(record)||await hashJSON(binding)!==calc.bindingSHA256||
        calc.bindingSHA256!==c.bindingSHA256||!/^[0-9a-f]{64}$/.test(binding.actionSHA256??''))
       fail('Stale joint calculation binding');
+    if(!calc.section||await hashJSON(calc.section)!==binding.sectionSHA256)fail('Stale or missing reviewed joint section');
+    await verifyJointActionBinding(calc);
     geometry.set(memberId,record.longitudinal);calculations.set(memberId,calc);
   }
   const joints=inspectSharedJoints(frame,geometry),endActions=jointEndActionRows(frame,joints,calculations);
+  const barStrainReferences=jointBarStrainRows(joints,endActions,geometry,calculations);
+  const barStressReferences=jointBarStressRows(barStrainReferences,calculations);
   const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,
     projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationResultSHA256:r.combinationResultSHA256,
-    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,endActions,...noRelease,
+    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,endActions,barStrainReferences,barStressReferences,...noRelease,
     limitations:['只核对同一已审节点相邻构件的名义直纵筋，未建模的锚固、搭接、弯钩、箍筋交会及实体传力未验证。',
       '反向平行杆按平端圆盘间距，其他杆按有限线段胶囊包络下界。接触或交会仅作几何复核提示。',
       '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。',
-      '节点端内力仅为同工况有符号局部截面作用参考；不表示节点平衡、钢筋锚固或搭接承载力。']};
+      '节点端内力仅为同工况有符号局部截面作用参考；不表示节点平衡、钢筋锚固或搭接承载力。',
+      '名义圆筋盘面应变范围从已收敛的等面积截面平截面应变见证与实际几何计算，压正拉负；不表示实际圆筋截面平衡、粘结或锚固长度。',
+      '逐根名义钢筋应力采用同版截面明确材料的弹性理想塑性关系；按圆盘条带解析积分计算有符号轴力、拉压分量及应力极值力界（浮点精度）；拉压分量不等同于退让端实际粘结需求。不是退让端实际粘结力或连接承载力。']};
   const reviewSHA256=await hashJSON(report),pairs=joints.flatMap(j=>j.pairs);
   const drawings=joints.filter(j=>j.drawing).map(j=>({nodeId:j.nodeId,path:j.drawing}));
   const summary={joints:joints.length,memberPairs:pairs.length,opposedPairs:pairs.filter(p=>p.opposed).length,
@@ -322,6 +469,7 @@ export async function buildSharedJointReview({frame,pkg}){
     ...endActions.map(a=>[r.sourceRevision,r.combinationResultSHA256,a.nodeId,a.memberId,a.objectId,a.end,a.status,a.caseId,a.caseModelSHA256,a.station,a.xM,...jointForceKeys.map(k=>a.frameActionsSI?.[k]),a.equilibriumWitness,a.bindingSHA256,a.actionSHA256])]);
   const files={'joints/review.json':JSON.stringify(report)+'\n',...schedules(joints,r.combinationResultSHA256),'joints/end-actions.csv':actionCSV};
   let bytes=Object.values(files).reduce((s,v)=>s+utf8.encode(v).length,0);
+  if(bytes>32*1024*1024)fail('Joint references exceed 32 MiB');
   for(const j of joints)if(j.drawing){
     const dxf=drawJointReference(j,reviewSHA256);
     bytes+=utf8.encode(dxf).length;
@@ -329,4 +477,52 @@ export async function buildSharedJointReview({frame,pkg}){
     files[j.drawing]=dxf;
   }
   return {summary,files};
+}
+
+/** Follow-on callable for an explicitly reviewed physical straight anchorage.
+ * Stations are mm along the actual bar, from its joint-side point toward farMm.
+ * Section reference force is not presumed to act at the setback bar end.
+ * Caller must retain the request and exact report for replay; no automatic approval. */
+export async function reviewExplicitStraightAnchorage({report,reviewSHA256,request}){
+  const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
+  const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
+     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+    fail('Stale straight anchorage joint report');
+  if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
+     request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
+     !source(request.demandSource)||!source(request.geometrySource)||!source(request.limits?.source)||
+     !Number.isFinite(request.demandSignedN))
+    fail('Explicit current physical-station demand, geometry and reviewed limits required');
+  const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
+  if(!keys.every(k=>source(request[k]))||!['caseModelSHA256','bindingSHA256','actionSHA256'].every(k=>digest(request[k])))
+    fail('Missing anchorage demand identity');
+  const matches=report.barStressReferences.filter(row=>keys.every(k=>row[k]===request[k]));
+  if(matches.length!==1||matches[0].status!=='nominal-bar-stress-reference'||
+     !Number.isFinite(matches[0].exactAxialForceN))
+    fail('Missing or non-admissible current bar stress reference');
+  const reference=matches[0];
+  const joints=report.joints.filter(j=>j.nodeId===request.nodeId);
+  const ends=joints.length===1?joints[0].ends.filter(e=>['memberId','objectId','end'].every(k=>e[k]===request[k])):[];
+  const bars=ends.length===1?(ends[0].bars??[]).filter(b=>b.barId===request.barId):[];
+  if(bars.length!==1)fail('Missing or ambiguous physical anchorage bar');
+  const bar=bars[0],direction=ends[0].direction;
+  if(!xyz(bar.pointMm)||!xyz(bar.farMm)||!xyz(direction)||Math.abs(norm(direction)-1)>directionTol||
+     !Number.isFinite(bar.diameterMm)||bar.diameterMm<=0||bar.diameterMm!==reference.diameterMm)
+    fail('Invalid physical anchorage geometry');
+  const span=sub(bar.farMm,bar.pointMm),length=dot(span,direction);
+  if(length<=0||!near(span,scale(direction,length)))fail('Nonstraight physical anchorage bar');
+  const input={mode:'anchorage',forceKN:Math.abs(request.demandSignedN)/1000,
+    bar:{id:bar.barId,rangeMm:[0,length],diameterMm:bar.diameterMm,axisMm:[0,0],source:request.geometrySource},
+    loadedStationMm:request.loadedStationMm,direction:request.direction,concreteRangeMm:request.concreteRangeMm,
+    limits:request.limits,basis:request.demandSource};
+  const screen=checkRcStraightBond(input);
+  return {format:'tensorarchitect-explicit-straight-anchorage-screen',schemaVersion:1,
+    reviewSHA256,sourceRevision:report.sourceRevision,combinationResultSHA256:report.combinationResultSHA256,
+    identity:Object.fromEntries(keys.map(k=>[k,request[k]])),requestSHA256:await hashJSON(request),
+    geometry:{pointMm:bar.pointMm,farMm:bar.farMm,lengthMm:length,stationOrigin:'joint-side-bar-point',
+      loadedPointMm:bar.pointMm.map((x,i)=>x+request.loadedStationMm*direction[i])},
+    input,sectionReferenceSignedN:reference.exactAxialForceN,physicalStationDemandSignedN:request.demandSignedN,
+    demandTransferInferred:false,screen,...noRelease};
 }
