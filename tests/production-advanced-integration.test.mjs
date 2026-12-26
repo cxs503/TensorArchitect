@@ -259,3 +259,32 @@ test('room coordination does not promote missing source dimensions to editor def
 import './project-tasks/cross-service-production.test.mjs';
 
 import './project-tasks/service-finish-shared-revision.test.mjs';
+
+// Replay the real authored-ceiling fixture through the same project task and delivery entrypoint.
+test('mixed maintenance production binds current model, isolates missing basis, rejects stale revisions and exports native evidence',async()=>{
+ const {mkdtempSync,readFileSync,rmSync}=await import('node:fs'),{tmpdir}=await import('node:os'),{join}=await import('node:path'),{spawnSync}=await import('node:child_process');
+ const {MIXED_MAINTENANCE_TOOL:tool,mixedMaintenanceRefs}=await import('../dist/core/project-tasks/mixed-maintenance-production.js');
+ const dir=mkdtempSync(join(tmpdir(),'production-maintenance-'));
+ try{
+ const env={...process.env,AUTHORED_TERMINAL_OUT:dir};delete env.NODE_TEST_CONTEXT;
+ const execution=spawnSync(process.execPath,['--test','tests/mep-layout/authored-ceiling-terminal.test.mjs'],{encoding:'utf8',env,maxBuffer:16*1024*1024});assert.equal(execution.status,0,execution.stdout+execution.stderr);
+ const source='independent synthetic task evidence';
+ for(const i of [0,1]){
+  const raw=JSON.parse(readFileSync(join(dir,'clear','input.json'),'utf8')),p=raw.project,e=p.bim.elements.find(e=>e.id==='TERMINAL-'+i);
+  raw.terminals=raw.terminals.filter(t=>t.equipmentId!==e.id);p.revision++;
+  const l=p.levels.find(l=>l.id===e.levelId),b=p.buildings.find(b=>b.id===l.buildingId),w=Math.min(b.width/4,.6),d=Math.min(b.depth/4,.6),z=Math.min(l.height/3,.7),size=.2+.1*i,diameter=.1+.06*i,pz=z+size+diameter/2+.12;
+  p.bim.systems.push({id:'MAINT-PIPE-SYS',name:source,discipline:'plumbing',description:source});p.bim.elements.push({...structuredClone(e),id:'MAINT-PIPE',name:source,category:'pipe',systemId:'MAINT-PIPE-SYS',geometry:{kind:'segment',section:'circle',start:[.75*w,1.5*d,pz],end:[2.25*w,1.5*d,pz],diameter,wallThickness:.005}});
+  const project=normalizeBuildingProject(p),ws=createDesignProduction({project}),t=createProductionTask(tool,{taskId:'maint',project}),pump=createProductionTask('plumbing.pump-input-power',{taskId:'independent',example:true});
+  t.input={...raw,project:null,selection:{levelId:e.levelId,issueId:'unbound-level-equipment',objectId:e.id},zone:{id:'MAINT',minLocalM:[w,d,z],maxLocalM:[2*w,2*d,z+size],requiredClearanceM:.05,source},obstacles:[{objectId:'MAINT-PIPE',geometrySource:source,wrappingM:.02,wrappingSource:source},{objectId:'DUCT-'+i,geometrySource:source,wrappingM:0,wrappingSource:source}]};
+  const pin=async()=>{const digest=await hashJSON(normalizeBuildingProject(ws.project));t.input.finishOptions.expectedProjectSHA256=digest;t.input.finishOptions.expectedRevision=ws.project.revision;for(const pair of t.input.finishOptions.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=digest;room.expectedRevision=ws.project.revision;}};
+  await pin();Object.assign(t,mixedMaintenanceRefs(t.input));t.basis.source=source;ws.tasks=[t,pump];
+  const initial=await runDesignProduction(ws),first=initial.tasks[0];assert.equal(first.status,'calculated',JSON.stringify(first.error));const report=first.result.results.report;assert.equal(report.selectedScopeClear,true);assert.equal(report.completeAccessVerified,false);assert.equal(report.engineeringApproved,false);assert.ok(Math.abs(report.checks.find(c=>c.kernel==='circular').evidence.capsule.marginM-.05)<1e-8);
+  const savedRefs=t.objectIds;t.objectIds=savedRefs.slice(1);assert.equal((await runDesignProduction(ws)).tasks[0].status,'blocked');t.objectIds=savedRefs;
+  delete t.input.obstacles[1].wrappingSource;const partial=(await runDesignProduction(ws)).tasks[0];assert.equal(partial.status,'requires-correction',JSON.stringify(partial.error));assert.equal(partial.result.results.report.reviewedCount,1);t.input.obstacles[1].wrappingSource=source;
+  ws.project.revision++;const pipe=ws.project.bim.elements.find(e=>e.id==='MAINT-PIPE');pipe.geometry.start[2]-=.14;pipe.geometry.end[2]-=.14;
+  assert.equal((await runDesignProduction(ws)).tasks[0].status,'stale');t.projectKey=buildingProjectKey(ws.project);assert.equal((await runDesignProduction(ws)).tasks[0].status,'blocked');await pin();
+  const revised=await runDesignProduction(ws),next=revised.tasks[0];assert.equal(next.status,'requires-correction',JSON.stringify(next.error));assert.ok(Math.abs(next.result.results.report.checks.find(c=>c.kernel==='circular').evidence.capsule.marginM+.09)<1e-8);assert.deepEqual(next.result.results.report.checks.find(c=>c.kernel==='rectangular').evidence,report.checks.find(c=>c.kernel==='rectangular').evidence);assert.equal(revised.tasks[1].resultSHA256,initial.tasks[1].resultSHA256);
+  const delivery=await createProductionDelivery(ws,{createdAt:'2026-12-27T00:00:00Z'});const native=delivery.files.find(f=>f.name==='tasks/maint/maintenance-review/ceiling-mixed-maintenance-review.json');assert.ok(native);assert.equal(JSON.parse(native.content).selectedScopeClear,false);assert.equal(delivery.report.readyForConstruction,false);
+ }
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
