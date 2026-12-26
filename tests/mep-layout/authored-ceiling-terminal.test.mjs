@@ -170,3 +170,48 @@ test('explicit finished clear-height witness distinguishes boundary and deficit 
   console.log(JSON.stringify({space,heightReview:w,knownSubtotal:out.manifest.knownSubtotal}));
  }
 });
+
+
+test('same-revision ceiling review locator binds actual drawing and object evidence without assigning unknown equipment to rooms',async()=>{
+ const verify=async out=>{
+  const m=out.manifest,f=out.files.find(f=>f.name==='ceiling-review-locator.json'),q=JSON.parse(f.content);
+  assert.equal(await sha256(f.content),f.sha256);assert.deepEqual(m.reviewLocator,{name:f.name,sha256:f.sha256});
+  for(const k of ['projectId','projectRevision','projectSHA256','inputsSHA256'])assert.equal(q[k],m[k]);
+  assert.equal(q.units,'m');assert.equal(q.drawingUnits,'mm');assert.equal(q.engineeringApproved,false);assert.equal(q.readyForConstruction,false);
+  for(const l of m.levels){
+   const row=q.levels.find(x=>x.levelId===l.levelId),plan=m.plans.find(x=>x.levelId===l.levelId);
+   assert.deepEqual(row.rooms.map(r=>r.spaceId),l.rooms.filter(r=>!r.scopeClear).map(r=>r.spaceId));
+   assert.deepEqual(row.unboundEquipmentIds,l.unboundEquipmentIds);
+   assert.deepEqual(row.uncoveredNonterminalServiceIds,l.uncoveredNonterminalServiceIds);
+   for(const r of row.rooms){
+    const original=l.rooms.find(x=>x.spaceId===r.spaceId),groups=plan.groups.filter(x=>x.spaceId===r.spaceId);
+    assert.equal(r.reviewState,'requires-review');assert.deepEqual(r.issues,original.issues);
+    assert.equal(r.drawing.name,plan.name);assert.equal(r.drawing.sha256,await sha256(out.files.find(f=>f.name===plan.name).content));
+    assert.deepEqual(r.drawing.groups,groups);assert.deepEqual(r.drawing.roomBoundary,groups.find(g=>g.kind==='room'));
+    assert.deepEqual(r.heightReview,original.heightReview);assert.deepEqual(r.terminal,original.terminal);
+    // Compare the persisted JSON representation: JSON encodes IEEE -0 as 0.
+    assert.deepEqual(r.serviceChecks,JSON.parse(JSON.stringify(original.serviceChecks.filter(c=>c.status!=='clear-for-declared-envelope'))));
+    assert.equal(Object.hasOwn(r,'unboundEquipmentIds'),false);
+   }
+  }
+  return q;
+ };
+ const initial=await build('clear'),saved=JSON.stringify(initial),clear=await coordinateAuthoredCeilingTerminals(initial),q0=await verify(clear);assert.ok(q0.levels.every(l=>!l.rooms.length));
+ for(const mode of ['conflict','missing']){
+  const input=await build(mode),res=await coordinateAuthoredCeilingTerminals(input),q=await verify(res);
+  assert.equal(q.levels[0].rooms.length,0);assert.ok(q.levels[1].rooms.length>0);assert.equal(res.manifest.knownSubtotal,clear.manifest.knownSubtotal);
+  if(mode==='missing')assert.deepEqual(q.levels[1].unboundEquipmentIds,['TERMINAL-1']);
+  else assert.equal(q.levels[1].rooms.find(r=>r.spaceId==='F1-R0').terminal.equipmentId,'TERMINAL-1');
+ }
+ const current=structuredClone(initial),id='DUCT-0',g=current.project.bim.elements.find(e=>e.id===id).geometry;
+ g.start[2]=g.end[2]=2.4;current.project.revision++;current.project=normalizeBuildingProject(current.project);
+ const digest=await hashJSON(current.project);current.finishOptions.expectedProjectSHA256=digest;current.finishOptions.expectedRevision=current.project.revision;
+ for(const pair of current.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=current.project.revision;}
+ const {recalculateAuthoredCeilingTerminalRevision:recheck}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ const raw={previous:initial,current,expectedPreviousInputsSHA256:await hashJSON(initial)},out=await recheck(raw),q=await verify(out);
+ assert.equal(q.projectSHA256,digest);assert.notEqual(q.inputsSHA256,q0.inputsSHA256);assert.equal(out.revision.knownSubtotalDelta,0);
+ assert.ok(q.levels[0].rooms.some(r=>r.serviceChecks.some(c=>c.segmentId===id&&c.worldStartM.length===3)));
+ assert.equal(q.levels[1].rooms.length,0);assert.equal(JSON.stringify(initial),saved);
+ const stale=structuredClone(raw);stale.current.finishOptions.expectedRevision--;await assert.rejects(recheck(stale),/stale project/);
+ console.log(JSON.stringify({reviewLocator:q.levels.map(l=>({level:l.levelId,rooms:l.rooms.map(r=>r.spaceId)})),knownSubtotalDelta:out.revision.knownSubtotalDelta}));
+});

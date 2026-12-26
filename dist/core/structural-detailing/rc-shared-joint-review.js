@@ -301,6 +301,20 @@ export function jointBarStrainRows(joints,endActions,geometry,calculations){
 }
 
 /** Nominal disk stress at the solved section, not actual bond force at a setback tip. */
+// Integrate the positive part of a bounded affine stress on a unit disk.
+// The normalized strip weight is 2 sqrt(1-x*x)/pi, -1 <= x <= 1.
+function positiveDiskStress(center,amplitude,fy){
+  if(amplitude===0)return Math.max(0,Math.min(fy,center));
+  const clamp=x=>Math.max(-1,Math.min(1,x));
+  const root=x=>Math.sqrt(Math.max(0,1-x*x));
+  const cdf=x=>(Math.asin(x)+x*root(x))/Math.PI+.5;
+  const moment=x=>-2*root(x)**3/(3*Math.PI);
+  const a=clamp(-center/amplitude),b=clamp((fy-center)/amplitude);
+  const mass=Math.max(0,cdf(b)-cdf(a));
+  const linear=Math.max(0,Math.min(fy*mass,center*mass+amplitude*(moment(b)-moment(a))));
+  return Math.max(0,Math.min(fy,linear+fy*(1-cdf(b))));
+}
+
 export function jointBarStressRows(strains,calculations){
   const out=[];
   for(const row of strains){
@@ -329,12 +343,17 @@ export function jointBarStressRows(strains,calculations){
     const stress=e=>Math.max(-s.yieldMPa,Math.min(s.yieldMPa,s.modulusMPa*e));
     const low=stress(lo),high=stress(hi),center=stress(ec),area=Math.PI*d*d/4;
     const ey=s.yieldMPa/s.modulusMPa;
-    const exact=(lo>=-ey&&hi<=ey)||hi<=-ey||lo>=ey;
+    const affineOrConstant=(lo>=-ey&&hi<=ey)||hi<=-ey||lo>=ey;
+    const amplitude=s.modulusMPa*(hi/2-lo/2),offset=s.modulusMPa*ec;
+    const compression=area*positiveDiskStress(offset,amplitude,s.yieldMPa);
+    const tension=area*positiveDiskStress(-offset,amplitude,s.yieldMPa);
+    const resultant=affineOrConstant?area*center:compression-tension;
     out.push({...base,...material,status:'nominal-bar-stress-reference',diameterMm:d,areaMm2:area,
       minStressMPa:low,maxStressMPa:high,centroidStressMPa:center,
       minAxialForceBoundN:area*low,maxAxialForceBoundN:area*high,
-      exactAxialForceN:exact?area*center:null,
-      forceMethod:exact?'affine-or-constant-disk-integral':'stress-extrema-bounds-only',
+      exactAxialForceN:resultant,
+      compressionResultantN:compression,tensionResultantN:tension,
+      forceMethod:affineOrConstant?'affine-or-constant-disk-integral':'piecewise-analytic-disk-integral',
       anchorageVerified:false});
   }
   return out;
@@ -434,7 +453,7 @@ export async function buildSharedJointReview({frame,pkg}){
       '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。',
       '节点端内力仅为同工况有符号局部截面作用参考；不表示节点平衡、钢筋锚固或搭接承载力。',
       '名义圆筋盘面应变范围从已收敛的等面积截面平截面应变见证与实际几何计算，压正拉负；不表示实际圆筋截面平衡、粘结或锚固长度。',
-      '逐根名义钢筋应力采用同版截面明确材料的弹性理想塑性关系；仅全弹性或同向全屈服时给出精确圆盘轴力积分，其他为应力极值力界。不是退让端实际粘结力或连接承载力。']};
+      '逐根名义钢筋应力采用同版截面明确材料的弹性理想塑性关系；按圆盘条带解析积分计算有符号轴力、拉压分量及应力极值力界（浮点精度）；拉压分量不等同于退让端实际粘结需求。不是退让端实际粘结力或连接承载力。']};
   const reviewSHA256=await hashJSON(report),pairs=joints.flatMap(j=>j.pairs);
   const drawings=joints.filter(j=>j.drawing).map(j=>({nodeId:j.nodeId,path:j.drawing}));
   const summary={joints:joints.length,memberPairs:pairs.length,opposedPairs:pairs.filter(p=>p.opposed).length,

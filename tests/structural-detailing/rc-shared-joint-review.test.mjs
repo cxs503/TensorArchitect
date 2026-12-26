@@ -326,12 +326,16 @@ function exerciseJointBarStress(run,check,reject){
         check(group[j].status==='nominal-bar-stress-reference'&&close(group[j].exactAxialForceN,area*expected),'analytic disk mean force');
         valid++;
       }
-      let sum=0,w=0;const n=4096;
+      let sum=0,w=0,compression=0,tension=0;const n=32768;
       for(let k=0;k<n;k++){const x=-1+(k+.5)*2/n,weight=Math.sqrt(1-x*x);
-        const f=x*1.25-.75;sum+=weight*(f<-1?-fy:f>1?fy:fy*f);w+=weight;}
+        const f=x*1.25-.75,s=Math.max(-fy,Math.min(fy,fy*f));sum+=weight*s;w+=weight;
+        compression+=weight*Math.max(0,s);tension+=weight*Math.max(0,-s);}
       const ref=area*sum/w,g=group[3];
-      check(g.exactAxialForceN===null&&close(g.minAxialForceBoundN,-fy*area)&&close(g.maxAxialForceBoundN,.5*fy*area)&&
-        g.minAxialForceBoundN<=ref&&ref<=g.maxAxialForceBoundN,'mixed disk bounded, not a false exact force');mixed++;
+      const quadratureClose=(a,b)=>Math.abs(a-b)<=2e-6*fy*area;
+      check(g.forceMethod==='piecewise-analytic-disk-integral'&&close(g.minAxialForceBoundN,-fy*area)&&close(g.maxAxialForceBoundN,.5*fy*area)&&
+        quadratureClose(g.exactAxialForceN,ref)&&quadratureClose(g.compressionResultantN,area*compression/w)&&
+        quadratureClose(g.tensionResultantN,area*tension/w)&&close(g.exactAxialForceN,g.compressionResultantN-g.tensionResultantN),
+        'mixed disk analytic integral, split signs and independent quadrature');mixed++;
       check(group[4].status==='physical-bar-strain-limit-exceeded'&&group[5].status==='section-equilibrium-not-demonstrated'&&
         !Object.hasOwn(group[4],'minStressMPa')&&!Object.hasOwn(group[5],'minStressMPa'),'unknowns have no numeric demand');unknown+=2;
     }
@@ -347,7 +351,7 @@ function exerciseJointBarStress(run,check,reject){
   }
   return {valid,mixed,unknown,negative,changed};
 }
-test('joint steel stress references use reviewed material and bound mixed-yield disk force',()=>{
+test('joint steel stress references integrate reviewed material across mixed-yield disks',()=>{
   assert.deepEqual(exerciseJointBarStress(jointBarStressRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
     {valid:21,mixed:7,unknown:14,negative:16,changed:2});
 });
