@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows,jointBarStressRows,reviewExplicitStraightAnchorage,reviewExplicitStraightLap} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding,jointBarStrainRows,jointBarStressRows,reviewExplicitStraightAnchorage,reviewExplicitStraightLap,buildExplicitConnectionReceipt,replayExplicitConnectionReceipt} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -486,4 +486,70 @@ async function exerciseExplicitStraightLap(run,hash,check,reject){
 test('explicit straight lap screens measured overlap and spacing without inferring transfer or extending bars',async()=>{
   assert.deepEqual(await exerciseExplicitStraightLap(reviewExplicitStraightLap,hashJSON,
     (ok,label)=>assert.ok(ok,label),call=>assert.rejects(call,RangeError)),{analytic:7,failed:28,negative:30,changed:2});
+});
+
+async function exerciseConnectionReceipt(build,replay,hash,check,reject){
+  let models=0,rows=0,negative=0,changes=0;
+  const digest='a'.repeat(64),copy=x=>JSON.parse(JSON.stringify(x));
+  for(const levels of [2,5]){
+    const joints=[],barStressReferences=[],requests=[];
+    for(let i=0;i<levels;i++){
+      const A={nodeId:'J'+i,memberId:'M'+i+'A',objectId:'host-'+i+'A',end:'from',barId:'A',
+        caseId:'G',caseModelSHA256:digest,bindingSHA256:digest,actionSHA256:digest};
+      const B={...A,memberId:'M'+i+'B',objectId:'host-'+i+'B',barId:'B'};
+      const z=3000*i,d=16+2*i;
+      joints.push({nodeId:A.nodeId,ends:[
+        {...A,direction:[0,0,1],bars:[{barId:'A',diameterMm:d,pointMm:[0,0,z],farMm:[0,0,z+900]}]},
+        {...B,direction:[0,0,-1],bars:[{barId:'B',diameterMm:d,pointMm:[50,0,z+1000],farMm:[50,0,z+200]}]}
+      ]});
+      barStressReferences.push(...[A,B].map(x=>({...x,status:'nominal-bar-stress-reference',diameterMm:d,exactAxialForceN:-2000})));
+      const limits={bondMPa:2,steelMPa:400,minimumLengthMm:200,source:'Synthetic reviewed limits'};
+      const common={sourceRevision:1,combinationResultSHA256:digest,conditionsReviewed:true,
+        geometrySource:'Synthetic measured geometry',demandSource:'Synthetic physical demand',
+        demandSignedN:-Math.PI*d*2*300,concreteRangeMm:[0,800]};
+      requests.push({id:'anchor-'+i,mode:'anchorage',request:{...common,...A,limits,loadedStationMm:100,direction:1}},
+        {id:'lap-'+i,mode:'lap',request:{...common,barA:A,barB:B,limitsA:limits,limitsB:limits,
+          concreteSource:'Synthetic concrete',spacingSource:'Synthetic spacing',minimumClearSpacingMm:10,maximumClearSpacingMm:50,
+          concreteRangeMm:[200,300]}},
+        {id:'missing-'+i,mode:'anchorage',request:{...common,...B,loadedStationMm:100,direction:1}});
+    }
+    const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,sourceRevision:1,
+      projectSHA256:digest,combinationResultSHA256:digest,joints,barStressReferences};
+    const reviewSHA256=await hash(report);
+    for(const item of requests)item.request.reviewSHA256=reviewSHA256;
+    const before=JSON.stringify({report,requests});
+    const input={report,reviewSHA256,requests};
+    const out=await build(input),r=out.receipt;
+    check(r.counts.requested===3*levels&&r.counts.screenPass===levels&&r.counts.screenFail===levels&&
+      r.counts.blocked===levels&&r.coverage==='explicit-requests-only'&&r.quantityRelease===false,'mixed ledger counts');
+    for(let i=0;i<levels;i++){
+      const [a,b,c]=r.entries.slice(3*i,3*i+3);
+      check(a.status==='screen-pass'&&Math.abs(a.result.screen.checks[0].availableLengthMm-700)<1e-8&&
+        b.status==='screen-fail'&&b.result.screen.checks[0].availableLengthMm===100&&
+        c.status==='blocked'&&c.result===null&&!!c.reason,'analytic length and blocked isolation');rows+=3;
+    }
+    const verify=(receipt=r,receiptSHA256=out.receiptSHA256)=>replay({report,reviewSHA256,receipt,receiptSHA256});
+    check((await verify()).receiptSHA256===out.receiptSHA256,'exact replay');
+    const changed=copy(requests);changed[0].request.concreteRangeMm=[0,200];
+    const next=await build({...input,requests:changed});
+    check(next.receipt.entries[0].status==='screen-fail'&&next.receiptSHA256!==out.receiptSHA256&&
+      JSON.stringify(next.receipt.entries.slice(1))===JSON.stringify(r.entries.slice(1))&&
+      JSON.stringify({report,requests})===before,'isolated edit');changes++;
+    const edited=copy(r);edited.entries[1].result.screen.pass=true;
+    await reject(()=>verify(edited,out.receiptSHA256));negative++;
+    const rehashed=await hash(edited);await reject(()=>verify(edited,rehashed));negative++;
+    for(const mutate of [q=>{q[0].request.sourceRevision=2;},q=>{q[0].request.reviewSHA256='b'.repeat(64);},
+      q=>{q[0].request.combinationResultSHA256='b'.repeat(64);},q=>{q[1].id=q[0].id;},q=>{q[0].mode='unknown';}]){
+      const bad=copy(requests);mutate(bad);await reject(()=>build({...input,requests:bad}));negative++;
+    }
+    const newReport=copy(report);newReport.sourceRevision=2;
+    const newHash=await hash(newReport);
+    await reject(()=>replay({report:newReport,reviewSHA256:newHash,...out}));negative++;
+    models++;
+  }
+  return {models,rows,negative,changes};
+}
+test('explicit connection receipt replays mixed outcomes and rejects stale or rewritten results',async()=>{
+  assert.deepEqual(await exerciseConnectionReceipt(buildExplicitConnectionReceipt,replayExplicitConnectionReceipt,hashJSON,
+    (ok,label)=>assert.ok(ok,label),call=>assert.rejects(call,RangeError)),{models:2,rows:21,negative:16,changes:2});
 });
