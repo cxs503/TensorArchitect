@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+import {createHash} from 'node:crypto';
+import {drawJointReference,inspectSharedJoints,indexSharedJointPackage,jointEndActionRows,verifyJointActionBinding} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 import {createRcLongitudinalBarSolids} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
@@ -204,4 +205,34 @@ function exerciseEndActions(run,check,reject){
 test('joint end action ledger retains simultaneous signed forces, missing coverage and changed stations',()=>{
   assert.deepEqual(exerciseEndActions(jointEndActionRows,(ok,label)=>assert.ok(ok,label),call=>assert.throws(call,RangeError)),
     {valid:4,negative:16,changed:2,records:20});
+});
+
+test('reviewed signed action content is bound to the hoop digest, not only its syntax',async()=>{
+  for(const levels of [2,5]){
+    const actionContext={replaySHA256:'a'.repeat(64),sectionAxes:{x:'+y',y:'+z'}};
+    for(let i=0;i<levels;i++){
+      const memberId='M'+i,objectId='host-'+memberId;
+      const actions=['G','Q'].flatMap((caseId,k)=>['end-i','end-j'].map((station,j)=>({caseId,station,xM:j*3,
+        frameActionsSI:{N:-100*(i+1)*(k+1),Vy:j?-10:10,Vz:20,T:30,My:40,Mz:-50}})));
+      const payload={...actionContext,memberId,actions};
+      const actionSHA256=await hashJSON(payload);
+      const independent=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(independent).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+independent(v[k])).join(',')+'}';
+      assert.equal(actionSHA256,createHash('sha256').update(independent(payload)).digest('hex'));
+      const calc={binding:{memberId,objectId,actionSHA256},actionContext,actions,hoopScreen:{hostId:objectId,sourceActionSHA256:actionSHA256}};
+      assert.equal(await verifyJointActionBinding(calc),actionSHA256);
+      for(const edit of [c=>{c.actions[0].frameActionsSI.N+=1;},c=>{c.actions.reverse();},
+        c=>{c.actionContext.replaySHA256='b'.repeat(64);},c=>{c.actionContext.sectionAxes.x='-y';},
+        c=>{delete c.actionContext;},c=>{c.binding.memberId='another';},
+        c=>{c.hoopScreen.hostId='other';},c=>{c.hoopScreen.sourceActionSHA256='b'.repeat(64);},
+        c=>{c.actionContext.sectionAxes.y='+y';},c=>{c.actions=[];}]){
+        const invalid=structuredClone(calc);edit(invalid);
+        await assert.rejects(()=>verifyJointActionBinding(invalid),RangeError);
+      }
+      const changed=structuredClone(calc);changed.actions[0].frameActionsSI.N-=10;
+      changed.binding.actionSHA256=await hashJSON({...changed.actionContext,memberId,actions:changed.actions});
+      changed.hoopScreen.sourceActionSHA256=changed.binding.actionSHA256;
+      assert.notEqual(await verifyJointActionBinding(changed),actionSHA256);
+      assert.equal(await verifyJointActionBinding(calc),actionSHA256);
+    }
+  }
 });
