@@ -287,3 +287,32 @@ test('level-only ceiling review resolves exact current native objects without as
   console.log(JSON.stringify({level:level.levelId,unboundEquipment:equipment,uncoveredService:service,knownSubtotal:m.knownSubtotal,scope:'level-object-review-context'}));
  }
 });
+
+test('selected unbound equipment maintenance review reuses current native rectangular clearance',async()=>{
+ const {reviewAuthoredCeilingMaintenance:review}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ for(const i of [0,1]){
+  const input=await build('clear'),equipment='TERMINAL-'+i,service='DUCT-'+i;
+  input.terminals=input.terminals.filter(t=>t.equipmentId!==equipment);
+  const out=await coordinateAuthoredCeilingTerminals(input),m=out.manifest,l=m.levels[i],locator=out.files.find(f=>f.name===m.reviewLocator.name);
+  const expected={projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256};
+  const g=input.project.bim.elements.find(e=>e.id===service).geometry;
+  const [x,y,z]=g.start.map((v,j)=>(v+g.end[j])/2);
+  const base={expected,locator,project:input.project,selection:{levelId:l.levelId,issueId:'unbound-level-equipment',objectId:equipment},segments:[{segmentId:service,geometrySource:src,wrappingM:.02,wrappingSource:src}]};
+  for(const [top,status] of [[z+.05,'bare-envelope-conflict'],[z-g.height/2,'bare-boundary-review'],[z-.3,'clear-for-declared-envelope']]){
+   const raw={...base,zone:{id:'ACCESS-'+i,minLocalM:[x-.1,y-.1,top-.2],maxLocalM:[x+.1,y+.1,top],requiredClearanceM:.03,source:src}};
+   const saved=JSON.stringify(raw),received=await review(raw),r=received.report;
+   assert.equal(r.checks[0].status,status);assert.equal(r.checks[0].zone.hostId,equipment);assert.equal(r.selectedRectangularChecksClear,status==='clear-for-declared-envelope');assert.equal(r.completeAccessVerified,false);assert.equal(r.location.spaceId,null);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+   assert.equal(received.files[0].sha256,await sha256(received.files[0].content));assert.equal(JSON.stringify(raw),saved);
+   if(status==='clear-for-declared-envelope')assert.ok(Math.abs(r.checks[0].clearanceRelation.maxSignedProjectionGapM-.15)<1e-8);
+   for(const [mutate,pattern] of [
+    [v=>v.project.revision++,/native model/],
+    [v=>v.locator.content+=' ',/digest mismatch/],
+    [v=>v.segments=[],/explicit obstacle/],
+    [v=>v.segments[0].segmentId='DUCT-'+(1-i),/same-level obstacle/],
+    [v=>delete v.zone.source,/source/],
+    [v=>v.zone.minLocalM=v.zone.maxLocalM,/invalid box extent/]
+   ]){const bad=structuredClone(raw);mutate(bad);await assert.rejects(review(bad),pattern);}
+  }
+  const repeated=await coordinateAuthoredCeilingTerminals(input);assert.equal(repeated.manifest.knownSubtotal,m.knownSubtotal);assert.deepEqual(repeated.manifest.levels[1-i],m.levels[1-i]);
+ }
+});

@@ -5,7 +5,7 @@ import {checkJSON,plain,rows,unique,id,text,finite,hashJSON,sha256,json,csv} fro
 import {measureAuthoredIndependentRoomPairs} from '../interiors/authored-multilevel-finish.js';
 import {coordinateAuthoredFinishDucts} from './authored-finish-duct-coordination.js';
 import {checkCeilingOpeningEquipment} from './ceiling-opening-equipment.js';
-import {rectangularZoneRelation} from './rectangular-zone-clearance.js';
+import {rectangularZoneRelation,checkRectangularZoneClearances} from './rectangular-zone-clearance.js';
 import {horizontalCylinderZoneRelation} from './horizontal-pipe-zone.js';
 import {segmentBoxDistance} from './pipe-clearance.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
@@ -181,4 +181,28 @@ export async function resolveAuthoredCeilingLevelReview(raw){
  need((e.category==='equipment')===(selection.issueId==='unbound-level-equipment'),'native object category mismatch');
  const b=buildings[0];for(const v of [b.x,b.y,l.elevation])finite(v,'native coordinate origin');
  return {projectId:q.projectId,projectRevision:q.projectRevision,projectSHA256:q.projectSHA256,inputsSHA256:q.inputsSHA256,locatorSHA256:expected.locatorSHA256,levelId:l.id,buildingId:b.id,issueId:selection.issueId,objectId:e.id,category:e.category,systemId:e.systemId??null,units:'m',sourceGeometry:e.geometry??null,buildingLevelOriginM:[b.x,b.y,l.elevation],spaceId:null,locationScope:'level-object-review-context',engineeringApproved:false,readyForConstruction:false};
+}
+
+/** Review an explicitly reserved maintenance box for a currently selected unbound
+ * equipment object. Reuses finite rectangular service/zone checks; never certifies
+ * access, a complete obstacle inventory, or equipment/room membership. */
+export async function reviewAuthoredCeilingMaintenance(raw){
+ checkJSON(raw);const input=structuredClone(raw);
+ plain(input,['expected','locator','project','selection','zone','segments'],'ceiling maintenance review');
+ const {expected,locator,project,selection,zone,segments}=input;
+ const location=await resolveAuthoredCeilingLevelReview({expected,locator,project,selection});
+ need(location.issueId==='unbound-level-equipment','explicit unbound equipment selection required');
+ plain(zone,['id','minLocalM','maxLocalM','requiredClearanceM','source'],'maintenance zone');
+ const selected=rows(segments,'selected rectangular obstacles',200);
+ need(selected.length>0,'explicit obstacle selection required');
+ const checks=selected.map(s=>{
+  plain(s,['segmentId','geometrySource','wrappingM','wrappingSource'],'maintenance obstacle');
+  const es=project.bim.elements.filter(e=>e.id===s.segmentId);
+  need(es.length===1&&es[0].levelId===location.levelId,'same-level obstacle required');
+  return {...s,zone:{...zone,kind:'maintenance',hostId:location.objectId,levelId:location.levelId}};
+ });
+ const result=await checkRectangularZoneClearances({project,expectedProjectSHA256:expected.projectSHA256,checks});
+ const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,checks:result.checks,selectedRectangularChecksClear:result.scopeClear,completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected same-level rectangular duct/tray versus explicitly reserved maintenance box. Bare contact, wrapping and conservative clearance are separate; no room assignment, actual access path, equipment attachment, other obstacles or whole-model approval.'};
+ const content=json(report);
+ return {report,files:[{name:'ceiling-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
