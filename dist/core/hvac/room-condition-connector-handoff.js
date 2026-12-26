@@ -115,3 +115,21 @@ export async function verifyRoomConditionConnectorInstallation(raw,receipt,insta
  const current=await buildRoomConditionConnectorInstallation(raw,receipt,installationConditions);
  if(await hashJSON(current)!==await hashJSON(installationReceipt))throw new RangeError('stale or altered installation receipt');return current;
 }
+
+/** Replay before exporting detailed installation candidates for coordinated drawing review. */
+export async function buildRoomConditionConnectorInstallationSchedules(raw,receipt,installationConditions,installationReceipt){
+ const verified=await verifyRoomConditionConnectorInstallation(raw,receipt,installationConditions,installationReceipt),a=verified.association;
+ const prefix=['projectSHA256','connectorHandoffInputSHA256','installationInputSHA256','conditionId','requestSHA256'];
+ const fields={equipment:['objectId','role','levelId','objectContextSHA256','status','marginsM','source','bodyConflicts','maintenanceConflicts','structuralObstacleScope'],ports:['objectId','interfaceId','side','ductObjectId','status','issues'],structure:['equipmentObjectId','equipmentLevelId','structureObjectId','structureLevelId','category','boundMinM','boundMaxM','geometryReason','bodyStatus','bodyAxisOverlapM','bodyCandidatePointM','maintenanceStatus','maintenanceAxisOverlapM','maintenanceCandidatePointM']};
+ const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,[[...prefix,...v]]]));
+ for(const c of verified.conditions){
+  const p=[a.projectSHA256,a.connectorHandoffInputSHA256,a.installationInputSHA256,c.conditionId,c.requestSHA256];
+  const append=(k,v)=>data[k].push([...p,...fields[k].map(key=>Array.isArray(v[key])?JSON.stringify(v[key]):v[key])]);
+  for(const e of c.clearance?.rows??[]){
+   append('equipment',{...e,structuralObstacleScope:c.structure.coverage.equipmentWithoutObstacles.includes(e.objectId)?'not-authored':'authored-candidates-only'});
+   for(const port of e.portChecks)append('ports',{objectId:e.objectId,...port});
+  }
+  for(const s of c.structure?.rows??[])append('structure',s);
+ }
+ return {schema:'tensorarchitect.room-condition-connector-installation-schedules/1',association:a,summary:verified.summary,tables:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,{rowCount:v.length-1,csv:serialize(v)}])),engineeringApproved:false,readyForConstruction:false,limitations:['Review candidates only. Empty structure table or missing port/clearance evidence is not approval. Summary retains blocked conditions. Coordinates and dimensions in m; no support, penetration or manufacturer selection.']};
+}
