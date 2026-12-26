@@ -131,7 +131,9 @@ export async function checkCageDelivery(project,packet) {
     const actionPath='whole-building/joints/end-actions.csv';
     const actions=result.files.find(f=>f.name===actionPath);
     assert.equal(actions.mime,'text/csv');
-    assert.match(actions.content,/N_N,Vy_N,Vz_N,T_Nm,My_Nm,Mz_Nm/);
+    const [actionHeader,...actionLines]=actions.content.trim().split(/\r?\n/);
+    assert.equal(actionHeader,'"sourceRevision","combinationResultSHA256","nodeId","memberId","objectId","end","status","caseId","caseModelSHA256","station","xM","N_N","Vy_N","Vz_N","T_Nm","My_Nm","Mz_Nm","equilibriumWitness","bindingSHA256","actionSHA256"');
+    assert.equal(actionLines.length,64);
     const actionRows=JSON.parse(result.files.find(f=>f.name==='whole-building/joints/review.json').content).endActions;
     assert.equal(actionRows.filter(r=>r.status==='signed-end-action-reference').length,8);
     assert.ok(actionRows.some(r=>r.status==='missing-geometry'));
