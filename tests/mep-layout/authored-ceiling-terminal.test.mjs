@@ -215,3 +215,37 @@ test('same-revision ceiling review locator binds actual drawing and object evide
  const stale=structuredClone(raw);stale.current.finishOptions.expectedRevision--;await assert.rejects(recheck(stale),/stale project/);
  console.log(JSON.stringify({reviewLocator:q.levels.map(l=>({level:l.levelId,rooms:l.rooms.map(r=>r.spaceId)})),knownSubtotalDelta:out.revision.knownSubtotalDelta}));
 });
+
+test('receiving a current ceiling review uses actual locator and DXF bytes and refuses stale or unrelated evidence',async()=>{
+ const {resolveAuthoredCeilingReviewLocation:resolve}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ for(const i of [0,1]){
+  const input=await build('clear'),segmentId='DUCT-'+i,levelSpace='F'+i+'-R0',issueId='service-zone-review:finished:'+segmentId;
+  const g=input.project.bim.elements.find(e=>e.id===segmentId).geometry;g.start[2]=g.end[2]=2.4;
+  input.project.revision++;input.project=normalizeBuildingProject(input.project);const digest=await hashJSON(input.project);
+  input.finishOptions.expectedProjectSHA256=digest;input.finishOptions.expectedRevision=input.project.revision;
+  for(const pair of input.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=input.project.revision;}
+  const out=await coordinateAuthoredCeilingTerminals(input),m=out.manifest,l=m.levels[i],room=l.rooms.find(r=>r.spaceId===levelSpace);
+  assert.ok(room.issues.includes(issueId));
+  const locator=out.files.find(f=>f.name===m.reviewLocator.name),drawing=out.files.find(f=>f.name===m.plans.find(p=>p.levelId===l.levelId).name);
+  const expected={projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256};
+  const raw={expected,locator,drawing,selection:{levelId:l.levelId,spaceId:room.spaceId,issueId}},saved=JSON.stringify(raw);
+  const resolved=await resolve(raw),persisted=JSON.parse(locator.content).levels.find(x=>x.levelId===l.levelId).rooms.find(x=>x.spaceId===room.spaceId);
+  assert.deepEqual(resolved.room,persisted);assert.equal(resolved.issueId,issueId);assert.equal(resolved.locationScope,'room-review-context');assert.equal(resolved.engineeringApproved,false);assert.equal(resolved.readyForConstruction,false);
+  for(const [mutate,pattern] of [
+   [x=>x.expected.projectRevision++,/stale or foreign/],
+   [x=>x.expected.projectId='FOREIGN',/stale or foreign/],
+   [x=>x.expected.inputsSHA256='0'.repeat(64),/stale or foreign/],
+   [x=>x.selection.issueId='missing',/issue missing/],
+   [x=>x.selection.spaceId='missing',/room missing/],
+   [x=>x.locator.content+=' ',/digest mismatch/],
+   [x=>x.drawing.content+=' ',/digest mismatch/],
+   [x=>x.drawing=out.files.find(f=>f.name===m.plans.find(p=>p.levelId!==l.levelId).name),/file identity mismatch/]
+  ]){const bad=structuredClone(raw);mutate(bad);await assert.rejects(resolve(bad),pattern);}
+  const rehashed=structuredClone(raw);rehashed.locator.content+=' ';rehashed.locator.sha256=await sha256(rehashed.locator.content);await assert.rejects(resolve(rehashed),/digest mismatch/);
+  assert.equal(JSON.stringify(raw),saved);assert.equal(m.knownSubtotal,7379.2);
+  console.log(JSON.stringify({reviewReceiver:room.spaceId,issueId,revision:resolved.projectRevision,knownSubtotal:m.knownSubtotal}));
+ }
+ const missing=await coordinateAuthoredCeilingTerminals(await build('missing')),m=missing.manifest,l=m.levels[1],room=l.rooms.find(r=>r.issues.includes('unbound-level-equipment'));
+ const locator=missing.files.find(f=>f.name===m.reviewLocator.name),drawing=missing.files.find(f=>f.name===m.plans.find(p=>p.levelId===l.levelId).name);
+ await assert.rejects(resolve({expected:{projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256},locator,drawing,selection:{levelId:l.levelId,spaceId:room.spaceId,issueId:'unbound-level-equipment'}}),/level-only/);
+});
