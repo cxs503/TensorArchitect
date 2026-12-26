@@ -208,8 +208,15 @@ export function indexSharedJointPackage(frame,pkg){
     const names=c.fileNames.filter(n=>n.endsWith('/geometry.json'));
     if(names.length!==1)fail('Expected one joint geometry file per cage');
     const name=names[0];
+    const match=/^(members\/[^/]+\/)geometry\.json$/.exec(name);
+    if(!match)fail('Invalid joint member geometry directory');
+    const expected=['geometry.json','calculation.json','schedule.csv','section.dxf','elevation.dxf'].map(n=>match[1]+n);
+    if(c.fileNames.length!==expected.length||expected.some(n=>!c.fileNames.includes(n)))
+      fail('Incomplete or mixed joint member file group');
     geometryRows.push({memberId:c.memberId,file:filesByName.get(name),sha256:manifestFiles.get(name).sha256});
   }
+  for(const name of filesByName.keys())if(name.startsWith('members/')&&!claimed.has(name))
+    fail('Orphan joint member file');
   return geometryRows;
 }
 
