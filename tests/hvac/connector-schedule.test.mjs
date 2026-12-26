@@ -5,9 +5,10 @@ import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
 import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
-import {buildRoomConditionConnectorHandoff,verifyRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+import {buildRoomConditionConnectorHandoff,verifyRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules,buildRoomConditionConnectorMassHandoff,verifyRoomConditionConnectorMassHandoff} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+import {readAdditionalNodalMass,applyAdditionalNodalMass} from '../../dist/core/structural/additional-nodal-mass.js';
 const S='public synthetic independent engineering schedule reference';
-async function fixture(floorCount,obstacle=false){
+async function fixture(floorCount,obstacle=false,configure=()=>{}){
  const p=createBuildingProject({floorCount});p.schemaVersion=2;p.bim=emptyBimData();
  const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
  const pressurePa=101325,state=(temperatureC,relativeHumidity)=>({temperatureC,relativeHumidity,source:S}),supply=state(15,.6),returnAir=state(26,.55),outdoor=state(34,.65);
@@ -23,6 +24,7 @@ async function fixture(floorCount,obstacle=false){
  const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
  for(const [j,[id,u,v]] of pairs.entries()){const center=j===3?.7:.1*(j+1),a=[2*roles.indexOf(u)+1,center,.5],z=[2*roles.indexOf(v),center,.5],objectId='ahu-connector-'+j;add(objectId,'duct',0,vs,{kind:'segment',start:a,end:z,...(floorCount===2?{section:'circle',diameter:.3}:{section:'rectangle',width:.3,height:.2}),wallThickness:.01});connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});}
  if(obstacle){add('review-beam','beam',0,vs,{kind:'box',x:11.5,y:0,z:0,width:.3,depth:1,height:1,rotation:0});p.bim.elements.at(-1).systemId=null;}
+ configure(p);
  const project=normalizeBuildingProject(p),by=new Map(project.bim.elements.map(e=>[e.id,e]));
  for(const c of connections){const d=c.ducts[0],object=by.get(d.objectId),level=project.levels.find(v=>v.id===object.levelId),building=project.buildings.find(v=>v.id===level.buildingId),system=project.bim.systems.find(v=>v.id===object.systemId);d.objectContextSHA256=await hashJSON({object,level,building,system});}
  const component=async objectId=>{const {k,v}=coeff.get(objectId);return {objectId,objectSHA256:await hashJSON(by.get(objectId)),lossK:k/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:S};};
@@ -157,4 +159,49 @@ for(const floors of [2,4])test('installation schedules retain numerical aperture
  const tampered=structuredClone(next);tampered.conditions[0].clearance.rows.find(r=>r.objectId==='coil').portChecks.find(r=>r.interfaceId===link.id&&r.side==='from').ductAreaM2=99;
  await assert.rejects(()=>buildRoomConditionConnectorInstallationSchedules(input,receipt,revised,tampered),/stale or altered/);
  console.log(JSON.stringify({floors,openingAreaM2:+port.openingAreaM2,revisedOpeningAreaM2:+p.openingAreaM2,ductAreaM2:+p.ductAreaM2,edgeClearanceM:+port.minFaceEdgeClearanceM,normalDot:+port.normalDot,flowM3S:next.conditions[0].actualFlowM3S}));
+});
+
+for(const floors of [2,4])test('connector mass handoff preserves candidate subset and structural inertia contract '+floors+' floors',async()=>{
+ const configure=p=>{const e=p.bim.elements.find(e=>e.id==='fan');e.properties=[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'review-beam'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:'mount-node'}];};
+ const input=await fixture(floors,true,configure),receipt=await buildRoomConditionConnectorHandoff(input),project=input.batchInput.project;
+ assert.ok(receipt.conditions[0].delivery?.results?.conserved);
+ const record=async(objectId,massKg)=>({objectId,objectSHA256:await hashJSON(project.bim.elements.find(e=>e.id===objectId)),massKg,source:S});
+ const evidence={projectSHA256:receipt.association.projectSHA256,sourceRevision:project.revision,equipment:[await record('fan',120),await record('coil',80)]};
+ const first=await buildRoomConditionConnectorMassHandoff(input,receipt,evidence),expected=project.bim.elements.filter(e=>e.category==='equipment').length;
+ assert.equal(first.coverage.expectedEquipment,expected);assert.equal(first.coverage.knownMassEquipment,2);assert.equal(first.coverage.knownMassKg,200);assert.equal(first.coverage.candidateEquipment,1);assert.equal(first.coverage.candidateMassKg,120);assert.equal(first.coverage.blockedConditions,1);assert.equal(first.table.rowCount,expected);
+ assert.equal(first.rows.find(v=>v.objectId==='coil').status,'blocked-missing-mount');assert.equal(first.rows.filter(v=>v.status==='blocked-missing-mass').length,expected-2);assert.equal(first.readyForConstruction,false);assert.equal(first.wholeBuildingVerified,false);
+ const payload=first.candidateAdditionalNodalMass;assert.deepEqual(payload.entries,[{objectId:'fan',nodeId:'mount-node',massKg:120,source:S}]);
+ const assemble=handoff=>{const b=readAdditionalNodalMass(handoff.candidateAdditionalNodalMass,evidence.projectSHA256,evidence.sourceRevision),M=Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>i===j?100:0));const result=applyAdditionalNodalMass(M,[{id:'mount-node',position:[0,0,0]}],['review-beam'],b);return {diagonal:M.map((r,i)=>r[i]),totalKg:result.totalKg};};
+ assert.deepEqual(assemble(first),{diagonal:[220,220,220,100,100,100],totalKg:120});
+ const changed=structuredClone(evidence);changed.equipment[0].massKg=150;const next=await buildRoomConditionConnectorMassHandoff(input,receipt,changed);assert.equal(next.coverage.knownMassKg,230);assert.equal(next.coverage.candidateMassKg,150);assert.deepEqual(assemble(next),{diagonal:[250,250,250,100,100,100],totalKg:150});
+ assert.deepEqual(first.rows.filter(v=>v.objectId!=='fan'),next.rows.filter(v=>v.objectId!=='fan'));assert.deepEqual(first.conditions,next.conditions);
+ await assert.rejects(()=>verifyRoomConditionConnectorMassHandoff(input,receipt,changed,first),/stale or altered/);
+ const altered=structuredClone(next);altered.candidateAdditionalNodalMass.entries[0].massKg=151;await assert.rejects(()=>verifyRoomConditionConnectorMassHandoff(input,receipt,changed,altered),/stale or altered/);
+ const pending=buildRoomConditionConnectorMassHandoff(input,receipt,changed);changed.equipment[0].massKg=160;assert.deepEqual(await pending,next);
+ const stale=structuredClone(evidence);stale.sourceRevision++;await assert.rejects(()=>buildRoomConditionConnectorMassHandoff(input,receipt,stale),/stale equipment mass project binding/);
+ const staleObject=structuredClone(evidence);staleObject.equipment[0].objectSHA256='0'.repeat(64);const isolated=await buildRoomConditionConnectorMassHandoff(input,receipt,staleObject);assert.equal(isolated.rows.find(v=>v.objectId==='fan').status,'blocked-stale-mass');assert.equal(isolated.coverage.knownMassKg,80);assert.equal(isolated.candidateAdditionalNodalMass,null);
+ const duplicate=structuredClone(evidence);duplicate.equipment.push(duplicate.equipment[0]);await assert.rejects(()=>buildRoomConditionConnectorMassHandoff(input,receipt,duplicate),/duplicate operating equipment/);
+ const malformed=structuredClone(evidence);delete malformed.equipment[0].source;const missing=await buildRoomConditionConnectorMassHandoff(input,receipt,malformed);assert.equal(missing.rows.find(v=>v.objectId==='fan').status,'blocked-mass-evidence');assert.equal(missing.candidateAdditionalNodalMass,null);
+ const revisedInput=await fixture(floors,true,p=>{configure(p);p.revision++;p.bim.elements.find(e=>e.id==='fan').properties[0].value='missing-support';}),revisedReceipt=await buildRoomConditionConnectorHandoff(revisedInput);
+ await assert.rejects(()=>buildRoomConditionConnectorMassHandoff(revisedInput,revisedReceipt,evidence),/stale equipment mass project binding/);
+ const currentEvidence={projectSHA256:revisedReceipt.association.projectSHA256,sourceRevision:revisedInput.batchInput.project.revision,equipment:[{...evidence.equipment[0],objectSHA256:await hashJSON(revisedInput.batchInput.project.bim.elements.find(e=>e.id==='fan'))}]};
+ const invalidMount=await buildRoomConditionConnectorMassHandoff(revisedInput,revisedReceipt,currentEvidence);assert.equal(invalidMount.rows.find(v=>v.objectId==='fan').status,'blocked-invalid-mount');assert.equal(invalidMount.candidateAdditionalNodalMass,null);
+ console.log(JSON.stringify({floors,scope:expected,knownMassKg:first.coverage.knownMassKg,candidateMassKg:first.coverage.candidateMassKg,revisedCandidateMassKg:next.coverage.candidateMassKg,diagonal:assemble(next).diagonal,blockedConditions:first.coverage.blockedConditions,flow:receipt.conditions[0].actualFlowM3S}));
+});
+
+test('connector mass receiving matrix preserves independent multi-support energy and rejects mixed versions',()=>{
+const h='a'.repeat(64),rev=4,source='independent synthetic input';
+const layouts=[{name:'plant-room-two-supports',base:[90,130],entries:[['fan-a','A',120],['pump-a','A',80],['ahu-b','B',310]],v:[[1,2,3],[2,0,-1]]},{name:'distributed-commercial-floor',base:[110,180,150],entries:[['fan-c','A',65],['ahu-d','B',240],['pump-d','C',95],['fan-e','C',70]],v:[[0,2,0],[1,1,1],[3,-1,2]]}];
+for(const c of layouts){
+ const nodes=c.base.map((_,i)=>({id:'ABC'[i],position:[i*3,0,i*4]}));const fresh=()=>Array.from({length:6*nodes.length},(_,i)=>Array.from({length:6*nodes.length},(_,j)=>i===j?c.base[Math.floor(i/6)]:0));
+ const p={sourceModelSHA256:h,sourceRevision:rev,entries:c.entries.map(([objectId,nodeId,massKg])=>({objectId,nodeId,massKg,source}))};
+ const apply=q=>{const M=fresh(),r=applyAdditionalNodalMass(M,nodes,['structural-beam'],readAdditionalNodalMass(q,h,rev));return {M,r};};
+ const verify=q=>{const {M,r}=apply(q),b=fresh(),by=nodes.map(n=>q.entries.filter(e=>e.nodeId===n.id).reduce((s,e)=>s+e.massKg,0));
+ for(let i=0;i<M.length;i++)for(let j=0;j<M.length;j++)assert.equal(M[i][j],b[i][j]+(i===j&&i%6<3?by[Math.floor(i/6)]:0));
+ const v=c.v.flatMap(x=>[...x,0,0,0]);const energy=.5*v.reduce((s,x,i)=>s+x*(M[i][i]-b[i][i])*x,0);const ref=.5*q.entries.reduce((s,e)=>s+e.massKg*c.v[nodes.findIndex(n=>n.id===e.nodeId)].reduce((a,x)=>a+x*x,0),0);assert.equal(energy,ref);assert.equal(r.totalKg,by.reduce((s,x)=>s+x,0));return {massKg:r.totalKg,energyJ:energy,nodeMassKg:by,M};};
+ const a=verify(p),q=structuredClone(p);q.entries[0].massKg+=25;const b=verify(q);assert.equal(b.massKg-a.massKg,25);assert.deepEqual(a.M.slice(6),b.M.slice(6));
+ const invalid=structuredClone(p);invalid.entries.at(-1).nodeId='missing';const M=fresh();assert.throws(()=>applyAdditionalNodalMass(M,nodes,[],readAdditionalNodalMass(invalid,h,rev)),/Unknown additional mass frame node/);assert.deepEqual(M,fresh());
+ assert.throws(()=>readAdditionalNodalMass(p,h,rev+1),/Stale/);const dup=structuredClone(p);dup.entries.push(dup.entries[0]);assert.throws(()=>readAdditionalNodalMass(dup,h,rev),/duplicate|重复/i);
+ console.log(JSON.stringify({name:c.name,nodes:nodes.length,objects:p.entries.length,before:{massKg:a.massKg,energyJ:a.energyJ,nodeMassKg:a.nodeMassKg},after:{massKg:b.massKg,energyJ:b.energyJ,nodeMassKg:b.nodeMassKg},negativeCases:3,unchangedOtherNodes:true}));
+}
 });
