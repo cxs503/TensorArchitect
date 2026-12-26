@@ -19,3 +19,19 @@ body[data-design-production] .sr-only{position:absolute;width:1px;height:1px;pad
 .production-cloud{margin-top:20px}.production-cloud-picker{display:flex;align-items:end;gap:12px;margin-top:14px;min-width:0}.production-cloud-picker .field{flex:1;min-width:0}.production-cloud-picker select{max-width:100%;width:100%;min-width:0}.production-cloud-current{background:#eff5f1;border-radius:8px;padding:12px;overflow-wrap:anywhere}.production-cloud .action-row{flex-wrap:wrap}@media(max-width:720px){.production-cloud-picker{align-items:stretch;flex-direction:column}.production-cloud .panel-heading{flex-wrap:wrap}.production-cloud .action-row .button{flex:1 1 180px}}
 
 .production-structure{min-width:0;overflow-wrap:anywhere}.production-structure .panel-heading,.production-structure .action-row{flex-wrap:wrap}.production-structure-summary{margin:16px 0;padding:14px;background:#edf5ef;border:1px solid #c7dccd;border-radius:8px}.production-structure-summary p{margin:8px 0 0}.production-structure details{margin:14px 0}.production-structure summary{cursor:pointer;font-weight:600}.production-structure .production-code{max-height:340px;overflow:auto;white-space:pre-wrap}.production-structure-exclusions ul{margin:12px 0;padding-left:22px;max-height:260px;overflow:auto}.production-structure-exclusions li{margin:8px 0;font-size:13px;line-height:1.6}.production-structure-file{padding:10px 12px;background:#edf5ef;border-left:3px solid #3d8060}.production-structure .action-row label:has(input:disabled){opacity:.55;cursor:not-allowed}@media(max-width:720px){.production-structure .panel-heading{align-items:stretch}.production-structure .action-row .button{flex:1 1 180px}.production-structure .panel-heading>.button{width:100%}.production-structure{padding:14px}.production-structure-status{font-size:13px}}
+
+/* Model revision review */
+.production-impact{min-width:0;background:#f5f9f6;border:1px solid #c8dbce;border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.production-impact h3{font-size:17px;margin:0}
+.production-impact p,.production-impact .action-row{font-size:14px;line-height:1.7;color:#405d50}
+.impact-rows{max-height:24rem;overflow:auto}
+.impact-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-top:1px solid #dbe5df;font-size:14px}
+.impact-row input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#216546}
+.impact-row small{display:block;color:#486354;margin-top:4px;line-height:1.6}
+.impact-tag{font-size:14px;color:#205440;background:#dfefe6;border-radius:6px;padding:4px 7px}
+.impact-tag.missing{background:#fce8dc;color:#8c370d}
+@media(max-width:540px){.production-impact{padding:12px}.impact-row{grid-template-columns:20px minmax(0,1fr)}.impact-tag{grid-column:2;justify-self:start}}
+.production-basis{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.production-basis .field{flex:1 1 230px;min-width:0}
+.production-basis .field input{width:100%;box-sizing:border-box}
+.production-basis+small{display:block;font-size:14px;color:#466357;margin:6px 0 10px}
