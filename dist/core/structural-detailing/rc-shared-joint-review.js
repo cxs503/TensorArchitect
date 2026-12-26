@@ -172,6 +172,47 @@ function schedules(joints,hash){
   return {'joints/pairs.csv':csv(pairs),'joints/bars.csv':csv(bars)};
 }
 
+/** Match the package's declared files and member geometry before generating
+ * any joint reference. A missing cage is not inferred; partial RC coverage
+ * stays partial. Valid package output is unchanged. */
+export function indexSharedJointPackage(frame,pkg){
+  const index=(list,label)=>{
+    if(!Array.isArray(list))fail('Missing '+label);
+    const out=new Map();
+    for(const v of list){
+      if(typeof v?.name!=='string'||!v.name||out.has(v.name))fail('Invalid or duplicate '+label+' path');
+      out.set(v.name,v);
+    }
+    return out;
+  };
+  const filesByName=index(pkg.files,'cage file'),manifestFiles=index(pkg.manifest?.files,'cage manifest');
+  if(filesByName.size!==manifestFiles.size||[...filesByName.keys()].some(n=>!manifestFiles.has(n)))
+    fail('Joint package file coverage mismatch');
+  const members=new Map(frame.members.map(m=>[m.id,m.objectId]));
+  if(members.size!==frame.members.length)fail('Duplicate joint frame member');
+  if(!Array.isArray(pkg.report?.coverage))fail('Missing cage member coverage');
+  const claimed=new Set(),geometryRows=[];
+  for(const c of pkg.report.coverage){
+    if(!members.has(c.memberId)||members.get(c.memberId)!==c.objectId||!members.delete(c.memberId))
+      fail('Unmatched cage member at joint');
+    if(!Array.isArray(c.fileNames))fail('Missing cage member file list');
+    if(c.status!=='nominal-cage-reference'){
+      if(c.fileNames.length)fail('Blocked cage member declares files');
+      continue;
+    }
+    for(const name of c.fileNames){
+      if(typeof name!=='string'||claimed.has(name)||!filesByName.has(name))
+        fail('Unknown or reused cage member file');
+      claimed.add(name);
+    }
+    const names=c.fileNames.filter(n=>n.endsWith('/geometry.json'));
+    if(names.length!==1)fail('Expected one joint geometry file per cage');
+    const name=names[0];
+    geometryRows.push({memberId:c.memberId,file:filesByName.get(name),sha256:manifestFiles.get(name).sha256});
+  }
+  return geometryRows;
+}
+
 /** Input must come from the current solver and verifyReviewedCagePackage.
  * Recheck source, coverage and geometry file identity at the handoff. */
 export async function buildSharedJointReview({frame,pkg}){
@@ -179,15 +220,10 @@ export async function buildSharedJointReview({frame,pkg}){
   if(frame.sourceModelHash!==r.projectSHA256||frame.sourceRevision!==r.sourceRevision||
      await hashJSON(manifest)!==manifestSHA256||await hashJSON(r)!==manifest.reportSHA256)
     fail('Shared joint reference is stale');
-  const geometry=new Map(),filesByName=new Map(pkg.files.map(f=>[f.name,f]));
-  const digests=new Map(manifest.files.map(f=>[f.name,f.sha256]));
-  const members=new Map(frame.members.map(m=>[m.id,m.objectId]));
-  for(const c of r.coverage){
-    if(members.get(c.memberId)!==c.objectId||!members.delete(c.memberId))fail('Unmatched cage member at joint');
-    if(c.status!=='nominal-cage-reference')continue;
-    const name=c.fileNames.find(f=>f.endsWith('/geometry.json')),file=filesByName.get(name);
-    if(!file||await sha256(file.content)!==digests.get(name))fail('Stale joint geometry file');
-    geometry.set(c.memberId,JSON.parse(file.content).longitudinal);
+  const geometry=new Map();
+  for(const {memberId,file,sha256:expectedSHA256} of indexSharedJointPackage(frame,pkg)){
+    if(await sha256(file.content)!==expectedSHA256)fail('Stale joint geometry file');
+    geometry.set(memberId,JSON.parse(file.content).longitudinal);
   }
   const joints=inspectSharedJoints(frame,geometry);
   const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,
