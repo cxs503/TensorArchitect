@@ -291,7 +291,7 @@ test('mixed maintenance production binds current model, isolates missing basis, 
   missingBaseline.production.revision++;missingBaseline.production.workspaceSHA256=await hashJSON(missingNormalized);missingBaseline.production.sha256=await hashJSON({synthetic:true,normalized:missingNormalized});
   const missingDelivery=await createProductionDelivery(missingWs,{createdAt:'2026-12-27T00:01:00Z',projectBaseline:missingBaseline});
   const {reviewProductionDelivery}=await import('../dist/core/project/delivery-review.js');
-  const missingReview=await reviewProductionDelivery(missingDelivery.bytes),missingTask=missingReview.tasks.find(t=>t.id==='maint'),missingFinding=missingTask.mixedMaintenanceFindings.find(f=>f.objectId==='MAINT-PIPE');
+  const missingReview=await reviewProductionDelivery(missingDelivery.bytes),missingTask=missingReview.tasks.find(t=>t.id==='maint'),missingFinding=missingTask.mixedMaintenanceFindings.findings.find(f=>f.objectId==='MAINT-PIPE');
   assert.equal(missingFinding.scope,'unreviewed');assert.equal(missingFinding.metric,null);assert.deepEqual(missingFinding.missing,['wrappingSource']);
   assert.equal(missingTask.mixedMaintenanceFindings.reviewedCount,1);assert.equal(missingReview.professionalSignoff,false);
  }
