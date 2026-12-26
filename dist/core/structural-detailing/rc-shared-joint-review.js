@@ -1,6 +1,6 @@
 /** WP-011. Geometry at common, reviewed frame nodes. Nominal longitudinal
  * bar references only. No bar is extended and no splice is inferred. */
-import {csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
+import {checkJSON,csv,hashJSON,id,rows,sha256,unique,utf8} from '../production-data.js';
 import {checkRcStraightBond} from './rc-straight-bond.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
@@ -590,4 +590,67 @@ export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
       axisDistanceMm:norm(lateral),concreteSource:request.concreteSource},
     input,sectionReferenceSignedN:[a.reference.exactAxialForceN,b.reference.exactAxialForceN],
     physicalSpliceDemandSignedN:request.demandSignedN,demandTransferInferred:false,screen,...noRelease};
+}
+
+/** Replayable, explicitly scoped straight connection screening receipt.
+ * A pass is only a screen under supplied conditions, never a release.
+ * Missing/invalid local conditions are isolated; mixed revisions are rejected.
+ * The caller supplies the trusted current report hash and persists the receipt. */
+export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+  if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
+     !/^[a-f0-9]{64}$/.test(reviewSHA256??'')||!(/^[a-f0-9]{64}$/.test(report.projectSHA256??''))||
+     !(/^[a-f0-9]{64}$/.test(report.combinationResultSHA256??''))||report.sourceRevision==null||
+     await hashJSON(report)!==reviewSHA256)fail('Stale connection receipt source');
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});
+  if(!Array.isArray(requests)||!requests.length||requests.length>128)fail('Connection request count');
+  const entries=[],ids=new Set();
+  for(const item of requests){
+    if(!item||typeof item!=='object'||Array.isArray(item)||
+       Object.keys(item).some(k=>!['id','mode','request'].includes(k))||
+       typeof item.id!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(item.id))||
+       ids.has(item.id)||!['anchorage','lap'].includes(item.mode)||
+       !item.request||typeof item.request!=='object'||Array.isArray(item.request))
+      fail('Invalid or duplicate connection request');
+    ids.add(item.id);
+    for(const [key,value] of Object.entries({reviewSHA256,sourceRevision:report.sourceRevision,
+      combinationResultSHA256:report.combinationResultSHA256}))
+      if(Object.hasOwn(item.request,key)&&item.request[key]!==value)
+        fail('Mixed connection request source');
+  }
+  // Snapshot the actual persisted requests, including incomplete conditions.
+  const saved=JSON.parse(JSON.stringify(requests));
+  for(const item of saved){
+    const requestSHA256=await hashJSON(item.request);
+    let result;
+    try{
+      result=await (item.mode==='anchorage'?reviewExplicitStraightAnchorage:reviewExplicitStraightLap)
+        ({report,reviewSHA256,request:item.request});
+    }catch(error){
+      if(!(error instanceof RangeError))throw error;
+      entries.push({id:item.id,mode:item.mode,requestSHA256,status:'blocked',reason:error.message,result:null});
+      continue;
+    }
+    entries.push({id:item.id,mode:item.mode,requestSHA256,
+      status:result.screen.pass?'screen-pass':'screen-fail',reason:null,result});
+  }
+  const receipt={format:'tensorarchitect-explicit-connection-receipt',schemaVersion:1,
+    projectSHA256:report.projectSHA256,sourceRevision:report.sourceRevision,
+    combinationResultSHA256:report.combinationResultSHA256,reviewSHA256,
+    requests:saved,entries,coverage:'explicit-requests-only',
+    counts:{requested:entries.length,screenPass:entries.filter(e=>e.status==='screen-pass').length,
+      screenFail:entries.filter(e=>e.status==='screen-fail').length,blocked:entries.filter(e=>e.status==='blocked').length},
+    ...noRelease};
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});
+  return {receipt,receiptSHA256:await hashJSON(receipt)};
+}
+
+/** Recompute from the current trusted report, not just a supplied receipt hash. */
+export async function replayExplicitConnectionReceipt({report,reviewSHA256,receipt,receiptSHA256}){
+  checkJSON(receipt,{maxBytes:8*1024*1024,maxItems:200000});
+  if(receipt?.format!=='tensorarchitect-explicit-connection-receipt'||receipt.schemaVersion!==1||
+     !/^[a-f0-9]{64}$/.test(receiptSHA256??'')||await hashJSON(receipt)!==receiptSHA256)
+    fail('Invalid connection receipt digest');
+  const rebuilt=await buildExplicitConnectionReceipt({report,reviewSHA256,requests:receipt.requests});
+  if(rebuilt.receiptSHA256!==receiptSHA256)fail('Connection receipt replay differs');
+  return rebuilt;
 }
