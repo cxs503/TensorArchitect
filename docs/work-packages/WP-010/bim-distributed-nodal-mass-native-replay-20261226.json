@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-26",
+  "workPackage": "WP-010",
+  "claim": 8079768167,
+  "scope": "Native replay of existing #648 plus isolated compatibility witness for the overlapping #653 attachment guard. Evidence only, no implementation change.",
+  "base": "37d01015b61a22f02f5e6671f309eba31ee7c408",
+  "inspectedMain": "79e5b65fca1ff9d48a0a818ee0d59b9fd6cca3f6",
+  "testedHead648": "7d8cf3015af7ee8019f41aa261815b962b94ee8c",
+  "guardHead653": "974fdf058b3536e948c87073478a53ab4621e606",
+  "sourceRecovery": {
+    "artifactId": 17637569973,
+    "runId": 51274599658,
+    "archiveSHA256": "0c78a7d315547d03e9c160faa2d24701ece0ecd51d9f3a4e4fcf65fc746a9cc7",
+    "manifestChecksumsVerified": 10,
+    "crcPassed": [
+      "publish archive",
+      "nested source",
+      "nested vendor"
+    ],
+    "buildInfoSourceRevision": "37d01015b61a22f02f5e6671f309eba31ee7c408",
+    "buildInfoSourceDirty": true,
+    "firstFailure": "Native git DNS failure (128). Restored source-only first run ERR_MODULE_NOT_FOUND dist/vendor/earcut.js. Restored original vendor archive, then actual native test passed.",
+    "verifiedBlobs": {
+      "dist/core/structural/additional-nodal-mass.js": "ab2bbfaf1958b6a1617e9b7621bc02e6d0957cdf",
+      "tests/structural/rc-bim-proportional-screen.test.mjs": "383b48d52ed6ded29bce77c8fb585594f390f5df",
+      "dist/core/structural/bim-nodal-mass-attachment.js": "dfd76a5a858d593f05c153c85e79866be549db5a",
+      "dist/core/structural/bim-building-modal.js": "13a31e68e0f03125c630e7d20b4877b430e16388",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    }
+  },
+  "nativeReplay": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test --test-name-pattern='distributed nodal mass' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "pass": 3,
+    "fail": 0,
+    "durationMs": 6856.336614,
+    "checks": [
+      "2/5-floor mass matrix and atomic negative cases",
+      "1/2-bay two-storey actual coupled building combination and modal replays",
+      "1000 kg total, 400/600 kg allocation, lower or equal eigenfrequencies, changed allocation/report hash, static result unchanged, nonconserving/stale inputs rejected",
+      "Independent static force and moment checks within 1e-8 in existing make()"
+    ],
+    "planningCommands": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "planningPassed": true
+  },
+  "compatibilityWitness": {
+    "purpose": "Do not bypass #653 geometry or modeled support gates; establish actual incompatibility with single-mount contract before changing shared semantics.",
+    "method": "On disposable recovered #648 source tree, overlay only exact #653 bim-nodal-mass-attachment.js; append witnessAppend to a temporary copy of exact #648 existing test. Execute real BIM normalization, combination solver, #648 parser and #653 guard. This is not a merged branch, no full #653 wrapper was run. Modeled mount variant is a direct guard unit witness, not a source-bound revised project approval.",
+    "command": "node --test --test-name-pattern='attachment compatibility witness' tests/structural/temporary-mount-conflict.test.mjs",
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 2732.012538,
+    "results": [
+      {
+        "bays": 1,
+        "floors": 2,
+        "geometryGapsM": [
+          0,
+          0
+        ],
+        "unboundStatus": "attachment-review-withheld",
+        "declaredSingleMount": "consistent",
+        "distributedSingleMount": "rejected",
+        "wrongFloor": "rejected"
+      },
+      {
+        "bays": 2,
+        "floors": 2,
+        "geometryGapsM": [
+          0,
+          0
+        ],
+        "unboundStatus": "attachment-review-withheld",
+        "declaredSingleMount": "consistent",
+        "distributedSingleMount": "rejected",
+        "wrongFloor": "rejected"
+      }
+    ],
+    "witnessAppend": "\nimport {reviewBimMassAttachments} from '../../dist/core/structural/bim-nodal-mass-attachment.js';\nfor(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('attachment compatibility witness '+cfg.bays+' bay',async()=>{\n const f=fixture(cfg),eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'EQ-COMPAT',name:'Synthetic roof equipment',category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,properties:[],geometry:{kind:'box',x:0,y:cfg.depth,z:cfg.height,width:cfg.width+.2,depth:.3,height:.4,rotation:0}};\n f.project.bim.elements.push(eq);\n const {input:combinationInput}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),selected=c.report.combinations.results[0],project=combinationInput.cases[0].input.project;\n const raw={sourceModelSHA256:c.report.projectSHA256,sourceRevision:c.report.sourceRevision,entries:[{objectId:eq.id,massKg:1000,source:src,attachments:[{nodeId:'N0-1-2',massKg:400},{nodeId:'N1-1-2',massKg:600}]}]};\n const bound=readAdditionalNodalMass(raw,raw.sourceModelSHA256,raw.sourceRevision),unbound=reviewBimMassAttachments(project,selected,bound);\n assert.equal(unbound.entries.length,2);assert.ok(unbound.entries.every(v=>!v.geometryMismatch));assert.equal(unbound.spectrumCandidateEligible,false);\n const wrong=structuredClone(bound);wrong.entries[1].nodeId='N1-1-1';assert.throws(()=>reviewBimMassAttachments(project,selected,wrong),/conflicts with BIM geometry/);\n const mounted=structuredClone(project);mounted.bim.elements.find(v=>v.id===eq.id).properties=[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'SLAB-2'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:'N0-1-2'}];\n const single={...bound,entries:[bound.entries[0]]};assert.equal(reviewBimMassAttachments(mounted,selected,single).spectrumCandidateEligible,true);\n assert.throws(()=>reviewBimMassAttachments(mounted,selected,bound),/Modeled mass mount frame node differs/);\n console.log('ATTACHMENT_COMPATIBILITY',JSON.stringify({bays:cfg.bays,geometryGaps:unbound.entries.map(v=>v.distanceToObjectBoundsM),unboundStatus:unbound.status,declaredSingleMount:'consistent',distributedSingleMount:'rejected',wrongFloor:'rejected'}));\n});\n",
+    "reproduction": "Use disposable worktree at testedHead648, with vendor assets. Obtain exact guard file from guardHead653 and verify blobs. Copy tests/structural/rc-bim-proportional-screen.test.mjs to tests/structural/temporary-mount-conflict.test.mjs, append witnessAppend from this JSON, run command and remove temporary copy. Never overlay production/shared files in a live worktree."
+  },
+  "integrationStatus": {
+    "draft648": true,
+    "overlapping653": true,
+    "ci648": "queued at inspection: 51861318787",
+    "mainCI": "51868098888 cancelled; 51866807124 queued at inspection",
+    "remaining": "After #653 integration, coordinate explicit per-node support witnesses with owner, retain legacy single-mount contract and all geometry/stale/missing-support rejection. Then rerun exact current-base CI and workbench receipt. No physical support, engineering approval, private project, merge or deployment."
+  }
+}
