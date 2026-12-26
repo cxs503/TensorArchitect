@@ -339,7 +339,7 @@ export async function buildBuildingReview(input,packet={}){
   }
   if(Object.hasOwn(packet,'rcReview')&&!coupled)fail('Building RC review requires current coupled solve');
   if(Object.hasOwn(packet,'modalReview')&&!coupled)fail('Building modal review requires current coupled solve');
-  const modalReview=Object.hasOwn(packet,'modalReview')?await reviewBuildingModal(coupled,packet.modalReview):null;
+  const modalReview=Object.hasOwn(packet,'modalReview')?await reviewBuildingModal(coupled,packet.modalReview,p):null;
   const geometry=coupled?.geometry;
   const openings=hostedOpenings(p,objects,geometry);
   const rooms=roomInterfaces(objects,openings,packet.roomLinks??[],projectSHA256);

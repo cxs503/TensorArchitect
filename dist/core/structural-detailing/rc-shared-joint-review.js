@@ -162,6 +162,63 @@ export function drawJointReference(joint,reviewSHA256){
   return exportProductionSheetDXF({primitives});
 }
 
+const jointForceKeys=['N','Vy','Vz','T','My','Mz'];
+/** Preserve simultaneous signed local end actions; never infer a splice or
+ * convert an equilibrium witness into a capacity/anchorage approval. */
+export function jointEndActionRows(frame,joints,calculations){
+  const nodeMap=new Map(frame.nodes.map(n=>[n.id,n.position]));
+  const members=new Map(frame.members.map(m=>[m.id,m]));
+  const byMember=new Map();let caseRoster=null;
+  for(const [memberId,calc] of calculations){
+    const m=members.get(memberId),a=nodeMap.get(m?.from),b=nodeMap.get(m?.to);
+    if(!m||!xyz(a)||!xyz(b)||calc.binding?.memberId!==memberId||calc.binding?.objectId!==m.objectId)
+      fail('Joint calculation host mismatch');
+    const length=norm(sub(b,a)),stations=new Map();
+    if(!Array.isArray(calc.actions)||!calc.actions.length||calc.actions.length>512)
+      fail('Missing or excessive joint actions');
+    for(const action of calc.actions){
+      const {caseId,station,xM,frameActionsSI,caseModelSHA256,sectionalCheck}=action;
+      if(typeof caseId!=='string'||!caseId.trim()||!['end-i','end-j'].includes(station)||
+        !Number.isFinite(xM)||Math.abs(xM-(station==='end-i'?0:length))>1e-8||
+        !/^[0-9a-f]{64}$/.test(caseModelSHA256??'')||
+        !jointForceKeys.every(k=>Number.isFinite(frameActionsSI?.[k]))||
+        typeof sectionalCheck?.converged!=='boolean')
+        fail('Invalid joint action station or signed force vector');
+      if(!stations.has(caseId))stations.set(caseId,new Map());
+      const ends=stations.get(caseId);
+      if(ends.has(station))fail('Duplicate joint action station');
+      ends.set(station,action);
+    }
+    for(const ends of stations.values())
+      if(ends.size!==2||ends.get('end-i').caseModelSHA256!==ends.get('end-j').caseModelSHA256)
+        fail('Incomplete or mixed joint action case');
+    const roster=[...stations].map(([c,e])=>[c,e.get('end-i').caseModelSHA256]).sort((a,b)=>a[0].localeCompare(b[0]));
+    if(caseRoster&&JSON.stringify(roster)!==JSON.stringify(caseRoster))
+      fail('Inconsistent joint action case roster');
+    caseRoster=roster;byMember.set(memberId,stations);
+  }
+  const output=[];
+  for(const j of joints)for(const e of j.ends){
+    const m=members.get(e.memberId);
+    if(!m||m.objectId!==e.objectId||!['from','to'].includes(e.end)||m[e.end]!==j.nodeId)
+      fail('Joint action endpoint mismatch');
+    const common={nodeId:j.nodeId,memberId:e.memberId,objectId:e.objectId,end:e.end};
+    const cases=byMember.get(e.memberId);
+    if(!e.bars||!cases){
+      output.push({...common,status:e.bars?'missing-calculation':'missing-geometry',caseId:null});
+      continue;
+    }
+    for(const [caseId,ends] of cases){
+      const a=ends.get(e.end==='from'?'end-i':'end-j');
+      output.push({...common,status:'signed-end-action-reference',caseId,caseModelSHA256:a.caseModelSHA256,
+        station:a.station,xM:a.xM,frameActionsSI:Object.fromEntries(jointForceKeys.map(k=>[k,a.frameActionsSI[k]])),
+        equilibriumWitness:a.sectionalCheck.converged,bindingSHA256:calculations.get(e.memberId).bindingSHA256,
+        actionSHA256:calculations.get(e.memberId).binding.actionSHA256});
+    }
+  }
+  return output;
+}
+
 function schedules(joints,hash){
   const pairs=[['combinationResultSHA256','nodeId','memberA','objectA','memberB','objectB','status','opposed','alignedBars','minGapMm','clashCandidates']];
   const bars=[['combinationResultSHA256','nodeId','memberId','objectId','end','barId','diameterMm','xMm','yMm','zMm','setbackMm','anchorageVerified']];
@@ -227,18 +284,30 @@ export async function buildSharedJointReview({frame,pkg}){
   if(frame.sourceModelHash!==r.projectSHA256||frame.sourceRevision!==r.sourceRevision||
      await hashJSON(manifest)!==manifestSHA256||await hashJSON(r)!==manifest.reportSHA256)
     fail('Shared joint reference is stale');
-  const geometry=new Map();
+  const geometry=new Map(),calculations=new Map();
+  const fileMap=new Map(pkg.files.map(f=>[f.name,f])),manifestMap=new Map(manifest.files.map(f=>[f.name,f]));
+  const coverageMap=new Map(r.coverage.map(c=>[c.memberId,c]));
   for(const {memberId,file,sha256:expectedSHA256} of indexSharedJointPackage(frame,pkg)){
     if(await sha256(file.content)!==expectedSHA256)fail('Stale joint geometry file');
-    geometry.set(memberId,JSON.parse(file.content).longitudinal);
+    const record=JSON.parse(file.content),name=file.name.replace(/geometry\.json$/,'calculation.json');
+    const cf=fileMap.get(name),entry=manifestMap.get(name);
+    if(!cf||!entry||await sha256(cf.content)!==entry.sha256)fail('Stale joint calculation file');
+    const calc=JSON.parse(cf.content),binding=calc.binding,c=coverageMap.get(memberId);
+    if(!binding||binding.memberId!==memberId||binding.objectId!==c.objectId||
+       binding.sectionSHA256!==c.sectionSHA256||binding.hoopReceiptSHA256!==r.hoopReceiptSHA256||
+       binding.geometrySHA256!==await hashJSON(record)||await hashJSON(binding)!==calc.bindingSHA256||
+       calc.bindingSHA256!==c.bindingSHA256||!/^[0-9a-f]{64}$/.test(binding.actionSHA256??''))
+      fail('Stale joint calculation binding');
+    geometry.set(memberId,record.longitudinal);calculations.set(memberId,calc);
   }
-  const joints=inspectSharedJoints(frame,geometry);
+  const joints=inspectSharedJoints(frame,geometry),endActions=jointEndActionRows(frame,joints,calculations);
   const report={format:'tensorarchitect-shared-joint-reference',schemaVersion:1,
     projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationResultSHA256:r.combinationResultSHA256,
-    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,...noRelease,
+    cageManifestSHA256:manifestSHA256,units:'mm',toleranceMm:tolMm,directionTolerance:directionTol,joints,endActions,...noRelease,
     limitations:['只核对同一已审节点相邻构件的名义直纵筋，未建模的锚固、搭接、弯钩、箍筋交会及实体传力未验证。',
       '反向平行杆按平端圆盘间距，其他杆按有限线段胶囊包络下界。接触或交会仅作几何复核提示。',
-      '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。']};
+      '缺项及超出比较预算的构件对没有净距结论。纵筋轴线对齐不证明连接成立。',
+      '节点端内力仅为同工况有符号局部截面作用参考；不表示节点平衡、钢筋锚固或搭接承载力。']};
   const reviewSHA256=await hashJSON(report),pairs=joints.flatMap(j=>j.pairs);
   const drawings=joints.filter(j=>j.drawing).map(j=>({nodeId:j.nodeId,path:j.drawing}));
   const summary={joints:joints.length,memberPairs:pairs.length,opposedPairs:pairs.filter(p=>p.opposed).length,
@@ -249,7 +318,9 @@ export async function buildSharedJointReview({frame,pkg}){
     missingJoints:joints.filter(j=>j.missing.length).length,
     openEnds:joints.reduce((s,j)=>s+j.openEnds,0),clashCandidates:pairs.reduce((s,p)=>s+(p.clashCandidates??0),0),
     drawings,referenceDXF:drawings.length,reviewSHA256,...noRelease};
-  const files={'joints/review.json':JSON.stringify(report)+'\n',...schedules(joints,r.combinationResultSHA256)};
+  const actionCSV=csv([['sourceRevision','combinationResultSHA256','nodeId','memberId','objectId','end','status','caseId','caseModelSHA256','station','xM','N_N','Vy_N','Vz_N','T_Nm','My_Nm','Mz_Nm','equilibriumWitness','bindingSHA256','actionSHA256'],
+    ...endActions.map(a=>[r.sourceRevision,r.combinationResultSHA256,a.nodeId,a.memberId,a.objectId,a.end,a.status,a.caseId,a.caseModelSHA256,a.station,a.xM,...jointForceKeys.map(k=>a.frameActionsSI?.[k]),a.equilibriumWitness,a.bindingSHA256,a.actionSHA256])]);
+  const files={'joints/review.json':JSON.stringify(report)+'\n',...schedules(joints,r.combinationResultSHA256),'joints/end-actions.csv':actionCSV};
   let bytes=Object.values(files).reduce((s,v)=>s+utf8.encode(v).length,0);
   for(const j of joints)if(j.drawing){
     const dxf=drawJointReference(j,reviewSHA256);

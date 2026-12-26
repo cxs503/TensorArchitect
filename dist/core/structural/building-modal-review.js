@@ -4,8 +4,11 @@
 import {checkJSON,plain,hashJSON,id,text,finite} from '../production-data.js';
 import {reviewCoupledSpectrum,reviewCoupledSurfaceActions} from './building-spectrum-review.js';
 import {assembleMultiSurfaceModalSystem,solveMultiSurfaceModal} from './multi-surface-modal.js';
+import {readAdditionalNodalMass} from './additional-nodal-mass.js';
+import {normalizeBuildingProject} from '../building-project.js';
+import {reviewBimMassAttachments} from './bim-nodal-mass-attachment.js';
 
-export async function reviewBuildingModal(coupled,raw){
+export async function reviewBuildingModal(coupled,raw,projectInput=null){
  const p=plain(structuredClone(checkJSON(raw)),['caseId','expectedCombinationResultSHA256','surfaceMass','modeCount','source','spectrumReview','residualMassReview','surfaceForceReview','modeExpansion','additionalNodalMass'],'building modal review');
  const fail=message=>{throw new RangeError(message);};
  if(Object.hasOwn(p,'surfaceForceReview')&&!Object.hasOwn(p,'spectrumReview'))fail('Surface actions require current spectrum review');
@@ -20,6 +23,16 @@ export async function reviewBuildingModal(coupled,raw){
  if(request.expectedSourceRevision!==c.sourceRevision||request.expectedSourceModelSHA256!==c.sourceModelSHA256||
     request.expectedModelSHA256!==staticResult.modelSHA256||await hashJSON(request.model)!==request.expectedModelSHA256)
    fail('Modal case model/source binding differs from static calculation');
+ let attachmentReview=null;
+ if(Object.hasOwn(p,'additionalNodalMass')){
+  const bound=readAdditionalNodalMass(p.additionalNodalMass,c.sourceModelSHA256,c.sourceRevision);
+  const responseRequested=['spectrumReview','residualMassReview','surfaceForceReview','modeExpansion'].some(k=>Object.hasOwn(p,k));
+  if(!projectInput)fail('Current BIM project required for additional mass attachment review');
+  const project=normalizeBuildingProject(projectInput);
+  if(await hashJSON(project)!==c.sourceModelSHA256||project.revision!==c.sourceRevision)fail('Stale mass attachment project context');
+  attachmentReview=reviewBimMassAttachments(project,selected[0],bound);
+  if(responseRequested&&!attachmentReview.spectrumCandidateEligible)fail('Additional mass attachment review withheld. Resolve the modeled support before coupled response');
+ }
  const requestModal={format:'tensorarchitect-multi-surface-modal',schemaVersion:1,staticRequest:request,
    surfaceMass:p.surfaceMass,modeCount:p.modeCount,...(Object.hasOwn(p,'additionalNodalMass')?{additionalNodalMass:p.additionalNodalMass}:{}),...(Object.hasOwn(p,'residualMassReview')?{residualMassReview:p.residualMassReview}:{})};
  // Bounded prefix refinement of one dense eigenbasis. The cap is a user budget, not a design threshold.
@@ -52,6 +65,6 @@ export async function reviewBuildingModal(coupled,raw){
  }
  const surfaceForceReview=Object.hasOwn(p,'surfaceForceReview')?reviewCoupledSurfaceActions(result,spectrumReview,(await assembleMultiSurfaceModalSystem(requestModal)).s,p.surfaceForceReview):null;
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
-   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(expansion?{modeExpansion:expansion}:{}),...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
+   combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(attachmentReview?{additionalMassAttachmentReview:attachmentReview}:{}),...(expansion?{modeExpansion:expansion}:{}),...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
