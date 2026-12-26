@@ -37,7 +37,7 @@ export async function buildSharedTreeEquipmentClearance(raw){
  const result=[];
  for(const e of equipment){
   const others=equipment.filter(q=>q.objectId!==e.objectId),bodyConflicts=others.filter(q=>boxOverlap(e.body,q.body).intersects).map(q=>q.objectId);
-  const row={objectId:e.objectId,role:e.role,levelId:e.levelId,objectContextSHA256:e.objectContextSHA256,status:'blocked-missing-clearance',marginsM:null,source:null,bodyConflicts,maintenanceConflicts:[],comparedBodies:others.length,portChecks:portFit.rows.filter(p=>p.objectId===e.objectId).map(({interfaceId,side,ductObjectId,status,issues})=>({interfaceId,side,ductObjectId,status,issues}))};
+  const row={objectId:e.objectId,role:e.role,levelId:e.levelId,objectContextSHA256:e.objectContextSHA256,status:'blocked-missing-clearance',marginsM:null,source:null,bodyConflicts,maintenanceConflicts:[],comparedBodies:others.length,portChecks:portFit.rows.filter(p=>p.objectId===e.objectId).map(({interfaceId,side,ductObjectId,status,issues,openingAreaM2,ductAreaM2,minFaceEdgeClearanceM,normalDot,source})=>({interfaceId,side,ductObjectId,status,issues,openingAreaM2,ductAreaM2,minFaceEdgeClearanceM,normalDot,source}))};
   const r=given.get(e.objectId);
   if(!r){result.push(row);continue;}
   if(r.objectContextSHA256!==e.objectContextSHA256){result.push({...row,status:'blocked-stale-clearance'});continue;}
