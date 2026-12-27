@@ -30,7 +30,11 @@ export async function prepareBimFrameModel(raw){
   const orientation=choice(v.orientation,['forward','reverse'],'explicit axis orientation'),axis=endpoints(o,project),nodeIds=[id(v.from),id(v.to)],p=orientation==='forward'?axis:axis.slice().reverse();
   for(let i=0;i<2;i++){
    const k=nodeIds[i],old=positions.get(k);
-   if(old&&distance(old,p[i])>EPS)fail('Incompatible explicit shared endpoint '+k+' at '+o.id);
+   if(old&&distance(old,p[i])>EPS){
+    const error=new RangeError('Incompatible explicit shared endpoint '+k+' at '+o.id);
+    error.nodeTopologyGaps=assignments.filter(a=>a.from===k||a.to===k).map(a=>({objectId:a.objectId,message:'Review declared shared endpoint '+k+'; conflicting geometry at '+o.id}));
+    throw error;
+   }
    if(!old)positions.set(k,p[i]);
   }
   const {orientation:ignored,connectionSource:ignoredSource,...member}=v;members.push(structuredClone(member));
@@ -38,7 +42,13 @@ export async function prepareBimFrameModel(raw){
  }
  const conditions=rows(raw.nodeConditions,'explicit node conditions',80);
  unique(conditions.map(v=>id(v.id)),'node condition IDs');
- if(conditions.length!==positions.size||conditions.some(v=>!positions.has(v.id)))fail('Exact explicit node condition coverage required');
+ const conditionIds=new Set(conditions.map(v=>v.id));
+ const missing=[...positions.keys()].filter(k=>!conditionIds.has(k)),unexpected=conditions.filter(v=>!positions.has(v.id)).map(v=>v.id);
+ if(missing.length||unexpected.length){
+  const error=new RangeError('Exact explicit node condition coverage required');
+  error.nodeConditionGaps=[...missing.flatMap(nodeId=>bindings.filter(b=>b.from===nodeId||b.to===nodeId).map(b=>({objectId:b.objectId,message:'Missing explicit node condition '+nodeId}))),...unexpected.map(nodeId=>({objectId:null,message:'Unexpected explicit node condition '+nodeId}))];
+  throw error;
+ }
  const conditionSources=[],nodes=conditions.map(v=>{
   plain(v,['id','restraints','prescribed','supportSource'],'node condition');
   const {supportSource,...condition}=v;conditionSources.push({nodeId:v.id,source:text(supportSource,'node restraint source',4000)});

@@ -292,3 +292,38 @@ test('whole building skyline: explicit wall-only DOFs are solved and counted aga
   oversized.packet.conditions.staticSolver=skyline;
   await assert.rejects(()=>runWholeBuildingStatic(oversized.workspace,oversized.packet),/DOF limit/);
 });
+
+// WP-010: pinpoint missing explicit joint conditions without creating restraints.
+for(const [floors,span] of [[2,3],[3,5]])test('prepared building node-condition gap locators '+floors+' storeys',async()=>{
+ const {normalizeBuildingProject}=await import('../../dist/core/building-project.js');
+ const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const src='Public synthetic frame condition coverage';
+ const p=createBimProject({id:'PUBLIC-CONDITION-GRID',floorCount:floors});p.walls=[];p.spaces=[];p.openings=[];p.bim.elements=[];p.bim.assignments=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);Object.assign(p.buildings[0],{x:0,y:0});p.levels.forEach((l,i)=>Object.assign(l,{elevation:3*i,height:3.1,slabThickness:.1}));
+ const memberAssignments=[],nodeConditions=[],nodalLoads=[],pts=[[0,0],[span,0],[span,span],[0,span]];
+ function member(id,cat,level,a,b,from,to,localY){p.bim.elements.push({id,name:id,category:cat,levelId:level.id,geometry:{kind:'segment',start:a,end:b,section:'rectangle',width:.4,height:.25,wallThickness:0}});memberAssignments.push({id,objectId:id,from,to,orientation:'forward',connectionSource:src,materialId:'M',sectionId:'S',localY});}
+ for(let i=0;i<=floors;i++)for(let j=0;j<4;j++){const id='N'+i+'-'+j;nodeConditions.push({id,restraints:Array(6).fill(i===0),supportSource:src});if(i===floors)nodalLoads.push({nodeId:id,forces:[0,0,-1000],moments:[0,0,0]});if(!i)continue;const level=p.levels[i-1],a=[...pts[j],0],b=[...pts[j],3];member('C'+i+'-'+j,'column',level,a,b,'N'+(i-1)+'-'+j,id,[1,0,0]);member('B'+i+'-'+j,'beam',level,b,[...pts[(j+1)%4],3],id,'N'+i+'-'+((j+1)%4),[0,0,1]);}
+ const plates=[];for(let i=1;i<=floors;i++){const id='SLAB'+i;p.bim.elements.push({id,name:id,category:'slab',levelId:p.levels[i-1].id,geometry:{kind:'extrusion',profile:pts,holes:[],z:2.95,height:.1}});const ids=['N0:0','N1:0','N1:1','N0:1'];plates.push({id,objectId:id,source:src,connections:ids.map((surfaceNodeId,j)=>({surfaceNodeId,frameNodeId:'N'+i+'-'+j,source:src})),parameters:{gridX:[0,1],gridY:[0,1],EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,sources:{geometry:src,material:src,foundation:src,shearCorrection:src},nodeConditions:ids.map(id=>({id,fixed:[false,false,false],supportSource:src})),cellLoads:[{id:'E0:0',pressurePa:1000,source:src}]}});}
+ const level=p.levels[0];p.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'A',name:'A',buildingId:p.buildings[0].id,x:0,y:0},{id:'B',name:'B',buildingId:p.buildings[0].id,x:span,y:0}],walls:[{id:'WALL',name:'Wall',levelId:level.id,startNodeId:'A',endNodeId:'B',thickness:.1,heightMode:'fixed',height:3,kind:'internal'}],openings:[],rooms:[],slabs:[],constraints:[]};
+ const wallNodes=['W0:0','W1:0','W0:1','W1:1'],walls=[{id:'W',objectId:'WALL',source:src,connections:wallNodes.map((surfaceNodeId,j)=>({surfaceNodeId,frameNodeId:'N'+(j<2?0:1)+'-'+(j%2),source:src})),parameters:{subdivisionsU:1,subdivisionsV:1,EPa:30e9,nu:.2,sources:{geometry:src,material:src,mesh:src},nodes:wallNodes.map((id,j)=>({id,fixed:[j<2,j<2],force:[0,0],supportSource:src,loadSource:src})),openingSources:[]}}];
+ const project=normalizeBuildingProject(p),input={project,expectedProjectSHA256:await hashJSON(project),partialScopeSource:src,frame:{modelId:'F',basis:{source:src},memberAssignments,nodeConditions,materials:[{id:'M',E:30e9,G:12.5e9,density:2500,source:src}],sections:[{id:'S',A:.1,Iy:.002,Iz:.002,J:.004,source:src}],loadCases:[{id:'G',source:src,nodalLoads}]},plates,walls,footings:[]};
+ const original=structuredClone(input),baseline=await runPreparedBimBuilding(input);
+ assert.equal(baseline.status,'candidate-solved',JSON.stringify(baseline.gaps));
+ const load=4000+floors*span*span*1000,reaction=baseline.result.result.frameNodes.reduce((a,n)=>a+n.reaction[2],0);
+ assert.ok(Math.abs(reaction-load)<1e-7*load);
+ const bad=structuredClone(input);bad.frame.nodeConditions=bad.frame.nodeConditions.filter(n=>n.id!=='N1-0');bad.frame.nodeConditions.push({id:'UNKNOWN',restraints:Array(6).fill(false),supportSource:src});
+ const result=await runPreparedBimBuilding(bad);assert.equal(result.status,'blocked');assert.equal(result.result,null);assert.equal(result.staticRequest,null);
+ const gaps=result.gaps.filter(g=>g.category==='frame-node-condition');
+ assert.deepEqual(gaps.filter(g=>g.objectId!==null).map(g=>g.objectId).sort(),['B1-0','B1-3','C1-0','C2-0']);
+ assert.ok(gaps.filter(g=>g.objectId!==null).every(g=>g.message.includes('N1-0')));assert.equal(gaps.length,5);assert.ok(gaps.some(g=>g.objectId===null&&g.message.includes('UNKNOWN')));
+ const table=preparedBimBuildingGapCSV(result);assert.ok(table.includes('N1-0')&&table.includes('UNKNOWN')&&table.includes('B1-3'));
+ const edited=structuredClone(input);edited.project.revision++;await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);
+ edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));edited.plates[0].parameters.cellLoads[0].pressurePa+=1000;
+ const revised=await runPreparedBimBuilding(edited);assert.equal(revised.status,'candidate-solved');const revisedReaction=revised.result.result.frameNodes.reduce((a,n)=>a+n.reaction[2],0);assert.ok(Math.abs(revisedReaction-load-span*span*1000)<1e-7*load);assert.deepEqual(input,original);assert.equal(revised.engineeringApproved,false);
+ const shifted=structuredClone(input);shifted.project.bim.elements.find(o=>o.id==='B1-0').geometry.start[0]+=.15;shifted.project.revision++;
+ await assert.rejects(()=>runPreparedBimBuilding(shifted),/Stale/);
+ shifted.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(shifted.project));const conflict=await runPreparedBimBuilding(shifted);
+ assert.equal(conflict.status,'blocked');assert.equal(conflict.result,null);assert.equal(conflict.staticRequest,null);
+ const topologyGaps=conflict.gaps.filter(g=>g.category==='frame-node-topology');assert.deepEqual(topologyGaps.map(g=>g.objectId).sort(),['B1-0','B1-3','C1-0','C2-0']);
+ assert.ok(topologyGaps.every(g=>g.message.includes('N1-0')));assert.ok(preparedBimBuildingGapCSV(conflict).includes('B1-3'));assert.deepEqual(input,original);
+ console.log('node-condition gap locator',JSON.stringify({floors,span,mapped:baseline.prepared.length,reaction,revisedReaction,gaps}));
+});

@@ -21,7 +21,7 @@ export async function runPreparedBimBuilding(raw){
  const frameInput=plain(raw.frame,['modelId','name','basis','memberAssignments','nodeConditions','materials','sections','loadCases','combinations','assumptions'],'frame preparation parameters');
  unique([...rows(frameInput.memberAssignments,'frame assignments',400),...plates,...walls,...feet].map(v=>id(v.objectId)),'assigned BIM object IDs');
  let frame=null;
- try{frame=await prepareBimFrameModel({...frameInput,...bound});if(!frame.model)note('frame',null,'Frame model requires correction');else prepared.push(...frame.bindings.map(b=>({category:'frame',objectId:b.objectId,analysisId:b.memberId})));}catch(e){note('frame',null,e);}
+ try{frame=await prepareBimFrameModel({...frameInput,...bound});if(!frame.model)note('frame',null,'Frame model requires correction');else prepared.push(...frame.bindings.map(b=>({category:'frame',objectId:b.objectId,analysisId:b.memberId})));}catch(e){note('frame',null,e);for(const gap of e.nodeConditionGaps??[])note('frame-node-condition',gap.objectId,gap.message);for(const gap of e.nodeTopologyGaps??[])note('frame-node-topology',gap.objectId,gap.message);}
  for(const [category,items,prepare,models,sources] of [['slab',plates,prepareBimPlateModel,plateModels,plateSources],['wall',walls,prepareBimWallModel,wallModels,wallSources]])for(const item of items){
   try{
    plain(item,['id','objectId','source','connections','parameters'],'surface assignment');
