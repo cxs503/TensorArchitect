@@ -1,6 +1,6 @@
 /** Explicit selected room pairs across levels; no inferred coverage or approval. */
 import {checkJSON,hashJSON} from '../production-data.js';
-import {measureAuthoredJointCombinedRoomFinishBudget,reviewAuthoredCrossPairOpeningCoverage} from './authored-room-finish-bridge.js';
+import {measureAuthoredJointCombinedRoomFinishBudget,reviewAuthoredCrossPairOpeningCoverage,UnsupportedAuthoredRoomFinishGeometry} from './authored-room-finish-bridge.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {authoringWallFrame} from '../bim-authoring.js';
 const require=(ok,m)=>{if(!ok)throw new RangeError(m);};
@@ -12,7 +12,12 @@ export async function measureAuthoredMultilevelFinish(input,options){
 export async function measureAuthoredIndependentRoomPairs(input,options){
  return measurePairs(input,options,true);
 }
-async function measurePairs(input,options,allowIndependentPairs){
+// Explicit diagnostic mode for one independent pair per level. A blocked
+// pair contributes no rows or subtotal; the selected scope remains incomplete.
+export async function measureAuthoredMultilevelFinishPartial(input,options){
+ return measurePairs(input,options,false,true);
+}
+async function measurePairs(input,options,allowIndependentPairs,allowPartial=false){
  checkJSON(input);checkJSON(options);input=structuredClone(input);options=structuredClone(options);
  require(Object.keys(options).sort().join(' ')==='expectedProjectSHA256 expectedRevision pairs','unexpected multilevel options');
  const sha=await hashJSON(input),p=normalizeBuildingProject(input);
@@ -42,7 +47,16 @@ async function measurePairs(input,options,allowIndependentPairs){
    }
   }
  }
- const results=[];for(const pair of options.pairs){const r=await measureAuthoredJointCombinedRoomFinishBudget(input,pair);require(r.projectSHA256===sha&&r.projectRevision===p.revision&&r.levelId===expectedLevels[results.length],'result identity mismatch');results.push(r);}
+ const results=[],blockedPairs=[];
+ for(const [i,pair] of options.pairs.entries()){
+  let r;
+  try{r=await measureAuthoredJointCombinedRoomFinishBudget(input,pair);}
+  catch(error){
+   if(!allowPartial||!(error instanceof UnsupportedAuthoredRoomFinishGeometry)||!pair.rooms.some(o=>o.spaceId===error.roomId))throw error;
+   blockedPairs.push({openingId:pair.openingId,levelId:expectedLevels[i],roomIds:pair.rooms.map(o=>o.spaceId),blockedRoomId:error.roomId,reason:'unsupported-room-profile',message:error.message});continue;
+  }
+  require(r.projectSHA256===sha&&r.projectRevision===p.revision&&r.levelId===expectedLevels[i],'result identity mismatch');results.push(r);
+ }
  // Check the real measured wall intervals, not merely user-declared sides.
  const crossPairOpeningCoverage=[];
  for(const id of crossHosts){
@@ -61,5 +75,5 @@ async function measurePairs(input,options,allowIndependentPairs){
  }
  const lines=results.flatMap(r=>r.lines.map(l=>({...l,levelId:r.levelId}))),knownSubtotal=results.reduce((n,r)=>n+r.knownSubtotal,0);
  require(Number.isFinite(knownSubtotal),'nonfinite total');
- return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,...(crossPairOpeningCoverage.length?{crossPairOpeningCoverage}:{}),selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:crossHosts.size?'Explicit room pairs with full opposite faces of internal cross-pair hosts with explicit complete opening allocation; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
+ return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,...(crossPairOpeningCoverage.length?{crossPairOpeningCoverage}:{}),selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:blockedPairs.length===0&&results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,...(allowPartial?{blockedPairs,measuredLevels:results.map(r=>r.levelId),measurementComplete:blockedPairs.length===0}:{}),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:allowPartial?'Diagnostic independent floor pairs; blocked pairs omitted entirely; no whole-building coverage or approval.':crossHosts.size?'Explicit room pairs with full opposite faces of internal cross-pair hosts with explicit complete opening allocation; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
 }

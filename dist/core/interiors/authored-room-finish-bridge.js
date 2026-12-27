@@ -6,6 +6,10 @@ import {authoringWallFrame,authoringWallDimensions,authoringOpeningDimensions,de
 import {reviewRoomWallBoundary} from './room-wall-boundary.js';
 import {measureRoomWallFinishBudget} from '../cost/room-wall-finish-budget.js';
 import {measureCombinedRoomFinishBudget} from '../cost/combined-room-finish-budget.js';
+// Typed unsupported-profile refusal; callers must not substitute guessed quantities.
+export class UnsupportedAuthoredRoomFinishGeometry extends RangeError {
+  constructor(roomId,message){super(message);this.name='UnsupportedAuthoredRoomFinishGeometry';this.roomId=roomId;}
+}
 const EPS=1e-8;
 const require=(v,m)=>{if(!v)throw new RangeError(m);};
 const round=x=>Math.round(x*1e10)/1e10;
@@ -21,12 +25,12 @@ async function projectView(input,options){
   require(!p.spaces.some(s=>s.levelId===l.id)&&!p.walls.some(w=>w.levelId===l.id)&&!p.bim.elements.some(e=>e.levelId===l.id&&['space','wall','door','window'].includes(e.category)),'mixed source geometry on selected level requires reconciliation');
   const phase=o=>p.bim.assignments.find(v=>v.objectId===o.id)?.phase??o.phase??'new';
   require(phase(r)!=='demolished','demolished room');
-  const profile=deriveRoomProfile(r,p);require(profile.length===4&&!deriveRoomHoles(r,p).length,'only four-corner rectangular rooms without holes');
+  const profile=deriveRoomProfile(r,p);if(profile.length!==4||deriveRoomHoles(r,p).length)throw new UnsupportedAuthoredRoomFinishGeometry(r.id,'only four-corner rectangular rooms without holes');
   const o=profile[0],d=sub(profile[1],o),len=Math.hypot(...d);require(len>.05,'degenerate room edge');
   const u=d.map(x=>x/len),v=[-u[1],u[0]],local=q=>{const w=sub(q,o);return [dot(w,u),dot(w,v)];};
   const pts=profile.map(local),lo=[Math.min(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1]))],hi=[Math.max(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[1]))];
   require(hi.every((x,i)=>x-lo[i]>.05),'degenerate room extent');
-  const corners=new Set(pts.map(q=>q.map((x,i)=>{require(Math.min(Math.abs(x-lo[i]),Math.abs(x-hi[i]))<=EPS,'nonrectangular room');return Math.abs(x-lo[i])<=EPS?0:1;}).join(',')));
+  const corners=new Set(pts.map(q=>q.map((x,i)=>{if(Math.min(Math.abs(x-lo[i]),Math.abs(x-hi[i]))>EPS)throw new UnsupportedAuthoredRoomFinishGeometry(r.id,'nonrectangular room');return Math.abs(x-lo[i])<=EPS?0:1;}).join(',')));
   require(corners.size===4,'room does not have four distinct rectangular corners');
   const walls=a.walls.filter(w=>w.levelId===l.id&&phase(w)!=='demolished'),excludedSeparatedObliqueWallIds=[];
   const raw=walls.flatMap(w=>{
