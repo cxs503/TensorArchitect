@@ -1,0 +1,92 @@
+{
+  "schema": "tensorarchitect.specialist-verification/1",
+  "date": "2026-12-27",
+  "workPackages": [
+    "WP-012",
+    "WP-014"
+  ],
+  "requirements": [
+    "REQ-010",
+    "REQ-016",
+    "REQ-018",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "claim": 8108151373,
+  "base": "1cd0df2ede3b76a46fc8795d6dd083d2f93c63a5",
+  "previousHead": "adba8e7bd8987c7b816aa980cfe08cec713e8781",
+  "priorFailure": {
+    "run": 52028716146,
+    "artifactId": 17943732437,
+    "sha256": "25d065aaf09e12bd7eda1ef1629e925b5390d8ec2366c8dbdc5e9a87b86178c6",
+    "crc": "passed",
+    "tests": 3264,
+    "pass": 3263,
+    "fail": 1,
+    "failure": "Unregistered nested test suites: electrical/fan-connector-power-handoff.test.mjs",
+    "handoffComment": 8108127621
+  },
+  "localRuntime": {
+    "node": "22.16.0",
+    "sourceArtifactId": 17940304853,
+    "sha256": "6b2f37ad469449d9bafdecd569d7768fd182cc79ff8a7550a801ac4b912424eb",
+    "outerAndInnerCRC": "passed",
+    "sourceBlobs": {
+      "dist/core/hvac/room-condition-connector-handoff.js": "0abe0cd5b4311e11e5d18615bbd643dd9848e5db",
+      "dist/core/mep-system-design.js": "8c3b808952164b9637cc3ade6d4f3b08b31a4016",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    },
+    "method": "Restore runtime archive; remove appended #698 section to match exact main connector source Git blob. Baseline specialist source and test copied and Git blob verified. Not a complete repository checkout."
+  },
+  "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+  "baseline": {
+    "pass": 2,
+    "fail": 0
+  },
+  "revised": {
+    "pass": 2,
+    "fail": 0,
+    "sourceBlob": "927dd75ddf10a9b547762491eb6e0fc5d65c0747",
+    "testBlob": "739c2a837ca63356b20da34549922dc47ae2a095",
+    "cases": [
+      {
+        "floors": 2,
+        "expectedRooms": 22,
+        "servicePassedBefore": 22,
+        "servicePassedAfter": 21,
+        "loadCalculatedMissing": 21,
+        "addedRoomSensibleW": 10000,
+        "reactiveVar": 102.56262091044016,
+        "cumulativeVoltageDropV": 0.13291814252280718,
+        "unchangedFanInputW": 146.93694843032605
+      },
+      {
+        "floors": 4,
+        "expectedRooms": 44,
+        "servicePassedBefore": 44,
+        "servicePassedAfter": 43,
+        "loadCalculatedMissing": 43,
+        "addedRoomSensibleW": 10000,
+        "reactiveVar": 155.74335483569786,
+        "cumulativeVoltageDropV": 0.06299643270526759,
+        "unchangedFanInputW": 288.55104403010046
+      }
+    ],
+    "negative": [
+      "Missing room condition leaves service uncalculated, not zero served",
+      "Stale receipt rejected after demand change",
+      "Forged room coverage rejected",
+      "Unrelated missing condition unchanged"
+    ],
+    "limits": [
+      "Synthetic office-derived fixtures at two sizes only",
+      "Fixed fan curve and network; demand change does not imply automatic fan control",
+      "Electrical nominal-voltage steady state only",
+      "No shared registry, root CI, live BIM physical connection, real project, formal review or publication"
+    ]
+  }
+}

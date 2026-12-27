@@ -1,0 +1,94 @@
+{
+  "schema": "tensorarchitect.specialist-verification/1",
+  "date": "2026-12-27",
+  "workPackages": [
+    "WP-012",
+    "WP-014"
+  ],
+  "claim": 8106913983,
+  "base": "1cd0df2ede3b76a46fc8795d6dd083d2f93c63a5",
+  "priorPR": {
+    "number": 698,
+    "head": "a3ad0e3f67b3d4c754d5ed3cd42ccc91f321a36d",
+    "run": 52022435468,
+    "requiredJobs": "5/5 success",
+    "publisher": "skipped"
+  },
+  "runtime": {
+    "node": "22.16.0",
+    "artifactId": 17940304853,
+    "outerSHA256": "6b2f37ad469449d9bafdecd569d7768fd182cc79ff8a7550a801ac4b912424eb",
+    "innerCRC": "passed",
+    "sourceBlobs": {
+      "dist/core/hvac/room-condition-connector-handoff.js": "0abe0cd5b4311e11e5d18615bbd643dd9848e5db",
+      "dist/core/mep-system-design.js": "8c3b808952164b9637cc3ade6d4f3b08b31a4016",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    },
+    "method": "CI runtime archive restored, stripped appended #698 fan-review functions to exact main handoff blob; locally mapped test ../../dist/core imports to ../../core and used module package declaration. Actual native test executed against runtime; no full source tree or plan check claimed."
+  },
+  "newBlobs": {
+    "dist/core/electrical/fan-connector-power-handoff.js": "e62a6f61d4f7410578fc8d19431791b1b8f8a43b",
+    "tests/electrical/fan-connector-power-handoff.test.mjs": "9d4d066f8bf10b777d30465443be873b8962771a"
+  },
+  "reproduce": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+  "result": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 10408.260807,
+    "cases": [
+      {
+        "floors": 2,
+        "rooms": 22,
+        "shaftW": 118.65158585748827,
+        "inputW": 146.93694843032605,
+        "currentA": 0.7790930457599473,
+        "motorLossW": 20.938515151321468,
+        "driveLossW": 7.3468474215163155,
+        "residualW": 0,
+        "revisedInputW": 183.67118553790752,
+        "missing": "blocked"
+      },
+      {
+        "floors": 4,
+        "rooms": 44,
+        "shaftW": 251.90506143827773,
+        "inputW": 288.55104403010046,
+        "currentA": 0.4732813151867218,
+        "motorLossW": 27.989451270919716,
+        "driveLossW": 8.656531320903014,
+        "residualW": 0,
+        "revisedInputW": 360.68880503762557,
+        "missing": "blocked"
+      }
+    ],
+    "checks": [
+      "Pshaft=Q*pressure/efficiency",
+      "Pin=Pshaft/motorEfficiency/driveEfficiency",
+      "I=Pin/(V*PF*phaseFactor)",
+      "power loss balance",
+      "actual distribution circuit and source aggregate",
+      "missing condition withheld",
+      "20% relative motor efficiency reduction changes only selected condition",
+      "stale evidence and altered receipt rejected",
+      "stale object and nonzero slot withheld",
+      "source capacity failure preserved",
+      "in-flight caller mutation isolated"
+    ]
+  },
+  "inputUnits": {
+    "shaftPowerW": "W",
+    "inputPowerW": "W",
+    "currentA": "A RMS at nominal voltage",
+    "motorEfficiency": "fraction",
+    "driveEfficiency": "fraction",
+    "powerFactor": "fraction from declared load",
+    "voltageV": "V RMS line-line for balanced three-phase"
+  },
+  "limits": [
+    "Same fixture building type at two scales, synthetic efficiencies/PF and distribution parameters.",
+    "One logical dedicated slot per independent condition, not installed electrical BIM linkage; steady running sinusoidal approximation, no startup, harmonics, fault calculation or actual protection qualification.",
+    "Full plan/root CI and workbench registration pending integration owner; no actual project or professional approval."
+  ],
+  "historicalMissingArchives": "unchanged, no original bytes recovered"
+}
