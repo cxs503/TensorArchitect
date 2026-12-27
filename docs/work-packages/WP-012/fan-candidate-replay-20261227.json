@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-27",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "9418fb260d8e17833f39b5f327b4313e21623427",
+  "sourceBlob": "e370385ff02ef9842dbdae7f62b4f9f8c84f7f5a",
+  "testBlob": "839c677072a9f31f46458c1c3b3f9a693940d2c1",
+  "scope": "Public synthetic shared-tree six-connector fixed-speed fan alternatives, unchanged room/coil inputs and BIM. Two scales of same fixture; not distinct-use validation.",
+  "runtime": {
+    "node": "22.16.0",
+    "artifactId": 17933337019,
+    "artifactSHA256": "fd7e31050937ac33248fc3da896634e338477b32c0d3dc8758c7668879b9ba24",
+    "zipCRC": "pass",
+    "originalSourceBlob": "0abe0cd5b4311e11e5d18615bbd643dd9848e5db",
+    "execution": "Node --test on recovered dist/core and vendor with fixture transcribed from registered suite and exact new test delta; final source blob exact; full registered suite/plan checks pending CI.",
+    "command": "node --test tests/hvac/connector-schedule.test.mjs",
+    "passed": 2,
+    "failed": 0,
+    "elapsedMs": 10416.604633
+  },
+  "delta": {
+    "sourceBytes": 7647,
+    "sourceFNV1a": "73401e60",
+    "sourceSHA256": "44640eadf7b0dd7a7f5c5e7833bbdbca3d07ae57d6e6a53aa88c0ab77a5b598f",
+    "testBytes": 4892,
+    "testFNV1a": "0bbbbca6",
+    "testSHA256": "de373380dd286efa2d87e852dd08c082cd7e5af847c6e3db0fb106aa47b721f8"
+  },
+  "entry": [
+    "buildRoomConditionConnectorFanReview(raw,receipt,evidence)",
+    "verifyRoomConditionConnectorFanReview(raw,receipt,evidence,review)"
+  ],
+  "evidenceFields": {
+    "projectSHA256": "current normalized project hash",
+    "sourceRevision": "current project revision",
+    "connectorReceiptSHA256": "replayed baseline hash",
+    "candidates": [
+      "conditionId",
+      "candidateId",
+      "requestSHA256",
+      "objectId",
+      "objectSHA256",
+      "model",
+      "catalogRevision",
+      "source",
+      "densityKgM3 [kg/m3]",
+      "curve [{flowM3S [m3/s],totalPressurePa [Pa],totalEfficiency [fraction]}]"
+    ]
+  },
+  "output": "JSON rows and CSV candidate summary, replayed room rows, revisedFan and revisedInterfaceInputSHA256 to reconstruct input, revised request and full handoff digests. No model write. Power is shaft power, not electrical input.",
+  "reference": {
+    "flow": "q=2P/(b+sqrt(b*b+4*K*P)), b=2 Pa/(m3/s), K from unchanged replayed pressure-network resistance",
+    "power": "q*K*q*q/0.6",
+    "thermal": "independent moist-air enthalpy and condensate formula using unchanged states and mass proportional to solved flow",
+    "conservation": "existing solver scale-aware limits 1e-10*max(1,m) and 1e-10*max(1,pressure)",
+    "other": "Weak curve fails service, mismatched density, missing source, stale object and missing room isolated; alternative curve revision rejects old receipt, unaffected rows unchanged, in-flight edits isolated."
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "baselineFlowM3S": 0.6348449341650343,
+      "alternateFlowM3S": 0.7758587671056222,
+      "pressurePa": 139.57444841149996,
+      "shaftPowerW": 180.4834324399894,
+      "coolingW": 47105.971308041146,
+      "reheatW": 7376.435514427023,
+      "condensateKgS": 0.009970894737683995,
+      "served": 22,
+      "weakServed": 0,
+      "alternateStatus": "candidate-service-match",
+      "massResidualKgS": 5.551115123125783e-17,
+      "maxPressureResidualPa": 3.90301124753023e-11
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "baselineFlowM3S": 0.8841533795289452,
+      "alternateFlowM3S": 1.0807438672315597,
+      "pressurePa": 212.84802450399965,
+      "shaftPowerW": 383.3903285584173,
+      "coolingW": 66688.05664291995,
+      "reheatW": 10275.114211812212,
+      "condensateKgS": 0.014211411834041756,
+      "served": 44,
+      "weakServed": 0,
+      "alternateStatus": "candidate-service-match",
+      "massResidualKgS": 6.661338147750939e-16,
+      "maxPressureResidualPa": 2.200927440298983e-9
+    }
+  ],
+  "failures": [
+    {
+      "attempt": "initial",
+      "passed": 1,
+      "failed": 1,
+      "reason": "New reference near(residual,0) used absolute 1e-9 Pa; four-floor residual 2.200927440298983e-9 Pa. Corrected test to existing solver declared pressure-scale tolerance, no change to solver or existing gates."
+    },
+    {
+      "attempt": "first upload preflight",
+      "reason": "Leading blank line in transcribed source delta gave 7648 rather than 7647 bytes; prevented upload. Local assembled file also missed one blank line; restored exact runtime prefix plus delta and reran both tests successfully."
+    }
+  ],
+  "limitations": [
+    "Native git DNS failure; no full checkout or full local suite.",
+    "Synthetic curve, no independent manufacturer verification.",
+    "Baseline must solve; no recovery from unsolved baseline.",
+    "One fixed-speed fan at same density and pressure basis, unchanged thermal state and pressure model. No control, electrical selection, installation, whole-building annual simulation, approval, deployment or private data.",
+    "No shared workbench registration by specialist; integration owner receiving and root/plan checks remain required."
+  ]
+}

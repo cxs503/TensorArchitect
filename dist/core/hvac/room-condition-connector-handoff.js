@@ -308,3 +308,53 @@ export async function verifyRoomConditionConnectorCoilReview(raw,receipt,evidenc
  checkJSON(review);review=structuredClone(review);const current=await buildRoomConditionConnectorCoilReview(raw,receipt,evidence);
  if(await hashJSON(current)!==await hashJSON(review))throw new RangeError('stale or altered coil candidate review');return current;
 }
+
+/** Recompute each proposed fan curve on the unchanged model and room conditions. */
+export async function buildRoomConditionConnectorFanReview(raw,receipt,evidence){
+ checkJSON(raw);checkJSON(receipt);checkJSON(evidence);raw=structuredClone(raw);receipt=structuredClone(receipt);evidence=structuredClone(evidence);
+ const y=await verifyRoomConditionConnectorHandoff(raw,receipt),project=normalizeBuildingProject(raw.batchInput.project);
+ exact(evidence,['projectSHA256','sourceRevision','connectorReceiptSHA256','candidates'],'fan candidate evidence');
+ const projectSHA256=await hashJSON(project),connectorReceiptSHA256=await hashJSON(y);
+ if(evidence.projectSHA256!==projectSHA256||evidence.sourceRevision!==project.revision||evidence.connectorReceiptSHA256!==connectorReceiptSHA256)throw new RangeError('stale fan candidate binding');
+ const byCondition=new Map(y.conditions.map(c=>[c.conditionId,[]])),seen=new Set();
+ for(const v of rows(evidence.candidates,'fan candidates',50)){
+  const conditionId=id(v.conditionId),candidateId=id(v.candidateId),key=JSON.stringify([conditionId,candidateId]);
+  if(!byCondition.has(conditionId)||seen.has(key))throw new RangeError('unknown condition or duplicate fan candidate');seen.add(key);byCondition.get(conditionId).push(v);
+ }
+ const ledger=[];
+ for(const c of y.conditions){
+  const q=raw.connectorConditions.find(x=>x.conditionId===c.conditionId)?.request,f=q?.interfaceInput?.loopInput?.fan;
+  for(const v of byCondition.get(c.conditionId).length?byCondition.get(c.conditionId):[null]){
+   const base={conditionId:c.conditionId,requestSHA256:c.requestSHA256,objectId:f?.objectId??null,objectSHA256:f?.objectSHA256??null,candidateId:v?.candidateId??null,model:null,catalogRevision:null,source:null,revisedFan:null,revisedInterfaceInputSHA256:null,revisedRequestSHA256:null,revisedHandoffSHA256:null,operatingPoint:null,roomRows:[],servicePassedRooms:null,expectedRooms:c.coverage.expectedRooms,connectorRangesCovered:null,componentRangesCovered:null,coilCapacityPassed:null,coolingW:null,reheatW:null,condensateKgS:null,massResidualKgS:null,maxPressureResidualPa:null,status:'blocked-unsolved-baseline',reason:'Conserved baseline duty required'};
+   if(c.actualFlowM3S===null||!c.delivery?.results?.conserved||!f){ledger.push(base);continue;}
+   if(!v){ledger.push({...base,status:'blocked-missing-candidate',reason:'Explicit fan curve required'});continue;}
+   if(v.requestSHA256!==c.requestSHA256||v.objectId!==f.objectId||v.objectSHA256!==f.objectSHA256){ledger.push({...base,status:'blocked-stale-candidate',reason:'Candidate does not bind current fan and request'});continue;}
+   try{
+    exact(v,['conditionId','candidateId','requestSHA256','objectId','objectSHA256','model','catalogRevision','source','densityKgM3','curve'],'fan candidate');
+    const row={...base,model:text(v.model,'fan model'),catalogRevision:text(v.catalogRevision,'catalog revision'),source:text(v.source,'fan curve source')};
+    const density=finite(v.densityKgM3,'fan curve density',.5,2);
+    if(!close(density,f.densityKgM3)){ledger.push({...row,status:'requires-density-requalification',reason:'Curve density differs from supplied air state; no automatic scaling'});continue;}
+    const revised=structuredClone(raw),request=revised.connectorConditions.find(x=>x.conditionId===c.conditionId).request;
+    request.interfaceInput.loopInput.fan={...f,curveSource:row.source,curve:structuredClone(v.curve)};
+    request.interfaceInputSHA256=await hashJSON(request.interfaceInput);
+    const revisedRequestSHA256=await hashJSON(request),replay=await buildRoomConditionConnectorHandoff(revised),next=replay.conditions.find(x=>x.conditionId===c.conditionId);
+    if(replay.association.projectSHA256!==projectSHA256)throw new RangeError('replayed project mismatch');
+    const audit={...row,revisedFan:request.interfaceInput.loopInput.fan,revisedInterfaceInputSHA256:request.interfaceInputSHA256,revisedRequestSHA256,revisedHandoffSHA256:await hashJSON(replay)};
+    if(next.actualFlowM3S===null){ledger.push({...audit,status:'requires-replay-correction',reason:next.reason});continue;}
+    const r=next.delivery.results,d=r.thermalDuty,t=d?.thermal,op=r.fan.operatingPoint;
+    if(next.requestSHA256!==revisedRequestSHA256||!r.conserved||!op)throw new RangeError('replayed fan duty mismatch');
+    const connectorRangesCovered=r.connectorPressure.allRangesCovered===true,componentRangesCovered=r.components.every(x=>x.withinRange),coilCapacityPassed=d?.matches===true&&d.balanced===true&&t?.balanced===true&&d.capacityPassed===true;
+    const passed=connectorRangesCovered&&componentRangesCovered&&coilCapacityPassed&&next.servicePassedRooms===base.expectedRooms;
+    ledger.push({...audit,operatingPoint:op,roomRows:next.roomRows,servicePassedRooms:next.servicePassedRooms,connectorRangesCovered,componentRangesCovered,coilCapacityPassed,coolingW:t?.coolingW??null,reheatW:t?.reheatW??null,condensateKgS:t?.condensateKgS??null,massResidualKgS:r.massResidualKgS,maxPressureResidualPa:r.maxPressureResidualPa,status:passed?'candidate-service-match':'requires-service-correction',reason:passed?'Declared curve covers replayed service only':'Review room service, pressure ranges and coil capacity separately'});
+   }catch(err){if(!(err instanceof TypeError||err instanceof RangeError))throw err;ledger.push({...base,status:'blocked-invalid-candidate',reason:err.message});}
+  }
+ }
+ const association={...y.association,sourceRevision:project.revision,connectorReceiptSHA256,fanEvidenceSHA256:await hashJSON(evidence)};
+ const prefix=['projectSHA256','sourceRevision','connectorReceiptSHA256','fanEvidenceSHA256'],keys=['conditionId','requestSHA256','objectId','objectSHA256','candidateId','model','catalogRevision','source','revisedInterfaceInputSHA256','revisedRequestSHA256','revisedHandoffSHA256','expectedRooms','servicePassedRooms','connectorRangesCovered','componentRangesCovered','coilCapacityPassed','coolingW','reheatW','condensateKgS','massResidualKgS','maxPressureResidualPa','status','reason'],opKeys=['flowM3S','fanTotalPressurePa','systemTotalPressurePa','totalEfficiency','airPowerW','shaftPowerW'];
+ const table=serialize([[...prefix,...keys,...opKeys],...ledger.map(v=>[...prefix.map(k=>association[k]),...keys.map(k=>v[k]),...opKeys.map(k=>v.operatingPoint?.[k])])]);
+ return {schema:'tensorarchitect.room-condition-connector-fan-review/1',association,rows:ledger,coverage:{expectedConditions:y.conditions.length,submittedCandidates:evidence.candidates.length,matchingCandidates:ledger.filter(v=>v.status==='candidate-service-match').length,conditionsWithCandidate:y.conditions.filter(c=>ledger.some(v=>v.conditionId===c.conditionId&&v.status==='candidate-service-match')).length},table:{rowCount:ledger.length,csv:table},sourceEvidenceVerified:false,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed speed, same density and pressure basis, unchanged BIM, room states and duct loss inputs. Each alternate curve replays the actual pressure and ideal coil solver; no manufacturer qualification, fan geometry or electrical selection, automatic replacement, control or construction approval. Revised fan and interface hash reconstruct a candidate request for independent replay, not a model write.']};
+}
+export async function verifyRoomConditionConnectorFanReview(raw,receipt,evidence,review){
+ checkJSON(review);review=structuredClone(review);const current=await buildRoomConditionConnectorFanReview(raw,receipt,evidence);
+ if(await hashJSON(current)!==await hashJSON(review))throw new RangeError('stale or altered fan candidate review');return current;
+}
