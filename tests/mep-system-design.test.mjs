@@ -331,3 +331,6 @@ import './electrical/fire-pump-system-drawings.test.mjs';
 
 // Integration: execute explicit room terminal pipe route and prescribed-flow duty regressions.
 import './hvac/room-terminal-pipe-route.test.mjs';
+
+// Integration: execute the merged source-bound fan connector electrical handoff.
+import './electrical/fan-connector-power-handoff.test.mjs';

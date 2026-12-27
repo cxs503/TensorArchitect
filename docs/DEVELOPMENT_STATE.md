@@ -1,3 +1,8 @@
+## 2026-12-27 — Restore main and maintenance browser acceptance (#704, candidate)
+
+- Base `6dd7074ca7d9af10f0c1291bb3ef44b8d161618e`. #700 was merged before its exact browser gate passed. PR run 52034652223: TAP 3264/0; isolated browser failed after 25 checks waiting for a locator button. Validation artifact 17945598468 SHA-256 `31df8e6b75ccbf229e9cb3269396d566907dcabaf847083036e20bbb0ef4d383`, CRC verified. The all-clear object details are initially collapsed by design; exercise its summary disclosure before clicking; retain the actual edit, stale-navigation refusal and native replay assertions, add review status/disclosure diagnostics. This diagnosis is a candidate until exact browser CI passes.
+- Main run 52036143404: TAP 3271/1; artifact 17947033017 SHA-256 `40cd1f8e01a181a2538dff6355586088edc44ab3c98372e93bcd0c1b796e53ab`, CRC verified. Sole reported failure was unregistered `electrical/fan-connector-power-handoff.test.mjs`. Restore static import in existing MEP root. No specialist kernel, thresholds, data, or release policy changed. Exact CI pending; no deployment or engineering approval.
+
 ## 2026-12-27 — Version-pinned BIM navigation (candidate on #700)
 
 - Base PR head d80b22578ecd1a334b8e8c1a8763c24b92730776, exact CI 52022409049 five required jobs passed, TAP 3264/0; main 1cd0df2 CI 52021234377 six passed. Validation and publish artifact SHA-256/CRC plus ten publish checksums independently verified. This is prior-source CI, not new patch CI.
