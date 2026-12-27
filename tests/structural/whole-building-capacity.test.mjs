@@ -349,6 +349,7 @@ for(const [floors,span] of [[2,3],[3,5]])test('prepared building node-condition 
 for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window revision '+floors+' storeys',async()=>{
  const {normalizeBuildingProject}=await import('../../dist/core/building-project.js');
  const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const {runBimBuildingCalculationReport}=await import('../../dist/core/structural/bim-building-calculation-report.js');
  const src='Public synthetic explicit conditions';
  const p=createBimProject({id:'PUBLIC-OPENING-GRID',floorCount:floors});p.walls=[];p.spaces=[];p.openings=[];p.bim.elements=[];p.bim.assignments=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);Object.assign(p.buildings[0],{x:0,y:0});p.levels.forEach((l,i)=>Object.assign(l,{elevation:3*i,height:3.1,slabThickness:.1}));
  const memberAssignments=[],nodeConditions=[],nodalLoads=[],pts=[[0,0],[span,0],[span,span],[0,span]];
@@ -364,7 +365,7 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  const row=r=>r.prepared.find(v=>v.objectId==='WALL');
  assert.deepEqual(row(before).openingObjectIds,['WIN']);
  const edited=structuredClone(input);edited.project.revision++;edited.project.bim.authoring.openings[0].width=span/3;
- await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));
+ await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);await assert.rejects(()=>runBimBuildingCalculationReport(edited),/Stale/);edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));
  const after=await runPreparedBimBuilding(edited);assert.equal(after.status,'candidate-solved',JSON.stringify(after.gaps));assert.deepEqual(row(after).openingObjectIds,['WIN']);
  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),a+' != '+b);
  near(row(before).areaM2,3*span-span/6);near(row(after).areaM2,3*span-span/3);near(row(before).volumeM3-row(after).volumeM3,span/60);
@@ -376,5 +377,18 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  const missing=structuredClone(edited);missing.walls[0].parameters.openingSources=[];
  const extra=structuredClone(edited);extra.walls[0].parameters.openingSources.push({objectId:'UNKNOWN',source:src});
  for(const [v,key] of [[off,'WIN'],[missing,'WIN'],[extra,'UNKNOWN']]){const blocked=await runPreparedBimBuilding(v);assert.equal(blocked.status,'blocked');assert.equal(blocked.result,null);assert.equal(blocked.staticRequest,null);assert.ok(blocked.gaps.some(g=>g.category==='wall-opening'&&g.objectId===key&&g.message.includes('WALL')),JSON.stringify(blocked.gaps));assert.ok(preparedBimBuildingGapCSV(blocked).includes(key));}
- assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,beforeArea:row(before).areaM2,afterArea:row(after).areaM2,beforeUx:ux(before),afterUx:ux(after),beforeResidual:solved(before).execution.forceResidual,afterResidual:solved(after).execution.forceResidual}));
+ const packages=await Promise.all([input,edited].map(runBimBuildingCalculationReport));
+ const expected=['B1-0','B1-1','B1-3','C1-0','C1-1','C2-0','C2-1'];
+ for(const [i,pkg] of packages.entries()){
+  const r=pkg.report,o=r.openingFrameActions[0],actual=solved([before,after][i]);
+  assert.equal(r.openingFrameActions.length,1);assert.equal(o.openingObjectId,'WIN');assert.equal(o.hostWallObjectId,'WALL');assert.equal(o.lintelVerified,false);assert.equal(o.physicalConnectionVerified,false);
+  assert.deepEqual(o.members.map(m=>m.id).sort(),expected);assert.equal(r.projectSHA256,[before,after][i].projectSHA256);assert.equal(r.modelSHA256,actual.modelSHA256);
+  for(const m of o.members){const {incidentFrameNodeIds,...values}=m;assert.deepEqual(values,JSON.parse(JSON.stringify(actual.frameMembers.find(a=>a.id===m.id))));assert.ok(incidentFrameNodeIds.length);}
+  assert.equal(pkg.files['opening-frame-actions.csv'].trim().split('\n').length,expected.length+1);assert.ok(pkg.files['opening-frame-actions.csv'].includes(r.modelSHA256));
+ }
+ assert.notEqual(packages[0].report.openingFrameActions[0].wallObjectSHA256,packages[1].report.openingFrameActions[0].wallObjectSHA256);
+ const ma=packages[0].report.openingFrameActions[0].members,mb=packages[1].report.openingFrameActions[0].members;
+ const delta=Math.max(...ma.flatMap((m,i)=>m.localEndForces.map((f,j)=>Math.abs(f-mb[i].localEndForces[j]))));assert.ok(delta>1e-6);
+ for(const v of [off,missing,extra]){const q=await runBimBuildingCalculationReport(v);assert.equal(q.report.status,'blocked');assert.equal(q.report.openingFrameActions,undefined);assert.equal(q.files['opening-frame-actions.csv'],undefined);}
+ assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,delta,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
 });
