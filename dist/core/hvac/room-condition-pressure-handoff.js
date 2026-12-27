@@ -166,3 +166,29 @@ export async function verifyRoomConditionZonedPressureHandoff(raw,receipt){
  checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionZonedPressureHandoff(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered zoned pressure handoff');return current;
 }
+
+/** Same-version schedules for the independently solved system and room scopes.
+ * Empty numeric cells mean unavailable, not zero. Replay before exporting. */
+export async function buildRoomConditionZonedPressureSchedules(raw,receipt){
+ checkJSON(raw);raw=structuredClone(raw);
+ const y=await verifyRoomConditionZonedPressureHandoff(raw,receipt),a=y.association;
+ const prefix=['projectSHA256','zonedPressureInputSHA256','conditionId'];
+ const roomKeys=['spaceId','levelId','sensibleW','moistureKgS','requiredFlowM3S','actualFlowM3S','actualDryAirKgS','outdoorDryAirKgS','sensibleCapacityW','moistureCapacityKgS','servicePassed'];
+ const roomTable=[[...prefix,'systemId','loopInputSHA256','status','candidateTerminalId',...roomKeys,'issues','reason']];
+ const systemTable=[[...prefix,'systemId','source','loopInputSHA256','status','expectedRooms','calculatedRooms','servicePassedRooms','actualFlowM3S','totalDryAirKgS','outdoorDryAirKgS','fanTotalPressurePa','shaftPowerW','massResidualKgS','maxPressureResidualPa','missingSpaceIds','reason']];
+ const conditionTable=[[...prefix,'expectedRooms','assignedRooms','calculatedRooms','servicePassedRooms','knownSupplyM3S','completeSupplyM3S','completeRoomPressureCoverage','completeRoomService','unassignedSpaceIds','blockedSpaceIds']];
+ for(const c of y.conditions){
+  const p=[a.projectSHA256,a.zonedPressureInputSHA256,c.conditionId],b=raw.batchReceipt.conditions.find(v=>v.conditionId===c.conditionId),terminals=new Map(b.candidateRows.map(v=>[v.spaceId,v.terminalId])),scoped=new Map();
+  for(const z of c.systems){
+   const solved=z.actualFlowM3S!==null,r=solved?z.delivery.results:null,op=r?.fan?.operatingPoint;
+   systemTable.push([...p,z.systemId,z.source,z.loopInputSHA256,z.status,z.spaceIds.length,solved?z.roomRows.length:0,z.servicePassedRooms,z.actualFlowM3S,r?.totalDryAirKgS,r?.outdoorDryAirKgS,op?.fanTotalPressurePa,op?.shaftPowerW,r?.massResidualKgS,r?.maxPressureResidualPa,z.missingSpaceIds.join('; '),z.reason]);
+   for(const row of z.roomRows)scoped.set(row.spaceId,{z,row});
+  }
+  for(const room of b.roomRows){
+   const match=scoped.get(room.spaceId),z=match?.z,row=match?.row??room;
+   roomTable.push([...p,z?.systemId,z?.loopInputSHA256,z?.status??'unassigned-system',terminals.get(room.spaceId),...roomKeys.map(k=>row[k]),row.issues.join('; '),z?z.reason:'No explicit system scope']);
+  }
+  const v=c.coverage;conditionTable.push([...p,v.expectedRooms,v.assignedRooms,v.calculatedRooms,v.servicePassedRooms,c.knownSupplyM3S,c.completeSupplyM3S,c.completeRoomPressureCoverage,c.completeRoomService,v.unassignedSpaceIds.join('; '),v.blockedSpaceIds.join('; ')]);
+ }
+ return {schema:'tensorarchitect.room-condition-zoned-pressure-schedules/1',association:a,roomCSV:csv(roomTable),systemCSV:csv(systemTable),conditionCSV:csv(conditionTable),engineeringApproved:false,readyForConstruction:false,limitations:y.limitations};
+}
