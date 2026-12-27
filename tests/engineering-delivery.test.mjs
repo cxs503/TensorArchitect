@@ -416,11 +416,18 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       await assert.rejects(verifyMaintenanceLocator({...pin,objectId:'unknown'},context,record),/不一致/);
       console.log(JSON.stringify({fixture:name,located:[opening.id,'R0'],locatorNegatives:9}));
       // The same workbench file reader now accepts an explicit corrected condition file.
-      const {readRoomCoordinationExportRequest}=await import('../dist/design-production-ui.js');
+      const {readRoomCoordinationExportRequest,fillRoomEnvelopeU}=await import('../dist/design-production-ui.js');
       const state={canExport:true,workspace:windowWorkspace,report:windowAfter.d.report};
       const partialMembers=await readStageDeliveryMembers(partialThermal.bytes);
-      const corrected=JSON.parse(decode.decode(partialMembers.get('room-coordination/request.json')));
-      corrected.mechanical.rooms[0].envelope.components.find(c=>c.objectId===opening.id).uWM2K=2;
+      const pendingRequest=JSON.parse(decode.decode(partialMembers.get('room-coordination/request.json')));
+      const originalRequestSHA=await hashJSON(pendingRequest),fill={spaceId:'R0',objectId:opening.id,value:2,source:'independent synthetic U evidence',confirmed:true};
+      const corrected=fillRoomEnvelopeU(pendingRequest,fill);
+      assert.equal(await hashJSON(pendingRequest),originalRequestSHA);
+      assert.deepEqual(corrected.mechanical.rooms[1],pendingRequest.mechanical.rooms[1]);
+      assert.ok(corrected.mechanical.rooms[0].envelope.source.includes(fill.source));
+      for(const bad of [{value:0},{value:101},{value:NaN},{source:''},{confirmed:false},{spaceId:'foreign'},{objectId:'foreign'}])assert.throws(()=>fillRoomEnvelopeU(pendingRequest,{...fill,...bad}));
+      assert.throws(()=>fillRoomEnvelopeU(corrected,fill));
+      console.log(JSON.stringify({fixture:name,directUFill:true,negativeInputs:8,originalRequestUnchanged:true}));
       const fileFor=value=>new File([JSON.stringify(value)],'room-request.json',{type:'application/json'});
       const valid=await readRoomCoordinationExportRequest(fileFor(corrected),state);
       assert.deepEqual(valid,corrected);
