@@ -42,3 +42,15 @@ export async function buildBimRcHoopReference(raw){
  if(hoops?.members.some(m=>m.status!=='blocked-invalid-hoop-mapping'))files['hoop-candidates.csv']=rcMultiSurfaceHoopCSV(hoops);
  return {report,reportSHA256:await hashJSON(report),files};
 }
+
+/** Reopen a nominal hoop reference against the current explicit inputs.
+ * Replays the actual upstream RC and hoop calculations; never releases steel quantities. */
+export async function verifyBimRcHoopReference(raw,pkg,expectedReportSHA256){
+ const saved=plain(structuredClone(checkJSON(pkg)),['report','reportSHA256','files'],'BIM hoop package');
+ if(saved.reportSHA256!==expectedReportSHA256||await hashJSON(saved.report)!==expectedReportSHA256)fail('Stale or changed hoop reference package');
+ const fresh=await buildBimRcHoopReference(raw);
+ if(fresh.reportSHA256!==expectedReportSHA256)fail('Stale or changed hoop reference replay');
+ const names=Object.keys(fresh.files).sort();
+ if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('Hoop reference file mismatch');
+ return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,referenceSHA256:fresh.report.referenceSHA256,reportSHA256:fresh.reportSHA256,status:fresh.report.status,fileCount:names.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
