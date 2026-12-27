@@ -117,7 +117,6 @@ export async function buildRoomConditionPressureThermalSchedules(raw,receipt){
  return {schema:'tensorarchitect.room-condition-pressure-thermal-schedules/1',association:a,thermalCSV:csv(table),engineeringApproved:false,readyForConstruction:false};
 }
 
-
 /** WP-012: simultaneous independent mechanical systems on one verified room batch.
  * Explicit exclusive room scopes only. Never interpret a zone solve as whole-building coverage. */
 export async function buildRoomConditionZonedPressureHandoff(raw){
