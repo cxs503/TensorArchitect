@@ -76,3 +76,15 @@ export async function buildBimRcCageReference(raw){
  const manifest={reportSHA256:await hashJSON(report),files:await Promise.all(Object.entries(files).map(async([name,content])=>({name,sha256:await sha256(content),bytes:utf8.encode(content).length}))),quantityRelease:false};
  return {report,manifest,manifestSHA256:await hashJSON(manifest),files};
 }
+
+/** Reopen a saved nominal cage against current explicit BIM/RC/hoop inputs.
+ * The external manifest pin is mandatory; replay does not adopt geometry or release quantities. */
+export async function verifyBimRcCageReference(raw,pkg,expectedManifestSHA256){
+ const saved=plain(structuredClone(checkJSON(pkg,{maxBytes:160*1024*1024})),['report','manifest','manifestSHA256','files'],'BIM cage package');
+ if(saved.manifestSHA256!==expectedManifestSHA256||await hashJSON(saved.manifest)!==expectedManifestSHA256||await hashJSON(saved.report)!==saved.manifest.reportSHA256)fail('Stale or changed cage manifest');
+ const fresh=await buildBimRcCageReference(raw);
+ if(fresh.manifestSHA256!==expectedManifestSHA256)fail('Stale or changed cage replay');
+ const names=Object.keys(fresh.files).sort();
+ if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('Cage reference file mismatch');
+ return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,hoopSHA256:fresh.report.hoopSHA256,manifestSHA256:fresh.manifestSHA256,status:fresh.report.status,fileCount:names.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
