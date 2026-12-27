@@ -1,9 +1,10 @@
 /** WP-012: bind verified room demand to the actual coupled pressure operating point.
  * Prescribed room/supply states, no geometric installation or coil approval. */
-import {checkJSON,plain,id,rows,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,id,rows,hashJSON,csv,text} from '../production-data.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {buildSingleFanAirLoop} from './single-fan-air-loop.js';
 import {psychrometricState} from './psychrometrics.js';
+import {normalizeBuildingProject} from '../building-project.js';
 const exact=(o,ks,l)=>{plain(o,ks,l);if(ks.some(k=>!Object.hasOwn(o,k)))throw new TypeError(l+' missing fields');};
 const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 /** Call only with a recomputed batch condition; the production entry verifies it. */
@@ -21,7 +22,11 @@ export function bindRoomPressureCondition(c,loop,projectSHA256){
 }
 /** Explicit room demand versus the solved mass, not the requested airflow. */
 export function evaluateRoomPressureService(c,result){
- if(!result.conserved||!result.allProjectRoomObjectsMapped)throw new RangeError('pressure or coverage not demonstrated');
+ if(!result.allProjectRoomObjectsMapped)throw new RangeError('pressure or coverage not demonstrated');
+ return evaluateScopedPressureService(c,result);
+}
+function evaluateScopedPressureService(c,result){
+ if(!result.conserved)throw new RangeError('pressure or coverage not demonstrated');
  const solved=new Map(result.roomRows.map(v=>[v.spaceId,v]));
  if(solved.size!==result.roomRows.length||solved.size!==c.roomRows.length)throw new RangeError('invalid solved room coverage');
  const candidates=new Map(c.candidateRows.map(v=>[v.spaceId,v])),s=c.supply;
@@ -110,4 +115,55 @@ export async function buildRoomConditionPressureThermalSchedules(raw,receipt){
  const table=[['projectSHA256','pressureThermalInputSHA256','conditionId','status','pressureStatus','servicePassedRooms','totalDryAirKgS','outdoorDryAirKgS','coolingW','reheatW','condensateKgS','capacityPassed','reason']];
  for(const c of y.conditions){const d=c.thermalDelivery?.results?.thermalDuty;table.push([a.projectSHA256,a.pressureThermalInputSHA256,c.conditionId,c.status,c.pressureStatus,c.servicePassedRooms,d?.totalDryAirKgS,d?.outdoorDryAirKgS,d?.thermal?.coolingW,d?.thermal?.reheatW,d?.thermal?.condensateKgS,d?.capacityPassed,c.reason]);}
  return {schema:'tensorarchitect.room-condition-pressure-thermal-schedules/1',association:a,thermalCSV:csv(table),engineeringApproved:false,readyForConstruction:false};
+}
+
+
+/** WP-012: simultaneous independent mechanical systems on one verified room batch.
+ * Explicit exclusive room scopes only. Never interpret a zone solve as whole-building coverage. */
+export async function buildRoomConditionZonedPressureHandoff(raw){
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['batchInput','batchReceipt','systemConditions'],'zoned room pressure handoff');
+ const batch=await verifyRoomConditionBatch(raw.batchInput,raw.batchReceipt),project=normalizeBuildingProject(raw.batchInput.project),projectSHA256=batch.association.projectSHA256;
+ if(await hashJSON(project)!==projectSHA256)throw new RangeError('zoned project mismatch');
+ const mechanical=new Set(project.bim.systems.filter(s=>s.discipline==='mechanical').map(s=>s.id)),elements=new Map(project.bim.elements.map(e=>[e.id,e])),byCondition=new Map();
+ for(const v of rows(raw.systemConditions,'system conditions',50)){
+  exact(v,['conditionId','systems'],'system condition');const k=id(v.conditionId);
+  if(byCondition.has(k)||!batch.conditions.some(c=>c.conditionId===k))throw new RangeError('duplicate or unknown system condition');byCondition.set(k,v.systems);
+ }
+ const association={...batch.association,zonedPressureInputSHA256:await hashJSON(raw)},conditions=[];
+ for(const c of batch.conditions){
+  const inventory=new Map(c.roomRows.map(v=>[v.spaceId,v])),assigned=new Set(),systemIds=new Set(),systems=[];
+  const declarations=rows(byCondition.get(c.conditionId)??[],'independent mechanical systems',50).map(z=>{
+   exact(z,['systemId','spaceIds','source','loopInput'],'independent system');const systemId=id(z.systemId),source=text(z.source,'scope source');
+   if(!mechanical.has(systemId)||systemIds.has(systemId))throw new RangeError('unknown or duplicate mechanical system');systemIds.add(systemId);
+   const spaceIds=rows(z.spaceIds,'scope space IDs',100).map(v=>{const k=id(v);if(!inventory.has(k)||assigned.has(k))throw new RangeError('duplicate or unknown scoped room');assigned.add(k);return k;});
+   if(!spaceIds.length)throw new RangeError('empty room scope');return {...z,systemId,source,spaceIds};
+  });
+  for(const z of declarations){
+   const scope=new Set(z.spaceIds),roomRows=c.roomRows.filter(v=>scope.has(v.spaceId)),candidateRows=c.candidateRows.filter(v=>scope.has(v.spaceId)),missingSpaceIds=roomRows.filter(v=>!v.handoffReady).map(v=>v.spaceId);
+   const base={systemId:z.systemId,spaceIds:z.spaceIds,source:z.source,roomRows,missingSpaceIds,loopInputSHA256:null,delivery:null,actualFlowM3S:null,servicePassedRooms:null};
+   if(missingSpaceIds.length||!c.supply){systems.push({...base,status:'blocked-room-coverage',reason:'Incomplete scoped room demand or terminal mapping'});continue;}
+   if(z.loopInput===null){systems.push({...base,status:'blocked-loop-input',reason:'Explicit scoped loop input missing'});continue;}
+   try{
+    const loop=z.loopInput,scoped={...c,roomRows,candidateRows,completeRoomServiceFields:{rooms:candidateRows}};
+    bindRoomPressureCondition(scoped,loop,projectSHA256);
+    const groups=['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'];
+    const objects=[loop.fan,...groups.flatMap(k=>rows(loop[k],k,300)),...loop.rooms.flatMap(v=>[...rows(v.supply,'room supply',300),...rows(v.return,'room return',300)])];
+    if(objects.some(v=>elements.get(v?.objectId)?.systemId!==z.systemId))throw new RangeError('component system membership differs from declared scope');
+    const loopInputSHA256=await hashJSON(loop),delivery=await buildSingleFanAirLoop(loop),r=delivery.results;
+    if(r.association.projectSHA256!==projectSHA256||r.association.inputSHA256!==loopInputSHA256)throw new RangeError('scoped pressure result version mismatch');
+    if(!r.roomRows||!r.conserved){systems.push({...base,loopInputSHA256,delivery,status:'requires-correction',reason:'No conserved positive scoped pressure duty'});continue;}
+    const solvedRows=evaluateScopedPressureService(scoped,r),servicePassedRooms=solvedRows.filter(v=>v.servicePassed).length,actualFlowM3S=solvedRows.reduce((s,v)=>s+v.actualFlowM3S,0);
+    if(!close(actualFlowM3S,r.fan.operatingPoint.flowM3S))throw new RangeError('scoped room flow sum differs from fan duty');
+    systems.push({...base,loopInputSHA256,delivery,roomRows:solvedRows,actualFlowM3S,servicePassedRooms,status:delivery.status==='calculated'&&servicePassedRooms===roomRows.length?'calculated':'requires-correction',reason:null});
+   }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;systems.push({...base,status:'blocked-loop-input',reason:e.message});}
+  }
+  const calculated=systems.filter(z=>z.actualFlowM3S!==null),calculatedRooms=calculated.reduce((s,z)=>s+z.roomRows.length,0),servicePassedRooms=calculated.reduce((s,z)=>s+z.servicePassedRooms,0),unassignedSpaceIds=[...inventory.keys()].filter(k=>!assigned.has(k)),blockedSpaceIds=systems.filter(z=>z.actualFlowM3S===null).flatMap(z=>z.spaceIds);
+  const knownSupplyM3S=calculated.length?calculated.reduce((s,z)=>s+z.actualFlowM3S,0):null,completeRoomPressureCoverage=calculatedRooms===inventory.size;
+  conditions.push({conditionId:c.conditionId,systems,coverage:{expectedRooms:inventory.size,assignedRooms:assigned.size,calculatedRooms,servicePassedRooms,unassignedSpaceIds,blockedSpaceIds},knownSupplyM3S,completeSupplyM3S:completeRoomPressureCoverage?knownSupplyM3S:null,completeRoomPressureCoverage,completeRoomService:completeRoomPressureCoverage&&systems.every(z=>z.status==='calculated')});
+ }
+ return {schema:'tensorarchitect.room-condition-zoned-pressure-handoff/1',association,conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Independent disjoint fixed-state mechanical systems only; no shared ducts or interacting pressure zones, leakage, common return, cross-zone thermal coupling or fan control. Explicit common supply state from verified batch. Scoped room service is not connector, installation, coil, manufacturer, energy or whole-building engineering approval. Missing scope is not zero airflow.']};
+}
+export async function verifyRoomConditionZonedPressureHandoff(raw,receipt){
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionZonedPressureHandoff(raw);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered zoned pressure handoff');return current;
 }
