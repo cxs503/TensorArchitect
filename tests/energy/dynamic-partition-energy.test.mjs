@@ -57,3 +57,19 @@ for(const floors of [2,4])test('partition partial direct electricity '+floors+' 
  const old=structuredClone(r);old.schema='tensorarchitect.independent-dynamic-partition-energy/1';delete old.directElectricity;await assert.rejects(schedule(x,old),/stale or altered/);const files=await schedule(x,r);assert.deepEqual(files.directElectricity,d);assert.ok(files.hourlyCSV.includes('knownDirectElectricKWh'));assert.ok(files.hourlyCSV.includes('sharedElectricitySource'));
  console.log(JSON.stringify({partitionPartial:{floors,rooms:n,complete:d,missing:dm,gap:g.directElectricity,deviceGap:u.directElectricity,changed:c.directElectricity.knownDirectKWh}}));
 });
+
+for(const floors of [2,4])test('object-bound shared electricity '+floors+' floors',async()=>{
+ const {accountObjectBoundDynamicPartitions:run,verifyObjectBoundDynamicPartitions:verify}=await import('../../dist/core/energy/room-dynamic-coil-energy-account.js');
+ const p=await fixture(floors),project=p.partitions[0].coilInput.moistureInput.jointInput.dynamicInput.project;
+ const ids=project.bim.elements.filter(e=>e.category==='equipment'&&!e.id.startsWith('partition-')).map(e=>e.id);assert.ok(ids.length>=2);
+ const x={partitionInput:p,sharedDevices:[{objectId:ids[0],use:'fans',source,hourly:p.accounting.steps.map(s=>({hourUTC:s.start,powerKW:2}))},{objectId:ids[1],use:'lighting',source,hourly:p.accounting.steps.map(s=>({hourUTC:s.start,powerKW:1}))}]};
+ const r=await run(x);assert.equal(r.sharedDeviceCount,2);assert.equal(r.reconciledSharedHours,4);near(r.partition.directElectricity.knownSharedKWh,12);near(r.partition.directElectricity.completeDirectKWh,floors*11*[0,1,2,3].reduce((s,i)=>s+reference(i),0)+12);
+ const changed=structuredClone(x);changed.sharedDevices[1].hourly[0].powerKW=2.5;changed.partitionInput.accounting.steps[0].electricLoadsKW.lighting=2.5;const c=await run(changed);near(c.partition.directElectricity.knownDirectKWh,r.partition.directElectricity.knownDirectKWh+1.5);assert.deepEqual(c.partition.hourly.slice(1),r.partition.hourly.slice(1));await assert.rejects(verify(changed,r),/stale or altered/);
+ const bad=structuredClone(x);bad.sharedDevices[1].objectId=bad.sharedDevices[0].objectId;await assert.rejects(run(bad),/duplicate shared device/);
+ bad.sharedDevices[1].objectId=p.partitions[0].coilInput.moistureInput.rooms[0].objectId;await assert.rejects(run(bad),/dedicated/);
+ bad.sharedDevices[1].objectId='unknown-object';await assert.rejects(run(bad),/unknown/);
+ const missing=structuredClone(x);missing.sharedDevices[0].hourly.pop();await assert.rejects(run(missing),/missing shared device hour/);
+ const mismatch=structuredClone(x);mismatch.sharedDevices[0].hourly[0].powerKW=0;await assert.rejects(run(mismatch),/does not reconcile/);
+ const gap=structuredClone(x);gap.partitionInput.accounting.steps.splice(1,1);for(const d of gap.sharedDevices)d.hourly.splice(1,1);const g=await run(gap);assert.equal(g.missingSharedHours,1);assert.equal(g.partition.directElectricity.completeDirectKWh,null);near(g.partition.directElectricity.knownSharedKWh,9);
+ console.log(JSON.stringify({objectBound:{floors,devices:r.sharedDeviceCount,complete:r.partition.directElectricity.completeDirectKWh,changed:c.partition.directElectricity.knownDirectKWh,missingShared:g.partition.directElectricity.knownSharedKWh}}));
+});
