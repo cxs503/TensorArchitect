@@ -108,7 +108,6 @@ for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic floor isolation depth 
  console.log(JSON.stringify({depth,cut,full:base.selectedScopeTotal,partial:partial.knownSubtotal,missing:m.knownSubtotal,recovered:recovered.selectedScopeTotal,rows:partial.lines.length,blocked:partial.blockedPairs}));
 });
 
-
 // A blocked profile must never mask a genuine refusal from its peer room.
 for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic sibling refusal depth ${depth}`,async()=>{
  const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
