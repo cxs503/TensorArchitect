@@ -213,6 +213,24 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
   const issues = report.issues.filter(i => !i.discipline).map(issueText);
   if (!receipt.model?.included) issues.push('本包未交付来源模型，无法核对模型内容。');
   for (const d of disciplines) for (const msg of d.issues) issues.push(d.label + ' · ' + msg);
+  // The native receiver has already replayed every room-coordination file byte for byte.
+  // Extract the actual responsible role and missing field without changing issued archive schemas.
+  const roomActionItems = receipt.roomCoordination ? (() => {
+    const r=receipt.roomCoordination, m=read('room-coordination/mechanical.json');
+    requireMatch(r.reconstructed===true && m.association?.projectId===r.projectId &&
+      m.association.revision===r.projectRevision && m.association.projectSHA256===r.projectSHA256 &&
+      m.association.inputSHA256===r.mechanicalInputSHA256 && m.rooms.length===r.rooms.length,
+      '房间补件与复算凭据不符。');
+    const key=x=>JSON.stringify([x.levelId,x.spaceId]);
+    const rows=new Map(m.rooms.map(x=>[key(x),x]));
+    requireMatch(rows.size===m.rooms.length, '房间补件身份重复。');
+    return r.rooms.map(x=>{
+      const row=rows.get(key(x));
+      requireMatch(row?.dependencySHA256===x.mechanicalDependencySHA256 &&
+        Array.isArray(row.issues) && row.issues.length===x.mechanicalIssueCount, '房间补件与依赖凭据不符。');
+      return {levelId:x.levelId,spaceId:x.spaceId,issues:row.issues};
+    });
+  })() : null;
   const review = immutable({
     format:'tensorarchitect-delivery-review', schemaVersion:1,
     projectId:receipt.project.id, projectName:receipt.project.name, revision:receipt.production.revision,
@@ -222,7 +240,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     archiveSHA256:receipt.archiveSHA256, verification:receipt.verification, createdAt:report.createdAt,
     fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
     wholeBuilding:receipt.wholeBuilding, drawingRegister:receipt.drawingRegister,
-    ...(receipt.roomCoordination?{roomCoordination:receipt.roomCoordination}:{}),
+    ...(receipt.roomCoordination?{roomCoordination:receipt.roomCoordination,roomActionItems}:{}),
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
     staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
     changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
@@ -254,13 +272,17 @@ function roomEvidenceComparison(previous,current) {
   const before=new Map((a?.rooms??[]).map(r=>[key(r),r])),after=new Map((b?.rooms??[]).map(r=>[key(r),r]));
   if(before.size!==(a?.rooms?.length??0)||after.size!==(b?.rooms?.length??0))reasons.push('ambiguous-room-identity');
   if(reasons.length)return {comparable:false,reasons,rooms:[],engineeringApproved:false};
+  const oldIssues=new Map(previous.roomActionItems.map(r=>[key(r),r.issues]));
+  const newIssues=new Map(current.roomActionItems.map(r=>[key(r),r.issues]));
   const rooms=[...new Set([...before.keys(),...after.keys()])].sort().map(id=>{
     const x=before.get(id)??null,y=after.get(id)??null;
     const fields=x&&y?[...new Set([...Object.keys(x),...Object.keys(y)])].sort().filter(k=>
       !Object.hasOwn(x,k)||!Object.hasOwn(y,k)||!equal(x[k],y[k])):[];
+    const beforeIssues=oldIssues.get(id)??null,afterIssues=newIssues.get(id)??null;
+    if(x&&y&&!equal(beforeIssues,afterIssues))fields.push('mechanicalIssues');
     return {levelId:(y??x).levelId,spaceId:(y??x).spaceId,
       change:!x?'receipt-only-after':!y?'receipt-only-before':fields.length?'changed':'unchanged',
-      changedFields:fields,before:x,after:y};
+      changedFields:fields.sort(),before:x,after:y,beforeIssues,afterIssues};
   });
   return {comparable:true,reasons,rooms,engineeringApproved:false};
 }
