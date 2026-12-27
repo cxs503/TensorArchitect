@@ -94,3 +94,34 @@ export async function verifyFanConnectorEnergyHandoff(raw,receipt,evidence,power
  checkJSON(report);report=structuredClone(report);const current=await buildFanConnectorEnergyHandoff(raw,receipt,evidence,powerReport,energyInput,schedule);
  if(await hashJSON(current)!==await hashJSON(report))throw new RangeError('stale or altered fan interval handoff');return current;
 }
+
+/** Replay one fan into the hourly shared-device input used by object-bound partitions. */
+export async function buildFanHourlySharedDevice(raw,receipt,evidence,powerReport,energyInput,schedule,report,target){
+ checkJSON(target);target=structuredClone(target);energyInput=structuredClone(energyInput);
+ exact(target,['projectSHA256','accounting'],'fan hourly target');
+ const verified=await verifyFanConnectorEnergyHandoff(raw,receipt,evidence,powerReport,energyInput,schedule,report);
+ if(target.projectSHA256!==verified.association.projectSHA256)throw new RangeError('different fan target project');
+ const a=normalizeOperationalEnergyInput(target.accounting),source=normalizeOperationalEnergyInput(energyInput);
+ if(Date.parse(a.period.start)!==Date.parse(source.period.start)||Date.parse(a.period.end)!==Date.parse(source.period.end))throw new RangeError('different fan target period');
+ const start=Date.parse(a.period.start),end=Date.parse(a.period.end),hour=3600000,n=(end-start)/hour;
+ if(start%hour!==0||!Number.isInteger(n)||n<1||n>8784)throw new RangeError('bounded UTC hourly period required');
+ const at=t=>new Date(t).toISOString(),byHour=new Map();
+ for(const row of verified.rows){const s=Date.parse(row.start),e=Date.parse(row.end);
+  if(s%hour!==0||e%hour!==0||s<start||e>end||e<=s)throw new RangeError('fan source interval not aligned to UTC hours');
+  for(let t=s;t<e;t+=hour){if(byHour.has(t))throw new RangeError('overlapping source fan hours');byHour.set(t,row.inputPowerW);}
+ }
+ const known=[],missing=[],supplied=new Set(),steps=[];
+ for(const s of a.steps){const t=Date.parse(s.start);
+  if(t<start||t>=end||Date.parse(s.end)!==t+hour||t%hour!==0||supplied.has(t))throw new RangeError('exact unique hourly fan target steps required');
+  if(s.electricLoadsKW.fans!==0)throw new RangeError('target fan slot must be zero before posting');supplied.add(t);
+  const w=byHour.get(t);if(!Number.isFinite(w)||w<0){missing.push(at(t));continue;}
+  const powerKW=w/1000;known.push({hourUTC:at(t),powerKW});steps.push({...s,start:at(t),end:at(t+hour),electricLoadsKW:{...s.electricLoadsKW,fans:powerKW}});
+ }
+ const missingBaseHours=Array.from({length:n},(_,i)=>start+i*hour).filter(t=>!supplied.has(t)).map(at);
+ const receiptSHA256=await hashJSON(verified),complete=missing.length===0;
+ return {schema:'tensorarchitect.fan-hourly-shared-device/1',association:{projectSHA256:target.projectSHA256,fanEnergyReceiptSHA256:receiptSHA256,targetSHA256:await hashJSON(target)},knownHourly:known,missingDutyHours:missing,missingBaseHours,knownFanKWh:known.reduce((s,r)=>s+r.powerKW,0),completePeriod:complete&&missingBaseHours.length===0,sharedDevice:complete?{objectId:verified.association.fanObjectId,use:'fans',source:'replayed fan energy receipt '+receiptSHA256,hourly:known}:null,accounting:complete?{...a,period:{start:at(start),end:at(end)},steps}:null,engineeringApproved:false,limitations:['One fan, exclusive target fan slot, whole-hour steady duties only. A missing duty blocks posting; missing base hours stay missing. Other target loads and PV are retained, not copied from the fan source. Not a whole-building or installed-system verification.']};
+}
+export async function verifyFanHourlySharedDevice(raw,receipt,evidence,powerReport,energyInput,schedule,report,target,bridge){
+ checkJSON(bridge);const saved=structuredClone(bridge),current=await buildFanHourlySharedDevice(raw,receipt,evidence,powerReport,energyInput,schedule,report,target);
+ if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan hourly shared device');return current;
+}
