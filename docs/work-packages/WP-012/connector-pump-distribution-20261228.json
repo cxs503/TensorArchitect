@@ -1,0 +1,133 @@
+{
+  "schema": "tensorarchitect.synthetic-development-evidence/1",
+  "date": "2026-12-28",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-018",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimComment": 8132715135,
+  "observedMain": "89dbf48008486254ca3edc792fbd401e5b6140bf",
+  "previousPRHead": "4b155dd8bc84e4b299a566271e02acd9b512e9ed",
+  "previousCI": {
+    "run": 52178410708,
+    "requiredJobsSuccess": 5,
+    "publish": "skipped"
+  },
+  "sourceCommit": "7d0b33d20d8aaccd0a296c9c8004688202a77010",
+  "testCommit": "e9697095339e9361d0639852c5b817b8e79aee34",
+  "sourceRecovery": {
+    "artifactId": 18004896674,
+    "artifactSHA256": "4061d2e8e5074591e1fa2e7435b86ca48159bb35d4c8c4bd7b82aac165e2c8d1",
+    "outerSourceVendorCRC": "pass",
+    "scope": "Previous successful PR workbench source and vendor archive; exact source/test and seven direct dependency/root test blobs compared with remote head; not a Git checkout or current main merge-tree."
+  },
+  "blobs": {
+    "sourceBefore": "a5cc4318696fd97544d9d9be47481519ddf11533",
+    "sourceAfter": "28a9375f997b2047f40b24a0a8df359de84970ac",
+    "sourceDeltaBytes": 5296,
+    "testBefore": "a29e0430103b20a3f87b0bd9ec4a1ebd474b73ab",
+    "testAfter": "9064b14eb0e1cfd95f70d455e2e6e3a0a10cdd28",
+    "testDeltaBytes": 4897
+  },
+  "input": {
+    "binding": [
+      "projectSHA256",
+      "sourceRevision",
+      "electricReceiptSHA256"
+    ],
+    "conditions": "conditionId, source, slots, electricalInput (existing electrical.distribution-tree input contract)",
+    "slots": "pumpId, objectSHA256, circuitId, loadId; dedicated zero W placeholder, unity coincidence, supplied power factor",
+    "units": "W, var, VA, V, A, m, ohm/km, dimensionless PF",
+    "basis": "All pump electrical demand verified by replay. Each condition is independent; logical slots not physical circuit links."
+  },
+  "tests": {
+    "node": "22.16.0",
+    "target": {
+      "command": "node --test --test-name-pattern='connector pump distribution' tests/hvac/connector-schedule.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "exit": 0,
+      "durationMs": 5794.403656
+    },
+    "related": {
+      "command": "node --test tests/hvac/connector-schedule.test.mjs tests/plumbing/parallel-pump-duty.test.mjs",
+      "status": "interrupted by execution timeout",
+      "observedPass": 29,
+      "observedFail": 0,
+      "complete": false
+    },
+    "planning": [
+      "node --check source and test pass",
+      "npm run plan:check pass (prChecked false)",
+      "npm run plan:render -- --check pass"
+    ],
+    "negatives": [
+      "insufficient source capacity requires correction, independent condition unchanged",
+      "duplicate load slot refused",
+      "missing slot refused",
+      "occupied slot refused",
+      "missing second pump electrical input preserves known first pump W and blocks complete distribution",
+      "stale distribution binding and altered receipt rejected"
+    ]
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "phase": "single-phase",
+      "voltageV": 230,
+      "realW": 927.7716345110582,
+      "reactiveVar": 585.2451273807549,
+      "sourceA": 4.769293846915656,
+      "branchA": [
+        2.78010759212276,
+        2.0107818239636246
+      ],
+      "dropV": [
+        0.49234241447447535,
+        0.5119611900205828
+      ],
+      "knownPartialW": 511.5397969505879
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "phase": "three-phase-balanced",
+      "voltageV": 400,
+      "realW": 1348.2470702023988,
+      "reactiveVar": 850.952358050655,
+      "sourceA": 2.3012180099086126,
+      "branchA": [
+        1.34439124484575,
+        0.9672378071245537
+      ],
+      "dropV": [
+        0.2057877468364776,
+        0.21376411944871312
+      ],
+      "knownPartialW": 745.137261223555
+    }
+  ],
+  "reference": "Independent P and Q=P*sqrt(1-PF^2)/PF, I=hypot(P,Q)/(phaseFactor*V), cumulative first-order voltage drop=sum(mult*(P*R+Q*X)/V); synthetic PF 0.8/0.9 lagging; all comparisons within test relative tolerance 1e-9.",
+  "interfaces": [
+    "buildConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis)",
+    "verifyConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis,result)"
+  ],
+  "output": "Versioned per-condition known/complete pump W, logical slots and existing distribution result (circuit tables, diagram, cable quantities and supplied numerical protection checks); summaryCSV. Existing root test import retained. Integration owner to register callable and bind physical electrical BIM and energy ledger.",
+  "limitations": [
+    "Two synthetic scales, two supply phase types; no actual equipment or measured operating data",
+    "Nominal steady distribution, supplied protection settings only; no calculated faults, starting, physical connection, whole-building coverage, selectivity or code approval",
+    "Input must enumerate other coincident loads, no claim of double-count protection for undeclared external loads",
+    "New exact CI, unified workbench, real project acceptance and signoff pending; no merge/deployment"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
