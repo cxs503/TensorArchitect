@@ -387,8 +387,26 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
   assert.equal(pkg.files['opening-frame-actions.csv'].trim().split('\n').length,expected.length+1);assert.ok(pkg.files['opening-frame-actions.csv'].includes(r.modelSHA256));
  }
  assert.notEqual(packages[0].report.openingFrameActions[0].wallObjectSHA256,packages[1].report.openingFrameActions[0].wallObjectSHA256);
- const ma=packages[0].report.openingFrameActions[0].members,mb=packages[1].report.openingFrameActions[0].members;
- const delta=Math.max(...ma.flatMap((m,i)=>m.localEndForces.map((f,j)=>Math.abs(f-mb[i].localEndForces[j]))));assert.ok(delta>1e-6);
+ // Compare the entire solved frame, not only members incident to the opening.
+ // Separate force and moment magnitudes: N and N m are not interchangeable.
+ const [beforeReport,afterReport]=packages.map(p=>p.report);
+ const incident=new Set(beforeReport.openingFrameActions[0].members.map(m=>m.id));
+ const afterById=new Map(afterReport.analysisResult.frameMembers.map(m=>[m.id,m]));
+ const summarize=members=>{
+  let maxForceDeltaN=0,maxMomentDeltaNm=0,changed=0;
+  for(const m of members){const v=afterById.get(m.id);assert.ok(v);assert.deepEqual(v.localAxes,m.localAxes);assert.equal(v.from,m.from);assert.equal(v.to,m.to);
+   const d=m.localEndForces.map((f,j)=>Math.abs(f-v.localEndForces[j]));
+   const df=Math.max(...d.filter((_,j)=>j%6<3)),dm=Math.max(...d.filter((_,j)=>j%6>=3));
+   maxForceDeltaN=Math.max(maxForceDeltaN,df);maxMomentDeltaNm=Math.max(maxMomentDeltaNm,dm);
+   if(df>1e-6||dm>1e-6)changed++;
+  }
+  return {count:members.length,changed,maxForceDeltaN,maxMomentDeltaNm};
+ };
+ assert.equal(afterById.size,beforeReport.analysisResult.frameMembers.length);
+ const direct=summarize(beforeReport.analysisResult.frameMembers.filter(m=>incident.has(m.id))),other=summarize(beforeReport.analysisResult.frameMembers.filter(m=>!incident.has(m.id)));
+ assert.equal(direct.count,7);assert.equal(other.count,8*floors-7);
+ assert.ok(direct.changed>0&&other.changed>0);assert.ok(other.maxForceDeltaN>1e-6&&other.maxMomentDeltaNm>1e-6);
+ console.log('global opening revision actions',JSON.stringify({floors,span,direct,other}));
  for(const v of [off,missing,extra]){const q=await runBimBuildingCalculationReport(v);assert.equal(q.report.status,'blocked');assert.equal(q.report.openingFrameActions,undefined);assert.equal(q.files['opening-frame-actions.csv'],undefined);}
- assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,delta,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
+ assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,direct,other,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
 });
