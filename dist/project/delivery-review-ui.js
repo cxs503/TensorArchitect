@@ -16,6 +16,8 @@ function render(doc, report, locate) {
     for (const item of values) list.append(el('li',item));
     return details;
   };
+  const issueText=i=>[i.owner,i.objectId,i.field,i.code].map(v=>v??'未确认').join(' / ');
+  const issueList=items=>items===null?'无本范围凭据':items.length?items.map(issueText).join('；'):'所附范围未报告问题';
   const heading = el('section',undefined,'review-head');
   heading.append(el('h3',current.projectName+' · 生产修订 '+current.revision),
     el('p',(current.modelIncluded?'模型修订 '+current.modelRevision:'未附来源模型')+'　/　要求修改 '+current.changeRequestCount+' 条　/　历史意见 '+current.staleReviewCount+' 条'));
@@ -59,6 +61,11 @@ function render(doc, report, locate) {
       const details=group(label+'房间跨专业技术接收',rows);details.open=true;
       details.append(el('p','冻结模型修订 '+r.projectRevision+'；模型 SHA-256 '+r.projectSHA256+
         '；门窗表任务 '+r.scheduleTaskId+'；复算文件 '+r.fileCount+'；结构阶段 '+r.structuralStage));
+      if(snapshot.roomActionItems){
+        const actions=group(label+'房间机电补件 · 责任角色 / 对象 / 字段 / 原因',snapshot.roomActionItems.flatMap(room=>
+          room.issues.map(i=>room.levelId+' / '+room.spaceId+' · '+issueText(i))));
+        actions.open=true;details.append(actions);
+      }
       fragment.append(details);
     }
     fragment.append(el('p','仅核对所附冻结房间、门窗表、暖通与结构关联；未核验原始资料、实时模型、完整结构设计或正式签审。缺值不是零。不同条件的数值不直接相减。','review-warning'));
@@ -118,14 +125,15 @@ function render(doc, report, locate) {
       else {
         const labels={'receipt-only-after':'仅本版凭据','receipt-only-before':'仅基准版凭据',changed:'凭据变化',unchanged:'凭据相同'};
         const fields={apertures:'洞口与宿主证据',areaM2:'面积',geometryStatus:'几何状态',wallBinding:'墙体绑定',
-          reviewOnlyIds:'待审对象',mechanicalDependencySHA256:'机电依赖摘要',mechanicalIssueCount:'机电问题数',
+          reviewOnlyIds:'待审对象',mechanicalDependencySHA256:'机电依赖摘要',mechanicalIssueCount:'机电问题数',mechanicalIssues:'机电补件明细',
           sensibleW:'显热负荷',requiredFlowM3S:'需求送风',loadTransferVerified:'荷载传递核查'};
         const value=(n,u)=>n===null||n===undefined?'未确认':String(n)+' '+u;
         const describe=r=>!r?'无本范围凭据':'显热 '+value(r.sensibleW,'W')+'；送风 '+value(r.requiredFlowM3S,'m³/s')+
           '；洞口 '+r.apertures.map(a=>a.openingId+' '+value(a.widthM,'m')+' × '+value(a.heightM,'m')).join('、');
         const items=roomEvidence.rooms.map(r=>r.levelId+' / '+r.spaceId+' · '+labels[r.change]+
           (r.changedFields.length?'；变化字段 '+r.changedFields.map(k=>fields[k]??k).join('、'):'')+
-          '；原：'+describe(r.before)+'；现：'+describe(r.after));
+          '；原：'+describe(r.before)+'；现：'+describe(r.after)+
+          '；原补件：'+issueList(r.beforeIssues)+'；现补件：'+issueList(r.afterIssues));
         const details=group('同一楼层与房间的冻结证据差异',items);details.open=true;
         changes.append(details,el('p','仅比较已接收的证据字段；缺项不是零，未选范围不代表删除，不计算跨条件数值差，也不据此认定无关任务可复用或已签审。','review-warning'));
       }
