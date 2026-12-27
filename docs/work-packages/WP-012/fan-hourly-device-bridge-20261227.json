@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-27",
+  "base": "9c570639c0b6c33102ac3ac5c1041cd045eeea99",
+  "archive": {
+    "run": 52092242872,
+    "id": 17971162481,
+    "sha256": "86a83c7cd95e08cecd0f2c55a1975c7b3563365c65a59e162e1fd15f2690f3b3",
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "baseBlobs": [
+      "7945a6cce3c6e4298556a779dec44d37213f4244",
+      "eb8d282eed3e56142501641f33c6bd18d6c88233",
+      "9f58110c329e92dc841145477236346d941cce95"
+    ]
+  },
+  "runtime": "Node 22.16.0",
+  "initialFailure": {
+    "command": "node --test --test-name-pattern='fan duty to explicit interval energy' tests/electrical/fan-connector-power-handoff.test.mjs",
+    "pass": 0,
+    "fail": 2,
+    "cause": "Valid second-precision timestamps rejected by millisecond-string equality. Compare validated epoch instants and canonicalize output."
+  },
+  "final": {
+    "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+    "pass": 4,
+    "fail": 0,
+    "seconds": 7.788422406,
+    "planCheck": "exit 0 on preceding candidate",
+    "planRenderCheck": "exit 0 on preceding candidate",
+    "blobs": [
+      "ef18421c845590419ead8d0a7b7c3d8603b2c992",
+      "e273f1f4c23dff7618c593a6e45212d2d3a9e7e6"
+    ],
+    "results": [
+      {
+        "floors": 2,
+        "knownFanKWh": 0.29887389686065213,
+        "missingDutyHours": 2,
+        "missingBaseHours": 1,
+        "postedHours": 5,
+        "gridKWh": 1.448873896860652,
+        "electricityResidualKWh": 8.326672684688674e-17
+      },
+      {
+        "floors": 4,
+        "knownFanKWh": 0.6289134648626074,
+        "missingDutyHours": 2,
+        "missingBaseHours": 1,
+        "postedHours": 5,
+        "gridKWh": 1.7789134648626075,
+        "electricityResidualKWh": -1.3877787807814457e-16
+      }
+    ]
+  },
+  "interface": {
+    "build": "buildFanHourlySharedDevice",
+    "verify": "verifyFanHourlySharedDevice",
+    "target": "projectSHA256 and existing operational-energy accounting with zero fan slot, whole-hour intervals",
+    "output": "sharedDevice (objectId, use=fans, source, hourly[{hourUTC,powerKW}]) plus accounting, missingDutyHours, missingBaseHours, association and knownFanKWh; null posting when supplied target hour lacks duty"
+  },
+  "method": "Replay fan and electrical receipts, compare W/1000 times interval hours, existing operational-energy electricity balance, verify altered or stale receipt, changed motor efficiency and unchanged independent loads.",
+  "limitations": [
+    "One fan with exclusive target fan slot; steady duty and declared standby, no multiple fan aggregation.",
+    "Two synthetic scales, five hours; not annual, no full partition/accountObjectBoundDynamicPartitions integration replay, no workbench registration, no actual engineering acceptance.",
+    "Source archive from prior exact PR CI, relevant blobs matched latest main, not full current checkout; full candidate CI pending."
+  ]
+}
