@@ -202,3 +202,52 @@ test('large construction and engineering deliveries use the design archive budge
   await verify(await createEngineeringDelivery(createEngineeringWorkspace({project:p}),time));
   assert.throws(()=>createBCFArchive([{name:'oversize.txt',content:new Uint8Array(BIM_EXCHANGE_MAX_BYTES+1)}]),/BCF 内容超过 32 MiB/);
 });
+
+// Reuse the native IFC edit/reissue reproducer as a required root regression, not an optional evidence script.
+test('native opening revision reissue preserves independent tasks and rejects wrong delivery bytes',async()=>{
+  const {execFileSync}=await import('node:child_process');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {fileURLToPath}=await import('node:url');
+  const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
+  const {readStageDeliveryMembers}=await import('../dist/core/project-intake-archive.js');
+  const dir=fs.mkdtempSync(join(tmpdir(),'opening-reissue-'));
+  const script=fileURLToPath(new URL('../scripts/project-acceptance/replay-sloped-maintenance-stage.mjs',import.meta.url));
+  const assets=fileURLToPath(new URL('../dist',import.meta.url));
+  const args=[script,assets,'edit',dir];
+  const modelPrefix='bim-and-coordination/model-and-coordination/';
+  const decode=new TextDecoder();
+  try{
+    execFileSync(process.execPath,args,{encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
+    const read=async(name,revision)=>{
+      const bytes=fs.readFileSync(join(dir,name+'-'+revision+'.zip'));
+      const digest=sha(bytes), receipt=await receiveStageDelivery(bytes,{expectedSHA256:digest});
+      const files=await readStageDeliveryMembers(bytes);
+      const json=path=>JSON.parse(decode.decode(files.get(path)));
+      assert.equal(receipt.verification,'matched-issued-archive');
+      assert.equal(receipt.engineeringApproved,false);
+      assert.equal(receipt.professionalReceipt,false);
+      assert.equal(receipt.readyForConstruction,false);
+      return {bytes,digest,receipt,files,quantities:json(modelPrefix+'quantities.json'),report:json('production-report.json')};
+    };
+    for(const name of ['office','storage']){
+      const before=await read(name,'before'),after=await read(name,'after');
+      assert.equal(after.receipt.project.id,before.receipt.project.id);
+      assert.equal(after.receipt.model.documentId,before.receipt.model.documentId);
+      assert.equal(after.receipt.model.modelRevision,before.receipt.model.modelRevision+1);
+      assert.notEqual(after.receipt.model.sha256,before.receipt.model.sha256);
+      assert.notEqual(after.receipt.baselineSHA256,before.receipt.baselineSHA256);
+      const row=(p,id)=>p.quantities.rows.find(x=>x.id===id);
+      assert.ok(Math.abs(row(after,'DOOR').area-row(before,'DOOR').area-.42)<1e-8);
+      assert.deepEqual(row(after,'PIPE'),row(before,'PIPE'));
+      const task=(p,id)=>p.report.tasks.find(x=>x.id===id);
+      assert.equal(task(after,'independent').resultSHA256,task(before,'independent').resultSHA256);
+      assert.ok(Math.abs(task(after,'maint').result.results.upstream.knownSubtotal-task(before,'maint').result.results.upstream.knownSubtotal+7.6)<1e-8);
+      assert.deepEqual(after.files.get('drawings/plumbing/independent-001.dxf'),before.files.get('drawings/plumbing/independent-001.dxf'));
+      await assert.rejects(receiveStageDelivery(after.bytes,{expectedSHA256:before.digest}),/SHA-256/);
+      assert.throws(()=>execFileSync(process.execPath,args,{stdio:'pipe',timeout:120000}),/existing evidence/);
+      assert.equal(sha(fs.readFileSync(join(dir,name+'-before.zip'))),before.digest);
+      assert.equal(sha(fs.readFileSync(join(dir,name+'-after.zip'))),after.digest);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
