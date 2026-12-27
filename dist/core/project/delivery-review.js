@@ -251,6 +251,19 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
   return review;
 }
 
+/** Only a replay-verified current room issue may create a read-only selection ticket. */
+export function roomActionLocator(review,levelId,spaceId,issue) {
+  const r=review?.roomCoordination;
+  const room=r?.rooms.filter(x=>x.levelId===levelId&&x.spaceId===spaceId)??[];
+  const actions=review?.roomActionItems?.filter(x=>x.levelId===levelId&&x.spaceId===spaceId)??[];
+  requireMatch(verified.has(review)&&review.modelIncluded&&r?.reconstructed===true&&room.length===1&&actions.length===1&&
+    actions[0].issues.some(x=>equal(x,issue))&&
+    (issue.objectId===spaceId||room[0].apertures.some(a=>a.openingId===issue.objectId)),
+    '房间补件无可定位的同版对象凭据，请在专业任务中核对条件。');
+  return {projectId:review.projectId,documentId:review.modelDocumentId,revision:review.modelRevision,sha256:review.modelSHA256,
+    modelId:r.projectId,modelRevision:r.projectRevision,modelHash:r.projectSHA256,levelId,objectId:issue.objectId};
+}
+
 // Compare verified room evidence by stable floor/space identity, never by list position.
 // Receipt absence is not object deletion; evidence equality is not permission to reuse.
 function roomEvidenceComparison(previous,current) {

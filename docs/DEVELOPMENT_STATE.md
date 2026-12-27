@@ -1,3 +1,9 @@
+## 2026-12-27 — Replay-verified room action object navigation (integration candidate)
+
+- Fixed base cd41e2e738359aac0275a23e92c4481dd81d0516; #735 merged as 2bf115723ecd585fe0673b764ca4f0729dee0ecf while its verify remained queued at this check. No new merge or activation. Scoped source/vendor restoration from a9bad0a publish artifact 17977747421 (outer SHA256 2a36bcaeea49d704004ef30f09600d1a23104af121430b6fa667369ba518eb70); four changed-file base blobs matched exact current main. Not a complete current-tree regression.
+- Existing delivery review now offers read-only object selection from current replay-verified room/aperture issue, reuses version-pinned navigation and destination guard, and checks the same object catalogue the BIM editor selects (including authoring objects). Historical snapshots have no action. Professional parameters remain in their tasks; no inferred input, automatic edit or approval.
+- Node 22.16.0 native opening revision reissue 1/1 in 18.0s: two fresh synthetic uses, each actual window and room selection, fragment roundtrip, nine wrong evidence/model/identity cases rejected, old result and independent pump/room unchanged; mixed maintenance production regression 1/1 in 19.7s. Syntax and plan check/render passed. Browser navigation interaction and exact full CI still required. SCN-003/004/006/011 remain planned; no private project or engineering signoff.
+
 ## 2026-12-27 — Model-revision conflict refusal in existing finish cost comparison (#714 candidate)
 
 - Main 517a09fb3a6063cb985334c14ee78979479ff81a exact CI 52059088631 six jobs successful. Downloaded artifact 17955424891 SHA256 3c7521fa0ae9443699f288aef4a4d905b963459d66f230687b1fd337bc5ab7ac: outer/inner ZIP CRC, all ten publish checksums, 1144 indexed asset SHA256/lengths, source and split vendor ZIP CRC verified. Reconstructed exact previous PR blobs.

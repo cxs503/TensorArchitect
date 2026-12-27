@@ -1,6 +1,7 @@
 /** Read-only navigation ticket, not an engineering or live-workspace receipt. */
 import {sha256,hashJSON} from '../production-data.js';
 import {normalizeBuildingProject} from '../building-project.js';
+import {listBimObjects} from '../bim-model.js';
 const keys=['projectId','documentId','revision','sha256','modelId','modelRevision','modelHash','levelId','objectId'];
 const id=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(v);
 const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
@@ -17,7 +18,7 @@ export async function verifyMaintenanceLocator(pin,context,record){
  require(context.projectId===pin.projectId&&(!context.buildingDocumentId||context.buildingDocumentId===pin.documentId)&&record?.id===pin.documentId&&record.revision===pin.revision&&record.sha256===pin.sha256);
  const p=normalizeBuildingProject(record.project);
  require(p.id===pin.modelId&&p.revision===pin.modelRevision&&await sha256(JSON.stringify(p))===pin.sha256&&await hashJSON(p)===pin.modelHash);
- const matches=(p.bim?.elements??[]).filter(e=>e.id===pin.objectId&&e.levelId===pin.levelId&&e.phase!=='demolished');
+ const matches=listBimObjects(p).filter(e=>e.id===pin.objectId&&e.levelId===pin.levelId&&e.phase!=='demolished');
  require(matches.length===1);return matches[0].id;
 }
 export function locatorFragment(pin){return '#maintenance-object?'+new URLSearchParams(keys.map(k=>[k,String(pin[k])])).toString();}
