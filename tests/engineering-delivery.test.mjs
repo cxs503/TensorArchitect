@@ -203,7 +203,6 @@ test('large construction and engineering deliveries use the design archive budge
   assert.throws(()=>createBCFArchive([{name:'oversize.txt',content:new Uint8Array(BIM_EXCHANGE_MAX_BYTES+1)}]),/BCF 内容超过 32 MiB/);
 });
 
-
 // Reuse the native IFC edit/reissue reproducer as a required root regression, not an optional evidence script.
 test('native opening revision reissue preserves independent tasks and rejects wrong delivery bytes',async()=>{
   const {execFileSync}=await import('node:child_process');
