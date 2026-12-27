@@ -2641,6 +2641,18 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  assert.equal(densityNative.files[reconciliationName].split('\r\n').filter(Boolean).length,bars.length+2);assert.ok(densityNative.files[reconciliationName].includes('"unmatched-existing"'));assert.ok(!densityNative.files[reconciliationName].includes('"unique-match"'));
  const densityMass=densityRow.existingStraightMassReview;assert.equal(densityMass.status,'blocked-candidate-material-density');near(densityMass.existingNominalMassKg,existingMass*7800/7850);assert.equal(densityMass.nominalDeltaKg,null);
  console.log('BIM existing hosted reinforcement refusal',JSON.stringify({status:occupiedRow.status,existingBarIds:occupiedRow.existingBarIds}));
+ // Two different-length coaxial existing bars must not produce a trusted mass difference.
+ const overlapProject=structuredClone(q);overlapProject.project.revision++;
+ const overlapBar=JSON.parse(afterNative.files['candidate-model.json']).bim.elements.find(e=>e.id.startsWith('SYN-NATIVE-BAR-'));
+ const overlapHalf=structuredClone(overlapBar);overlapHalf.id='SYN-PARTIAL-OVERLAP-A';
+ overlapHalf.geometry.start=overlapBar.geometry.end.map((x,i)=>(x+overlapBar.geometry.start[i])/2);overlapHalf.geometry.end=[...overlapBar.geometry.start];
+ overlapProject.project.bim.elements.push(overlapBar,overlapHalf);await rebindPlateFixture(overlapProject);
+ const overlapCageRequest=await input(overlapProject),overlapCage=await buildBimRcCageReference(overlapCageRequest),overlapRequest=nativeInput(overlapCageRequest,overlapCage),overlapResult=await buildBimCageNativeStraight(overlapRequest);
+ const overlapReview=overlapResult.report.coverage.find(v=>v.memberId===row.memberId).existingStraightMassReview;
+ assert.equal(overlapReview.status,'blocked-ambiguous-existing');assert.equal(overlapReview.nominalDeltaKg,null);assert.equal(overlapReview.existingNominalMassKg,null);assert.deepEqual(overlapReview.coincidentExistingBarIds,[overlapBar.id,overlapHalf.id].sort());
+ near(overlapReview.knownExistingNominalMassKg,1.5*Math.PI*overlapBar.geometry.diameter**2/4*Math.hypot(...overlapBar.geometry.end.map((x,i)=>x-overlapBar.geometry.start[i]))*7850);
+ assert.equal(overlapResult.report.quantityRelease,false);assert.ok(!overlapResult.files['candidate-model.ifc']);
+ console.log('Coaxial partial overlap A',JSON.stringify(overlapReview));
  console.log('BIM native straight reopen',JSON.stringify({nativeReceipt,rejected:3}));
  console.log('BIM native straight evidence',JSON.stringify({straight: nr.exportedStraightCount,rings: nr.unexportedRingCount,straightMassKg:nr.nominalStraightMassKg,ringMassKg:nr.nominalUnexportedRingMassKg,sourceRevision:n.report.sourceRevision,afterRevision:afterNative.report.sourceRevision,ifcBytes:new TextEncoder().encode(n.files['candidate-model.ifc']).length,nominalQuantityExcluded:qty.reviewOnlyTotals.count}));
  console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
@@ -2786,6 +2798,18 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  assert.equal((await verifyBimCageNativeStraight(missingRequest,missing,missing.manifestSHA256)).exportedStraightCount,section.patches.length);
  console.log('BIM straight mass review isolation',JSON.stringify({normal:massReview,ambiguous:variantMass,missing:missingMass}));
  console.log('BIM existing hosted reinforcement isolation',JSON.stringify({blocked:occupiedRow.memberId,existingBarIds:occupiedRow.existingBarIds,independentBars:occupiedNative.report.bars.length}));
+ // Adjacent coaxial segments and distinct parallel axes must not be treated as duplicate centerlines.
+ const overlapProject=structuredClone(project);overlapProject.revision++;
+ const overlapBar=structuredClone(beforeModel.bim.elements.find(e=>e.id===boxBars[0].id));
+ const a=[...overlapBar.geometry.start],b=[...overlapBar.geometry.end],mid=a.map((x,i)=>(x+b[i])/2);
+ overlapBar.geometry.end=mid;const adjacent=structuredClone(overlapBar);adjacent.id='SYN-ADJACENT-B';adjacent.geometry.start=mid;adjacent.geometry.end=b;
+ const parallel=structuredClone(adjacent);parallel.id='SYN-PARALLEL-B';parallel.geometry.start=parallel.geometry.start.map((x,i)=>i===0?x+.01:x);parallel.geometry.end=parallel.geometry.end.map((x,i)=>i===0?x+.01:x);
+ overlapProject.bim.elements.push(overlapBar,adjacent,parallel);
+ const overlapInput=await make(overlapProject),overlapCage=await buildBimRcCageReference(overlapInput.request),overlapRequest={...beforeNativeRequest,cageRequest:overlapInput.request,cageReference:overlapCage,expectedCageManifestSHA256:overlapCage.manifestSHA256},overlapResult=await buildBimCageNativeStraight(overlapRequest);
+ const overlapReview=overlapResult.report.coverage.find(v=>v.memberId==='C0-0-1').existingStraightMassReview;
+ assert.equal(overlapReview.status,'nominal-comparison-only');assert.deepEqual(overlapReview.coincidentExistingBarIds,[]);near(overlapReview.existingNominalMassKg,1.5*Math.PI*overlapBar.geometry.diameter**2/4*Math.hypot(...b.map((x,i)=>x-a[i]))*7850);
+ assert.equal(overlapResult.report.bars.length,section.patches.length);assert.ok(overlapResult.report.bars.every(x=>x.memberId==='BX1-0-2'));assert.equal(overlapResult.report.quantityRelease,false);
+ console.log('Adjacent and parallel centerlines B',JSON.stringify(overlapReview));
  const beforeReceipt=await verifyBimCageNativeStraight(beforeNativeRequest,beforeNative,beforeNative.manifestSHA256);
  assert.equal(beforeReceipt.exportedStraightCount,2*section.patches.length);
  await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,beforeNative,beforeNative.manifestSHA256),/Stale or changed native straight replay/);

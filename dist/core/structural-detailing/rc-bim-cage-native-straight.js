@@ -56,10 +56,15 @@ export async function buildBimCageNativeStraight(raw){
    });
    const unknown=existingBars.filter(b=>b.nominalMassKg===null),known=existingBars.filter(b=>b.nominalMassKg!==null);
    const knownExistingNominalMassKg=known.length?known.reduce((sum,b)=>sum+b.nominalMassKg,0):null,candidateNominalMassKg=long.solids.reduce((sum,b)=>sum+b.massKg,0);
-   // Coincident existing centerlines can double-count a physical bar even if neither matches the trial.
+   // Coincident or partially overlapping coaxial existing centerlines can double-count a physical bar.
    const coincidentExisting=new Set();for(let i=0;i<existing.length;i++)for(let j=i+1;j<existing.length;j++){
     if(existingBars[i].lengthM===null||existingBars[j].lengthM===null)continue;
-    const a=existing[i].geometry,b=existing[j].geometry;if((same(a.start,b.start)&&same(a.end,b.end))||(same(a.start,b.end)&&same(a.end,b.start))){coincidentExisting.add(existing[i].id);coincidentExisting.add(existing[j].id);}
+    const a=existing[i].geometry,b=existing[j].geometry;
+    const d=unit(sub(a.end,a.start)),length=existingBars[i].lengthM,offsets=[sub(b.start,a.start),sub(b.end,a.start)];
+    const t=offsets.map(q=>dot(q,d)),axisTolM=1e-8;
+    const sharedLength=Math.min(length,Math.max(...t))-Math.max(0,Math.min(...t));
+    const sameAxis=offsets.every(q=>Math.hypot(...cross(q,d))<=axisTolM);
+    if((same(a.start,b.start)&&same(a.end,b.end))||(same(a.start,b.end)&&same(a.end,b.start))||(sameAxis&&sharedLength>axisTolM)){coincidentExisting.add(existing[i].id);coincidentExisting.add(existing[j].id);}
    }
    const ambiguousExisting=!!(coincidentExisting.size||row.existingReconciliation.ambiguous.length),existingNominalMassKg=unknown.length||ambiguousExisting?null:knownExistingNominalMassKg;
    const status=unknown.length?'blocked-existing-unknown':ambiguousExisting?'blocked-ambiguous-existing':!materialDensityCompatible?'blocked-candidate-material-density':'nominal-comparison-only';
