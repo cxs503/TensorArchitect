@@ -55,6 +55,18 @@ for(const floors of [2,4])test('verified connector fan to declared circuit '+flo
  const stale=structuredClone(evidence);stale.conditions[0].objectSHA256='0'.repeat(64);assert.equal((await build(raw,receipt,stale)).rows[0].electrical,null);
  const double=structuredClone(evidence);double.conditions[0].electricalInput.circuits[1].loads[0].installedRealPowerW=1;assert.equal((await build(raw,receipt,double)).rows[0].electrical,null);
  const low=structuredClone(evidence);low.conditions[0].electricalInput.source.capacityVA=1;assert.equal((await build(raw,receipt,low)).rows[0].status,'requires-electrical-correction');
+ assert.equal(row.expectedRooms,c.roomRows.length);assert.equal(row.servicePassedRooms,c.servicePassedRooms);assert.equal(row.unservedRooms,c.roomRows.length-c.servicePassedRooms);near(row.actualSupplyM3S,c.actualFlowM3S);assert.equal(a.rows[1].roomServiceStatus,'not-calculated');assert.equal(a.rows[1].unservedRooms,null);assert.equal(a.rows[1].loadCalculatedRooms,c.roomRows.length-1);
+ const Q=Pin*Math.sqrt(1-l.powerFactor*l.powerFactor)/l.powerFactor,volts=electricalInput.source.voltageV,mult=single?2:1,main=electricalInput.circuits[0],branch=electricalInput.circuits[1];
+ near(row.electrical.results.source.reactivePowerVar,Q);near(row.electrical.results.source.apparentPowerVA,Math.hypot(Pin+100,Q));
+ const voltageDrop=(main.cable.lengthM*main.cable.resistanceOhmPerKm*(Pin+100)+branch.cable.lengthM*branch.cable.resistanceOhmPerKm*Pin)*mult/(1000*volts);
+ near(row.electrical.results.circuits.find(x=>x.id===v.circuitId).cumulativeVoltageDropV,voltageDrop);
+ // One room changes demand; keep geometry and fan curve fixed, re-run rather than patch receipt.
+ const revised=structuredClone(raw);revised.batchInput.conditions[0].rooms[0].internalSensibleW+=10000;revised.batchReceipt=await buildRoomConditionBatch(revised.batchInput);
+ const revisedReceipt=await buildRoomConditionConnectorHandoff(revised),newEvidence=structuredClone(evidence);newEvidence.connectorReceiptSHA256=await hashJSON(revisedReceipt);
+ const newReport=await build(revised,revisedReceipt,newEvidence),newRow=newReport.rows[0];
+ near(newRow.inputPowerW,Pin);assert.equal(newRow.servicePassedRooms,c.servicePassedRooms-1);assert.equal(newRow.roomServiceStatus,'requires-room-service-correction');assert.equal(newRow.status,row.status);assert.deepEqual(newReport.rows[1],a.rows[1]);await assert.rejects(()=>verify(revised,revisedReceipt,newEvidence,a),/stale or altered/);
+ const forged=structuredClone(newReport);forged.rows[0].servicePassedRooms=forged.rows[0].expectedRooms;await assert.rejects(()=>verify(revised,revisedReceipt,newEvidence,forged),/stale or altered/);
+ console.log(JSON.stringify({roomCoverage:{floors,expected:row.expectedRooms,passedBefore:row.servicePassedRooms,passedAfter:newRow.servicePassedRooms,loadCalculatedMissing:a.rows[1].loadCalculatedRooms},reactiveVar:Q,voltageDropV:voltageDrop,inputPowerUnchangedW:Pin}));
  const pending=build(raw,receipt,evidence);v.motorEfficiency=.5;assert.deepEqual(await pending,a);
  console.log(JSON.stringify({floors,rooms:c.roomRows.length,shaftW:W,inputW:Pin,currentA:I,motorLossW:row.motorLossW,driveLossW:row.driveLossW,residualW:Pin-W-row.motorLossW-row.driveLossW,revisedInputW:b.rows[0].inputPowerW,missing:a.rows[1].status}));
 });
