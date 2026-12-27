@@ -176,7 +176,19 @@ export async function measureAuthoredCombinedRoomFinishBudget(input,options){
       const d=sub([q[0]+frame.buildingOriginM[0],q[1]+frame.buildingOriginM[1]],roomOrigin.slice(0,2));return [dot(d,frame.u),dot(d,frame.v)];
     });
     const overlap=[space.width,space.depth].every((size,i)=>Math.min(size,Math.max(...local.map(q=>q[i])))-Math.max(0,Math.min(...local.map(q=>q[i])))>EPS);
-    require(!overlap,'potential authored room overlap requires reconciliation: '+other.id);
+    // A positive AABB overlap alone is not proof of room interference.
+    // A strict separating axis proves disjoint outer profiles even for a
+    // concave unselected room; absence of such proof remains a refusal.
+    // Do not infer measurement support for that other room or its holes.
+    const separated=overlap&&local.some((q,i)=>{
+      const edge=sub(local[(i+1)%local.length],q),length=Math.hypot(...edge);
+      if(length<=EPS)return false;
+      const n=[-edge[1]/length,edge[0]/length],values=local.map(p=>dot(p,n));
+      const x=space.width*n[0],y=space.depth*n[1];
+      const lo=Math.min(0,x)+Math.min(0,y),hi=Math.max(0,x)+Math.max(0,y);
+      return Math.min(...values)>hi+EPS||Math.max(...values)<lo-EPS;
+    });
+    require(!overlap||separated,'potential authored room overlap requires reconciliation: '+other.id);
   }
   const {currency,floor,ceiling,requiredClearHeightM,clearHeightSource,skirtingHeightM,selections,selectionSource}=options;
   const r=await measureCombinedRoomFinishBudget(c.view,{expectedProjectSHA256:c.opts.expectedProjectSHA256,expectedRevision:c.opts.expectedRevision,currency,selections:[{spaceId:space.id,floor,ceiling,requiredClearHeightM,clearHeightSource,walls:{selectionSource,skirtingHeightM,selections}}]});

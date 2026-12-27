@@ -32,6 +32,13 @@ for(const [name,floors,W,D,angle,H,width,delta] of [['office',1,4,5,0,1.2,1,.3],
  const cornerBudget=await measureAuthoredCombinedRoomFinishBudget(corner,await options(corner));
  assert.deepEqual(cornerBudget.measurementReceipt.excludedSeparatedObliqueWallIds,['OBLIQUE']);
  assert.deepEqual(cornerBudget.quantities,before.quantities);near(cornerBudget.knownSubtotal,before.knownSubtotal);
+ // A separate rotated room near the corner has overlapping local AABBs.
+ // Its profile must not block measurement of R; a touching or intruding
+ // candidate with the same topology still requires reconciliation.
+ const withOtherRoom=shift=>{const m=structuredClone(base);m.bim.authoring.rooms.push({...meta,id:'OTHER',name:'OTHER',levelId:l.id,kind:name,profile:[[W-1,D+2],[W+2,D-1],[W+3,D],[W,D+3]].map(([x,y])=>xy(x+shift,y+shift)),holes:[]});return normalizeBuildingProject(m);};
+ const separateRoom=withOtherRoom(0),otherBudget=await measureAuthoredCombinedRoomFinishBudget(separateRoom,await options(separateRoom));
+ assert.deepEqual(otherBudget.quantities,before.quantities);near(otherBudget.knownSubtotal,before.knownSubtotal);assert.ok(otherBudget.unselectedAuthoredRooms.includes('OTHER'));
+ for(const shift of [-.5,-1]){const conflicting=withOtherRoom(shift);await assert.rejects(measureAuthoredCombinedRoomFinishBudget(conflicting,await options(conflicting)),/potential authored room overlap.*OTHER/);}
  const tangent=withWall([[W-1,D+1.4],[W+1.4,D-1]]);
  await assert.rejects(reviewAuthoredRoomFinishBoundary(tangent,await pin(tangent)),/nonorthogonal wall.*OBLIQUE/);
  const sha=await hashJSON(remote),edited=applyAuthoringCommands(remote,[{op:'update',collection:'openings',id:'WIN',changes:{width:width+delta}}],{expectedRevision:remote.revision});assert.equal(await hashJSON(remote),sha);
