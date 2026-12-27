@@ -28,15 +28,28 @@ async function projectView(input,options){
   require(hi.every((x,i)=>x-lo[i]>.05),'degenerate room extent');
   const corners=new Set(pts.map(q=>q.map((x,i)=>{require(Math.min(Math.abs(x-lo[i]),Math.abs(x-hi[i]))<=EPS,'nonrectangular room');return Math.abs(x-lo[i])<=EPS?0:1;}).join(',')));
   require(corners.size===4,'room does not have four distinct rectangular corners');
-  const walls=a.walls.filter(w=>w.levelId===l.id&&phase(w)!=='demolished'),active=new Set(walls.map(w=>w.id));
-  const raw=walls.map(w=>{const f=authoringWallFrame(w,a),dim=authoringWallDimensions(w,p),s=local(f.a),t=local(f.b),dx=Math.abs(s[0]-t[0]),dy=Math.abs(s[1]-t[1]);require((dx<=EPS)!==(dy<=EPS),'nonorthogonal wall on selected level: '+w.id);return {id:w.id,levelId:l.id,s,t,dim,axis:dy<=EPS?0:1};});
+  const walls=a.walls.filter(w=>w.levelId===l.id&&phase(w)!=='demolished'),excludedSeparatedObliqueWallIds=[];
+  const raw=walls.flatMap(w=>{
+    const f=authoringWallFrame(w,a),dim=authoringWallDimensions(w,p),s=local(f.a),t=local(f.b),dx=Math.abs(s[0]-t[0]),dy=Math.abs(s[1]-t[1]);
+    if((dx<=EPS)===(dy<=EPS)){
+      // A straight wall's material lies within its centerline bounds expanded
+      // by half the thickness. Use a full thickness margin conservatively.
+      // Touching or uncertain bounds and explicit boundary hosts still block.
+      const margin=dim.thickness+EPS;
+      const separate=[0,1].some(i=>Math.max(s[i],t[i])+margin<lo[i]||Math.min(s[i],t[i])-margin>hi[i]);
+      require(separate&&!r.boundary?.some(e=>e.wallId===w.id),'nonorthogonal wall on selected level: '+w.id);
+      excludedSeparatedObliqueWallIds.push(w.id);return [];
+    }
+    return [{id:w.id,levelId:l.id,s,t,dim,axis:dy<=EPS?0:1}];
+  });
+  const active=new Set(raw.map(w=>w.id));
   const min=[0,1].map(i=>Math.min(lo[i],...raw.flatMap(w=>[w.s[i]-w.dim.thickness,w.t[i]-w.dim.thickness]))-1),max=[0,1].map(i=>Math.max(hi[i],...raw.flatMap(w=>[w.s[i]+w.dim.thickness,w.t[i]+w.dim.thickness]))+1);
   const shift=q=>q.map((x,i)=>round(x-min[i]));
   const projected=raw.map(w=>{const s=shift(w.s),t=shift(w.t),i=1-w.axis;require(Math.abs(s[i]-t[i])<=EPS,'wall projection deviation');t[i]=s[i];return {id:w.id,levelId:l.id,x1:s[0],y1:s[1],x2:t[0],y2:t[1],height:w.dim.height,thickness:w.dim.thickness};});
   const openings=a.openings.filter(o=>active.has(o.wallId)).map(o=>{require(phase(o)!=='demolished','demolished opening needs reconciliation');const w=walls.find(w=>w.id===o.wallId),d=authoringOpeningDimensions(o,w,p);return {id:o.id,wallId:o.wallId,kind:o.kind,offset:round(d.offset),width:round(d.width),height:d.height,sill:d.sill};});
   const xy=shift(lo),view={format:p.format,schemaVersion:1,units:'m',id:p.id,revision:p.revision,buildings:[{id:b.id,x:0,y:0,width:round(max[0]-min[0]),depth:round(max[1]-min[1])}],levels:[{...l}],spaces:[{id:r.id,levelId:l.id,x:xy[0],y:xy[1],width:round(hi[0]-lo[0]),depth:round(hi[1]-lo[1])}],walls:projected,openings,bim:{assignments:[]}};
   const viewDigest=await hashJSON(view),world=q=>{const x=q[0]+min[0],y=q[1]+min[1];return [b.x+o[0]+x*u[0]+y*v[0],b.y+o[1]+x*u[1]+y*v[1],q[2]];};
-  const receipt={sourceProjectSHA256:digest,measurementViewSHA256:viewDigest,frame:{originBuildingLocalM:o,u,v,localOriginM:min,buildingOriginM:[b.x,b.y]},coordinateToleranceM:EPS,clearHeightM:authoringClearHeight(p,l.id),sourceRoomId:r.id,sourceLevelId:l.id,scope:'Read-only orthogonal authored substrate view; no full enclosure, reveal coordination across rooms, install geometry, regulation or approval.'};
+  const receipt={sourceProjectSHA256:digest,measurementViewSHA256:viewDigest,frame:{originBuildingLocalM:o,u,v,localOriginM:min,buildingOriginM:[b.x,b.y]},coordinateToleranceM:EPS,...(excludedSeparatedObliqueWallIds.length?{excludedSeparatedObliqueWallIds}:{}),clearHeightM:authoringClearHeight(p,l.id),sourceRoomId:r.id,sourceLevelId:l.id,scope:'Read-only orthogonal authored substrate view; no full enclosure, reveal coordination across rooms, install geometry, regulation or approval.'};
   const opts={expectedProjectSHA256:viewDigest,expectedRevision:p.revision,spaceId:r.id,selectionSource:options.selectionSource};
   const boundaryWorld=result=>({...result,projectSHA256:digest,edges:result.edges.map(e=>({...e,worldEndpoints:e.worldEndpoints.map(world),segments:e.segments.map(s=>({...s,worldEndpoints:s.worldEndpoints.map(world)}))})),measurementReceipt:receipt});
   return {view,opts,receipt,world,boundaryWorld};
