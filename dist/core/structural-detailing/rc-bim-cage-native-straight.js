@@ -35,11 +35,12 @@ export async function buildBimCageNativeStraight(raw){
    // Geometry/material coincidence is review evidence, never permission to adopt existing bars.
    const origin=[building.x,building.y,level.elevation],local=mm=>sub(mm.map(t=>t/1000),origin),same=(a,b)=>a.every((t,i)=>near(t,b[i]));
    const existing=existingBarIds.map(id=>source.bim.elements.find(e=>e.id===id));
-   const eligible=e=>e.levelId===host.levelId&&e.materialId===m.materialId&&mat&&e.geometry.kind==='segment'&&e.geometry.section==='circle'&&e.geometry.wallThickness===0&&!e.geometry.transverseBores?.length;
+   const assignment=p.cageRequest.assignments.find(a=>a.memberId===v.memberId),materialDensityCompatible=!!mat&&near(mat.density,assignment.geometry.densityKgM3);
+   const eligible=e=>materialDensityCompatible&&e.levelId===host.levelId&&e.materialId===m.materialId&&e.geometry.kind==='segment'&&e.geometry.section==='circle'&&e.geometry.wallThickness===0&&!e.geometry.transverseBores?.length;
    const edges=long.solids.map(bar=>({candidateBarId:bar.id,existingBarIds:existing.filter(e=>{if(!eligible(e))return false;const g=e.geometry,a=local(bar.startMm),b=local(bar.endMm);return near(g.diameter,bar.diameterMm/1000)&&((same(g.start,a)&&same(g.end,b))||(same(g.end,a)&&same(g.start,b)));}).map(e=>e.id)}));
    const counts=new Map();for(const edge of edges)for(const id of edge.existingBarIds)counts.set(id,(counts.get(id)??0)+1);
    const matches=edges.filter(e=>e.existingBarIds.length===1&&counts.get(e.existingBarIds[0])===1),matched=new Set(matches.map(e=>e.existingBarIds[0]));
-   row.existingReconciliation={scope:'straight-geometry-material-only',matches,unmatchedCandidateBarIds:edges.filter(e=>!e.existingBarIds.length).map(e=>e.candidateBarId),ambiguous:edges.filter(e=>e.existingBarIds.length>0&&!matches.includes(e)),unmatchedExistingBarIds:existingBarIds.filter(id=>!counts.has(id)),unresolvedExistingBarIds:existingBarIds.filter(id=>!matched.has(id)),quantityRelease:false};
+   row.existingReconciliation={scope:'straight-geometry-material-only',materialDensityCompatible,matches,unmatchedCandidateBarIds:edges.filter(e=>!e.existingBarIds.length).map(e=>e.candidateBarId),ambiguous:edges.filter(e=>e.existingBarIds.length>0&&!matches.includes(e)),unmatchedExistingBarIds:existingBarIds.filter(id=>!counts.has(id)),unresolvedExistingBarIds:existingBarIds.filter(id=>!matched.has(id)),quantityRelease:false};
    continue;
   }
   let start,end,width,height,x,y;
