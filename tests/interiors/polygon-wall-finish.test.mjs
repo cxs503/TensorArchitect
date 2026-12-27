@@ -44,3 +44,5 @@ for(const c of [{name:'office',dx:3,dy:4,length:5,levels:2,width:.6,side:'left'}
   await assert.rejects(measure(duplicate,{...nextOpts,expectedRevision:duplicate.revision,expectedProjectSHA256:await hashJSON(duplicate)}),/ambiguous/);
   assert.equal(JSON.stringify(p),before);console.log(JSON.stringify({case:c.name,edgeM:to-from,net:r.netFaceM2,old:r.budget.total,next:next.budget.total,delta:next.budget.total-r.budget.total}));
 });
+
+import './polygon-room-walls.test.mjs';

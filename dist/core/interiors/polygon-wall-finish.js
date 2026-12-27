@@ -58,3 +58,44 @@ export async function measureAuthoredPolygonWallEdge(input,options){
   const unknownRoles=quantities.filter(q=>q.amount===null).map(q=>q.role),knownSubtotal=sum(quantities,q=>q.amount??0),building=p.buildings.find(b=>b.id===p.levels.find(l=>l.id===r.levelId).buildingId);
   return {projectId:p.id,projectRevision:p.revision,projectSHA256:digest,spaceId,edgeIndex,levelId:r.levelId,wallId:w.id,side,units:'m',measurementSource:result.measurementSource,hostFromM:from,hostToM:to,worldEndpoints:[A,B].map(v=>[building.x+v[0],building.y+v[1],origin[2]]),grossFaceM2,openingDeductionM2,netFaceM2,openings:openingRows,patches,quantities,budget:{currency:options.currency,knownSubtotal,total:unknownRoles.length?null:knownSubtotal,unknownRoles},wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'One selected outer-ring edge; no other edges, inner holes, corner joints, other-wall intrusion, opposite-side coordination or whole-room approval.'};
 }
+
+/** Measure every reviewed outer edge of one authored room at one finish band.
+ * Inner holes and cross-room coordination require separate explicit coverage.
+ * Never issue a room subtotal from incomplete or ambiguous edge selections.
+ */
+export async function measureAuthoredPolygonRoomWalls(input,options){
+  checkJSON(input);checkJSON(options);
+  input=structuredClone(input);options=structuredClone(options);
+  plain(options,['spaceId','expectedRevision','expectedProjectSHA256','bottomM','topM','currency','edges'],'polygon room wall options');
+  const digest=await hashJSON(input);
+  if(input.revision!==options.expectedRevision||digest!==options.expectedProjectSHA256)fail('stale source project digest or revision');
+  const p=normalizeBuildingProject(input),r=p.bim?.authoring?.rooms.find(v=>v.id===options.spaceId);
+  if(!r||(p.bim.assignments.find(v=>v.objectId===r.id)?.phase??r.phase)==='demolished')fail('active authored room required');
+  if(r.holes.length||r.holeBoundaries.length||r.extraHoles.length)fail('inner room boundary finish coverage required');
+  const ring=deriveRoomProfile(r,p);
+  if(!Array.isArray(options.edges)||options.edges.length!==ring.length)fail('every outer room edge requires one selection');
+  const seen=new Set();
+  for(const edge of options.edges){
+    plain(edge,['edgeIndex','wallId','side','skirtingHeightM','revealDetails','measurementSource','rates'],'room wall edge selection');
+    if(!Number.isSafeInteger(edge.edgeIndex)||edge.edgeIndex<0||edge.edgeIndex>=ring.length||seen.has(edge.edgeIndex))fail('invalid or duplicate room edge selection');
+    seen.add(edge.edgeIndex);
+  }
+  const {edges,...common}=options,results=[];
+  for(const edge of [...edges].sort((a,b)=>a.edgeIndex-b.edgeIndex)){
+    const result=await measureAuthoredPolygonWallEdge(input,{...common,...edge});
+    results.push(result);
+  }
+  // A host face interval may belong to only one selected edge in this room.
+  for(let i=0;i<results.length;i++)for(let j=0;j<i;j++){
+    const a=results[i],b=results[j];
+    if(a.wallId===b.wallId&&a.side===b.side&&Math.min(a.hostToM,b.hostToM)-Math.max(a.hostFromM,b.hostFromM)>EPS)fail('overlapping selected host face intervals');
+  }
+  const quantities=results.flatMap(e=>e.quantities.map(q=>({...q,spaceId:r.id,levelId:r.levelId,edgeIndex:e.edgeIndex,side:e.side})));
+  const unknownItems=quantities.filter(q=>q.amount===null).map(({edgeIndex,wallId,side,role})=>({edgeIndex,wallId,side,role}));
+  const knownSubtotal=sum(quantities,q=>q.amount??0),grossFaceM2=sum(results,e=>e.grossFaceM2),openingDeductionM2=sum(results,e=>e.openingDeductionM2),netFaceM2=sum(results,e=>e.netFaceM2);
+  return {projectId:p.id,projectRevision:p.revision,projectSHA256:digest,spaceId:r.id,levelId:r.levelId,units:'m',
+    outerEdgeCount:ring.length,measuredEdgeCount:results.length,grossFaceM2,openingDeductionM2,netFaceM2,edges:results,quantities,
+    budget:{currency:options.currency,knownSubtotal,total:unknownItems.length?null:knownSubtotal,unknownItems},
+    wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,
+    scope:'All explicitly reviewed outer edges of one room at one finish band; excludes wall joints, intrusions, installed thickness, other rooms and opposite-side coordination.'};
+}
