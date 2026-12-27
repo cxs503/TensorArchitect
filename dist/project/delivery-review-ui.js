@@ -64,6 +64,15 @@ function render(doc, report, locate) {
       if(snapshot.roomActionItems){
         const actions=group(label+'房间机电补件 · 责任角色 / 对象 / 字段 / 原因',snapshot.roomActionItems.flatMap(room=>
           room.issues.map(i=>room.levelId+' / '+room.spaceId+' · '+issueText(i))));
+        if(snapshot===current) for(const room of snapshot.roomActionItems){
+          const evidence=r.rooms.find(x=>x.levelId===room.levelId&&x.spaceId===room.spaceId);
+          if(!evidence)continue;
+          for(const issue of room.issues.filter(i=>i.objectId===room.spaceId||evidence.apertures.some(a=>a.openingId===i.objectId))){
+            const button=el('button','定位当前 BIM · '+issue.objectId+' / '+issue.field,'button secondary');button.type='button';
+            button.addEventListener('click',()=>locate(current,null,issue.objectId,{levelId:room.levelId,spaceId:room.spaceId,issue}));actions.append(button);
+          }
+        }
+        actions.append(el('p','定位仅选择同版对象；缺失专业条件仍须在对应任务中补录，不自动修改或签审。'));
         actions.open=true;details.append(actions);
       }
       fragment.append(details);
@@ -219,7 +228,7 @@ export function mountDeliveryReview(doc,download) {
   current.addEventListener('change',reset); previous.addEventListener('change',reset); digest.addEventListener('input',reset);
   doc.addEventListener('tensorarchitect:project-context',clear);
   get('clear').addEventListener('click',clear);
-  async function locate(snapshot,taskId,objectId) {
+  async function locate(snapshot,taskId,objectId,room=null) {
     const run=epoch;
     try {
       if(report?.current!==snapshot) return;
@@ -227,7 +236,7 @@ export function mountDeliveryReview(doc,download) {
       const {maintenanceLocator,verifyMaintenanceLocator,locatorFragment}=await import('../core/project/maintenance-locator.js');
       const {loadProjectModel,prepareProjectNavigation}=await import('../core/project/browser-context.js');
       const {withPlatformProjectContext}=await import('../core/platform-project.js');
-      const pin=maintenanceLocator(snapshot,taskId,objectId);
+      const pin=room?(await import('../core/project/delivery-review.js')).roomActionLocator(snapshot,room.levelId,room.spaceId,room.issue):maintenanceLocator(snapshot,taskId,objectId);
       await verifyMaintenanceLocator(pin,context,await loadProjectModel(context.projectId));
       if(run!==epoch||report?.current!==snapshot)return;
       const href=withPlatformProjectContext(new URL('./bim.html',location.href),{projectId:pin.projectId,buildingDocumentId:pin.documentId});
