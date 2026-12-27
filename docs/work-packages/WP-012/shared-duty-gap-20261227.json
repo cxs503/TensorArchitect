@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-27",
+  "base": "cd41e2e738359aac0275a23e92c4481dd81d0516",
+  "archive": {
+    "artifact": 17981376162,
+    "run": 52117743657,
+    "sha256": "af7f371903a251f0b924918832f7f424982ba16cc6989782814f86db9656e8a0",
+    "outerInnerSourceVendorCRC": "pass",
+    "reconstructedBaseBlobs": {
+      "fan": "e93641f5dc65e5e6e8d64a14c0c9cd37816e99f1",
+      "coil": "1ada8b457b0ed9870d4c286746f96ea873a9ad41",
+      "test": "7ff403c80b03fc6bcaa93f8b965dbb3ea8ff48db",
+      "fixture": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+      "partitionTest": "49102964035ff82a0a7656cc74fe6a30f2a40ec8",
+      "package": "149027d6e60e861a7d3d9bf0ab823a074526189a",
+      "planVerifier": "081f85f0c9d7ab6bd3687be56b1918bce028b901"
+    }
+  },
+  "runtime": "Node 22.16.0",
+  "failure": {
+    "command": "node --test --test-name-pattern='replayed fan joins' tests/electrical/fan-connector-power-handoff.test.mjs",
+    "pass": 0,
+    "fail": 2,
+    "error": "RangeError: missing nonfan device hour",
+    "seconds": 10.645940885
+  },
+  "tests": [
+    {
+      "command": "node --test --test-name-pattern='replayed fan joins' tests/electrical/fan-connector-power-handoff.test.mjs",
+      "pass": 2,
+      "fail": 0,
+      "seconds": 17.783631096
+    },
+    {
+      "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+      "status": "interrupted by execution timeout; 5 completed passes and both new nonfan gap records observed, no final TAP summary; not a full pass"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "scope": "local manifest, PR not checked"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    },
+    {
+      "command": "node --check dist/core/electrical/fan-connector-power-handoff.js",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hours": 4,
+      "knownSharedKWh": 3.303873896860652,
+      "knownDedicatedKWh": 145.80015078209757,
+      "knownDirectKWh": 149.10402467895824,
+      "accountedHours": 3,
+      "allLightMissingSharedKWh": 0.30387389686065214,
+      "allLightMissingDirectKWh": 146.10402467895824,
+      "completeDirectKWh": null
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "hours": 4,
+      "knownSharedKWh": 3.6339134648626072,
+      "knownDedicatedKWh": 291.60030156419515,
+      "knownDirectKWh": 295.23421502905774,
+      "accountedHours": 3,
+      "allLightMissingSharedKWh": 0.6339134648626074,
+      "allLightMissingDirectKWh": 292.23421502905774,
+      "completeDirectKWh": null
+    }
+  ],
+  "method": "Delete one explicit 1 kW lighting duty, replay actual fan and room solvers, compare complete baseline minus exactly 1 kWh, preserve fan and dedicated room values and unrelated hours, reject stale receipt and contradictory aggregate. Remove all lighting duty: retain known fan and dedicated room kWh; no coupled ledger. Missing is not zero.",
+  "interface": "Existing accountFanBoundDynamicPartitions/verifyFanBoundDynamicPartitions, receipt /2 unchanged; nonfan sharedDevices.hourly may omit supplied base hours, missingDeviceIds identifies absent duty, incomplete period and null completeDirectKWh. Known partial nonnegative subtotal may not exceed declared use aggregate; exact reconciliation when complete. No shared registry change.",
+  "limitations": [
+    "Two same-type scales, four hours; one solved fan and declared light only. No multi-fan or solved pump, shared plant, annual or real project acceptance. Partial over-aggregate branch not independently exercised with multiple same-use devices.",
+    "Archive reconstructed affected blobs, not full exact checkout. Full test run interrupted, targeted exact regression and local plan checks passed. Exact CI and integration owner review required. No worker merge or deployment."
+  ]
+}
