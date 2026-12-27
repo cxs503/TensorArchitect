@@ -233,6 +233,38 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
   return review;
 }
 
+// Compare verified room evidence by stable floor/space identity, never by list position.
+// Receipt absence is not object deletion; evidence equality is not permission to reuse.
+function roomEvidenceComparison(previous,current) {
+  const a=previous.roomCoordination, b=current.roomCoordination;
+  if(!a&&!b)return null;
+  const reasons=[];
+  if(!a?.reconstructed||!b?.reconstructed)reasons.push('missing-room-receipt');
+  if(!previous.modelIncluded||!current.modelIncluded||!previous.modelDocumentId||!current.modelDocumentId)
+    reasons.push('missing-model');
+  else if(previous.modelDocumentId!==current.modelDocumentId)reasons.push('different-model-document');
+  if(a&&b){
+    if(a.projectId!==b.projectId)reasons.push('different-model-identity');
+    if(a.projectRevision>b.projectRevision||previous.modelRevision>current.modelRevision)reasons.push('reversed-model-revision');
+    if(a.projectRevision===b.projectRevision&&a.projectSHA256!==b.projectSHA256||
+      previous.modelRevision===current.modelRevision&&previous.modelSHA256!==current.modelSHA256)
+      reasons.push('conflicting-model-revision');
+  }
+  const key=r=>JSON.stringify([r.levelId,r.spaceId]);
+  const before=new Map((a?.rooms??[]).map(r=>[key(r),r])),after=new Map((b?.rooms??[]).map(r=>[key(r),r]));
+  if(before.size!==(a?.rooms?.length??0)||after.size!==(b?.rooms?.length??0))reasons.push('ambiguous-room-identity');
+  if(reasons.length)return {comparable:false,reasons,rooms:[],engineeringApproved:false};
+  const rooms=[...new Set([...before.keys(),...after.keys()])].sort().map(id=>{
+    const x=before.get(id)??null,y=after.get(id)??null;
+    const fields=x&&y?[...new Set([...Object.keys(x),...Object.keys(y)])].sort().filter(k=>
+      !Object.hasOwn(x,k)||!Object.hasOwn(y,k)||!equal(x[k],y[k])):[];
+    return {levelId:(y??x).levelId,spaceId:(y??x).spaceId,
+      change:!x?'receipt-only-after':!y?'receipt-only-before':fields.length?'changed':'unchanged',
+      changedFields:fields,before:x,after:y};
+  });
+  return {comparable:true,reasons,rooms,engineeringApproved:false};
+}
+
 /** A changed export timestamp alone is not a design change. Include request digests for blocked tasks with null results. */
 export function compareDeliveryReviews(previous,current) {
   requireMatch(verified.has(previous) && verified.has(current), '请先核验两份原始阶段交付 ZIP。');
@@ -291,8 +323,10 @@ export function compareDeliveryReviews(previous,current) {
     reviewChanges.push({id,change,previous,current});
   }
   const finishChanges=finishCostChanges(previous,current);
+  const roomEvidence=roomEvidenceComparison(previous,current);
   return {
     ...(finishChanges.length?{finishCostChanges:finishChanges}:{}),
+    ...(roomEvidence?{roomEvidenceComparison:roomEvidence}:{}),
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
     ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:
