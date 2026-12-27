@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-28",
+  "claim": 8125725002,
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "basePRHead": "fa687a7afaedda5136f438b05d60c601c8a9d0fc",
+  "testCommit": "4addb63d4f5d089f07c02c927e22a332a0e678d3",
+  "testBlob": "1fbac6b523a1defffc88c593ef960ccc0d1177c1",
+  "source": {
+    "artifact": 17981376162,
+    "sha256": "af7f371903a251f0b924918832f7f424982ba16cc6989782814f86db9656e8a0",
+    "crc": "outer, inner, source, split vendor archives passed",
+    "reconstructedProductionBlobs": {
+      "fan": "ecf7a25e9841077aa272fe60c24ab3aac424e235",
+      "coil": "1ada8b457b0ed9870d4c286746f96ea873a9ad41"
+    },
+    "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+    "localAppendedTestSHA256": "be8fe0757b76d97dbcbd8f85794a4a84af338197561c811dfdc373d989ce5225",
+    "localAppendedBytes": 6643
+  },
+  "runtime": "Node 22.16.0",
+  "tests": [
+    {
+      "command": "node --test --test-name-pattern='two independently solved alternate fan duties' tests/electrical/fan-connector-power-handoff.test.mjs",
+      "pass": 2,
+      "fail": 0,
+      "seconds": 18.047922394
+    },
+    {
+      "command": "node --check tests/electrical/fan-connector-power-handoff.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "exit": 0,
+      "scope": "local archive manifest only"
+    }
+  ],
+  "method": "Two distinct mechanical systems and source-bound fan, duct, terminal and equipment identities in the same synthetic BIM. Each single-fan loop covers all rooms and is replayed at its own steady duty; A runs first two hours and B runs last two, other fan explicitly draws 5 W standby. Different supplied fan/motor efficiencies. Independent P=Q*deltaP/(eta_fan*eta_motor*eta_drive) and four-hour sum checked; remove one B running hour, retain A standby and independent room power, block coupled hour and full-period total; stale receipt and duplicate fan rejected.",
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "fanAW": 146.93694843032605,
+      "fanBW": 106.7490650989548,
+      "expectedFanKWh": 0.5273720270585617,
+      "actualFanKWh": 0.5273720270585618,
+      "knownDirectKWh": 150.32752280915614,
+      "missingKnownDirectKWh": 150.22077374405717,
+      "missingKnownFanKWh": 0.005,
+      "accountedGapHours": 3,
+      "residual": 0
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "fanAW": 311.9567324313037,
+      "fanBW": 226.63523296291294,
+      "expectedFanKWh": 1.0971839307884335,
+      "actualFanKWh": 1.0971839307884332,
+      "knownDirectKWh": 296.6974854949836,
+      "missingKnownDirectKWh": 296.4708502620207,
+      "missingKnownFanKWh": 0.005,
+      "accountedGapHours": 3,
+      "residual": 0
+    }
+  ],
+  "interface": "Existing accountFanBoundDynamicPartitions/verifyFanBoundDynamicPartitions; same project SHA, distinct fanSources raw/receipt/evidence/powerReport/energyInput/schedule/report, explicit standby W, hourly shared-device kW, ledger kWh. No contract or shared registration change.",
+  "limitations": [
+    "Regression and evidence only; no new production algorithm. Alternative full-room loops, not simultaneous coupled airflow or disjoint service zones; no pump or shared plant, installed geometry, switching transients, annual or real project verification. Two scales of same synthetic fixture.",
+    "Local archive plus two exact reconstructed production blobs; appended test run on historical test file with same fixture, not full latest PR or main checkout. Existing prior test additions retained on remote but not rerun this round. No complete CI, merge, deployment or approval."
+  ]
+}
