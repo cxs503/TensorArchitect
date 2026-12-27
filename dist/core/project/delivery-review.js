@@ -105,6 +105,40 @@ function mixedMaintenanceFindings(task, receipt) {
   };
 }
 
+// The receiver has replayed the full native result, including the finish subtotal.
+// Strip only model pins; keep the declared measurement, pricing and coordination scope.
+async function mixedMaintenanceFinishCost(task, receipt) {
+  const u=task.result.results.upstream, options=structuredClone(task.input.finishOptions);
+  requireMatch(receipt.nativeReplayVerified===true && u.projectId===receipt.projectId &&
+    u.projectRevision===receipt.projectRevision && u.projectSHA256===receipt.projectSHA256,
+    '装修计价与原生复算凭据不符：'+task.id);
+  delete options.expectedProjectSHA256; delete options.expectedRevision;
+  const rooms=options.pairs.flatMap(p=>p.rooms), currencies=new Set(rooms.map(r=>r.currency));
+  const levels=rooms.map(r=>({spaceId:r.spaceId,levelId:task.input.project.bim.authoring.rooms.find(o=>o.id===r.spaceId)?.levelId??null}));
+  for(const room of rooms){delete room.expectedProjectSHA256;delete room.expectedRevision;}
+  requireMatch(currencies.size===1 && typeof rooms[0]?.currency==='string' && rooms[0].currency &&
+    levels.every(r=>r.levelId!==null) && Number.isFinite(u.knownSubtotal) &&
+    (u.coordinatedSelectedFinishTotal===null||Number.isFinite(u.coordinatedSelectedFinishTotal)),
+    '装修计价币种、范围或金额不符：'+task.id);
+  return {modelId:receipt.projectId,modelRevision:receipt.projectRevision,modelSHA256:receipt.projectSHA256,
+    currency:rooms[0].currency,conditionsSHA256:await hashJSON({finishOptions:options,routes:task.input.routes,terminals:task.input.terminals,levels}),
+    knownSubtotal:u.knownSubtotal,coordinatedTotal:u.coordinatedSelectedFinishTotal,
+    wholeProjectBudget:null,engineeringApproved:false};
+}
+function finishCostChanges(previous,current){
+  const old=new Map(previous.tasks.filter(t=>t.finishCost).map(t=>[t.id,t.finishCost]));
+  const next=new Map(current.tasks.filter(t=>t.finishCost).map(t=>[t.id,t.finishCost]));
+  return [...new Set([...old.keys(),...next.keys()])].sort().map(taskId=>{
+    const before=old.get(taskId)??null,after=next.get(taskId)??null;
+    const comparable=!!(before&&after&&previous.modelIncluded&&current.modelIncluded&&previous.modelDocumentId&&
+      previous.modelDocumentId===current.modelDocumentId&&before.modelId===after.modelId&&
+      before.modelRevision<=after.modelRevision&&before.currency===after.currency&&before.conditionsSHA256===after.conditionsSHA256);
+    return {taskId,before,after,comparable,knownSubtotalDelta:comparable?after.knownSubtotal-before.knownSubtotal:null,
+      coordinatedTotalDelta:comparable&&before.coordinatedTotal!==null&&after.coordinatedTotal!==null?after.coordinatedTotal-before.coordinatedTotal:null,
+      wholeProjectBudgetDelta:null,engineeringApproved:false};
+  });
+}
+
 async function summarizeTasks(workspace, report, index, receipt, tools, members) {
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const requests = new Map(workspace.tasks.map(t => [t.id,t]));
@@ -129,7 +163,8 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
       prerequisiteEvidence:file.prerequisiteEvidence,
       ...(file.mixedMaintenanceReceipt ? {mixedMaintenanceReceipt:file.mixedMaintenanceReceipt,
-        mixedMaintenanceFindings:mixedMaintenanceFindings(task,file.mixedMaintenanceReceipt)} : {}),
+        mixedMaintenanceFindings:mixedMaintenanceFindings(task,file.mixedMaintenanceReceipt),
+        finishCost:await mixedMaintenanceFinishCost(task,file.mixedMaintenanceReceipt)} : {}),
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
       dependencyIds:[...new Set([...request.dependsOn, ...request.bindings.filter(b => b.source.kind === 'task').map(b => b.source.id)])].sort(),
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,
@@ -243,7 +278,9 @@ export function compareDeliveryReviews(previous,current) {
     }
     reviewChanges.push({id,change,previous,current});
   }
+  const finishChanges=finishCostChanges(previous,current);
   return {
+    ...(finishChanges.length?{finishCostChanges:finishChanges}:{}),
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
     ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:
