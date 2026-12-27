@@ -44,3 +44,5 @@ for(const c of [{name:'office',levels:2,ring:[[2,2],[8,2],[8,5],[5,5],[5,8],[2,8
   await assert.rejects(measure(hole,{...nextOpts,expectedRevision:hole.revision,expectedProjectSHA256:await hashJSON(hole)}),/inner room boundary/);
   assert.equal(JSON.stringify(p),original);console.log(JSON.stringify({case:c.name,edgeCount:r.measuredEdgeCount,perimeter:c.perimeter,gross:r.grossFaceM2,net:r.netFaceM2,old:r.budget.total,next:next.budget.total,delta:next.budget.total-r.budget.total,missingSubtotal:missing.budget.knownSubtotal}));
 });
+
+import './polygon-room-production.test.mjs';
