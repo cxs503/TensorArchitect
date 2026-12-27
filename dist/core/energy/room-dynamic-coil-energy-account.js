@@ -88,3 +88,24 @@ export async function buildIndependentDynamicPartitionEnergySchedule(raw,receipt
  const r=await verifyIndependentDynamicPartitionEnergy(raw,receipt),a=r.association,fields=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e','sharedElectricitySource','sharedElectricityKWh','knownSharedElectricKWh','knownDirectElectricKWh','completeDirectElectricKWh'];
  return {association:a,summary:r.summary,directElectricity:r.directElectricity,hourlyCSV:csv([['projectSHA256','inputSHA256',...fields],...r.hourly.map(h=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>k==='sharedElectricityKWh'?JSON.stringify(h[k]):k==='sharedElectricitySource'&&typeof h[k]==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(h[k])?"'"+h[k]:h[k])])]),partitionCSV:csv([['projectSHA256','inputSHA256','partitionInputSHA256','roomIds','hourUTC','deviceElectricKWh','knownDeviceElectricKWh'],...r.partitions.flatMap(p=>p.hourly.map(h=>[a.projectSHA256,a.inputSHA256,p.association.inputSHA256,p.roomIds.join(';'),h.hourUTC,h.deviceElectricKWh,h.knownDeviceElectricKWh]))]),engineeringApproved:false};
 }
+
+/** Opt-in reconciliation of declared shared electricity against named current BIM objects. */
+export async function accountObjectBoundDynamicPartitions(raw){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','sharedDevices'],'object-bound partition input');
+ const p=x.partitionInput,r=await accountIndependentDynamicPartitions(p),uses=['fans','pumps','lighting','equipment'];
+ const project=p.partitions[0].coilInput.moistureInput.jointInput.dynamicInput.project;
+ const objects=new Map(project.bim.elements.map(e=>[e.id,e])),dedicated=new Set(),seen=new Set(),hours=new Map(p.accounting.steps.map(s=>[s.start,s]));
+ for(const part of p.partitions){const m=part.coilInput.moistureInput,j=m.jointInput;for(const id of [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)])dedicated.add(id);}
+ if(!Array.isArray(x.sharedDevices))throw new TypeError('shared device inventory required');
+ const sums=new Map([...hours.keys()].map(h=>[h,Object.fromEntries(uses.map(k=>[k,0]))]));
+ for(const d of x.sharedDevices){exact(d,['objectId','use','source','hourly'],'shared device');text(d.source,'shared device source');
+  if(!objects.has(d.objectId)||dedicated.has(d.objectId)||seen.has(d.objectId))throw new RangeError('unknown, dedicated or duplicate shared device');
+  const object=objects.get(d.objectId);if(object.category!=='equipment'||object.phase==='demolished')throw new RangeError('shared device must be active BIM equipment');seen.add(d.objectId);
+  if(!uses.includes(d.use)||!Array.isArray(d.hourly))throw new RangeError('shared device use and hourly input required');const supplied=new Set();
+  for(const h of d.hourly){exact(h,['hourUTC','powerKW'],'shared device hour');if(!hours.has(h.hourUTC)||supplied.has(h.hourUTC)||!known(h.powerKW))throw new RangeError('invalid or duplicate shared device hour');supplied.add(h.hourUTC);sums.get(h.hourUTC)[d.use]+=h.powerKW;}
+  if(supplied.size!==hours.size)throw new RangeError('missing shared device hour');
+ }
+ for(const [hour,s] of hours)for(const k of uses){const v=sums.get(hour)[k];if(!known(v)||!close(v,s.electricLoadsKW[k]))throw new RangeError('shared device electricity does not reconcile');}
+ return {schema:'tensorarchitect.object-bound-dynamic-partition-energy/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},sharedDevices:x.sharedDevices,sharedDeviceCount:seen.size,reconciledSharedHours:hours.size,missingSharedHours:r.directElectricity.missingSharedHours,partition:r,limitations:['Declared active BIM equipment identities and hourly powers reconcile to the supplied shared ledger; device subtype, meter measurement, complete BIM equipment inventory, installed system and shared plant are not verified.'],engineeringApproved:false};
+}
+export async function verifyObjectBoundDynamicPartitions(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountObjectBoundDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered object-bound partition receipt');return r;}

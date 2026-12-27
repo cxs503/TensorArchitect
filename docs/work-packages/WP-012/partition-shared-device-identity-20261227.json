@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-27",
+  "base": "0b76016570462d00bc657d41a248021fd72c4dcf",
+  "mainCI": 52074505105,
+  "artifact": {
+    "id": 17962804204,
+    "sha256": "cbce3eb82cdd51e3827736d02c1d329ea72ac49c745fabddc2d97a2835156f72",
+    "sourceBlobs": [
+      "5a35e39eef3bf42f3b2f2b9f50b5028a8131decf",
+      "a7301687e5f394f4545dcf7971f60a68fbafaab5"
+    ]
+  },
+  "runtime": "Node 22.16.0",
+  "command": "node --test --test-name-pattern='object-bound shared electricity|partition partial direct|44 independent' tests/energy/dynamic-partition-energy.test.mjs",
+  "result": {
+    "pass": 5,
+    "fail": 0,
+    "seconds": 26.332039693
+  },
+  "planning": {
+    "check": "exit 0",
+    "renderCheck": "exit 0",
+    "prScopeNotRun": true
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "devices": 2,
+      "hours": 4,
+      "knownSharedKWh": 12,
+      "completeDirectKWh": 157.80015078209755,
+      "revisedDirectKWh": 159.30015078209757,
+      "missingSharedKnownKWh": 9
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "devices": 2,
+      "hours": 4,
+      "knownSharedKWh": 12,
+      "completeDirectKWh": 303.6003015641951,
+      "revisedDirectKWh": 305.10030156419515,
+      "missingSharedKnownKWh": 9
+    }
+  ],
+  "negativeCases": [
+    "duplicate shared object",
+    "overlap with dedicated latent device",
+    "unknown object",
+    "missing device hour",
+    "category total mismatch",
+    "old receipt after change"
+  ],
+  "method": "Existing analytic thermal/coil reference plus sum of supplied shared hourly kW times 1 hour; compare complete direct electricity; preserve incomplete ledger and independent unaffected hours.",
+  "interface": {
+    "entry": "accountObjectBoundDynamicPartitions",
+    "verify": "verifyObjectBoundDynamicPartitions",
+    "input": "partitionInput existing independent partition contract; sharedDevices[].objectId current BIM ID, use fans/pumps/lighting/equipment, source, hourly[].hourUTC and powerKW (kW)",
+    "output": "object-bound receipt /1 with nested unchanged partition /2, input and project hashes, device count and reconciled hours"
+  },
+  "limitations": [
+    "Two scales of same synthetic use, four hours only.",
+    "Named device IDs and declared powers only; no validation of physical equipment type, actual measurements, full device inventory or independent shared plant physics.",
+    "Missing whole base hour excluded; individual device missing within provided base hour refuses object-bound receipt rather than assuming zero. Existing partition account remains available with its explicit declared boundary.",
+    "Git DNS failed; local source/runtime extracted from SHA-256 verified CI artifact, not full Git checkout. Two storage-related tests not selected. No full CI on candidate yet.",
+    "No actual project, workbench registration, approval, merge or deployment."
+  ]
+}
