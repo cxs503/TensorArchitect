@@ -1,6 +1,8 @@
 /** Candidate straight bars only; use native BIM and IFC without adopting the source. */
 import {buildBimRcCageReference} from './rc-bim-cage-reference.js';
 import {normalizeBuildingProject} from '../building-project.js';
+import {bimBaseObjectRefs} from '../bim-schema.js';
+import {federationObjectRefs} from '../bim-federation-schema.js';
 import {applyBimCommands,bimQuantities} from '../bim-model.js';
 import {exportBIMIFC,importBIMIFC} from '../bim-exchange.js';
 import {checkJSON,plain,rows,id,unique,hashJSON,csv,sha256,utf8,validTime,text} from '../production-data.js';
@@ -16,7 +18,9 @@ export async function buildBimCageNativeStraight(raw){
  if(await hashJSON(source)!==r.projectSHA256||source.revision!==r.sourceRevision)fail('Source BIM mismatch');
  const maps=rows(p.materials,'native cage material mappings',256);unique(maps.map(m=>id(m.memberId)),'native member IDs');
  for(const m of maps){plain(m,['memberId','objectId','materialId','idPrefix','source'],'native material mapping');id(m.objectId);id(m.materialId);if(id(m.idPrefix).length>65)fail('Bar ID prefix too long');text(m.source,'material mapping source');if(!r.coverage.some(v=>v.memberId===m.memberId&&v.objectId===m.objectId))fail('Native mapping host mismatch');}
- const commands=[],bars=[],coverage=[];
+ // Keep the shared schema's global identity namespace, including suppressed derived objects.
+ const reserved=new Set([source.id,source.site.id,...['buildings','levels','spaces','walls','openings','program'].flatMap(k=>source[k].map(v=>v.id)),...bimBaseObjectRefs(source,{includeSuppressed:true}).map(v=>v.id),...['materials','types','systems','elements','issues'].flatMap(k=>source.bim[k].map(v=>v.id)),...['grids','nodes','walls','openings','rooms','slabs','constraints'].flatMap(k=>(source.bim.authoring?.[k]??[]).map(v=>v.id)),...federationObjectRefs(source).map(v=>v.id)]);
+ const commands=[],bars=[],coverage=[],groups=[];
  for(const v of r.coverage){
   const m=maps.find(m=>m.memberId===v.memberId),row={memberId:v.memberId,objectId:v.objectId,levelId:v.levelId,status:v.status,exportedStraightCount:null,unexportedRingCount:null,nominalStraightMassKg:null,nominalUnexportedRingMassKg:null};coverage.push(row);
   if(v.status!=='nominal-cage-reference')continue;
@@ -50,6 +54,13 @@ export async function buildBimCageNativeStraight(raw){
    candidates.push({command:{op:'add',collection:'elements',value:{id:barId,name:barId,category:'rebar',levelId:host.levelId,typeId:null,materialId:mat.id,systemId:null,phase:'new',locked:false,description:'Unapproved straight candidate only; rings, anchorage and code design excluded.',classification:null,properties,geometry:{kind:'segment',start,end,section:'circle',diameter,wallThickness:0}}},bar:{id:barId,memberId:v.memberId,objectId:v.objectId,candidateBarId:bar.id,lengthM:L,diameterM:diameter,volumeM3,massKg,bindingSHA256:v.bindingSHA256}});
   }
   if(!valid){row.status='blocked-host-containment';continue;}
+  groups.push({row,candidates});
+ }
+ // All colliding candidate groups are refused; iteration order never grants an ID to a winner.
+ const counts=new Map();for(const {candidates} of groups)for(const {bar} of candidates)counts.set(bar.id,(counts.get(bar.id)??0)+1);
+ for(const {row,candidates} of groups){
+  const conflicts=candidates.map(c=>c.bar.id).filter(id=>reserved.has(id)||counts.get(id)>1);
+  if(conflicts.length){row.status='blocked-native-id-conflict';row.conflictingBarIds=conflicts.sort();continue;}
   commands.push(...candidates.map(c=>c.command));bars.push(...candidates.map(c=>c.bar));Object.assign(row,{status:'straight-candidates-only',exportedStraightCount:candidates.length,nominalStraightMassKg:candidates.reduce((s,c)=>s+c.bar.massKg,0)});
  }
  const report={format:'tensorarchitect-bim-cage-native-straight',schemaVersion:1,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,cageManifestSHA256:fresh.manifestSHA256,coverage,bars,generatedProjectSHA256:null,quantityRelease:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only native straight bars in a derived candidate model. All rings remain unexported, uncomputed members unknown. No anchorage, full member design or arbitrary third-party IFC edit import.']};
