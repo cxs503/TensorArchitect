@@ -17,6 +17,10 @@ export async function measureAuthoredIndependentRoomPairs(input,options){
 export async function measureAuthoredMultilevelFinishPartial(input,options){
  return measurePairs(input,options,false,true);
 }
+// Diagnostic opt-in for explicitly disjoint wall-host claims, including same-level pairs.
+export async function measureAuthoredIndependentRoomPairsPartial(input,options){
+ return measurePairs(input,options,true,true);
+}
 async function measurePairs(input,options,allowIndependentPairs,allowPartial=false){
  checkJSON(input);checkJSON(options);input=structuredClone(input);options=structuredClone(options);
  require(Object.keys(options).sort().join(' ')==='expectedProjectSHA256 expectedRevision pairs','unexpected multilevel options');
@@ -47,6 +51,7 @@ async function measurePairs(input,options,allowIndependentPairs,allowPartial=fal
    for(const s of room.selections){
     const claims=hosts.get(s.wallId)??[];
     if(claims.some(c=>c.pairId!==pair.openingId)){
+     require(!allowPartial,'diagnostic cross-pair wall host requires strict reconciliation: '+s.wallId);
      const w=p.bim.authoring.walls.find(w=>w.id===s.wallId);
      require(claims.length===1&&w?.kind==='internal'&&w.levelId===selected[0].levelId&&['left','right'].includes(s.side)&&['left','right'].includes(claims[0].side)&&claims[0].side!==s.side,'cross-pair wall host requires reconciliation: '+s.wallId);
      const openingIds=p.bim.authoring.openings.filter(o=>o.wallId===w.id).map(o=>o.id);
@@ -87,5 +92,5 @@ async function measurePairs(input,options,allowIndependentPairs,allowPartial=fal
  }
  const lines=results.flatMap(r=>r.lines.map(l=>({...l,levelId:r.levelId}))),knownSubtotal=results.reduce((n,r)=>n+r.knownSubtotal,0);
  require(Number.isFinite(knownSubtotal),'nonfinite total');
- return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,...(crossPairOpeningCoverage.length?{crossPairOpeningCoverage}:{}),selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:blockedPairs.length===0&&results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,...(allowPartial?{blockedPairs,measuredLevels:results.map(r=>r.levelId),measurementComplete:blockedPairs.length===0}:{}),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:allowPartial?'Diagnostic independent floor pairs; blocked pairs omitted entirely; no whole-building coverage or approval.':crossHosts.size?'Explicit room pairs with full opposite faces of internal cross-pair hosts with explicit complete opening allocation; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
+ return {projectId:p.id,projectRevision:p.revision,projectSHA256:sha,optionsSHA256:await hashJSON(options),currency,...(crossPairOpeningCoverage.length?{crossPairOpeningCoverage}:{}),selectedLevels:[...levels],selectedRooms:[...rooms],results,lines,knownSubtotal,selectedScopeTotal:blockedPairs.length===0&&results.every(r=>r.coordinatedSelectedScopeTotal!==null)?knownSubtotal:null,...(allowPartial?{blockedPairs,measuredLevels:[...new Set(results.map(r=>r.levelId))],measurementComplete:blockedPairs.length===0}:{}),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:allowPartial?(allowIndependentPairs?'Diagnostic explicitly disjoint pair wall-host claims; blocked pairs omitted entirely; no whole-building coverage or approval.':'Diagnostic independent floor pairs; blocked pairs omitted entirely; no whole-building coverage or approval.'):crossHosts.size?'Explicit room pairs with full opposite faces of internal cross-pair hosts with explicit complete opening allocation; other cross-pair hosts require reconciliation; no whole-building coverage inference or installed finishes.':allowIndependentPairs&&results.length>levels.size?'Explicit independent room pairs; cross-pair wall hosts require reconciliation; no whole-building coverage inference or installed finishes.':'One explicit selected room pair per level only; no whole-building coverage inference or installed finishes.'};
 }
