@@ -363,8 +363,19 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.equal(stage.roomCoordination.sourceIntakeVerified,false);
       assert.equal(stage.roomCoordination.liveWorkspaceVerified,false);
       assert.deepEqual(stage.roomCoordination.rooms,windowAfter.d.roomCoordination.rooms);
+      assert.deepEqual(windowAfter.received.roomCoordination,stage.roomCoordination);
+      assert.equal(Object.isFrozen(windowAfter.received.roomCoordination.rooms[0]),true);
+      assert.equal(windowAfter.received.roomCoordination.engineeringApproved,false);
+      assert.equal(compareDeliveryReviews(windowBefore.received,windowAfter.received).roomCoordinationChange,'changed');
+      assert.equal(compareDeliveryReviews(windowAfter.received,windowAfter.received).roomCoordinationChange,'unchanged');
+      assert.equal(priorReview.roomCoordination,undefined);
+      assert.equal(compareDeliveryReviews(priorReview,windowAfter.received).roomCoordinationChange,'receipt-only-after');
       const partialReceipt=await receiveStageDelivery(partialThermal.bytes);
       assert.equal(partialReceipt.roomCoordination.rooms.find(r=>r.spaceId==='R0').sensibleW,null);
+      const partialRoomReview=await reviewProductionDelivery(partialThermal.bytes);
+      assert.deepEqual(partialRoomReview.roomCoordination,partialReceipt.roomCoordination);
+      assert.equal(partialRoomReview.roomCoordination.rooms.find(r=>r.spaceId==='R0').sensibleW,null);
+      assert.equal(compareDeliveryReviews(windowAfter.received,partialRoomReview).roomCoordinationChange,'changed');
       const {createDesignArchive}=await import('../dist/core/bim-exchange.js');
       const rehashSupplement=(path,content)=>{
         const m=new Map(windowAfter.members),read=name=>JSON.parse(decode.decode(m.get(name)));

@@ -222,6 +222,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     archiveSHA256:receipt.archiveSHA256, verification:receipt.verification, createdAt:report.createdAt,
     fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
     wholeBuilding:receipt.wholeBuilding, drawingRegister:receipt.drawingRegister,
+    ...(receipt.roomCoordination?{roomCoordination:receipt.roomCoordination}:{}),
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
     staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
     changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
@@ -297,6 +298,9 @@ export function compareDeliveryReviews(previous,current) {
     ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:
       !previous.wholeBuilding ? 'added' : !current.wholeBuilding ? 'removed' :
       previous.wholeBuilding.reportSHA256===current.wholeBuilding.reportSHA256 ? 'unchanged' : 'changed'} : {}),
+    ...(previous.roomCoordination || current.roomCoordination ? {roomCoordinationChange:
+      !previous.roomCoordination ? 'receipt-only-after' : !current.roomCoordination ? 'receipt-only-before' :
+      equal(previous.roomCoordination,current.roomCoordination) ? 'unchanged' : 'changed'} : {}),
     added, removed, changed, unchanged, dependencyImpacts, reviewChanges,
   };
 }
