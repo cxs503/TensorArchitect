@@ -633,4 +633,28 @@ for(const [name,w,d] of [['office',9,6],['warehouse',14,8]])test(name+' room ven
  console.log(JSON.stringify({name,area:r.areaM2,sensibleW:r.sensibleW,minimumOutdoorM3S:r.minimumOutdoorM3S,moistureKgS:r.moistureKgS,independentUnchanged:true,negativeCases:edits.length*8}));
 });
 
+for(const [name,w,d] of [['office',9,6],['warehouse',14,8]])test(name+' explicit confirmed room condition change',async()=>{
+ const input=await openingFixture(w,d,'SYNTH-CHANGE-'+name),project=input.project;
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction}=await import('../dist/core/design-production.js');
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),report=await runDesignProduction(normalized,{createdAt:'2026-12-28T00:00:00Z'}),state={canExport:true,workspace:normalized,report};
+ const request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};delete request.mechanical.project;
+ const original=await hashJSON(request),spaceId=input.rooms[0].spaceId,baseline=await previewRoomCoordination(request,state);
+ assert.equal(roomConditionTargets(request).length,0);
+ const target=roomConditionTargets(request,{includeConfirmed:true}).find(t=>t.spaceId===spaceId&&t.group==='use'&&t.field==='occupants');
+ assert.equal(target.expectedValue,6);assert.equal(target.replaceExisting,true);
+ const edit={...target,value:9,source:'Synthetic revised occupancy evidence',confirmed:true};
+ for(const bad of [{replaceExisting:false},{expectedValue:5},{value:6},{confirmed:false},{source:''},{value:9.5},{objectId:'foreign'}])assert.throws(()=>fillRoomCondition(request,{...edit,...bad}));
+ const changed=fillRoomCondition(request,edit);assert.throws(()=>fillRoomCondition(changed,edit));
+ assert.equal(await hashJSON(request),original);assert.match(changed.mechanical.rooms[0].use.source,/6 → 9/);
+ const saved=await serializeRoomCoordinationRequest(changed,state),reopened=await readRoomCoordinationExportRequest(new File([saved.text],'conditions.json'),state),actual=await previewRoomCoordination(reopened,state);
+ assert.equal(actual.binding.rooms[0].sensibleW-baseline.binding.rooms[0].sensibleW,225);
+ assert.deepEqual(actual.binding.rooms[1],baseline.binding.rooms[1]);assert.notEqual(actual.binding.requestSHA256,baseline.binding.requestSHA256);
+ const independent=await openingDelivery({...reopened.mechanical,project});await verifyOpening({...reopened.mechanical,project},independent);
+ assert.equal(actual.binding.rooms[0].sensibleW,independent.rooms[0].sensibleW);assert.equal(actual.engineeringApproved,false);
+ await assert.rejects(previewRoomCoordination({...reopened,expectedWorkspaceSHA256:'0'.repeat(64)},state));
+ console.log(JSON.stringify({name,beforeW:baseline.binding.rooms[0].sensibleW,afterW:actual.binding.rooms[0].sensibleW,deltaW:225,independentUnchanged:true,negativeCases:9}));
+});
+
 }
