@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-27",
+  "base": "a9bad0a9422b79b47bd0ba1f5f366463da31d9f9",
+  "archive": {
+    "commit": "89a4cd99503b05506496ad501a3757c0dad46f0c",
+    "run": 52104071344,
+    "artifact": 17973694117,
+    "sha256": "c699f3b2b47ebed42bf409e573b898566b9d4af6979ff8f07a8649817b66a733",
+    "outerCRC": "pass",
+    "assetCRC": "pass",
+    "baseBlobs": [
+      "ef18421c845590419ead8d0a7b7c3d8603b2c992",
+      "e273f1f4c23dff7618c593a6e45212d2d3a9e7e6",
+      "9f58110c329e92dc841145477236346d941cce95",
+      "d5ad3e837b3fd9ff3b0faaeccd75e966bbd0ac4a"
+    ]
+  },
+  "runtime": "Node 22.16.0",
+  "tests": [
+    {
+      "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+      "pass": 6,
+      "fail": 0,
+      "seconds": 26.939480281
+    },
+    {
+      "command": "node --test --test-name-pattern='object-bound shared electricity|partition partial direct|44 independent' tests/energy/dynamic-partition-energy.test.mjs",
+      "pass": 5,
+      "fail": 0,
+      "seconds": 24.499180178
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "fanKWh": 0.30387389686065214,
+      "knownSharedKWh": 4.303873896860652,
+      "missingKnownSharedKWh": 4.298873896860652,
+      "accountedGapHours": 3,
+      "revisedSharedKWh": 4.377342371075815,
+      "electricityResidualKWh": -2.842170943040401e-14
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "fanKWh": 0.6339134648626074,
+      "knownSharedKWh": 4.633913464862607,
+      "missingKnownSharedKWh": 4.628913464862608,
+      "accountedGapHours": 3,
+      "revisedSharedKWh": 4.789891831078259,
+      "electricityResidualKWh": 0
+    }
+  ],
+  "method": "Actual fan pressure/flow power replay, explicit standby, W/1000 times interval, lighting source kept on missing fan hour, actual existing object-bound partition thermal solve and electricity balance, duplicate and stale receipt refusal, motor efficiency 0.8 factor and unaffected hour comparison.",
+  "interface": {
+    "build": "accountFanBoundDynamicPartitions",
+    "verify": "verifyFanBoundDynamicPartitions",
+    "input": "partitionInput existing object-bound model and UTC-hour accounting with zero fan slot; fanSources explicit raw/receipt/evidence/powerReport/energyInput/schedule/report; sharedDevices nonfan objectId/use/source/hourly[{hourUTC,powerKW}]",
+    "output": "joinedInput, partition, fanReports, hourly knownSharedByUseKWh and missingDeviceIds, knownSharedKWh; no complete totals with missing hours."
+  },
+  "limitations": [
+    "One real fan plus declared lighting in each positive regression; multiple distinct fans and physical simultaneous operation not tested, pump power not derived. Four-hour same-type different scales, not annual, no installed system or project acceptance.",
+    "No common-hour branch returns null partition; thermal replay not available in that branch. Nonfan inputs require all supplied base hours; inventory completeness not inferred.",
+    "Source archive not full latest checkout; relevant four baseline blobs matched, planning checks local archive only. Two storage tests not selected. Full exact PR CI and workbench registration required."
+  ]
+}
