@@ -407,6 +407,38 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  assert.equal(direct.count,7);assert.equal(other.count,8*floors-7);
  assert.ok(direct.changed>0&&other.changed>0);assert.ok(other.maxForceDeltaN>1e-6&&other.maxMomentDeltaNm>1e-6);
  console.log('global opening revision actions',JSON.stringify({floors,span,direct,other}));
+ // Reuse the existing BIM-combination and RC reference interfaces on the entire frame.
+ // The separate trial uses a compatible, explicitly declared gross rectangular section.
+ const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
+ const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ // Independent midpoint integration of concrete minus displaced concrete plus steel.
+ function independentSection(strain){
+  const r=[0,0,0],c=t=>t<=0?0:t>=section.concrete.peakStrain?section.concrete.strengthMPa:section.concrete.strengthMPa*(2*t/section.concrete.peakStrain-(t/section.concrete.peakStrain)**2),st=t=>Math.max(-section.steel.yieldMPa,Math.min(section.steel.yieldMPa,section.steel.modulusMPa*t));
+  const add=(cx,cy,b,h,stress,n)=>{const dx=b/n,dy=h/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=cx-b/2+(i+.5)*dx,y=cy-h/2+(j+.5)*dy,f=stress(strain.center+strain.gradientXPerMm*x+strain.gradientYPerMm*y)*dx*dy;r[0]+=f;r[1]+=f*y;r[2]+=f*x;}};
+  add(0,0,section.widthMm,section.depthMm,c,192);for(const p of section.patches)add(p.xMm,p.yMm,p.widthMm,p.depthMm,t=>st(t)-c(t),32);return [r[0]/1000,r[1]/1e6,r[2]/1e6];
+ }
+ async function replayOpening(v){
+  const g=structuredClone(v);Object.assign(g.frame.sections[0],{A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12});
+  const combinationInput={expectedProjectSHA256:g.expectedProjectSHA256,cases:[{id:'G',source:src,input:g}],combinations:[{id:'G-reference',source:src,factors:[{caseId:'G',factor:1}]}]};
+  const c=await runPreparedBimBuildingCombinations(combinationInput);assert.equal(c.report.status,'candidate-combinations-solved',JSON.stringify(c.report.gaps));
+  near(c.report.independentWrenchAudits[0].reactionForceN[0],-4000);near(c.report.independentWrenchAudits[0].reactionForceN[2],4000+floors*span*span*1000);
+  const request={project:g.project,combinationReport:c.report,expectedReportSHA256:c.reportSHA256,members:g.frame.memberAssignments.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}))};
+  const out=await buildBimCombinationRcReference(request),r=out.report;
+  assert.equal(r.replay.members.length,8*floors);assert.equal(r.replay.unproven.length,0);assert.equal(r.quantityRelease,false);assert.equal(r.engineeringApproved,false);
+  assert.ok(r.coverage.every(v=>v.status==='discrete-equilibrium-witnesses'&&v.actionCount===2));
+  const actions=c.report.combinations.results[0].result.frameMembers;let maxIndependent=0;
+  for(const m of r.replay.members){const f=actions.find(a=>a.id===m.memberId).localEndForces;for(const [i,a] of m.actions.entries()){const e=f.slice(6*i,6*i+6),sign=i?-1:1;assert.deepEqual(a.frameActionsSI,{N:-sign*e[0],Vy:sign*e[1],Vz:sign*e[2],T:-sign*e[3],My:-sign*e[4],Mz:-sign*e[5]});assert.ok(a.sectionalCheck.maxScaledResidual<=1e-8);const v=independentSection(a.sectionalCheck.witness.strain),d=[a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm];maxIndependent=Math.max(maxIndependent,...v.map((x,j)=>Math.abs(x-d[j])/Math.max(1,Math.abs(d[j]))));}}
+  assert.ok(maxIndependent<.002);return {request,out,maxIndependent};
+ }
+ const oldRc=await replayOpening(input),newRc=await replayOpening(edited);
+ await assert.rejects(()=>buildBimCombinationRcReference({...oldRc.request,project:edited.project}),/Stale/);
+ const oldById=new Map(oldRc.out.report.replay.members.map(m=>[m.memberId,m]));
+ const changedRc=newRc.out.report.replay.members.filter(m=>!incident.has(m.memberId)&&m.actions.some((a,i)=>['axialKN','momentXKNm','momentYKNm'].some(k=>Math.abs(a.demand[k]-oldById.get(m.memberId).actions[i].demand[k])>1e-9)));
+ assert.ok(changedRc.length>0);assert.notEqual(oldRc.out.reportSHA256,newRc.out.reportSHA256);
+ const partial=await buildBimCombinationRcReference({...newRc.request,members:newRc.request.members.slice(1)});
+ assert.equal(partial.report.coverage.filter(v=>v.status==='missing-explicit-section-mapping').length,1);assert.deepEqual(partial.report.replay.members,newRc.out.report.replay.members.slice(1));
+ console.log('opening whole-frame RC reference',JSON.stringify({floors,span,members:newRc.out.report.replay.members.length,stations:2*newRc.out.report.replay.members.length,changedNonincident:changedRc.length,maxIndependent:Math.max(oldRc.maxIndependent,newRc.maxIndependent),missing:1,oldReference:oldRc.out.reportSHA256,newReference:newRc.out.reportSHA256}));
  for(const v of [off,missing,extra]){const q=await runBimBuildingCalculationReport(v);assert.equal(q.report.status,'blocked');assert.equal(q.report.openingFrameActions,undefined);assert.equal(q.files['opening-frame-actions.csv'],undefined);}
  assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,direct,other,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
 });
