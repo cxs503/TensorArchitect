@@ -36,7 +36,17 @@ async function projectView(input,options){
       // by half the thickness. Use a full thickness margin conservatively.
       // Touching or uncertain bounds and explicit boundary hosts still block.
       const margin=dim.thickness+EPS;
-      const separate=[0,1].some(i=>Math.max(s[i],t[i])+margin<lo[i]||Math.min(s[i],t[i])-margin>hi[i]);
+      // Clip the centerline against the closed expanded rectangle. A wall
+      // with overlapping coordinate bounds can still miss a room corner.
+      // Retain the full-thickness margin and refuse all touching segments.
+      let enter=0,exit=1,separate=false;
+      for(let i=0;i<2;i++){
+        const low=lo[i]-margin,high=hi[i]+margin,d=t[i]-s[i];
+        if(d===0){if(s[i]<low||s[i]>high){separate=true;break;}continue;}
+        const a=(low-s[i])/d,b=(high-s[i])/d;
+        enter=Math.max(enter,Math.min(a,b));exit=Math.min(exit,Math.max(a,b));
+        if(enter>exit+EPS){separate=true;break;}
+      }
       require(separate&&!r.boundary?.some(e=>e.wallId===w.id),'nonorthogonal wall on selected level: '+w.id);
       excludedSeparatedObliqueWallIds.push(w.id);return [];
     }
