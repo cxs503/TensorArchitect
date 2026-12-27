@@ -38,7 +38,13 @@ export async function prepareBimFrameModel(raw){
  }
  const conditions=rows(raw.nodeConditions,'explicit node conditions',80);
  unique(conditions.map(v=>id(v.id)),'node condition IDs');
- if(conditions.length!==positions.size||conditions.some(v=>!positions.has(v.id)))fail('Exact explicit node condition coverage required');
+ const conditionIds=new Set(conditions.map(v=>v.id));
+ const missing=[...positions.keys()].filter(k=>!conditionIds.has(k)),unexpected=conditions.filter(v=>!positions.has(v.id)).map(v=>v.id);
+ if(missing.length||unexpected.length){
+  const error=new RangeError('Exact explicit node condition coverage required');
+  error.nodeConditionGaps=[...missing.flatMap(nodeId=>bindings.filter(b=>b.from===nodeId||b.to===nodeId).map(b=>({objectId:b.objectId,message:'Missing explicit node condition '+nodeId}))),...unexpected.map(nodeId=>({objectId:null,message:'Unexpected explicit node condition '+nodeId}))];
+  throw error;
+ }
  const conditionSources=[],nodes=conditions.map(v=>{
   plain(v,['id','restraints','prescribed','supportSource'],'node condition');
   const {supportSource,...condition}=v;conditionSources.push({nodeId:v.id,source:text(supportSource,'node restraint source',4000)});
