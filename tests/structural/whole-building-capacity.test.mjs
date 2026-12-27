@@ -410,7 +410,7 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  // Reuse the existing BIM-combination and RC reference interfaces on the entire frame.
  // The separate trial uses a compatible, explicitly declared gross rectangular section.
  const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
- const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
+ const {buildBimCombinationRcReference,verifyBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
  const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
  // Independent midpoint integration of concrete minus displaced concrete plus steel.
  function independentSection(strain){
@@ -438,6 +438,16 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  assert.ok(changedRc.length>0);assert.notEqual(oldRc.out.reportSHA256,newRc.out.reportSHA256);
  const partial=await buildBimCombinationRcReference({...newRc.request,members:newRc.request.members.slice(1)});
  assert.equal(partial.report.coverage.filter(v=>v.status==='missing-explicit-section-mapping').length,1);assert.deepEqual(partial.report.replay.members,newRc.out.report.replay.members.slice(1));
+ const saved=JSON.parse(JSON.stringify(newRc.out));
+ const receipt=await verifyBimCombinationRcReference(newRc.request,saved,newRc.out.reportSHA256);
+ assert.equal(receipt.projectSHA256,newRc.out.report.projectSHA256);assert.equal(receipt.sourceRevision,edited.project.revision);assert.equal(receipt.fileCount,3);assert.equal(receipt.quantityRelease,false);assert.equal(receipt.engineeringApproved,false);
+ await assert.rejects(()=>verifyBimCombinationRcReference(newRc.request,oldRc.out,oldRc.out.reportSHA256),/Stale/);
+ const mixed=structuredClone(saved);mixed.files['rc-end-actions.csv']=oldRc.out.files['rc-end-actions.csv'];await assert.rejects(()=>verifyBimCombinationRcReference(newRc.request,mixed,saved.reportSHA256),/file mismatch/);
+ const omitted=structuredClone(saved);delete omitted.files['rc-member-coverage.csv'];await assert.rejects(()=>verifyBimCombinationRcReference(newRc.request,omitted,saved.reportSHA256),/file mismatch/);
+ const tampered=structuredClone(saved);tampered.report.quantityRelease=true;tampered.reportSHA256=await hashJSON(tampered.report);await assert.rejects(()=>verifyBimCombinationRcReference(newRc.request,tampered,tampered.reportSHA256),/Stale/);
+ const partialReceipt=await verifyBimCombinationRcReference({...newRc.request,members:newRc.request.members.slice(1)},partial,partial.reportSHA256);assert.equal(partialReceipt.status,'partial-reference');assert.equal(partialReceipt.quantityRelease,false);
+ assert.deepEqual(saved,newRc.out);
+ console.log('RC reference saved package acceptance',JSON.stringify({floors,span,receipt,partialReceipt,rejected:4}));
  console.log('opening whole-frame RC reference',JSON.stringify({floors,span,members:newRc.out.report.replay.members.length,stations:2*newRc.out.report.replay.members.length,changedNonincident:changedRc.length,maxIndependent:Math.max(oldRc.maxIndependent,newRc.maxIndependent),missing:1,oldReference:oldRc.out.reportSHA256,newReference:newRc.out.reportSHA256}));
  for(const v of [off,missing,extra]){const q=await runBimBuildingCalculationReport(v);assert.equal(q.report.status,'blocked');assert.equal(q.report.openingFrameActions,undefined);assert.equal(q.files['opening-frame-actions.csv'],undefined);}
  assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,direct,other,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
