@@ -20,7 +20,7 @@ export async function buildBimCageNativeStraight(raw){
  for(const m of maps){plain(m,['memberId','objectId','materialId','idPrefix','source'],'native material mapping');id(m.objectId);id(m.materialId);if(id(m.idPrefix).length>65)fail('Bar ID prefix too long');text(m.source,'material mapping source');if(!r.coverage.some(v=>v.memberId===m.memberId&&v.objectId===m.objectId))fail('Native mapping host mismatch');}
  // Keep the shared schema's global identity namespace, including suppressed derived objects.
  const reserved=new Set([source.id,source.site.id,...['buildings','levels','spaces','walls','openings','program'].flatMap(k=>source[k].map(v=>v.id)),...bimBaseObjectRefs(source,{includeSuppressed:true}).map(v=>v.id),...['materials','types','systems','elements','issues'].flatMap(k=>source.bim[k].map(v=>v.id)),...['grids','nodes','walls','openings','rooms','slabs','constraints'].flatMap(k=>(source.bim.authoring?.[k]??[]).map(v=>v.id)),...federationObjectRefs(source).map(v=>v.id)]);
- const commands=[],bars=[],coverage=[],groups=[];
+ const commands=[],bars=[],coverage=[],groups=[],reconciliationRows=[];
  for(const v of r.coverage){
   const m=maps.find(m=>m.memberId===v.memberId),row={memberId:v.memberId,objectId:v.objectId,levelId:v.levelId,status:v.status,exportedStraightCount:null,unexportedRingCount:null,nominalStraightMassKg:null,nominalUnexportedRingMassKg:null};coverage.push(row);
   if(v.status!=='nominal-cage-reference')continue;
@@ -41,6 +41,12 @@ export async function buildBimCageNativeStraight(raw){
    const counts=new Map();for(const edge of edges)for(const id of edge.existingBarIds)counts.set(id,(counts.get(id)??0)+1);
    const matches=edges.filter(e=>e.existingBarIds.length===1&&counts.get(e.existingBarIds[0])===1),matched=new Set(matches.map(e=>e.existingBarIds[0]));
    row.existingReconciliation={scope:'straight-geometry-material-only',materialDensityCompatible,matches,unmatchedCandidateBarIds:edges.filter(e=>!e.existingBarIds.length).map(e=>e.candidateBarId),ambiguous:edges.filter(e=>e.existingBarIds.length>0&&!matches.includes(e)),unmatchedExistingBarIds:existingBarIds.filter(id=>!counts.has(id)),unresolvedExistingBarIds:existingBarIds.filter(id=>!matched.has(id)),quantityRelease:false};
+   // Review rows are actionable references, never edit commands or released quantities.
+   for(const [i,edge] of edges.entries()){
+    const bar=long.solids[i],status=matches.includes(edge)?'unique-match':edge.existingBarIds.length?'ambiguous-match':'unmatched-candidate';
+    reconciliationRows.push([v.memberId,v.objectId,v.levelId,v.bindingSHA256,status,bar.id,JSON.stringify(edge.existingBarIds),bar.lengthMm,bar.diameterMm,bar.massKg,materialDensityCompatible,false]);
+   }
+   for(const existingId of row.existingReconciliation.unresolvedExistingBarIds)reconciliationRows.push([v.memberId,v.objectId,v.levelId,v.bindingSHA256,counts.has(existingId)?'ambiguous-existing':'unmatched-existing','',JSON.stringify([existingId]),null,null,null,materialDensityCompatible,false]);
    continue;
   }
   let start,end,width,height,x,y;
@@ -88,6 +94,7 @@ export async function buildBimCageNativeStraight(raw){
   report.generatedProjectSHA256=await hashJSON(generated);files['candidate-model.json']=JSON.stringify(generated)+'\n';files['candidate-model.ifc']=ifc;
  }
  files['native-straight-report.json']=JSON.stringify(report,null,2)+'\n';files['native-straight-coverage.csv']=csv([['memberId','objectId','levelId','status','exportedStraightCount','unexportedRingCount','nominalStraightMassKg','nominalUnexportedRingMassKg'],...coverage.map(v=>[v.memberId,v.objectId,v.levelId,v.status,v.exportedStraightCount,v.unexportedRingCount,v.nominalStraightMassKg,v.nominalUnexportedRingMassKg])]);
+ if(reconciliationRows.length)files['native-straight-reconciliation.csv']=csv([['memberId','objectId','levelId','bindingSHA256','reviewStatus','candidateBarId','existingBarIdsJSON','candidateLengthMm','candidateDiameterMm','candidateNominalMassKg','materialDensityCompatible','quantityRelease'],...reconciliationRows]);
  const manifest={reportSHA256:await hashJSON(report),files:await Promise.all(Object.entries(files).map(async([name,content])=>({name,sha256:await sha256(content),bytes:utf8.encode(content).length}))),quantityRelease:false};
  return {report,manifest,manifestSHA256:await hashJSON(manifest),files};
 }
