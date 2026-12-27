@@ -289,6 +289,58 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       const reversedModel=compareDeliveryReviews(currentReview,conflictReview).finishCostChanges[0];
       assert.deepEqual(reversedModel.reasons,['reversed-model-revision']);assert.equal(reversedModel.knownSubtotalDelta,null);
 
+      // One exterior opening, same native production task and review contract.
+      const {applyAuthoringCommands}=await import('../dist/core/bim-authoring-commands.js');
+      const {importBIMIFC}=await import('../dist/core/bim-exchange.js');
+      const {mixedMaintenanceRefs}=await import('../dist/core/project-tasks/mixed-maintenance-production.js');
+      const windowWorkspace=originalWorkspace(),windowBase=originalBaseline();
+      const opening={...windowWorkspace.project.bim.authoring.openings.find(o=>o.id==='DOOR'),id:'WIN',name:'Exterior window',wallId:'WN0',kind:'window',offset:1,width:name==='office'?1:1.4,height:name==='office'?1.2:1.5,sill:.8};
+      const delta=name==='office'?.3:.4,source='explicit synthetic window reveal';
+      windowWorkspace.project=applyAuthoringCommands(windowWorkspace.project,[{op:'add',collection:'openings',value:opening}],{expectedRevision:windowWorkspace.project.revision});
+      const windowTask=windowWorkspace.tasks.find(t=>t.id==='maint');
+      const hosts=windowTask.input.finishOptions.pairs.flatMap(p=>p.rooms).flatMap(r=>r.selections).filter(s=>s.wallId===opening.wallId);
+      assert.equal(hosts.length,1);
+      hosts[0].revealDetails=[{openingId:opening.id,depthM:{start:.1,end:.1,head:.1,sill:.1},source}];
+      const bindWindow=async()=>{
+        const model=windowWorkspace.project,digest=await hashJSON(model);
+        windowTask.projectKey=buildingProjectKey(model);
+        const pins=windowTask.input.finishOptions;pins.expectedProjectSHA256=digest;pins.expectedRevision=model.revision;
+        for(const pair of pins.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=digest;room.expectedRevision=model.revision;}
+        Object.assign(windowTask,mixedMaintenanceRefs(windowTask.input));
+        windowBase.model.revision++;windowBase.model.modelRevision=model.revision;
+        windowBase.model.sha256=sha(JSON.stringify(model));windowBase.model.projectKey=buildingProjectKey(model);
+        windowBase.production.revision++;windowBase.production.workspaceSHA256=await hashJSON(normalizeDesignProduction(windowWorkspace));
+        windowBase.production.sha256=await hashJSON({test:'window-stage',workspace:windowWorkspace});
+      };
+      const issueWindow=async()=>{
+        const d=await createProductionDelivery(windowWorkspace,{createdAt:'2026-12-27T00:03:00Z',projectBaseline:windowBase});
+        const received=await reviewProductionDelivery(d.bytes),members=await readStageDeliveryMembers(d.bytes);
+        assert.equal(received.readyForConstruction,false);
+        const native=importBIMIFC(decode.decode(members.get(modelPrefix+'model.ifc')));
+        assert.equal(native.validation.status,'passed');assert.equal(await hashJSON(native.project),await hashJSON(windowWorkspace.project));
+        return {d,received,members,quantities:JSON.parse(decode.decode(members.get(modelPrefix+'quantities.json')))};
+      };
+      await bindWindow();const windowBefore=await issueWindow(),oldWindowSHA=sha(windowBefore.d.bytes),oldProjectSHA=await hashJSON(windowWorkspace.project);
+      const previousModel=windowWorkspace.project,oldRevision=previousModel.revision;
+      windowWorkspace.project=applyAuthoringCommands(previousModel,[{op:'update',collection:'openings',id:opening.id,changes:{width:opening.width+delta}}],{expectedRevision:oldRevision});
+      assert.equal(await hashJSON(previousModel),oldProjectSHA);
+      await assert.rejects(createProductionDelivery(windowWorkspace,{createdAt:'2026-12-27T00:03:00Z',projectBaseline:windowBase}));
+      await bindWindow();const windowAfter=await issueWindow();
+      const windowCost=compareDeliveryReviews(windowBefore.received,windowAfter.received).finishCostChanges[0];
+      assert.equal(windowCost.comparable,true);assert.ok(Math.abs(windowCost.knownSubtotalDelta-delta*(-opening.height*10+.2*30))<1e-8);
+      const area=x=>x.quantities.rows.find(q=>q.id===opening.id).area;
+      assert.ok(Math.abs(area(windowAfter)-area(windowBefore)-opening.height*delta)<1e-8);
+      const level=windowWorkspace.project.bim.authoring.walls.find(w=>w.id===opening.wallId).levelId;
+      assert.notDeepEqual(windowBefore.members.get(modelPrefix+'BIM-plan-'+level+'.dxf'),windowAfter.members.get(modelPrefix+'BIM-plan-'+level+'.dxf'));
+      assert.equal(windowBefore.received.tasks.find(t=>t.id==='independent').resultSHA256,windowAfter.received.tasks.find(t=>t.id==='independent').resultSHA256);
+      assert.deepEqual(windowBefore.members.get('drawings/plumbing/independent-001.dxf'),windowAfter.members.get('drawings/plumbing/independent-001.dxf'));
+      windowTask.input.finishOptions.pairs[0].rooms[0].floor.rate=null;
+      await bindWindow();const windowPartial=await issueWindow();
+      const refused=compareDeliveryReviews(windowAfter.received,windowPartial.received).finishCostChanges[0];
+      assert.deepEqual(refused.reasons,['different-conditions']);assert.equal(refused.knownSubtotalDelta,null);assert.equal(refused.wholeProjectBudgetDelta,null);
+      assert.equal(sha(windowBefore.d.bytes),oldWindowSHA);
+      console.log(JSON.stringify({fixture:name,windowAreaDeltaM2:area(windowAfter)-area(windowBefore),knownSubtotalDelta:windowCost.knownSubtotalDelta,missingPriceRefused:true,independentPumpUnchanged:true,oldArchiveSHA256:oldWindowSHA,newArchiveSHA256:sha(windowAfter.d.bytes)}));
+
       const row=(p,id)=>p.quantities.rows.find(x=>x.id===id);
       assert.ok(Math.abs(row(after,'DOOR').area-row(before,'DOOR').area-.42)<1e-8);
       assert.deepEqual(row(after,'PIPE'),row(before,'PIPE'));
