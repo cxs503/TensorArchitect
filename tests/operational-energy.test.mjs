@@ -239,3 +239,6 @@ import './energy/terminal-fan-mode-optimization.test.mjs';
 
 // Integration: include independent dynamic partition energy regression in root verification.
 import './energy/dynamic-partition-energy.test.mjs';
+
+// Integration: replay a named fan into the same current-BIM partition ledger.
+import "./energy/fan-partition-production.test.mjs";
