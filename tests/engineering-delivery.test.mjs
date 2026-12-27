@@ -376,6 +376,23 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.deepEqual(partialRoomReview.roomCoordination,partialReceipt.roomCoordination);
       assert.equal(partialRoomReview.roomCoordination.rooms.find(r=>r.spaceId==='R0').sensibleW,null);
       assert.equal(compareDeliveryReviews(windowAfter.received,partialRoomReview).roomCoordinationChange,'changed');
+      const roomDiff=compareDeliveryReviews(windowBefore.received,windowAfter.received).roomEvidenceComparison;
+      assert.equal(roomDiff.comparable,true);
+      assert.equal(roomDiff.engineeringApproved,false);
+      const affected=roomDiff.rooms.find(r=>r.spaceId==='R0'), independent=roomDiff.rooms.find(r=>r.spaceId==='R1');
+      assert.equal(affected.change,'changed');
+      assert.ok(affected.changedFields.includes('apertures'));
+      assert.ok(affected.changedFields.includes('sensibleW'));
+      assert.equal(independent.change,'unchanged');
+      assert.deepEqual(independent.before,independent.after);
+      const partialDiff=compareDeliveryReviews(windowAfter.received,partialRoomReview).roomEvidenceComparison;
+      assert.equal(partialDiff.comparable,true);
+      assert.equal(partialDiff.rooms.find(r=>r.spaceId==='R0').after.sensibleW,null);
+      assert.equal(partialDiff.rooms.find(r=>r.spaceId==='R1').change,'unchanged');
+      const noReceipt=compareDeliveryReviews(priorReview,windowAfter.received).roomEvidenceComparison;
+      assert.equal(noReceipt.comparable,false);
+      assert.ok(noReceipt.reasons.includes('missing-room-receipt'));
+      assert.deepEqual(noReceipt.rooms,[]);
       const {createDesignArchive}=await import('../dist/core/bim-exchange.js');
       const rehashSupplement=(path,content)=>{
         const m=new Map(windowAfter.members),read=name=>JSON.parse(decode.decode(m.get(name)));
