@@ -210,6 +210,9 @@ test('native opening revision reissue preserves independent tasks and rejects wr
   const {join}=await import('node:path');
   const {fileURLToPath}=await import('node:url');
   const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
+  const {reviewProductionDelivery,compareDeliveryReviews}=await import('../dist/core/project/delivery-review.js');
+  const {createProductionDelivery,normalizeDesignProduction}=await import('../dist/core/design-production.js');
+  const {hashJSON}=await import('../dist/core/production-data.js');
   const {readStageDeliveryMembers}=await import('../dist/core/project-intake-archive.js');
   const dir=fs.mkdtempSync(join(tmpdir(),'opening-reissue-'));
   const script=fileURLToPath(new URL('../scripts/project-acceptance/replay-sloped-maintenance-stage.mjs',import.meta.url));
@@ -237,6 +240,25 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.equal(after.receipt.model.modelRevision,before.receipt.model.modelRevision+1);
       assert.notEqual(after.receipt.model.sha256,before.receipt.model.sha256);
       assert.notEqual(after.receipt.baselineSHA256,before.receipt.baselineSHA256);
+      const priorReview=await reviewProductionDelivery(before.bytes),currentReview=await reviewProductionDelivery(after.bytes);
+      const comparison=compareDeliveryReviews(priorReview,currentReview),cost=comparison.finishCostChanges[0];
+      assert.equal(comparison.finishCostChanges.length,1);
+      assert.equal(cost.taskId,'maint');assert.equal(cost.comparable,true);assert.equal(cost.after.currency,'CNY');
+      assert.ok(Math.abs(cost.knownSubtotalDelta+7.6)<1e-8);
+      assert.equal(cost.coordinatedTotalDelta,null);assert.equal(cost.wholeProjectBudgetDelta,null);
+      assert.equal(cost.engineeringApproved,false);assert.ok(Object.isFrozen(cost.after));
+      assert.throws(()=>compareDeliveryReviews(currentReview,priorReview),/顺序/);
+      const partialWorkspace=normalizeDesignProduction(JSON.parse(decode.decode(after.files.get('design-production.json'))));
+      partialWorkspace.tasks.find(t=>t.id==='maint').input.finishOptions.pairs[0].rooms[0].floor.rate=null;
+      const baseline=JSON.parse(decode.decode(after.files.get('project-baseline.json')));
+      baseline.production.revision++;baseline.production.workspaceSHA256=await hashJSON(normalizeDesignProduction(partialWorkspace));
+      baseline.production.sha256=await hashJSON({test:'missing-rate',workspace:partialWorkspace});
+      const partial=await createProductionDelivery(partialWorkspace,{createdAt:'2026-12-27T00:01:00Z',projectBaseline:baseline});
+      const partialReview=await reviewProductionDelivery(partial.bytes),changedCost=compareDeliveryReviews(currentReview,partialReview).finishCostChanges[0];
+      assert.equal(changedCost.comparable,false);assert.equal(changedCost.knownSubtotalDelta,null);
+      assert.equal(changedCost.coordinatedTotalDelta,null);assert.equal(changedCost.after.coordinatedTotal,null);
+      assert.ok(changedCost.after.knownSubtotal<changedCost.before.knownSubtotal);
+
       const row=(p,id)=>p.quantities.rows.find(x=>x.id===id);
       assert.ok(Math.abs(row(after,'DOOR').area-row(before,'DOOR').area-.42)<1e-8);
       assert.deepEqual(row(after,'PIPE'),row(before,'PIPE'));
