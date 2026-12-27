@@ -69,3 +69,4 @@ const originalBytes=await sha256(before.delivery.bytes);write('before',before.de
 assert.equal(await sha256(fs.readFileSync(dir+'/'+name+'-before.zip')),originalBytes);
 console.log(JSON.stringify({name,mode,oldRevision:p.revision,newRevision:edit.revision,oldWidthM:door.width,newWidthM:door.width+delta,oldCost,newCost,expectedDelta,doorAreaDeltaM2:newDoor.area-oldDoor.area,oldSHA256:originalBytes,newSHA256:await sha256(after.delivery.bytes),unchangedPipe:true,unchangedPump:true,staleInputRejected:true,staleReceiptRejected:true,staleBaselineRejected:true,nativeIFCRoundTrip:true,changedPlan:true,unchangedPlumbingDrawing:true,missingFloorRateKnownSubtotal:partial.results.upstream.knownSubtotal}));
 }
+
