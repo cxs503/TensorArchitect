@@ -612,3 +612,47 @@ test('duct clearance blocks unconfirmed insulation while retaining bare diagnost
 });
 
 import './connector-schedule.test.mjs';
+
+// Two explicitly disjoint mechanical systems in a single BIM, at different building scales.
+import * as zoned from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+async function zonedPressureFixture(floors){
+ const {raw:seed}=await sharedFixture(floors),p=structuredClone(seed.project),original=new Map(p.bim.elements.map(e=>[e.id,e]));
+ const supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},air=psychrometricState(supply),vs=air.specificVolumeM3PerKgDryAir;
+ const groups=['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'];
+ p.bim.elements=[];p.bim.systems=['zone-A','zone-B'].map(id=>({id,name:id,discipline:'mechanical',description:S}));
+ const systems=[],roomInputs=[],reference=[];
+ for(const [i,sys] of p.bim.systems.entries()){
+  const loop=structuredClone(seed);delete loop.sharedTree;
+  const selected=seed.rooms.filter(r=>{const floor=p.levels.findIndex(l=>l.id===p.spaces.find(s=>s.id===r.spaceId).levelId);return (floor< floors/2?0:1)===i;});
+  loop.rooms=structuredClone(selected);const used=new Map();
+  const rename=c=>{const old=c.objectId;if(!used.has(old)){const e=structuredClone(original.get(old));e.id=sys.id+'-'+old;e.name=e.id;e.systemId=sys.id;p.bim.elements.push(e);used.set(old,e.id);}c.objectId=used.get(old);};
+  rename(loop.fan);loop.fan.specificVolumeM3PerKgDryAir=vs;loop.fan.humidityRatio=air.humidityRatio;loop.fan.densityKgM3=(1+air.humidityRatio)/vs;
+  const P=110+i*30,slope=2+i,eta=.5+i*.1,Kbranch=50000+i*10000;
+  loop.fan.curve=[{flowM3S:0,totalPressurePa:P,totalEfficiency:eta},{flowM3S:10,totalPressurePa:P-10*slope,totalEfficiency:eta}];
+  for(const g of groups)for(const c of loop[g]){if(g==='commonSupply'){c.lossK*=c.specificVolumeM3PerKgDryAir**2/vs**2;c.specificVolumeM3PerKgDryAir=vs;}rename(c);}
+  for(const r of loop.rooms){r.supply=[r.supply.at(-1)];r.return=[r.return[0]];r.supply[0].specificVolumeM3PerKgDryAir=vs;r.supply[0].lossK=.55*Kbranch/vs**2;r.return[0].lossK=.45*Kbranch/r.return[0].specificVolumeM3PerKgDryAir**2;for(const c of [...r.supply,...r.return])rename(c);r.minimumSupplyM3S=.001;r.minimumOutdoorDryAirKgS=0;
+   roomInputs.push({spaceId:r.spaceId,terminalId:r.supply[0].objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S});}
+  const K=2+3+4+5.76+Kbranch/loop.rooms.length**2,m=2*P/(slope*vs+Math.sqrt((slope*vs)**2+4*K*P));
+  reference.push({mass:m,flow:m*vs,pressure:K*m*m,shaftW:m*vs*K*m*m/eta});
+  systems.push({systemId:sys.id,spaceIds:loop.rooms.map(r=>r.spaceId),source:S,loopInput:loop});
+ }
+ const project=normalizeBuildingProject(p),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ for(const {loopInput:l} of systems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...groups.flatMap(g=>l[g]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
+ const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:S,supply,rooms:roomInputs}]};
+ return {raw:{batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems}]},reference};
+}
+for(const floors of [2,4])test('explicit disjoint zoned pressure '+floors+' floors',async()=>{
+ const {raw,reference}=await zonedPressureFixture(floors),run=zoned.buildRoomConditionZonedPressureHandoff,verify=zoned.verifyRoomConditionZonedPressureHandoff;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ const r=await run(raw),c=r.conditions[0];assert.equal(c.coverage.expectedRooms,floors*11);assert.equal(c.coverage.calculatedRooms,floors*11);assert.equal(c.coverage.servicePassedRooms,floors*11);assert.equal(c.completeRoomPressureCoverage,true);assert.equal(c.completeRoomService,true);assert.equal(r.engineeringApproved,false);
+ for(const [i,z] of c.systems.entries()){const q=z.delivery.results,ref=reference[i];assert.equal(z.status,'calculated');assert.equal(q.allProjectRoomObjectsMapped,false);near(q.totalDryAirKgS,ref.mass);near(z.actualFlowM3S,ref.flow);near(q.fan.operatingPoint.fanTotalPressurePa,ref.pressure);near(q.fan.operatingPoint.shaftPowerW,ref.shaftW);near(q.massResidualKgS,0);near(q.maxPressureResidualPa,0);near(z.roomRows.reduce((s,x)=>s+x.actualDryAirKgS,0),ref.mass);}
+ near(c.knownSupplyM3S,reference[0].flow+reference[1].flow);near(c.completeSupplyM3S,c.knownSupplyM3S);await verify(raw,r);
+ const gap=structuredClone(raw),missing=gap.systemConditions[0].systems[0].spaceIds[0];delete gap.batchInput.conditions[0].rooms.find(x=>x.spaceId===missing).boundaries;gap.batchReceipt=await buildRoomConditionBatch(gap.batchInput);const g=(await run(gap)).conditions[0];assert.equal(g.systems[0].status,'blocked-room-coverage');assert.deepEqual(g.systems[0].missingSpaceIds,[missing]);assert.deepEqual(g.systems[1],c.systems[1]);assert.equal(g.coverage.calculatedRooms,floors*11/2);assert.equal(g.completeSupplyM3S,null);near(g.knownSupplyM3S,reference[1].flow);await assert.rejects(verify(gap,r),/stale or altered/);
+ const changed=structuredClone(raw);changed.systemConditions[0].systems[0].loopInput.fan.curve.forEach(v=>v.totalPressurePa+=20);const ch=(await run(changed)).conditions[0];assert.ok(ch.systems[0].actualFlowM3S>c.systems[0].actualFlowM3S);assert.deepEqual(ch.systems[1],c.systems[1]);await assert.rejects(verify(changed,r),/stale or altered/);
+ const unassigned=structuredClone(raw);unassigned.systemConditions[0].systems.pop();const u=(await run(unassigned)).conditions[0];assert.equal(u.coverage.unassignedSpaceIds.length,floors*11/2);assert.equal(u.completeSupplyM3S,null);near(u.knownSupplyM3S,reference[0].flow);
+ const overlap=structuredClone(raw);overlap.systemConditions[0].systems[1].spaceIds.push(overlap.systemConditions[0].systems[0].spaceIds[0]);await assert.rejects(run(overlap),/duplicate or unknown scoped room/);
+ const cross=structuredClone(raw),z=cross.systemConditions[0].systems;z[1].loopInput.fan=structuredClone(z[0].loopInput.fan);const cr=(await run(cross)).conditions[0];assert.equal(cr.systems[1].status,'blocked-loop-input');assert.match(cr.systems[1].reason,/system membership/);assert.deepEqual(cr.systems[0],c.systems[0]);assert.equal(cr.completeSupplyM3S,null);
+ const stale=structuredClone(raw);stale.systemConditions[0].systems[0].loopInput.expectedProjectSHA256='0'.repeat(64);const st=(await run(stale)).conditions[0];assert.equal(st.systems[0].status,'blocked-loop-input');assert.deepEqual(st.systems[1],c.systems[1]);
+ const forged=structuredClone(r);forged.conditions[0].completeSupplyM3S=0;await assert.rejects(verify(raw,forged),/stale or altered/);
+ console.log(JSON.stringify({zonedPressure:{floors,rooms:c.coverage.expectedRooms,reference,actual:c.systems.map(z=>({flow:z.actualFlowM3S,mass:z.delivery.results.totalDryAirKgS,shaftW:z.delivery.results.fan.operatingPoint.shaftPowerW,massResidual:z.delivery.results.massResidualKgS,pressureResidual:z.delivery.results.maxPressureResidualPa})),total:c.completeSupplyM3S,gapKnown:g.knownSupplyM3S,gapCalculated:g.coverage.calculatedRooms,changedFlow:ch.systems[0].actualFlowM3S}}));
+});
