@@ -192,3 +192,48 @@ export async function buildRoomConditionZonedPressureSchedules(raw,receipt){
  }
  return {schema:'tensorarchitect.room-condition-zoned-pressure-schedules/1',association:a,roomCSV:csv(roomTable),systemCSV:csv(systemTable),conditionCSV:csv(conditionTable),engineeringApproved:false,readyForConstruction:false,limitations:y.limitations};
 }
+
+/** Independent fixed-state coil duties on the same verified zoned pressure model.
+ * Missing or invalid coil data blocks only that system; no shared plant or feedback. */
+export async function buildRoomConditionZonedPressureThermalHandoff(raw){
+ checkJSON(raw);raw=structuredClone(raw);exact(raw,['pressureInput','pressureReceipt','thermalConditions'],'zoned pressure thermal handoff');
+ const p=raw.pressureInput,pressure=await verifyRoomConditionZonedPressureHandoff(p,raw.pressureReceipt),extensions=new Map();
+ for(const e of rows(raw.thermalConditions,'zoned thermal conditions',50)){
+  exact(e,['conditionId','systems'],'zoned thermal condition');const k=id(e.conditionId),c=pressure.conditions.find(v=>v.conditionId===k);
+  if(!c||extensions.has(k))throw new RangeError('duplicate or unknown zoned thermal condition');
+  const bySystem=new Map();for(const z of rows(e.systems,'zoned thermal systems',50)){
+   exact(z,['systemId','outdoor','coil'],'zoned thermal system');const systemId=id(z.systemId);
+   if(bySystem.has(systemId)||!c.systems.some(v=>v.systemId===systemId))throw new RangeError('duplicate or unknown zoned thermal system');bySystem.set(systemId,z);
+  }extensions.set(k,bySystem);
+ }
+ const association={...pressure.association,zonedPressureThermalInputSHA256:await hashJSON(raw)},conditions=[];
+ for(const c of pressure.conditions){
+  const b=p.batchReceipt.conditions.find(v=>v.conditionId===c.conditionId),s=b.supply,systems=[];
+  for(const z of c.systems){
+   const base={systemId:z.systemId,spaceIds:z.spaceIds,pressureStatus:z.status,loopInputSHA256:z.loopInputSHA256,actualFlowM3S:z.actualFlowM3S,thermalInputSHA256:null,thermalDelivery:null,dutyCalculated:false};
+   if(z.actualFlowM3S===null||!z.delivery?.results?.conserved){systems.push({...base,status:'blocked-pressure',reason:z.reason??'No conserved positive scoped pressure duty'});continue;}
+   const e=extensions.get(c.conditionId)?.get(z.systemId);
+   if(!e){systems.push({...base,status:'blocked-thermal-input',reason:'Explicit scoped outdoor state and coil capacity missing'});continue;}
+   let thermalInputSHA256=null;
+   try{
+    const scope=new Set(z.spaceIds),candidates=b.candidateRows.filter(v=>scope.has(v.spaceId)),first=candidates[0];
+    if(candidates.length!==scope.size||!first||candidates.some(v=>v.temperatureC!==first.temperatureC||v.relativeHumidity!==first.relativeHumidity))throw new RangeError('uniform prescribed return air state required within system');
+    const x=p.systemConditions.find(v=>v.conditionId===c.conditionId).systems.find(v=>v.systemId===z.systemId).loopInput;
+    const thermalInput={loopInput:x,pressurePa:s.pressurePa,pressureSource:s.sources.pressurePa,supply:{temperatureC:s.temperatureC,relativeHumidity:s.relativeHumidity,source:s.sources.temperatureC+' / '+s.sources.relativeHumidity},returnAir:{temperatureC:first.temperatureC,relativeHumidity:first.relativeHumidity,source:[...new Set(candidates.map(v=>v.stateSource))].join(' / ')},outdoor:e.outdoor,coil:e.coil};
+    thermalInputSHA256=await hashJSON(thermalInput);
+    const thermalDelivery=await buildAirLoopThermalDuty(thermalInput),r=thermalDelivery.results,pr=z.delivery.results;
+    if(r.association.projectSHA256!==association.projectSHA256||r.association.loopInputSHA256!==z.loopInputSHA256||r.association.inputSHA256!==thermalInputSHA256||await hashJSON(r.roomRows)!==await hashJSON(pr.roomRows)||await hashJSON(r.components)!==await hashJSON(pr.components)||!close(r.totalDryAirKgS,pr.totalDryAirKgS)||!close(r.outdoorDryAirKgS,pr.outdoorDryAirKgS))throw new RangeError('thermal result differs from verified scoped pressure duty');
+    const d=r.thermalDuty,t=d?.thermal,dutyCalculated=d?.balanced===true&&d.matches===true&&[t.coolingW,t.reheatW,t.condensateKgS].every(v=>Number.isFinite(v)&&v>=0);
+    systems.push({...base,thermalInputSHA256,thermalDelivery,dutyCalculated,status:z.status==='calculated'&&thermalDelivery.status==='calculated'&&dutyCalculated?'calculated':'requires-correction',reason:null});
+   }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;systems.push({...base,thermalInputSHA256,status:'blocked-thermal-input',reason:e.message});}
+  }
+  const known=systems.filter(z=>z.dutyCalculated),calculatedRooms=known.reduce((n,z)=>n+z.spaceIds.length,0),completeRoomThermalCoverage=calculatedRooms===c.coverage.expectedRooms&&known.length>0;
+  const knownDuty=known.length?Object.fromEntries(['coolingW','reheatW','condensateKgS'].map(k=>[k,known.reduce((n,z)=>n+z.thermalDelivery.results.thermalDuty.thermal[k],0)])):null;
+  conditions.push({conditionId:c.conditionId,systems,coverage:{expectedRooms:c.coverage.expectedRooms,pressureCalculatedRooms:c.coverage.calculatedRooms,thermalCalculatedRooms:calculatedRooms,unassignedSpaceIds:c.coverage.unassignedSpaceIds,blockedThermalSpaceIds:systems.filter(z=>!z.dutyCalculated).flatMap(z=>z.spaceIds)},knownDuty,completeDuty:completeRoomThermalCoverage?knownDuty:null,completeRoomThermalCoverage,completeRoomService:completeRoomThermalCoverage&&systems.every(z=>z.status==='calculated')});
+ }
+ return {schema:'tensorarchitect.room-condition-zoned-pressure-thermal-handoff/1',association,conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Independent fixed-state systems, uniform return state per system; no connector geometry, shared plant, thermal feedback or annual energy. Complete duty denotes calculated ideal-coil duty, not installed capacity or engineering approval. Missing duty is not zero.']};
+}
+export async function verifyRoomConditionZonedPressureThermalHandoff(raw,receipt){
+ checkJSON(receipt);receipt=structuredClone(receipt);const current=await buildRoomConditionZonedPressureThermalHandoff(raw);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered zoned pressure thermal handoff');return current;
+}
