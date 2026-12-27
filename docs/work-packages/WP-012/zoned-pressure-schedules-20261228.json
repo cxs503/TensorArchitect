@@ -1,0 +1,105 @@
+{
+  "schema": "tensorarchitect.wp012.synthetic-verification/1",
+  "date": "2026-12-28",
+  "scope": "WP-012 REQ-016/032 SCN-003/008: replay-verified independent zoned room pressure schedules; generic synthetic only",
+  "baseMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "basePrHead": "e2514977e70f826766571bf1f65d20473535b34e",
+  "sourceCommit": "95f74eb73f489d92352e330eeb93c5eadf4b0eb4",
+  "testCommit": "9446ea5856d00926d000c934531523b2095f2467",
+  "files": {
+    "dist/core/hvac/room-condition-pressure-handoff.js": "35c8b024f59fbc54c073e47d45657f41685f444b",
+    "tests/hvac/single-fan-air-loop.test.mjs": "68413f8954b582f626b492b4e7097c4ac06a7c7a"
+  },
+  "localReconstruction": {
+    "archiveArtifactId": 17977747421,
+    "archiveSHA256": "2a36bcaeea49d704004ef30f09600d1a23104af121430b6fa667369ba518eb70",
+    "restoredHeadBlobs": {
+      "dist/core/hvac/room-condition-pressure-handoff.js": "c2fb2ec904a074d37920171f8df1c4968be34b74",
+      "tests/hvac/single-fan-air-loop.test.mjs": "9dca09b12bf1c4c44b90d5f0469dc9b2cc609870",
+      "dist/core/hvac/room-condition-batch.js": "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+      "dist/core/hvac/single-fan-air-loop.js": "15aed7ee9e163aa689fdb5a984a82f748d266d9d",
+      "dist/core/hvac/psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "tests/hvac/room-air-return-route.test.mjs": "2855a2e24d87639a8a6791535a6299645b532285"
+    },
+    "limitation": "Scoped restoration, not complete current PR or main checkout. Native Git DNS failure. Exact dependency blobs listed match remote."
+  },
+  "commands": {
+    "node": "22.16.0",
+    "before": {
+      "command": "node --test --test-name-pattern='replayed zoned pressure schedules' tests/hvac/single-fan-air-loop.test.mjs",
+      "pass": 0,
+      "fail": 2,
+      "reason": "TypeError: schedule is not a function"
+    },
+    "after": {
+      "command": "node --test --test-name-pattern='replayed zoned pressure schedules' tests/hvac/single-fan-air-loop.test.mjs",
+      "pass": 2,
+      "fail": 0,
+      "durationMs": 3364.61315
+    },
+    "related": {
+      "command": "node --test --test-name-pattern='explicit disjoint zoned pressure|replayed zoned pressure schedules' tests/hvac/single-fan-air-loop.test.mjs",
+      "pass": 4,
+      "fail": 0,
+      "durationMs": 5527.702113
+    },
+    "syntax": "both changed JS files pass node --check",
+    "plan": "npm run plan:check and npm run plan:render -- --check passed on restored tree"
+  },
+  "entry": "buildRoomConditionZonedPressureSchedules(raw, receipt)",
+  "input": "raw: batchInput, batchReceipt, systemConditions; receipt: zoned pressure handoff. Replays existing verifier, rejects stale results before export.",
+  "outputs": [
+    "roomCSV",
+    "systemCSV",
+    "conditionCSV"
+  ],
+  "units": {
+    "flow": "m3/s",
+    "mass": "kg/s",
+    "pressure": "Pa",
+    "shaftPower": "W",
+    "sensible": "W",
+    "moisture": "kg/s"
+  },
+  "results": [
+    {
+      "floors": 2,
+      "roomRows": 22,
+      "systemRows": 2,
+      "completeSupplyM3S": 0.8462868604188005,
+      "gapKnownM3S": 0.429802470916916,
+      "gapComplete": null,
+      "unassignedRows": 11,
+      "revisedFlowM3S": 0.4529041803190924,
+      "unchangedFlowM3S": 0.429802470916916
+    },
+    {
+      "floors": 4,
+      "roomRows": 44,
+      "systemRows": 2,
+      "completeSupplyM3S": 1.611336618626635,
+      "gapKnownM3S": 0.8210984065952001,
+      "gapComplete": null,
+      "unassignedRows": 22,
+      "revisedFlowM3S": 0.8595777868568966,
+      "unchangedFlowM3S": 0.8210984065952001
+    }
+  ],
+  "checks": [
+    "Independent analytic flow and shaft power vs parsed schedule, 1e-9 max(1,abs(reference)) tolerance",
+    "Room totals reconcile with each system; room IDs unique",
+    "Missing boundaries retain every inventory row; unknown flow and power blank, not zero; known independent zone unchanged",
+    "Unassigned rooms retained explicitly; complete total blank",
+    "Pressure curve +20 Pa change recomputed; independent zone flow and loop digest unchanged",
+    "Old receipt rejected after both changes; project and input digests exported"
+  ],
+  "limitations": [
+    "Two same-type different-scale synthetic cases, fixed-state independent pressure loops only",
+    "No shared duct interaction, actual installation, thermal duty, electrical input power, annual energy, drawing or real project acceptance",
+    "Existing root test registration, integration owner must register callable and verify current exact CI. No merge or deployment."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
