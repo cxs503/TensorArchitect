@@ -120,3 +120,45 @@ export async function verifyConnectorChilledWaterPumpElectric(raw,receipt,basis,
  checkJSON(result);result=structuredClone(result);const current=await buildConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis);
  if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered pump electric result');return current;
 }
+
+/** WP-012/014: post replayed pump electrical demand into an explicit coincident distribution tree. */
+import {runMepSystemDesignTool} from '../mep-system-design.js';
+export async function buildConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis){
+ for(const x of [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis])checkJSON(x);
+ [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis]=[raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis].map(x=>structuredClone(x));
+ exact(distributionBasis,['projectSHA256','sourceRevision','electricReceiptSHA256','conditions'],'pump distribution basis');
+ const y=await verifyConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt),electricReceiptSHA256=await hashJSON(y);
+ if(distributionBasis.projectSHA256!==y.association.projectSHA256||distributionBasis.sourceRevision!==y.association.sourceRevision||distributionBasis.electricReceiptSHA256!==electricReceiptSHA256)throw new RangeError('stale pump distribution binding');
+ const by=new Map();for(const b of rows(distributionBasis.conditions,'distribution conditions',50)){
+  exact(b,['conditionId','source','slots','electricalInput'],'distribution condition');const k=id(b.conditionId);
+  if(by.has(k)||!y.conditions.some(c=>c.conditionId===k))throw new RangeError('duplicate or unknown distribution condition');by.set(k,b);
+ }
+ const conditions=[];
+ for(const c of y.conditions){
+  const b=by.get(c.conditionId),base={conditionId:c.conditionId,waterSystemId:c.waterSystemId,pumpElectricStatus:c.status,knownPumpW:c.knownElectricW,completePumpW:c.completeElectricW,slots:[],electrical:null,status:'blocked-pump-duty',reason:null};
+  if(c.completeElectricW===null){conditions.push({...base,reason:'Incomplete replayed pump electrical demand; no complete distribution calculation'});continue;}
+  try{
+   if(!b)throw new RangeError('Explicit distribution condition required');text(b.source,'distribution source');
+   const input=structuredClone(b.electricalInput),mapped=new Set(),loadIds=new Set();
+   if(!Array.isArray(input?.circuits)||input.circuits.some(x=>!Array.isArray(x.loads)))throw new RangeError('Explicit distribution tree required');
+   const slots=input.circuits.flatMap(c=>c.loads.map(l=>({c,l})));
+   for(const s of rows(b.slots,'pump slots',32)){
+    exact(s,['pumpId','objectSHA256','circuitId','loadId'],'pump slot');const p=c.pumps.find(p=>p.pumpId===id(s.pumpId)),loadId=id(s.loadId),circuitId=id(s.circuitId);
+    if(!p||p.objectSHA256!==s.objectSHA256||mapped.has(p.pumpId)||loadIds.has(loadId))throw new RangeError('duplicate, foreign or stale pump slot');
+    const found=slots.filter(x=>x.l.id===loadId);if(found.length!==1||found[0].c.id!==circuitId||found[0].l.installedRealPowerW!==0||found[0].l.coincidentFactor!==1)throw new RangeError('unique zero placeholder and unity coincidence required');
+    mapped.add(p.pumpId);loadIds.add(loadId);found[0].l.installedRealPowerW=p.electricW;
+    base.slots.push({...s,electricW:p.electricW});
+   }
+   if(mapped.size!==c.pumps.length)throw new RangeError('all modeled pumps require explicit slots');
+   const electrical=runMepSystemDesignTool('electrical.distribution-tree',input);
+   conditions.push({...base,electrical,status:electrical.status==='requires-correction'||c.status==='requires-correction'?'requires-correction':electrical.status!=='calculated'||c.status==='requires-review'?'requires-review':'candidate-running-distribution'});
+  }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;conditions.push({...base,slots:[],status:'blocked-distribution',reason:e.message});}
+ }
+ const association={...y.association,electricReceiptSHA256,distributionBasisSHA256:await hashJSON(distributionBasis)},keys=['conditionId','waterSystemId','pumpElectricStatus','knownPumpW','completePumpW','status','reason'];
+ const summaryCSV=csv([['projectSHA256','sourceRevision','distributionBasisSHA256',...keys],...conditions.map(c=>[association.projectSHA256,association.sourceRevision,association.distributionBasisSHA256,...keys.map(k=>c[k])].map(safe))]);
+ return {schema:'tensorarchitect.connector-pump-distribution/1',association,conditions,summaryCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Declared logical load slots, not physical BIM circuit connections; caller must enumerate all other coincident loads and avoid double counting outside declared pump slots. Balanced nominal steady distribution only; supplied protection and fault inputs, no motor start, harmonics, fault calculation, coordination or installed compliance. Incomplete pump demand blocks whole distribution condition, preserves known pump power. Alternative conditions are not additive.']};
+}
+export async function verifyConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis,result){
+ checkJSON(result);result=structuredClone(result);const current=await buildConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis);
+ if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered pump distribution result');return current;
+}
