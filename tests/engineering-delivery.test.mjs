@@ -415,6 +415,37 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       await assert.rejects(verifyMaintenanceLocator({...pin,levelId:'unknown'},context,record),/不一致/);
       await assert.rejects(verifyMaintenanceLocator({...pin,objectId:'unknown'},context,record),/不一致/);
       console.log(JSON.stringify({fixture:name,located:[opening.id,'R0'],locatorNegatives:9}));
+      // The same workbench file reader now accepts an explicit corrected condition file.
+      const {readRoomCoordinationExportRequest,fillRoomEnvelopeU}=await import('../dist/design-production-ui.js');
+      const state={canExport:true,workspace:windowWorkspace,report:windowAfter.d.report};
+      const partialMembers=await readStageDeliveryMembers(partialThermal.bytes);
+      const pendingRequest=JSON.parse(decode.decode(partialMembers.get('room-coordination/request.json')));
+      const originalRequestSHA=await hashJSON(pendingRequest),fill={spaceId:'R0',objectId:opening.id,value:2,source:'independent synthetic U evidence',confirmed:true};
+      const corrected=fillRoomEnvelopeU(pendingRequest,fill);
+      assert.equal(await hashJSON(pendingRequest),originalRequestSHA);
+      assert.deepEqual(corrected.mechanical.rooms[1],pendingRequest.mechanical.rooms[1]);
+      assert.ok(corrected.mechanical.rooms[0].envelope.source.includes(fill.source));
+      for(const bad of [{value:0},{value:101},{value:NaN},{source:''},{confirmed:false},{spaceId:'foreign'},{objectId:'foreign'}])assert.throws(()=>fillRoomEnvelopeU(pendingRequest,{...fill,...bad}));
+      assert.throws(()=>fillRoomEnvelopeU(corrected,fill));
+      console.log(JSON.stringify({fixture:name,directUFill:true,negativeInputs:8,originalRequestUnchanged:true}));
+      const fileFor=value=>new File([JSON.stringify(value)],'room-request.json',{type:'application/json'});
+      const valid=await readRoomCoordinationExportRequest(fileFor(corrected),state);
+      assert.deepEqual(valid,corrected);
+      assert.equal(await readRoomCoordinationExportRequest(undefined,state),undefined);
+      await assert.rejects(readRoomCoordinationExportRequest(fileFor(oldRequest),state),/版本不一致/);
+      await assert.rejects(readRoomCoordinationExportRequest(fileFor({...corrected,scheduleTaskId:'independent'}),state),/门窗表/);
+      await assert.rejects(readRoomCoordinationExportRequest(fileFor(corrected),{...state,canExport:false}),/先运行/);
+      const partialSHA=sha(partialThermal.bytes);
+      const reissued=await createProductionDelivery(windowWorkspace,{createdAt:'2026-12-27T00:03:00Z',projectBaseline:windowBase,roomCoordination:valid});
+      const reissuedReview=await reviewProductionDelivery(reissued.bytes);
+      const resolved=compareDeliveryReviews(partialRoomReview,reissuedReview).roomEvidenceComparison;
+      assert.equal(resolved.comparable,true);
+      assert.equal(resolved.rooms.find(r=>r.spaceId==='R0').after.sensibleW,room(windowAfter,'R0').sensibleW);
+      assert.ok(!resolved.rooms.find(r=>r.spaceId==='R0').afterIssues.some(i=>i.objectId===opening.id&&i.field==='uWM2K'));
+      assert.equal(resolved.rooms.find(r=>r.spaceId==='R1').change,'unchanged');
+      assert.equal(reissuedReview.tasks.find(t=>t.id==='independent').resultSHA256,partialRoomReview.tasks.find(t=>t.id==='independent').resultSHA256);
+      assert.equal(sha(partialThermal.bytes),partialSHA);assert.equal(reissuedReview.engineeringApproved,false);
+      console.log(JSON.stringify({fixture:name,explicitConditionReissued:true,restoredSensibleW:resolved.rooms.find(r=>r.spaceId==='R0').after.sensibleW,independentRoomAndPumpUnchanged:true}));
       const noReceipt=compareDeliveryReviews(priorReview,windowAfter.received).roomEvidenceComparison;
       assert.equal(noReceipt.comparable,false);
       assert.ok(noReceipt.reasons.includes('missing-room-receipt'));
@@ -465,3 +496,165 @@ test('native opening revision reissue preserves independent tasks and rejects wr
     }
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+{
+const {createBuildingProject,normalizeBuildingProject}=await import('../dist/core/building-project.js');
+const {emptyBimData}=await import('../dist/core/bim-schema.js');
+const {emptyAuthoringData}=await import('../dist/core/bim-authoring.js');
+const {hashJSON}=await import('../dist/core/production-data.js');
+const {buildRoomOpeningDelivery:openingDelivery,verifyRoomOpeningDelivery:verifyOpening}=await import('../dist/core/hvac/room-opening-delivery.js');
+const {roomConditionTargets,fillRoomCondition,fillRoomEnvelopeU,serializeRoomCoordinationRequest,readRoomCoordinationExportRequest,previewRoomCoordination}=await import('../dist/design-production-ui.js');
+const S='Public synthetic test source';
+async function openingFixture(width,depth,id){
+ const p=createBuildingProject({floorCount:2});
+ Object.assign(p,{id,schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
+ p.site.northDegrees=20;
+ p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
+ const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
+ const xy=[[1,1],[1+width,1],[1+width,1+depth],[1,1+depth]];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ for(const {id:levelId} of p.levels){
+  const spaceId=levelId+'-R',terminalId=levelId+'-T';
+  const boundary=xy.map((_,i)=>{
+   const wallId=levelId+'-W'+i;
+   a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});
+   return {wallId};
+  });
+  a.rooms.push({id:spaceId,levelId,boundary});
+  a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',anchor:'end',offset:2,width:2,height:1.5,sill:.8},
+   {id:levelId+'-D',wallId:boundary[2].wallId,kind:'door',offset:2,width:1,height:2,sill:0});
+  p.bim.elements.push({id:terminalId,name:terminalId,category:'equipment',levelId,systemId:'SYS',
+   geometry:{kind:'box',x:5,y:3,z:2.4,width:.5,depth:.4,height:.25,rotation:30}});
+  rooms.push({spaceId,geometry:{...basis},
+   envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),
+    {objectId:levelId+'-G',uWM2K:2,azimuthDeg:160,shgc:.4,irradianceWM2:350},
+    {objectId:levelId+'-D',uWM2K:1.5}]},
+   design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},
+   use:{...basis,purpose:'Synthetic gallery',occupants:6,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},
+   terminal:{...basis,objectId:terminalId,maximumFlowM3S:.13}});
+ }
+ const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
+ const project=normalizeBuildingProject(p);
+ return {project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-fixture-1',
+  condition:{...basis,conditionId:'summer',period:'12:00-13:00 local',outdoorC:35,supply},rooms};
+}
+
+for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' numeric condition repair',async()=>{
+ const input=await openingFixture(w,d,'SYNTH-'+name),baseline=await openingDelivery(input),spaceId=input.rooms[0].spaceId;
+ const pending={mechanical:structuredClone(input)};pending.mechanical.rooms[0].use.occupants=null;pending.mechanical.rooms[0].design.temperatureC=null;pending.mechanical.rooms[0].design.relativeHumidity=null;
+ const before=await hashJSON(pending),partial=await openingDelivery(pending.mechanical);assert.equal(partial.rooms[0].sensibleW,null);
+ assert.deepEqual(partial.rooms[1],baseline.rooms[1]);
+ const targets=roomConditionTargets(pending);assert.equal(targets.length,3);let next=pending;
+ for(const [group,field,value] of [['use','occupants',6],['design','temperatureC',25],['design','relativeHumidity',.55]]){
+  const edit={spaceId,objectId:spaceId,group,field,value,source:'explicit synthetic evidence',confirmed:true};
+  for(const bad of [{objectId:'foreign'},{spaceId:'foreign'},{field:'unknown'},{source:''},{confirmed:false},{value:-1},{value:Infinity}])assert.throws(()=>fillRoomCondition(next,{...edit,...bad}));
+  next=fillRoomCondition(next,edit);assert.throws(()=>fillRoomCondition(next,edit));
+ }
+ assert.throws(()=>fillRoomCondition(pending,{spaceId,objectId:spaceId,group:'use',field:'occupants',value:1.5,source:S,confirmed:true}));
+ assert.equal(await hashJSON(pending),before);assert.equal(roomConditionTargets(next).length,0);
+ const repaired=await openingDelivery(next.mechanical);await verifyOpening(next.mechanical,repaired);
+ assert.equal(repaired.rooms[0].sensibleW,baseline.rooms[0].sensibleW);assert.deepEqual(repaired.rooms[1],baseline.rooms[1]);
+ assert.equal(repaired.rooms[0].minimumOutdoorM3S,baseline.rooms[0].minimumOutdoorM3S);assert.equal(repaired.engineeringApproved,false);
+ await assert.rejects(openingDelivery({...next.mechanical,expectedProjectSHA256:'0'.repeat(64)}),/stale project/);
+ console.log(JSON.stringify({name,area:repaired.rooms[0].areaM2,sensibleW:repaired.rooms[0].sensibleW,independentUnchanged:true,targets:targets.length,negatives:26}));
+});
+
+for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room condition save and reopen',async()=>{
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction}=await import('../dist/core/design-production.js');
+ const input=await openingFixture(w,d,'SYNTH-SAVE-'+name),project=input.project;
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};
+ schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),report=await runDesignProduction(normalized,{createdAt:'2026-12-28T00:00:00Z'});
+ assert.equal(report.tasks.find(t=>t.id==='schedule').status,'calculated');
+ const state={canExport:true,workspace:normalized,report},baseline=await openingDelivery(input);
+ const request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};
+ delete request.mechanical.project;
+ const first=request.mechanical.rooms[0],spaceId=first.spaceId;first.use.occupants=null;first.design.temperatureC=null;
+ const original=await hashJSON(request);
+ const partial=await openingDelivery({...request.mechanical,project});assert.equal(partial.rooms[0].sensibleW,null);
+ const corrected=fillRoomCondition(request,{spaceId,objectId:spaceId,group:'use',field:'occupants',value:6,source:'explicit synthetic occupancy',confirmed:true});
+ const saved=await serializeRoomCoordinationRequest(corrected,state);
+ const file=new File([saved.text],'room-request.json',{type:'application/json'}),reopened=await readRoomCoordinationExportRequest(file,state);
+ assert.equal(saved.requestSHA256,await hashJSON(reopened));assert.deepEqual(reopened,corrected);
+ assert.equal(roomConditionTargets(reopened).length,1);assert.equal(await hashJSON(request),original);
+ const repaired=fillRoomCondition(reopened,{spaceId,objectId:spaceId,group:'design',field:'temperatureC',value:25,source:'explicit synthetic temperature',confirmed:true});
+ const actual=await openingDelivery({...repaired.mechanical,project});await verifyOpening({...repaired.mechanical,project},actual);
+ assert.equal(actual.rooms[0].sensibleW,baseline.rooms[0].sensibleW);assert.deepEqual(actual.rooms[1],baseline.rooms[1]);assert.equal(actual.engineeringApproved,false);
+ for(const bad of [{...corrected,expectedWorkspaceSHA256:'0'.repeat(64)},{...corrected,mechanical:{...corrected.mechanical,expectedProjectSHA256:'0'.repeat(64)}},{...corrected,scheduleTaskId:'foreign'}])await assert.rejects(serializeRoomCoordinationRequest(bad,state));
+ await assert.rejects(serializeRoomCoordinationRequest(corrected,{...state,canExport:false}));
+ console.log(JSON.stringify({name,savedBytes:file.size,sha:saved.requestSHA256,remainingBeforeReopen:1,sensibleW:actual.rooms[0].sensibleW,independentUnchanged:true,negativeCases:4}));
+});
+
+for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room coordination live preview',async()=>{
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery}=await import('../dist/core/design-production.js');
+ const input=await openingFixture(w,d,'SYNTH-PREVIEW-'+name),project=input.project;
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};
+ schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),createdAt='2026-12-28T00:00:00Z',report=await runDesignProduction(normalized,{createdAt});
+ const state={canExport:true,workspace:normalized,report},request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};
+ delete request.mechanical.project;
+ const spaceId=request.mechanical.rooms[0].spaceId;request.mechanical.rooms[0].use.occupants=null;
+ const original=await hashJSON(request),originalState=await hashJSON(state),partial=await previewRoomCoordination(request,state);
+ assert.equal(partial.binding.rooms[0].sensibleW,null);assert.ok(partial.issues[0].issues.length);assert.equal(partial.previewOnly,true);assert.equal(partial.liveWorkspaceVerified,false);
+ const repaired=fillRoomCondition(request,{spaceId,objectId:spaceId,group:'use',field:'occupants',value:6,source:S,confirmed:true});
+ const preview=await previewRoomCoordination(repaired,state),native=await createProductionDelivery(normalized,{createdAt,roomCoordination:repaired});
+ assert.deepEqual(preview.binding,native.roomCoordination);assert.equal(preview.fileCount,native.files.filter(f=>f.name.startsWith('room-coordination/')).length);
+ const independent=await openingDelivery({...repaired.mechanical,project});await verifyOpening({...repaired.mechanical,project},independent);
+ assert.equal(preview.binding.rooms[0].sensibleW,independent.rooms[0].sensibleW);assert.deepEqual(preview.binding.rooms[1],partial.binding.rooms[1]);
+ const analytic=(2*(w+d)*3-5)*.5*10+3*2*10+2*1.5*10+3*.4*350+6*75+150;assert.ok(Math.abs(preview.binding.rooms[0].sensibleW-analytic)<1e-8);
+ assert.equal(await hashJSON(request),original);assert.equal(await hashJSON(state),originalState);assert.equal(preview.engineeringApproved,false);
+ for(const bad of [{...request,expectedWorkspaceSHA256:'0'.repeat(64)},{...request,mechanical:{...request.mechanical,expectedProjectSHA256:'0'.repeat(64)}},{...request,scheduleTaskId:'foreign'}])await assert.rejects(previewRoomCoordination(bad,state));
+ await assert.rejects(previewRoomCoordination(request,{...state,canExport:false}));
+ console.log(JSON.stringify({name,previewFiles:preview.fileCount,bytes:preview.bytes,sensibleW:preview.binding.rooms[0].sensibleW,independentUnchanged:true,nativeMatch:true,negativeCases:4}));
+});
+
+for(const [name,w,d] of [['office',9,6],['warehouse',14,8]])test(name+' room ventilation and internal gain repair',async()=>{
+ const input=await openingFixture(w,d,'SYNTH-DUTY-'+name),baseline=await openingDelivery(input),spaceId=input.rooms[0].spaceId;
+ const request={mechanical:structuredClone(input)},first=request.mechanical.rooms[0];
+ const edits=[['design','minimumSupplyM3S',.03,1000],['design','outdoorM3SPerPerson',.004,10],['design','outdoorM3SPerM2',.0002,10],['use','sensibleWPerPerson',75,10000],['use','moistureKgSPerPerson',.00001,.001],['use','otherSensibleW',150,100000000],['use','otherMoistureKgS',.00002,100]];
+ for(const [group,field] of edits)first[group][field]=null;
+ const original=await hashJSON(request),partial=await openingDelivery(request.mechanical);
+ assert.equal(partial.rooms[0].sensibleW,null);assert.equal(partial.rooms[0].minimumOutdoorM3S,null);assert.deepEqual(partial.rooms[1],baseline.rooms[1]);
+ assert.equal(roomConditionTargets(request).length,edits.length);let next=request;
+ for(const [group,field,value,max] of edits){
+  const edit={spaceId,objectId:spaceId,group,field,value,source:S,confirmed:true};
+  for(const bad of [{value:-1},{value:max+1},{value:Infinity},{source:''},{confirmed:false},{objectId:'foreign'}])assert.throws(()=>fillRoomCondition(next,{...edit,...bad}));
+  const unconfirmed=structuredClone(next);unconfirmed.mechanical.rooms[0][group].confirmed=false;assert.throws(()=>fillRoomCondition(unconfirmed,edit));
+  next=fillRoomCondition(next,edit);assert.throws(()=>fillRoomCondition(next,edit));
+ }
+ assert.equal(await hashJSON(request),original);assert.equal(roomConditionTargets(next).length,0);
+ const repaired=await openingDelivery(next.mechanical);await verifyOpening(next.mechanical,repaired);
+ const r=repaired.rooms[0];assert.deepEqual(r,baseline.rooms[0]);assert.deepEqual(repaired.rooms[1],partial.rooms[1]);
+ const outdoor=6*.004+(w-.2)*(d-.2)*.0002,heat=(2*(w+d)*3-5)*.5*10+3*2*10+2*1.5*10+3*.4*350+6*75+150;
+ assert.ok(Math.abs(r.minimumOutdoorM3S-outdoor)<1e-12);assert.ok(Math.abs(r.sensibleW-heat)<1e-8);assert.ok(Math.abs(r.moistureKgS-(6*.00001+.00002))<1e-12);
+ assert.equal(repaired.engineeringApproved,false);
+ console.log(JSON.stringify({name,area:r.areaM2,sensibleW:r.sensibleW,minimumOutdoorM3S:r.minimumOutdoorM3S,moistureKgS:r.moistureKgS,independentUnchanged:true,negativeCases:edits.length*8}));
+});
+
+for(const [name,w,d] of [['office',9,6],['warehouse',14,8]])test(name+' explicit confirmed room condition change',async()=>{
+ const input=await openingFixture(w,d,'SYNTH-CHANGE-'+name),project=input.project;
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction}=await import('../dist/core/design-production.js');
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),report=await runDesignProduction(normalized,{createdAt:'2026-12-28T00:00:00Z'}),state={canExport:true,workspace:normalized,report};
+ const request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};delete request.mechanical.project;
+ const original=await hashJSON(request),spaceId=input.rooms[0].spaceId,baseline=await previewRoomCoordination(request,state);
+ assert.equal(roomConditionTargets(request).length,0);
+ const target=roomConditionTargets(request,{includeConfirmed:true}).find(t=>t.spaceId===spaceId&&t.group==='use'&&t.field==='occupants');
+ assert.equal(target.expectedValue,6);assert.equal(target.replaceExisting,true);
+ const edit={...target,value:9,source:'Synthetic revised occupancy evidence',confirmed:true};
+ for(const bad of [{replaceExisting:false},{expectedValue:5},{value:6},{confirmed:false},{source:''},{value:9.5},{objectId:'foreign'}])assert.throws(()=>fillRoomCondition(request,{...edit,...bad}));
+ const changed=fillRoomCondition(request,edit);assert.throws(()=>fillRoomCondition(changed,edit));
+ assert.equal(await hashJSON(request),original);assert.match(changed.mechanical.rooms[0].use.source,/6 → 9/);
+ const saved=await serializeRoomCoordinationRequest(changed,state),reopened=await readRoomCoordinationExportRequest(new File([saved.text],'conditions.json'),state),actual=await previewRoomCoordination(reopened,state);
+ assert.equal(actual.binding.rooms[0].sensibleW-baseline.binding.rooms[0].sensibleW,225);
+ assert.deepEqual(actual.binding.rooms[1],baseline.binding.rooms[1]);assert.notEqual(actual.binding.requestSHA256,baseline.binding.requestSHA256);
+ const independent=await openingDelivery({...reopened.mechanical,project});await verifyOpening({...reopened.mechanical,project},independent);
+ assert.equal(actual.binding.rooms[0].sensibleW,independent.rooms[0].sensibleW);assert.equal(actual.engineeringApproved,false);
+ await assert.rejects(previewRoomCoordination({...reopened,expectedWorkspaceSHA256:'0'.repeat(64)},state));
+ console.log(JSON.stringify({name,beforeW:baseline.binding.rooms[0].sensibleW,afterW:actual.binding.rooms[0].sensibleW,deltaW:225,independentUnchanged:true,negativeCases:9}));
+});
+
+}
