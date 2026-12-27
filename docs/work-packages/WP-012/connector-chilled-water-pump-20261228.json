@@ -1,0 +1,152 @@
+{
+  "schema": "tensorarchitect.synthetic-development-evidence/1",
+  "date": "2026-12-28",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimComment": 8130466182,
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "previousPRHead": "c1ee58fd338fe6473458beb40e2c35a5143d3e10",
+  "sourceCommit": "2220e57e3eec3ef3c98e7534e99afd3775f43b5a",
+  "testCommit": "a67a27dd3152e5501bc2eb616d491539d4e4f1a6",
+  "sourceRecovery": {
+    "artifactId": 17993101970,
+    "artifactSha256": "5d75709a5ccedf33f384dc8f2e690cee0b87e5560a2d35ee46d61b557bc212fd",
+    "outerInnerSourceVendorCRC": "pass",
+    "scope": "Reconstructed released tree; exact PR head blobs matched for 11 files: connector handoff, connector schedule base test, parallel pump, production data, room batch, connector pressure, thermal duty, single fan, building project, BIM schema, psychrometrics. Room-condition-pressure-handoff dependency is exact observed main 27d9fe25eaaa216fe0a72203671d25f8b1db7251, not PR head c70c4d13bd01f0279a148c1af2e5e7ab4a50653b; PR adds zoned scope and refactors the existing full coverage guard. Other transitive dependencies and full exact PR tree not certified."
+  },
+  "blobs": {
+    "source": "bafe974b4935e7deeccbe8b780c9810ef484d29e",
+    "testBefore": "839c677072a9f31f46458c1c3b3f9a693940d2c1",
+    "testAfter": "e06a024ad6c6e26934eee4d520d38578aa997585",
+    "sourceBytes": 7354,
+    "testDeltaBytes": 5822
+  },
+  "inputs": {
+    "upstream": "existing replayed six-connector room-condition handoff",
+    "binding": [
+      "projectSHA256",
+      "sourceRevision",
+      "connectorReceiptSHA256"
+    ],
+    "condition": [
+      "conditionId",
+      "fluid",
+      "plant"
+    ],
+    "fluid": {
+      "densityKgM3": 998,
+      "cpJKgK": 4180,
+      "temperatureRiseK": 5,
+      "gravityMS2": 9.81,
+      "source": "explicit synthetic"
+    },
+    "plant": {
+      "waterSystemId": "explicit separate mechanical BIM system; coil property TensorArchitectChilledWater/SystemId (text); no port connectivity inference",
+      "coefficient": "m head/(m3/s)^2: 200000 or 400000",
+      "minimumHeaderHeadM": 1,
+      "source": "explicit synthetic equivalent closed-loop system curve, static head zero",
+      "pumps": "two modeled equipment objects, objectSHA256, explicit quadratic pump curves; shutoff head 20/24 m, pump coefficient 1e6, branch coefficient 1e5, min/max flow 0.0001/0.004 m3/s, sources and enabled states"
+    },
+    "units": [
+      "W",
+      "kg/s",
+      "m3/s",
+      "m head",
+      "kg/m3",
+      "J/(kg K)",
+      "K"
+    ]
+  },
+  "tests": {
+    "node": "22.16.0",
+    "command": "node --test --test-name-pattern='connector chilled water pump' tests/hvac/connector-schedule.test.mjs",
+    "beforeLinkGuard": {
+      "passed": 2,
+      "failed": 1,
+      "exit": 1,
+      "expected": "blocked-plant",
+      "actual": "candidate-design-duty",
+      "case": "unlinked coil"
+    },
+    "after": {
+      "passed": 3,
+      "failed": 0,
+      "durationMs": 3931.26247
+    },
+    "related": {
+      "command": "node --test tests/hvac/connector-schedule.test.mjs tests/plumbing/parallel-pump-duty.test.mjs",
+      "passed": 34,
+      "failed": 0,
+      "exit": 0,
+      "durationMs": 31306.222524
+    },
+    "planning": [
+      "node --check source and test passed",
+      "npm run plan:check passed (local reconstructed tree, prChecked false)",
+      "npm run plan:render -- --check passed"
+    ],
+    "fullExactPRRegression": "not executed locally",
+    "negatives": [
+      "missing upstream coil duty retains blank demand",
+      "missing plant retains required flow, unknown operating power",
+      "explicit modeled coil water system link missing blocks plant",
+      "stale pump object SHA blocked",
+      "temperature rise changed 5 to 1 K gives insufficient pump flow; independent condition unchanged",
+      "stale revision rejected",
+      "forged result and old result after changed input rejected",
+      "CSV numeric and blank roundtrip"
+    ]
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "coolingW": 38544.36982828117,
+      "requiredFlowM3S": 0.0018479240695880358,
+      "operatingFlowM3S": 0.006488856845230501,
+      "headerHeadM": 8.421052631578947,
+      "hydraulicPowerW": 601.8477563407055,
+      "designWaterBalanceResidualW": 0,
+      "headResidualM": 0,
+      "revisedRequiredFlowM3S": 0.009239620347940179,
+      "revisedStatus": "requires-correction"
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "coolingW": 54557.30302323532,
+      "requiredFlowM3S": 0.002615628530900813,
+      "operatingFlowM3S": 0.00596284793999944,
+      "headerHeadM": 14.222222222222221,
+      "hydraulicPowerW": 882.164713468266,
+      "designWaterBalanceResidualW": 0,
+      "headResidualM": -3.552713678800501e-15,
+      "revisedRequiredFlowM3S": 0.013078142654504065,
+      "revisedStatus": "requires-correction"
+    }
+  ],
+  "reference": "Explicit ideal moist-air enthalpy/water balance and independent parallel quadratic closed-form q=sqrt(H0/(a+b+4K)); Q=2q, H=KQ^2, total hydraulic power=2 rho g q(H0-a q^2). Relative-scaled tolerance 1e-9. Design water balance is algebraic demand conversion, not actual coil water-side thermal simulation.",
+  "interfaces": [
+    "buildConnectorChilledWaterPump(raw,receipt,basis)",
+    "verifyConnectorChilledWaterPump(raw,receipt,basis,result)"
+  ],
+  "output": "Versioned condition records including actual numerical pump operating point, hydraulic power, known required flow, reason; table.csv with blank unknowns; existing test fixture reconstructs full synthetic inputs. Root test already imports connector schedule via single-fan-air-loop; integration owner to register callable and validate exact PR CI.",
+  "limitations": [
+    "Two sizes of same public synthetic type, different equivalent loss curves; fixed design condition only",
+    "Separate air/water system identity metadata not installed coil water port connectivity",
+    "Independent closed plant only; no shared plant, dynamic/actual water-side coil transfer, NPSH, pipe routing, balancing/control, electrical consumption or annual energy",
+    "Excess operating flow is not proof of actual temperature rise or service delivery",
+    "No workbench registration, engineering signoff or deployment"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
