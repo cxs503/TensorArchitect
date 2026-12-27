@@ -2804,3 +2804,35 @@ for(const [name,make,run,sourceKey] of [
  assert.deepEqual(original,saved);
  console.log('direct BIM snapshot',name,baseline.sourceRevision,revised.sourceRevision,baseline.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),revised.result.footings.reduce((s,f)=>s+f.centerReaction[0],0));
 });
+
+// WP-010: independent signed 3D equilibrium must reach the single-case report.
+for(const scale of [1,1.5])test(`prepared building single-case 3D report equilibrium at scale ${scale}`,async()=>{
+ const {runBimBuildingCalculationReport:run}=await import('../../dist/core/structural/bim-building-calculation-report.js');
+ const q=await boundWallsFixture(),m=q.staticRequest.model,a=q.project.bim.authoring;
+ if(scale!==1){
+  const ids=new Set([...m.frame.members,...m.plates].map(v=>v.objectId)),local=p=>{p[0]*=scale;p[1]*=scale;};
+  for(const e of q.project.bim.elements.filter(e=>ids.has(e.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}}
+  for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+  m.footings=[];q.project.revision++;
+ }
+ const input=await preparedBuildingInput(q),saved=structuredClone(input);
+ // Nonzero horizontal force and applied couple, at R0 = (10,20,6) m.
+ const applied=input.frame.loadCases[0].nodalLoads.find(n=>n.nodeId==='R0');applied.forces[0]=100;applied.moments[2]=50;const expectedInput=structuredClone(input);
+ const out=await run(input),r=out.report,w=r.independentGlobalWrench;
+ assert.equal(r.status,'candidate-solved',JSON.stringify(r.gaps));assert.ok(w,'single-case report missing independent 3D audit');
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} != ${b}`);
+ const z=scale===1?11000:19750;
+ close(w.appliedForceN[0],100);close(w.appliedForceN[1],0);close(w.appliedForceN[2],-z);
+ close(w.reactionForceN[0],-100);close(w.reactionForceN[1],0);close(w.reactionForceN[2],z);
+ // Gravity produces no Mz; explicit horizontal force at y=20 and 50 Nm couple.
+ close(w.appliedMomentNm[2],-1950);close(w.reactionMomentNm[2],1950);
+ assert.ok(Math.max(w.relativeForceError,w.relativeMomentError)<=1e-8);
+ assert.equal(out.reportSHA256,await hashJSON(r));assert.deepEqual(JSON.parse(out.files['calculation-report.json']).independentGlobalWrench,w);
+ assert.equal(r.engineeringApproved,false);assert.equal(r.wholeBuildingVerified,false);
+ const edit=structuredClone(input);edit.project.revision++;edit.frame.loadCases[0].nodalLoads.find(n=>n.nodeId==='R0').forces[0]=200;
+ await assert.rejects(()=>run(edit),/Stale/);edit.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edit.project));
+ const revised=await run(edit);close(revised.report.independentGlobalWrench.appliedForceN[0],200);close(revised.report.independentGlobalWrench.appliedMomentNm[2],-3950);assert.notEqual(revised.reportSHA256,out.reportSHA256);
+ const missing=structuredClone(edit);missing.plates[0].parameters.cellLoads=[];const blocked=await run(missing);assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.independentGlobalWrench,null);assert.equal(blocked.report.analysisResult,null);
+ assert.deepEqual(input,expectedInput);assert.deepEqual(input.project,saved.project);
+ console.log('single-case 3D audit',JSON.stringify({scale,mapped:r.coverage.mapped.length,force:w.appliedForceN,moment:w.appliedMomentNm,relativeForceError:w.relativeForceError,relativeMomentError:w.relativeMomentError,revisedForce:revised.report.independentGlobalWrench.appliedForceN,revisedMoment:revised.report.independentGlobalWrench.appliedMomentNm}));
+});
