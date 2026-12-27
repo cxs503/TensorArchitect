@@ -1,0 +1,88 @@
+{
+  "schema": "tensorarchitect.specialist-execution/1",
+  "date": "2026-12-27",
+  "workPackage": "WP-012",
+  "base": "517a09fb3a6063cb985334c14ee78979479ff81a",
+  "sourceArtifact": {
+    "id": 17957271190,
+    "sha256": "8f0bc859c9e3097c59c342fefcaec48733eaeda4e114baef29fc8eb53fe3bfce",
+    "zipCRC": "pass",
+    "scope": "CI frontend source and vendor archive from #713; changed source and test original blob verified against exact main"
+  },
+  "node": "22.16.0",
+  "command": "node --test --test-name-pattern='44 independent|partition partial direct' tests/energy/dynamic-partition-energy.test.mjs",
+  "baseline": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0
+  },
+  "revised": {
+    "tests": 3,
+    "pass": 3,
+    "fail": 0
+  },
+  "source": {
+    "path": "dist/core/energy/room-dynamic-coil-energy-account.js",
+    "before": "94e6c4b42541d5c5ced946a427a76c5210e44a85",
+    "after": "5a35e39eef3bf42f3b2f2b9f50b5028a8131decf"
+  },
+  "test": {
+    "path": "tests/energy/dynamic-partition-energy.test.mjs",
+    "before": "d7a92284b65ab8fff6713092c8b8c17329d559d2",
+    "after": "a7301687e5f394f4545dcf7971f60a68fbafaab5"
+  },
+  "input": {
+    "durationHours": 4,
+    "sharedFanKW": 2,
+    "lightingKW": 1,
+    "pumpKW": 0,
+    "equipmentKW": 0,
+    "otherSlotReserved": true,
+    "revisionLightingKW": 2.5,
+    "revisionDurationHours": 1,
+    "source": "independent public synthetic fixture; existing RC, moisture and dedicated neutral coil analytic reference; all shared loads explicitly supplied"
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "completeDirectKWh": 157.8001507820976,
+      "missingPartitionKnownDeviceKWh": 72.9000753910488,
+      "missingPartitionKnownSharedKWh": 12,
+      "missingPartitionKnownDirectKWh": 84.9000753910488,
+      "missingPartitionCompleteDirectKWh": null,
+      "missingBaseKnownDirectKWh": 154.8001507820976,
+      "missingBaseSharedKWh": 9,
+      "missingBaseCompleteDirectKWh": null,
+      "deviceGapKnownDirectKWh": 151.252871201,
+      "changedKnownDirectKWh": 86.4000753910488
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "completeDirectKWh": 303.6003015641951,
+      "missingPartitionKnownDeviceKWh": 218.70022617314635,
+      "missingPartitionKnownSharedKWh": 12,
+      "missingPartitionKnownDirectKWh": 230.70022617314635,
+      "missingPartitionCompleteDirectKWh": null,
+      "missingBaseKnownDirectKWh": 300.60030156419515,
+      "missingBaseSharedKWh": 9,
+      "missingBaseCompleteDirectKWh": null,
+      "deviceGapKnownDirectKWh": 297.053021983,
+      "changedKnownDirectKWh": 232.20022617314635
+    }
+  ],
+  "checks": [
+    "Independent analytic dedicated electricity reference plus shared P times h; complete totals equal existing ledger",
+    "Missing partition, missing hour and missing device isolate full grid/carbon; shared loads remain visible, unknown not zero",
+    "Change 1h lighting 1 to 2.5 kW adds 1.5 kWh without changing unrelated rows",
+    "Stale receipt and v1 replay rejected; existing duplicate room, revision and overlapping electrical boundary checks retained",
+    "CSV includes direct energy and source; exact base source and test blob matched"
+  ],
+  "limitations": [
+    "Same synthetic building type at two scales, four hours, not annual or real-project acceptance",
+    "Node targeted regression only; two unrelated storage/checkpoint tests not executed locally because source archive lacks scripts; full plan and CI pending",
+    "Shared electrical loads supplied, not individually verified BIM device duties; no thermal inter-partition coupling, no complete engineering approval",
+    "No shared files changed, existing root test registration retained; integration owner must review receipt schema /2 consumers and workbench registration"
+  ]
+}
