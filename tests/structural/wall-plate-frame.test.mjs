@@ -2538,6 +2538,7 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
  const {buildBimRcCageReference,verifyBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
  const q=await boundWallsFixture();
+ q.project.bim.materials.push({...q.project.bim.materials[0],id:'SYN-COLLISION-001'});await rebindPlateFixture(q);
  async function input(projectFixture=q){
   const {request}=await bimRcReferenceInput(projectFixture);for(const b of request.members[0].section.patches){b.xMm=Math.sign(b.xMm)*145;b.yMm=Math.sign(b.yMm)*70;}
   const reference=await buildBimCombinationRcReference(request),m=reference.report.replay.members[0];
@@ -2584,6 +2585,9 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const model=JSON.parse(n.files['candidate-model.json']),nativeBars=model.bim.elements.filter(e=>e.id.startsWith('SYN-NATIVE-BAR-'));assert.equal(nativeBars.length,bars.length);assert.equal(model.revision,saved.hoopRequest.referenceRequest.project.revision+1);assert.equal((n.files['candidate-model.ifc'].match(/=IFCREINFORCINGBAR\(/g)??[]).length,bars.length);assert.deepEqual(importBIMIFC(n.files['candidate-model.ifc']).project,model);
  const qty=bimQuantities(model,{objectIds:nativeBars.map(b=>b.id)});assert.equal(qty.totals.knownMass,0);assert.equal(qty.totals.physicalCount,0);assert.equal(qty.reviewOnlyTotals.count,bars.length);
  const edited=applyBimCommands(model,[{op:'update',collection:'elements',id:nativeBars[0].id,changes:{geometry:{...nativeBars[0].geometry,diameter:nativeBars[0].geometry.diameter+.001}}}],{expectedRevision:model.revision});assert.deepEqual(importBIMIFC(exportBIMIFC(edited,{createdAt:np.createdAt})).project,edited);assert.notEqual(await hashJSON(edited),n.report.generatedProjectSHA256);assert.equal(JSON.parse(n.files['candidate-model.json']).bim.elements.find(e=>e.id===nativeBars[0].id).geometry.diameter,nativeBars[0].geometry.diameter);
+ const collision=structuredClone(np);collision.materials[0].idPrefix='SYN-COLLISION';
+ const refused=await buildBimCageNativeStraight(collision),conflict=refused.report.coverage.find(v=>v.memberId===row.memberId);
+ assert.equal(conflict.status,'blocked-native-id-conflict');assert.deepEqual(conflict.conflictingBarIds,['SYN-COLLISION-001']);assert.equal(conflict.nominalStraightMassKg,null);assert.ok(!refused.files['candidate-model.ifc']);assert.equal((await verifyBimCageNativeStraight(collision,refused,refused.manifestSHA256)).fileCount,2);
  const missing=await buildBimCageNativeStraight({...np,materials:[]});assert.ok(!missing.files['candidate-model.ifc']);assert.equal(missing.report.coverage.find(v=>v.memberId===row.memberId).status,'missing-native-material-mapping');
  const wrong=structuredClone(np);wrong.materials[0].materialId='MAT-CONCRETE';const blockedNative=await buildBimCageNativeStraight(wrong);assert.ok(!blockedNative.files['candidate-model.ifc']);
  const changed=structuredClone(np);changed.cageReference.files['coverage.csv']+='tampered';await assert.rejects(()=>buildBimCageNativeStraight(changed),/Stale or changed/);
@@ -2620,6 +2624,7 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
  const {buildBimRcCageReference,verifyBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
  const project=createBimDemoProject({id:'SYN-TWO-BAY-WORKSHOP'}),template=project.bim.elements.find(o=>o.category==='column');
+ project.bim.materials.push({...project.bim.materials[0],id:'SYN-COLLISION-001'});
  project.bim.elements=[];project.bim.assignments=[];project.walls=[];project.openings=[];project.spaces=[];project.levels[1].elevation=3.2;project.levels.forEach(l=>{l.height=3.2;l.slabThickness=.25;});
  const members=[],nodes=[],plates=[],walls=[],nid=(x,y,z)=>`N${x}-${y}-${z}`;
  project.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'W-A',name:'A',buildingId:project.buildings[0].id,x:0,y:0},{id:'W-B',name:'B',buildingId:project.buildings[0].id,x:6,y:0}],walls:[],openings:[],rooms:[],slabs:[],constraints:[]};
@@ -2703,6 +2708,13 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
   }
   near(b.massKg,patch.widthMm*patch.depthMm*1e-6*2.91*7850,1e-8);
  }
+ const conflictRequest=structuredClone(beforeNativeRequest);conflictRequest.materials.find(m=>m.memberId==='C0-0-1').idPrefix='SYN-COLLISION';
+ const isolated=await buildBimCageNativeStraight(conflictRequest),isolatedRow=isolated.report.coverage.find(v=>v.memberId==='C0-0-1');
+ assert.equal(isolatedRow.status,'blocked-native-id-conflict');assert.deepEqual(isolatedRow.conflictingBarIds,['SYN-COLLISION-001']);assert.equal(isolatedRow.nominalStraightMassKg,null);
+ assert.deepEqual(isolated.report.bars,beforeNative.report.bars.filter(b=>b.memberId==='BX1-0-2'));assert.deepEqual(importBIMIFC(isolated.files['candidate-model.ifc']).project,JSON.parse(isolated.files['candidate-model.json']));
+ const shared=structuredClone(beforeNativeRequest);shared.materials.forEach(m=>m.idPrefix='SYN-SHARED');const both=await buildBimCageNativeStraight(shared);
+ assert.equal(both.report.coverage.filter(v=>v.status==='blocked-native-id-conflict').length,2);assert.equal(both.report.bars.length,0);assert.ok(!both.files['candidate-model.ifc']);
+ shared.materials.reverse();const reversed=await buildBimCageNativeStraight(shared);assert.deepEqual(reversed.report.coverage,both.report.coverage);
  const beforeReceipt=await verifyBimCageNativeStraight(beforeNativeRequest,beforeNative,beforeNative.manifestSHA256);
  assert.equal(beforeReceipt.exportedStraightCount,2*section.patches.length);
  await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,beforeNative,beforeNative.manifestSHA256),/Stale or changed native straight replay/);
