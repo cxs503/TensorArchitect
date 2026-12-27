@@ -69,3 +69,38 @@ export function measureWallFinishDetail(project,options){
   const unknown=quantities.filter(q=>q.amount===null).map(q=>q.role),knownSubtotal=quantities.reduce((n,q)=>n+(q.amount??0),0);
   return {projectId,projectRevision:revision,sourceProjectKey,wallId:wall.id,levelId:level.id,side,units:'m',measurementSource:source,openingIds:opens.map(o=>o.id),grossFaceM2:gross,openingDeductionM2:deduction,netFaceM2:net,skirtingFullHeightLengthM:partialSkirting?null:skirtingLength,partialSkirting,patches,quantities,budget:{currency:options.currency,knownSubtotal,total:unknown.length?null:knownSubtotal,unknownRoles:unknown,scope:'selected side only; excludes tax, joints and other trades'},scope:'base-wall substrate surfaces; not installed finish thickness, room visibility, opposite-side coordination or approval'};
 }
+
+// Version-bound native authored wall side, including non-axis-aligned hosts.
+// The existing kernel measures in the host's longitudinal/normal frame.
+import {checkJSON,hashJSON,plain} from '../production-data.js';
+import {normalizeBuildingProject} from '../building-project.js';
+import {authoringWallFrame,authoringWallDimensions,authoringOpeningDimensions} from '../bim-authoring.js';
+export async function measureAuthoredWallFinishDetail(input,options){
+  checkJSON(input);checkJSON(options);
+  plain(options,['wallId','side','expectedRevision','expectedProjectSHA256','bottomM','topM','skirtingHeightM','revealDetails','measurementSource','currency','rates'],'authored wall finish options');
+  input=structuredClone(input);options=structuredClone(options);
+  const digest=await hashJSON(input);
+  if(input.revision!==options.expectedRevision||digest!==options.expectedProjectSHA256)fail('stale source project digest or revision');
+  const p=normalizeBuildingProject(input),a=p.bim?.authoring,w=a?.walls.find(w=>w.id===options.wallId);
+  if(!w)fail('explicit authored wall required');
+  const phase=o=>p.bim.assignments.find(v=>v.objectId===o.id)?.phase??o.phase;
+  if(phase(w)==='demolished')fail('demolished host unsupported');
+  const level=p.levels.find(l=>l.id===w.levelId),building=p.buildings.find(b=>b.id===level.buildingId);
+  const f=authoringWallFrame(w,a),d=authoringWallDimensions(w,p);
+  const openings=a.openings.filter(o=>o.wallId===w.id).map(o=>{
+    if(phase(o)==='demolished')fail('demolished opening needs reconciliation: '+o.id);
+    const q=authoringOpeningDimensions(o,w,p);
+    return {id:o.id,wallId:w.id,kind:o.kind,offset:q.offset,width:q.width,height:q.height,sill:q.sill};
+  });
+  const view={format:p.format,schemaVersion:1,units:'m',id:p.id,revision:p.revision,
+    buildings:[{id:building.id,x:0,y:0}],levels:[{id:level.id,buildingId:building.id,elevation:0}],
+    walls:[{id:w.id,levelId:level.id,x1:0,y1:0,x2:f.length,y2:0,height:d.height,thickness:d.thickness}],openings};
+  const {expectedProjectSHA256,...opts}=options;
+  const result=measureWallFinishDetail(view,{...opts,sourceProjectKey:digest});
+  const origin=[building.x+f.a[0],building.y+f.a[1],level.elevation];
+  const world=([u,v,z])=>[origin[0]+u*f.ux-v*f.uy,origin[1]+u*f.uy+v*f.ux,origin[2]+z];
+  return {...result,projectSHA256:digest,patches:result.patches.map(q=>({...q,vertices:q.vertices.map(world)})),
+    measurementReceipt:{sourceProjectSHA256:digest,sourceWallId:w.id,sourceLevelId:level.id,originWorldM:origin,direction:[f.ux,f.uy],hostLengthM:f.length,hostThicknessM:d.thickness,hostHeightM:d.height,openingIds:openings.map(o=>o.id)},
+    engineeringApproved:false,readyForConstruction:false,wholeProjectBudget:null,
+    scope:'Explicit entire authored host side only; no room visibility, corner allocation, installed thickness, opposite-side coordination or approval.'};
+}

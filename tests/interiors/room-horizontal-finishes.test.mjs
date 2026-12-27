@@ -143,3 +143,75 @@ test('horizontal finish conditions bind explicitly typed parameters, fail closed
   assert.equal(productionInputUnit(t.toolId,[...prefix,'floor','rate']),null);assert.equal(productionInputUnit(t.toolId,['horizontalFinish','selections','1','floor','offsetM']),null);assert.equal(productionInputUnit(t.toolId,[...prefix,'spaceId']),null);
   w.project.spaces[0].width=7;assert.equal((await runDesignProduction(w)).tasks[0].status,'stale');t.projectKey=buildingProjectKey(w.project);t.input.horizontalFinish.expectedProjectSHA256=await hashJSON(w.project);const next=(await runDesignProduction(w)).tasks[0];assert.equal(next.status,'calculated');close(next.result.results.selectedScopeTotal,4780);assert.notEqual(next.resultSHA256,good.resultSHA256);
 });
+
+// Exercise the actual editable BIM polygon path, not a bounding-box proxy.
+import {measureAuthoredPolygonHorizontalFinishes as measurePolygon} from '../../dist/core/interiors/room-horizontal-finishes.js';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+function polygonFixture(kind){
+  const p=createBimProject({id:'SYN-POLYGON-'+kind,name:kind,floorCount:kind==='office'?2:3,width:32,depth:24});
+  p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.elements=[];p.bim.assignments=[];p.bim.authoring=emptyAuthoringData();p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);
+  const a=p.bim.authoring,l=p.levels[0],meta={typeId:null,materialId:null,phase:'new',locked:false};
+  const room=(id,levelId,profile,holes=[],boundary=[])=>({...meta,id,name:id,levelId,kind,profile,holes,boundary});
+  a.rooms.push(room('INDEPENDENT',p.levels.at(-1).id,[[2,2],[5,2],[5,5],[2,5]]));
+  if(kind==='office'){
+    a.rooms.push(room('R',l.id,[[2,2],[10,2],[10,6],[7,6],[7,8],[2,8]],[[[3,3],[4,3],[4,4],[3,4]]]));
+    a.rooms.push(room('TOUCH',l.id,[[7,6],[10,6],[10,8],[7,8]]));
+  }else{
+    a.nodes=[[2,2],[12,2],[2,9.5]].map(([x,y],i)=>({id:'PN'+i,name:'PN'+i,buildingId:p.buildings[0].id,x,y,gridXId:null,gridYId:null,locked:false}));
+    a.walls=a.nodes.map((n,i)=>({...meta,id:'PW'+i,name:'PW'+i,levelId:l.id,startNodeId:n.id,endNodeId:a.nodes[(i+1)%3].id,thickness:.2,heightMode:'fixed',height:3,kind:'external'}));
+    a.rooms.push(room('R',l.id,[],[[[3.5,3.5],[4.5,3.5],[3.5,4.5]]],a.walls.map(w=>({wallId:w.id,reverse:false}))));
+  }
+  return normalizeBuildingProject(p);
+}
+function polygonSelections(kind){
+  const selected=selection('R'),independent=selection('INDEPENDENT');
+  selected.floor.exclusions=kind==='office'?[hole('F',3,1,1.5,1)]:[hole('F',.3,.3,.5,.5)];
+  selected.ceiling.exclusions=kind==='office'?[hole('C',1,3,1,1)]:[hole('C',2.7,.3,.8,.5)];
+  independent.floor.exclusions=[];independent.ceiling.exclusions=[];
+  return [selected,independent];
+}
+function assertPolygonFace(face,gross,modelHole,explicit,sign,z){
+  close(face.grossAreaM2,gross);close(face.modelHoleDeductionM2,modelHole);close(face.selectedExclusionDeductionM2,explicit);close(face.deductionM2,modelHole+explicit);close(face.netAreaM2,gross-modelHole-explicit);
+  close(face.patches.reduce((sum,t)=>sum+t.areaM2,0),face.netAreaM2);
+  for(const patch of face.patches){assert.equal(patch.vertices.length,3);close(signedArea(patch.vertices),sign*patch.areaM2);for(const v of patch.vertices)close(v[2],z);}
+  close(face.modelHoles.reduce((sum,h)=>sum+Math.abs(signedArea(h.vertices)),0),modelHole);
+}
+for(const kind of ['office','storage'])test(`polygon horizontal finishes: ${kind} real model geometry and revision`,async()=>{
+  const p=polygonFixture(kind),selections=polygonSelections(kind),o=await opts(p,selections),before=JSON.stringify(p),a=await measurePolygon(p,o),r=a.rooms[0],office=kind==='office';
+  // Independent analytic L area or inward-offset right triangle area.
+  const gross=office?8*6-3*2:9.6*7.2/2,h=office?1:.5,f=office?1.5:.25,c=office?1:.4;
+  assertPolygonFace(r.floor,gross,h,f,1,.05);assertPolygonFace(r.ceiling,gross,h,c,-1,2.8);
+  close(r.clearHeightM,2.75);assert.equal(r.heightStatus,'above-target');close(a.selectedScopeTotal,(gross-h-f)*80+(gross-h-c)*100+9*180,1e-7);
+  assert.equal(r.measurementReceipt.geometrySource,office?'explicit-profile':'wall-derived');assert.deepEqual(r.measurementReceipt.boundaryWallIds,office?[]:['PW0','PW1','PW2']);
+  assert.equal(a.projectSHA256,o.expectedProjectSHA256);assert.equal(a.engineeringApproved,false);assert.equal(a.wholeProjectBudget,null);assert.equal(JSON.stringify(p),before);
+  const pending=measurePolygon(p,o),mutated=structuredClone(p);mutated.bim.authoring.rooms.find(v=>v.id==='INDEPENDENT').name='unrelated newer edit';await assert.rejects(measurePolygon(mutated,o),/stale/);assert.deepEqual(await pending,a);
+  await assert.rejects(measure(p,o),/rectangular/);
+  const edits=office?[{op:'update',collection:'rooms',id:'R',changes:{profile:[[2,2],[10,2],[10,6],[7,6],[7,9],[2,9]]}}]:[{op:'update',collection:'nodes',id:'PN1',changes:{x:14}}];
+  const edited=applyAuthoringCommands(p,edits,{expectedRevision:p.revision});assert.equal(JSON.stringify(p),before);assert.equal(edited.revision,p.revision+1);
+  const dir=mkdtempSync(join(tmpdir(),'ta-polygon-'));try{
+    const file=join(dir,'project.json');writeFileSync(file,JSON.stringify(edited));const reopened=normalizeBuildingProject(JSON.parse(readFileSync(file,'utf8')));
+    await assert.rejects(measurePolygon(reopened,o),/stale/);const nextOptions=await opts(reopened,selections),b=await measurePolygon(reopened,nextOptions);
+    const hyp=Math.hypot(12,7.5),radius=(12+7.5-hyp)/2,newGross=office?gross+5:12*7.5/2*((radius-.1)/radius)**2;
+    assertPolygonFace(b.rooms[0].floor,newGross,h,f,1,.05);assertPolygonFace(b.rooms[0].ceiling,newGross,h,c,-1,2.8);
+    close(b.selectedScopeTotal-a.selectedScopeTotal,(newGross-gross)*180,1e-7);
+    assert.deepEqual(b.lines.filter(x=>x.spaceId==='INDEPENDENT'),a.lines.filter(x=>x.spaceId==='INDEPENDENT'));
+    const missing=structuredClone(nextOptions);missing.selections[0].floor.rate=null;const partial=await measurePolygon(reopened,missing);assert.equal(partial.selectedScopeTotal,null);close(partial.knownSubtotal,b.selectedScopeTotal-(newGross-h-f)*80,1e-7);assert.equal(partial.unpriced[0].spaceId,'R');
+    for(const invalid of [s=>s.ceiling.offsetM=3.6,s=>s.floor.finishSource='',s=>s.floor.exclusions=[hole('outside',0,0,.5,.5)],s=>s.floor.exclusions=[hole('overlap',office?1:1.4,office?1:1.4,.6,.6)]]){
+      const bad=structuredClone(nextOptions);invalid(bad.selections[0]);await assert.rejects(measurePolygon(reopened,bad));
+    }
+    const duplicate=structuredClone(nextOptions);duplicate.selections.push(duplicate.selections[0]);await assert.rejects(measurePolygon(reopened,duplicate),/duplicate/);
+    if(office){
+      const intruder=structuredClone(reopened);intruder.bim.authoring.rooms.find(v=>v.id==='TOUCH').profile=[[6.8,6],[10,6],[10,8],[6.8,8]];await assert.rejects(measurePolygon(intruder,await opts(intruder,selections)),/positive-area room overlap/);
+      const invalid=structuredClone(nextOptions);invalid.selections[0].floor.exclusions=[hole('concave-void',5.5,4.5,.5,.5)];await assert.rejects(measurePolygon(reopened,invalid));
+    }else{
+      const demolished=structuredClone(reopened);demolished.bim.authoring.walls.find(w=>w.id==='PW0').phase='demolished';await assert.rejects(measurePolygon(demolished,await opts(demolished,selections)),/inactive room boundary host/);
+    }
+    console.log(JSON.stringify({kind,gross,netFloor:r.floor.netAreaM2,netCeiling:r.ceiling.netAreaM2,baseline:a.selectedScopeTotal,newGross,revised:b.selectedScopeTotal,change:b.selectedScopeTotal-a.selectedScopeTotal,missing:partial.knownSubtotal,patches:r.floor.patches.length,independentUnchanged:true}));
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+// Exercise the same production and material path from the registered suite.
+import './polygon-horizontal-production.test.mjs';

@@ -18,3 +18,30 @@ test('actual JSON edit, save, reopen; stale revision fails; changed geometry and
 test('reject missing or duplicated reveal, impossible depth, door threshold, and boundary return',()=>{for(const mutate of [o=>o.revealDetails.pop(),o=>o.revealDetails[1]=o.revealDetails[0],o=>delete o.revealDetails[0].depthM.end,o=>o.revealDetails[0].depthM.start=.201,o=>o.revealDetails[0].depthM.sill=.01,o=>o.revealDetails[0].depthM.head=NaN,o=>o.topM=2]){const o=config();mutate(o);assert.throws(()=>measure(fixture(),o));}const p=fixture();p.openings[0].offset=0;assert.throws(()=>measure(p,config()),/absent wall end/);});
 test('reject overlapping/touching openings, unhandled units and geometry, invalid quote or demolished host',()=>{for(const mutate of [p=>p.openings[1].offset=1.5,p=>p.openings[1].offset=2,p=>p.openings[1].width=9,p=>p.walls[0].y2=4,p=>p.units='mm',p=>{p.schemaVersion=2;p.bim={assignments:[{objectId:'W',phase:'demolished'}]};}]){const p=fixture();mutate(p);assert.throws(()=>measure(p,config()));}for(const mutate of [o=>delete o.rates.wall,o=>delete o.rates.wall.region,o=>o.rates.wall.date='2026-02-30',o=>o.rates.wall.value=-1,o=>o.currency='']){const o=config();mutate(o);assert.throws(()=>measure(fixture(),o));}});
 test('independent inclusion formula for deterministic varied windows and face bands',()=>{for(let i=1;i<=30;i++){const p=fixture(),o=config();p.openings[1].sill=.2+i*.02;p.openings[1].height=.6+i*.01;o.topM=2.3+i*.01;o.bottomM=.1;o.skirtingHeightM=.05;o.revealDetails[0].depthM.head=0;o.revealDetails[1].depthM.head=0;o.revealDetails[1].depthM.sill=0;const r=measure(p,o),expected=6*(o.topM-o.bottomM)-(2-o.bottomM)-2*p.openings[1].height;close(r.netFaceM2,expected);checkGeometry(r);}});
+
+import {measureAuthoredWallFinishDetail as authored} from '../../dist/core/interiors/wall-finish-detail.js';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+for(const c of [{name:'office',dx:3,dy:4,L:5,levels:2,side:'left',W:1},{name:'storage',dx:-5,dy:12,L:13,levels:3,side:'right',W:2}])test('authored diagonal wall: '+c.name,async()=>{
+  let p=createBimProject({id:'P-'+c.name,name:c.name,width:30,depth:30,floorCount:c.levels});
+  p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.authoring=emptyAuthoringData();
+  const B=p.buildings[0].id,L=p.levels.at(-1).id;
+  const add=(collection,value)=>({op:'add',collection,value});
+  p=applyAuthoringCommands(normalizeBuildingProject(p),[
+    add('nodes',{id:'A',buildingId:B,x:10,y:5}),add('nodes',{id:'B',buildingId:B,x:10+c.dx,y:5+c.dy}),
+    add('nodes',{id:'C',buildingId:B,x:20,y:5}),add('nodes',{id:'D',buildingId:B,x:20,y:9}),
+    add('walls',{id:'W',levelId:L,startNodeId:'A',endNodeId:'B',heightMode:'fixed',height:3,thickness:.2,kind:'external'}),
+    add('walls',{id:'U',levelId:L,startNodeId:'C',endNodeId:'D',heightMode:'fixed',height:3,thickness:.2,kind:'external'}),
+    add('openings',{id:'F',wallId:'W',kind:'window',anchor:'end',offset:1,width:c.W,height:1,sill:1})]);
+  const before=JSON.stringify(p),opts={...config(),side:c.side,wallId:'W',expectedRevision:p.revision,expectedProjectSHA256:await hashJSON(p),revealDetails:[detail('F',{start:.06,end:.06,head:.06,sill:.06})]};delete opts.sourceProjectKey;opts.rates.reveal=quote(200);
+  const r=await authored(p,opts),independent=await authored(p,{...opts,wallId:'U',revealDetails:[]});
+  const expected=w=>50*(c.L*2.8-w-c.L*.1)+100*c.L*.1+200*.06*(2+2*w);
+  close(r.grossFaceM2,c.L*2.8);close(r.netFaceM2,c.L*2.8-c.W);close(r.skirtingFullHeightLengthM,c.L);close(r.budget.total,expected(c.W));checkGeometry(r);
+  const sign=c.side==='left'?1:-1,origin=[p.buildings[0].x+10,p.buildings[0].y+5,p.levels.at(-1).elevation],jamb=r.patches.find(q=>q.edge==='start'),s=c.L-1-c.W;
+  const want=[origin[0]+s*c.dx/c.L-sign*.1*c.dy/c.L,origin[1]+s*c.dy/c.L+sign*.1*c.dx/c.L,origin[2]+1];jamb.vertices[0].forEach((v,i)=>close(v,want[i]));
+  const dir=mkdtempSync(join(tmpdir(),'ta-authored-wall-'));try{const path=join(dir,'model.json');const changed=applyAuthoringCommands(p,[{op:'update',collection:'openings',id:'F',changes:{width:c.W+.4}}],{expectedRevision:p.revision});writeFileSync(path,JSON.stringify(changed));const saved=JSON.parse(readFileSync(path,'utf8'));await assert.rejects(authored(saved,opts),/stale/);const nextOpts={...opts,expectedRevision:saved.revision,expectedProjectSHA256:await hashJSON(saved)},next=await authored(saved,nextOpts);close(next.budget.total,expected(c.W+.4));close(next.budget.total-r.budget.total,-10.4);checkGeometry(next);const unchanged=await authored(saved,{...nextOpts,wallId:'U',revealDetails:[]});assert.deepEqual(unchanged.quantities,independent.quantities);assert.deepEqual(unchanged.patches,independent.patches);const unknown=await authored(saved,{...nextOpts,rates:{...nextOpts.rates,reveal:null}});assert.equal(unknown.budget.total,null);assert.deepEqual(unknown.budget.unknownRoles,['reveal']);await assert.rejects(authored(saved,{...nextOpts,revealDetails:[]}),/explicit reveal/);await assert.rejects(authored(saved,{...nextOpts,wallId:'missing'}),/authored wall/);const demolished=applyAuthoringCommands(saved,[{op:'update',collection:'openings',id:'F',changes:{phase:'demolished'}}]);await assert.rejects(authored(demolished,{...nextOpts,expectedRevision:demolished.revision,expectedProjectSHA256:await hashJSON(demolished)}),/demolished opening/);assert.equal(JSON.stringify(p),before);console.log(JSON.stringify({case:c.name,hostM:c.L,oldBudget:r.budget.total,newBudget:next.budget.total,delta:next.budget.total-r.budget.total,unknownSubtotal:unknown.budget.knownSubtotal}));}finally{rmSync(dir,{recursive:true,force:true});}
+});
+import './polygon-wall-finish.test.mjs';
