@@ -20,9 +20,11 @@ export async function prepareBimWallModel(raw){
  if(!Number.isInteger(nx)||!Number.isInteger(ny)||(nx+1)*(ny+1)>120||2*nx*ny>500)fail('Unsupported wall grid');
  const openings=a.openings.filter(v=>v.wallId===host.id),sources=rows(raw.openingSources,'opening sources',32).map(s=>{plain(s,['objectId','source'],'opening source');return {objectId:id(s.objectId),source:text(s.source,'opening source',4000)};});
  unique(sources.map(s=>s.objectId),'opening source IDs');
- if(sources.length!==openings.length||sources.some(s=>!openings.some(v=>v.id===s.objectId)))fail('Exact opening source coverage required');
- const grid=(v,step)=>{const i=Math.round(v/step);if(!close(i*step,v))fail('Opening edge is off the explicit wall grid');return i;};
- const holes=openings.map(v=>{if(objects.find(o=>o.id===v.id)?.phase==='demolished')fail('Demolished opening geometry not supported');const g=authoringOpeningDimensions(v,host,project),u=reversed?f.length-g.offset-g.width:g.offset;return {i0:grid(u,f.length/nx),i1:grid(u+g.width,f.length/nx),j0:grid(g.sill,d.height/ny),j1:grid(g.sill+g.height,d.height/ny),source:sources.find(s=>s.objectId===v.id).source};});
+ const openingFail=(message,ids)=>{const error=new RangeError(message);error.wallOpeningGaps=ids.map(objectId=>({objectId,message:message+'; host wall '+host.id+'; opening '+objectId}));throw error;};
+ const missing=openings.filter(v=>!sources.some(s=>s.objectId===v.id)).map(v=>v.id),extra=sources.filter(s=>!openings.some(v=>v.id===s.objectId)).map(s=>s.objectId);
+ if(missing.length||extra.length)openingFail('Exact opening source coverage required',[...missing,...extra]);
+ const grid=(v,step,objectId)=>{const i=Math.round(v/step);if(!close(i*step,v))openingFail('Opening edge is off the explicit wall grid',[objectId]);return i;};
+ const holes=openings.map(v=>{if(objects.find(o=>o.id===v.id)?.phase==='demolished')openingFail('Demolished opening geometry not supported',[v.id]);const g=authoringOpeningDimensions(v,host,project),u=reversed?f.length-g.offset-g.width:g.offset;return {i0:grid(u,f.length/nx,v.id),i1:grid(u+g.width,f.length/nx,v.id),j0:grid(g.sill,d.height/ny,v.id),j1:grid(g.sill+g.height,d.height/ny,v.id),source:sources.find(s=>s.objectId===v.id).source};});
  const model={format:holes.length?'tensorarchitect-grid-opening-wall-membrane':'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,originM:[building.x+start[0],building.y+start[1],level.elevation],axis,lengthM:f.length,heightM:d.height,thicknessM:d.thickness,subdivisionsU:nx,subdivisionsV:ny,EPa:raw.EPa,nu:raw.nu,sources:structuredClone(raw.sources),nodes:structuredClone(raw.nodes),...(holes.length?{openings:holes}:{})};
  const mesh=assembleRectangularWallMembrane(model),areaM2=mesh.elements.reduce((s,e)=>s+e.areaM2,0);
  if(!close(areaM2,o.quantities.area)||!close(areaM2*d.thickness,o.quantities.netVolume))fail('Prepared wall net area/volume differs from BIM');
