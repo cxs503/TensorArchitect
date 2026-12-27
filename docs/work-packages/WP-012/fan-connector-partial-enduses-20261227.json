@@ -1,0 +1,98 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "date": "2026-12-27",
+  "scope": "WP-012/014 independent declared direct end uses during missing fan duty, synthetic only",
+  "base": "9408b25a2468509268de2c4d2d27d0c28dfbf482",
+  "runtime": {
+    "node": "22.16.0",
+    "archive": {
+      "run": 52052378984,
+      "artifact": 17953856674,
+      "sha256": "11b706afd4f50964f946a239f80a83a7f278db0bdfcce25617ffe19042cf7dc5",
+      "crc": "passed",
+      "source": "nested source plus actual vendor/earcut.js from same workbench archive; not a git checkout"
+    },
+    "sourceBefore": "48cedf73d51839c6e17653cabce90ed19cdccd72",
+    "testBefore": "8d02a03f2988c739efa2f1f866229d379a8e5ba3",
+    "sourceAfter": "7945a6cce3c6e4298556a779dec44d37213f4244",
+    "testAfter": "eb8d282eed3e56142501641f33c6bd18d6c88233",
+    "commands": [
+      {
+        "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+        "baseline": "4/4",
+        "revised": "4/4"
+      },
+      {
+        "command": "node --test tests/operational-energy.test.mjs",
+        "result": "51/51"
+      },
+      {
+        "command": "npm run plan:check",
+        "result": "exit 0; no PR path check"
+      },
+      {
+        "command": "npm run plan:render -- --check",
+        "result": "exit 0"
+      }
+    ],
+    "mainCI": {
+      "run": 52052378984,
+      "validationArtifact": 17953826365,
+      "sha256": "60d35c26c7a19dd46e5e184963181ffa77cf3a216ceacc8759d060b13fe9e502",
+      "crc": "passed",
+      "tap": "3276 pass/0 fail; all four prior fan tests executed"
+    }
+  },
+  "reference": "For each supplied interval and declared nonfan direct use: E_kWh=P_kW*elapsed_hours. Known direct subtotal is known fan kWh plus declared nonfan direct kWh. Coupled purchase/PV/carbon only evaluated on intervals with known fan duty. No template data means no inferred energy; completeDirectKWh null if any missing interval. No thermal-system electricity in this separate direct subtotal.",
+  "inputs": {
+    "declaredHours": 5,
+    "fanRunningHours": 2,
+    "standbyHours": 1,
+    "standbyW": 5,
+    "missingFanHours": 2,
+    "lightingKW": 0.1,
+    "gapHours": 1,
+    "changedLightingKW": 0.25,
+    "additionalGapCasePumpsKW": 0.2,
+    "additionalGapCaseEquipmentKW": 0.3,
+    "additionalGapCaseOtherKW": 0.4
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "knownFanKWh": 0.29887389686065213,
+      "knownLightingKWh": 0.5,
+      "knownDirectKWh": 0.7988738968606521,
+      "gridAccountedKWh": 0.5988738968606522,
+      "missingFanHours": 2,
+      "allFanMissingKnownKWh": 0.5,
+      "gappedKnownKWh": 1.5988738968606524,
+      "missingTemplateHours": 1,
+      "changedKnownKWh": 0.9488738968606522
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "knownFanKWh": 0.6289134648626074,
+      "knownLightingKWh": 0.5,
+      "knownDirectKWh": 1.1289134648626074,
+      "gridAccountedKWh": 0.9289134648626074,
+      "missingFanHours": 2,
+      "allFanMissingKnownKWh": 0.5,
+      "gappedKnownKWh": 1.9289134648626076,
+      "missingTemplateHours": 1,
+      "changedKnownKWh": 1.2789134648626073
+    }
+  ],
+  "checks": [
+    "P*time and independent end-use sums",
+    "missing fan does not erase declared lighting/pump/equipment/other consumption",
+    "all fan duties missing returns null coupled accounting while known direct uses retained",
+    "missing template gap distinguished from missing fan duty",
+    "explicit zero off duty distinct from unknown, full coverage total only when complete",
+    "changed lighting in blocked step leaves coupled accounting and other rows unchanged",
+    "old schema and altered receipt rejected, input change invalidates old schedule, prior async mutation and duplicate tests retained"
+  ],
+  "integration": "Existing buildFanConnectorEnergyHandoff/verifyFanConnectorEnergyHandoff and existing root registered test file reused. Result schema /2, added directElectricity and row/CSV direct end-use kWh fields; /1 needs replay. Integration owner handles shared tool/workbench registration and exact CI. Same synthetic use at two scales, no verified manufacturer data, dynamic load or whole-building annual calculation, private project, signing or deployment."
+}
