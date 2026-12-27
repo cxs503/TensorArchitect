@@ -20,7 +20,7 @@ export async function buildBimCageNativeStraight(raw){
  for(const m of maps){plain(m,['memberId','objectId','materialId','idPrefix','source'],'native material mapping');id(m.objectId);id(m.materialId);if(id(m.idPrefix).length>65)fail('Bar ID prefix too long');text(m.source,'material mapping source');if(!r.coverage.some(v=>v.memberId===m.memberId&&v.objectId===m.objectId))fail('Native mapping host mismatch');}
  // Keep the shared schema's global identity namespace, including suppressed derived objects.
  const reserved=new Set([source.id,source.site.id,...['buildings','levels','spaces','walls','openings','program'].flatMap(k=>source[k].map(v=>v.id)),...bimBaseObjectRefs(source,{includeSuppressed:true}).map(v=>v.id),...['materials','types','systems','elements','issues'].flatMap(k=>source.bim[k].map(v=>v.id)),...['grids','nodes','walls','openings','rooms','slabs','constraints'].flatMap(k=>(source.bim.authoring?.[k]??[]).map(v=>v.id)),...federationObjectRefs(source).map(v=>v.id)]);
- const commands=[],bars=[],coverage=[],groups=[],reconciliationRows=[];
+ const commands=[],bars=[],coverage=[],groups=[],reconciliationRows=[],massReviewRows=[];
  for(const v of r.coverage){
   const m=maps.find(m=>m.memberId===v.memberId),row={memberId:v.memberId,objectId:v.objectId,levelId:v.levelId,status:v.status,exportedStraightCount:null,unexportedRingCount:null,nominalStraightMassKg:null,nominalUnexportedRingMassKg:null};coverage.push(row);
   if(v.status!=='nominal-cage-reference')continue;
@@ -41,6 +41,31 @@ export async function buildBimCageNativeStraight(raw){
    const counts=new Map();for(const edge of edges)for(const id of edge.existingBarIds)counts.set(id,(counts.get(id)??0)+1);
    const matches=edges.filter(e=>e.existingBarIds.length===1&&counts.get(e.existingBarIds[0])===1),matched=new Set(matches.map(e=>e.existingBarIds[0]));
    row.existingReconciliation={scope:'straight-geometry-material-only',materialDensityCompatible,matches,unmatchedCandidateBarIds:edges.filter(e=>!e.existingBarIds.length).map(e=>e.candidateBarId),ambiguous:edges.filter(e=>e.existingBarIds.length>0&&!matches.includes(e)),unmatchedExistingBarIds:existingBarIds.filter(id=>!counts.has(id)),unresolvedExistingBarIds:existingBarIds.filter(id=>!matched.has(id)),quantityRelease:false};
+   // Measure only the explicitly hosted existing straight solid bars from their own geometry and material.
+   // A known subtotal is not a whole-member quantity; missing evidence never contributes a zero mass.
+   const existingBars=existing.map(e=>{
+    const g=e.geometry,density=source.bim.materials.find(a=>a.id===e.materialId)?.density??null;
+    const bar={existingBarId:e.id,materialId:e.materialId,densityKgM3:density,lengthM:null,diameterM:null,nominalMassKg:null,status:'unsupported-existing-geometry'};
+    if(e.levelId!==host.levelId){bar.status='existing-level-mismatch';return bar;}
+    if(g.kind!=='segment'||g.section!=='circle'||g.wallThickness!==0||g.transverseBores?.length)return bar;
+    const length=Math.hypot(...sub(g.end,g.start));
+    if(!Number.isFinite(length)||length<=0||!Number.isFinite(g.diameter)||g.diameter<=0)return bar;
+    bar.lengthM=length;bar.diameterM=g.diameter;
+    if(!Number.isFinite(density)||density<=0){bar.status='missing-existing-material-density';return bar;}
+    bar.nominalMassKg=Math.PI*g.diameter**2/4*length*density;bar.status='nominal-measured';return bar;
+   });
+   const unknown=existingBars.filter(b=>b.nominalMassKg===null),known=existingBars.filter(b=>b.nominalMassKg!==null);
+   const knownExistingNominalMassKg=known.length?known.reduce((sum,b)=>sum+b.nominalMassKg,0):null,candidateNominalMassKg=long.solids.reduce((sum,b)=>sum+b.massKg,0);
+   // Coincident existing centerlines can double-count a physical bar even if neither matches the trial.
+   const coincidentExisting=new Set();for(let i=0;i<existing.length;i++)for(let j=i+1;j<existing.length;j++){
+    if(existingBars[i].lengthM===null||existingBars[j].lengthM===null)continue;
+    const a=existing[i].geometry,b=existing[j].geometry;if((same(a.start,b.start)&&same(a.end,b.end))||(same(a.start,b.end)&&same(a.end,b.start))){coincidentExisting.add(existing[i].id);coincidentExisting.add(existing[j].id);}
+   }
+   const ambiguousExisting=!!(coincidentExisting.size||row.existingReconciliation.ambiguous.length),existingNominalMassKg=unknown.length||ambiguousExisting?null:knownExistingNominalMassKg;
+   const status=unknown.length?'blocked-existing-unknown':ambiguousExisting?'blocked-ambiguous-existing':!materialDensityCompatible?'blocked-candidate-material-density':'nominal-comparison-only';
+   const nominalDeltaKg=status==='nominal-comparison-only'?candidateNominalMassKg-existingNominalMassKg:null;
+   row.existingStraightMassReview={scope:'explicit-host-straight-nominal-only',status,existingBars,unknownExistingBarIds:unknown.map(b=>b.existingBarId),coincidentExistingBarIds:[...coincidentExisting].sort(),knownExistingNominalMassKg,existingNominalMassKg,candidateNominalMassKg,nominalDeltaKg,quantityRelease:false};
+   massReviewRows.push([v.memberId,v.objectId,v.levelId,v.bindingSHA256,status,existingBars.length,known.length,knownExistingNominalMassKg,existingNominalMassKg,candidateNominalMassKg,nominalDeltaKg,JSON.stringify(row.existingStraightMassReview.unknownExistingBarIds),JSON.stringify(row.existingStraightMassReview.coincidentExistingBarIds),false]);
    // Review rows are actionable references, never edit commands or released quantities.
    for(const [i,edge] of edges.entries()){
     const bar=long.solids[i],status=matches.includes(edge)?'unique-match':edge.existingBarIds.length?'ambiguous-match':'unmatched-candidate';
@@ -95,6 +120,7 @@ export async function buildBimCageNativeStraight(raw){
  }
  files['native-straight-report.json']=JSON.stringify(report,null,2)+'\n';files['native-straight-coverage.csv']=csv([['memberId','objectId','levelId','status','exportedStraightCount','unexportedRingCount','nominalStraightMassKg','nominalUnexportedRingMassKg'],...coverage.map(v=>[v.memberId,v.objectId,v.levelId,v.status,v.exportedStraightCount,v.unexportedRingCount,v.nominalStraightMassKg,v.nominalUnexportedRingMassKg])]);
  if(reconciliationRows.length)files['native-straight-reconciliation.csv']=csv([['memberId','objectId','levelId','bindingSHA256','reviewStatus','candidateBarId','existingBarIdsJSON','candidateLengthMm','candidateDiameterMm','candidateNominalMassKg','materialDensityCompatible','quantityRelease'],...reconciliationRows]);
+ if(massReviewRows.length)files['native-straight-mass-review.csv']=csv([['memberId','objectId','levelId','bindingSHA256','reviewStatus','existingBarCount','measuredExistingBarCount','knownExistingNominalMassKg','existingNominalMassKg','candidateNominalMassKg','nominalDeltaKg','unknownExistingBarIdsJSON','coincidentExistingBarIdsJSON','quantityRelease'],...massReviewRows]);
  const manifest={reportSHA256:await hashJSON(report),files:await Promise.all(Object.entries(files).map(async([name,content])=>({name,sha256:await sha256(content),bytes:utf8.encode(content).length}))),quantityRelease:false};
  return {report,manifest,manifestSHA256:await hashJSON(manifest),files};
 }
