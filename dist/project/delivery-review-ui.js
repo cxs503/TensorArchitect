@@ -99,6 +99,14 @@ function render(doc, report, locate) {
         (row.digestUnchanged?'；本任务摘要与状态虽未变，仍需核对依赖影响':'');
     })));
     changes.append(el('p','仅按已登记的前后版任务依赖追踪影响；摘要相同不代表未重算、无影响或可直接复用。'));
+    if(difference.finishCostChanges?.length){
+      const money=(value,currency)=>value===null?'未确认':String(value.toLocaleString('zh-CN',{maximumFractionDigits:6}))+' '+currency;
+      const summary=s=>s?money(s.knownSubtotal,s.currency)+'（协调选定范围总额 '+money(s.coordinatedTotal,s.currency)+'）':'无原生计价凭据';
+      const items=difference.finishCostChanges.map(row=>row.taskId+' · 原 '+summary(row.before)+'；现 '+summary(row.after)+
+        (row.comparable?'；已计价小计差 '+money(row.knownSubtotalDelta,row.after.currency)+'；协调选定范围差 '+money(row.coordinatedTotalDelta,row.after.currency):'；条件、币种、模型或凭据不同，不计算差额'));
+      const costs=group('原生复算装修计价差异',items);costs.open=true;
+      changes.append(costs,el('p','仅比较冻结任务的同币种、同声明计量与价格条件。未知价格或未完成协调的总额保留未确认；小计差不是全工程预算差，不作专业签审。','review-warning'));
+    }
     changes.append(el('p','本版要求修改 '+previous.changeRequestCount+' → '+current.changeRequestCount+' 条，历史意见 '+previous.staleReviewCount+' → '+current.staleReviewCount+' 条。历史意见不自动计为已解决。'));
     const reviewLabels={'added':'新增记录','removed':'移除记录','record-changed':'记录内容变化','status-changed':'成果版本状态变化'};
     const describeReview = r => r ? [r.taskId,r.role,r.reviewer,r.decision==='accepted'?'记录接受':'要求修改',
