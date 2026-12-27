@@ -1,0 +1,83 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "date": "2026-12-27",
+  "scope": "WP-012/014 single fan explicit interval accounting; synthetic fixtures only",
+  "base": "6dd7074ca7d9af10f0c1291bb3ef44b8d161618e",
+  "runtime": {
+    "node": "22.16.0",
+    "source": "CI #698 run 52022435468 artifact 17940304853, nested source and runtime vendor files",
+    "archiveSHA256": "6b2f37ad469449d9bafdecd569d7768fd182cc79ff8a7550a801ac4b912424eb",
+    "currentMainDependencyBlobs": {
+      "dist/core/hvac/room-condition-connector-handoff.js": "e370385ff02ef9842dbdae7f62b4f9f8c84f7f5a",
+      "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/mep-system-design.js": "8c3b808952164b9637cc3ade6d4f3b08b31a4016",
+      "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    "baselineSourceBlob": "927dd75ddf10a9b547762491eb6e0fc5d65c0747",
+    "baselineTestBlob": "739c2a837ca63356b20da34549922dc47ae2a095",
+    "baselineTests": "2/2",
+    "revisedSourceBlob": "48cedf73d51839c6e17653cabce90ed19cdccd72",
+    "revisedTestBlob": "8d02a03f2988c739efa2f1f866229d379a8e5ba3",
+    "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "initialFailure": "source archive omits runtime vendor/earcut.js; restored actual vendor from same verified CI bundle, then baseline 2/2 passed; no mock"
+  },
+  "inputs": {
+    "declaredHours": 5,
+    "intervalsHours": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "runningHours": 2,
+    "explicitStandbyHours": 1,
+    "standbyPowerW": 5,
+    "blockedHours": 2,
+    "lightingKW": 0.1,
+    "gridCarbonKgCO2ePerKWh": 0.4,
+    "motorEfficiency": 0.85,
+    "driveEfficiency": 0.95,
+    "changedMotorEfficiency": 0.68,
+    "powerFactor": 0.85,
+    "heatingAndCooling": "none in accounting template, not a whole-building simulation"
+  },
+  "reference": "Efan = Pin(W)*2/1000 + 5*1/1000; Egrid = Efan + 0.1*3; carbon = Egrid*0.4. Explicitly missing duty and missing schedule produce gaps, not zero energy. Recomputed electrical input with 0.8 motor efficiency multiplier.",
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "PinW": 146.93694843032605,
+      "fanKWh": 0.29887389686065213,
+      "gridKWh": 0.5988738968606522,
+      "carbonKg": 0.23954955874426087,
+      "accountedHours": 3,
+      "missingHours": 2,
+      "revisedFanKWh": 0.372342371075815
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "PinW": 311.9567324313037,
+      "fanKWh": 0.6289134648626074,
+      "gridKWh": 0.9289134648626074,
+      "carbonKg": 0.37156538594504296,
+      "accountedHours": 3,
+      "missingHours": 2,
+      "revisedFanKWh": 0.7848918310782592
+    }
+  ],
+  "checks": [
+    "independent P*time, grid and carbon balances",
+    "explicit standby does not claim room service",
+    "uncomputed intervals null and omitted",
+    "stale duty and altered output rejected",
+    "duplicate schedule and nonzero fan placeholder rejected",
+    "efficiency change recomputes only affected interval",
+    "in-flight schedule mutation isolated"
+  ],
+  "integration": "Existing specialist suite retained; shared root registration owned by #704/#705; do not modify root or deployment. Exact main CI and UI/Agent tool registration still pending. Runtime archive is not full exact current checkout. Same synthetic use at two scales, no real project, no annual or whole-building verification or professional approval."
+}
