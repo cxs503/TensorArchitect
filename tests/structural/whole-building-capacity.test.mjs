@@ -449,6 +449,28 @@ for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window r
  assert.deepEqual(saved,newRc.out);
  console.log('RC reference saved package acceptance',JSON.stringify({floors,span,receipt,partialReceipt,rejected:4}));
  console.log('opening whole-frame RC reference',JSON.stringify({floors,span,members:newRc.out.report.replay.members.length,stations:2*newRc.out.report.replay.members.length,changedNonincident:changedRc.length,maxIndependent:Math.max(oldRc.maxIndependent,newRc.maxIndependent),missing:1,oldReference:oldRc.out.reportSHA256,newReference:newRc.out.reportSHA256}));
+ // Whole-building nominal hoop reference uses explicitly declared synthetic inputs only.
+ const {buildBimRcHoopReference,verifyBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
+ async function hoopOpening(rc){
+  const hoopMembers=rc.out.report.replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:32,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:200,source:src},truss:{leverArmXmm:180,leverArmYmm:320,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:20000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},candidates:[100,200,300].map(x=>({id:'P'+x,maximumPitchUm:x*1000,source:src}))}));
+  const request={referenceRequest:rc.request,reference:rc.out,expectedReferenceSHA256:rc.out.reportSHA256,hoopMembers},out=await buildBimRcHoopReference(request);
+  assert.equal(out.report.coverage.length,8*floors);assert.equal(out.report.status,'conditional-nominal-reference',JSON.stringify(out.report.coverage));assert.equal(out.report.quantityRelease,false);
+  let rings=0,mass=0;
+  for(const h of out.report.hoops.members){assert.equal(h.status,'conditional-nominal-candidate');const g=h.ring,d=g.diameterMm,r=g.innerRadiusMm+d/2,w=g.outerWidthMm-d,b=g.outerHeightMm-d;
+   const length=2*(w+b-4*r)+2*Math.PI*r,expected=length*Math.PI*d*d/4*g.densityKgM3/1e9;
+   near(g.nominalMassKg,expected);near(h.totalNominalMassKg,h.rings.length*expected);rings+=h.rings.length;mass+=h.totalNominalMassKg;
+  }
+  return {request,out,rings,mass};
+ }
+ const oldHoop=await hoopOpening(oldRc),newHoop=await hoopOpening(newRc);
+ const hoopSaved=JSON.parse(JSON.stringify(newHoop.out));const hoopReceipt=await verifyBimRcHoopReference(newHoop.request,hoopSaved,hoopSaved.reportSHA256);assert.equal(hoopReceipt.fileCount,3);assert.equal(hoopReceipt.sourceRevision,edited.project.revision);assert.equal(hoopReceipt.quantityRelease,false);
+ await assert.rejects(()=>verifyBimRcHoopReference(newHoop.request,oldHoop.out,oldHoop.out.reportSHA256),/Stale/);
+ const hoopMixed=structuredClone(hoopSaved);hoopMixed.files['hoop-candidates.csv']=oldHoop.out.files['hoop-candidates.csv'];await assert.rejects(()=>verifyBimRcHoopReference(newHoop.request,hoopMixed,hoopSaved.reportSHA256),/file mismatch/);
+ const hoopMissing=structuredClone(hoopSaved);delete hoopMissing.files['hoop-coverage.csv'];await assert.rejects(()=>verifyBimRcHoopReference(newHoop.request,hoopMissing,hoopSaved.reportSHA256),/file mismatch/);
+ const hoopPartialRequest={...newHoop.request,hoopMembers:newHoop.request.hoopMembers.slice(1)},hoopPartial=await buildBimRcHoopReference(hoopPartialRequest);
+ assert.equal(hoopPartial.report.status,'partial-hoop-reference');assert.equal(hoopPartial.report.coverage.filter(v=>v.status==='missing-explicit-hoop-mapping'&&v.nominalHoopMassKg===null).length,1);
+ const hoopPartialReceipt=await verifyBimRcHoopReference(hoopPartialRequest,hoopPartial,hoopPartial.reportSHA256);assert.equal(hoopPartialReceipt.quantityRelease,false);assert.deepEqual(hoopSaved,newHoop.out);
+ console.log('whole-building nominal hoop revision',JSON.stringify({floors,span,beforeRings:oldHoop.rings,afterRings:newHoop.rings,beforeMassKg:oldHoop.mass,afterMassKg:newHoop.mass,receipt:hoopReceipt,partial:hoopPartialReceipt}));
  for(const v of [off,missing,extra]){const q=await runBimBuildingCalculationReport(v);assert.equal(q.report.status,'blocked');assert.equal(q.report.openingFrameActions,undefined);assert.equal(q.files['opening-frame-actions.csv'],undefined);}
  assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,incidentMembers:expected,direct,other,beforeModel:packages[0].report.modelSHA256,afterModel:packages[1].report.modelSHA256}));
 });
