@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-28",
+  "claim": 8124526493,
+  "basePRHead": "612be9206c00cc313448dfb171038037230155be",
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "testCommit": "3e1b637d75ba31b458fd79cddfc25aff2114831d",
+  "testBlob": "30434cefb52dd2d217d60913af635518196dd5d8",
+  "runtime": "Node 22.16.0",
+  "source": {
+    "artifact": 17981376162,
+    "sha256": "af7f371903a251f0b924918832f7f424982ba16cc6989782814f86db9656e8a0",
+    "crc": "outer, inner, source and split vendor ZIP pass",
+    "reconstructedBlobs": {
+      "fan": "ecf7a25e9841077aa272fe60c24ab3aac424e235",
+      "coil": "1ada8b457b0ed9870d4c286746f96ea873a9ad41",
+      "test": "04da38ecfee706b677b7c0c74f06dbbc26e72473"
+    }
+  },
+  "tests": [
+    {
+      "command": "node --test --test-name-pattern='replayed fan joins' tests/electrical/fan-connector-power-handoff.test.mjs",
+      "pass": 2,
+      "fail": 0,
+      "seconds": 31.630376546
+    },
+    {
+      "command": "node --test tests/electrical/fan-connector-power-handoff.test.mjs",
+      "status": "execution timeout after five completed passes; no final summary, not full pass"
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "exit": 0,
+      "scope": "local archive manifest, not exact PR gate"
+    },
+    {
+      "command": "node --check tests/electrical/fan-connector-power-handoff.test.mjs",
+      "exit": 0
+    }
+  ],
+  "method": "Actual replay of existing fan and independent room thermal solvers. Two separately identified BIM lighting devices, explicit 0.4 and 0.6 kW, sum 1 kW. Four one-hour intervals. Delete second device duty for one hour: known 0.4 kWh, do not infer 0.6, preserve other hours and dedicated room electricity, coupled ledger covers three hours, complete direct null. Known 1.1 kW in missing-device hour conflicts with declared aggregate 1 kW and is refused; explicitly known zero stays distinct from missing. Old receipt rejected.",
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "completeLightingKWh": 4,
+      "missingHourKnownLightingKWh": 0.4,
+      "completeKnownDirectKWh": 150.10402467895824,
+      "partialKnownDirectKWh": 149.50402467895822,
+      "zeroKnownDirectKWh": 149.10402467895824,
+      "knownDedicatedKWh": 145.80015078209757,
+      "accountedHours": 3,
+      "completeDirectKWh": null,
+      "residual": -2.842170943040401e-14,
+      "partialOverAggregateRefused": true,
+      "staleReceiptRefused": true
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "completeLightingKWh": 4,
+      "missingHourKnownLightingKWh": 0.4,
+      "completeKnownDirectKWh": 296.23421502905774,
+      "partialKnownDirectKWh": 295.63421502905777,
+      "zeroKnownDirectKWh": 295.23421502905774,
+      "knownDedicatedKWh": 291.60030156419515,
+      "accountedHours": 3,
+      "completeDirectKWh": null,
+      "residual": 0,
+      "partialOverAggregateRefused": true,
+      "staleReceiptRefused": true
+    }
+  ],
+  "limitations": [
+    "Regression/evidence extension only; no new production algorithm. Two same-use devices are declared lighting duties, not solved pump or second fan. Two same-type scales, four hours, no annual or real project acceptance.",
+    "Archive reconstructed three affected baseline blobs exactly, not full exact checkout. Full local run timed out; exact CI required. No shared registry, merge, deployment or approval."
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-28",
+  "claim": 8126963978,
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "previousPRHead": "6b87e9974de1da330897af6977db37a700e011e1",
+  "sourceAndTestCommit": "4bafa847ac5b707a6ff08785a49ba2aee969e38f",
+  "archive": {
+    "artifact": 17981376162,
+    "sha256": "af7f371903a251f0b924918832f7f424982ba16cc6989782814f86db9656e8a0",
+    "crc": "outer, inner, source, split vendor passed",
+    "exactBaseBlobs": {
+      "dist/core/hvac/room-condition-pressure-handoff.js": "27d9fe25eaaa216fe0a72203671d25f8b1db7251",
+      "dist/core/hvac/room-condition-batch.js": "1e74f806b4d523bf9b29f473b446c11ec7a4668c",
+      "dist/core/hvac/single-fan-air-loop.js": "15aed7ee9e163aa689fdb5a984a82f748d266d9d",
+      "tests/hvac/single-fan-air-loop.test.mjs": "354567b0683df4ad2f274cc8117844b0442ac212",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/production-data.js": "5fba825144c8ab2e5b5d526144270a63a27b27ae"
+    },
+    "testedBlobs": {
+      "dist/core/hvac/room-condition-pressure-handoff.js": "c2fb2ec904a074d37920171f8df1c4968be34b74",
+      "tests/hvac/single-fan-air-loop.test.mjs": "9dca09b12bf1c4c44b90d5f0469dc9b2cc609870"
+    }
+  },
+  "runtime": "Node 22.16.0",
+  "tests": [
+    {
+      "command": "node --test --test-name-pattern='explicit disjoint zoned pressure' tests/hvac/single-fan-air-loop.test.mjs",
+      "before": {
+        "pass": 0,
+        "fail": 2,
+        "error": "TypeError: run is not a function (new entry absent)",
+        "seconds": 1.457280727
+      },
+      "after": {
+        "pass": 2,
+        "fail": 0,
+        "seconds": 4.484862619
+      }
+    },
+    {
+      "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+      "status": "120 s tool timeout, 24 completed passes, no failure lines observed, no final TAP summary; not a full pass"
+    },
+    {
+      "command": "node --check dist/core/hvac/room-condition-pressure-handoff.js && node --check tests/hvac/single-fan-air-loop.test.mjs",
+      "exit": 0
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "exit": 0,
+      "scope": "archive manifest; no exact PR planning gate"
+    }
+  ],
+  "method": "Real existing paired-branch single-fan quadratic pressure solver for two disjoint mechanical systems, same BIM and same verified room condition. Independent closed-form m=2P/(slope*vs+sqrt((slope*vs)^2+4KP)), K=2+3+4+5.76+Kbranch/N^2, Q=m*vs, pressure=K*m^2, shaft power=Q*pressure/eta. Each system covers half the building, all declared rooms served in baseline. Delete one room's boundary: only its system blocked; independent system receipt unchanged. Increase zone A fan curve pressure by 20 Pa: A changes, B identical. Remove declaration, reject overlapping scope, cross-system fan and stale loop version, reject forged or old receipt.",
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "reference": [
+        {
+          "mass": 0.5050477252102614,
+          "flow": 0.41648438950188443,
+          "pressure": 109.16703122099622,
+          "shaftW": 90.93272870361955
+        },
+        {
+          "mass": 0.5211978304539933,
+          "flow": 0.42980247091691615,
+          "pressure": 138.71059258724924,
+          "shaftW": 99.36359239391568
+        }
+      ],
+      "actual": [
+        {
+          "flow": 0.4164843895018845,
+          "mass": 0.5050477252102616,
+          "shaftW": 90.93272870361959,
+          "massResidual": 1.1102230246251565e-16,
+          "pressureResidual": 4.3076653355456074e-14
+        },
+        {
+          "flow": 0.429802470916916,
+          "mass": 0.521197830453993,
+          "shaftW": 99.36359239391564,
+          "massResidual": 1.1102230246251565e-16,
+          "pressureResidual": 4.1744385725905886e-14
+        }
+      ],
+      "total": 0.8462868604188005,
+      "gapKnown": 0.429802470916916,
+      "gapCalculated": 11,
+      "changedFlow": 0.4529041803190924
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "reference": [
+        {
+          "mass": 0.9582784407310769,
+          "flow": 0.7902382120314346,
+          "pressure": 108.41952357593715,
+          "shaftW": 171.35450091989708
+        },
+        {
+          "mass": 0.995700902309089,
+          "flow": 0.8210984065952007,
+          "pressure": 137.53670478021445,
+          "shaftW": 188.21861523898104
+        }
+      ],
+      "actual": [
+        {
+          "flow": 0.7902382120314349,
+          "mass": 0.9582784407310772,
+          "shaftW": 171.3545009198971,
+          "massResidual": 6.661338147750939e-16,
+          "pressureResidual": 6.217248937900877e-15
+        },
+        {
+          "flow": 0.8210984065952001,
+          "mass": 0.9957009023090881,
+          "shaftW": 188.21861523898076,
+          "massResidual": 1.1102230246251565e-16,
+          "pressureResidual": 7.993605777301127e-15
+        }
+      ],
+      "total": 1.611336618626635,
+      "gapKnown": 0.8210984065952001,
+      "gapCalculated": 22,
+      "changedFlow": 0.8595777868568966
+    }
+  ],
+  "interface": {
+    "exports": [
+      "buildRoomConditionZonedPressureHandoff",
+      "verifyRoomConditionZonedPressureHandoff"
+    ],
+    "schema": "tensorarchitect.room-condition-zoned-pressure-handoff/1",
+    "input": "batchInput, batchReceipt, systemConditions [{conditionId,systems:[{systemId,spaceIds,source,loopInput}]}]; existing verified room and fan-loop fields (Pa, m3/s, kg dry air/s, W, C, RH fraction). loopInput null explicitly blocked.",
+    "output": "condition systems with existing numeric delivery tables, roomRows, missingSpaceIds, knownSupplyM3S, nullable completeSupplyM3S, coverage assigned/calculated/service-passed/unassigned/blocked; digest binds exact source.",
+    "registration": "Existing root tests/mep-system-design.test.mjs imports tests/hvac/single-fan-air-loop.test.mjs in archive; integration owner to confirm current root registration and register new callable in shared tool/workbench."
+  },
+  "limitations": [
+    "Same fixture at two scales; common prescribed supply state; separate fixed-state systems, not hydraulically interacting or geometrically installed. No connector/coil/power/energy adaptation, pump or annual calculation. No real project or professional signoff.",
+    "Archive reconstructed six verified base blobs; not complete latest PR/main checkout. Full local suite interrupted; exact CI required. No merge or deployment."
+  ]
+}

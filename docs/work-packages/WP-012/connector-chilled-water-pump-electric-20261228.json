@@ -1,0 +1,123 @@
+{
+  "schema": "tensorarchitect.synthetic-development-evidence/1",
+  "date": "2026-12-28",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-018",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimComment": 8131475306,
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "previousPRHead": "57d98c502b190ce526f873b3af163628e9fd1ba8",
+  "sourceCommit": "2cb8dcff0b01b277cbaf82a5da5caf081d981f32",
+  "testCommit": "7c74be7430114ac10073c836f1553dbe643db1f6",
+  "sourceRecovery": {
+    "artifactId": 17993101970,
+    "artifactSHA256": "5d75709a5ccedf33f384dc8f2e690cee0b87e5560a2d35ee46d61b557bc212fd",
+    "outerInnerSourceVendorCRC": "pass",
+    "publishChecksums": "10/10 verified",
+    "scope": "Reconstructed main artifact; exact previous source/test bytes, ten direct production dependency blobs and root test blob matched; pressure dependency exact main 27d9fe25eaaa216fe0a72203671d25f8b1db7251 rather than PR head c70c4d13bd01f0279a148c1af2e5e7ab4a50653b. Not full exact PR tree."
+  },
+  "blobs": {
+    "sourceBefore": "bafe974b4935e7deeccbe8b780c9810ef484d29e",
+    "sourceAfter": "a5cc4318696fd97544d9d9be47481519ddf11533",
+    "sourceDeltaBytes": 7667,
+    "testBefore": "e06a024ad6c6e26934eee4d520d38578aa997585",
+    "testAfter": "a29e0430103b20a3f87b0bd9ec4a1ebd474b73ab",
+    "testDeltaBytes": 4577
+  },
+  "input": {
+    "binding": [
+      "projectSHA256",
+      "sourceRevision",
+      "pumpReceiptSHA256"
+    ],
+    "conditions": "conditionId, durationS, durationSource, pumps",
+    "pump": "pumpId, objectSHA256, mode, flowM3S, headM, wireToWaterEfficiency, auxiliaryW, availableElectricW, source",
+    "units": "s, m3/s, m head, dimensionless efficiency, W, Wh",
+    "basis": "Same replayed closed-loop fixed speed pump operating point. Explicit source for wire-to-water efficiency at that point, separate auxiliary outside efficiency boundary. Disabled standby only when explicitly sourced; enabled nonconducting or below-range duty remains unknown. No sum across alternative conditions."
+  },
+  "tests": {
+    "node": "22.16.0",
+    "target": {
+      "command": "node --test --test-name-pattern='connector chilled water pump electric' tests/hvac/connector-schedule.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "exit": 0,
+      "durationMs": 6574.81645
+    },
+    "related": {
+      "command": "node --test tests/hvac/connector-schedule.test.mjs tests/plumbing/parallel-pump-duty.test.mjs",
+      "status": "interrupted by execution timeout",
+      "observedPass": 28,
+      "observedFail": 0,
+      "complete": false
+    },
+    "planning": [
+      "node --check source and test pass",
+      "npm run plan:check pass (prChecked false)",
+      "npm run plan:render -- --check pass"
+    ],
+    "negatives": [
+      "missing second electrical row retains first power; complete power/energy null",
+      "missing duration retains power, energy null",
+      "capacity below required marks correction, not service",
+      "wrong flow point or object digest blocks affected pump only",
+      "duplicate pump rejected",
+      "old basis after pump state change rejected",
+      "changed and forged result rejected",
+      "explicit disabled standby 15 W, missing standby unknown",
+      "independent condition unchanged",
+      "CSV blank and numeric roundtrip"
+    ]
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hydraulicW": 601.8477563407055,
+      "pumpAW": 511.5397969505879,
+      "pumpBW": 416.2318375604703,
+      "electricW": 927.7716345110582,
+      "electricWh": 1855.5432690221164,
+      "lossW": 325.92387817035274,
+      "residualW": 0,
+      "gapKnownW": 511.5397969505879,
+      "disabledStandbyW": 15
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "hydraulicW": 882.164713468266,
+      "pumpAW": 745.137261223555,
+      "pumpBW": 603.109808978844,
+      "electricW": 1348.2470702023988,
+      "electricWh": 2696.4941404047977,
+      "lossW": 466.082356734133,
+      "residualW": -1.1368683772161603e-13,
+      "gapKnownW": 745.137261223555,
+      "disabledStandbyW": 15
+    }
+  ],
+  "reference": "Independent quadratic q=sqrt(H0/(a+b+4K)), hydraulic per pump=rho*g*q*(H0-a*q^2), electrical per pump hydraulic/eta+aux. Synthetic efficiencies 0.6/0.75, auxiliary 10/15 W, prescribed 7200 seconds. Balance electric=hydraulic+loss; not measured equipment performance.",
+  "interfaces": [
+    "buildConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis)",
+    "verifyConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis,result)"
+  ],
+  "output": "Versioned per-condition and per-pump rows, summaryCSV and pumpCSV, known versus complete electrical demand, no cumulative alternative conditions. Existing root import chain retained. Integration owner to register callable and bind downstream electrical distribution/energy ledger, no shared edits.",
+  "limitations": [
+    "Two scales of same synthetic use, no manufacturer or actual operating measurements",
+    "Steady conditional duty only; explicit duration not schedule, no annual result",
+    "No energized closed-valve or below-range electric estimate, no shared plant, pipe routing, motor start, circuit protection, electrical distribution or control feedback",
+    "Full exact PR CI, unified workbench registration, real project review, signoff, merge and deployment not demonstrated"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

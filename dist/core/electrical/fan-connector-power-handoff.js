@@ -146,12 +146,13 @@ export async function accountFanBoundDynamicPartitions(raw){
  const uses=['pumps','lighting','equipment'];
  for(const d of rows(x.sharedDevices,'nonfan shared devices',10000)){
   exact(d,['objectId','use','source','hourly'],'nonfan device');claim(d.objectId);text(d.source,'device source');if(!uses.includes(d.use))throw new RangeError('only nonfan shared devices allowed');
-  const hours=new Set();for(const h of rows(d.hourly,'device hours',8784)){exact(h,['hourUTC','powerKW'],'device hour');if(!base.has(h.hourUTC)||hours.has(h.hourUTC))throw new RangeError('invalid or duplicate nonfan device hour');hours.add(h.hourUTC);finite(h.powerKW,'device kW',0);}if(hours.size!==base.size)throw new RangeError('missing nonfan device hour');devices.push(d);
+  const hours=new Set();for(const h of rows(d.hourly,'device hours',8784)){exact(h,['hourUTC','powerKW'],'device hour');if(!base.has(h.hourUTC)||hours.has(h.hourUTC))throw new RangeError('invalid or duplicate nonfan device hour');hours.add(h.hourUTC);finite(h.powerKW,'device kW',0);}devices.push(d);
  }
  const maps=devices.map(d=>new Map(d.hourly.map(h=>[h.hourUTC,h.powerKW]))),hourly=[],steps=[];
- for(const [hour,s] of base){const sums=Object.fromEntries(['fans',...uses].map(k=>[k,0])),missing=[];
-  devices.forEach((d,i)=>{const w=maps[i].get(hour);if(w===undefined)missing.push(d.objectId);else sums[d.use]+=w;});
-  for(const k of uses)if(Math.abs(sums[k]-s.electricLoadsKW[k])>1e-9*Math.max(1,sums[k],s.electricLoadsKW[k]))throw new RangeError('nonfan shared electricity does not reconcile');
+ for(const [hour,s] of base){const sums=Object.fromEntries(['fans',...uses].map(k=>[k,0])),missing=[],missingUses=new Set();
+  devices.forEach((d,i)=>{const w=maps[i].get(hour);if(w===undefined){missing.push(d.objectId);missingUses.add(d.use);}else sums[d.use]+=w;});
+  // A missing object duty is not zero. Only complete uses must equal the declared aggregate; even a partial nonnegative subtotal may not exceed it.
+  for(const k of uses){const delta=sums[k]-s.electricLoadsKW[k],tol=1e-9*Math.max(1,sums[k],s.electricLoadsKW[k]);if(delta>tol||(!missingUses.has(k)&&Math.abs(delta)>tol))throw new RangeError('nonfan shared electricity does not reconcile');}
   for(const k of Object.keys(sums))finite(sums[k],'known hourly kWh',0);
   hourly.push({hourUTC:hour,knownSharedByUseKWh:sums,missingDeviceIds:missing,complete:missing.length===0});
   if(!missing.length)steps.push({...s,start:hour,end:canonical(s.end),electricLoadsKW:{...s.electricLoadsKW,fans:sums.fans}});
@@ -165,7 +166,7 @@ export async function accountFanBoundDynamicPartitions(raw){
  const knownDedicatedKWh=partition?partition.partition.directElectricity.knownDeviceKWh:dedicatedOnly.summary.knownDeviceKWh;
  const knownDirectKWh=finite(knownSharedKWh+(knownDedicatedKWh??0),'known direct kWh',0);
  const completePeriod=!!partition&&partition.partition.summary.completePeriod;
- return {schema:'tensorarchitect.fan-bound-dynamic-partitions/2',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},fanReports:reports,hourly,joinedInput,partition,dedicatedOnly,knownSharedKWh,knownDedicatedKWh,knownDirectKWh,completeDirectKWh:completePeriod?knownDirectKWh:null,completePeriod,engineeringApproved:false,limitations:['Explicit supplied fan inventory only; no proof of concurrent hydraulic operation, pump duty, shared thermal plant, installed equipment or annual validation. Unknown fan hours excluded from coupled totals; known shared subtotal includes independent known contributions at supplied base hours. If no common hours, retain independently computed dedicated room electricity without a combined grid or carbon ledger.']};
+ return {schema:'tensorarchitect.fan-bound-dynamic-partitions/2',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},fanReports:reports,hourly,joinedInput,partition,dedicatedOnly,knownSharedKWh,knownDedicatedKWh,knownDirectKWh,completeDirectKWh:completePeriod?knownDirectKWh:null,completePeriod,engineeringApproved:false,limitations:['Explicit supplied fan inventory only; no proof of concurrent hydraulic operation, pump duty, shared thermal plant, installed equipment or annual validation. Unknown fan hours excluded from coupled totals; known shared subtotal includes independent known contributions at supplied base hours. If no common hours, retain independently computed dedicated room electricity without a combined grid or carbon ledger.',...(devices.some(d=>d.use!=='fans'&&d.hourly.length<base.size)?['Missing nonfan device hours also block coupled accounting. Partial nonnegative known subtotals may not exceed the declared use aggregate; unknown device power is not inferred from that aggregate.']:[])]};
 }
 export async function verifyFanBoundDynamicPartitions(raw,receipt){
  checkJSON(receipt,{maxBytes:64*1024*1024,maxItems:3000000});const saved=structuredClone(receipt),current=await accountFanBoundDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan-bound partition receipt');return current;

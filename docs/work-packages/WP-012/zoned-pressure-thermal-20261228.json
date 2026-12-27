@@ -1,0 +1,167 @@
+{
+  "schema": "tensorarchitect.synthetic-development-evidence/1",
+  "date": "2026-12-28",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimComment": 8129199251,
+  "observedMain": "572aa25f074e647102d49439dced6b4a982948a7",
+  "previousPRHead": "6e81b35724109006f0441bef89590fd6e1b40807",
+  "sourceCommit": "fa6e2385a227ab10bdd30047298466c1a1d6203f",
+  "testCommit": "ea9a254f9a9c88fdc821f70d74040f3993a3990c",
+  "sourceRecovery": {
+    "artifactId": 17993101970,
+    "artifactSha256": "5d75709a5ccedf33f384dc8f2e690cee0b87e5560a2d35ee46d61b557bc212fd",
+    "checks": "outer SHA256, all ten publish checksums, inner assets and source/vendor CRC verified; reconstructed exact source and test head blobs and seven directly relevant dependency blobs; not a complete current checkout"
+  },
+  "blobs": {
+    "sourceBefore": "35c8b024f59fbc54c073e47d45657f41685f444b",
+    "sourceAfter": "c70c4d13bd01f0279a148c1af2e5e7ab4a50653b",
+    "testBefore": "68413f8954b582f626b492b4e7097c4ac06a7c7a",
+    "testAfter": "a4a31f74eb724efa308f08f06fc0ed3a5905d496"
+  },
+  "inputs": {
+    "pressureInput": "existing zoned pressure schema",
+    "pressureReceipt": "exact replay verified",
+    "thermalConditions": "conditionId, systems[{systemId,outdoor:{temperatureC,relativeHumidity,source},coil:{objectId,minimumTemperatureC,maximumCoolingW,maximumReheatW,maximumCondensateKgS,source}}]",
+    "syntheticStates": {
+      "pressurePa": 101325,
+      "supplyTemperatureC": 15,
+      "supplyRelativeHumidity": 0.6,
+      "returnTemperatureC": [
+        26,
+        27
+      ],
+      "returnRelativeHumidity": 0.55,
+      "outdoorTemperatureC": 34,
+      "outdoorRelativeHumidity": 0.65,
+      "outdoorDryMassFraction": 0.4
+    },
+    "units": "W, kg/s, m3/s, Pa, C, RH fraction"
+  },
+  "tests": {
+    "node": "v22.16.0",
+    "command": "node --test --test-name-pattern='zoned pressure' tests/hvac/single-fan-air-loop.test.mjs",
+    "passed": 6,
+    "failed": 0,
+    "durationMs": 3836.960463,
+    "newThermalOnly": {
+      "passed": 2,
+      "failed": 0,
+      "durationMs": 2056.899858
+    },
+    "initialFailures": [
+      {
+        "passed": 0,
+        "failed": 2,
+        "error": "state: exact data fields required (fixture passed outdoor source key to psychrometricState)"
+      },
+      {
+        "passed": 0,
+        "failed": 2,
+        "error": "sources: exact data fields required (fixture passed pressure source into stream sources)"
+      }
+    ],
+    "planning": [
+      "npm run plan:check passed",
+      "npm run plan:render -- --check passed"
+    ],
+    "fullLocalRegression": "not executed",
+    "negativeChecks": [
+      "missing per-system coil -> known subtotal only; independent system unchanged",
+      "insufficient cooling capacity -> duty retained but service not passed; independent system unchanged",
+      "cross-system coil rejected",
+      "duplicate system rejected",
+      "changed input/altered receipt rejected"
+    ]
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "duty": {
+        "coolingW": 48078.42135974097,
+        "reheatW": 8046.02682505532,
+        "condensateKgS": 0.009839185905873776
+      },
+      "gapKnown": {
+        "coolingW": 24852.823004501075,
+        "reheatW": 4086.323884032904,
+        "condensateKgS": 0.005106973916474979
+      },
+      "gapRooms": 11,
+      "systems": [
+        {
+          "massKgS": 0.5050477252102615,
+          "coolingW": 23225.598355239898,
+          "reheatW": 3959.7029410224163,
+          "condensateKgS": 0.0047322119893987965,
+          "energyResidualW": -4.547473508864641e-13,
+          "waterResidualKgS": 0
+        },
+        {
+          "massKgS": 0.521197830453993,
+          "coolingW": 24852.823004501075,
+          "reheatW": 4086.323884032904,
+          "condensateKgS": 0.005106973916474979,
+          "energyResidualW": -2.7284841053187847e-12,
+          "waterResidualKgS": 0
+        }
+      ]
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "duty": {
+        "coolingW": 91547.34194715299,
+        "reheatW": 15319.696268529966,
+        "condensateKgS": 0.018735315058977013
+      },
+      "gapKnown": {
+        "coolingW": 47479.05084131802,
+        "reheatW": 7806.548954577615,
+        "condensateKgS": 0.009756407720027874
+      },
+      "gapRooms": 22,
+      "systems": [
+        {
+          "massKgS": 0.958278440731077,
+          "coolingW": 44068.29110583497,
+          "reheatW": 7513.14731395235,
+          "condensateKgS": 0.00897890733894914,
+          "energyResidualW": 1.2732925824820995e-11,
+          "waterResidualKgS": 0
+        },
+        {
+          "massKgS": 0.9957009023090881,
+          "coolingW": 47479.05084131802,
+          "reheatW": 7806.548954577615,
+          "condensateKgS": 0.009756407720027874,
+          "energyResidualW": 1.546140993013978e-11,
+          "waterResidualKgS": 0
+        }
+      ]
+    }
+  ],
+  "reference": "Independent fixed quadratic pressure closed form and explicit dry-air, water and enthalpy conservation, including condensate enthalpy; relative-scaled tolerance 1e-8",
+  "interfaces": [
+    "buildRoomConditionZonedPressureThermalHandoff",
+    "verifyRoomConditionZonedPressureThermalHandoff"
+  ],
+  "limitations": [
+    "Two sizes of same synthetic project type",
+    "one fixed operating condition, uniform prescribed return state within each system",
+    "ideal coil only; no connector geometry, cross-zone interaction, shared plant, electric power or annual energy",
+    "no workbench registration, technical project review, professional signoff or deployment"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

@@ -612,3 +612,90 @@ test('duct clearance blocks unconfirmed insulation while retaining bare diagnost
 });
 
 import './connector-schedule.test.mjs';
+
+// Two explicitly disjoint mechanical systems in a single BIM, at different building scales.
+import * as zoned from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+async function zonedPressureFixture(floors){
+ const {raw:seed}=await sharedFixture(floors),p=structuredClone(seed.project),original=new Map(p.bim.elements.map(e=>[e.id,e]));
+ const supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},air=psychrometricState(supply),vs=air.specificVolumeM3PerKgDryAir;
+ const groups=['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'];
+ p.bim.elements=[];p.bim.systems=['zone-A','zone-B'].map(id=>({id,name:id,discipline:'mechanical',description:S}));
+ const systems=[],roomInputs=[],reference=[];
+ for(const [i,sys] of p.bim.systems.entries()){
+  const loop=structuredClone(seed);delete loop.sharedTree;
+  const selected=seed.rooms.filter(r=>{const floor=p.levels.findIndex(l=>l.id===p.spaces.find(s=>s.id===r.spaceId).levelId);return (floor< floors/2?0:1)===i;});
+  loop.rooms=structuredClone(selected);const used=new Map();
+  const rename=c=>{const old=c.objectId;if(!used.has(old)){const e=structuredClone(original.get(old));e.id=sys.id+'-'+old;e.name=e.id;e.systemId=sys.id;p.bim.elements.push(e);used.set(old,e.id);}c.objectId=used.get(old);};
+  rename(loop.fan);loop.fan.specificVolumeM3PerKgDryAir=vs;loop.fan.humidityRatio=air.humidityRatio;loop.fan.densityKgM3=(1+air.humidityRatio)/vs;
+  const P=110+i*30,slope=2+i,eta=.5+i*.1,Kbranch=50000+i*10000;
+  loop.fan.curve=[{flowM3S:0,totalPressurePa:P,totalEfficiency:eta},{flowM3S:10,totalPressurePa:P-10*slope,totalEfficiency:eta}];
+  for(const g of groups)for(const c of loop[g]){if(g==='commonSupply'){c.lossK*=c.specificVolumeM3PerKgDryAir**2/vs**2;c.specificVolumeM3PerKgDryAir=vs;}rename(c);}
+  for(const r of loop.rooms){r.supply=[r.supply.at(-1)];r.return=[r.return[0]];r.supply[0].specificVolumeM3PerKgDryAir=vs;r.supply[0].lossK=.55*Kbranch/vs**2;r.return[0].lossK=.45*Kbranch/r.return[0].specificVolumeM3PerKgDryAir**2;for(const c of [...r.supply,...r.return])rename(c);r.minimumSupplyM3S=.001;r.minimumOutdoorDryAirKgS=0;
+   roomInputs.push({spaceId:r.spaceId,terminalId:r.supply[0].objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S});}
+  const K=2+3+4+5.76+Kbranch/loop.rooms.length**2,m=2*P/(slope*vs+Math.sqrt((slope*vs)**2+4*K*P));
+  reference.push({mass:m,flow:m*vs,pressure:K*m*m,shaftW:m*vs*K*m*m/eta});
+  systems.push({systemId:sys.id,spaceIds:loop.rooms.map(r=>r.spaceId),source:S,loopInput:loop});
+ }
+ const project=normalizeBuildingProject(p),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ for(const {loopInput:l} of systems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...groups.flatMap(g=>l[g]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
+ const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:S,supply,rooms:roomInputs}]};
+ return {raw:{batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems}]},reference};
+}
+for(const floors of [2,4])test('explicit disjoint zoned pressure '+floors+' floors',async()=>{
+ const {raw,reference}=await zonedPressureFixture(floors),run=zoned.buildRoomConditionZonedPressureHandoff,verify=zoned.verifyRoomConditionZonedPressureHandoff;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ const r=await run(raw),c=r.conditions[0];assert.equal(c.coverage.expectedRooms,floors*11);assert.equal(c.coverage.calculatedRooms,floors*11);assert.equal(c.coverage.servicePassedRooms,floors*11);assert.equal(c.completeRoomPressureCoverage,true);assert.equal(c.completeRoomService,true);assert.equal(r.engineeringApproved,false);
+ for(const [i,z] of c.systems.entries()){const q=z.delivery.results,ref=reference[i];assert.equal(z.status,'calculated');assert.equal(q.allProjectRoomObjectsMapped,false);near(q.totalDryAirKgS,ref.mass);near(z.actualFlowM3S,ref.flow);near(q.fan.operatingPoint.fanTotalPressurePa,ref.pressure);near(q.fan.operatingPoint.shaftPowerW,ref.shaftW);near(q.massResidualKgS,0);near(q.maxPressureResidualPa,0);near(z.roomRows.reduce((s,x)=>s+x.actualDryAirKgS,0),ref.mass);}
+ near(c.knownSupplyM3S,reference[0].flow+reference[1].flow);near(c.completeSupplyM3S,c.knownSupplyM3S);await verify(raw,r);
+ const gap=structuredClone(raw),missing=gap.systemConditions[0].systems[0].spaceIds[0];delete gap.batchInput.conditions[0].rooms.find(x=>x.spaceId===missing).boundaries;gap.batchReceipt=await buildRoomConditionBatch(gap.batchInput);const g=(await run(gap)).conditions[0];assert.equal(g.systems[0].status,'blocked-room-coverage');assert.deepEqual(g.systems[0].missingSpaceIds,[missing]);assert.deepEqual(g.systems[1],c.systems[1]);assert.equal(g.coverage.calculatedRooms,floors*11/2);assert.equal(g.completeSupplyM3S,null);near(g.knownSupplyM3S,reference[1].flow);await assert.rejects(verify(gap,r),/stale or altered/);
+ const changed=structuredClone(raw);changed.systemConditions[0].systems[0].loopInput.fan.curve.forEach(v=>v.totalPressurePa+=20);const ch=(await run(changed)).conditions[0];assert.ok(ch.systems[0].actualFlowM3S>c.systems[0].actualFlowM3S);assert.deepEqual(ch.systems[1],c.systems[1]);await assert.rejects(verify(changed,r),/stale or altered/);
+ const unassigned=structuredClone(raw);unassigned.systemConditions[0].systems.pop();const u=(await run(unassigned)).conditions[0];assert.equal(u.coverage.unassignedSpaceIds.length,floors*11/2);assert.equal(u.completeSupplyM3S,null);near(u.knownSupplyM3S,reference[0].flow);
+ const overlap=structuredClone(raw);overlap.systemConditions[0].systems[1].spaceIds.push(overlap.systemConditions[0].systems[0].spaceIds[0]);await assert.rejects(run(overlap),/duplicate or unknown scoped room/);
+ const cross=structuredClone(raw),z=cross.systemConditions[0].systems;z[1].loopInput.fan=structuredClone(z[0].loopInput.fan);const cr=(await run(cross)).conditions[0];assert.equal(cr.systems[1].status,'blocked-loop-input');assert.match(cr.systems[1].reason,/system membership/);assert.deepEqual(cr.systems[0],c.systems[0]);assert.equal(cr.completeSupplyM3S,null);
+ const stale=structuredClone(raw);stale.systemConditions[0].systems[0].loopInput.expectedProjectSHA256='0'.repeat(64);const st=(await run(stale)).conditions[0];assert.equal(st.systems[0].status,'blocked-loop-input');assert.deepEqual(st.systems[1],c.systems[1]);
+ const forged=structuredClone(r);forged.conditions[0].completeSupplyM3S=0;await assert.rejects(verify(raw,forged),/stale or altered/);
+ console.log(JSON.stringify({zonedPressure:{floors,rooms:c.coverage.expectedRooms,reference,actual:c.systems.map(z=>({flow:z.actualFlowM3S,mass:z.delivery.results.totalDryAirKgS,shaftW:z.delivery.results.fan.operatingPoint.shaftPowerW,massResidual:z.delivery.results.massResidualKgS,pressureResidual:z.delivery.results.maxPressureResidualPa})),total:c.completeSupplyM3S,gapKnown:g.knownSupplyM3S,gapCalculated:g.coverage.calculatedRooms,changedFlow:ch.systems[0].actualFlowM3S}}));
+});
+
+for(const floors of [2,4])test('replayed zoned pressure schedules '+floors+' floors',async()=>{
+ const {raw,reference}=await zonedPressureFixture(floors),run=zoned.buildRoomConditionZonedPressureHandoff,schedule=zoned.buildRoomConditionZonedPressureSchedules;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ // The fixture has no embedded newlines or quotes. Read the emitted CSV independently.
+ const read=s=>{const lines=s.replace(/^\uFEFF/,'').trimEnd().split('\r\n').map(l=>l.slice(1,-1).split('\",\"'));return lines.slice(1).map(row=>Object.fromEntries(lines[0].map((k,i)=>[k,row[i]])));};
+ const receipt=await run(raw),base=await schedule(raw,receipt),rooms=read(base.roomCSV),systems=read(base.systemCSV),summary=read(base.conditionCSV)[0];
+ assert.equal(rooms.length,floors*11);assert.equal(new Set(rooms.map(r=>r.spaceId)).size,rooms.length);assert.equal(systems.length,2);assert.equal(base.engineeringApproved,false);
+ for(const [i,s] of systems.entries()){near(Number(s.actualFlowM3S),reference[i].flow);near(Number(s.shaftPowerW),reference[i].shaftW);near(rooms.filter(r=>r.systemId===s.systemId).reduce((n,r)=>n+Number(r.actualFlowM3S),0),reference[i].flow);assert.equal(s.projectSHA256,receipt.association.projectSHA256);assert.equal(s.zonedPressureInputSHA256,receipt.association.zonedPressureInputSHA256);assert.ok(s.loopInputSHA256);}
+ near(Number(summary.completeSupplyM3S),reference[0].flow+reference[1].flow);assert.equal(summary.calculatedRooms,String(floors*11));
+ const gap=structuredClone(raw),missing=gap.systemConditions[0].systems[0].spaceIds[0];delete gap.batchInput.conditions[0].rooms.find(x=>x.spaceId===missing).boundaries;gap.batchReceipt=await buildRoomConditionBatch(gap.batchInput);const gr=await run(gap),g=await schedule(gap,gr),gs=read(g.systemCSV),grooms=read(g.roomCSV),gc=read(g.conditionCSV)[0];
+ assert.equal(grooms.length,rooms.length);assert.equal(gs[0].actualFlowM3S,'');assert.equal(gs[0].shaftPowerW,'');assert.equal(grooms.find(r=>r.spaceId===missing).actualFlowM3S,'');assert.match(grooms.find(r=>r.spaceId===missing).issues,/missing:boundaries/);assert.equal(gc.completeSupplyM3S,'');near(Number(gc.knownSupplyM3S),reference[1].flow);near(Number(gs[1].actualFlowM3S),reference[1].flow);await assert.rejects(schedule(gap,receipt),/stale or altered/);
+ const unassigned=structuredClone(raw);unassigned.systemConditions[0].systems.pop();const u=await schedule(unassigned,await run(unassigned)),ur=read(u.roomCSV);assert.equal(ur.length,rooms.length);assert.equal(ur.filter(r=>r.status==='unassigned-system'&&r.systemId===''&&r.actualFlowM3S==='').length,floors*11/2);assert.equal(read(u.conditionCSV)[0].completeSupplyM3S,'');
+ const revised=structuredClone(raw);revised.systemConditions[0].systems[0].loopInput.fan.curve.forEach(v=>v.totalPressurePa+=20);const rr=await run(revised),rev=await schedule(revised,rr),rs=read(rev.systemCSV);assert.ok(Number(rs[0].actualFlowM3S)>Number(systems[0].actualFlowM3S));near(Number(rs[1].actualFlowM3S),Number(systems[1].actualFlowM3S));assert.notEqual(rs[0].loopInputSHA256,systems[0].loopInputSHA256);assert.equal(rs[1].loopInputSHA256,systems[1].loopInputSHA256);await assert.rejects(schedule(revised,receipt),/stale or altered/);
+ console.log(JSON.stringify({zonedSchedules:{floors,roomRows:rooms.length,systemRows:systems.length,completeSupplyM3S:Number(summary.completeSupplyM3S),gapKnownM3S:Number(gc.knownSupplyM3S),gapComplete:gc.completeSupplyM3S,unassignedRows:ur.filter(r=>r.status==='unassigned-system').length,revisedFlowM3S:Number(rs[0].actualFlowM3S),unchangedFlowM3S:Number(rs[1].actualFlowM3S)}}));
+});
+
+for(const floors of [2,4])test('zoned pressure thermal '+floors+' floors',async()=>{
+ const {raw:p,reference}=await zonedPressureFixture(floors),pressurePa=101325,src={temperatureC:S,relativeHumidity:S,pressurePa:S},extensions=[],airStates=[];
+ const supply=psychrometricState(p.batchInput.conditions[0].supply);
+ for(const [i,z] of p.systemConditions[0].systems.entries()){
+  const l=z.loopInput,outdoor={temperatureC:34,relativeHumidity:.65,source:S},oa=psychrometricState({temperatureC:outdoor.temperatureC,relativeHumidity:outdoor.relativeHumidity,pressurePa,sources:src}),ret=psychrometricState({temperatureC:26+i,relativeHumidity:.55,pressurePa,sources:src});
+  for(const row of p.batchInput.conditions[0].rooms.filter(v=>z.spaceIds.includes(v.spaceId)))row.temperatureC=26+i;
+  const stream=(a,m)=>({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,dryAirKgS:m,sources:{temperatureC:S,relativeHumidity:S,dryAirKgS:S}}),mixed=mixMoistAir({pressurePa,sources:{pressurePa:S},streams:[stream(oa,.4),stream(ret,.6)]}).outlet;
+  const rebase=(g,v)=>{for(const c of g){c.lossK*=c.specificVolumeM3PerKgDryAir**2/v**2;c.specificVolumeM3PerKgDryAir=v;}};
+  rebase([...l.commonReturn,...l.recirculation,...l.exhaust,...l.rooms.flatMap(r=>r.return)],ret.specificVolumeM3PerKgDryAir);rebase(l.outdoor,oa.specificVolumeM3PerKgDryAir);rebase(l.internal,mixed.specificVolumeM3PerKgDryAir);
+  extensions.push({systemId:z.systemId,outdoor,coil:{objectId:l.internal[0].objectId,minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:S}});airStates.push({oa,ret});
+ }
+ p.batchReceipt=await buildRoomConditionBatch(p.batchInput);
+ const input={pressureInput:p,pressureReceipt:await zoned.buildRoomConditionZonedPressureHandoff(p),thermalConditions:[{conditionId:'base',systems:extensions}]},run=zoned.buildRoomConditionZonedPressureThermalHandoff,verify=zoned.verifyRoomConditionZonedPressureThermalHandoff;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ const y=await run(input),c=y.conditions[0];assert.equal(c.completeRoomThermalCoverage,true,JSON.stringify(c.systems.map(z=>[z.status,z.reason,z.thermalDelivery?.issues])));assert.equal(c.completeRoomService,true);assert.equal(c.coverage.thermalCalculatedRooms,floors*11);assert.equal(y.engineeringApproved,false);
+ for(const [i,z] of c.systems.entries()){
+  const d=z.thermalDelivery.results.thermalDuty,t=d.thermal,m=reference[i].mass,{oa,ret}=airStates[i];near(d.totalDryAirKgS,m);near(d.outdoorDryAirKgS,.4*m);near(t.condensateKgS,m*(.4*oa.humidityRatio+.6*ret.humidityRatio-supply.humidityRatio));near(t.coolingW-t.reheatW+t.condensateEnthalpyW,m*(.4*oa.enthalpyJPerKgDryAir+.6*ret.enthalpyJPerKgDryAir-supply.enthalpyJPerKgDryAir));near(t.energyResidualW,0);near(t.waterResidualKgS,0);assert.equal(d.capacityPassed,true);
+ }
+ for(const k of ['coolingW','reheatW','condensateKgS'])near(c.completeDuty[k],c.systems.reduce((n,z)=>n+z.thermalDelivery.results.thermalDuty.thermal[k],0));await verify(input,y);
+ const missing=structuredClone(input);missing.thermalConditions[0].systems.shift();const g=(await run(missing)).conditions[0];assert.equal(g.systems[0].status,'blocked-thermal-input');assert.deepEqual(g.systems[1],c.systems[1]);assert.equal(g.completeDuty,null);near(g.knownDuty.coolingW,c.systems[1].thermalDelivery.results.thermalDuty.thermal.coolingW);assert.equal(g.coverage.thermalCalculatedRooms,floors*11/2);await assert.rejects(verify(missing,y),/stale or altered/);
+ const revised=structuredClone(input);revised.thermalConditions[0].systems[0].coil.maximumCoolingW=1;const ch=(await run(revised)).conditions[0];assert.equal(ch.systems[0].status,'requires-correction');assert.equal(ch.systems[0].thermalDelivery.results.thermalDuty.capacityPassed,false);assert.equal(ch.completeRoomService,false);assert.deepEqual(ch.systems[1],c.systems[1]);near(ch.completeDuty.coolingW,c.completeDuty.coolingW);await assert.rejects(verify(revised,y),/stale or altered/);
+ const cross=structuredClone(input);cross.thermalConditions[0].systems[0].coil.objectId=extensions[1].coil.objectId;const cr=(await run(cross)).conditions[0];assert.equal(cr.systems[0].status,'blocked-thermal-input');assert.deepEqual(cr.systems[1],c.systems[1]);assert.equal(cr.completeDuty,null);
+ const forged=structuredClone(y);forged.conditions[0].knownDuty.coolingW+=1;await assert.rejects(verify(input,forged),/stale or altered/);
+ const duplicate=structuredClone(input);duplicate.thermalConditions[0].systems.push(extensions[0]);await assert.rejects(run(duplicate),/duplicate or unknown/);
+ console.log(JSON.stringify({zonedThermal:{floors,rooms:c.coverage.expectedRooms,duty:c.completeDuty,gapKnown:g.knownDuty,gapRooms:g.coverage.thermalCalculatedRooms,systems:c.systems.map(z=>{const d=z.thermalDelivery.results.thermalDuty;return {massKgS:d.totalDryAirKgS,coolingW:d.thermal.coolingW,reheatW:d.thermal.reheatW,condensateKgS:d.thermal.condensateKgS,energyResidualW:d.thermal.energyResidualW,waterResidualKgS:d.thermal.waterResidualKgS};})}}));
+});

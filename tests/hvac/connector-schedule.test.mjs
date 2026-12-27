@@ -312,3 +312,85 @@ for(const floors of [2,4])test('replay alternative fan duty and service '+floors
  const pending=build(input,receipt,evidence);evidence.candidates[0].curve[0].totalPressurePa=0;assert.deepEqual(await pending,first);assert.equal(await hashJSON(input),inputDigest);assert.equal(first.readyForConstruction,false);
  console.log(JSON.stringify({floors,rooms:r.roomRows.length,baselineFlowM3S:c.actualFlowM3S,alternateFlowM3S:q,pressurePa:op.fanTotalPressurePa,shaftPowerW:op.shaftPowerW,coolingW:row.coolingW,reheatW:row.reheatW,condensateKgS:row.condensateKgS,served:row.servicePassedRooms,weakServed:first.rows[4].servicePassedRooms,alternateStatus:row.status,massResidualKgS:row.massResidualKgS,maxPressureResidualPa:row.maxPressureResidualPa}));
 });
+
+async function chilledWaterFixture(floors,link=true){
+ const input=await fixture(floors,false,p=>{
+  p.bim.systems.push({id:'chilled-water',name:'Synthetic closed chilled water',discipline:'mechanical',description:S});
+  if(link)p.bim.elements.find(e=>e.id==='coil').properties.push({set:'TensorArchitectChilledWater',name:'SystemId',type:'text',value:'chilled-water'});
+  for(const [i,id] of ['pump-a','pump-b'].entries())p.bim.elements.push({...structuredClone(p.bim.elements.find(e=>e.id==='fan')),id,name:id,systemId:'chilled-water',geometry:{kind:'box',x:20+i*2,y:0,z:0,width:1,depth:1,height:1,rotation:0}});
+ });
+ input.batchInput.conditions.push({...structuredClone(input.batchInput.conditions[0]),conditionId:'independent'});
+ input.batchReceipt=await buildRoomConditionBatch(input.batchInput);
+ input.connectorConditions.push({...structuredClone(input.connectorConditions[0]),conditionId:'independent'});
+ const receipt=await buildRoomConditionConnectorHandoff(input),r=receipt.conditions[0].delivery.results,d=r.thermalDuty,t=d.thermal;
+ const fluid={densityKgM3:998,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:S},plant={waterSystemId:'chilled-water',coefficient:1e5*floors,minimumHeaderHeadM:1,source:S,pumps:[]};
+ for(const id of ['pump-a','pump-b'])plant.pumps.push({objectSHA256:await hashJSON(input.batchInput.project.bim.elements.find(e=>e.id===id)),curve:{id,enabled:true,shutoffHeadM:16+2*floors,pumpCoefficient:1e6,branchCoefficient:1e5,minimumFlowM3S:.0001,maximumFlowM3S:.004,curveSource:S,branchSource:S,stateSource:S}});
+ const basis={projectSHA256:receipt.association.projectSHA256,sourceRevision:input.batchInput.project.revision,connectorReceiptSHA256:await hashJSON(receipt),conditions:['base','independent'].map(conditionId=>({conditionId,fluid:structuredClone(fluid),plant:structuredClone(plant)}))};
+ return {input,receipt,basis,r,d,t};
+}
+for(const floors of [2,4])test('connector chilled water pump '+floors+' floors',async()=>{
+ const {buildConnectorChilledWaterPump:build,verifyConnectorChilledWaterPump:verify}=await import('../../dist/core/hvac/connector-chilled-water-pump.js');
+ const {input,receipt,basis,r,d,t}=await chilledWaterFixture(floors);
+ const first=await build(input,receipt,basis),c=first.conditions[0],op=c.pumpResult.operatingPoint;
+ const a=d.mixed.outlet,b=t.supply,tc=t.coilTemperatureC,w=b.humidityRatio,h=(T,w)=>1006*T+w*(2501000+1860*T),cooling=d.totalDryAirKgS*(h(a.temperatureC,a.humidityRatio)-h(tc,w)-(a.humidityRatio-w)*4180*tc);
+ const H0=16+2*floors,K=1e5*floors,q=Math.sqrt(H0/(1e6+1e5+4*K)),H=K*(2*q)**2,power=2*998*9.81*q*(H0-1e6*q*q);
+ near(c.coolingW,cooling);near(c.requiredMassFlowKgS,cooling/(4180*5));near(c.requiredFlowM3S,cooling/(4180*5*998));near(c.designWaterBalanceResidualW,0);near(op.totalFlowM3S,2*q);near(op.headerHeadM,H);near(c.hydraulicPowerW,power);near(op.systemResidualM,0);for(const p of op.pumps)near(p.energyResidualM,0);
+ assert.equal(c.status,'candidate-design-duty',JSON.stringify({status:c.status,checks:op.checks,air:receipt.conditions[0].servicePassedRooms}));assert.equal(first.conditions[1].status,'blocked-coil-duty');assert.equal(first.conditions[2].status,'candidate-design-duty');assert.equal(first.readyForConstruction,false);
+ const table=parse(first.table);assert.equal(table.length,3);near(Number(table[0].requiredFlowM3S),c.requiredFlowM3S);near(Number(table[0].hydraulicPowerW),power);assert.equal(table[1].requiredFlowM3S,'');assert.equal(table[0].projectSHA256,basis.projectSHA256);
+ const gap=structuredClone(basis);gap.conditions[0].plant=null;const missing=await build(input,receipt,gap);assert.equal(missing.conditions[0].status,'blocked-plant');near(missing.conditions[0].requiredFlowM3S,c.requiredFlowM3S);assert.equal(missing.conditions[0].hydraulicPowerW,null);assert.deepEqual(missing.conditions.slice(1),first.conditions.slice(1));
+ const changed=structuredClone(basis);changed.conditions[0].fluid.temperatureRiseK=1;const next=await build(input,receipt,changed);assert.equal(next.conditions[0].status,'requires-correction');assert.equal(next.conditions[0].pumpResult.operatingPoint.checks.minimumFlow,false);near(next.conditions[0].requiredFlowM3S,5*c.requiredFlowM3S);assert.deepEqual(next.conditions.slice(1),first.conditions.slice(1));
+ const stale=structuredClone(basis);stale.conditions[0].plant.pumps[0].objectSHA256='0'.repeat(64);assert.equal((await build(input,receipt,stale)).conditions[0].status,'blocked-plant');
+ await verify(input,receipt,basis,first);await assert.rejects(verify(input,receipt,changed,first),/stale or altered/);
+ const forged=structuredClone(first);forged.conditions[0].hydraulicPowerW=0;await assert.rejects(verify(input,receipt,basis,forged),/stale or altered/);
+ const old=structuredClone(basis);old.sourceRevision++;await assert.rejects(build(input,receipt,old),/stale chilled water binding/);
+ console.log(JSON.stringify({connectorChilledWater:{floors,rooms:r.roomRows.length,coolingW:cooling,requiredFlowM3S:c.requiredFlowM3S,actualFlowM3S:op.totalFlowM3S,headerHeadM:op.headerHeadM,hydraulicPowerW:c.hydraulicPowerW,waterBalanceW:c.designWaterBalanceResidualW,headResidualM:op.systemResidualM,revisedRequiredFlowM3S:next.conditions[0].requiredFlowM3S,revisedStatus:next.conditions[0].status,missingKnownFlowM3S:missing.conditions[0].requiredFlowM3S}}));
+});
+
+test('connector chilled water pump unlinked coil must not pass',async()=>{
+ const {buildConnectorChilledWaterPump:build}=await import('../../dist/core/hvac/connector-chilled-water-pump.js');
+ const {input,receipt,basis}=await chilledWaterFixture(2,false),result=await build(input,receipt,basis),row=result.conditions[0];
+ assert.equal(row.status,'blocked-plant');assert.match(row.reason,/modeled coil water system/);assert.ok(row.requiredFlowM3S>0);assert.equal(row.pumpResult,null);
+});
+
+for(const floors of [2,4])test('connector chilled water pump electric '+floors+' floors',async()=>{
+ const {buildConnectorChilledWaterPump:build,buildConnectorChilledWaterPumpElectric:run,verifyConnectorChilledWaterPumpElectric:verify}=await import('../../dist/core/hvac/connector-chilled-water-pump.js');
+ const {input,receipt,basis}=await chilledWaterFixture(floors),pump=await build(input,receipt,basis);
+ const make=async(p,b)=>({projectSHA256:p.association.projectSHA256,sourceRevision:p.association.sourceRevision,pumpReceiptSHA256:await hashJSON(p),conditions:p.conditions.filter(c=>c.pumpResult?.operatingPoint).map(c=>({conditionId:c.conditionId,durationS:7200,durationSource:S,pumps:c.pumpResult.operatingPoint.pumps.map((x,i)=>({pumpId:x.id,objectSHA256:b.conditions.find(v=>v.conditionId===c.conditionId).plant.pumps.find(v=>v.curve.id===x.id).objectSHA256,mode:x.enabled?'conducting':'disabled-standby',flowM3S:x.flowM3S,headM:x.pumpHeadM,wireToWaterEfficiency:x.enabled?(.6+i*.15):null,auxiliaryW:10+i*5,availableElectricW:2000,source:S}))}))});
+ const e=await make(pump,basis),first=await run(input,receipt,basis,pump,e),c=first.conditions[0];
+ const H0=16+2*floors,K=1e5*floors,q=Math.sqrt(H0/(1e6+1e5+4*K)),hyd=998*9.81*q*(H0-1e6*q*q),a=hyd/.6+10,b=hyd/.75+15;
+ near(c.pumps[0].hydraulicW,hyd);near(c.pumps[1].hydraulicW,hyd);near(c.pumps[0].electricW,a);near(c.pumps[1].electricW,b);near(c.completeElectricW,a+b);near(c.completeElectricWh,2*(a+b));near(c.completeLossW,a+b-2*hyd);near(c.electricBalanceResidualW,0);assert.equal(c.status,'candidate-electric-duty');assert.equal(first.conditions[1].status,'blocked-hydraulic-duty');assert.equal(first.engineeringApproved,false);
+ const table=parse({csv:first.summaryCSV});near(Number(table[0].completeElectricW),a+b);assert.equal(table[1].completeElectricW,'');const pr=parse({csv:first.pumpCSV});assert.equal(pr.length,4);near(Number(pr[0].electricW),a);
+ const gap=structuredClone(e);gap.conditions[0].pumps.pop();const g=await run(input,receipt,basis,pump,gap);near(g.conditions[0].knownElectricW,a);assert.equal(g.conditions[0].completeElectricW,null);assert.equal(g.conditions[0].pumps[1].electricW,null);assert.deepEqual(g.conditions[2],first.conditions[2]);
+ const duration=structuredClone(e);duration.conditions[0].durationS=null;duration.conditions[0].durationSource=null;const d=await run(input,receipt,basis,pump,duration);near(d.conditions[0].completeElectricW,a+b);assert.equal(d.conditions[0].completeElectricWh,null);assert.equal(d.conditions[0].status,'power-only');
+ const low=structuredClone(e);low.conditions[0].pumps[0].availableElectricW=1;const l=await run(input,receipt,basis,pump,low);assert.equal(l.conditions[0].status,'requires-correction');near(l.conditions[0].completeElectricW,a+b);
+ const wrong=structuredClone(e);wrong.conditions[0].pumps[0].flowM3S*=1.1;const w=await run(input,receipt,basis,pump,wrong);assert.equal(w.conditions[0].pumps[0].electricW,null);near(w.conditions[0].knownElectricW,b);
+ const stale=structuredClone(e);stale.conditions[0].pumps[0].objectSHA256='0'.repeat(64);assert.equal((await run(input,receipt,basis,pump,stale)).conditions[0].completeElectricW,null);
+ const dup=structuredClone(e);dup.conditions[0].pumps.push(dup.conditions[0].pumps[0]);await assert.rejects(run(input,receipt,basis,pump,dup),/duplicate or unknown electric pump/);
+ await verify(input,receipt,basis,pump,e,first);await assert.rejects(verify(input,receipt,basis,pump,gap,first),/stale or altered/);const forged=structuredClone(first);forged.conditions[0].completeElectricW=0;await assert.rejects(verify(input,receipt,basis,pump,e,forged),/stale or altered/);
+ const disabled=structuredClone(basis);disabled.conditions[0].plant.pumps[1].curve.enabled=false;const dp=await build(input,receipt,disabled),de=await make(dp,disabled);await assert.rejects(run(input,receipt,disabled,dp,e),/stale pump electric binding/);const ds=await run(input,receipt,disabled,dp,de);assert.equal(ds.conditions[0].pumps[1].hydraulicState,'disabled');near(ds.conditions[0].pumps[1].electricW,15);assert.deepEqual(ds.conditions[2],first.conditions[2]);de.conditions[0].pumps.pop();const dg=await run(input,receipt,disabled,dp,de);assert.equal(dg.conditions[0].completeElectricW,null);
+ console.log(JSON.stringify({connectorPumpElectric:{floors,hydraulicW:2*hyd,pumpAW:a,pumpBW:b,electricW:c.completeElectricW,electricWh:c.completeElectricWh,lossW:c.completeLossW,residualW:c.electricBalanceResidualW,gapKnownW:g.conditions[0].knownElectricW,disabledStandbyW:ds.conditions[0].pumps[1].electricW}}));
+});
+
+for(const floors of [2,4])test('connector pump distribution '+floors+' floors',async()=>{
+ const {buildConnectorChilledWaterPump:hyd,buildConnectorChilledWaterPumpElectric:elec,buildConnectorPumpDistribution:build,verifyConnectorPumpDistribution:verify}=await import('../../dist/core/hvac/connector-chilled-water-pump.js');
+ const {listMepSystemDesignTools}=await import('../../dist/core/mep-system-design.js');
+ const {input,receipt,basis}=await chilledWaterFixture(floors),pump=await hyd(input,receipt,basis);
+ const eb={projectSHA256:pump.association.projectSHA256,sourceRevision:pump.association.sourceRevision,pumpReceiptSHA256:await hashJSON(pump),conditions:pump.conditions.filter(c=>c.pumpResult?.operatingPoint).map(c=>({conditionId:c.conditionId,durationS:7200,durationSource:S,pumps:c.pumpResult.operatingPoint.pumps.map((p,i)=>({pumpId:p.id,objectSHA256:basis.conditions.find(b=>b.conditionId===c.conditionId).plant.pumps.find(x=>x.curve.id===p.id).objectSHA256,mode:'conducting',flowM3S:p.flowM3S,headM:p.pumpHeadM,wireToWaterEfficiency:.6+i*.15,auxiliaryW:10+i*5,availableElectricW:2000,source:S}))}))};
+ const er=await elec(input,receipt,basis,pump,eb),template=listMepSystemDesignTools().find(x=>x.id==='electrical.distribution-tree').inputExample;
+ template.source.phase=floors===2?'single-phase':'three-phase-balanced';template.source.voltageV=floors===2?230:400;
+ const pf=[.8,.9];for(let i=0;i<2;i++){const l=template.circuits[i+1].loads[0];l.installedRealPowerW=0;l.coincidentFactor=1;l.powerFactor=pf[i];l.reactiveMode='lagging';l.source=S;}
+ const db={projectSHA256:eb.projectSHA256,sourceRevision:eb.sourceRevision,electricReceiptSHA256:await hashJSON(er),conditions:er.conditions.filter(c=>c.completeElectricW!==null).map(c=>({conditionId:c.conditionId,source:S,electricalInput:structuredClone(template),slots:c.pumps.map((p,i)=>({pumpId:p.pumpId,objectSHA256:p.objectSHA256,circuitId:template.circuits[i+1].id,loadId:template.circuits[i+1].loads[0].id}))}))};
+ const first=await build(input,receipt,basis,pump,eb,er,db),c=first.conditions[0],e=c.electrical.results,V=template.source.voltageV,factor=floors===2?1:Math.sqrt(3),P=er.conditions[0].pumps.map(p=>p.electricW),Q=P.map((p,i)=>p*Math.sqrt(1-pf[i]**2)/pf[i]),total=P[0]+P[1],reactive=Q[0]+Q[1];
+ near(e.source.realPowerW,total);near(e.source.reactivePowerVar,reactive);near(e.source.currentA,Math.hypot(total,reactive)/(factor*V));
+ const drop=(c,p,q)=>(floors===2?2:1)*(p*c.cable.resistanceOhmPerKm+q*c.cable.reactanceOhmPerKm)*c.cable.lengthM/(1000*V);
+ for(let i=0;i<2;i++){const branch=e.circuits.find(c=>c.id===template.circuits[i+1].id);near(branch.currentA,P[i]/(factor*V*pf[i]));near(branch.cumulativeVoltageDropV,drop(template.circuits[0],total,reactive)+drop(template.circuits[i+1],P[i],Q[i]));}
+ assert.equal(c.status,'candidate-running-distribution');assert.equal(first.conditions[1].electrical,null);assert.equal(first.readyForConstruction,false);
+ const low=structuredClone(db);low.conditions[0].electricalInput.source.capacityVA=1;const changed=await build(input,receipt,basis,pump,eb,er,low);assert.equal(changed.conditions[0].status,'requires-correction');assert.deepEqual(changed.conditions[2],first.conditions[2]);
+ const dup=structuredClone(db);dup.conditions[0].slots[1].loadId=dup.conditions[0].slots[0].loadId;assert.equal((await build(input,receipt,basis,pump,eb,er,dup)).conditions[0].electrical,null);
+ const absent=structuredClone(db);absent.conditions[0].slots.pop();assert.equal((await build(input,receipt,basis,pump,eb,er,absent)).conditions[0].electrical,null);
+ const occupied=structuredClone(db);occupied.conditions[0].electricalInput.circuits[1].loads[0].installedRealPowerW=1;assert.equal((await build(input,receipt,basis,pump,eb,er,occupied)).conditions[0].electrical,null);
+ const gap=structuredClone(eb);gap.conditions[0].pumps.pop();const ge=await elec(input,receipt,basis,pump,gap);const g=await build(input,receipt,basis,pump,gap,ge,{...db,electricReceiptSHA256:await hashJSON(ge)});near(g.conditions[0].knownPumpW,P[0]);assert.equal(g.conditions[0].completePumpW,null);assert.equal(g.conditions[0].electrical,null);assert.deepEqual(g.conditions[2],first.conditions[2]);
+ await verify(input,receipt,basis,pump,eb,er,db,first);await assert.rejects(verify(input,receipt,basis,pump,eb,er,low,first),/stale or altered/);await assert.rejects(build(input,receipt,basis,pump,gap,ge,db),/stale pump distribution binding/);
+ const forged=structuredClone(first);forged.conditions[0].electrical.results.source.realPowerW=0;await assert.rejects(verify(input,receipt,basis,pump,eb,er,db,forged),/stale or altered/);
+ console.log(JSON.stringify({pumpDistribution:{floors,realW:total,reactiveVar:reactive,sourceA:e.source.currentA,branchA:e.circuits.slice(1).map(x=>x.currentA),dropV:e.circuits.slice(1).map(x=>x.cumulativeVoltageDropV),knownPartialW:g.conditions[0].knownPumpW}}));
+});
