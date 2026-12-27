@@ -26,6 +26,14 @@ for(const [name,floors,W,D,angle,H,width,delta] of [['office',1,4,5,0,1.2,1,.3],
  const o=await options(remote),unchanged=await measureAuthoredCombinedRoomFinishBudget(remote,o);
  assert.deepEqual(unchanged.measurementReceipt.excludedSeparatedObliqueWallIds,['OBLIQUE']);
  assert.deepEqual(before.quantities,unchanged.quantities);near(before.knownSubtotal,unchanged.knownSubtotal);
+ // Both centerline AABBs overlap the room; only the first segment is
+ // separated from the conservatively expanded room rectangle.
+ const corner=withWall([[W-1,D+2],[W+2,D-1]]);
+ const cornerBudget=await measureAuthoredCombinedRoomFinishBudget(corner,await options(corner));
+ assert.deepEqual(cornerBudget.measurementReceipt.excludedSeparatedObliqueWallIds,['OBLIQUE']);
+ assert.deepEqual(cornerBudget.quantities,before.quantities);near(cornerBudget.knownSubtotal,before.knownSubtotal);
+ const tangent=withWall([[W-1,D+1.4],[W+1.4,D-1]]);
+ await assert.rejects(reviewAuthoredRoomFinishBoundary(tangent,await pin(tangent)),/nonorthogonal wall.*OBLIQUE/);
  const sha=await hashJSON(remote),edited=applyAuthoringCommands(remote,[{op:'update',collection:'openings',id:'WIN',changes:{width:width+delta}}],{expectedRevision:remote.revision});assert.equal(await hashJSON(remote),sha);
  const updatedOptions=await options(edited),after=await measureAuthoredCombinedRoomFinishBudget(edited,updatedOptions),area=(r,role)=>r.quantities.find(x=>x.role===role).areaM2;
  near(area(after,'floor'),W*D);near(area(after,'wall')-area(before,'wall'),-H*delta);near(area(after,'reveal')-area(before,'reveal'),.2*delta);near(after.knownSubtotal-before.knownSubtotal,delta*(-H*10+.2*30));
