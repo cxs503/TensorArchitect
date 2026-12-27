@@ -174,3 +174,37 @@ for(const [dx,dy,depth,cut] of [[10,0,4,.3],[0,7,5,.6]])test(`diagnostic indepen
  const repaired=structuredClone(p);repaired.revision=blocked.revision+1;const done=await measureIndependentPartial(repaired,await repin(repaired,o));assert.equal(done.measurementComplete,true);assert.deepEqual(done.measuredLevels,['L01']);assert.deepEqual(done.lines,base.lines);near(done.selectedScopeTotal,base.selectedScopeTotal);assert.equal(JSON.stringify(blocked),original);
  console.log(JSON.stringify({depth,cut,rows:r.lines.length,known:r.knownSubtotal,missing:m.knownSubtotal,repaired:done.selectedScopeTotal}));
 });
+
+// A shared host couples room pairs; a separate floor remains measurable.
+import {measureAuthoredConnectedRoomPairsPartial as calculateConnected} from '../../dist/core/interiors/authored-multilevel-finish.js';
+for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic connected component depth ${depth}`,async()=>{
+ const calculate=calculateConnected;
+ const p=model(),a=p.bim.authoring;
+ for(const n of a.nodes)if(n.y>7)n.y+=depth-4;
+ for(const r of a.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
+ for(const k of ['nodes','walls','openings','rooms']){
+  const copy=a[k].filter(v=>!v.id.startsWith('UP-')).map(v=>{const x=structuredClone(v);for(const key of ['id','startNodeId','endNodeId','wallId'])if(x[key])x[key]='OTHER-'+x[key];if(k==='nodes')x.y+=depth+.2;if(k==='rooms')x.profile=x.profile.map(([x,y])=>[x,y+depth+.2]);return x;});a[k].push(...copy);
+ }
+ for(const i of [0,1]){a.walls.find(w=>w.id===`R${i}-W2`).kind='internal';a.walls=a.walls.filter(w=>w.id!==`OTHER-R${i}-W0`);}
+ const o=await opts(p),rooms=[];
+ for(const i of [0,1]){const x={expectedProjectSHA256:o.expectedProjectSHA256,expectedRevision:p.revision,spaceId:'OTHER-R'+i,selectionSource:source},b=await review(p,x);assert.equal(b.geometricCoverageComplete,true);rooms.push({...x,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='OTHER-SHARED'?[{openingId:'OTHER-SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}
+ o.pairs.push({openingId:'OTHER-SHARED-D',rooms});
+ a.openings.push({...a.openings[0],id:'CROSS-W',wallId:'R0-W2',kind:'window',offset:2,width:depth===4?.7:.9,height:.9,sill:.8,typeId:null});
+ o.expectedProjectSHA256=await hashJSON(p);for(const pair of o.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=o.expectedProjectSHA256;for(const sel of room.selections.filter(s=>s.wallId==='R0-W2'))sel.revealDetails=[{openingId:'CROSS-W',depthM:{start:.1,end:.1,head:.1,sill:.1},source}];}
+ const strict=await measureIndependent(p,o),full=await calculate(p,o);near(full.selectedScopeTotal,strict.selectedScopeTotal);assert.deepEqual(full.lines,strict.lines);assert.equal(full.measurementComplete,true);assert.deepEqual(full.crossPairOpeningCoverage,strict.crossPairOpeningCoverage);assert.equal(full.crossPairOpeningCoverage[0].coverageComplete,true);
+ const gap=structuredClone(o);gap.pairs[2].rooms[0].selections.find(s=>s.wallId==='R0-W2').revealDetails[0].depthM.head=.05;await assert.rejects(calculate(p,gap),/reveal gap or overlap/);
+ const blocked=structuredClone(p),room=blocked.bim.authoring.rooms.find(r=>r.id==='OTHER-R0'),[x,y]=room.profile[2];room.profile.splice(2,1,[x,y-cut],[x-cut,y]);blocked.revision++;
+ const repin=async(m,old)=>{const q=structuredClone(old);q.expectedRevision=m.revision;q.expectedProjectSHA256=await hashJSON(m);for(const pair of q.pairs)for(const r of pair.rooms){r.expectedRevision=q.expectedRevision;r.expectedProjectSHA256=q.expectedProjectSHA256;}return q;};
+ const next=await repin(blocked,o),original=JSON.stringify(blocked);
+ await assert.rejects(calculate(blocked,o),/stale/);
+ const r=await calculate(blocked,next);assert.equal(r.measurementComplete,false);assert.equal(r.selectedScopeTotal,null);assert.equal(r.wholeProjectBudget,null);assert.deepEqual(r.measuredRooms,['UP-R0','UP-R1']);assert.deepEqual(r.measuredLevels,['L02']);
+ assert.deepEqual(r.lines,strict.lines.filter(l=>l.levelId==='L02'));near(r.knownSubtotal,strict.results[1].knownSubtotal);
+ const sk=2*(2*(4+depth)-1.2)*.1;near(r.knownSubtotal,8*depth*90+(4*(4+depth)*2.6-2*2.1*1.2-sk)*10+sk*20+.2*(4.2+1.2)*30);
+ assert.equal(r.blockedPairs.find(q=>q.openingId==='OTHER-SHARED-D').reason,'unsupported-room-profile');assert.equal(r.blockedPairs.find(q=>q.openingId==='SHARED-D').reason,'dependent-shared-host');assert.deepEqual(new Set(r.blockedCrossPairWallIds),new Set(['R0-W2','R1-W2']));assert.equal(r.crossPairOpeningCoverage,undefined);
+ const invalid=structuredClone(next);invalid.pairs[2].rooms[0].selections.find(s=>s.wallId==='R0-W2').side=invalid.pairs[0].rooms[0].selections.find(s=>s.wallId==='R0-W2').side;await assert.rejects(calculate(blocked,invalid),/cross-pair wall host/);
+ const reverse=structuredClone(next);reverse.pairs.reverse();const rr=await calculate(blocked,reverse);assert.deepEqual(rr.lines,r.lines);near(rr.knownSubtotal,r.knownSubtotal);
+ const fatal=structuredClone(next);fatal.pairs[0].rooms[0].ceiling.offsetM=100;await assert.rejects(calculate(blocked,fatal),/ceiling above authored clear height/);
+ const missing=structuredClone(next);missing.pairs[1].rooms[0].floor.rate=null;const m=await calculate(blocked,missing);near(m.knownSubtotal,r.knownSubtotal-4*depth*40);assert.equal(m.selectedScopeTotal,null);
+ const repaired=structuredClone(p);repaired.revision=blocked.revision+1;const done=await calculate(repaired,await repin(repaired,o));assert.equal(done.measurementComplete,true);assert.deepEqual(done.lines,strict.lines);near(done.selectedScopeTotal,strict.selectedScopeTotal);assert.equal(JSON.stringify(blocked),original);
+ console.log(JSON.stringify({depth,cut,retainedRows:r.lines.length,retained:r.knownSubtotal,missing:m.knownSubtotal,repaired:done.selectedScopeTotal,blockedWalls:r.blockedCrossPairWallIds}));
+});
