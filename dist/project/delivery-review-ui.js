@@ -108,6 +108,28 @@ function render(doc, report, locate) {
       const labels={'receipt-only-after':'仅本版有凭据','receipt-only-before':'仅基准版有凭据',changed:'凭据内容变化',unchanged:'凭据内容相同'};
       changes.append(el('p','房间跨专业附件：'+labels[difference.roomCoordinationChange]+'。不以附件缺失推断专业成果删除，也不以凭据一致推断工程批准。'));
     }
+    const roomEvidence=difference.roomEvidenceComparison;
+    if(roomEvidence){
+      const reasonLabels={'missing-room-receipt':'缺房间复算凭据','missing-model':'缺来源模型',
+        'different-model-document':'模型文档不同','different-model-identity':'模型身份不同',
+        'reversed-model-revision':'模型修订倒序','conflicting-model-revision':'同一模型修订内容冲突',
+        'ambiguous-room-identity':'房间身份重复'};
+      if(!roomEvidence.comparable)changes.append(el('p','房间逐项比对拒收：'+roomEvidence.reasons.map(r=>reasonLabels[r]??r).join('、'),'review-warning'));
+      else {
+        const labels={'receipt-only-after':'仅本版凭据','receipt-only-before':'仅基准版凭据',changed:'凭据变化',unchanged:'凭据相同'};
+        const fields={apertures:'洞口与宿主证据',areaM2:'面积',geometryStatus:'几何状态',wallBinding:'墙体绑定',
+          reviewOnlyIds:'待审对象',mechanicalDependencySHA256:'机电依赖摘要',mechanicalIssueCount:'机电问题数',
+          sensibleW:'显热负荷',requiredFlowM3S:'需求送风',loadTransferVerified:'荷载传递核查'};
+        const value=(n,u)=>n===null||n===undefined?'未确认':String(n)+' '+u;
+        const describe=r=>!r?'无本范围凭据':'显热 '+value(r.sensibleW,'W')+'；送风 '+value(r.requiredFlowM3S,'m³/s')+
+          '；洞口 '+r.apertures.map(a=>a.openingId+' '+value(a.widthM,'m')+' × '+value(a.heightM,'m')).join('、');
+        const items=roomEvidence.rooms.map(r=>r.levelId+' / '+r.spaceId+' · '+labels[r.change]+
+          (r.changedFields.length?'；变化字段 '+r.changedFields.map(k=>fields[k]??k).join('、'):'')+
+          '；原：'+describe(r.before)+'；现：'+describe(r.after));
+        const details=group('同一楼层与房间的冻结证据差异',items);details.open=true;
+        changes.append(details,el('p','仅比较已接收的证据字段；缺项不是零，未选范围不代表删除，不计算跨条件数值差，也不据此认定无关任务可复用或已签审。','review-warning'));
+      }
+    }
     const before = new Map(previous.tasks.map(t=>[t.id,t])), after = new Map(current.tasks.map(t=>[t.id,t]));
     for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','摘要与状态不变']]) {
       const items = difference[key].map(id=>{
