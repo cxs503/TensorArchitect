@@ -41,7 +41,15 @@ export async function reviewAuthoredCeilingRoundMaintenance(raw){
    const capsule=result.checks.find(c=>c.objectIds[0]===p.objectId);
    need(capsule,'native clearance result missing');
    if(Math.abs(g.start[2]-g.end[2])>1e-8){
-    unreviewed.push({objectId:p.objectId,category:'pipe',reason:'nonhorizontal-finite-envelope-unsupported',geometrySource:p.geometrySource,insulationM:p.insulationM,insulationSource:p.insulationSource,capsule});continue;
+    // A flat-ended circular cylinder is a subset of the closed capsule
+    // with the same axis and outer radius. Strictly positive clearance of
+    // the larger envelope proves clearance; the converse is not valid.
+    if(capsule.status==='clear-for-declared-envelope'){
+     checks.push({objectId:p.objectId,systemId:p.systemId,geometrySource:p.geometrySource,insulationM:p.insulationM,insulationSource:p.insulationSource,diameterM:p.diameterM,bareRelation:null,wrappedRelation:null,capsule,classificationMethod:'capsule-containment-clearance-proof',status:'clear-for-declared-envelope'});
+    }else{
+     unreviewed.push({objectId:p.objectId,category:'pipe',reason:'nonhorizontal-finite-envelope-unsupported',geometrySource:p.geometrySource,insulationM:p.insulationM,insulationSource:p.insulationSource,capsule});
+    }
+    continue;
    }
    const relation=d=>horizontalCylinderZoneRelation(g.start,g.end,d,zone.minLocalM,zone.maxLocalM);
    const bareRelation=relation(p.diameterM),wrappedRelation=relation(p.diameterM+2*p.insulationM);
@@ -49,7 +57,7 @@ export async function reviewAuthoredCeilingRoundMaintenance(raw){
    checks.push({objectId:p.objectId,systemId:p.systemId,geometrySource:p.geometrySource,insulationM:p.insulationM,insulationSource:p.insulationSource,diameterM:p.diameterM,bareRelation,wrappedRelation,capsule,status});
   }
  }
- const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,zone,checks,unreviewed,selectedCount:specs.length,reviewedCount:checks.length,selectedScopeClear:unreviewed.length===0&&checks.length===specs.length&&checks.every(c=>c.status==='clear-for-declared-envelope'),completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected same-level horizontal flat-ended circular plumbing outer envelopes and explicit maintenance box. Capsule clearance is conservative, not proof of finite-cylinder interference. No complete obstacle inventory, path, manufacturer approval or construction acceptance.'};
+ const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,zone,checks,unreviewed,selectedCount:specs.length,reviewedCount:checks.length,selectedScopeClear:unreviewed.length===0&&checks.length===specs.length&&checks.every(c=>c.status==='clear-for-declared-envelope'),completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:checks.some(c=>c.classificationMethod==='capsule-containment-clearance-proof')?'Selected same-level circular plumbing envelopes and explicit maintenance box. Horizontal finite envelopes are classified directly; nonhorizontal straight pipes are only cleared by strictly positive conservative capsule clearance. No finite-cylinder interference inference for other orientations, complete obstacle inventory, path, manufacturer approval or construction acceptance.':'Selected same-level horizontal flat-ended circular plumbing outer envelopes and explicit maintenance box. Capsule clearance is conservative, not proof of finite-cylinder interference. No complete obstacle inventory, path, manufacturer approval or construction acceptance.'};
  const content=json(report);
  return {report,files:[{name:'ceiling-round-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
