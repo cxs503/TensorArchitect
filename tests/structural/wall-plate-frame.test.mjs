@@ -2685,6 +2685,28 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const {buildBimCageNativeStraight,verifyBimCageNativeStraight}=await import('../../dist/core/structural-detailing/rc-bim-cage-native-straight.js');
  const {importBIMIFC}=await import('../../dist/core/bim-exchange.js');
  const nativeRequest={cageRequest:next.request,cageReference:after,expectedCageManifestSHA256:after.manifestSHA256,materials:next.request.assignments.map((a,i)=>({memberId:a.memberId,objectId:a.objectId,materialId:'MAT-STEEL',idPrefix:'SYN-WORKSHOP-BAR-'+i,source:src})),createdAt:'2026-12-27T00:00:00Z'};
+ const beforeNativeRequest={...nativeRequest,cageRequest:request,cageReference:pkg,expectedCageManifestSHA256:pkg.manifestSHA256};
+ const beforeNative=await buildBimCageNativeStraight(beforeNativeRequest);
+ assert.equal(beforeNative.report.coverage.find(v=>v.memberId==='C0-0-1').status,'straight-candidates-only');
+ assert.equal(beforeNative.report.bars.length,2*section.patches.length);
+ assert.equal(beforeNative.report.quantityRelease,false);
+ const beforeModel=JSON.parse(beforeNative.files['candidate-model.json']);
+ assert.deepEqual(importBIMIFC(beforeNative.files['candidate-model.ifc']).project,beforeModel);
+ const boxBars=beforeNative.report.bars.filter(b=>b.memberId==='C0-0-1');
+ assert.equal(boxBars.length,section.patches.length);
+ for(const b of boxBars){
+  const patch=section.patches.find(p=>p.id===b.candidateBarId),solid=beforeModel.bim.elements.find(e=>e.id===b.id);
+  assert.ok(patch&&solid);
+  // Independent world-to-level reference for this explicitly rotated rectangular column.
+  for(const [actual,expected] of [[solid.geometry.start,[patch.xMm/1000,patch.yMm/1000,.02]],[solid.geometry.end,[patch.xMm/1000,patch.yMm/1000,2.93]]]){
+   actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-9));
+  }
+  near(b.massKg,patch.widthMm*patch.depthMm*1e-6*2.91*7850,1e-8);
+ }
+ const beforeReceipt=await verifyBimCageNativeStraight(beforeNativeRequest,beforeNative,beforeNative.manifestSHA256);
+ assert.equal(beforeReceipt.exportedStraightCount,2*section.patches.length);
+ await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,beforeNative,beforeNative.manifestSHA256),/Stale or changed native straight replay/);
+ console.log('BIM native rotated box candidate evidence',JSON.stringify({boxBars:boxBars.length,nominalBoxMassKg:boxBars.reduce((s,b)=>s+b.massKg,0),beforeReceipt}));
  const native=await buildBimCageNativeStraight(nativeRequest),nativeSaved=JSON.parse(JSON.stringify(native));
  assert.equal(native.report.coverage.find(v=>v.memberId==='C0-0-1').status,'blocked-bim-host-section');assert.equal(native.report.coverage.find(v=>v.memberId==='BX1-0-2').status,'straight-candidates-only');
  assert.equal(native.report.bars.length,section.patches.length);assert.deepEqual(importBIMIFC(native.files['candidate-model.ifc']).project,JSON.parse(native.files['candidate-model.json']));

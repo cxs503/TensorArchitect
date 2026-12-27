@@ -23,15 +23,27 @@ export async function buildBimCageNativeStraight(raw){
   const g=JSON.parse(fresh.files[v.files.find(n=>n.endsWith('/geometry.json'))]),long=g.longitudinal;row.unexportedRingCount=g.transverse.rings.length;row.nominalUnexportedRingMassKg=g.transverse.hoopMassKg;
   if(!m){row.status='missing-native-material-mapping';continue;}
   const host=source.bim.elements.find(e=>e.id===v.objectId),level=source.levels.find(l=>l.id===host?.levelId),building=source.buildings.find(b=>b.id===level?.buildingId),mat=source.bim.materials.find(a=>a.id===m.materialId),hg=host?.geometry;
-  if(!host||!level||!building||host.levelId!==v.levelId||!['beam','column'].includes(host.category)||host.phase==='demolished'||host.locked||level.locked||building.locked||hg.kind!=='segment'||hg.section!=='rectangle'||hg.wallThickness!==0){row.status='blocked-native-host';continue;}
+  if(!host||!level||!building||host.levelId!==v.levelId||!['beam','column'].includes(host.category)||host.phase==='demolished'||host.locked||level.locked||building.locked){row.status='blocked-native-host';continue;}
+  let start,end,width,height,x,y;
+  if(hg.kind==='segment'&&hg.section==='rectangle'&&hg.wallThickness===0&&!hg.transverseBores?.length){
+   start=hg.start;end=hg.end;width=hg.width;height=hg.height;
+   const d=unit(sub(end,start));x=unit(cross(Math.abs(d[2])>.99?[0,1,0]:[0,0,1],d));y=cross(d,x);
+  }else if(host.category==='column'&&hg.kind==='box'){
+   const theta=hg.rotation*Math.PI/180,c=Math.cos(theta),sin=Math.sin(theta);
+   x=[c,sin,0];y=[-sin,c,0];width=hg.width;height=hg.depth;
+   start=[hg.x+width/2*c-height/2*sin,hg.y+width/2*sin+height/2*c,hg.z];end=add(start,[0,0,hg.height]);
+  }else{row.status='blocked-native-host';continue;}
   const assignment=p.cageRequest.assignments.find(a=>a.memberId===v.memberId);
   if(!mat||!near(mat.density,assignment.geometry.densityKgM3)){row.status='blocked-material-density';continue;}
-  const origin=[building.x,building.y,level.elevation],a=add(hg.start,origin),b=add(hg.end,origin),length=Math.hypot(...sub(b,a)),z=unit(sub(b,a)),x=unit(cross(Math.abs(z[2])>.99?[0,1,0]:[0,0,1],z)),y=cross(z,x),local=mm=>sub(mm.map(t=>t/1000),origin);
-  if(!long.originMm.every((t,i)=>near(t/1000,a[i]))||!long.endMm.every((t,i)=>near(t/1000,b[i]))){row.status='blocked-host-axis';continue;}
+  const origin=[building.x,building.y,level.elevation],a=add(start,origin),b=add(end,origin),length=Math.hypot(...sub(b,a)),local=mm=>sub(mm.map(t=>t/1000),origin);
+  const matches=(mm,p)=>mm.every((t,i)=>near(t/1000,p[i]));
+  const forward=matches(long.originMm,a)&&matches(long.endMm,b),reverse=matches(long.originMm,b)&&matches(long.endMm,a);
+  if(!forward&&!reverse){row.status='blocked-host-axis';continue;}
+  const axisStart=forward?start:end,z=unit(sub(forward?end:start,axisStart));
   const candidates=[];let valid=true;
   for(const [i,bar] of long.solids.entries()){
-   const start=local(bar.startMm),end=local(bar.endMm),diameter=bar.diameterMm/1000,delta=sub(end,start),L=Math.hypot(...delta),s=sub(start,hg.start),e=sub(end,hg.start);
-   if(!near(dot(delta,z),L)||!near(L,bar.lengthMm/1000)||[s,e].some(q=>dot(q,z)<-1e-8||dot(q,z)>length+1e-8||Math.abs(dot(q,x))+diameter/2>hg.width/2+1e-8||Math.abs(dot(q,y))+diameter/2>hg.height/2+1e-8)){valid=false;break;}
+   const start=local(bar.startMm),end=local(bar.endMm),diameter=bar.diameterMm/1000,delta=sub(end,start),L=Math.hypot(...delta),s=sub(start,axisStart),e=sub(end,axisStart);
+   if(!near(dot(delta,z),L)||!near(L,bar.lengthMm/1000)||[s,e].some(q=>dot(q,z)<-1e-8||dot(q,z)>length+1e-8||Math.abs(dot(q,x))+diameter/2>width/2+1e-8||Math.abs(dot(q,y))+diameter/2>height/2+1e-8)){valid=false;break;}
    const barId=m.idPrefix+'-'+String(i+1).padStart(3,'0'),volumeM3=Math.PI*diameter**2/4*L,massKg=volumeM3*mat.density;
    if(!near(massKg,bar.massKg))fail('Native nominal mass mismatch');
    const properties=[prop('HostId',host.id),prop('SourceProjectSHA256',r.projectSHA256),prop('CageBindingSHA256',v.bindingSHA256),prop('CandidateBarId',bar.id),prop('LayoutSource',m.source),prop('Shape','straight'),prop('EngineeringApproved',false,'boolean'),prop('QuantityEligible',false,'boolean')];
