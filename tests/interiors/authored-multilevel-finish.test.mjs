@@ -128,3 +128,28 @@ for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic sibling refusal depth 
  }
  assert.equal(JSON.stringify(p),before);
 });
+
+
+// A geometry-only block cannot excuse an invalid selected shared-door identity.
+for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic opening preflight depth ${depth}`,async()=>{
+ const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
+ for(const r of p.bim.authoring.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
+ const o=await opts(p),base=await measure(p,o);
+ p.revision++;const room=p.bim.authoring.rooms.find(r=>r.id==='UP-R0'),[x,y]=room.profile[2];
+ room.profile.splice(2,1,[x,y-cut],[x-cut,y]);
+ o.expectedRevision=p.revision;o.expectedProjectSHA256=await hashJSON(p);
+ for(const pair of o.pairs)for(const r of pair.rooms){r.expectedRevision=o.expectedRevision;r.expectedProjectSHA256=o.expectedProjectSHA256;}
+ const before=JSON.stringify(p),partial=await measurePartial(p,o);
+ assert.equal(partial.selectedScopeTotal,null);assert.equal(partial.measurementComplete,false);
+ assert.deepEqual(partial.lines,base.lines.filter(l=>l.levelId==='L01'));near(partial.knownSubtotal,base.results[0].knownSubtotal);
+ const missing=structuredClone(o);missing.pairs[1].openingId='MISSING-DOOR';
+ await assert.rejects(measurePartial(p,missing),/explicit shared door/);
+ const wrongLevel=structuredClone(o);wrongLevel.pairs=[wrongLevel.pairs[1]];wrongLevel.pairs[0].openingId='SHARED-D';
+ await assert.rejects(measurePartial(p,wrongLevel),/shared door on selected level/);
+ const wrongHost=structuredClone(o);const r=wrongHost.pairs[1].rooms[0];r.selections=r.selections.filter(s=>s.wallId!=='UP-SHARED');
+ await assert.rejects(measurePartial(p,wrongHost),/explicit opposite shared host/);
+ const sameSide=structuredClone(o),rs=sameSide.pairs[1].rooms;rs[0].selections.find(s=>s.wallId==='UP-SHARED').side=rs[1].selections.find(s=>s.wallId==='UP-SHARED').side;
+ await assert.rejects(measurePartial(p,sameSide),/explicit opposite shared host/);
+ assert.equal(JSON.stringify(p),before);
+ console.log(JSON.stringify({depth,cut,retainedRows:partial.lines.length,retainedSubtotal:partial.knownSubtotal,invalidOpeningClaims:4}));
+});
