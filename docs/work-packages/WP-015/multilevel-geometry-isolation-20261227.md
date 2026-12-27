@@ -1,0 +1,16 @@
+# WP-015 diagnostic selected-floor measurement isolation — 2026-12-27
+
+REQ-023, REQ-024 / SCN-003, SCN-004; base 9c570639c0b6c33102ac3ac5c1041cd045eeea99; claim #54. Public synthetic only.
+
+New opt-in measureAuthoredMultilevelFinishPartial(input, options) in existing authored-multilevel-finish.js. Same explicit expectedProjectSHA256, expectedRevision, pairs (openingId, two full existing room selections), metres, m², declared currency/rate sources. One independent pair per level, <=20 pairs. Strict APIs remain unchanged. Only typed unsupported selected room profile refusals (nonrectangular, not four corners, holes) are isolated; no fabricated geometry, prices or calculated rows for a blocked pair. Global identity/duplicate/level checks still run before measurement. Other exceptions propagate from measured pairs; a blocked pair is unverified, not a validation of its other inputs. No cross-pair same-level support in this diagnostic mode. Results contain measuredLevels, blockedPairs (level/room/door IDs and reason), measurementComplete; knownSubtotal is measured subset only, selectedScopeTotal remains null if any pair blocked or unpriced. Whole-project budget null, approvals false. Integrator must display incomplete state and register existing project/task/workbench interfaces; no workbench wiring here.
+
+Real Node v22.16.0 tests with recovered successful CI archive 17964349747 (outer SHA256 e472fc3ced1740b4cb0646d3de24c12441fb367eef62d88a9d872bf1d4bcabb8; 10/10 publish checksums verified), exact base three owned blobs dca5ea182da596f0535256a67a848366f877a7d1, 2ee20b320473b5e32b4393d46ceed8a5dd2f5eb3, 23d9e38b9731bb16a53689c5fba83c5b963c216a verified against remote. Recovered latest bridge by actual 13-line delta; remaining archive is prior successful source, not full exact main. Compare f5a5008..9c570639 showed other changes outside the measurement dependency files. Native git DNS failed; ordinary authorized connector used.
+
+Two independent scale variants of existing public synthetic two-floor fixture (room 4 x 4 m, 4 x 5 m; top-floor corner cut 0.3/0.6 m), independently computed intact lower-floor substrate areas/rates. Strict path refused both chamfered profiles; opt-in retained exactly 28 unchanged lower-floor rows each. Original source unchanged, reverse pair order, stale input/room, duplicate selection, unrelated invalid option refused, missing rate and geometry repair tested.
+
+| depth | original selected scope CNY | valid subset known CNY | missing floor rate subset CNY | repaired selected scope CNY |
+|---|---:|---:|---:|---:|
+| 4 | 7415.20 | 3691.60 | 3051.60 | 7415.20 |
+| 5 | 9067.20 | 4515.60 | 3715.60 | 9067.20 |
+
+Both incomplete selected totals null. Synthetic rates only. Test command: node --test tests/interiors/authored-multilevel-finish.test.mjs (7/7; existing five cases retained). Related authored combined, joint combined, snapshot, shared door and multilevel tests 109/109, npm run plan:check and npm run plan:render -- --check pass on reconstructed source. Root/exact CI pending. No private project, signoff, deployment or merge. No standalone irregular-room estimator; full polygon measurement and mixed same-level host isolation remain missing.

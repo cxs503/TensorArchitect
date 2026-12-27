@@ -76,3 +76,34 @@ for(const [depth,angle,top] of [[4,0,2.7],[5,37,2.8]]){
   console.log(JSON.stringify({depth,angle,top,before:r.selectedScopeTotal,after:next.selectedScopeTotal,partial:partial.knownSubtotal,rows:r.lines.length}));
  });
 }
+
+// Reuse the strict pair calculator: only typed unsupported profiles may be
+// isolated, and only across different floors. No rows from a blocked pair.
+import {measureAuthoredMultilevelFinishPartial as measurePartial} from '../../dist/core/interiors/authored-multilevel-finish.js';
+for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic floor isolation depth ${depth}`,async()=>{
+ const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
+ for(const r of p.bim.authoring.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
+ const o=await opts(p),base=await measure(p,o),full=await measurePartial(p,o);
+ const sk=2*(2*(4+depth)-1.2)*.1;
+ near(base.results[0].knownSubtotal,8*depth*90+(4*(4+depth)*2.5-2*2.1*1.2-sk)*10+sk*20+.2*(4.2+1.2)*30);
+ assert.equal(full.measurementComplete,true);assert.deepEqual(full.lines,base.lines);near(full.selectedScopeTotal,base.selectedScopeTotal);
+ const blocked=structuredClone(p);blocked.revision++;const room=blocked.bim.authoring.rooms.find(r=>r.id==='UP-R0'),profile=structuredClone(room.profile),[x,y]=profile[2];
+ room.profile.splice(2,1,[x,y-cut],[x-cut,y]);
+ const repin=async(m,old)=>{const next=structuredClone(old);next.expectedRevision=m.revision;next.expectedProjectSHA256=await hashJSON(m);for(const pair of next.pairs)for(const r of pair.rooms){r.expectedRevision=next.expectedRevision;r.expectedProjectSHA256=next.expectedProjectSHA256;}return next;};
+ const next=await repin(blocked,o),original=JSON.stringify(blocked);
+ await assert.rejects(measurePartial(blocked,o),/stale project/);
+ await assert.rejects(measure(blocked,next),/only four-corner rectangular rooms/);
+ const partial=await measurePartial(blocked,next);
+ assert.equal(partial.measurementComplete,false);assert.equal(partial.selectedScopeTotal,null);assert.equal(partial.wholeProjectBudget,null);assert.equal(partial.engineeringApproved,false);
+ assert.deepEqual(partial.measuredLevels,['L01']);assert.equal(partial.blockedPairs.length,1);assert.equal(partial.blockedPairs[0].blockedRoomId,'UP-R0');assert.equal(partial.blockedPairs[0].reason,'unsupported-room-profile');
+ assert.deepEqual(partial.lines,base.lines.filter(l=>l.levelId==='L01'));near(partial.knownSubtotal,base.results[0].knownSubtotal);
+ const reversed=structuredClone(next);reversed.pairs.reverse();const reverse=await measurePartial(blocked,reversed);assert.deepEqual(reverse.lines,partial.lines);assert.deepEqual(reverse.blockedPairs,partial.blockedPairs);
+ const missing=structuredClone(next);missing.pairs[0].rooms[0].floor.rate=null;const m=await measurePartial(blocked,missing);near(m.knownSubtotal,partial.knownSubtotal-4*depth*40);assert.equal(m.selectedScopeTotal,null);
+ const stale=structuredClone(next);stale.pairs[1].rooms[0].expectedRevision--;await assert.rejects(measurePartial(blocked,stale),/stale or repeated room/);
+ const duplicate=structuredClone(next);duplicate.pairs.push(duplicate.pairs[0]);await assert.rejects(measurePartial(blocked,duplicate),/duplicate/);
+ const invalid=structuredClone(next);invalid.pairs[0].rooms[0].unexpected=true;await assert.rejects(measurePartial(blocked,invalid));
+ assert.equal(JSON.stringify(blocked),original);
+ const repaired=structuredClone(blocked);repaired.revision++;repaired.bim.authoring.rooms.find(r=>r.id==='UP-R0').profile=profile;
+ const recovered=await measurePartial(repaired,await repin(repaired,o));assert.equal(recovered.measurementComplete,true);near(recovered.selectedScopeTotal,base.selectedScopeTotal);assert.deepEqual(recovered.lines,base.lines);
+ console.log(JSON.stringify({depth,cut,full:base.selectedScopeTotal,partial:partial.knownSubtotal,missing:m.knownSubtotal,recovered:recovered.selectedScopeTotal,rows:partial.lines.length,blocked:partial.blockedPairs}));
+});
