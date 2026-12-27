@@ -319,5 +319,11 @@ for(const [floors,span] of [[2,3],[3,5]])test('prepared building node-condition 
  const edited=structuredClone(input);edited.project.revision++;await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);
  edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));edited.plates[0].parameters.cellLoads[0].pressurePa+=1000;
  const revised=await runPreparedBimBuilding(edited);assert.equal(revised.status,'candidate-solved');const revisedReaction=revised.result.result.frameNodes.reduce((a,n)=>a+n.reaction[2],0);assert.ok(Math.abs(revisedReaction-load-span*span*1000)<1e-7*load);assert.deepEqual(input,original);assert.equal(revised.engineeringApproved,false);
+ const shifted=structuredClone(input);shifted.project.bim.elements.find(o=>o.id==='B1-0').geometry.start[0]+=.15;shifted.project.revision++;
+ await assert.rejects(()=>runPreparedBimBuilding(shifted),/Stale/);
+ shifted.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(shifted.project));const conflict=await runPreparedBimBuilding(shifted);
+ assert.equal(conflict.status,'blocked');assert.equal(conflict.result,null);assert.equal(conflict.staticRequest,null);
+ const topologyGaps=conflict.gaps.filter(g=>g.category==='frame-node-topology');assert.deepEqual(topologyGaps.map(g=>g.objectId).sort(),['B1-0','B1-3','C1-0','C2-0']);
+ assert.ok(topologyGaps.every(g=>g.message.includes('N1-0')));assert.ok(preparedBimBuildingGapCSV(conflict).includes('B1-3'));assert.deepEqual(input,original);
  console.log('node-condition gap locator',JSON.stringify({floors,span,mapped:baseline.prepared.length,reaction,revisedReaction,gaps}));
 });
