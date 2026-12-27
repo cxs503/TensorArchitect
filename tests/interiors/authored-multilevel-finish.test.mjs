@@ -129,7 +129,6 @@ for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic sibling refusal depth 
  assert.equal(JSON.stringify(p),before);
 });
 
-
 // A geometry-only block cannot excuse an invalid selected shared-door identity.
 for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic opening preflight depth ${depth}`,async()=>{
  const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
