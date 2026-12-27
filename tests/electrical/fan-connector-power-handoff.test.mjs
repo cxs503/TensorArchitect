@@ -70,3 +70,25 @@ for(const floors of [2,4])test('verified connector fan to declared circuit '+flo
  const pending=build(raw,receipt,evidence);v.motorEfficiency=.5;assert.deepEqual(await pending,a);
  console.log(JSON.stringify({floors,rooms:c.roomRows.length,shaftW:W,inputW:Pin,currentA:I,motorLossW:row.motorLossW,driveLossW:row.driveLossW,residualW:Pin-W-row.motorLossW-row.driveLossW,revisedInputW:b.rows[0].inputPowerW,missing:a.rows[1].status}));
 });
+
+import {buildFanConnectorEnergyHandoff as energy,verifyFanConnectorEnergyHandoff as verifyEnergy} from '../../dist/core/electrical/fan-connector-power-handoff.js';
+for(const floors of [2,4])test('fan duty to explicit interval energy '+floors+' floors',async()=>{
+ const raw=await fixture(floors),receipt=await buildRoomConditionConnectorHandoff(raw),c=receipt.conditions[0],f=raw.connectorConditions[0].request.interfaceInput.loopInput.fan;
+ const electricalInput=listMepSystemDesignTools().find(x=>x.id==='electrical.distribution-tree').inputExample,l=electricalInput.circuits[1].loads[0];l.installedRealPowerW=0;l.coincidentFactor=1;l.powerFactor=.85;l.source=S;
+ const v={conditionId:c.conditionId,requestSHA256:c.requestSHA256,objectId:f.objectId,objectSHA256:f.objectSHA256,motorEfficiency:.85,driveEfficiency:.95,source:S,circuitId:electricalInput.circuits[1].id,loadId:l.id,electricalInput};
+ const evidence={projectSHA256:receipt.association.projectSHA256,connectorReceiptSHA256:await hashJSON(receipt),conditions:[v]},power=await build(raw,receipt,evidence),Pin=power.rows[0].inputPowerW;
+ const instant=h=>`2026-01-01T${String(h).padStart(2,'0')}:00:00Z`;
+ const input={format:'tensorarchitect-operational-energy',schemaVersion:1,id:'synthetic-interval',name:'Synthetic interval',basis:{source:S},boundary:{floorAreaM2:100*floors,areaSource:S,weatherKey:'synthetic',weatherSource:S,useProfileKey:'explicit',useProfileSource:S,thermalServiceKey:'fan-duty',thermalServiceSource:S},period:{start:instant(0),end:instant(5)},systems:{heating:{carrier:'none',source:S},cooling:{carrier:'none',source:S},photovoltaic:{maximumExportKW:0,source:S}},steps:[[0,2],[2,3],[3,4],[4,5]].map(([a,b],i)=>({id:'s'+i,start:instant(a),end:instant(b),source:S,heatingDemandKW:0,coolingDemandKW:0,heatingPerformanceRatio:null,coolingPerformanceRatio:null,performanceSource:S,electricLoadsKW:{fans:0,pumps:0,lighting:.1,equipment:0,other:0},pvGenerationKW:0,gridCarbonKgCO2ePerKWh:.4,districtHeatCarbonKgCO2ePerKWh:0,carbonFactorSource:S}))};
+ const schedule={projectSHA256:evidence.projectSHA256,powerReceiptSHA256:await hashJSON(power),energyInputSHA256:await hashJSON(input),fanObjectId:f.objectId,fanObjectSHA256:f.objectSHA256,steps:[{stepId:'s0',conditionId:'base',offPowerW:null,source:S},{stepId:'s1',conditionId:null,offPowerW:5,source:S},{stepId:'s2',conditionId:'missing',offPowerW:null,source:S}]};
+ const a=await energy(raw,receipt,evidence,power,input,schedule),expected=2*Pin/1000+.005,t=a.accounting.results.totals;
+ near(t.fansElectricityKWh,expected);near(t.gridImportKWh,expected+.3);near(t.operationalKgCO2e,.4*(expected+.3));near(a.accounting.results.balances.electricityResidualKWh,0);
+ assert.equal(a.coverage.accountedHours,3);assert.equal(a.coverage.blockedSteps,2);assert.equal(a.accounting.coverage.missingHours,2);assert.equal(a.accounting.coverage.periodStatus,'partial-period');assert.equal(a.rows[1].roomServiceStatus,'not-calculated');assert.equal(a.rows[2].fanEnergyKWh,null);assert.equal(a.rows[3].fanEnergyKWh,null);assert.equal(a.wholeBuildingVerified,false);
+ assert.deepEqual(await verifyEnergy(raw,receipt,evidence,power,input,schedule,a),a);
+ const forged=structuredClone(a);forged.rows[2].fanEnergyKWh=0;await assert.rejects(()=>verifyEnergy(raw,receipt,evidence,power,input,schedule,forged),/stale or altered/);
+ const dup=structuredClone(schedule);dup.steps.push(dup.steps[0]);await assert.rejects(()=>energy(raw,receipt,evidence,power,input,dup),/duplicate/);
+ const double=structuredClone(input);double.steps[0].electricLoadsKW.fans=1;const doubleSchedule={...schedule,energyInputSHA256:await hashJSON(double)};await assert.rejects(()=>energy(raw,receipt,evidence,power,double,doubleSchedule),/zero placeholder/);
+ const changed=structuredClone(evidence);changed.conditions[0].motorEfficiency*=.8;const p2=await build(raw,receipt,changed);await assert.rejects(()=>energy(raw,receipt,changed,p2,input,schedule),/stale fan interval binding/);
+ const s2={...schedule,powerReceiptSHA256:await hashJSON(p2)},b=await energy(raw,receipt,changed,p2,input,s2);near(b.accounting.results.totals.fansElectricityKWh,2*Pin/.8/1000+.005);assert.deepEqual(a.rows.slice(1),b.rows.slice(1));
+ const pending=energy(raw,receipt,evidence,power,input,schedule);schedule.steps[1].offPowerW=20;assert.deepEqual(await pending,a);
+ console.log(JSON.stringify({fanInterval:{floors,Pin,fanKWh:expected,gridKWh:t.gridImportKWh,carbonKg:t.operationalKgCO2e,accountedHours:3,missingHours:2,revisedFanKWh:b.accounting.results.totals.fansElectricityKWh}}));
+});
