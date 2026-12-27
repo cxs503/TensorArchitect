@@ -299,7 +299,7 @@ export async function previewRoomCoordination(request,state){
   previewOnly:true,liveWorkspaceVerified:false,engineeringApproved:false};
 }
 /** Explicit numeric fields supported by the existing room HVAC producer. */
-const roomFields=[['envelope','uWM2K','传热系数 W/(m²·K)',Number.MIN_VALUE,100,false],['design','temperatureC','室内温度 °C',0,60,false],['design','relativeHumidity','相对湿度 0–1',0,1,false],['use','occupants','人数',0,100000,true]];
+const roomFields=[['envelope','uWM2K','传热系数 W/(m²·K)',Number.MIN_VALUE,100,false],['design','temperatureC','室内温度 °C',0,60,false],['design','relativeHumidity','相对湿度 0–1',0,1,false],['use','occupants','人数',0,100000,true],['design','minimumSupplyM3S','最小送风量 m³/s',0,1000,false],['design','outdoorM3SPerPerson','人均新风量 m³/(s·人)',0,10,false],['design','outdoorM3SPerM2','单位面积新风量 m³/(s·m²)',0,10,false],['use','sensibleWPerPerson','人均显热 W/人',0,10000,false],['use','moistureKgSPerPerson','人均散湿 kg/(s·人)',0,.001,false],['use','otherSensibleW','其他显热 W',0,100000000,false],['use','otherMoistureKgS','其他散湿 kg/s',0,100,false]];
 const validRoomValue=(v,s)=>typeof v==='number'&&Number.isFinite(v)&&v>=s[3]&&v<=s[4]&&(!s[5]||Number.isInteger(v));
 const validRoomSource=v=>typeof v==='string'&&v.trim()&&v.length<=500&&!/[\x00-\x1f\x7f]/.test(v);
 export function roomConditionTargets(request){

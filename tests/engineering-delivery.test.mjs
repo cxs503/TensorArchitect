@@ -610,4 +610,27 @@ for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room coo
  console.log(JSON.stringify({name,previewFiles:preview.fileCount,bytes:preview.bytes,sensibleW:preview.binding.rooms[0].sensibleW,independentUnchanged:true,nativeMatch:true,negativeCases:4}));
 });
 
+for(const [name,w,d] of [['office',9,6],['warehouse',14,8]])test(name+' room ventilation and internal gain repair',async()=>{
+ const input=await openingFixture(w,d,'SYNTH-DUTY-'+name),baseline=await openingDelivery(input),spaceId=input.rooms[0].spaceId;
+ const request={mechanical:structuredClone(input)},first=request.mechanical.rooms[0];
+ const edits=[['design','minimumSupplyM3S',.03,1000],['design','outdoorM3SPerPerson',.004,10],['design','outdoorM3SPerM2',.0002,10],['use','sensibleWPerPerson',75,10000],['use','moistureKgSPerPerson',.00001,.001],['use','otherSensibleW',150,100000000],['use','otherMoistureKgS',.00002,100]];
+ for(const [group,field] of edits)first[group][field]=null;
+ const original=await hashJSON(request),partial=await openingDelivery(request.mechanical);
+ assert.equal(partial.rooms[0].sensibleW,null);assert.equal(partial.rooms[0].minimumOutdoorM3S,null);assert.deepEqual(partial.rooms[1],baseline.rooms[1]);
+ assert.equal(roomConditionTargets(request).length,edits.length);let next=request;
+ for(const [group,field,value,max] of edits){
+  const edit={spaceId,objectId:spaceId,group,field,value,source:S,confirmed:true};
+  for(const bad of [{value:-1},{value:max+1},{value:Infinity},{source:''},{confirmed:false},{objectId:'foreign'}])assert.throws(()=>fillRoomCondition(next,{...edit,...bad}));
+  const unconfirmed=structuredClone(next);unconfirmed.mechanical.rooms[0][group].confirmed=false;assert.throws(()=>fillRoomCondition(unconfirmed,edit));
+  next=fillRoomCondition(next,edit);assert.throws(()=>fillRoomCondition(next,edit));
+ }
+ assert.equal(await hashJSON(request),original);assert.equal(roomConditionTargets(next).length,0);
+ const repaired=await openingDelivery(next.mechanical);await verifyOpening(next.mechanical,repaired);
+ const r=repaired.rooms[0];assert.deepEqual(r,baseline.rooms[0]);assert.deepEqual(repaired.rooms[1],partial.rooms[1]);
+ const outdoor=6*.004+(w-.2)*(d-.2)*.0002,heat=(2*(w+d)*3-5)*.5*10+3*2*10+2*1.5*10+3*.4*350+6*75+150;
+ assert.ok(Math.abs(r.minimumOutdoorM3S-outdoor)<1e-12);assert.ok(Math.abs(r.sensibleW-heat)<1e-8);assert.ok(Math.abs(r.moistureKgS-(6*.00001+.00002))<1e-12);
+ assert.equal(repaired.engineeringApproved,false);
+ console.log(JSON.stringify({name,area:r.areaM2,sensibleW:r.sensibleW,minimumOutdoorM3S:r.minimumOutdoorM3S,moistureKgS:r.moistureKgS,independentUnchanged:true,negativeCases:edits.length*8}));
+});
+
 }
