@@ -52,6 +52,7 @@ for(const [depth,angle,top] of [[4,0,2.7],[5,37,2.8]]){
   const o={expectedProjectSHA256:sha,expectedRevision:p.revision,pairs},original=JSON.stringify(p),r=await measureIndependent(p,o);
   const perimeter=4*(4+depth),sk=(perimeter-2*1.2)*.1,expected=t=>8*depth*90+(perimeter*t-2*2.1*1.2-sk)*10+sk*20+.2*(4.2+1.2)*30;
   near(r.selectedScopeTotal,2*expected(2.5));assert.equal(r.lines.length,56);assert.equal(r.wholeProjectBudget,null);
+  await assert.rejects(measureIndependentPartial(p,o),/diagnostic cross-pair wall host/);
   for(const id of ['R0-W2','R1-W2']){const rows=r.lines.filter(l=>l.wallId===id&&l.role==='wall');assert.equal(rows.length,2);assert.deepEqual(new Set(rows.map(l=>l.side)),new Set(['left','right']));near(rows.reduce((v,l)=>v+l.areaM2,0),2*4*(2.5-.1));}
   const changed=structuredClone(o);changed.pairs[1].rooms.forEach(x=>x.ceiling.offsetM=top);const next=await measureIndependent(p,changed);near(next.selectedScopeTotal,expected(2.5)+expected(top));assert.deepEqual(next.results[0],r.results[0]);
   const missing=structuredClone(changed);missing.pairs[1].rooms[0].selections.find(s=>s.wallId==='R0-W2').rates.wall=null;const partial=await measureIndependent(p,missing);assert.equal(partial.selectedScopeTotal,null);near(partial.knownSubtotal,next.knownSubtotal-4*(top-.1)*10);
@@ -79,7 +80,7 @@ for(const [depth,angle,top] of [[4,0,2.7],[5,37,2.8]]){
 
 // Reuse the strict pair calculator: only typed unsupported profiles may be
 // isolated, and only across different floors. No rows from a blocked pair.
-import {measureAuthoredMultilevelFinishPartial as measurePartial} from '../../dist/core/interiors/authored-multilevel-finish.js';
+import {measureAuthoredMultilevelFinishPartial as measurePartial,measureAuthoredIndependentRoomPairsPartial as measureIndependentPartial} from '../../dist/core/interiors/authored-multilevel-finish.js';
 for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic floor isolation depth ${depth}`,async()=>{
  const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
  for(const r of p.bim.authoring.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
@@ -151,4 +152,25 @@ for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic opening preflight dept
  await assert.rejects(measurePartial(p,sameSide),/explicit opposite shared host/);
  assert.equal(JSON.stringify(p),before);
  console.log(JSON.stringify({depth,cut,retainedRows:partial.lines.length,retainedSubtotal:partial.knownSubtotal,invalidOpeningClaims:4}));
+});
+
+// Explicitly independent same-level pairs: an unsupported profile blocks only its pair.
+for(const [dx,dy,depth,cut] of [[10,0,4,.3],[0,7,5,.6]])test(`diagnostic independent same-level pairs ${dx},${dy}`,async()=>{
+ const p=model(),a=p.bim.authoring;
+ for(const n of a.nodes){if(n.y>7)n.y+=depth-4;if(n.id.startsWith('UP-')){n.x+=dx;n.y+=dy;}}
+ for(const r of a.rooms){r.profile=r.profile.map(([x,y])=>[x+(r.id.startsWith('UP-')?dx:0),y+(y>7?depth-4:0)+(r.id.startsWith('UP-')?dy:0)]);if(r.id.startsWith('UP-'))r.levelId='L01';}
+ for(const w of a.walls)if(w.id.startsWith('UP-'))w.levelId='L01';
+ const o=await opts(p),base=await measureIndependent(p,o);
+ const full=await measureIndependentPartial(p,o);assert.equal(full.measurementComplete,true);assert.deepEqual(full.lines,base.lines);near(full.selectedScopeTotal,base.selectedScopeTotal);
+ const blocked=structuredClone(p),room=blocked.bim.authoring.rooms.find(r=>r.id==='UP-R0'),[x,y]=room.profile[2];room.profile.splice(2,1,[x,y-cut],[x-cut,y]);blocked.revision++;
+ const repin=async(m,old)=>{const q=structuredClone(old);q.expectedRevision=m.revision;q.expectedProjectSHA256=await hashJSON(m);for(const pair of q.pairs)for(const r of pair.rooms){r.expectedRevision=q.expectedRevision;r.expectedProjectSHA256=q.expectedProjectSHA256;}return q;};
+ const next=await repin(blocked,o),original=JSON.stringify(blocked);
+ await assert.rejects(measureIndependentPartial(blocked,o),/stale/);await assert.rejects(measurePartial(blocked,next),/one selected room pair per level/);
+ const r=await measureIndependentPartial(blocked,next);assert.equal(r.measurementComplete,false);assert.equal(r.selectedScopeTotal,null);assert.equal(r.wholeProjectBudget,null);assert.equal(r.blockedPairs[0].blockedRoomId,'UP-R0');assert.deepEqual(r.measuredLevels,['L01']);
+ assert.deepEqual(r.lines,base.lines.slice(0,base.results[0].lines.length));near(r.knownSubtotal,base.results[0].knownSubtotal);
+ const sk=2*(2*(4+depth)-1.2)*.1;near(r.knownSubtotal,8*depth*90+(4*(4+depth)*2.5-2*2.1*1.2-sk)*10+sk*20+.2*(4.2+1.2)*30);
+ const bad=structuredClone(next);bad.pairs[1].rooms[0].selections.push(structuredClone(bad.pairs[0].rooms[0].selections[0]));await assert.rejects(measureIndependentPartial(blocked,bad),/diagnostic cross-pair wall host/);
+ const missing=structuredClone(next);missing.pairs[0].rooms[0].floor.rate=null;const m=await measureIndependentPartial(blocked,missing);near(m.knownSubtotal,r.knownSubtotal-4*depth*40);assert.equal(m.selectedScopeTotal,null);
+ const repaired=structuredClone(p);repaired.revision=blocked.revision+1;const done=await measureIndependentPartial(repaired,await repin(repaired,o));assert.equal(done.measurementComplete,true);assert.deepEqual(done.measuredLevels,['L01']);assert.deepEqual(done.lines,base.lines);near(done.selectedScopeTotal,base.selectedScopeTotal);assert.equal(JSON.stringify(blocked),original);
+ console.log(JSON.stringify({depth,cut,rows:r.lines.length,known:r.knownSubtotal,missing:m.knownSubtotal,repaired:done.selectedScopeTotal}));
 });
