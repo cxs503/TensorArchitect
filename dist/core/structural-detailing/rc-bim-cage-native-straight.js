@@ -53,3 +53,15 @@ export async function buildBimCageNativeStraight(raw){
  const manifest={reportSHA256:await hashJSON(report),files:await Promise.all(Object.entries(files).map(async([name,content])=>({name,sha256:await sha256(content),bytes:utf8.encode(content).length}))),quantityRelease:false};
  return {report,manifest,manifestSHA256:await hashJSON(manifest),files};
 }
+
+/** Verify the saved derived native model and IFC by current-source replay.
+ * Edited candidates are not silently accepted as a new design or released quantities. */
+export async function verifyBimCageNativeStraight(raw,pkg,expectedManifestSHA256){
+ const saved=plain(structuredClone(checkJSON(pkg,{maxBytes:160*1024*1024})),['report','manifest','manifestSHA256','files'],'native straight package');
+ if(typeof expectedManifestSHA256!=='string'||!/^[a-f0-9]{64}$/.test(expectedManifestSHA256)||saved.manifestSHA256!==expectedManifestSHA256||await hashJSON(saved.manifest)!==expectedManifestSHA256||await hashJSON(saved.report)!==saved.manifest.reportSHA256)fail('Stale or changed native straight manifest');
+ const fresh=await buildBimCageNativeStraight(raw);
+ if(fresh.manifestSHA256!==expectedManifestSHA256)fail('Stale or changed native straight replay');
+ const names=Object.keys(fresh.files).sort();
+ if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('Native straight reference file mismatch');
+ return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,cageManifestSHA256:fresh.report.cageManifestSHA256,manifestSHA256:fresh.manifestSHA256,generatedProjectSHA256:fresh.report.generatedProjectSHA256,fileCount:names.length,exportedStraightCount:fresh.report.bars.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
