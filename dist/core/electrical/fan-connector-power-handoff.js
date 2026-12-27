@@ -158,9 +158,14 @@ export async function accountFanBoundDynamicPartitions(raw){
  }
  const included=new Set(steps.map(s=>s.start));
  const joinedInput=steps.length?{partitionInput:{...p,accounting:{...a,period:{start:canonical(a.period.start),end:canonical(a.period.end)},steps}},sharedDevices:devices.map(d=>({...d,hourly:d.hourly.filter(h=>included.has(h.hourUTC))}))}:null;
- const {accountObjectBoundDynamicPartitions}=await import('../energy/room-dynamic-coil-energy-account.js');
+ const {accountObjectBoundDynamicPartitions,accountDedicatedDynamicPartitions}=await import('../energy/room-dynamic-coil-energy-account.js');
  const partition=joinedInput?await accountObjectBoundDynamicPartitions(joinedInput):null;
- return {schema:'tensorarchitect.fan-bound-dynamic-partitions/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},fanReports:reports,hourly,joinedInput,partition,knownSharedKWh:finite(hourly.reduce((t,h)=>t+Object.values(h.knownSharedByUseKWh).reduce((a,b)=>a+b,0),0),'known shared kWh',0),completePeriod:!!partition&&partition.partition.summary.completePeriod,engineeringApproved:false,limitations:['Explicit supplied fan inventory only; no proof of concurrent hydraulic operation, pump duty, shared thermal plant, installed equipment or annual validation. Unknown fan hours excluded from coupled totals; known shared subtotal includes independent known contributions at supplied base hours. If no common hours, partition replay is unavailable.']};
+ const dedicatedOnly=partition?null:await accountDedicatedDynamicPartitions(p);
+ const knownSharedKWh=finite(hourly.reduce((t,h)=>t+Object.values(h.knownSharedByUseKWh).reduce((a,b)=>a+b,0),0),'known shared kWh',0);
+ const knownDedicatedKWh=partition?partition.partition.directElectricity.knownDeviceKWh:dedicatedOnly.summary.knownDeviceKWh;
+ const knownDirectKWh=finite(knownSharedKWh+(knownDedicatedKWh??0),'known direct kWh',0);
+ const completePeriod=!!partition&&partition.partition.summary.completePeriod;
+ return {schema:'tensorarchitect.fan-bound-dynamic-partitions/2',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},fanReports:reports,hourly,joinedInput,partition,dedicatedOnly,knownSharedKWh,knownDedicatedKWh,knownDirectKWh,completeDirectKWh:completePeriod?knownDirectKWh:null,completePeriod,engineeringApproved:false,limitations:['Explicit supplied fan inventory only; no proof of concurrent hydraulic operation, pump duty, shared thermal plant, installed equipment or annual validation. Unknown fan hours excluded from coupled totals; known shared subtotal includes independent known contributions at supplied base hours. If no common hours, retain independently computed dedicated room electricity without a combined grid or carbon ledger.']};
 }
 export async function verifyFanBoundDynamicPartitions(raw,receipt){
  checkJSON(receipt,{maxBytes:64*1024*1024,maxItems:3000000});const saved=structuredClone(receipt),current=await accountFanBoundDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan-bound partition receipt');return current;
