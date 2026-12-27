@@ -357,6 +357,31 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.equal(partialThermal.roomCoordination.rooms.find(r=>r.spaceId==='R1').sensibleW,room(windowAfter,'R1').sensibleW);
       assert.equal(partialThermal.report.tasks.find(t=>t.id==='independent').resultSHA256,windowAfter.d.report.tasks.find(t=>t.id==='independent').resultSHA256);
       console.log(JSON.stringify({fixture:name,thermalDeltaW:thermalDelta,independentRoomW:room(windowAfter,'R1').sensibleW,missingUIsolated:true,structuralReviewStage:windowAfter.d.roomCoordination.structuralStage}));
+      // Verify actual native receipts rather than trusting a rehashed supplement.
+      const stage=await receiveStageDelivery(windowAfter.d.bytes);
+      assert.equal(stage.roomCoordination.reconstructed,true);
+      assert.equal(stage.roomCoordination.sourceIntakeVerified,false);
+      assert.equal(stage.roomCoordination.liveWorkspaceVerified,false);
+      assert.deepEqual(stage.roomCoordination.rooms,windowAfter.d.roomCoordination.rooms);
+      const partialReceipt=await receiveStageDelivery(partialThermal.bytes);
+      assert.equal(partialReceipt.roomCoordination.rooms.find(r=>r.spaceId==='R0').sensibleW,null);
+      const {createDesignArchive}=await import('../dist/core/bim-exchange.js');
+      const rehashSupplement=(path,content)=>{
+        const m=new Map(windowAfter.members),read=name=>JSON.parse(decode.decode(m.get(name)));
+        const manifest=read('manifest.json'),index=read('delivery-index.json');
+        const put=(name,bytes)=>{m.set(name,bytes);for(const row of [...manifest.files,...index.files].filter(f=>f.name===name)){row.bytes=bytes.length;row.sha256=sha(bytes);}};
+        if(content===null){m.delete(path);manifest.files=manifest.files.filter(f=>f.name!==path);index.files=index.files.filter(f=>f.name!==path);}
+        else put(path,content);
+        put('delivery-index.json',new TextEncoder().encode(JSON.stringify(index,null,2)+'\n'));
+        m.set('manifest.json',new TextEncoder().encode(JSON.stringify(manifest,null,2)+'\n'));
+        return createDesignArchive([...m].map(([name,content])=>({name,content})));
+      };
+      for(const path of ['room-coordination/mechanical.json','room-coordination/index.json','room-coordination/room-1/plan.svg']){
+        const previous=windowBefore.members.get(path);
+        assert.notDeepEqual(previous,windowAfter.members.get(path));
+        await assert.rejects(receiveStageDelivery(rehashSupplement(path,previous)),/Room coordination: replay file mismatch/);
+      }
+      await assert.rejects(receiveStageDelivery(rehashSupplement('room-coordination/equipment.csv',null)),/Room coordination: file coverage mismatch/);
       const windowCost=compareDeliveryReviews(windowBefore.received,windowAfter.received).finishCostChanges[0];
       assert.equal(windowCost.comparable,true);assert.ok(Math.abs(windowCost.knownSubtotalDelta-delta*(-opening.height*10+.2*30))<1e-8);
       const area=x=>x.quantities.rows.find(q=>q.id===opening.id).area;

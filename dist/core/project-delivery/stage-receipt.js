@@ -141,6 +141,29 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
   return tasks;
 }
 
+// Replay the frozen supplement, not the original source intake or a live project.
+async function verifyRoomCoordination(workspace,report,files,read){
+  const prefix='room-coordination/';
+  const received=[...files.keys()].filter(name=>name.startsWith(prefix));
+  if(!received.length)return null;
+  const request=read(prefix+'request.json');
+  const task=report.tasks.find(t=>t.id===request.scheduleTaskId);
+  requireMatch(task?.toolId==='architecture.schedules'&&task.status==='calculated','Room coordination: missing calculated schedule');
+  const {runProductionTool}=await import('../production-tools.js');
+  requireMatch(same(await runProductionTool(task.toolId,task.input),task.result),'Room coordination: schedule replay mismatch');
+  const {addRoomCoordination}=await import('../project-tasks/room-opening-coordination.js');
+  const expected=new Map();
+  const binding=await addRoomCoordination(workspace,report,request,(name,content,mime='application/json')=>{
+    expected.set(name,{content:utf8.encode(content),mime});
+  },workspace.project?.bim?.authoring?.openings??[]);
+  requireMatch(received.length===expected.size,'Room coordination: file coverage mismatch');
+  for(const [name,{content,mime}] of expected){
+    const row=files.get(name);
+    requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Room coordination: replay file mismatch '+name);
+  }
+  return {...binding,reconstructed:true,fileCount:expected.size,sourceIntakeVerified:false,liveWorkspaceVerified:false};
+}
+
 export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   requireMatch(input instanceof Uint8Array && input.length >= 22 && input.length <= STAGE_ARCHIVE_MAX_BYTES, '请选择不超过 128 MiB 的原始阶段交付 ZIP。');
   const expected = expectedSHA256.trim().toLowerCase();
@@ -193,6 +216,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     drawingRegister={reconstructed:true,...rebuilt.summary};
   }
   const wholeBuilding=await verifyWholeBuildingAttachment({workspace,baseline,manifest,index,files,read});
+  const roomCoordination=await verifyRoomCoordination(workspace,report,files,read);
   const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
   const expectedReviews = workspace.reviews.map(review => ({...review,
     status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
@@ -203,6 +227,6 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
     project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
-    drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    ...(roomCoordination?{roomCoordination}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
