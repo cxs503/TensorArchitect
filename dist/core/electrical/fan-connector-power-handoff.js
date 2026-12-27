@@ -125,3 +125,43 @@ export async function verifyFanHourlySharedDevice(raw,receipt,evidence,powerRepo
  checkJSON(bridge);const saved=structuredClone(bridge),current=await buildFanHourlySharedDevice(raw,receipt,evidence,powerReport,energyInput,schedule,report,target);
  if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan hourly shared device');return current;
 }
+
+/** Join replayed fan duties to existing object-bound thermal partitions, without treating unknown power as zero. */
+export async function accountFanBoundDynamicPartitions(raw){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','fanSources','sharedDevices'],'fan-bound partition input');
+ const p=x.partitionInput,project=p.partitions[0].coilInput.moistureInput.jointInput.dynamicInput.project;
+ if(await hashJSON(project)!==p.expectedProjectSHA256)throw new RangeError('different partition project');
+ const target={projectSHA256:p.expectedProjectSHA256,accounting:p.accounting};
+ const a=normalizeOperationalEnergyInput(p.accounting),seen=new Set(),devices=[],reports=[];
+ const objects=new Map(project.bim.elements.map(e=>[e.id,e]));
+ const dedicated=new Set(p.partitions.flatMap(part=>{const m=part.coilInput.moistureInput,j=m.jointInput;return [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)];}));
+ const claim=objectId=>{const o=objects.get(objectId);if(!o||o.category!=='equipment'||o.phase==='demolished'||dedicated.has(objectId)||seen.has(objectId))throw new RangeError('unknown, inactive, dedicated or duplicate shared device');seen.add(objectId);};
+ const canonical=t=>new Date(Date.parse(t)).toISOString(),base=new Map(a.steps.map(s=>[canonical(s.start),s]));
+ if(!x.fanSources.length)throw new RangeError('at least one explicit fan source required');
+ for(const s of rows(x.fanSources,'fan sources',32)){
+  exact(s,['raw','receipt','evidence','powerReport','energyInput','schedule','report'],'fan source');
+  const b=await buildFanHourlySharedDevice(s.raw,s.receipt,s.evidence,s.powerReport,s.energyInput,s.schedule,s.report,target),objectId=s.schedule.fanObjectId;claim(objectId);
+  reports.push({objectId,...b});devices.push({objectId,use:'fans',source:'replayed fan energy receipt '+b.association.fanEnergyReceiptSHA256,hourly:b.knownHourly});
+ }
+ const uses=['pumps','lighting','equipment'];
+ for(const d of rows(x.sharedDevices,'nonfan shared devices',10000)){
+  exact(d,['objectId','use','source','hourly'],'nonfan device');claim(d.objectId);text(d.source,'device source');if(!uses.includes(d.use))throw new RangeError('only nonfan shared devices allowed');
+  const hours=new Set();for(const h of rows(d.hourly,'device hours',8784)){exact(h,['hourUTC','powerKW'],'device hour');if(!base.has(h.hourUTC)||hours.has(h.hourUTC))throw new RangeError('invalid or duplicate nonfan device hour');hours.add(h.hourUTC);finite(h.powerKW,'device kW',0);}if(hours.size!==base.size)throw new RangeError('missing nonfan device hour');devices.push(d);
+ }
+ const maps=devices.map(d=>new Map(d.hourly.map(h=>[h.hourUTC,h.powerKW]))),hourly=[],steps=[];
+ for(const [hour,s] of base){const sums=Object.fromEntries(['fans',...uses].map(k=>[k,0])),missing=[];
+  devices.forEach((d,i)=>{const w=maps[i].get(hour);if(w===undefined)missing.push(d.objectId);else sums[d.use]+=w;});
+  for(const k of uses)if(Math.abs(sums[k]-s.electricLoadsKW[k])>1e-9*Math.max(1,sums[k],s.electricLoadsKW[k]))throw new RangeError('nonfan shared electricity does not reconcile');
+  for(const k of Object.keys(sums))finite(sums[k],'known hourly kWh',0);
+  hourly.push({hourUTC:hour,knownSharedByUseKWh:sums,missingDeviceIds:missing,complete:missing.length===0});
+  if(!missing.length)steps.push({...s,start:hour,end:canonical(s.end),electricLoadsKW:{...s.electricLoadsKW,fans:sums.fans}});
+ }
+ const included=new Set(steps.map(s=>s.start));
+ const joinedInput=steps.length?{partitionInput:{...p,accounting:{...a,period:{start:canonical(a.period.start),end:canonical(a.period.end)},steps}},sharedDevices:devices.map(d=>({...d,hourly:d.hourly.filter(h=>included.has(h.hourUTC))}))}:null;
+ const {accountObjectBoundDynamicPartitions}=await import('../energy/room-dynamic-coil-energy-account.js');
+ const partition=joinedInput?await accountObjectBoundDynamicPartitions(joinedInput):null;
+ return {schema:'tensorarchitect.fan-bound-dynamic-partitions/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},fanReports:reports,hourly,joinedInput,partition,knownSharedKWh:finite(hourly.reduce((t,h)=>t+Object.values(h.knownSharedByUseKWh).reduce((a,b)=>a+b,0),0),'known shared kWh',0),completePeriod:!!partition&&partition.partition.summary.completePeriod,engineeringApproved:false,limitations:['Explicit supplied fan inventory only; no proof of concurrent hydraulic operation, pump duty, shared thermal plant, installed equipment or annual validation. Unknown fan hours excluded from coupled totals; known shared subtotal includes independent known contributions at supplied base hours. If no common hours, partition replay is unavailable.']};
+}
+export async function verifyFanBoundDynamicPartitions(raw,receipt){
+ checkJSON(receipt,{maxBytes:64*1024*1024,maxItems:3000000});const saved=structuredClone(receipt),current=await accountFanBoundDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan-bound partition receipt');return current;
+}
