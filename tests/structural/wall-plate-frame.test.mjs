@@ -2611,6 +2611,48 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const mixedNative=structuredClone(nativeSaved);mixedNative.files['candidate-model.ifc']=n.files['candidate-model.ifc'];assert.notEqual(mixedNative.files['candidate-model.ifc'],nativeSaved.files['candidate-model.ifc']);await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,mixedNative,afterNative.manifestSHA256),/file mismatch/);
  const falseRelease=structuredClone(nativeSaved);falseRelease.report.quantityRelease=true;falseRelease.manifest.quantityRelease=true;falseRelease.manifest.reportSHA256=await hashJSON(falseRelease.report);falseRelease.manifestSHA256=await hashJSON(falseRelease.manifest);await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,falseRelease,falseRelease.manifestSHA256),/Stale or changed native straight replay/);
  assert.deepEqual(nativeSaved,afterNative);assert.deepEqual(nativeRequest,requestCopy);
+ const occupied=structuredClone(q);occupied.project.revision++;
+ const existing=JSON.parse(afterNative.files['candidate-model.json']).bim.elements.find(e=>e.id.startsWith('SYN-NATIVE-BAR-'));occupied.project.bim.elements.push(existing);await rebindPlateFixture(occupied);
+ const occupiedCageRequest=await input(occupied),occupiedCage=await buildBimRcCageReference(occupiedCageRequest),occupiedNativeRequest=nativeInput(occupiedCageRequest,occupiedCage);occupiedNativeRequest.materials[0].idPrefix='SYN-RETRY-BAR';
+ const occupiedNative=await buildBimCageNativeStraight(occupiedNativeRequest),occupiedRow=occupiedNative.report.coverage.find(v=>v.memberId===row.memberId);
+ assert.equal(occupiedRow.status,'blocked-existing-hosted-rebar');assert.deepEqual(occupiedRow.existingBarIds,[existing.id]);assert.equal(occupiedRow.nominalStraightMassKg,null);assert.ok(!occupiedNative.files['candidate-model.ifc']);
+ const comparison=occupiedRow.existingReconciliation;assert.equal(comparison.matches.length,1);assert.deepEqual(comparison.matches[0].existingBarIds,[existing.id]);assert.equal(comparison.unmatchedCandidateBarIds.length,bars.length-1);assert.deepEqual(comparison.unmatchedExistingBarIds,[]);assert.equal(comparison.quantityRelease,false);
+ const massReview=occupiedRow.existingStraightMassReview, massName='native-straight-mass-review.csv';
+ const existingMass=Math.PI*existing.geometry.diameter**2/4*Math.hypot(...existing.geometry.end.map((x,i)=>x-existing.geometry.start[i]))*7850;
+ assert.equal(massReview.status,'nominal-comparison-only');assert.equal(massReview.existingBars.length,1);near(massReview.existingBars[0].nominalMassKg,existingMass);near(massReview.existingNominalMassKg,existingMass);near(massReview.candidateNominalMassKg,bars.reduce((sum,b)=>sum+b.massKg,0));near(massReview.nominalDeltaKg,massReview.candidateNominalMassKg-existingMass);assert.equal(massReview.quantityRelease,false);
+ assert.ok(occupiedNative.manifest.files.some(f=>f.name===massName));assert.ok(!n.files[massName]);
+ const tamperedMass=structuredClone(occupiedNative);tamperedMass.files[massName]+='tampered';await assert.rejects(()=>verifyBimCageNativeStraight(occupiedNativeRequest,tamperedMass,occupiedNative.manifestSHA256),/file mismatch/);
+ console.log('BIM straight nominal mass comparison',JSON.stringify(massReview));
+ const reconciliationName='native-straight-reconciliation.csv',review=occupiedNative.files[reconciliationName];
+ const {csv:reviewCsv}=await import('../../dist/core/production-data.js');
+ assert.ok(occupiedNative.files[massName].includes(reviewCsv([[row.memberId,occupiedRow.objectId,occupiedRow.levelId,occupiedCage.report.coverage.find(v=>v.memberId===row.memberId).bindingSHA256,massReview.status,1,1,massReview.knownExistingNominalMassKg,massReview.existingNominalMassKg,massReview.candidateNominalMassKg,massReview.nominalDeltaKg,'[]','[]',false]]).slice(1)));
+ const occupiedGeometry=JSON.parse(occupiedCage.files[occupiedCage.report.coverage.find(v=>v.memberId===row.memberId).files.find(n=>n.endsWith('/geometry.json'))]).longitudinal.solids;
+ assert.equal(review.split('\r\n').filter(Boolean).length,occupiedGeometry.length+1);
+ for(const bar of occupiedGeometry){const match=comparison.matches.find(v=>v.candidateBarId===bar.id);near(bar.massKg,Math.PI*(bar.diameterMm/1000)**2/4*(bar.lengthMm/1000)*7850);assert.ok(review.includes(reviewCsv([[row.memberId,occupiedRow.objectId,occupiedRow.levelId,occupiedCage.report.coverage.find(v=>v.memberId===row.memberId).bindingSHA256,match?'unique-match':'unmatched-candidate',bar.id,JSON.stringify(match?.existingBarIds??[]),bar.lengthMm,bar.diameterMm,bar.massKg,true,false]]).slice(1)));}
+ assert.ok(occupiedNative.manifest.files.some(f=>f.name===reconciliationName));assert.ok(!n.files[reconciliationName]);
+ const tamperedReview=structuredClone(occupiedNative);tamperedReview.files[reconciliationName]+='tampered';await assert.rejects(()=>verifyBimCageNativeStraight(occupiedNativeRequest,tamperedReview,occupiedNative.manifestSHA256),/file mismatch/);
+ console.log('BIM existing straight reconciliation',JSON.stringify(comparison));
+ assert.equal((await verifyBimCageNativeStraight(occupiedNativeRequest,occupiedNative,occupiedNative.manifestSHA256)).exportedStraightCount,0);
+ const densityChanged=structuredClone(occupied);densityChanged.project.revision++;densityChanged.project.bim.materials.find(m=>m.id===existing.materialId).density=7800;await rebindPlateFixture(densityChanged);
+ const densityRequest=await input(densityChanged),densityCage=await buildBimRcCageReference(densityRequest),densityNativeRequest=nativeInput(densityRequest,densityCage),densityNative=await buildBimCageNativeStraight(densityNativeRequest),densityRow=densityNative.report.coverage.find(v=>v.memberId===row.memberId);
+ assert.equal(densityRow.status,'blocked-existing-hosted-rebar');assert.equal(densityRow.existingReconciliation.matches.length,0);assert.equal(densityRow.existingReconciliation.materialDensityCompatible,false);assert.deepEqual(densityRow.existingReconciliation.unmatchedExistingBarIds,[existing.id]);assert.equal(densityRow.existingReconciliation.unmatchedCandidateBarIds.length,bars.length);assert.ok(!densityNative.files['candidate-model.ifc']);assert.equal(densityNative.report.quantityRelease,false);
+ await assert.rejects(()=>verifyBimCageNativeStraight(densityNativeRequest,occupiedNative,occupiedNative.manifestSHA256),/Stale or changed native straight replay/);
+ assert.equal((await verifyBimCageNativeStraight(densityNativeRequest,densityNative,densityNative.manifestSHA256)).exportedStraightCount,0);
+ assert.equal(densityNative.files[reconciliationName].split('\r\n').filter(Boolean).length,bars.length+2);assert.ok(densityNative.files[reconciliationName].includes('"unmatched-existing"'));assert.ok(!densityNative.files[reconciliationName].includes('"unique-match"'));
+ const densityMass=densityRow.existingStraightMassReview;assert.equal(densityMass.status,'blocked-candidate-material-density');near(densityMass.existingNominalMassKg,existingMass*7800/7850);assert.equal(densityMass.nominalDeltaKg,null);
+ console.log('BIM existing hosted reinforcement refusal',JSON.stringify({status:occupiedRow.status,existingBarIds:occupiedRow.existingBarIds}));
+ // Two different-length coaxial existing bars must not produce a trusted mass difference.
+ const overlapProject=structuredClone(q);overlapProject.project.revision++;
+ const overlapBar=JSON.parse(afterNative.files['candidate-model.json']).bim.elements.find(e=>e.id.startsWith('SYN-NATIVE-BAR-'));
+ const overlapHalf=structuredClone(overlapBar);overlapHalf.id='SYN-PARTIAL-OVERLAP-A';
+ overlapHalf.geometry.start=overlapBar.geometry.end.map((x,i)=>(x+overlapBar.geometry.start[i])/2);overlapHalf.geometry.end=[...overlapBar.geometry.start];
+ overlapProject.project.bim.elements.push(overlapBar,overlapHalf);await rebindPlateFixture(overlapProject);
+ const overlapCageRequest=await input(overlapProject),overlapCage=await buildBimRcCageReference(overlapCageRequest),overlapRequest=nativeInput(overlapCageRequest,overlapCage),overlapResult=await buildBimCageNativeStraight(overlapRequest);
+ const overlapReview=overlapResult.report.coverage.find(v=>v.memberId===row.memberId).existingStraightMassReview;
+ assert.equal(overlapReview.status,'blocked-ambiguous-existing');assert.equal(overlapReview.nominalDeltaKg,null);assert.equal(overlapReview.existingNominalMassKg,null);assert.deepEqual(overlapReview.coincidentExistingBarIds,[overlapBar.id,overlapHalf.id].sort());
+ near(overlapReview.knownExistingNominalMassKg,1.5*Math.PI*overlapBar.geometry.diameter**2/4*Math.hypot(...overlapBar.geometry.end.map((x,i)=>x-overlapBar.geometry.start[i]))*7850);
+ assert.equal(overlapResult.report.quantityRelease,false);assert.ok(!overlapResult.files['candidate-model.ifc']);
+ console.log('Coaxial partial overlap A',JSON.stringify(overlapReview));
  console.log('BIM native straight reopen',JSON.stringify({nativeReceipt,rejected:3}));
  console.log('BIM native straight evidence',JSON.stringify({straight: nr.exportedStraightCount,rings: nr.unexportedRingCount,straightMassKg:nr.nominalStraightMassKg,ringMassKg:nr.nominalUnexportedRingMassKg,sourceRevision:n.report.sourceRevision,afterRevision:afterNative.report.sourceRevision,ifcBytes:new TextEncoder().encode(n.files['candidate-model.ifc']).length,nominalQuantityExcluded:qty.reviewOnlyTotals.count}));
  console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
@@ -2715,6 +2757,59 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const shared=structuredClone(beforeNativeRequest);shared.materials.forEach(m=>m.idPrefix='SYN-SHARED');const both=await buildBimCageNativeStraight(shared);
  assert.equal(both.report.coverage.filter(v=>v.status==='blocked-native-id-conflict').length,2);assert.equal(both.report.bars.length,0);assert.ok(!both.files['candidate-model.ifc']);
  shared.materials.reverse();const reversed=await buildBimCageNativeStraight(shared);assert.deepEqual(reversed.report.coverage,both.report.coverage);
+ const occupied=structuredClone(project);occupied.revision++;
+ const existing=beforeModel.bim.elements.find(e=>e.id===boxBars[0].id);occupied.bim.elements.push(existing);
+ const occupiedInput=await make(occupied),occupiedCage=await buildBimRcCageReference(occupiedInput.request),occupiedRequest={...beforeNativeRequest,cageRequest:occupiedInput.request,cageReference:occupiedCage,expectedCageManifestSHA256:occupiedCage.manifestSHA256,materials:beforeNativeRequest.materials.map(m=>({...m,idPrefix:m.idPrefix+'-RETRY'}))};
+ const occupiedNative=await buildBimCageNativeStraight(occupiedRequest),occupiedRow=occupiedNative.report.coverage.find(v=>v.memberId==='C0-0-1');
+ assert.equal(occupiedRow.status,'blocked-existing-hosted-rebar');assert.deepEqual(occupiedRow.existingBarIds,[existing.id]);assert.equal(occupiedRow.nominalStraightMassKg,null);
+ assert.equal(occupiedNative.report.bars.length,section.patches.length);assert.ok(occupiedNative.report.bars.every(b=>b.memberId==='BX1-0-2'));
+ const comparison=occupiedRow.existingReconciliation;assert.equal(comparison.matches.length,1);assert.equal(comparison.unmatchedCandidateBarIds.length,section.patches.length-1);
+ const massReview=occupiedRow.existingStraightMassReview,massName='native-straight-mass-review.csv';
+ const measure=(e,density)=>Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*density;
+ near(massReview.existingNominalMassKg,measure(existing,7850));near(massReview.candidateNominalMassKg,boxBars.reduce((sum,b)=>sum+b.massKg,0));near(massReview.nominalDeltaKg,massReview.candidateNominalMassKg-measure(existing,7850));assert.equal(massReview.quantityRelease,false);
+ const variant=structuredClone(occupied);variant.revision++;
+ const prior=variant.bim.elements.find(e=>e.id===existing.id);[prior.geometry.start,prior.geometry.end]=[prior.geometry.end,prior.geometry.start];
+ variant.bim.elements.push({...structuredClone(prior),id:'SYN-EXISTING-DUPLICATE'});
+ const wrong=structuredClone(prior);wrong.id='SYN-EXISTING-WRONG-DIAMETER';wrong.geometry.diameter+=.001;variant.bim.elements.push(wrong);
+ const variantInput=await make(variant),variantCage=await buildBimRcCageReference(variantInput.request),variantRequest={...occupiedRequest,cageRequest:variantInput.request,cageReference:variantCage,expectedCageManifestSHA256:variantCage.manifestSHA256};
+ const variantNative=await buildBimCageNativeStraight(variantRequest),variantRow=variantNative.report.coverage.find(v=>v.memberId==='C0-0-1'),diff=variantRow.existingReconciliation;
+ assert.equal(variantRow.status,'blocked-existing-hosted-rebar');assert.equal(diff.matches.length,0);assert.equal(diff.ambiguous.length,1);assert.deepEqual(diff.ambiguous[0].existingBarIds,[existing.id,'SYN-EXISTING-DUPLICATE'].sort());assert.deepEqual(diff.unmatchedExistingBarIds,[wrong.id]);assert.equal(diff.unmatchedCandidateBarIds.length,section.patches.length-1);assert.deepEqual(variantNative.report.bars,occupiedNative.report.bars.map(b=>({...b,bindingSHA256:variantNative.report.bars.find(x=>x.id===b.id).bindingSHA256})));assert.equal(diff.quantityRelease,false);
+ await assert.rejects(()=>verifyBimCageNativeStraight(variantRequest,occupiedNative,occupiedNative.manifestSHA256),/Stale or changed native straight replay/);
+ assert.equal((await verifyBimCageNativeStraight(variantRequest,variantNative,variantNative.manifestSHA256)).exportedStraightCount,section.patches.length);
+ const reconciliationName='native-straight-reconciliation.csv',review=variantNative.files[reconciliationName];
+ assert.equal(review.split('\r\n').filter(Boolean).length,section.patches.length+diff.unresolvedExistingBarIds.length+1);assert.equal((review.match(/"ambiguous-match"/g)??[]).length,1);assert.equal((review.match(/"ambiguous-existing"/g)??[]).length,2);assert.equal((review.match(/"unmatched-existing"/g)??[]).length,1);assert.ok(!review.includes('"BX1-0-2"'));assert.ok(review.includes(wrong.id));
+ const mixedReview=structuredClone(variantNative);mixedReview.files[reconciliationName]=occupiedNative.files[reconciliationName];await assert.rejects(()=>verifyBimCageNativeStraight(variantRequest,mixedReview,variantNative.manifestSHA256),/file mismatch/);
+ const variantMass=variantRow.existingStraightMassReview;assert.equal(variantMass.status,'blocked-ambiguous-existing');assert.equal(variantMass.nominalDeltaKg,null);assert.equal(variantMass.existingBars.length,3);assert.equal(variantMass.existingNominalMassKg,null);near(variantMass.knownExistingNominalMassKg,2*measure(prior,7850)+measure(wrong,7850));assert.deepEqual(variantMass.coincidentExistingBarIds,[existing.id,'SYN-EXISTING-DUPLICATE',wrong.id].sort());
+ const mixedMass=structuredClone(variantNative);mixedMass.files[massName]=occupiedNative.files[massName];await assert.rejects(()=>verifyBimCageNativeStraight(variantRequest,mixedMass,variantNative.manifestSHA256),/file mismatch/);
+ console.log('BIM ambiguous existing straight reconciliation',JSON.stringify(diff));
+ const occupiedModel=JSON.parse(occupiedNative.files['candidate-model.json']);assert.deepEqual(occupiedModel.bim.elements.find(e=>e.id===existing.id),normalizeBuildingProject(occupied).bim.elements.find(e=>e.id===existing.id));assert.deepEqual(importBIMIFC(occupiedNative.files['candidate-model.ifc']).project,occupiedModel);
+ const densityChanged=structuredClone(occupied);densityChanged.revision++;
+ const changedSteel={...densityChanged.bim.materials.find(m=>m.id===existing.materialId),id:'SYN-REBAR-DENSITY-CHANGE',density:7800};densityChanged.bim.materials.push(changedSteel);densityChanged.bim.elements.find(e=>e.id===existing.id).materialId=changedSteel.id;
+ const densityInput=await make(densityChanged),densityCage=await buildBimRcCageReference(densityInput.request),densityRequest={...occupiedRequest,cageRequest:densityInput.request,cageReference:densityCage,expectedCageManifestSHA256:densityCage.manifestSHA256,materials:occupiedRequest.materials.map(m=>m.memberId==='C0-0-1'?{...m,materialId:changedSteel.id}:m)};
+ const densityNative=await buildBimCageNativeStraight(densityRequest),densityRow=densityNative.report.coverage.find(v=>v.memberId==='C0-0-1');
+ assert.equal(densityRow.status,'blocked-existing-hosted-rebar');assert.equal(densityRow.existingReconciliation.matches.length,0);assert.equal(densityRow.existingReconciliation.materialDensityCompatible,false);assert.deepEqual(densityRow.existingReconciliation.unmatchedExistingBarIds,[existing.id]);assert.equal(densityRow.existingReconciliation.unmatchedCandidateBarIds.length,section.patches.length);assert.deepEqual(densityNative.report.bars,occupiedNative.report.bars.map(b=>({...b,bindingSHA256:densityNative.report.bars.find(x=>x.id===b.id).bindingSHA256})));assert.equal(densityNative.report.quantityRelease,false);
+ assert.equal((await verifyBimCageNativeStraight(densityRequest,densityNative,densityNative.manifestSHA256)).exportedStraightCount,section.patches.length);
+ assert.equal(densityNative.files[reconciliationName].split('\r\n').filter(Boolean).length,section.patches.length+2);assert.ok(!densityNative.files[reconciliationName].includes('"unique-match"'));assert.ok(!densityNative.files[reconciliationName].includes('"BX1-0-2"'));
+ const densityMass=densityRow.existingStraightMassReview;assert.equal(densityMass.status,'blocked-candidate-material-density');near(densityMass.existingNominalMassKg,measure(existing,7800));assert.equal(densityMass.nominalDeltaKg,null);
+ const missingDensity=structuredClone(occupied);missingDensity.revision++;const unknownSteel={...missingDensity.bim.materials.find(m=>m.id===existing.materialId),id:'SYN-UNKNOWN-DENSITY',density:null};missingDensity.bim.materials.push(unknownSteel);missingDensity.bim.elements.find(e=>e.id===existing.id).materialId=unknownSteel.id;
+ const missingInput=await make(missingDensity),missingCage=await buildBimRcCageReference(missingInput.request),missingRequest={...occupiedRequest,cageRequest:missingInput.request,cageReference:missingCage,expectedCageManifestSHA256:missingCage.manifestSHA256};
+ const missing=await buildBimCageNativeStraight(missingRequest),missingRow=missing.report.coverage.find(v=>v.memberId==='C0-0-1'),missingMass=missingRow.existingStraightMassReview;
+ assert.equal(missingMass.status,'blocked-existing-unknown');assert.equal(missingMass.existingNominalMassKg,null);assert.equal(missingMass.knownExistingNominalMassKg,null);assert.equal(missingMass.nominalDeltaKg,null);assert.equal(missingMass.existingBars[0].nominalMassKg,null);assert.equal(missingMass.existingBars[0].status,'missing-existing-material-density');assert.equal(missingMass.quantityRelease,false);assert.equal(missing.report.bars.length,section.patches.length);
+ assert.equal((await verifyBimCageNativeStraight(missingRequest,missing,missing.manifestSHA256)).exportedStraightCount,section.patches.length);
+ console.log('BIM straight mass review isolation',JSON.stringify({normal:massReview,ambiguous:variantMass,missing:missingMass}));
+ console.log('BIM existing hosted reinforcement isolation',JSON.stringify({blocked:occupiedRow.memberId,existingBarIds:occupiedRow.existingBarIds,independentBars:occupiedNative.report.bars.length}));
+ // Adjacent coaxial segments and distinct parallel axes must not be treated as duplicate centerlines.
+ const overlapProject=structuredClone(project);overlapProject.revision++;
+ const overlapBar=structuredClone(beforeModel.bim.elements.find(e=>e.id===boxBars[0].id));
+ const a=[...overlapBar.geometry.start],b=[...overlapBar.geometry.end],mid=a.map((x,i)=>(x+b[i])/2);
+ overlapBar.geometry.end=mid;const adjacent=structuredClone(overlapBar);adjacent.id='SYN-ADJACENT-B';adjacent.geometry.start=mid;adjacent.geometry.end=b;
+ const parallel=structuredClone(adjacent);parallel.id='SYN-PARALLEL-B';parallel.geometry.start=parallel.geometry.start.map((x,i)=>i===0?x+.01:x);parallel.geometry.end=parallel.geometry.end.map((x,i)=>i===0?x+.01:x);
+ overlapProject.bim.elements.push(overlapBar,adjacent,parallel);
+ const overlapInput=await make(overlapProject),overlapCage=await buildBimRcCageReference(overlapInput.request),overlapRequest={...beforeNativeRequest,cageRequest:overlapInput.request,cageReference:overlapCage,expectedCageManifestSHA256:overlapCage.manifestSHA256},overlapResult=await buildBimCageNativeStraight(overlapRequest);
+ const overlapReview=overlapResult.report.coverage.find(v=>v.memberId==='C0-0-1').existingStraightMassReview;
+ assert.equal(overlapReview.status,'nominal-comparison-only');assert.deepEqual(overlapReview.coincidentExistingBarIds,[]);near(overlapReview.existingNominalMassKg,1.5*Math.PI*overlapBar.geometry.diameter**2/4*Math.hypot(...b.map((x,i)=>x-a[i]))*7850);
+ assert.equal(overlapResult.report.bars.length,section.patches.length);assert.ok(overlapResult.report.bars.every(x=>x.memberId==='BX1-0-2'));assert.equal(overlapResult.report.quantityRelease,false);
+ console.log('Adjacent and parallel centerlines B',JSON.stringify(overlapReview));
  const beforeReceipt=await verifyBimCageNativeStraight(beforeNativeRequest,beforeNative,beforeNative.manifestSHA256);
  assert.equal(beforeReceipt.exportedStraightCount,2*section.patches.length);
  await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,beforeNative,beforeNative.manifestSHA256),/Stale or changed native straight replay/);
@@ -2901,4 +2996,40 @@ for(const scale of [1,1.5])test(`prepared building single-case 3D report equilib
  const missing=structuredClone(edit);missing.plates[0].parameters.cellLoads=[];const blocked=await run(missing);assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.independentGlobalWrench,null);assert.equal(blocked.report.analysisResult,null);
  assert.deepEqual(input,expectedInput);assert.deepEqual(input.project,saved.project);
  console.log('single-case 3D audit',JSON.stringify({scale,mapped:r.coverage.mapped.length,force:w.appliedForceN,moment:w.appliedMomentNm,relativeForceError:w.relativeForceError,relativeMomentError:w.relativeMomentError,revisedForce:revised.report.independentGlobalWrench.appliedForceN,revisedMoment:revised.report.independentGlobalWrench.appliedMomentNm}));
+});
+
+// Public synthetic regression of a single explicit load-condition change on the current BIM.
+test('whole-building static replays one changed floor load without contaminating the independent combination',async()=>{
+ for(const [make,area,baseN,halfN,status] of [[fourLevelBuilding,4,16000,17000,'whole-static-candidate'],[reviewedBoundWallsFixture,3,11000,11750,'selected-static']]){
+  const fixture=await make(),project=fixture.workspace.project,packet=coupledBuildingPacket(fixture),original=structuredClone({project,packet});
+  const before=await runWholeBuildingStatic(project,packet);
+  const revised=structuredClone(packet),plate=revised.conditions.cases.find(c=>c.id==='Q').plates[1];
+  // Pa, applied to the explicitly meshed floor only. Area is independently known from the fixtures (2x2, with/without a 1 m² void).
+  for(const e of plate.model.elements)e.pressurePa+=600;
+  const after=await runWholeBuildingStatic(project,revised),deltaN=600*area/2;
+  assert.equal(before.report.status,status);assert.equal(after.report.status,status);
+  assert.equal(before.report.projectSHA256,after.report.projectSHA256);assert.equal(before.report.sourceRevision,after.report.sourceRevision);
+  assert.notEqual(before.report.packetSHA256,after.report.packetSHA256);assert.notEqual(before.reportSHA256,after.reportSHA256);
+  assert.notEqual(before.report.combinationResultSHA256,after.report.combinationResultSHA256);
+  near(before.report.cases[0].reactionZN,baseN);near(before.report.cases[1].reactionZN,halfN);
+  near(after.report.cases[0].reactionZN,baseN);near(after.report.cases[1].reactionZN,halfN+deltaN);
+  for(const c of after.report.cases)assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<=1e-8);
+  const a=before.report.cases[0],b=after.report.cases[0];
+  assert.deepEqual(b.columnResponses,a.columnResponses);assert.deepEqual(b.footingReactions,a.footingReactions);
+  assert.deepEqual(b.storeyCuts,a.storeyCuts);
+  if(area===4){
+   const prev=new Map(before.report.cases[1].columnResponses.map(v=>[v.memberId,v]));
+   for(const v of after.report.cases[1].columnResponses){
+    const diff=v.shorteningM-prev.get(v.memberId).shorteningM,affected=Number(v.upperNodeId[1])<=2;
+    if(affected)near(diff,deltaN/4*H/(E*A),1e-8);else assert.ok(Math.abs(diff)<1e-12);
+   }
+   for(const v of after.report.cases[1].footingReactions){const old=before.report.cases[1].footingReactions.find(f=>f.footingId===v.footingId);near(v.verticalN-old.verticalN,deltaN/4,1e-8);}
+  }
+  assert.equal(after.report.engineeringApproved,false);assert.equal(after.report.wholeBuildingVerified,false);
+  assert.equal(after.report.memberReview.quantityRelease,false);
+  assert.deepEqual({project,packet},original);
+  const replay=await runWholeBuildingStatic(project,JSON.parse(after.files['packet.json']));assert.deepEqual(replay.files,after.files);
+  const wrong=structuredClone(project);wrong.revision++;await assert.rejects(()=>runWholeBuildingStatic(wrong,revised),/Stale|变更/);
+  console.log('Whole building single-floor load change',JSON.stringify({areaM2:area,caseDeltaPa:600,baseN,halfBeforeN:before.report.cases[1].reactionZN,halfAfterN:after.report.cases[1].reactionZN,deltaN,status,coverage:after.report.coverage,forceError:after.report.cases[1].relativeForceError,momentError:after.report.cases[1].relativeMomentError,packetBefore:before.report.packetSHA256,packetAfter:after.report.packetSHA256}));
+ }
 });
