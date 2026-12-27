@@ -28,6 +28,18 @@ async function measurePairs(input,options,allowIndependentPairs,allowPartial=fal
   require(Array.isArray(pair.rooms)&&pair.rooms.length===2&&!doors.has(pair.openingId),'duplicate door or invalid pair');doors.add(pair.openingId);
   const selected=pair.rooms.map(o=>{require(o.expectedRevision===p.revision&&o.expectedProjectSHA256===sha&&!rooms.has(o.spaceId),'stale or repeated room');rooms.add(o.spaceId);currency??=o.currency;require(o.currency===currency,'mixed currencies');return p.bim.authoring.rooms.find(r=>r.id===o.spaceId);});
   require(selected.every(Boolean)&&selected[0].levelId===selected[1].levelId,'rooms must share level');require(allowIndependentPairs||!levels.has(selected[0].levelId),'one selected room pair per level; reconcile before expanding scope');levels.add(selected[0].levelId);expectedLevels.push(selected[0].levelId);
+  // Diagnostic isolation cannot bypass source identity or explicit shared
+  // host selection checks. Actual face geometry/coverage remains unverified
+  // for a blocked pair; never infer coverage from these declarations.
+  if(allowPartial){
+   const a=p.bim.authoring,opening=a.openings.find(o=>o.id===pair.openingId),wall=a.walls.find(w=>w.id===opening?.wallId);
+   const phase=o=>p.bim.assignments.find(v=>v.objectId===o.id)?.phase??o.phase??'new';
+   require(opening?.kind==='door'&&wall&&phase(opening)!=='demolished'&&phase(wall)!=='demolished','explicit shared door and active host required');
+   require(wall.levelId===selected[0].levelId,'shared door on selected level required');
+   require(a.openings.filter(o=>o.wallId===wall.id).length===1,'only one opening on shared host supported');
+   const faces=pair.rooms.map(room=>Array.isArray(room.selections)?room.selections.filter(s=>s.wallId===wall.id):[]);
+   require(faces.every(f=>f.length===1&&['left','right'].includes(f[0].side))&&faces[0][0].side!==faces[1][0].side,'explicit opposite shared host selections required');
+  }
   // Distinct pairs may share an internal host only on opposite
   // explicitly selected faces. Full measured host coverage is checked below.
   if(allowIndependentPairs)for(const room of pair.rooms){
