@@ -277,6 +277,12 @@ export async function readRoomCoordinationExportRequest(file,state){
  if(task?.toolId!=='architecture.schedules'||task.status!=='calculated')throw new Error('房间复核须引用本版已计算的门窗表任务。');
  return request;
 }
+/** Save only applied conditions, using the same version and task gate as delivery. */
+export async function serializeRoomCoordinationRequest(request,state){
+ const text=JSON.stringify(checkJSON(request),null,2)+'\n';
+ const validated=await readRoomCoordinationExportRequest(new File([text],'room-request.json',{type:'application/json'}),state);
+ return {text,requestSHA256:await hashJSON(validated)};
+}
 /** Explicit numeric fields supported by the existing room HVAC producer. */
 const roomFields=[['envelope','uWM2K','传热系数 W/(m²·K)',Number.MIN_VALUE,100,false],['design','temperatureC','室内温度 °C',0,60,false],['design','relativeHumidity','相对湿度 0–1',0,1,false],['use','occupants','人数',0,100000,true]];
 const validRoomValue=(v,s)=>typeof v==='number'&&Number.isFinite(v)&&v>=s[3]&&v<=s[4]&&(!s[5]||Number.isInteger(v));
@@ -343,9 +349,10 @@ function launch(){
  const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[];
  const invalidateRoom=()=>{roomRequestEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
  const clearRoomFields=()=>{$('production-room-u-value').value='';$('production-room-u-source').value='';$('production-room-u-confirm').checked=false;};
- const resetRoom=()=>{editedRoomRequest=undefined;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();$('production-room-u-apply').disabled=true;roomEditorStatus.textContent='';invalidateRoom();};
+ const resetRoom=()=>{editedRoomRequest=undefined;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();$('production-room-u-apply').disabled=true;$('production-room-request-save').disabled=true;roomEditorStatus.textContent='';invalidateRoom();};
  roomRequestFile.addEventListener('change',resetRoom);
  roomTarget.addEventListener('change',()=>{clearRoomFields();roomRequestEpoch++;});
+ for(const id of ['production-room-u-value','production-room-u-source','production-room-u-confirm'])$(id).addEventListener('input',()=>{roomRequestEpoch++;});
  document.addEventListener('tensorarchitect:project-context',()=>{roomRequestFile.value='';resetRoom();});
  $('production-room-u-load').onclick=async()=>{try{
   const file=roomRequestFile.files[0],epoch=roomRequestEpoch,state=controller.state();if(!file)throw new Error('请先选择同版条件文件。');
@@ -354,7 +361,7 @@ function launch(){
   editedRoomRequest=request;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();
   for(const target of roomConditionTargets(request)){
    const option=document.createElement('option');option.value=String(roomTargets.length);option.textContent=target.spaceId+' / '+target.objectId+' / '+target.label;roomTarget.append(option);roomTargets.push(target);}
-  $('production-room-u-apply').disabled=!roomTargets.length;roomEditorStatus.textContent='已载入 '+roomTargets.length+' 项待补专业条件；仅应用明确条件，不修改 BIM。';invalidateRoom();
+  $('production-room-u-apply').disabled=!roomTargets.length;$('production-room-request-save').disabled=false;roomEditorStatus.textContent='已载入 '+roomTargets.length+' 项待补专业条件；仅应用明确条件，不修改 BIM。';invalidateRoom();
  }catch(err){roomEditorStatus.textContent=err.message??String(err);}};
  $('production-room-u-apply').onclick=async()=>{try{
   const target=roomTargets[Number(roomTarget.value)],state=controller.state(),epoch=roomRequestEpoch;if(!target||!editedRoomRequest)throw new Error('请先载入条件并选择构件。');
@@ -365,6 +372,14 @@ function launch(){
   if(epoch!==roomRequestEpoch||state.generation!==controller.state().generation)throw new Error('输入已变化，请重新载入。');
   editedRoomRequest=candidate;invalidateRoom();roomTarget.selectedOptions[0]?.remove();clearRoomFields();
   $('production-room-u-apply').disabled=!roomTarget.options.length;roomEditorStatus.textContent='已应用 '+target.spaceId+' / '+target.objectId+' 的条件；生成交付包时实际复算，原文件不变。';
+ }catch(err){roomEditorStatus.textContent=err.message??String(err);}};
+ $('production-room-request-save').onclick=async()=>{try{
+  const state=controller.state(),epoch=roomRequestEpoch,request=editedRoomRequest;
+  if(!request)throw new Error('请先载入同版房间条件。');
+  const saved=await serializeRoomCoordinationRequest(request,state);
+  if(epoch!==roomRequestEpoch||state.generation!==controller.state().generation||request!==editedRoomRequest)throw new Error('条件或任务已变化，未下载旧文件。');
+  download('TensorArchitect-room-request.json',saved.text);
+  roomEditorStatus.textContent='已下载已应用的条件 JSON；原文件不变。重新载入时仍校验工作区、模型和门窗表任务。SHA-256：'+saved.requestSHA256;
  }catch(err){roomEditorStatus.textContent=err.message??String(err);}};
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};

@@ -1,3 +1,9 @@
+## 2026-12-28 — Reopenable applied room condition request (#743 candidate)
+
+- Same existing WP-004/005/016 claim #717 comment 8127911175, parent ff6a7db4778161b44b4e6999524891a37ef6c4ac; observed main 572aa25f074e647102d49439dced6b4a982948a7. Source/vendor restored from a9bad0a artifact 17977747421, SHA256 2a36bcaeea49d704004ef30f09600d1a23104af121430b6fa667369ba518eb70; CRC and all ten publish checksums checked, prior three edited blobs and HVAC/production-data blobs matched parent. Scoped restoration, not full current-tree regression.
+- Existing room editor can save applied conditions independently and reopen for further input using same exact workspace/project/calculated schedule gate; changing unsubmitted text/confirmation invalidates pending async edits. No new store, inferred inputs, automatic rebind, BIM changes, or signoff.
+- Node 22.16.0 root filter 'room condition save and reopen|numeric condition repair': 4/4 passed, two independent synthetic uses each saved 4370-byte JSON, reopened and filled remaining temperature, actual HVAC producer/replay 1475/1655 W restored, independent room unchanged, original request hash unchanged, 8 additional wrong-pin/task/not-run refusals; 52 earlier numeric negatives retained. Syntax and plan check/render passed locally. Browser download interaction, current full-tree CI, native full archive replay, actual project acceptance and deployment not verified. Keep draft; SCN-003/004/006/011 remain planned.
+
 ## 2026-12-28 — Generalize existing room numeric editor (same #743 draft)
 
 - Exact prior head 9254643fb3bd1fb7eb41c4be2c6a05b217364fd1, #717 claim 8126796779. Same UI and source group, add room use occupants, design temperature and relative humidity to envelope U; field and identity whitelist, native producer bounds, prior confirmation and explicit new source. Clear unsubmitted fields and invalidate asynchronous edits on selection change; no automatic model edit or approval.

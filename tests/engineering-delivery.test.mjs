@@ -503,7 +503,7 @@ const {emptyBimData}=await import('../dist/core/bim-schema.js');
 const {emptyAuthoringData}=await import('../dist/core/bim-authoring.js');
 const {hashJSON}=await import('../dist/core/production-data.js');
 const {buildRoomOpeningDelivery:openingDelivery,verifyRoomOpeningDelivery:verifyOpening}=await import('../dist/core/hvac/room-opening-delivery.js');
-const {roomConditionTargets,fillRoomCondition,fillRoomEnvelopeU}=await import('../dist/design-production-ui.js');
+const {roomConditionTargets,fillRoomCondition,fillRoomEnvelopeU,serializeRoomCoordinationRequest,readRoomCoordinationExportRequest}=await import('../dist/design-production-ui.js');
 const S='Public synthetic test source';
 async function openingFixture(width,depth,id){
  const p=createBuildingProject({floorCount:2});
@@ -557,6 +557,33 @@ for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' numeric 
  assert.equal(repaired.rooms[0].minimumOutdoorM3S,baseline.rooms[0].minimumOutdoorM3S);assert.equal(repaired.engineeringApproved,false);
  await assert.rejects(openingDelivery({...next.mechanical,expectedProjectSHA256:'0'.repeat(64)}),/stale project/);
  console.log(JSON.stringify({name,area:repaired.rooms[0].areaM2,sensibleW:repaired.rooms[0].sensibleW,independentUnchanged:true,targets:targets.length,negatives:26}));
+});
+
+for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room condition save and reopen',async()=>{
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction}=await import('../dist/core/design-production.js');
+ const input=await openingFixture(w,d,'SYNTH-SAVE-'+name),project=input.project;
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};
+ schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),report=await runDesignProduction(normalized,{createdAt:'2026-12-28T00:00:00Z'});
+ assert.equal(report.tasks.find(t=>t.id==='schedule').status,'calculated');
+ const state={canExport:true,workspace:normalized,report},baseline=await openingDelivery(input);
+ const request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};
+ delete request.mechanical.project;
+ const first=request.mechanical.rooms[0],spaceId=first.spaceId;first.use.occupants=null;first.design.temperatureC=null;
+ const original=await hashJSON(request);
+ const partial=await openingDelivery({...request.mechanical,project});assert.equal(partial.rooms[0].sensibleW,null);
+ const corrected=fillRoomCondition(request,{spaceId,objectId:spaceId,group:'use',field:'occupants',value:6,source:'explicit synthetic occupancy',confirmed:true});
+ const saved=await serializeRoomCoordinationRequest(corrected,state);
+ const file=new File([saved.text],'room-request.json',{type:'application/json'}),reopened=await readRoomCoordinationExportRequest(file,state);
+ assert.equal(saved.requestSHA256,await hashJSON(reopened));assert.deepEqual(reopened,corrected);
+ assert.equal(roomConditionTargets(reopened).length,1);assert.equal(await hashJSON(request),original);
+ const repaired=fillRoomCondition(reopened,{spaceId,objectId:spaceId,group:'design',field:'temperatureC',value:25,source:'explicit synthetic temperature',confirmed:true});
+ const actual=await openingDelivery({...repaired.mechanical,project});await verifyOpening({...repaired.mechanical,project},actual);
+ assert.equal(actual.rooms[0].sensibleW,baseline.rooms[0].sensibleW);assert.deepEqual(actual.rooms[1],baseline.rooms[1]);assert.equal(actual.engineeringApproved,false);
+ for(const bad of [{...corrected,expectedWorkspaceSHA256:'0'.repeat(64)},{...corrected,mechanical:{...corrected.mechanical,expectedProjectSHA256:'0'.repeat(64)}},{...corrected,scheduleTaskId:'foreign'}])await assert.rejects(serializeRoomCoordinationRequest(bad,state));
+ await assert.rejects(serializeRoomCoordinationRequest(corrected,{...state,canExport:false}));
+ console.log(JSON.stringify({name,savedBytes:file.size,sha:saved.requestSHA256,remainingBeforeReopen:1,sensibleW:actual.rooms[0].sensibleW,independentUnchanged:true,negativeCases:4}));
 });
 
 }
