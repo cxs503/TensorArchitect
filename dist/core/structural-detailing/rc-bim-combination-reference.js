@@ -37,3 +37,15 @@ export async function buildBimCombinationRcReference(raw){
  if(report.replay?.members.length)files['rc-end-actions.csv']=rcMultiSurfaceActionsCSV(report.replay);
  return {report,reportSHA256:await hashJSON(report),files};
 }
+
+/** Recompute from the current explicit request before accepting a saved RC package.
+ * A successful receipt confirms reproducibility, not capacity or release. */
+export async function verifyBimCombinationRcReference(raw,pkg,expectedReportSHA256){
+ const saved=plain(structuredClone(checkJSON(pkg)),['report','reportSHA256','files'],'BIM RC package');
+ if(saved.reportSHA256!==expectedReportSHA256||await hashJSON(saved.report)!==expectedReportSHA256)fail('Stale or changed RC reference package');
+ const fresh=await buildBimCombinationRcReference(raw);
+ if(fresh.reportSHA256!==expectedReportSHA256)fail('Stale or changed RC reference replay');
+ const names=Object.keys(fresh.files).sort();
+ if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('RC reference file mismatch');
+ return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,reportSHA256:fresh.reportSHA256,status:fresh.report.status,fileCount:names.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
