@@ -2575,7 +2575,7 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
    writeFileSync(join(dir,'capture-receipt.json'),JSON.stringify({manifest:pkg.manifest,manifestSHA256:pkg.manifestSHA256,coverage:member},null,2)+'\n',{flag:'wx'});
   }
  }
- const {buildBimCageNativeStraight}=await import('../../dist/core/structural-detailing/rc-bim-cage-native-straight.js');
+ const {buildBimCageNativeStraight,verifyBimCageNativeStraight}=await import('../../dist/core/structural-detailing/rc-bim-cage-native-straight.js');
  const {applyBimCommands,bimQuantities}=await import('../../dist/core/bim-model.js');
  const {exportBIMIFC,importBIMIFC}=await import('../../dist/core/bim-exchange.js');
  const nativeInput=(cageRequest,cageReference)=>({cageRequest,cageReference,expectedCageManifestSHA256:cageReference.manifestSHA256,materials:[{memberId:p.assignments[0].memberId,objectId:p.assignments[0].objectId,materialId:'MAT-STEEL',idPrefix:'SYN-NATIVE-BAR',source:src}],createdAt:'2026-12-23T00:00:00Z'});
@@ -2600,6 +2600,14 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
   assert.equal(request.hoopReference.report.status,'partial-hoop-reference');
   console.log('BIM cage physical host negative',JSON.stringify({kind,status:badRow.status,reason:badRow.reason,sourceRevision:badCage.report.sourceRevision}));
  }
+ const nativeSaved=JSON.parse(JSON.stringify(afterNative)),nativeRequest=nativeInput(revised,after),requestCopy=structuredClone(nativeRequest);
+ const nativeReceipt=await verifyBimCageNativeStraight(nativeRequest,nativeSaved,afterNative.manifestSHA256);
+ assert.equal(nativeReceipt.generatedProjectSHA256,afterNative.report.generatedProjectSHA256);assert.equal(nativeReceipt.exportedStraightCount,bars.length);assert.equal(nativeReceipt.quantityRelease,false);assert.equal(nativeReceipt.fileCount,4);
+ await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,n,n.manifestSHA256),/Stale or changed native straight replay/);
+ const mixedNative=structuredClone(nativeSaved);mixedNative.files['candidate-model.ifc']=n.files['candidate-model.ifc'];assert.notEqual(mixedNative.files['candidate-model.ifc'],nativeSaved.files['candidate-model.ifc']);await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,mixedNative,afterNative.manifestSHA256),/file mismatch/);
+ const falseRelease=structuredClone(nativeSaved);falseRelease.report.quantityRelease=true;falseRelease.manifest.quantityRelease=true;falseRelease.manifest.reportSHA256=await hashJSON(falseRelease.report);falseRelease.manifestSHA256=await hashJSON(falseRelease.manifest);await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,falseRelease,falseRelease.manifestSHA256),/Stale or changed native straight replay/);
+ assert.deepEqual(nativeSaved,afterNative);assert.deepEqual(nativeRequest,requestCopy);
+ console.log('BIM native straight reopen',JSON.stringify({nativeReceipt,rejected:3}));
  console.log('BIM native straight evidence',JSON.stringify({straight: nr.exportedStraightCount,rings: nr.unexportedRingCount,straightMassKg:nr.nominalStraightMassKg,ringMassKg:nr.nominalUnexportedRingMassKg,sourceRevision:n.report.sourceRevision,afterRevision:afterNative.report.sourceRevision,ifcBytes:new TextEncoder().encode(n.files['candidate-model.ifc']).length,nominalQuantityExcluded:qty.reviewOnlyTotals.count}));
  console.log('BIM cage evidence',JSON.stringify({bars:bars.length,rings:h.rings.length,mass,coverage:o.report.coverage.length,files:Object.keys(o.files).length}));
 });
@@ -2674,6 +2682,16 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  assert.equal(receipt.status,'partial-candidate-reference');assert.equal(receipt.fileCount,Object.keys(after.files).length);assert.equal(receipt.quantityRelease,false);
  await assert.rejects(()=>verifyBimRcCageReference(next.request,pkg,pkg.manifestSHA256),/Stale/);
  const mixed=structuredClone(after),path=after.report.coverage.find(v=>v.memberId==='BX1-0-2').files.find(n=>n.endsWith('/binding.json'));mixed.files[path]=pkg.files[path];await assert.rejects(()=>verifyBimRcCageReference(next.request,mixed,after.manifestSHA256),/file mismatch/);
+ const {buildBimCageNativeStraight,verifyBimCageNativeStraight}=await import('../../dist/core/structural-detailing/rc-bim-cage-native-straight.js');
+ const {importBIMIFC}=await import('../../dist/core/bim-exchange.js');
+ const nativeRequest={cageRequest:next.request,cageReference:after,expectedCageManifestSHA256:after.manifestSHA256,materials:next.request.assignments.map((a,i)=>({memberId:a.memberId,objectId:a.objectId,materialId:'MAT-STEEL',idPrefix:'SYN-WORKSHOP-BAR-'+i,source:src})),createdAt:'2026-12-27T00:00:00Z'};
+ const native=await buildBimCageNativeStraight(nativeRequest),nativeSaved=JSON.parse(JSON.stringify(native));
+ assert.equal(native.report.coverage.find(v=>v.memberId==='C0-0-1').status,'blocked-bim-host-section');assert.equal(native.report.coverage.find(v=>v.memberId==='BX1-0-2').status,'straight-candidates-only');
+ assert.equal(native.report.bars.length,section.patches.length);assert.deepEqual(importBIMIFC(native.files['candidate-model.ifc']).project,JSON.parse(native.files['candidate-model.json']));
+ const nativeReceipt=await verifyBimCageNativeStraight(nativeRequest,nativeSaved,native.manifestSHA256);assert.equal(nativeReceipt.exportedStraightCount,section.patches.length);assert.equal(nativeReceipt.sourceRevision,revised.revision);assert.equal(nativeReceipt.quantityRelease,false);
+ const missingNative=structuredClone(nativeSaved);delete missingNative.files['native-straight-coverage.csv'];await assert.rejects(()=>verifyBimCageNativeStraight(nativeRequest,missingNative,native.manifestSHA256),/file mismatch/);
+ const incompleteRequest={...nativeRequest,materials:[]},incomplete=await buildBimCageNativeStraight(incompleteRequest);assert.equal(incomplete.report.generatedProjectSHA256,null);assert.equal(incomplete.report.bars.length,0);assert.ok(!incomplete.files['candidate-model.ifc']);const incompleteReceipt=await verifyBimCageNativeStraight(incompleteRequest,incomplete,incomplete.manifestSHA256);assert.equal(incompleteReceipt.fileCount,2);assert.equal(incompleteReceipt.quantityRelease,false);
+ console.log('BIM native partial reopen',JSON.stringify({nativeReceipt,incompleteReceipt,rejected:1}));
  console.log('BIM cage partial saved reference receipt',JSON.stringify({receipt,rejected:2,coverage:after.report.coverage.length}));
  console.log('BIM cage second building evidence',JSON.stringify({frameMembers:pkg.report.coverage.length,selected: selected.map(v=>({id:v.memberId,host:v.hostSection,nominalKg:v.nominalCageMassKg})),reaction:combination.report.independentWrenchAudits[0].reactionForceN[2],changed:after.report.coverage.filter(v=>['C0-0-1','BX1-0-2'].includes(v.memberId)).map(v=>({id:v.memberId,status:v.status,nominalKg:v.nominalCageMassKg})),revision:after.report.sourceRevision}));
 });
