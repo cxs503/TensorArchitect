@@ -212,3 +212,6 @@ for(const kind of ['office','storage'])test(`polygon horizontal finishes: ${kind
     console.log(JSON.stringify({kind,gross,netFloor:r.floor.netAreaM2,netCeiling:r.ceiling.netAreaM2,baseline:a.selectedScopeTotal,newGross,revised:b.selectedScopeTotal,change:b.selectedScopeTotal-a.selectedScopeTotal,missing:partial.knownSubtotal,patches:r.floor.patches.length,independentUnchanged:true}));
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+// Exercise the same production and material path from the registered suite.
+import './polygon-horizontal-production.test.mjs';

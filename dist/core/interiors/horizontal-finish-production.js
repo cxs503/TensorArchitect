@@ -1,7 +1,7 @@
 import {normalizeBuildingProject} from '../building-project.js';
-import {measureHorizontalFinishMaterialTakeoff} from '../cost/horizontal-finish-material-takeoff.js';
+import {measureHorizontalFinishMaterialTakeoff,measureAuthoredPolygonHorizontalFinishMaterialTakeoff} from '../cost/horizontal-finish-material-takeoff.js';
 import {plain} from '../production-data.js';
-import {measureRoomHorizontalFinishes} from './room-horizontal-finishes.js';
+import {measureRoomHorizontalFinishes,measureAuthoredPolygonHorizontalFinishes} from './room-horizontal-finishes.js';
 
 export function emptyHorizontalFinishInput(project, digest, spaceId) {
   const face = () => ({offsetM:null, elevationSource:'', measurementSource:'', finishSource:'', exclusions:null, rate:null});
@@ -11,7 +11,7 @@ export function emptyHorizontalFinishInput(project, digest, spaceId) {
 
 function floorPlan(room, side) {
   const face = room[side], label = side === 'floor' ? '楼地面' : '吊顶';
-  const lines = [face.outerVertices, ...face.exclusions.map(hole => hole.vertices)].flatMap(ring =>
+  const lines = [face.outerVertices, ...(face.modelHoles??[]).map(hole => hole.vertices), ...face.exclusions.map(hole => hole.vertices)].flatMap(ring =>
     ring.map((point, i) => ({a:point.slice(0,2), b:ring[(i+1)%ring.length].slice(0,2)})));
   return {id:'finish-'+side, title:room.spaceId+' · '+label+'完成面平面', kind:'geometry', units:'m', lines,
     notes:['标高 '+face.elevationM+' m，净面积 '+Number(face.netAreaM2.toFixed(6))+' m²。','图示外边界与本面明确登记的扣除边界。']};
@@ -20,9 +20,14 @@ function floorPlan(room, side) {
 export async function runHorizontalFinishProduction(input) {
   plain(input,['project','horizontalFinish','materialLayers'],'当前房间完成面输入');
   const project = normalizeBuildingProject(input.project);
-  const options = input.horizontalFinish;
+  plain(input.horizontalFinish,['expectedProjectSHA256','expectedRevision','currency','selections','geometryMode'],'完成面选项');
+  const {geometryMode,...options} = input.horizontalFinish;
+  if(geometryMode!==undefined&&geometryMode!=='authored-polygon')throw new RangeError('unsupported finish geometry mode');
+  const polygon=geometryMode==='authored-polygon';
   if (options?.selections?.length !== 1) throw new RangeError('每项完成面任务须选定一个模型房间');
-  const results = await measureRoomHorizontalFinishes(project, options);
+  const measure=polygon?measureAuthoredPolygonHorizontalFinishes:measureRoomHorizontalFinishes;
+  const results = await measure(project, options);
+  if(polygon)results.geometryMode=geometryMode;
   const room = results.rooms[0];
   const issues = [];
   if (room.heightStatus !== 'above-target') issues.push({id:'finished-height',severity:room.heightStatus==='below-target'?'error':'review',
@@ -30,10 +35,12 @@ export async function runHorizontalFinishProduction(input) {
   if (results.unpriced.length) issues.push({id:'missing-finish-rate',severity:'review',message:'有完成面尚未计价，所选范围总价待定。'});
   const faceRows = results.lines.map(line => ({...line, surface:line.surface==='floor'?'楼地面':'吊顶',
     grossM2:room[line.surface].grossAreaM2, deductionM2:room[line.surface].deductionM2,
+    ...(polygon?{modelHoleM2:room[line.surface].modelHoleDeductionM2,selectedExclusionM2:room[line.surface].selectedExclusionDeductionM2}:{}),
     elevationM:room[line.surface].elevationM, unitRate:line.rate?.value??null}));
   const table = {id:'horizontal-finish-quantities',title:'房间完成面工程量与计价',columns:[
     {key:'spaceId',label:'空间'},{key:'surface',label:'完成面'},{key:'elevationM',label:'标高',unit:'m'},
-    {key:'grossM2',label:'毛面积',unit:'m²'},{key:'deductionM2',label:'扣减',unit:'m²'},{key:'areaM2',label:'净面积',unit:'m²'},
+    {key:'grossM2',label:'毛面积',unit:'m²'},{key:'deductionM2',label:'扣减',unit:'m²'},
+    ...(polygon?[{key:'modelHoleM2',label:'模型内洞',unit:'m²'},{key:'selectedExclusionM2',label:'显式扣除区',unit:'m²'}]:[]),{key:'areaM2',label:'净面积',unit:'m²'},
     {key:'unitRate',label:'单价',unit:results.currency+'/m²'},{key:'amount',label:'金额',unit:results.currency}],rows:faceRows};
   const tables=[table];
   if(input.materialLayers!=null){
@@ -43,7 +50,8 @@ export async function runHorizontalFinishProduction(input) {
       const {rate,...geometry}=selection[side];
       return {...geometry,layers:input.materialLayers[side]};
     }
-    const material=await measureHorizontalFinishMaterialTakeoff(project,{...options,
+    const takeoff=polygon?measureAuthoredPolygonHorizontalFinishMaterialTakeoff:measureHorizontalFinishMaterialTakeoff;
+    const material=await takeoff(project,{...options,
       selections:[{...selection,floor:materialFace('floor'),ceiling:materialFace('ceiling')}]});
     results.materialTakeoff=material;
     tables.push({id:'horizontal-finish-materials',title:'完成面材料净量与采购量',columns:[
@@ -53,12 +61,13 @@ export async function runHorizontalFinishProduction(input) {
     if(material.missingAssemblies.length||material.unpriced.length)issues.push({id:'incomplete-material-basis',severity:'review',
       message:'材料构造、采购损耗或单价有待补项，可用净量已单独列出。'});
   }
-  const originX = room.floor.outerVertices[0][0], endX = room.floor.outerVertices[1][0];
+  const originX = polygon?Math.min(...room.floor.outerVertices.map(v=>v[0])):room.floor.outerVertices[0][0],
+    endX = polygon?Math.max(...room.floor.outerVertices.map(v=>v[0])):room.floor.outerVertices[1][0];
   const profile = {id:'finish-elevations',title:room.spaceId+' · 完成面标高示意',kind:'geometry',units:'m',
     lines:[room.floor,room.ceiling].map(face=>({a:[originX,face.elevationM],b:[endX,face.elevationM]})),
     dimensions:[{a:[originX,room.floor.elevationM],b:[originX,room.ceiling.elevationM],offset:0.2}],
-    notes:['沿房间南边界投影，标注为两完成面间净高。','结构底面、材料厚度和设备安装净距需另行核验。']};
+    notes:[polygon?'沿建筑 X 轴外轮廓范围投影，仅示意两完成面间净高，非实体剖面。':'沿房间南边界投影，标注为两完成面间净高。','结构底面、材料厚度和设备安装净距需另行核验。']};
   return {toolId:'interiors.finishes',discipline:'interiors',status:issues.some(i=>i.severity==='error')?'requires-correction':'calculated',
     results,tables,diagrams:[floorPlan(room,'floor'),floorPlan(room,'ceiling'),profile],issues,
-    limitations:['适用于基础房间或直接绘制的无洞轴对齐矩形房间。每面使用单独的标高、扣减依据及单价。','造价仅含选定房间的两项完成面。']};
+    limitations:[polygon?'显式多边形模式：以实际房间轮廓、模型内洞及每面显式排除区算量；排除区沿建筑 XY 轴从外环最小坐标起算。材料与面层单价分列，不得相加作为完整预算。':'适用于基础房间或直接绘制的无洞轴对齐矩形房间。每面使用单独的标高、扣减依据及单价。','造价仅含选定房间的两项完成面。']};
 }

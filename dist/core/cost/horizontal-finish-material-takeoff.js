@@ -2,7 +2,7 @@
  * SI metres and cubic metres. Layers ordered from finish face into substrate.
  * No area-price addition, inferred build-up, installed model or code approval. */
 import {checkJSON,hashJSON,plain,rows,finite,id,text,unique} from '../production-data.js';
-import {measureRoomHorizontalFinishes} from '../interiors/room-horizontal-finishes.js';
+import {measureRoomHorizontalFinishes,measureAuthoredPolygonHorizontalFinishes} from '../interiors/room-horizontal-finishes.js';
 const SIDES=['floor','ceiling'], EPS=1e-9;
 function rate(raw){
   if(raw===null)return null;
@@ -23,14 +23,21 @@ function surface(raw){
   unique(list.map(l=>l.id),'layer ID per face');
   return {geometry:{...geometry,rate:null},layers:list};
 }
-export async function measureHorizontalFinishMaterialTakeoff(project,options){
+export function measureHorizontalFinishMaterialTakeoff(project,options){
+  return measureMaterialTakeoff(project,options,false);
+}
+export function measureAuthoredPolygonHorizontalFinishMaterialTakeoff(project,options){
+  return measureMaterialTakeoff(project,options,true);
+}
+async function measureMaterialTakeoff(project,options,polygon){
   checkJSON(project);checkJSON(options);project=structuredClone(project);options=structuredClone(options);
   plain(options,['expectedProjectSHA256','expectedRevision','currency','selections'],'finish material options');
   const selections=rows(options.selections,'selected assemblies',100).map(s=>{
     plain(s,['spaceId','floor','ceiling','requiredClearHeightM','clearHeightSource'],'room assembly');
     return {...s,floor:surface(s.floor),ceiling:surface(s.ceiling)};
   });
-  const measured=await measureRoomHorizontalFinishes(project,{...options,selections:selections.map(s=>({...s,floor:s.floor.geometry,ceiling:s.ceiling.geometry}))});
+  const measure=polygon?measureAuthoredPolygonHorizontalFinishes:measureRoomHorizontalFinishes;
+  const measured=await measure(project,{...options,selections:selections.map(s=>({...s,floor:s.floor.geometry,ceiling:s.ceiling.geometry}))});
   const lines=[],assemblies=[],missingAssemblies=[];
   for(let i=0;i<measured.rooms.length;i++){
     const room=measured.rooms[i],spec=selections[i],level=project.levels.find(l=>l.id===room.levelId);
@@ -45,7 +52,8 @@ export async function measureHorizontalFinishMaterialTakeoff(project,options){
       for(const layer of spec[side].layers){
         const near=face.offsetM+direction*depth;depth+=layer.thicknessM;const far=face.offsetM+direction*depth;
         const lo=Math.min(near,far),hi=Math.max(near,far);
-        if(lo< -EPS||hi>level.height+EPS)throw new RangeError('layer build-up outside supported level envelope: '+room.spaceId+' '+side);
+        const limit=polygon?room.measurementReceipt.clearHeightLimitM:level.height;
+        if(lo< -EPS||hi>limit+EPS)throw new RangeError('layer build-up outside supported level envelope: '+room.spaceId+' '+side);
         const installedVolumeM3=face.netAreaM2*layer.thicknessM,procurementVolumeM3=layer.wasteFraction===null?null:installedVolumeM3*(1+layer.wasteFraction);
         const amount=layer.rate===null||procurementVolumeM3===null?null:procurementVolumeM3*layer.rate.valuePerM3;
         lines.push({...layer,spaceId:room.spaceId,levelId:room.levelId,buildingId:room.buildingId,surface:side,areaM2:face.netAreaM2,unit:'m3',localZMinM:lo,localZMaxM:hi,worldZMinM:level.elevation+lo,worldZMaxM:level.elevation+hi,installedVolumeM3,procurementVolumeM3,amount});
@@ -56,5 +64,5 @@ export async function measureHorizontalFinishMaterialTakeoff(project,options){
   }
   const unpriced=lines.filter(l=>l.amount===null).map(l=>({spaceId:l.spaceId,levelId:l.levelId,surface:l.surface,layerId:l.id,materialId:l.materialId,unit:l.unit,procurementVolumeM3:l.procurementVolumeM3}));
   const knownSubtotal=lines.reduce((sum,l)=>sum+(l.amount??0),0);
-  return {projectId:measured.projectId,projectRevision:measured.projectRevision,projectSHA256:measured.projectSHA256,optionsSHA256:await hashJSON(options),currency:measured.currency,units:'m',geometry:measured.rooms,assemblies,missingAssemblies,lines,unpriced,knownSubtotal,selectedMaterialTotal:unpriced.length||missingAssemblies.length?null:knownSubtotal,wholeProjectBudget:null,unselectedBaseSpaces:measured.unselectedBaseSpaces,engineeringApproved:false,readyForConstruction:false,scope:'Material-only uniform layers sharing each selected finish face net footprint and exclusions. Thickness extends inward from the finished face: downward for floor, upward for ceiling. No labour, packaging rounding, area price, tax, structural slab/soffit or installed-material intersection verification. Not a complete finish assembly approval or bill of quantities.'};
+  return {projectId:measured.projectId,projectRevision:measured.projectRevision,projectSHA256:measured.projectSHA256,optionsSHA256:await hashJSON(options),currency:measured.currency,units:'m',geometry:measured.rooms,assemblies,missingAssemblies,lines,unpriced,knownSubtotal,selectedMaterialTotal:unpriced.length||missingAssemblies.length?null:knownSubtotal,wholeProjectBudget:null,unselectedBaseSpaces:polygon?project.spaces.map(s=>s.id):measured.unselectedBaseSpaces,...(polygon?{geometryMode:'authored-polygon'}:{}),engineeringApproved:false,readyForConstruction:false,scope:'Material-only uniform layers sharing each selected finish face net footprint and exclusions. Thickness extends inward from the finished face: downward for floor, upward for ceiling. No labour, packaging rounding, area price, tax, structural slab/soffit or installed-material intersection verification. Not a complete finish assembly approval or bill of quantities.'};
 }
