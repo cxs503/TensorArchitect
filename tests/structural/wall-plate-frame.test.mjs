@@ -2997,3 +2997,39 @@ for(const scale of [1,1.5])test(`prepared building single-case 3D report equilib
  assert.deepEqual(input,expectedInput);assert.deepEqual(input.project,saved.project);
  console.log('single-case 3D audit',JSON.stringify({scale,mapped:r.coverage.mapped.length,force:w.appliedForceN,moment:w.appliedMomentNm,relativeForceError:w.relativeForceError,relativeMomentError:w.relativeMomentError,revisedForce:revised.report.independentGlobalWrench.appliedForceN,revisedMoment:revised.report.independentGlobalWrench.appliedMomentNm}));
 });
+
+// Public synthetic regression of a single explicit load-condition change on the current BIM.
+test('whole-building static replays one changed floor load without contaminating the independent combination',async()=>{
+ for(const [make,area,baseN,halfN,status] of [[fourLevelBuilding,4,16000,17000,'whole-static-candidate'],[reviewedBoundWallsFixture,3,11000,11750,'selected-static']]){
+  const fixture=await make(),project=fixture.workspace.project,packet=coupledBuildingPacket(fixture),original=structuredClone({project,packet});
+  const before=await runWholeBuildingStatic(project,packet);
+  const revised=structuredClone(packet),plate=revised.conditions.cases.find(c=>c.id==='Q').plates[1];
+  // Pa, applied to the explicitly meshed floor only. Area is independently known from the fixtures (2x2, with/without a 1 m² void).
+  for(const e of plate.model.elements)e.pressurePa+=600;
+  const after=await runWholeBuildingStatic(project,revised),deltaN=600*area/2;
+  assert.equal(before.report.status,status);assert.equal(after.report.status,status);
+  assert.equal(before.report.projectSHA256,after.report.projectSHA256);assert.equal(before.report.sourceRevision,after.report.sourceRevision);
+  assert.notEqual(before.report.packetSHA256,after.report.packetSHA256);assert.notEqual(before.reportSHA256,after.reportSHA256);
+  assert.notEqual(before.report.combinationResultSHA256,after.report.combinationResultSHA256);
+  near(before.report.cases[0].reactionZN,baseN);near(before.report.cases[1].reactionZN,halfN);
+  near(after.report.cases[0].reactionZN,baseN);near(after.report.cases[1].reactionZN,halfN+deltaN);
+  for(const c of after.report.cases)assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<=1e-8);
+  const a=before.report.cases[0],b=after.report.cases[0];
+  assert.deepEqual(b.columnResponses,a.columnResponses);assert.deepEqual(b.footingReactions,a.footingReactions);
+  assert.deepEqual(b.storeyCuts,a.storeyCuts);
+  if(area===4){
+   const prev=new Map(before.report.cases[1].columnResponses.map(v=>[v.memberId,v]));
+   for(const v of after.report.cases[1].columnResponses){
+    const diff=v.shorteningM-prev.get(v.memberId).shorteningM,affected=Number(v.upperNodeId[1])<=2;
+    if(affected)near(diff,deltaN/4*H/(E*A),1e-8);else assert.ok(Math.abs(diff)<1e-12);
+   }
+   for(const v of after.report.cases[1].footingReactions){const old=before.report.cases[1].footingReactions.find(f=>f.footingId===v.footingId);near(v.verticalN-old.verticalN,deltaN/4,1e-8);}
+  }
+  assert.equal(after.report.engineeringApproved,false);assert.equal(after.report.wholeBuildingVerified,false);
+  assert.equal(after.report.memberReview.quantityRelease,false);
+  assert.deepEqual({project,packet},original);
+  const replay=await runWholeBuildingStatic(project,JSON.parse(after.files['packet.json']));assert.deepEqual(replay.files,after.files);
+  const wrong=structuredClone(project);wrong.revision++;await assert.rejects(()=>runWholeBuildingStatic(wrong,revised),/Stale|变更/);
+  console.log('Whole building single-floor load change',JSON.stringify({areaM2:area,caseDeltaPa:600,baseN,halfBeforeN:before.report.cases[1].reactionZN,halfAfterN:after.report.cases[1].reactionZN,deltaN,status,coverage:after.report.coverage,forceError:after.report.cases[1].relativeForceError,momentError:after.report.cases[1].relativeMomentError,packetBefore:before.report.packetSHA256,packetAfter:after.report.packetSHA256}));
+ }
+});
