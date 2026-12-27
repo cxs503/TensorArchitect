@@ -107,3 +107,24 @@ for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic floor isolation depth 
  const recovered=await measurePartial(repaired,await repin(repaired,o));assert.equal(recovered.measurementComplete,true);near(recovered.selectedScopeTotal,base.selectedScopeTotal);assert.deepEqual(recovered.lines,base.lines);
  console.log(JSON.stringify({depth,cut,full:base.selectedScopeTotal,partial:partial.knownSubtotal,missing:m.knownSubtotal,recovered:recovered.selectedScopeTotal,rows:partial.lines.length,blocked:partial.blockedPairs}));
 });
+
+// A blocked profile must never mask a genuine refusal from its peer room.
+for(const [depth,cut] of [[4,.3],[5,.6]])test(`diagnostic sibling refusal depth ${depth}`,async()=>{
+ const p=model();for(const n of p.bim.authoring.nodes)if(n.y>7)n.y+=depth-4;
+ for(const r of p.bim.authoring.rooms)r.profile=r.profile.map(([x,y])=>[x,y>7?y+depth-4:y]);
+ const o=await opts(p),base=await measure(p,o);
+ p.revision++;const room=p.bim.authoring.rooms.find(r=>r.id==='UP-R0'),[x,y]=room.profile[2];
+ room.profile.splice(2,1,[x,y-cut],[x-cut,y]);
+ o.expectedRevision=p.revision;o.expectedProjectSHA256=await hashJSON(p);
+ for(const pair of o.pairs)for(const r of pair.rooms){r.expectedRevision=o.expectedRevision;r.expectedProjectSHA256=o.expectedProjectSHA256;}
+ const before=JSON.stringify(p),partial=await measurePartial(p,o);
+ assert.equal(partial.selectedScopeTotal,null);assert.equal(partial.blockedPairs[0].blockedRoomId,'UP-R0');
+ assert.deepEqual(partial.lines,base.lines.filter(l=>l.levelId==='L01'));near(partial.knownSubtotal,base.results[0].knownSubtotal);
+ for(const reverse of [false,true]){
+  const bad=structuredClone(o);bad.pairs[1].rooms.find(r=>r.spaceId==='UP-R1').ceiling.offsetM=100;
+  if(reverse)bad.pairs[1].rooms.reverse();
+  await assert.rejects(measurePartial(p,bad),/ceiling above authored clear height/);
+  await assert.rejects(measure(p,bad),/ceiling above authored clear height/);
+ }
+ assert.equal(JSON.stringify(p),before);
+});

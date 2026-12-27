@@ -218,7 +218,15 @@ export async function measureAuthoredJointCombinedRoomFinishBudget(input,options
   input=structuredClone(input);options=structuredClone(options);
   require(Array.isArray(options.rooms)&&options.rooms.length===2&&options.rooms[0].spaceId!==options.rooms[1].spaceId,'two distinct room selections required');
   require(options.rooms[0].currency===options.rooms[1].currency,'same currency required');
-  const measurements=await Promise.all(options.rooms.map(o=>measureAuthoredCombinedRoomFinishBudget(input,o)));
+  // Both rooms must settle before classifying a pair as unsupported. A fast
+  // geometry refusal must not mask a slower input or measurement failure in
+  // its peer, which the multilevel diagnostic caller must propagate.
+  const settled=await Promise.allSettled(options.rooms.map(o=>measureAuthoredCombinedRoomFinishBudget(input,o)));
+  const refusals=settled.filter(r=>r.status==='rejected');
+  const fatal=refusals.find(r=>!(r.reason instanceof UnsupportedAuthoredRoomFinishGeometry));
+  if(fatal)throw fatal.reason;
+  if(refusals.length)throw refusals[0].reason;
+  const measurements=settled.map(r=>r.value);
   const walls=measurements.map(r=>r.rooms[0].wall);
   const sharedDoor=reviewSharedDoorCoverage(input,options.openingId,walls);
   const lines=measurements.flatMap(r=>r.lines),unpriced=lines.filter(l=>l.amount===null);
