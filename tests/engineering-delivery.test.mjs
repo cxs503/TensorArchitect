@@ -389,6 +389,12 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.equal(partialDiff.comparable,true);
       assert.equal(partialDiff.rooms.find(r=>r.spaceId==='R0').after.sensibleW,null);
       assert.equal(partialDiff.rooms.find(r=>r.spaceId==='R1').change,'unchanged');
+      const pending=partialDiff.rooms.find(r=>r.spaceId==='R0');
+      assert.ok(pending.changedFields.includes('mechanicalIssues'));
+      assert.ok(pending.afterIssues.some(i=>i.objectId===opening.id&&i.field==='uWM2K'&&i.owner==='envelope designer'&&i.code==='missing'));
+      assert.ok(!pending.beforeIssues.some(i=>i.objectId===opening.id&&i.field==='uWM2K'));
+      assert.deepEqual(partialDiff.rooms.find(r=>r.spaceId==='R1').beforeIssues,partialDiff.rooms.find(r=>r.spaceId==='R1').afterIssues);
+      assert.ok(Object.isFrozen(partialRoomReview.roomActionItems[0].issues));
       const noReceipt=compareDeliveryReviews(priorReview,windowAfter.received).roomEvidenceComparison;
       assert.equal(noReceipt.comparable,false);
       assert.ok(noReceipt.reasons.includes('missing-room-receipt'));
