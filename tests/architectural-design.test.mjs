@@ -171,6 +171,7 @@ import './interiors/authored-combined-room-finish.test.mjs';
 import './interiors/authored-joint-combined-room-finish.test.mjs';
 import './interiors/authored-multilevel-finish.test.mjs';
 import './interiors/authored-room-finish-snapshot.test.mjs';
+import './interiors/authored-room-oblique-isolation.test.mjs';
 import './interiors/authored-shared-door-finish.test.mjs';
 import './interiors/reviewed-floor-finish-handoff.test.mjs';
 
