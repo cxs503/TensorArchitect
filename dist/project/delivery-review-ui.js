@@ -1,7 +1,7 @@
 /** All user-supplied names and messages are rendered as text. No archive content is mounted. */
 import {readPlatformProjectContext} from '../core/platform-project.js';
 
-function render(doc, report) {
+function render(doc, report, locate) {
   const {current, previous, difference} = report;
   const el = (tag, text, css) => {
     const node = doc.createElement(tag);
@@ -53,7 +53,24 @@ function render(doc, report) {
         '；模型修订 '+r.projectRevision+'；模型 SHA-256 '+r.projectSHA256+'；凭据 SHA-256 '+r.receiptSHA256;
     });
     const details=group(label+'综合检修技术接收',rows);details.open=true;
-    fragment.append(details,el('p','仅核对冻结交付任务。未验证当前实时工作区、完整检修通道、专业签审或施工放行。','review-warning'));
+    for (const t of maintenance) {
+      const f=t.mixedMaintenanceFindings;
+      if (!f) continue;
+      const where='建筑 '+f.buildingId+' / 楼层 '+f.levelId+' / 设备 '+f.hostObjectId+' / 检修区 '+f.zoneId+
+        (f.spaceId===null?' / 房间未定位':' / 房间 '+f.spaceId);
+      const metricName={'conservative-capsule-margin':'保守胶囊净距裕量','separating-axis-projection-gap':'分离轴投影间隙（非实际最短距离）'};
+      const findings=f.findings.map(x=>x.objectId+' · '+x.status+' · '+
+        ({reviewed:'已校核',unreviewed:'未审',unselected:'未选择'}[x.scope])+
+        (x.metric?'；'+metricName[x.metric.kind]+' '+(x.metric.valueM*1000).toFixed(3)+' mm':'；无已校核数值')+
+        (x.missing.length?'；缺项 '+x.missing.join('、'):''));
+      const issues=group('冻结对象定位 · '+t.id,findings);issues.open=f.findings.some(x=>x.status!=='clear-for-declared-envelope');
+      if (snapshot===current) for (const finding of f.findings.filter(x=>x.scope!=='unselected')) {
+        const button=el('button','定位当前 BIM · '+finding.objectId,'button secondary');button.type='button';
+        button.addEventListener('click',()=>locate(current,t.id,finding.objectId));issues.append(button);
+      }
+      details.append(el('p',where+'；要求净距 '+(f.requiredClearanceM*1000).toFixed(3)+' mm；所选 '+f.selectedCount+' / 已审 '+f.reviewedCount+'，同层已建模 '+f.modeledSameLevelCount),issues);
+    }
+    fragment.append(details,el('p','仅核对冻结交付任务。对象 ID 可用于查找原版模型；不得将冻结结果当作当前实时工作区、完整检修通道、专业签审或施工放行。','review-warning'));
   }
   if (difference) {
     const changes = el('section',undefined,'review-changes');
@@ -135,6 +152,25 @@ export function mountDeliveryReview(doc,download) {
   current.addEventListener('change',reset); previous.addEventListener('change',reset); digest.addEventListener('input',reset);
   doc.addEventListener('tensorarchitect:project-context',clear);
   get('clear').addEventListener('click',clear);
+  async function locate(snapshot,taskId,objectId) {
+    const run=epoch;
+    try {
+      if(report?.current!==snapshot) return;
+      const context=readPlatformProjectContext();
+      const {maintenanceLocator,verifyMaintenanceLocator,locatorFragment}=await import('../core/project/maintenance-locator.js');
+      const {loadProjectModel,prepareProjectNavigation}=await import('../core/project/browser-context.js');
+      const {withPlatformProjectContext}=await import('../core/platform-project.js');
+      const pin=maintenanceLocator(snapshot,taskId,objectId);
+      await verifyMaintenanceLocator(pin,context,await loadProjectModel(context.projectId));
+      if(run!==epoch||report?.current!==snapshot)return;
+      const href=withPlatformProjectContext(new URL('./bim.html',location.href),{projectId:pin.projectId,buildingDocumentId:pin.documentId});
+      const target=new URL(href);target.hash=locatorFragment(pin);
+      await prepareProjectNavigation(target.href);
+      await verifyMaintenanceLocator(pin,readPlatformProjectContext(),await loadProjectModel(context.projectId));
+      if(run!==epoch||report?.current!==snapshot)return;
+      location.assign(target.href);
+    } catch(error) { if(run===epoch){status.dataset.error='true';status.textContent=error.message??String(error);} }
+  }
   async function inspect(useExport) {
     const input=useExport?generated:current.files[0], base=previous.files[0], expectedSHA256=digest.value.trim();
     reset(); if (!input) return;
@@ -159,7 +195,7 @@ export function mountDeliveryReview(doc,download) {
       if (context.projectId!==selected.projectId||context.buildingDocumentId!==selected.buildingDocumentId)
         throw new Error('项目或模型已切换，请重新核查。');
       const result={current:now,previous:prior,difference:prior?compareDeliveryReviews(prior,now):null};
-      output.replaceChildren(render(doc,result));
+      output.replaceChildren(render(doc,result,locate));
       report=result;
       status.textContent=(useExport?'刚生成的包':'本次交付包')+(expectedSHA256?'与提供的摘要一致。':'已核对包内一致性，未核对外部摘要。')+
         (prior?'基准包已核对包内一致性。':'');

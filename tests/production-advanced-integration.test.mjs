@@ -286,6 +286,14 @@ test('mixed maintenance production binds current model, isolates missing basis, 
   const revised=await runDesignProduction(ws),next=revised.tasks[0];assert.equal(next.status,'requires-correction',JSON.stringify(next.error));assert.ok(Math.abs(next.result.results.report.checks.find(c=>c.kernel==='circular').evidence.capsule.marginM+.09)<1e-8);assert.deepEqual(next.result.results.report.checks.find(c=>c.kernel==='rectangular').evidence,report.checks.find(c=>c.kernel==='rectangular').evidence);assert.equal(revised.tasks[1].resultSHA256,initial.tasks[1].resultSHA256);
   const model=normalizeBuildingProject(ws.project),normalized=normalizeDesignProduction(ws),baseline={format:'tensorarchitect-project-production-baseline',schemaVersion:1,scope:'project-stage-delivery',project:{id:'SYNTHETIC-PLATFORM',name:'Synthetic maintenance receipt',revision:1,sha256:await hashJSON({synthetic:true})},model:{documentId:'SYNTHETIC-DOCUMENT',revision:1,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),modelId:model.id,modelRevision:model.revision,projectKey:buildingProjectKey(model),included:true},production:{revision:1,sha256:await hashJSON({synthetic:true,normalized}),workspaceSHA256:await hashJSON(normalized)},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
   const delivery=await createProductionDelivery(ws,{createdAt:'2026-12-27T00:00:00Z',projectBaseline:baseline});await assertMixedMaintenanceReceipt(delivery.bytes);const native=delivery.files.find(f=>f.name==='tasks/maint/maintenance-review/ceiling-mixed-maintenance-review.json');assert.ok(native);assert.equal(JSON.parse(native.content).selectedScopeClear,false);assert.equal(delivery.report.readyForConstruction,false);
+  const missingWs=structuredClone(ws);delete missingWs.tasks[0].input.obstacles[0].wrappingSource;
+  const missingBaseline=structuredClone(baseline),missingNormalized=normalizeDesignProduction(missingWs);
+  missingBaseline.production.revision++;missingBaseline.production.workspaceSHA256=await hashJSON(missingNormalized);missingBaseline.production.sha256=await hashJSON({synthetic:true,normalized:missingNormalized});
+  const missingDelivery=await createProductionDelivery(missingWs,{createdAt:'2026-12-27T00:01:00Z',projectBaseline:missingBaseline});
+  const {reviewProductionDelivery}=await import('../dist/core/project/delivery-review.js');
+  const missingReview=await reviewProductionDelivery(missingDelivery.bytes),missingTask=missingReview.tasks.find(t=>t.id==='maint'),missingFinding=missingTask.mixedMaintenanceFindings.findings.find(f=>f.objectId==='MAINT-PIPE');
+  assert.equal(missingFinding.scope,'unreviewed');assert.equal(missingFinding.metric,null);assert.deepEqual(missingFinding.missing,['wrappingSource']);
+  assert.equal(missingTask.mixedMaintenanceFindings.reviewedCount,1);assert.equal(missingReview.professionalSignoff,false);
  }
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
@@ -305,7 +313,29 @@ async function assertMixedMaintenanceReceipt(bytes){
  assert.equal(review.engineeringApproved,false);assert.equal(review.professionalSignoff,false);
  assert.equal(Object.isFrozen(row.mixedMaintenanceReceipt),true);
  assert.ok(!review.tasks.find(t=>t.id==='independent').mixedMaintenanceReceipt);
+ assert.ok(!review.tasks.find(t=>t.id==='independent').mixedMaintenanceFindings);
+ const details=row.mixedMaintenanceFindings, pipe=details.findings.find(f=>f.objectId==='MAINT-PIPE');
+ assert.match(details.hostObjectId,/^TERMINAL-[01]$/);assert.match(details.levelId,/^L0[12]$/);
+ assert.equal(details.zoneId,'MAINT');assert.equal(details.selectedCount,2);assert.equal(details.reviewedCount,2);
+ assert.equal(details.liveWorkspaceVerified,false);assert.equal(details.engineeringApproved,false);
+ assert.equal(pipe.scope,'reviewed');assert.equal(pipe.metric.kind,'conservative-capsule-margin');assert.ok(Math.abs(pipe.metric.valueM+.09)<1e-8);
+ assert.equal(details.findings.find(f=>f.kind==='rectangular').metric.kind,'separating-axis-projection-gap');
+ assert.equal(Object.isFrozen(details.findings),true);
  const source=await readStageDeliveryMembers(bytes),enc=s=>new TextEncoder().encode(s),read=(m,n)=>JSON.parse(new TextDecoder().decode(m.get(n)));
+ const {maintenanceLocator,verifyMaintenanceLocator,locatorFragment,readLocatorFragment}=await import('../dist/core/project/maintenance-locator.js');
+ const model=normalizeBuildingProject(read(source,'design-production.json').project),context={projectId:review.projectId,buildingDocumentId:review.modelDocumentId};
+ const record={id:review.modelDocumentId,revision:review.modelRevision,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),project:model};
+ const pin=maintenanceLocator(review,'maint','MAINT-PIPE');
+ assert.deepEqual(readLocatorFragment(locatorFragment(pin)),pin);assert.equal(await verifyMaintenanceLocator(pin,context,record),'MAINT-PIPE');
+ await assert.rejects(verifyMaintenanceLocator(pin,{...context,projectId:'foreign'},record),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator(pin,context,{...record,revision:record.revision+1}),/不一致/);
+ const corrupt=structuredClone(record);corrupt.project.bim.elements.find(e=>e.id==='MAINT-PIPE').geometry.start[2]+=.01;
+ await assert.rejects(verifyMaintenanceLocator(pin,context,corrupt),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator({...pin,objectId:'unknown'},context,record),/不一致/);
+ await assert.rejects(verifyMaintenanceLocator({...pin,levelId:'unknown'},context,record),/不一致/);
+ assert.throws(()=>readLocatorFragment(locatorFragment(pin)+'&objectId=other'),/不一致/);
+ assert.throws(()=>maintenanceLocator(review,'independent','MAINT-PIPE'),/不一致/);
+
  for(const mode of ['knownSubtotal','task-approval']){
   const m=new Map(source),manifest=read(m,'manifest.json'),index=read(m,'delivery-index.json'),report=read(m,'production-report.json'),workspace=read(m,'design-production.json'),baseline=read(m,'project-baseline.json'),sheets=read(m,'drawing-index.json'),task=read(m,'tasks/maint/execution.json');
   const replace=async(n,s)=>{const bytes=enc(s);m.set(n,bytes);for(const f of [manifest.files,index.files]){const row=f.find(x=>x.name===n);if(row){row.bytes=bytes.length;row.sha256=await sha256(bytes)}}};

@@ -654,6 +654,17 @@ export async function bootBimWorkbench(documentRoot = document) {
   globalThis.addEventListener('beforeunload',event=>{if(session?.status.dirty||state.dirtyForms){event.preventDefault();event.returnValue='';}});
   globalThis.addEventListener('focus',()=>session?.inspectExternalChange().catch(showError));
   render();configureSection();$('main').inert=false;
+  if(location.hash.startsWith('#maintenance-object?')) {
+    try {
+      const {readLocatorFragment,verifyMaintenanceLocator}=await import('./core/project/maintenance-locator.js');
+      const pin=readLocatorFragment(location.hash),context=readPlatformProjectContext();
+      const record=await loadProjectModel(context.projectId);
+      const id=await verifyMaintenanceLocator(pin,context,record);
+      await verifyMaintenanceLocator(pin,readPlatformProjectContext(),session.record);
+      if(state.project.revision!==pin.modelRevision||session.status.dirty)throw new Error('模型已改变，请重新核查交付包。');
+      selectObject(id,true);toast('已定位同版 BIM 对象；未自动修改或批准校审结果。');
+    } catch(error){showError(error);}
+  }
   return {state,viewer,get session(){return session;},get library(){return library;},updateProject,selectObject,page,flush:()=>session?.flush(),destroy(){unregisterNavigation();workspace?.destroy();viewer.destroy();channel?.close();library?.close();}};
 }
 

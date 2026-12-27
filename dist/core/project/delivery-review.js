@@ -85,6 +85,26 @@ function disciplineSummary({id,label}, tasks, workspace, report, tools) {
 }
 
 const issueText = issue => (issue.taskId ? issue.taskId + ' · ' : '') + issue.message;
+// Only use the report after the stage receiver has replayed its entire native production result.
+function mixedMaintenanceFindings(task, receipt) {
+  const r=task.result?.results?.report;
+  requireMatch(receipt.nativeReplayVerified===true && r && r.projectId===receipt.projectId &&
+    r.projectRevision===receipt.projectRevision && r.projectSHA256===receipt.projectSHA256 &&
+    r.selectedScopeClear===receipt.selectedScopeClear && r.units==='m', '检修定位与已复算凭据不符：'+task.id);
+  const metric=(kind,value)=>Number.isFinite(value)?{kind,valueM:value}:null;
+  return {
+    buildingId:r.location.buildingId, levelId:r.location.levelId, spaceId:r.location.spaceId??null,
+    hostObjectId:r.location.objectId, zoneId:r.zone.id, requiredClearanceM:r.zone.requiredClearanceM,
+    selectedCount:r.selectedCount, reviewedCount:r.reviewedCount, modeledSameLevelCount:r.modeledSameLevelCount,
+    findings:[...r.checks.map(c=>({objectId:c.objectId,scope:'reviewed',kind:c.kernel,status:c.status,
+      metric:c.kernel==='circular'?metric('conservative-capsule-margin',c.evidence.capsule?.marginM):
+        metric('separating-axis-projection-gap',c.evidence.clearanceRelation?.maxSignedProjectionGapM),missing:[]})),
+      ...r.unreviewed.map(c=>({objectId:c.objectId,scope:'unreviewed',kind:c.kernel??c.category??null,status:c.reason,metric:null,missing:c.missing??[]})),
+      ...r.unselectedModeledObjects.map(c=>({objectId:c.objectId,scope:'unselected',kind:c.category,status:c.reason,metric:null,missing:[]}))],
+    liveWorkspaceVerified:false, engineeringApproved:false,
+  };
+}
+
 async function summarizeTasks(workspace, report, index, receipt, tools, members) {
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const requests = new Map(workspace.tasks.map(t => [t.id,t]));
@@ -108,7 +128,8 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
     tasks.push({
       id, title:request.title, discipline, toolId, status, inputSHA256, resultSHA256,
       prerequisiteEvidence:file.prerequisiteEvidence,
-      ...(file.mixedMaintenanceReceipt ? {mixedMaintenanceReceipt:file.mixedMaintenanceReceipt} : {}),
+      ...(file.mixedMaintenanceReceipt ? {mixedMaintenanceReceipt:file.mixedMaintenanceReceipt,
+        mixedMaintenanceFindings:mixedMaintenanceFindings(task,file.mixedMaintenanceReceipt)} : {}),
       requestSHA256:await hashJSON(request), generated, provisional:request.basis.status === 'provisional',
       dependencyIds:[...new Set([...request.dependsOn, ...request.bindings.filter(b => b.source.kind === 'task').map(b => b.source.id)])].sort(),
       calculationBook:file.calculationBook?.name ?? null, drawingCount:file.drawings.length,

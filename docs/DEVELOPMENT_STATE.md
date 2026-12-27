@@ -1,3 +1,15 @@
+## 2026-12-27 — Version-pinned BIM navigation (candidate on #700)
+
+- Base PR head d80b22578ecd1a334b8e8c1a8763c24b92730776, exact CI 52022409049 five required jobs passed, TAP 3264/0; main 1cd0df2 CI 52021234377 six passed. Validation and publish artifact SHA-256/CRC plus ten publish checksums independently verified. This is prior-source CI, not new patch CI.
+- Existing current review now offers a direct BIM object navigation action for selected findings. Pin canonical project, document revision and SHA, underlying model revision and canonical SHA, level and object. Read saved storage before and after navigation guard; recheck at BIM destination, reject changed/missing/foreign object, no auto edit or approval. Historical findings remain read-only. Local actual replay of two retained synthetic stage ZIPs: two pins accepted, 18 negatives rejected, original model bytes unchanged. New full targeted test attempt timed out without final result; browser interaction remains unverified, no bypass. Exact new CI required. No private project, deployment or professional signoff.
+
+## 2026-12-27 — Frozen mixed-maintenance object locators (integration candidate)
+
+- Base: `1cd0df2ede3b76a46fc8795d6dd083d2f93c63a5` (#699 merged; exact PR CI 52014530119, 3264 passed, zero failures). New main CI 52021234377 pending at integration check. No production activation.
+- Scope: existing delivery review and its JSON export, no new workflow or model mutation. Only after native replay, bind findings to the verified project revision/hash and expose building/level/space (null if absent), host, zone, selected/reviewed/unselected objects, missing source fields and typed geometric margins. Rectangular projection gaps are not shortest distances. Frozen evidence is not live-model verification or professional signoff.
+- Actual local Node 22.16.0: targeted mixed-maintenance regression 1/1 passed (28.08 s, two fixture sizes); independent review of two before/after archive pairs shows conservative circular margin +50 to -90 mm, unchanged rectangular result and independent pump digest. Two newly recomputed missing-wrapping-source packages isolate only affected objects (null metric; missing field recorded). Two each wrong digest, wrong project and reversed revision rejected. Original input archives unchanged; no real project or approval. Local browser navigation denied by administrator; not bypassed. Existing CI browser acceptance of #699 is not new-panel interaction evidence.
+- Candidate still requires exact new PR CI, browser acceptance and live project integration. SCN-003/004/006/011 remain planned. Production site unchanged; private archive upload forbidden while repository visibility is public.
+
 # Ongoing architectural design platform work
 
 ## WP-002/004/005/006 #690 — Mixed maintenance technical receipt in existing review (2026-12-27)
