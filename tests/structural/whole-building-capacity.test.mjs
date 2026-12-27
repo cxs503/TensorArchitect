@@ -316,6 +316,24 @@ for(const [floors,span] of [[2,3],[3,5]])test('prepared building node-condition 
  assert.deepEqual(gaps.filter(g=>g.objectId!==null).map(g=>g.objectId).sort(),['B1-0','B1-3','C1-0','C2-0']);
  assert.ok(gaps.filter(g=>g.objectId!==null).every(g=>g.message.includes('N1-0')));assert.equal(gaps.length,5);assert.ok(gaps.some(g=>g.objectId===null&&g.message.includes('UNKNOWN')));
  const table=preparedBimBuildingGapCSV(result);assert.ok(table.includes('N1-0')&&table.includes('UNKNOWN')&&table.includes('B1-3'));
+ // Surface-link diagnostics are emitted by the actual coupled assembly, without inferring a tie.
+ const cases=[
+  [v=>v.plates[0].connections.splice(0,1),'SLAB1','N0:0','N1-0',/Coincident frame node not explicitly linked/],
+  [v=>v.plates[0].connections[0].frameNodeId='N1-1','SLAB1','N0:0','N1-1',/Invalid or duplicate surface link/],
+  [v=>v.walls[0].connections[2].frameNodeId='UNKNOWN','WALL','W0:1','UNKNOWN',/Invalid or duplicate surface link/],
+  [v=>v.walls[0].parameters.nodes[2].fixed[0]=true,'WALL','W0:1','N1-0',/Inconsistent shared supports/],
+  [v=>v.plates[0].connections.splice(0),'SLAB1',null,null,/Explicit surface frame connections required/]
+ ];
+ for(const [edit,objectId,surfaceNode,frameNode,reason] of cases){
+  const bad=structuredClone(input);edit(bad);const blocked=await runPreparedBimBuilding(bad);
+  assert.equal(blocked.status,'blocked',JSON.stringify(blocked.gaps));assert.equal(blocked.result,null);
+  const generic=blocked.gaps.find(g=>g.category==='coupled-solve');assert.match(generic.message,reason);
+  const locators=blocked.gaps.filter(g=>g.category==='surface-connection');
+  const locator=locators.find(g=>g.objectId===objectId);assert.ok(locator,JSON.stringify(blocked.gaps));
+  if(surfaceNode)assert.ok(locator.message.includes(surfaceNode));if(frameNode)assert.ok(locator.message.includes(frameNode));
+  if(frameNode==='N1-0')assert.deepEqual(locators.filter(g=>g.objectId!==objectId).map(g=>g.objectId).sort(),['B1-0','B1-3','C1-0','C2-0']);
+  assert.ok(preparedBimBuildingGapCSV(blocked).includes(objectId));
+ }
  const edited=structuredClone(input);edited.project.revision++;await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);
  edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));edited.plates[0].parameters.cellLoads[0].pressurePa+=1000;
  const revised=await runPreparedBimBuilding(edited);assert.equal(revised.status,'candidate-solved');const revisedReaction=revised.result.result.frameNodes.reduce((a,n)=>a+n.reaction[2],0);assert.ok(Math.abs(revisedReaction-load-span*span*1000)<1e-7*load);assert.deepEqual(input,original);assert.equal(revised.engineeringApproved,false);

@@ -28,6 +28,14 @@ async function assembleMultiSurfaceFrame(raw,motionMode,assemble=assembleFrame3D
  if(motionMode&&(!Array.isArray(m.footings)||m.footings.length))fail('Prescribed support motion requires fixed-base model without Winkler footings');
  const frameObjects=f.model.members.map(v=>id(v.objectId,'explicit frame object ID'));unique(frameObjects,'frame object IDs');
  const fixed=fn.flatMap(n=>n.restraints),dofs=fn.flatMap(n=>Array.from({length:6},(_,d)=>({pos:n.position,d,sign:1}))),parts=[],seen=[],ids=[],objects=frameObjects.slice();
+ // Preserve solver refusals and attach object locators from the explicit topology.
+ // These are diagnostic associations, not newly admitted physical connections.
+ function surfaceFail(message,v,surfaceNodeId=null,frameNodeId=null){
+  const detail=message+'; surface '+v.id+(surfaceNodeId===null?'':'; surface node '+surfaceNodeId)+(frameNodeId===null?'':'; frame node '+frameNodeId);
+  const objectIds=new Set([v.objectId]);
+  if(frameNodeId!==null)for(const member of f.model.members)if(member.from===frameNodeId||member.to===frameNodeId)objectIds.add(member.objectId);
+  const error=new RangeError(message);error.surfaceConnectionGaps=[...objectIds].map(objectId=>({objectId,message:detail}));throw error;
+ }
  function addSurface(v,type){
   const isPlate=type==='plate';plain(v,isPlate?['id','objectId','model','elevationM','elevationSource','connections']:['id','objectId','model','connections'],type);
   const sid=id(v.id),objectId=id(v.objectId),z=isPlate?finite(v.elevationM,'elevation',-1e5,1e5):null;
@@ -37,12 +45,12 @@ async function assembleMultiSurfaceFrame(raw,motionMode,assemble=assembleFrame3D
   const pos=a.nodes.map(n=>isPlate?[n.xM,n.yM,z]:n.position),local=new Map(a.nodes.map((n,i)=>[n.id,i])),links=new Map(),frameLinks=new Set(),map=[];
   for(const l of rows(v.connections,'surface links',n)){
    plain(l,['surfaceNodeId','frameNodeId','source'],'surface connection');text(l.source,'connection source',4000);const i=local.get(l.surfaceNodeId),j=byFrame.get(l.frameNodeId);
-   if(i===undefined||j===undefined||links.has(i)||frameLinks.has(j)||!coincident(pos[i],fn[j].position))fail('Invalid or duplicate surface link');
-   if(axes.some((d,k)=>fn[j].restraints[d]!==a.nodes[i].fixed[k]))fail('Inconsistent shared supports');links.set(i,j);frameLinks.add(j);
+   if(i===undefined||j===undefined||links.has(i)||frameLinks.has(j)||!coincident(pos[i],fn[j].position))surfaceFail('Invalid or duplicate surface link',v,l.surfaceNodeId,l.frameNodeId);
+   if(axes.some((d,k)=>fn[j].restraints[d]!==a.nodes[i].fixed[k]))surfaceFail('Inconsistent shared supports',v,l.surfaceNodeId,l.frameNodeId);links.set(i,j);frameLinks.add(j);
   }
-  if(!links.size)fail('Explicit surface frame connections required');
+  if(!links.size)surfaceFail('Explicit surface frame connections required',v);
   for(let i=0;i<n;i++){
-   const j=links.get(i);for(let k=0;k<fn.length;k++)if(coincident(pos[i],fn[k].position)&&j!==k)fail('Coincident frame node not explicitly linked');
+   const j=links.get(i);for(let k=0;k<fn.length;k++)if(coincident(pos[i],fn[k].position)&&j!==k)surfaceFail('Coincident frame node not explicitly linked',v,a.nodes[i].id,fn[k].id);
    for(const prior of seen)if(coincident(pos[i],prior.pos)&&(j===undefined||j!==prior.j))fail('Coincident surfaces require same explicit frame node');
    seen.push({pos:pos[i],j});
    for(let k=0;k<dim;k++)if(j!==undefined)map.push(6*j+axes[k]);else{map.push(dofs.length);dofs.push({pos:pos[i],d:axes[k],sign:sign[k]});fixed.push(a.nodes[i].fixed[k]);}

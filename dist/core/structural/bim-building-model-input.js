@@ -50,7 +50,7 @@ export async function runPreparedBimBuilding(raw){
  if(!gaps.length&&frame?.model){
   const model={frame:frame.model,plates:plateModels,walls:wallModels,footings:footingModels};
   staticRequest={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedModelSHA256:await hashJSON(model),expectedSourceModelSHA256:projectSHA256,expectedSourceRevision:project.revision};
-  try{const q={project,staticRequest,plateSources,footingSources};result=wallModels.length?await runBimBoundMultiSurfaceWalls({...q,wallSources}):await runBimBoundFrameFootings(q);}catch(e){note('coupled-solve',null,e);}
+  try{const q={project,staticRequest,plateSources,footingSources};result=wallModels.length?await runBimBoundMultiSurfaceWalls({...q,wallSources}):await runBimBoundFrameFootings(q);}catch(e){note('coupled-solve',null,e);for(const gap of e.surfaceConnectionGaps??[])note('surface-connection',gap.objectId,gap.message);}
  }
  return {format:'tensorarchitect-prepared-bim-building-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,status:result?'candidate-solved':'blocked',prepared,unmapped,gaps,partialScopeSource,frameIssues:frame?.issues??[],staticRequest,result,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
