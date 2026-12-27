@@ -41,6 +41,28 @@ function render(doc, report, locate) {
   const joints=structure?.jointReview;
   if(joints)fragment.append(el('p','共享节点 '+joints.joints+' 个，节点参考图 '+joints.referenceDXF+' 张，'+
     joints.clashCandidates+' 处交会候选，'+joints.missingJoints+' 个节点钢筋数据不全。锚固与连接仍待复核。'));
+  // The optional supplement is replayed by the stage receiver, never inferred from an ordinary task.
+  if (current.roomCoordination || previous?.roomCoordination) {
+    for (const [label,snapshot] of [['本版',current],['基准版',previous]]) {
+      if (!snapshot) continue;
+      const r=snapshot.roomCoordination;
+      if (!r?.reconstructed) {
+        fragment.append(el('p',label+'：未取得房间跨专业复算凭据；不代表无需校核或成果已删除。','review-warning'));
+        continue;
+      }
+      const value=(n,unit)=>n===null||n===undefined?'未确认':String(n)+' '+unit;
+      const rows=r.rooms.map(room=>room.spaceId+' · 楼层 '+room.levelId+'；几何 '+room.geometryStatus+
+        '；面积 '+value(room.areaM2,'m²')+'；显热 '+value(room.sensibleW,'W')+
+        '；需求送风 '+value(room.requiredFlowM3S,'m³/s')+'；机电问题 '+room.mechanicalIssueCount+
+        '；结构荷载传递 '+(room.loadTransferVerified?'已核对所附范围':'未核实')+
+        '；洞口 '+room.apertures.map(a=>a.openingId+' / '+a.wallId+' '+value(a.widthM,'m')+' × '+value(a.heightM,'m')).join('、'));
+      const details=group(label+'房间跨专业技术接收',rows);details.open=true;
+      details.append(el('p','冻结模型修订 '+r.projectRevision+'；模型 SHA-256 '+r.projectSHA256+
+        '；门窗表任务 '+r.scheduleTaskId+'；复算文件 '+r.fileCount+'；结构阶段 '+r.structuralStage));
+      fragment.append(details);
+    }
+    fragment.append(el('p','仅核对所附冻结房间、门窗表、暖通与结构关联；未核验原始资料、实时模型、完整结构设计或正式签审。缺值不是零。不同条件的数值不直接相减。','review-warning'));
+  }
   // Native replay proves only consistency with the frozen input; it is not live review or approval.
   for (const [label,snapshot] of [['本版',current],['基准版',previous]]) {
     if (!snapshot) continue;
@@ -81,6 +103,10 @@ function render(doc, report, locate) {
     if (difference.wholeBuildingChange) {
       const label={added:'新增',removed:'移除',changed:'变更',unchanged:'未变'}[difference.wholeBuildingChange];
       changes.append(el('p','结构附件'+label+'。请单独核对结构条件和复算结果，任务状态不涵盖此附件。'));
+    }
+    if (difference.roomCoordinationChange) {
+      const labels={'receipt-only-after':'仅本版有凭据','receipt-only-before':'仅基准版有凭据',changed:'凭据内容变化',unchanged:'凭据内容相同'};
+      changes.append(el('p','房间跨专业附件：'+labels[difference.roomCoordinationChange]+'。不以附件缺失推断专业成果删除，也不以凭据一致推断工程批准。'));
     }
     const before = new Map(previous.tasks.map(t=>[t.id,t])), after = new Map(current.tasks.map(t=>[t.id,t]));
     for (const [key,label] of [['changed','变更'],['added','新增'],['removed','移除'],['unchanged','摘要与状态不变']]) {
