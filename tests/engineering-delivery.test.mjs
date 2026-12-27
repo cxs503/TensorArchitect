@@ -503,7 +503,7 @@ const {emptyBimData}=await import('../dist/core/bim-schema.js');
 const {emptyAuthoringData}=await import('../dist/core/bim-authoring.js');
 const {hashJSON}=await import('../dist/core/production-data.js');
 const {buildRoomOpeningDelivery:openingDelivery,verifyRoomOpeningDelivery:verifyOpening}=await import('../dist/core/hvac/room-opening-delivery.js');
-const {roomConditionTargets,fillRoomCondition,fillRoomEnvelopeU,serializeRoomCoordinationRequest,readRoomCoordinationExportRequest}=await import('../dist/design-production-ui.js');
+const {roomConditionTargets,fillRoomCondition,fillRoomEnvelopeU,serializeRoomCoordinationRequest,readRoomCoordinationExportRequest,previewRoomCoordination}=await import('../dist/design-production-ui.js');
 const S='Public synthetic test source';
 async function openingFixture(width,depth,id){
  const p=createBuildingProject({floorCount:2});
@@ -584,6 +584,30 @@ for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room con
  for(const bad of [{...corrected,expectedWorkspaceSHA256:'0'.repeat(64)},{...corrected,mechanical:{...corrected.mechanical,expectedProjectSHA256:'0'.repeat(64)}},{...corrected,scheduleTaskId:'foreign'}])await assert.rejects(serializeRoomCoordinationRequest(bad,state));
  await assert.rejects(serializeRoomCoordinationRequest(corrected,{...state,canExport:false}));
  console.log(JSON.stringify({name,savedBytes:file.size,sha:saved.requestSHA256,remainingBeforeReopen:1,sensibleW:actual.rooms[0].sensibleW,independentUnchanged:true,negativeCases:4}));
+});
+
+for(const [name,w,d] of [['office',8,5],['warehouse',12,7]])test(name+' room coordination live preview',async()=>{
+ const {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery}=await import('../dist/core/design-production.js');
+ const input=await openingFixture(w,d,'SYNTH-PREVIEW-'+name),project=input.project;
+ const workspace=createDesignProduction({project}),schedule=createProductionTask('architecture.schedules',{taskId:'schedule',project});
+ schedule.input={basis:{source:S},units:'m',project:null,roomData:[],openingData:[]};
+ schedule.spaceIds=input.rooms.map(r=>r.spaceId);schedule.objectIds=project.bim.authoring.openings.map(o=>o.id);workspace.tasks.push(schedule);
+ const normalized=normalizeDesignProduction(workspace),createdAt='2026-12-28T00:00:00Z',report=await runDesignProduction(normalized,{createdAt});
+ const state={canExport:true,workspace:normalized,report},request={expectedWorkspaceSHA256:await hashJSON(normalized),scheduleTaskId:'schedule',mechanical:structuredClone(input)};
+ delete request.mechanical.project;
+ const spaceId=request.mechanical.rooms[0].spaceId;request.mechanical.rooms[0].use.occupants=null;
+ const original=await hashJSON(request),originalState=await hashJSON(state),partial=await previewRoomCoordination(request,state);
+ assert.equal(partial.binding.rooms[0].sensibleW,null);assert.ok(partial.issues[0].issues.length);assert.equal(partial.previewOnly,true);assert.equal(partial.liveWorkspaceVerified,false);
+ const repaired=fillRoomCondition(request,{spaceId,objectId:spaceId,group:'use',field:'occupants',value:6,source:S,confirmed:true});
+ const preview=await previewRoomCoordination(repaired,state),native=await createProductionDelivery(normalized,{createdAt,roomCoordination:repaired});
+ assert.deepEqual(preview.binding,native.roomCoordination);assert.equal(preview.fileCount,native.files.filter(f=>f.name.startsWith('room-coordination/')).length);
+ const independent=await openingDelivery({...repaired.mechanical,project});await verifyOpening({...repaired.mechanical,project},independent);
+ assert.equal(preview.binding.rooms[0].sensibleW,independent.rooms[0].sensibleW);assert.deepEqual(preview.binding.rooms[1],partial.binding.rooms[1]);
+ const analytic=(2*(w+d)*3-5)*.5*10+3*2*10+2*1.5*10+3*.4*350+6*75+150;assert.ok(Math.abs(preview.binding.rooms[0].sensibleW-analytic)<1e-8);
+ assert.equal(await hashJSON(request),original);assert.equal(await hashJSON(state),originalState);assert.equal(preview.engineeringApproved,false);
+ for(const bad of [{...request,expectedWorkspaceSHA256:'0'.repeat(64)},{...request,mechanical:{...request.mechanical,expectedProjectSHA256:'0'.repeat(64)}},{...request,scheduleTaskId:'foreign'}])await assert.rejects(previewRoomCoordination(bad,state));
+ await assert.rejects(previewRoomCoordination(request,{...state,canExport:false}));
+ console.log(JSON.stringify({name,previewFiles:preview.fileCount,bytes:preview.bytes,sensibleW:preview.binding.rooms[0].sensibleW,independentUnchanged:true,nativeMatch:true,negativeCases:4}));
 });
 
 }

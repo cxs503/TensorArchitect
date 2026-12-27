@@ -283,6 +283,21 @@ export async function serializeRoomCoordinationRequest(request,state){
  const validated=await readRoomCoordinationExportRequest(new File([text],'room-request.json',{type:'application/json'}),state);
  return {text,requestSHA256:await hashJSON(validated)};
 }
+/** Run the actual optional room supplement without assembling a full delivery archive.
+ * This previews the executed workspace, not a fresh saved-library read or a receipt. */
+export async function previewRoomCoordination(request,state){
+ const snapshot=clone(state),saved=await serializeRoomCoordinationRequest(request,snapshot);
+ const validated=JSON.parse(saved.text),workspace=engine.normalizeDesignProduction(snapshot.workspace);
+ const {addRoomCoordination}=await import('./core/project-tasks/room-opening-coordination.js');
+ let bytes=0,fileCount=0,mechanical;
+ const binding=await addRoomCoordination(workspace,snapshot.report,validated,(name,content)=>{
+  bytes+=typeof content==='string'?utf8.encode(content).length:content.length;fileCount++;
+  if(bytes>128*1024*1024)throw new RangeError('房间复核预览超过 128 MiB。');
+  if(name==='room-coordination/mechanical.json')mechanical=JSON.parse(content);
+ },snapshot.workspace.project?.bim?.authoring?.openings??[]);
+ return {binding,fileCount,bytes,issues:mechanical.rooms.map(r=>({spaceId:r.spaceId,issues:r.issues})),
+  previewOnly:true,liveWorkspaceVerified:false,engineeringApproved:false};
+}
 /** Explicit numeric fields supported by the existing room HVAC producer. */
 const roomFields=[['envelope','uWM2K','传热系数 W/(m²·K)',Number.MIN_VALUE,100,false],['design','temperatureC','室内温度 °C',0,60,false],['design','relativeHumidity','相对湿度 0–1',0,1,false],['use','occupants','人数',0,100000,true]];
 const validRoomValue=(v,s)=>typeof v==='number'&&Number.isFinite(v)&&v>=s[3]&&v<=s[4]&&(!s[5]||Number.isInteger(v));
@@ -346,10 +361,11 @@ function launch(){
  $('production-rebind').before(impactButton);$('production-rebind').parentElement.after(impactPanel,impactDetails);
  let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
- const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[];
- const invalidateRoom=()=>{roomRequestEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[],roomPreviewTurn=0;
+ const clearRoomPreview=()=>{roomPreviewTurn++;$('production-room-preview-result').textContent='';};
+ const invalidateRoom=()=>{roomRequestEpoch++;clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
  const clearRoomFields=()=>{$('production-room-u-value').value='';$('production-room-u-source').value='';$('production-room-u-confirm').checked=false;};
- const resetRoom=()=>{editedRoomRequest=undefined;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();$('production-room-u-apply').disabled=true;$('production-room-request-save').disabled=true;roomEditorStatus.textContent='';invalidateRoom();};
+ const resetRoom=()=>{editedRoomRequest=undefined;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();$('production-room-u-apply').disabled=true;$('production-room-request-save').disabled=true;$('production-room-preview').disabled=true;roomEditorStatus.textContent='';invalidateRoom();};
  roomRequestFile.addEventListener('change',resetRoom);
  roomTarget.addEventListener('change',()=>{clearRoomFields();roomRequestEpoch++;});
  for(const id of ['production-room-u-value','production-room-u-source','production-room-u-confirm'])$(id).addEventListener('input',()=>{roomRequestEpoch++;});
@@ -361,7 +377,7 @@ function launch(){
   editedRoomRequest=request;roomTargets=[];roomTarget.replaceChildren();clearRoomFields();
   for(const target of roomConditionTargets(request)){
    const option=document.createElement('option');option.value=String(roomTargets.length);option.textContent=target.spaceId+' / '+target.objectId+' / '+target.label;roomTarget.append(option);roomTargets.push(target);}
-  $('production-room-u-apply').disabled=!roomTargets.length;$('production-room-request-save').disabled=false;roomEditorStatus.textContent='已载入 '+roomTargets.length+' 项待补专业条件；仅应用明确条件，不修改 BIM。';invalidateRoom();
+  $('production-room-u-apply').disabled=!roomTargets.length;$('production-room-request-save').disabled=false;$('production-room-preview').disabled=false;roomEditorStatus.textContent='已载入 '+roomTargets.length+' 项待补专业条件；仅应用明确条件，不修改 BIM。';invalidateRoom();
  }catch(err){roomEditorStatus.textContent=err.message??String(err);}};
  $('production-room-u-apply').onclick=async()=>{try{
   const target=roomTargets[Number(roomTarget.value)],state=controller.state(),epoch=roomRequestEpoch;if(!target||!editedRoomRequest)throw new Error('请先载入条件并选择构件。');
@@ -381,6 +397,17 @@ function launch(){
   download('TensorArchitect-room-request.json',saved.text);
   roomEditorStatus.textContent='已下载已应用的条件 JSON；原文件不变。重新载入时仍校验工作区、模型和门窗表任务。SHA-256：'+saved.requestSHA256;
  }catch(err){roomEditorStatus.textContent=err.message??String(err);}};
+ $('production-room-preview').onclick=async()=>{
+  clearRoomPreview();const turn=roomPreviewTurn,state=controller.state(),epoch=roomRequestEpoch,request=editedRoomRequest;
+  const current=()=>turn===roomPreviewTurn&&epoch===roomRequestEpoch&&state.generation===controller.state().generation&&request===editedRoomRequest;
+  try{
+   if(!request)throw new Error('请先载入同版房间条件。');
+   const result=await previewRoomCoordination(request,state);if(!current())return;
+   const lines=result.binding.rooms.map(r=>r.spaceId+' / '+r.levelId+'：显热 '+(r.sensibleW??'待补')+' W；送风 '+(r.requiredFlowM3S??'待补')+' m³/s；问题 '+r.mechanicalIssueCount+' 项');
+   for(const room of result.issues)for(const issue of room.issues)lines.push(room.spaceId+' / '+[issue.owner,issue.objectId,issue.field,issue.code].filter(Boolean).join(' / '));
+   $('production-room-preview-result').textContent=['本次实际复算（当前已执行工作区，非交付收件或签审）','条件 SHA-256：'+result.binding.requestSHA256,...lines].join('\n');
+  }catch(err){if(current())$('production-room-preview-result').textContent=err.message??String(err);}
+ };
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -392,7 +419,7 @@ function launch(){
   if(latestModel&&(!s.workspace.project||buildingProjectKey(latestModel.project)!==buildingProjectKey(s.workspace.project)))$('production-model').textContent+=' · 当前项目模型已有其他版本；查看来源后，可点“重新绑定当前模型”接续并使旧成果失效。';
   $('production-rebind').disabled=!s.workspace.project&&!latestModel;impactButton.disabled=currentTaskPending||projectExportPending||!s.workspace.project||s.invalidCount>0||s.busy||s.exporting;$('production-run').disabled=s.busy||s.exporting||projectExportPending||currentTaskPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
   $('production-export').disabled=!s.canExport||projectExportPending||currentTaskPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
-  if(lastGeneration!==s.generation){clearImpact();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
+  if(lastGeneration!==s.generation){clearImpact();clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
   renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);wholeBuilding?.render(s,projectExportPending);
