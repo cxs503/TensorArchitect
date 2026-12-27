@@ -33,11 +33,31 @@ function verticalAudit(model,solution){
  if(![appliedVerticalN,supportVerticalN,errorN,relativeError].every(Number.isFinite)||relativeError>1e-8)fail('Independent vertical balance failed');
  return {appliedVerticalN,supportVerticalN,errorN,scaleN,relativeError,method:'Explicit frame nodal Fz, signed cell pressure times polygon area, wall nodal Fz, frame reactions including soil, and fixed unshared surface reactions; no duplicated ties or footing reactions.'};
 }
+// Incident members are an explicit analytical topology association, not a lintel
+// classification or a bound on the global response to an opening change.
+function openingFrameActions(run,solution){
+ const model=run.staticRequest.model,rows=[];
+ const byId=new Map(solution.frameMembers.map(m=>[m.id,m]));
+ for(const wall of run.result.wallBindings??[]){
+  if(!wall.openings.length)continue;
+  const input=model.walls.find(w=>w.id===wall.wallId&&w.objectId===wall.objectId);
+  if(!input)fail('Opening action host mismatch');
+  const ties=structuredClone(input.connections),nodes=new Set(ties.map(t=>t.frameNodeId));
+  const members=model.frame.members.filter(m=>nodes.has(m.from)||nodes.has(m.to)).map(m=>{
+   const v=byId.get(m.id);
+   if(!v||v.objectId!==m.objectId||v.from!==m.from||v.to!==m.to||v.localEndForces.length!==12||!v.localEndForces.every(Number.isFinite))fail('Opening incident member action mismatch');
+   return {...structuredClone(v),incidentFrameNodeIds:[m.from,m.to].filter(n=>nodes.has(n))};
+  });
+  for(const opening of wall.openings)rows.push({openingObjectId:opening.objectId,hostWallObjectId:wall.objectId,wallId:wall.wallId,levelId:wall.levelId,wallObjectSHA256:wall.objectSHA256,connections:ties,members,association:'explicit-host-wall-frame-node-incidence',lintelVerified:false,physicalConnectionVerified:false});
+ }
+ return rows;
+}
 export async function runBimBuildingCalculationReport(raw){
  const run=await runPreparedBimBuilding(raw),s=run.result?.result??null,request=run.staticRequest;
  if(s&&(s.sourceModelSHA256!==run.projectSHA256||s.sourceRevision!==run.sourceRevision||s.modelSHA256!==request.expectedModelSHA256||await hashJSON(request.model)!==s.modelSHA256))fail('Calculation report version mismatch');
  const audit=s?verticalAudit(request.model,s):null;
  const wrench=s?reviewGlobalWrench(request.model,s):null;
+ const openingActions=s?openingFrameActions(run,s):[];
  const candidate={
   format:'tensorarchitect-bim-building-calculation-report',schemaVersion:1,
   projectSHA256:run.projectSHA256,sourceRevision:run.sourceRevision,inputSHA256:run.inputSHA256,
@@ -47,6 +67,7 @@ export async function runBimBuildingCalculationReport(raw){
   gaps:run.gaps,frameIssues:run.frameIssues,boundaryReview:run.result?.boundaryReview??null,
   independentVerticalBalance:audit,independentGlobalWrench:wrench,solverExecution:s?.execution??null,
   analysisRequest:request,analysisResult:s,
+  ...(openingActions.length?{openingFrameActions:openingActions}:{}),
   limitations:s?[...s.limitations,...run.result.limitations]:['No successful coupled solution; numerical result schedules are unavailable.'],
   wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false
  };
@@ -58,6 +79,7 @@ export async function runBimBuildingCalculationReport(raw){
  if(s){
   files['frame-nodes.csv']=csv([['projectSHA256','sourceRevision','modelSHA256','caseId','nodeId','xM','yM','zM','uxM','uyM','uzM','rxRad','ryRad','rzRad','RxN','RyN','RzN','MxNm','MyNm','MzNm'],...s.frameNodes.map(n=>[...prefix,n.id,...n.position,...n.displacement,...n.reaction])]);
   files['frame-members.csv']=csv([['projectSHA256','sourceRevision','modelSHA256','caseId','memberId','objectId','from','to','localFx1N','localFy1N','localFz1N','localMx1Nm','localMy1Nm','localMz1Nm','localFx2N','localFy2N','localFz2N','localMx2Nm','localMy2Nm','localMz2Nm'],...s.frameMembers.map(n=>[...prefix,n.id,n.objectId,n.from,n.to,...n.localEndForces])]);
+  if(openingActions.length)files['opening-frame-actions.csv']=csv([['projectSHA256','sourceRevision','modelSHA256','caseId','openingObjectId','hostWallObjectId','wallId','wallObjectSHA256','memberId','objectId','incidentFrameNodeIds','localAxesJSON','localFx1N','localFy1N','localFz1N','localMx1Nm','localMy1Nm','localMz1Nm','localFx2N','localFy2N','localFz2N','localMx2Nm','localMy2Nm','localMz2Nm'],...report.openingFrameActions.flatMap(o=>o.members.map(m=>[...prefix,o.openingObjectId,o.hostWallObjectId,o.wallId,o.wallObjectSHA256,m.id,m.objectId,m.incidentFrameNodeIds.join(';'),JSON.stringify(m.localAxes),...m.localEndForces]))]);
   files['vertical-balance.csv']=csv([['projectSHA256','sourceRevision','modelSHA256','caseId','appliedVerticalN','supportVerticalN','errorN','relativeError'],[...prefix,audit.appliedVerticalN,audit.supportVerticalN,audit.errorN,audit.relativeError]]);
  }
  return {report,reportSHA256:await hashJSON(report),files};
