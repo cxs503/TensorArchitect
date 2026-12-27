@@ -130,10 +130,21 @@ function finishCostChanges(previous,current){
   const next=new Map(current.tasks.filter(t=>t.finishCost).map(t=>[t.id,t.finishCost]));
   return [...new Set([...old.keys(),...next.keys()])].sort().map(taskId=>{
     const before=old.get(taskId)??null,after=next.get(taskId)??null;
-    const comparable=!!(before&&after&&previous.modelIncluded&&current.modelIncluded&&previous.modelDocumentId&&
-      previous.modelDocumentId===current.modelDocumentId&&before.modelId===after.modelId&&
-      before.modelRevision<=after.modelRevision&&before.currency===after.currency&&before.conditionsSHA256===after.conditionsSHA256);
-    return {taskId,before,after,comparable,knownSubtotalDelta:comparable?after.knownSubtotal-before.knownSubtotal:null,
+    const reasons=[];
+    if(!before||!after) reasons.push('missing-native-receipt');
+    if(!previous.modelIncluded||!current.modelIncluded||!previous.modelDocumentId||!current.modelDocumentId)
+      reasons.push('missing-model');
+    else if(previous.modelDocumentId!==current.modelDocumentId) reasons.push('different-model-document');
+    if(before&&after){
+      if(before.modelId!==after.modelId) reasons.push('different-model-identity');
+      if(before.modelRevision>after.modelRevision) reasons.push('reversed-model-revision');
+      else if(before.modelRevision===after.modelRevision&&before.modelSHA256!==after.modelSHA256)
+        reasons.push('conflicting-model-revision');
+      if(before.currency!==after.currency) reasons.push('different-currency');
+      if(before.conditionsSHA256!==after.conditionsSHA256) reasons.push('different-conditions');
+    }
+    const comparable=reasons.length===0;
+    return {taskId,before,after,comparable,reasons,knownSubtotalDelta:comparable?after.knownSubtotal-before.knownSubtotal:null,
       coordinatedTotalDelta:comparable&&before.coordinatedTotal!==null&&after.coordinatedTotal!==null?after.coordinatedTotal-before.coordinatedTotal:null,
       wholeProjectBudgetDelta:null,engineeringApproved:false};
   });

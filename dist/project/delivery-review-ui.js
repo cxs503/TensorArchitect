@@ -102,8 +102,11 @@ function render(doc, report, locate) {
     if(difference.finishCostChanges?.length){
       const money=(value,currency)=>value===null?'未确认':String(value.toLocaleString('zh-CN',{maximumFractionDigits:6}))+' '+currency;
       const summary=s=>s?money(s.knownSubtotal,s.currency)+'（协调选定范围总额 '+money(s.coordinatedTotal,s.currency)+'）':'无原生计价凭据';
+      const reasons={'missing-native-receipt':'缺原生复算凭据','missing-model':'缺来源模型',
+        'different-model-document':'模型文档不同','different-model-identity':'模型身份不同','reversed-model-revision':'模型版本倒序',
+        'conflicting-model-revision':'同一模型修订号对应不同内容','different-currency':'币种不同','different-conditions':'计量、价格或协调条件不同'};
       const items=difference.finishCostChanges.map(row=>row.taskId+' · 原 '+summary(row.before)+'；现 '+summary(row.after)+
-        (row.comparable?'；已计价小计差 '+money(row.knownSubtotalDelta,row.after.currency)+'；协调选定范围差 '+money(row.coordinatedTotalDelta,row.after.currency):'；条件、币种、模型或凭据不同，不计算差额'));
+        (row.comparable?'；已计价小计差 '+money(row.knownSubtotalDelta,row.after.currency)+'；协调选定范围差 '+money(row.coordinatedTotalDelta,row.after.currency):'；'+row.reasons.map(code=>reasons[code]??code).join('、')+'，不计算差额'));
       const costs=group('原生复算装修计价差异',items);costs.open=true;
       changes.append(costs,el('p','仅比较冻结任务的同币种、同声明计量与价格条件。未知价格或未完成协调的总额保留未确认；小计差不是全工程预算差，不作专业签审。','review-warning'));
     }

@@ -246,7 +246,7 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       assert.equal(cost.taskId,'maint');assert.equal(cost.comparable,true);assert.equal(cost.after.currency,'CNY');
       assert.ok(Math.abs(cost.knownSubtotalDelta+7.6)<1e-8);
       assert.equal(cost.coordinatedTotalDelta,null);assert.equal(cost.wholeProjectBudgetDelta,null);
-      assert.equal(cost.engineeringApproved,false);assert.ok(Object.isFrozen(cost.after));
+      assert.equal(cost.engineeringApproved,false);assert.ok(Object.isFrozen(cost.after));assert.deepEqual(cost.reasons,[]);
       assert.throws(()=>compareDeliveryReviews(currentReview,priorReview),/顺序/);
       const partialWorkspace=normalizeDesignProduction(JSON.parse(decode.decode(after.files.get('design-production.json'))));
       partialWorkspace.tasks.find(t=>t.id==='maint').input.finishOptions.pairs[0].rooms[0].floor.rate=null;
@@ -256,8 +256,38 @@ test('native opening revision reissue preserves independent tasks and rejects wr
       const partial=await createProductionDelivery(partialWorkspace,{createdAt:'2026-12-27T00:01:00Z',projectBaseline:baseline});
       const partialReview=await reviewProductionDelivery(partial.bytes),changedCost=compareDeliveryReviews(currentReview,partialReview).finishCostChanges[0];
       assert.equal(changedCost.comparable,false);assert.equal(changedCost.knownSubtotalDelta,null);
+      assert.deepEqual(changedCost.reasons,['different-conditions']);
       assert.equal(changedCost.coordinatedTotalDelta,null);assert.equal(changedCost.after.coordinatedTotal,null);
       assert.ok(changedCost.after.knownSubtotal<changedCost.before.knownSubtotal);
+      // Issue two actual, internally valid packages with ambiguous model ancestry.
+      const {normalizeBuildingProject}=await import('../dist/core/building-project.js');
+      const originalWorkspace=()=>normalizeDesignProduction(JSON.parse(decode.decode(after.files.get('design-production.json'))));
+      const originalBaseline=()=>JSON.parse(decode.decode(after.files.get('project-baseline.json')));
+      const issueVariant=async(workspace,base,tag)=>{
+        base.production.revision++;base.production.workspaceSHA256=await hashJSON(normalizeDesignProduction(workspace));
+        base.production.sha256=await hashJSON({test:tag,workspace});
+        const issued=await createProductionDelivery(workspace,{createdAt:'2026-12-27T00:02:00Z',projectBaseline:base});
+        return reviewProductionDelivery(issued.bytes);
+      };
+      const otherDocument=originalBaseline();otherDocument.model.documentId+='-other';
+      const otherReview=await issueVariant(originalWorkspace(),otherDocument,'different-document');
+      const differentDocument=compareDeliveryReviews(currentReview,otherReview).finishCostChanges[0];
+      assert.deepEqual(differentDocument.reasons,['different-model-document']);assert.equal(differentDocument.knownSubtotalDelta,null);
+      const conflicting=originalWorkspace(),conflictBase=originalBaseline();
+      conflicting.project.revision=priorReview.tasks.find(t=>t.id==='maint').finishCost.modelRevision;
+      conflicting.project=normalizeBuildingProject(conflicting.project);
+      const conflictDigest=await hashJSON(conflicting.project),conflictTask=conflicting.tasks.find(t=>t.id==='maint');
+      conflictTask.projectKey=buildingProjectKey(conflicting.project);
+      const pins=conflictTask.input.finishOptions;pins.expectedProjectSHA256=conflictDigest;pins.expectedRevision=conflicting.project.revision;
+      for(const pair of pins.pairs)for(const room of pair.rooms){room.expectedProjectSHA256=conflictDigest;room.expectedRevision=conflicting.project.revision;}
+      conflictBase.model.modelRevision=conflicting.project.revision;conflictBase.model.sha256=sha(JSON.stringify(conflicting.project));
+      conflictBase.model.projectKey=buildingProjectKey(conflicting.project);
+      const conflictReview=await issueVariant(conflicting,conflictBase,'conflicting-model-revision');
+      const conflictCost=compareDeliveryReviews(priorReview,conflictReview).finishCostChanges[0];
+      assert.deepEqual(conflictCost.reasons,['conflicting-model-revision']);assert.equal(conflictCost.knownSubtotalDelta,null);
+      assert.equal(conflictCost.coordinatedTotalDelta,null);
+      const reversedModel=compareDeliveryReviews(currentReview,conflictReview).finishCostChanges[0];
+      assert.deepEqual(reversedModel.reasons,['reversed-model-revision']);assert.equal(reversedModel.knownSubtotalDelta,null);
 
       const row=(p,id)=>p.quantities.rows.find(x=>x.id===id);
       assert.ok(Math.abs(row(after,'DOOR').area-row(before,'DOOR').area-.42)<1e-8);
