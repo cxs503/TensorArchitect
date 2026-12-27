@@ -2616,6 +2616,8 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  const occupiedCageRequest=await input(occupied),occupiedCage=await buildBimRcCageReference(occupiedCageRequest),occupiedNativeRequest=nativeInput(occupiedCageRequest,occupiedCage);occupiedNativeRequest.materials[0].idPrefix='SYN-RETRY-BAR';
  const occupiedNative=await buildBimCageNativeStraight(occupiedNativeRequest),occupiedRow=occupiedNative.report.coverage.find(v=>v.memberId===row.memberId);
  assert.equal(occupiedRow.status,'blocked-existing-hosted-rebar');assert.deepEqual(occupiedRow.existingBarIds,[existing.id]);assert.equal(occupiedRow.nominalStraightMassKg,null);assert.ok(!occupiedNative.files['candidate-model.ifc']);
+ const comparison=occupiedRow.existingReconciliation;assert.equal(comparison.matches.length,1);assert.deepEqual(comparison.matches[0].existingBarIds,[existing.id]);assert.equal(comparison.unmatchedCandidateBarIds.length,bars.length-1);assert.deepEqual(comparison.unmatchedExistingBarIds,[]);assert.equal(comparison.quantityRelease,false);
+ console.log('BIM existing straight reconciliation',JSON.stringify(comparison));
  assert.equal((await verifyBimCageNativeStraight(occupiedNativeRequest,occupiedNative,occupiedNative.manifestSHA256)).exportedStraightCount,0);
  console.log('BIM existing hosted reinforcement refusal',JSON.stringify({status:occupiedRow.status,existingBarIds:occupiedRow.existingBarIds}));
  console.log('BIM native straight reopen',JSON.stringify({nativeReceipt,rejected:3}));
@@ -2728,6 +2730,17 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const occupiedNative=await buildBimCageNativeStraight(occupiedRequest),occupiedRow=occupiedNative.report.coverage.find(v=>v.memberId==='C0-0-1');
  assert.equal(occupiedRow.status,'blocked-existing-hosted-rebar');assert.deepEqual(occupiedRow.existingBarIds,[existing.id]);assert.equal(occupiedRow.nominalStraightMassKg,null);
  assert.equal(occupiedNative.report.bars.length,section.patches.length);assert.ok(occupiedNative.report.bars.every(b=>b.memberId==='BX1-0-2'));
+ const comparison=occupiedRow.existingReconciliation;assert.equal(comparison.matches.length,1);assert.equal(comparison.unmatchedCandidateBarIds.length,section.patches.length-1);
+ const variant=structuredClone(occupied);variant.revision++;
+ const prior=variant.bim.elements.find(e=>e.id===existing.id);[prior.geometry.start,prior.geometry.end]=[prior.geometry.end,prior.geometry.start];
+ variant.bim.elements.push({...structuredClone(prior),id:'SYN-EXISTING-DUPLICATE'});
+ const wrong=structuredClone(prior);wrong.id='SYN-EXISTING-WRONG-DIAMETER';wrong.geometry.diameter+=.001;variant.bim.elements.push(wrong);
+ const variantInput=await make(variant),variantCage=await buildBimRcCageReference(variantInput.request),variantRequest={...occupiedRequest,cageRequest:variantInput.request,cageReference:variantCage,expectedCageManifestSHA256:variantCage.manifestSHA256};
+ const variantNative=await buildBimCageNativeStraight(variantRequest),variantRow=variantNative.report.coverage.find(v=>v.memberId==='C0-0-1'),diff=variantRow.existingReconciliation;
+ assert.equal(variantRow.status,'blocked-existing-hosted-rebar');assert.equal(diff.matches.length,0);assert.equal(diff.ambiguous.length,1);assert.deepEqual(diff.ambiguous[0].existingBarIds,[existing.id,'SYN-EXISTING-DUPLICATE'].sort());assert.deepEqual(diff.unmatchedExistingBarIds,[wrong.id]);assert.equal(diff.unmatchedCandidateBarIds.length,section.patches.length-1);assert.deepEqual(variantNative.report.bars,occupiedNative.report.bars.map(b=>({...b,bindingSHA256:variantNative.report.bars.find(x=>x.id===b.id).bindingSHA256})));assert.equal(diff.quantityRelease,false);
+ await assert.rejects(()=>verifyBimCageNativeStraight(variantRequest,occupiedNative,occupiedNative.manifestSHA256),/Stale or changed native straight replay/);
+ assert.equal((await verifyBimCageNativeStraight(variantRequest,variantNative,variantNative.manifestSHA256)).exportedStraightCount,section.patches.length);
+ console.log('BIM ambiguous existing straight reconciliation',JSON.stringify(diff));
  const occupiedModel=JSON.parse(occupiedNative.files['candidate-model.json']);assert.deepEqual(occupiedModel.bim.elements.find(e=>e.id===existing.id),normalizeBuildingProject(occupied).bim.elements.find(e=>e.id===existing.id));assert.deepEqual(importBIMIFC(occupiedNative.files['candidate-model.ifc']).project,occupiedModel);
  console.log('BIM existing hosted reinforcement isolation',JSON.stringify({blocked:occupiedRow.memberId,existingBarIds:occupiedRow.existingBarIds,independentBars:occupiedNative.report.bars.length}));
  const beforeReceipt=await verifyBimCageNativeStraight(beforeNativeRequest,beforeNative,beforeNative.manifestSHA256);
