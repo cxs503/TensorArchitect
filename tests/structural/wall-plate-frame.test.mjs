@@ -2536,7 +2536,7 @@ test('BIM hoop reference replays explicit subsets, independent nominal mass and 
 test('BIM cage reference binds candidate geometry, schedules and drawings to fresh hoop actions',async()=>{
  const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
- const {buildBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
+ const {buildBimRcCageReference,verifyBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
  const q=await boundWallsFixture();
  async function input(projectFixture=q){
   const {request}=await bimRcReferenceInput(projectFixture);for(const b of request.members[0].section.patches){b.xMm=Math.sign(b.xMm)*145;b.yMm=Math.sign(b.yMm)*70;}
@@ -2556,6 +2556,15 @@ test('BIM cage reference binds candidate geometry, schedules and drawings to fre
  q.project.revision++;q.project.bim.authoring.openings[0].width=.5;
  const revised=await input(),after=await buildBimRcCageReference(revised);assert.notEqual(after.manifestSHA256,o.manifestSHA256);assert.notEqual(after.report.hoopSHA256,o.report.hoopSHA256);assert.ok(after.report.coverage.some(v=>v.status==='nominal-cage-reference'));
  await assert.rejects(()=>buildBimRcCageReference({...revised,hoopReference:p.hoopReference,expectedHoopSHA256:p.expectedHoopSHA256}),/Stale or changed/);
+ const cageSaved=JSON.parse(JSON.stringify(after));
+ const receipt=await verifyBimRcCageReference(revised,cageSaved,after.manifestSHA256);
+ assert.equal(receipt.sourceRevision,after.report.sourceRevision);assert.equal(receipt.fileCount,Object.keys(after.files).length);assert.equal(receipt.quantityRelease,false);
+ await assert.rejects(()=>verifyBimRcCageReference(revised,o,o.manifestSHA256),/Stale/);
+ const altered=structuredClone(cageSaved),dxf=Object.keys(altered.files).find(n=>n.endsWith('/section.dxf'));altered.files[dxf]+='changed';await assert.rejects(()=>verifyBimRcCageReference(revised,altered,after.manifestSHA256),/file mismatch/);
+ const omitted=structuredClone(cageSaved);delete omitted.files['coverage.csv'];await assert.rejects(()=>verifyBimRcCageReference(revised,omitted,after.manifestSHA256),/file mismatch/);
+ const forged=structuredClone(cageSaved);forged.report.quantityRelease=true;forged.manifest.quantityRelease=true;forged.manifest.reportSHA256=await hashJSON(forged.report);forged.manifestSHA256=await hashJSON(forged.manifest);await assert.rejects(()=>verifyBimRcCageReference(revised,forged,forged.manifestSHA256),/Stale/);
+ assert.deepEqual(cageSaved,after);console.log('BIM cage saved reference receipt',JSON.stringify({receipt,rejected:4,coverage:after.report.coverage.length}));
+
  if(process.env.TA_BIM_CAGE_CAPTURE){
   const {mkdirSync,writeFileSync}=await import('node:fs'),{join,dirname}=await import('node:path'),root=process.env.TA_BIM_CAGE_CAPTURE;
   mkdirSync(root,{recursive:true});
@@ -2601,7 +2610,7 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const {runPreparedBimBuildingCombinations}=await import('../../dist/core/structural/bim-building-load-combinations.js');
  const {buildBimCombinationRcReference}=await import('../../dist/core/structural-detailing/rc-bim-combination-reference.js');
  const {buildBimRcHoopReference}=await import('../../dist/core/structural-detailing/rc-bim-hoop-reference.js');
- const {buildBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
+ const {buildBimRcCageReference,verifyBimRcCageReference}=await import('../../dist/core/structural-detailing/rc-bim-cage-reference.js');
  const project=createBimDemoProject({id:'SYN-TWO-BAY-WORKSHOP'}),template=project.bim.elements.find(o=>o.category==='column');
  project.bim.elements=[];project.bim.assignments=[];project.walls=[];project.openings=[];project.spaces=[];project.levels[1].elevation=3.2;project.levels.forEach(l=>{l.height=3.2;l.slabThickness=.25;});
  const members=[],nodes=[],plates=[],walls=[],nid=(x,y,z)=>`N${x}-${y}-${z}`;
@@ -2661,6 +2670,11 @@ test('BIM cage reference checks physical axes on a different two-bay frame/wall/
  const revised=structuredClone(project);revised.revision++;revised.bim.elements.find(e=>e.id==='O-C0-0-1').geometry.width+=.02;revised.bim.elements.find(e=>e.id==='O-C0-0-1').geometry.y-=.01;
  const next=await make(revised),after=await buildBimRcCageReference(next.request);assert.equal(after.report.coverage.find(v=>v.memberId==='C0-0-1').status,'blocked-bim-host-section');assert.equal(after.report.coverage.find(v=>v.memberId==='BX1-0-2').status,'nominal-cage-reference');assert.notEqual(after.manifestSHA256,pkg.manifestSHA256);
  assert.equal(after.report.coverage.find(v=>v.memberId==='C0-0-1').nominalCageMassKg,null);assert.ok(after.files['coverage.csv'].includes('RC section dimensions differ from the physical BIM rectangle'));await assert.rejects(()=>buildBimRcCageReference({...next.request,hoopReference:request.hoopReference,expectedHoopSHA256:request.expectedHoopSHA256}),/Stale or changed/);assert.equal(after.report.coverage.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg,selected.find(v=>v.memberId==='BX1-0-2').nominalCageMassKg);
+ const receipt=await verifyBimRcCageReference(next.request,JSON.parse(JSON.stringify(after)),after.manifestSHA256);
+ assert.equal(receipt.status,'partial-candidate-reference');assert.equal(receipt.fileCount,Object.keys(after.files).length);assert.equal(receipt.quantityRelease,false);
+ await assert.rejects(()=>verifyBimRcCageReference(next.request,pkg,pkg.manifestSHA256),/Stale/);
+ const mixed=structuredClone(after),path=after.report.coverage.find(v=>v.memberId==='BX1-0-2').files.find(n=>n.endsWith('/binding.json'));mixed.files[path]=pkg.files[path];await assert.rejects(()=>verifyBimRcCageReference(next.request,mixed,after.manifestSHA256),/file mismatch/);
+ console.log('BIM cage partial saved reference receipt',JSON.stringify({receipt,rejected:2,coverage:after.report.coverage.length}));
  console.log('BIM cage second building evidence',JSON.stringify({frameMembers:pkg.report.coverage.length,selected: selected.map(v=>({id:v.memberId,host:v.hostSection,nominalKg:v.nominalCageMassKg})),reaction:combination.report.independentWrenchAudits[0].reactionForceN[2],changed:after.report.coverage.filter(v=>['C0-0-1','BX1-0-2'].includes(v.memberId)).map(v=>({id:v.memberId,status:v.status,nominalKg:v.nominalCageMassKg})),revision:after.report.sourceRevision}));
 });
 
