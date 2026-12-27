@@ -28,6 +28,9 @@ export async function buildBimCageNativeStraight(raw){
   if(!m){row.status='missing-native-material-mapping';continue;}
   const host=source.bim.elements.find(e=>e.id===v.objectId),level=source.levels.find(l=>l.id===host?.levelId),building=source.buildings.find(b=>b.id===level?.buildingId),mat=source.bim.materials.find(a=>a.id===m.materialId),hg=host?.geometry;
   if(!host||!level||!building||host.levelId!==v.levelId||!['beam','column'].includes(host.category)||host.phase==='demolished'||host.locked||level.locked||building.locked){row.status='blocked-native-host';continue;}
+  // A distinct ID prefix does not authorize a second set of reinforcement on a live host.
+  const existingBarIds=source.bim.elements.filter(e=>e.category==='rebar'&&e.phase!=='demolished'&&e.properties.some(p=>p.set==='TA_Reinforcement'&&p.name==='HostId'&&p.value===host.id)).map(e=>e.id).sort();
+  if(existingBarIds.length){row.status='blocked-existing-hosted-rebar';row.existingBarIds=existingBarIds;continue;}
   let start,end,width,height,x,y;
   if(hg.kind==='segment'&&hg.section==='rectangle'&&hg.wallThickness===0&&!hg.transverseBores?.length){
    start=hg.start;end=hg.end;width=hg.width;height=hg.height;
