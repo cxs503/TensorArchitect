@@ -264,6 +264,19 @@ export async function rebindCurrentProductionModel(controller,{loadProjectModel,
  return {discarded:false,record:clone(record)};
 }
 /** The caller supplies actual current-library reads. No result is returned until the second read still matches. */
+/** Read explicit room conditions for this exact executed workspace. Never rebind old pins or infer values. */
+export async function readRoomCoordinationExportRequest(file,state){
+ if(!file)return undefined;
+ if(file.size>engine.PRODUCTION_MAX_BYTES)throw new Error('房间复核条件 JSON 超过 16 MiB。');
+ if(!state.canExport||!state.workspace.project||!state.report)throw new Error('请先运行本项目当前 BIM 与门窗表任务。');
+ const request=checkJSON(JSON.parse(await file.text()));
+ const workspace=engine.normalizeDesignProduction(state.workspace),digest=await hashJSON(workspace);
+ if(request?.expectedWorkspaceSHA256!==digest||state.report.workspaceSHA256!==digest||
+   request?.mechanical?.expectedProjectSHA256!==await hashJSON(workspace.project))throw new Error('房间复核条件与当前工作区或模型版本不一致；请核对原条件，不自动重绑。');
+ const task=state.report.tasks.find(t=>t.id===request.scheduleTaskId);
+ if(task?.toolId!=='architecture.schedules'||task.status!=='calculated')throw new Error('房间复核须引用本版已计算的门窗表任务。');
+ return request;
+}
 export async function exportCurrentProjectProduction(controller,{saveCurrent,readCurrent,options={}}){
  const start=controller.state();if(!start.canExport)throw new Error('请先运行当前输入，再生成项目成果');
  const unchanged=()=>{if(controller.state().generation!==start.generation)throw new Error('准备或核验交付期间输入已变化，旧包未下载；请重新运行当前输入');};
@@ -300,6 +313,9 @@ function launch(){
  $('production-rebind').before(impactButton);$('production-rebind').parentElement.after(impactPanel,impactDetails);
  let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
+ const roomRequestFile=$('production-room-request');let roomRequestEpoch=0;
+ roomRequestFile.addEventListener('change',()=>{roomRequestEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();});
+ document.addEventListener('tensorarchitect:project-context',()=>{roomRequestEpoch++;roomRequestFile.value='';});
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -666,9 +682,13 @@ function launch(){
    if(after.projectId!==projectId||after.buildingDocumentId!==selection.buildingDocumentId)throw new Error('读取期间项目或模型选择已变化，旧成果未下载');
    return {platformProject,selectedBuildingId:selection.buildingDocumentId,buildingRecord,productionRecord,intake};
   };
-  const attachment=wholeBuilding.capture();
-  const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options:attachment.options}):await controller.delivery();
-  attachment.check(d.projectBaseline);
+  const attachment=wholeBuilding.capture(),roomTurn=roomRequestEpoch,roomFile=roomRequestFile.files[0],roomState=controller.state();
+  const checkRoom=()=>{if(roomTurn!==roomRequestEpoch||roomFile!==roomRequestFile.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('房间条件、工程或任务已变化，旧成果未下载。');};
+  if(roomFile&&!projectId)throw new Error('房间复核附件须在已选择的项目中导出。');
+  const roomRequest=await readRoomCoordinationExportRequest(roomFile,roomState);checkRoom();
+  const options=roomRequest===undefined?attachment.options:{...attachment.options,roomCoordination:roomRequest};
+  const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options}):await controller.delivery();
+  checkRoom();attachment.check(d.projectBaseline);
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];
