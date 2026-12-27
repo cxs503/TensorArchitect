@@ -31,8 +31,8 @@ export async function runPreparedBimBuilding(raw){
    const p=await prepare({...parameters,objectId:item.objectId,...bound});
    models.push({id:item.id,objectId:item.objectId,model:p.model,connections:structuredClone(connections),...(category==='slab'?{elevationM:p.elevationM,elevationSource:source}:{})});
    sources.push(category==='slab'?{plateId:item.id,source}:{wallId:item.id,source});
-   prepared.push({category,objectId:item.objectId,analysisId:item.id,modelSHA256:p.modelSHA256,areaM2:p.areaM2,volumeM3:p.volumeM3});
-  }catch(e){note(category,item.objectId,e);}
+   prepared.push({category,objectId:item.objectId,analysisId:item.id,modelSHA256:p.modelSHA256,areaM2:p.areaM2,volumeM3:p.volumeM3,...(category==='wall'&&p.openingObjectIds.length?{openingObjectIds:p.openingObjectIds}:{})});
+  }catch(e){note(category,item.objectId,e);for(const gap of e.wallOpeningGaps??[])note('wall-opening',gap.objectId,gap.message);}
  }
  for(const v of feet){try{
   plain(v,['id','objectId','nodeId','subgradeModulusNPerM3','source','referencePlane','geometrySource'],'footing assignment');

@@ -345,3 +345,36 @@ for(const [floors,span] of [[2,3],[3,5]])test('prepared building node-condition 
  assert.ok(topologyGaps.every(g=>g.message.includes('N1-0')));assert.ok(preparedBimBuildingGapCSV(conflict).includes('B1-3'));assert.deepEqual(input,original);
  console.log('node-condition gap locator',JSON.stringify({floors,span,mapped:baseline.prepared.length,reaction,revisedReaction,gaps}));
 });
+
+for(const [floors,span] of [[2,3],[3,6]])test('prepared building hosted window revision '+floors+' storeys',async()=>{
+ const {normalizeBuildingProject}=await import('../../dist/core/building-project.js');
+ const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const src='Public synthetic explicit conditions';
+ const p=createBimProject({id:'PUBLIC-OPENING-GRID',floorCount:floors});p.walls=[];p.spaces=[];p.openings=[];p.bim.elements=[];p.bim.assignments=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);Object.assign(p.buildings[0],{x:0,y:0});p.levels.forEach((l,i)=>Object.assign(l,{elevation:3*i,height:3.1,slabThickness:.1}));
+ const memberAssignments=[],nodeConditions=[],nodalLoads=[],pts=[[0,0],[span,0],[span,span],[0,span]];
+ function member(id,cat,level,a,b,from,to,localY){p.bim.elements.push({id,name:id,category:cat,levelId:level.id,geometry:{kind:'segment',start:a,end:b,section:'rectangle',width:.4,height:.25,wallThickness:0}});memberAssignments.push({id,objectId:id,from,to,orientation:'forward',connectionSource:src,materialId:'M',sectionId:'S',localY});}
+ for(let i=0;i<=floors;i++)for(let j=0;j<4;j++){const id='N'+i+'-'+j;nodeConditions.push({id,restraints:Array(6).fill(i===0),supportSource:src});if(i===floors)nodalLoads.push({nodeId:id,forces:[1000,0,-1000],moments:[0,0,0]});if(!i)continue;const level=p.levels[i-1],a=[...pts[j],0],b=[...pts[j],3];member('C'+i+'-'+j,'column',level,a,b,'N'+(i-1)+'-'+j,id,[1,0,0]);member('B'+i+'-'+j,'beam',level,b,[...pts[(j+1)%4],3],id,'N'+i+'-'+((j+1)%4),[0,0,1]);}
+ const plates=[];for(let i=1;i<=floors;i++){const id='SLAB'+i;p.bim.elements.push({id,name:id,category:'slab',levelId:p.levels[i-1].id,geometry:{kind:'extrusion',profile:pts,holes:[],z:2.95,height:.1}});const ids=['N0:0','N1:0','N1:1','N0:1'];plates.push({id,objectId:id,source:src,connections:ids.map((surfaceNodeId,j)=>({surfaceNodeId,frameNodeId:'N'+i+'-'+j,source:src})),parameters:{gridX:[0,1],gridY:[0,1],EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,sources:{geometry:src,material:src,foundation:src,shearCorrection:src},nodeConditions:ids.map(id=>({id,fixed:[false,false,false],supportSource:src})),cellLoads:[{id:'E0:0',pressurePa:1000,source:src}]}});}
+ const level=p.levels[0];p.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'A',name:'A',buildingId:p.buildings[0].id,x:0,y:0},{id:'B',name:'B',buildingId:p.buildings[0].id,x:span,y:0}],walls:[{id:'WALL',name:'Wall',levelId:level.id,startNodeId:'A',endNodeId:'B',thickness:.1,heightMode:'fixed',height:3,kind:'internal'}],openings:[{id:'WIN',name:'Window',wallId:'WALL',kind:'window',anchor:'start',offset:span/6,width:span/6,height:1,sill:1}],rooms:[],slabs:[],constraints:[]};
+ const corners=['W0:0','W6:0','W0:3','W6:3'],nodes=[];for(let j=0;j<=3;j++)for(let i=0;i<=6;i++){const fixed=j===0&&(i===0||i===6);nodes.push({id:'W'+i+':'+j,fixed:[fixed,fixed],force:[0,0],supportSource:src,loadSource:src});}
+ const walls=[{id:'W',objectId:'WALL',source:src,connections:corners.map((surfaceNodeId,j)=>({surfaceNodeId,frameNodeId:'N'+(j<2?0:1)+'-'+(j%2),source:src})),parameters:{subdivisionsU:6,subdivisionsV:3,EPa:30e9,nu:.2,sources:{geometry:src,material:src,mesh:src},nodes,openingSources:[{objectId:'WIN',source:src}]}}];
+ const project=normalizeBuildingProject(p),input={project,expectedProjectSHA256:await hashJSON(project),partialScopeSource:src,frame:{modelId:'F',basis:{source:src},memberAssignments,nodeConditions,materials:[{id:'M',E:30e9,G:12.5e9,density:2500,source:src}],sections:[{id:'S',A:.1,Iy:.002,Iz:.002,J:.004,source:src}],loadCases:[{id:'G',source:src,nodalLoads}]},plates,walls,footings:[]};
+ const original=structuredClone(input),before=await runPreparedBimBuilding(input);
+ assert.equal(before.status,'candidate-solved',JSON.stringify(before.gaps));
+ const row=r=>r.prepared.find(v=>v.objectId==='WALL');
+ assert.deepEqual(row(before).openingObjectIds,['WIN']);
+ const edited=structuredClone(input);edited.project.revision++;edited.project.bim.authoring.openings[0].width=span/3;
+ await assert.rejects(()=>runPreparedBimBuilding(edited),/Stale/);edited.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(edited.project));
+ const after=await runPreparedBimBuilding(edited);assert.equal(after.status,'candidate-solved',JSON.stringify(after.gaps));assert.deepEqual(row(after).openingObjectIds,['WIN']);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),a+' != '+b);
+ near(row(before).areaM2,3*span-span/6);near(row(after).areaM2,3*span-span/3);near(row(before).volumeM3-row(after).volumeM3,span/60);
+ assert.notEqual(row(before).modelSHA256,row(after).modelSHA256);assert.deepEqual(before.prepared.filter(x=>x.category==='slab'),after.prepared.filter(x=>x.category==='slab'));
+ const solved=r=>r.result.result;const ux=r=>solved(r).frameNodes.find(x=>x.id==='N'+floors+'-0').displacement[0];
+ for(const r of [before,after]){near(solved(r).frameNodes.reduce((s,n)=>s+n.reaction[0],0),-4000);near(solved(r).frameNodes.reduce((s,n)=>s+n.reaction[2],0),4000+floors*span*span*1000);assert.ok(solved(r).execution.forceResidual<1e-8);assert.ok(solved(r).execution.momentResidual<1e-8);assert.equal(r.engineeringApproved,false);}
+ assert.ok(ux(after)>ux(before));
+ const off=structuredClone(edited);off.project.revision++;off.project.bim.authoring.openings[0].width+=.1;off.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(off.project));
+ const missing=structuredClone(edited);missing.walls[0].parameters.openingSources=[];
+ const extra=structuredClone(edited);extra.walls[0].parameters.openingSources.push({objectId:'UNKNOWN',source:src});
+ for(const [v,key] of [[off,'WIN'],[missing,'WIN'],[extra,'UNKNOWN']]){const blocked=await runPreparedBimBuilding(v);assert.equal(blocked.status,'blocked');assert.equal(blocked.result,null);assert.equal(blocked.staticRequest,null);assert.ok(blocked.gaps.some(g=>g.category==='wall-opening'&&g.objectId===key&&g.message.includes('WALL')),JSON.stringify(blocked.gaps));assert.ok(preparedBimBuildingGapCSV(blocked).includes(key));}
+ assert.deepEqual(input,original);console.log(JSON.stringify({floors,span,beforeArea:row(before).areaM2,afterArea:row(after).areaM2,beforeUx:ux(before),afterUx:ux(after),beforeResidual:solved(before).execution.forceResidual,afterResidual:solved(after).execution.forceResidual}));
+});
