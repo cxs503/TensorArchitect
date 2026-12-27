@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-27",
+  "base": "4fbe7e39175a29d51fda532e1944204969f3723e",
+  "previousHead": "cae2d1fb603223dd7ec48849181407352b47c483",
+  "artifact": {
+    "run": 52084808269,
+    "id": 17967567075,
+    "sha256": "a1c25353edb1b234621ba62f46a2b132088826d50bc67bb988412250b19286fd",
+    "outerCRC": "pass",
+    "sourceBlobs": [
+      "48090d9505fdc9ece80b9ba7a3a52a4942da95e2",
+      "6c2e35eeeeaa5b33fc7d33a4018a931316179615"
+    ]
+  },
+  "runtime": "Node 22.16.0",
+  "before": {
+    "command": "node --test --test-name-pattern='object-bound shared electricity 2 floors' tests/energy/dynamic-partition-energy.test.mjs",
+    "exit": 1,
+    "fail": 1,
+    "diagnostic": "Missing expected rejection.",
+    "case": "existing beam ID substituted into shared device ledger"
+  },
+  "after": {
+    "command": "node --test --test-name-pattern='object-bound shared electricity|partition partial direct|44 independent' tests/energy/dynamic-partition-energy.test.mjs",
+    "exit": 0,
+    "pass": 5,
+    "fail": 0,
+    "seconds": 20.30329117,
+    "negativeCases": [
+      "structural beam substituted for shared device",
+      "equipment changed to demolished with all input project hashes recomputed",
+      "existing duplicate, dedicated, unknown, gap and mismatched totals"
+    ],
+    "results": [
+      {
+        "rooms": 22,
+        "hours": 4,
+        "completeDirectKWh": 157.80015078209755,
+        "changedDirectKWh": 159.30015078209757,
+        "missingSharedKnownKWh": 9
+      },
+      {
+        "rooms": 44,
+        "hours": 4,
+        "completeDirectKWh": 303.6003015641951,
+        "changedDirectKWh": 305.10030156419515,
+        "missingSharedKnownKWh": 9
+      }
+    ]
+  },
+  "planCheck": "exit 0",
+  "planRenderCheck": "exit 0",
+  "sourceBlobs": [
+    "9f58110c329e92dc841145477236346d941cce95",
+    "d5ad3e837b3fd9ff3b0faaeccd75e966bbd0ac4a"
+  ],
+  "limits": [
+    "Only active equipment category, not specific subtype or meter measurement; no shared plant, annual calculation, real project or approval.",
+    "Source and vendor archives from prior successful CI; two tested file blobs matched current exact PR head; not a full current checkout. Storage tests and PR scope check not run locally.",
+    "Opt-in receipt comparison may require regeneration of previous receipts due to more precise limitations text. Shared registration remains integration owner responsibility."
+  ]
+}
