@@ -47,7 +47,7 @@ export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
 }
 
 /** Bounded composition only: independently sourced partitions, one shared electricity/PV ledger. */
-export async function accountIndependentDynamicPartitions(raw){
+async function accountIndependentDynamicPartitionsCore(raw,excludeShared){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['basis','source','expectedProjectSHA256','partitions','accounting'],'independent dynamic partitions');
  if(x.basis!=='declared-independent-thermal-partitions-disjoint-devices-one-shared-ledger')throw new RangeError('explicit independent partition boundary required');text(x.source,'partition independence source');
  if(!Array.isArray(x.partitions)||!x.partitions.length||x.partitions.length>64)throw new RangeError('bounded partition count required');
@@ -55,6 +55,8 @@ export async function accountIndependentDynamicPartitions(raw){
  const start=Date.parse(a.period.start),n=(Date.parse(a.period.end)-start)/3600000,stamp=i=>new Date(start+i*3600000).toISOString();
  if(!Number.isInteger(n)||n<1||n>8784||a.period.start!==stamp(0))throw new RangeError('exact UTC hourly period required');
  const base=new Map();for(const s of a.steps){const i=(Date.parse(s.start)-start)/3600000;if(!Number.isInteger(i)||i<0||i>=n||s.start!==stamp(i)||s.end!==stamp(i+1)||s.electricLoadsKW.other!==0)throw new RangeError('exact hourly base; other electricity reserved');base.set(i,s);}
+ // A blocked shared ledger is not a zero-load ledger. Validate its declared template, then omit every shared interval.
+ if(excludeShared)base.clear();
  const ids=new Set(),devices=new Set(),parts=[];let expected=null,area=0;
  for(const p of x.partitions){
   const m=p.coilInput.moistureInput,j=m.jointInput,d=j.dynamicInput;
@@ -82,6 +84,12 @@ export async function accountIndependentDynamicPartitions(raw){
  }
  const directElectricity={scope:'declared-shared-uses-and-known-dedicated-devices',declaredHours:n,sharedSuppliedHours:base.size,missingSharedHours:n-base.size,deviceCompleteHours:hourly.filter(h=>h.deviceElectricKWh!==null).length,completeDirectHours:steps.length,knownSharedByUseKWh:Object.fromEntries(uses.map(k=>[k,checkedSum(hourly.map(h=>h.sharedElectricityKWh[k]))])),knownSharedKWh:checkedSum(hourly.map(h=>h.knownSharedElectricKWh)),knownDeviceKWh:checkedSum(hourly.map(h=>h.knownDeviceElectricKWh)),knownDirectKWh:checkedSum(hourly.map(h=>h.knownDirectElectricKWh)),completeDirectKWh:steps.length===n?checkedSum(hourly.map(h=>h.completeDirectElectricKWh)):null};
  const complete=steps.length===n;return {schema:'tensorarchitect.independent-dynamic-partition-energy/2',association:{projectSHA256:x.expectedProjectSHA256,inputSHA256:await hashJSON(x)},summary:{expectedRooms:expected,boundRooms:ids.size,selectedAreaM2:area,expectedHours:n,accountedHours:steps.length,completeRoomInventory:allRooms,completePeriod:complete,completeCalendarYear:complete&&ledger.coverage.periodStatus==='annual',completeTotals:complete?ledger.results.totals:null,knownTotals:ledger?.results.totals??null,thermalCouplingVerified:false,buildingEnergyVerified:false,engineeringApproved:false},partitions:parts,hourly,ledger,directElectricity,limitations:['Independent thermal partitions and disjoint electrical boundaries are declared by source, not inferred or independently verified; no inter-partition heat transfer or shared plant coupling. Shared fan/pump/lighting/equipment loads remain explicitly supplied, not independently verified. Known direct electricity includes independent known shared loads and dedicated components even when coupled accounting is unavailable; it is not complete demand unless every declared room and hour is accounted. No annualization, no capacity limit relaxation, no engineering approval.']};
+}
+export async function accountIndependentDynamicPartitions(raw){return accountIndependentDynamicPartitionsCore(raw,false);}
+/** Dedicated room results only; never issue a combined grid/carbon ledger when all shared duty is unknown. */
+export async function accountDedicatedDynamicPartitions(raw){
+ const r=await accountIndependentDynamicPartitionsCore(raw,true),d=r.directElectricity,s=r.summary;
+ return {schema:'tensorarchitect.dedicated-dynamic-partitions/1',association:{...r.association,scope:'dedicated-only-no-shared-ledger'},summary:{expectedRooms:s.expectedRooms,boundRooms:s.boundRooms,selectedAreaM2:s.selectedAreaM2,expectedHours:s.expectedHours,completeRoomInventory:s.completeRoomInventory,deviceCompleteHours:d.deviceCompleteHours,knownDeviceKWh:d.knownDeviceKWh,engineeringApproved:false},partitions:r.partitions.map(p=>({association:p.association,roomIds:p.roomIds,knownComponentElectricKWh:p.summary.knownComponentElectricKWh,knownDeviceRoomHours:p.summary.knownDeviceRoomHours,expectedRoomHours:p.summary.expectedRoomHours,hourly:p.hourly})),hourly:r.hourly.map(h=>({hourUTC:h.hourUTC,deviceElectricKWh:h.deviceElectricKWh,knownDeviceElectricKWh:h.knownDeviceElectricKWh})),limitations:['Dedicated independent room electricity only; shared duty, combined grid import, PV and carbon are not evaluated. No whole-building or engineering approval.']};
 }
 export async function verifyIndependentDynamicPartitionEnergy(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountIndependentDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered partition energy receipt');return r;}
 export async function buildIndependentDynamicPartitionEnergySchedule(raw,receipt){
