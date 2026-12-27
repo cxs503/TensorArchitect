@@ -42,3 +42,47 @@ export async function buildFanConnectorPowerHandoff(raw,receipt,evidence){
 export async function verifyFanConnectorPowerHandoff(raw,receipt,evidence,report){
  checkJSON(report);report=structuredClone(report);const current=await buildFanConnectorPowerHandoff(raw,receipt,evidence);if(await hashJSON(current)!==await hashJSON(report))throw new RangeError('stale or altered fan power handoff');return current;
 }
+
+import {normalizeOperationalEnergyInput,calculateOperationalEnergy} from '../operational-energy.js';
+/** Bind explicit interval use to replayed power for one BIM fan; never annualize missing hours. */
+export async function buildFanConnectorEnergyHandoff(raw,receipt,evidence,powerReport,energyInput,schedule){
+ for(const v of [raw,receipt,evidence,powerReport,energyInput,schedule])checkJSON(v);
+ [raw,receipt,evidence,powerReport,energyInput,schedule]=[raw,receipt,evidence,powerReport,energyInput,schedule].map(v=>structuredClone(v));
+ const power=await verifyFanConnectorPowerHandoff(raw,receipt,evidence,powerReport),powerReceiptSHA256=await hashJSON(power),projectSHA256=power.association.projectSHA256;
+ exact(schedule,['projectSHA256','powerReceiptSHA256','fanObjectId','fanObjectSHA256','energyInputSHA256','steps'],'fan interval schedule');
+ if(schedule.projectSHA256!==projectSHA256||schedule.powerReceiptSHA256!==powerReceiptSHA256||schedule.energyInputSHA256!==await hashJSON(energyInput))throw new RangeError('stale fan interval binding');
+ const fanObjectId=id(schedule.fanObjectId),fanObjectSHA256=schedule.fanObjectSHA256;
+ if(!power.rows.some(v=>v.objectId===fanObjectId&&v.objectSHA256===fanObjectSHA256))throw new RangeError('fan object not bound to current duty');
+ const template=normalizeOperationalEnergyInput(energyInput),byCondition=new Map(power.rows.map(v=>[v.conditionId,v])),byStep=new Map(),stepIds=new Set(template.steps.map(v=>v.id));
+ if(template.steps.some(v=>v.electricLoadsKW.fans!==0))throw new RangeError('fan load requires zero placeholder to prevent double counting');
+ for(const v of rows(schedule.steps,'fan interval schedule steps',20000)){
+  exact(v,['stepId','conditionId','offPowerW','source'],'fan interval evidence');const k=id(v.stepId);
+  if(!stepIds.has(k)||byStep.has(k))throw new RangeError('unknown or duplicate fan interval');
+  text(v.source,'interval source');
+  if(v.conditionId===null)finite(v.offPowerW,'explicit off or standby power W',0,1e9);
+  else if(!byCondition.has(id(v.conditionId))||v.offPowerW!==null)throw new RangeError('unknown running condition or conflicting off power');
+  byStep.set(k,v);
+ }
+ const ledger=[],included=[];
+ for(const s of template.steps){
+  const v=byStep.get(s.id),hours=(Date.parse(s.end)-Date.parse(s.start))/3600000;
+  const base={stepId:s.id,start:s.start,end:s.end,hours,conditionId:v?.conditionId??null,source:v?.source??null,inputPowerW:null,fanEnergyKWh:null,roomServiceStatus:'not-calculated',electricalStatus:null,status:'blocked',reason:null};
+  let item;
+  if(!v)item={...base,reason:'Missing explicit interval duty'};
+  else if(v.conditionId===null)item={...base,inputPowerW:v.offPowerW,status:'declared-off',reason:'Explicit off/standby power; room service not evaluated'};
+  else{
+   const d=byCondition.get(v.conditionId),audit={...base,roomServiceStatus:d.roomServiceStatus,electricalStatus:d.status};
+   item=d.objectId!==fanObjectId||d.objectSHA256!==fanObjectSHA256||!Number.isFinite(d.inputPowerW)||d.inputPowerW<0?{...audit,reason:'No matching numeric duty for this fan'}:{...audit,inputPowerW:d.inputPowerW,status:'replayed-running-duty'};
+  }
+  if(item.inputPowerW!==null){item.fanEnergyKWh=item.inputPowerW/1000*hours;included.push({...s,electricLoadsKW:{...s.electricLoadsKW,fans:item.inputPowerW/1000}});}
+  ledger.push(item);
+ }
+ const accounting=included.length?calculateOperationalEnergy({...template,steps:included}):null;
+ const association={...power.association,powerReceiptSHA256,energyInputSHA256:schedule.energyInputSHA256,scheduleSHA256:await hashJSON(schedule),fanObjectId,fanObjectSHA256};
+ const keys=['stepId','start','end','hours','conditionId','source','inputPowerW','fanEnergyKWh','roomServiceStatus','electricalStatus','status','reason'];
+ return {schema:'tensorarchitect.fan-connector-energy-handoff/1',association,rows:ledger,coverage:{expectedSteps:template.steps.length,accountedSteps:included.length,blockedSteps:template.steps.length-included.length,declaredHours:(Date.parse(template.period.end)-Date.parse(template.period.start))/3600000,accountedHours:ledger.filter(v=>v.inputPowerW!==null).reduce((s,v)=>s+v.hours,0)},accounting,table:{rowCount:ledger.length,csv:csv([['projectSHA256','powerReceiptSHA256','energyInputSHA256','scheduleSHA256','fanObjectId',...keys],...ledger.map(v=>[projectSHA256,powerReceiptSHA256,association.energyInputSHA256,association.scheduleSHA256,fanObjectId,...keys.map(k=>safe(v[k]))])])},wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['One fan only; template fan slot must be zero. Other energy inputs are declared, not derived or independently verified. Running duty is steady and explicit off/standby power is supplied, not inferred. Blocked intervals are excluded from all accounting and remain gaps. Never infer room service from power or off state. No transient control, whole-building simulation or approval.']};
+}
+export async function verifyFanConnectorEnergyHandoff(raw,receipt,evidence,powerReport,energyInput,schedule,report){
+ checkJSON(report);report=structuredClone(report);const current=await buildFanConnectorEnergyHandoff(raw,receipt,evidence,powerReport,energyInput,schedule);
+ if(await hashJSON(current)!==await hashJSON(report))throw new RangeError('stale or altered fan interval handoff');return current;
+}
