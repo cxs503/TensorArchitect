@@ -30,7 +30,11 @@ export async function prepareBimFrameModel(raw){
   const orientation=choice(v.orientation,['forward','reverse'],'explicit axis orientation'),axis=endpoints(o,project),nodeIds=[id(v.from),id(v.to)],p=orientation==='forward'?axis:axis.slice().reverse();
   for(let i=0;i<2;i++){
    const k=nodeIds[i],old=positions.get(k);
-   if(old&&distance(old,p[i])>EPS)fail('Incompatible explicit shared endpoint '+k+' at '+o.id);
+   if(old&&distance(old,p[i])>EPS){
+    const error=new RangeError('Incompatible explicit shared endpoint '+k+' at '+o.id);
+    error.nodeTopologyGaps=assignments.filter(a=>a.from===k||a.to===k).map(a=>({objectId:a.objectId,message:'Review declared shared endpoint '+k+'; conflicting geometry at '+o.id}));
+    throw error;
+   }
    if(!old)positions.set(k,p[i]);
   }
   const {orientation:ignored,connectionSource:ignoredSource,...member}=v;members.push(structuredClone(member));
