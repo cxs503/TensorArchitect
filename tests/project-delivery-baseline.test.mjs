@@ -1,3 +1,4 @@
+import './project-delivery/combined-budget-full-replay.test.mjs';
 import './project-delivery/mapped-pipe-stage.test.mjs';
 import './project-delivery/current-finish-archive.test.mjs';
 import './project-delivery/drawing-register.test.mjs';
