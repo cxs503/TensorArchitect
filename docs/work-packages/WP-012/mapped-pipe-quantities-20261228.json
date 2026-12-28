@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-28",
+  "base": "a0037f5c13c10af33a0961d690329103bfe0f1cd",
+  "method": "Actual candidate geometry and quantity reducer extracted from source executed in V8 with existing production-data validators and UTF-8 compatibility implementation. Independent annulus area times length and cylinder lateral area. Constructed reducer inputs only; no mock solver and no claim of BIM end-to-end execution. Registered BIM replay assertions pending exact CI.",
+  "cases": [
+    {
+      "label": "residential scale",
+      "L": 12,
+      "od": 0.056,
+      "w": 0.003,
+      "wallVolumeM3": 0.005994158783049325,
+      "referenceWallVolumeM3": 0.0059941587830493245,
+      "externalLateralAreaM2": 2.111150263212341,
+      "revisedLengthM": 24,
+      "revisedWallVolumeM3": 0.01198831756609865,
+      "deduplicatedLengthM": 12,
+      "blockedKnownLengthM": null,
+      "conflicts": [
+        "pipe-A"
+      ]
+    },
+    {
+      "label": "office scale",
+      "L": 36,
+      "od": 0.088,
+      "w": 0.004,
+      "wallVolumeM3": 0.03800070473782213,
+      "referenceWallVolumeM3": 0.03800070473782218,
+      "externalLateralAreaM2": 9.952565526572464,
+      "revisedLengthM": 72,
+      "revisedWallVolumeM3": 0.07600140947564427,
+      "deduplicatedLengthM": 36,
+      "blockedKnownLengthM": null,
+      "conflicts": [
+        "pipe-A"
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic scale examples, not complete residential or office projects",
+    "No fittings, supports, insulation, clearance, penetrations, cost or formal acceptance"
+  ],
+  "command": "node --test --test-name-pattern='mapped pipe quantity|zoned shared hydronics BIM replay' tests/hvac/single-fan-air-loop.test.mjs"
+}
