@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {createDesignProduction,createProductionTask,createProductionDelivery,normalizeDesignProduction} from '../../dist/core/design-production.js';
+import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
+import {CROSS_SERVICE_TOOL,crossServiceObjectIds} from '../../dist/core/project-tasks/cross-service-production.js';
+import {sha256,hashJSON,utf8} from '../../dist/core/production-data.js';
+import {receiveStageObjectLinks} from './stage-object-receipt.mjs';
+const time='2026-12-28T00:00:00Z';
+async function produce(project,revision){
+  const input=createDesignProduction({project,name:project.name});
+  const schedules=createProductionTask('architecture.schedules',{taskId:'schedule',project,example:true});
+  const service=createProductionTask(CROSS_SERVICE_TOOL,{taskId:'service',project,example:true});
+  service.objectIds=crossServiceObjectIds(project);service.input.expectedProjectSHA256=await hashJSON(project);
+  input.tasks=[schedules,service,createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true})];
+  const workspace=normalizeDesignProduction(input),modelText=JSON.stringify(workspace.project);
+  const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:project.id,name:project.name,stage:'design',revision:1,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:'model',scope:'local'}]};
+  const buildingRecord={id:'model',project:workspace.project,revision,sha256:await sha256(modelText),bytes:utf8.encode(modelText).length};
+  const record={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:project.id,kind:'production',revision,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}};
+  const serialized=JSON.stringify(record),productionRecord={...record,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
+  const baseline=await captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord});
+  const packet=await createProductionDelivery(workspace,{projectBaseline:baseline,createdAt:time});
+  const pin={projectId:project.id,modelSHA256:baseline.model.sha256,workspaceSHA256:baseline.production.workspaceSHA256,archiveSHA256:packet.zipSHA256};
+  return {packet,pin,receipt:await receiveStageObjectLinks(packet.bytes,pin)};
+}
+for(const [name,width,depth,floors] of [['住宅合成验证',28,18,2],['办公合成验证',28,18,1]])test(name+' model-linked family reception and window/pipe revision',async()=>{
+  const project=createBimDemoProject({name,width,depth,floorCount:floors});
+  const original=JSON.stringify(project),a=await produce(project,1);
+  assert.equal(a.receipt.summary.families,33);assert.equal(a.receipt.professionalReceipt,false);
+  assert.ok(a.receipt.referenceSheets.some(s=>s.objects.length));
+  assert.ok(a.receipt.uncreditedTasks.find(t=>t.id==='service').objects.length);
+  assert.ok(a.receipt.families.find(f=>f.id==='architecture-geometry').tasks.length);
+  assert.equal(a.receipt.families.find(f=>f.id==='plumbing-network').status,'missing');
+  const changed=structuredClone(project),window=changed.openings.find(o=>o.kind==='window')??changed.openings.find(o=>o.type==='window');
+  assert.ok(window);window.width*=0.9;
+  const pipe=changed.bim.elements.find(e=>e.category==='pipe');pipe.geometry.end[0]-=0.5;changed.revision++;
+  const b=await produce(normalizeBuildingProject(changed),2);
+  assert.notEqual(a.pin.modelSHA256,b.pin.modelSHA256);assert.notEqual(a.pin.workspaceSHA256,b.pin.workspaceSHA256);
+  await assert.rejects(receiveStageObjectLinks(a.packet.bytes,b.pin));
+  await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,modelSHA256:a.pin.modelSHA256}));
+  await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,projectId:'foreign'}));
+  await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,workspaceSHA256:null}));
+  assert.equal(a.packet.report.tasks.find(t=>t.id==='pump').resultSHA256,b.packet.report.tasks.find(t=>t.id==='pump').resultSHA256);
+  assert.equal(JSON.stringify(project),original);
+  console.log(name,JSON.stringify({before:a.receipt.summary,after:b.receipt.summary,projectionSheets:b.receipt.referenceSheets.length,pumpUnchanged:true}));
+});
