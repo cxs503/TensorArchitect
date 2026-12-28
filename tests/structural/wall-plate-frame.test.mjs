@@ -3091,3 +3091,55 @@ for(const scale of [1,1.5])test('reviewed opening revision remeshes current wall
  const off=structuredClone(input);off.after.project.bim.authoring.openings[0].width+=.01;await assert.rejects(()=>replayReviewedOpeningRevision(off),/Stale/);
  console.log('Opening reviewed replay',JSON.stringify({scale,areas:result.result.prepared.map(v=>v.areaM2),reactions:result.after.report.cases.map(c=>c.reactionZN),coverage:result.after.report.coverage,status:result.after.report.status,force:result.after.report.cases.map(c=>c.relativeForceError),moment:result.after.report.cases.map(c=>c.relativeMomentError)}));
 });
+
+import {runOpeningRevisionRcReview} from '../../dist/core/structural/opening-rc-review.js';
+
+// Current RC section trials after actual remeshing, not automatic design adoption.
+for(const scale of [1,1.5])test('reviewed opening revision current RC trials, scale '+scale,async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ for(const f of m.footings){f.centerM[0]=b.x+(f.centerM[0]-b.x)*scale;f.centerM[1]=b.y+(f.centerM[1]-b.y)*scale;f.lengthM*=scale;f.widthM*=scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ for(const w of m.walls)w.model.lengthM*=scale;
+ // Explicit consistent gross section moments; do not infer concrete or steel.
+ for(const s of m.frame.sections){s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;}
+ q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const revised=structuredClone(q);revised.project.revision++;revised.project.bim.authoring.openings[0].width=.5*scale;revised.project=normalizeBuildingProject(revised.project);await rebindPlateFixture(revised);
+ const side=async raw=>{const f=await reviewedBoundWallsFixture(raw);return {project:f.workspace.project,expectedProjectSHA256:f.review.auditInput.expectedProjectSHA256,packet:coupledBuildingPacket(f),frame:f.frame};};
+ const {frame:oldFrame,...before}=await side(q),{frame,...after}=await side(revised);
+ const input={before,after,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]};
+ const replay=await replayReviewedOpeningRevision(input);
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const members=frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const rcReview={expectedCombinationResultSHA256:replay.after.report.combinationResultSHA256,members};
+ const saved=structuredClone({replay,rcReview,project:after.project});
+ const out=await runOpeningRevisionRcReview(after.project,replay,rcReview);
+ const r=JSON.parse(out.files['review.json']),book=r.calculationBook.rcBook;
+ assert.equal(out.receiptSHA256,await hashJSON(out.receipt));assert.equal(out.receipt.rcBookSHA256,book.rcBookSHA256);
+ assert.equal(book.replay.members.length,16);assert.equal(book.replay.unproven.length,0);
+ assert.equal(out.receipt.combinationResultSHA256,replay.after.report.combinationResultSHA256);
+ let count=0,maxResidual=0;
+ for(const member of book.replay.members)for(const action of member.actions){
+  const solved=r.coupled.combinations.results.find(c=>c.id===action.caseId).result.frameMembers.find(v=>v.id===member.memberId).localEndForces;
+  const expected=action.station==='end-i'?[-solved[0],solved[1],solved[2],-solved[3],-solved[4],-solved[5]]:[solved[6],-solved[7],-solved[8],solved[9],solved[10],solved[11]];
+  for(const [i,k] of ['N','Vy','Vz','T','My','Mz'].entries())assert.equal(action.frameActionsSI[k],expected[i]);
+  assert.ok(action.sectionalCheck.witness);maxResidual=Math.max(maxResidual,action.sectionalCheck.maxScaledResidual);count++;
+ }
+ assert.equal(count,64);assert.ok(maxResidual<=1e-8);
+ assert.equal(out.receipt.engineeringApproved,false);assert.equal(out.receipt.quantityRelease,false);
+ assert.equal(book.coverage.filter(v=>v.status==='discrete-equilibrium-witnesses').length,16);
+ assert.ok(out.files['rc-actions.csv']);assert.ok(out.files['rc-coverage.csv']);
+ assert.deepEqual({replay,rcReview,project:after.project},saved);
+ await assert.rejects(()=>runOpeningRevisionRcReview(before.project,replay,rcReview),/Stale|变更|match/);
+ await assert.rejects(()=>runOpeningRevisionRcReview(after.project,replay,{...rcReview,expectedCombinationResultSHA256:replay.before.report.combinationResultSHA256}),/Stale opening RC/);
+ const bad=structuredClone(replay);bad.result.afterReportSHA256='0'.repeat(64);await assert.rejects(()=>runOpeningRevisionRcReview(after.project,bad,rcReview),/receipt/);
+ const partial=await runOpeningRevisionRcReview(after.project,replay,{...rcReview,members:members.slice(0,1)});
+ const partialBook=JSON.parse(partial.files['review.json']).calculationBook.rcBook;
+ assert.equal(partialBook.coverage.filter(v=>v.status==='missing-section-mapping').length,15);
+ assert.equal(partial.receipt.quantityRelease,false);
+ console.log('Opening current RC review',JSON.stringify({scale,members:book.replay.members.length,stations:count,maxResidual,missingPartial:15,coverage:out.current.report.coverage}));
+});
