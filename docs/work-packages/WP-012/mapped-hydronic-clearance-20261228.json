@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-28",
+  "base": "a4cb5d17c4c0d88e4ba7602e54367302e76a0904",
+  "claim": 8149634623,
+  "scope": "Independent public synthetic declared rectangular corridor, not actual obstacle discovery",
+  "environment": "V8 exact base production-data validation and exact new geometry function; registered geometric test bodies directly executed. Association test and public build/verify not executed locally.",
+  "tests": [
+    "mapped hydronic corridor clearance geometry residential",
+    "mapped hydronic corridor clearance geometry office"
+  ],
+  "results": [
+    {
+      "mappedHydronicClearance": {
+        "label": "residential",
+        "beforeMarginM": 0.020000000000000018,
+        "afterMarginM": -0.010000000000000231,
+        "lengthM": 3
+      }
+    },
+    {
+      "mappedHydronicClearance": {
+        "label": "office",
+        "beforeMarginM": 0.020000000000000018,
+        "afterMarginM": -0.009999999999999787,
+        "lengthM": 5
+      }
+    }
+  ],
+  "negativeCases": [
+    "zero length",
+    "missing insulation",
+    "invalid wall",
+    "boundary touch"
+  ],
+  "registeredPending": [
+    "revision isolation, missing/stale/foreign source, duplicate, unchanged other pipe, mixed revision",
+    "full native regression and planning gates"
+  ],
+  "command": "node --test --test-name-pattern='mapped hydronic corridor clearance' tests/hvac/single-fan-air-loop.test.mjs",
+  "limitations": [
+    "no automatic clash discovery or maintenance access",
+    "no actual client receiving or signoff"
+  ]
+}
