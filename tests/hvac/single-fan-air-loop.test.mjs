@@ -889,6 +889,15 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
  assert.ok(takeoff.objects.every(v=>v.objectId!==unlinkedId));
  if(previous){const before=previous.h.pipeQuantity;near(takeoff.knownLengthM-before.knownLengthM,floors*5);assert.deepEqual(takeoff.objects.filter(v=>v.objectId!==zoneIds[0]+'-water-pipe'),before.objects.filter(v=>v.objectId!==zoneIds[0]+'-water-pipe'));}
  await check(raw,receipt,basis,cool,geo,gh);
+ const {buildMappedHydronicPenetration:penetration,verifyMappedHydronicPenetration:verifyPenetration}=await import('../../dist/core/energy/mapped-hydronic-penetration.js');
+ const review=await penetration(raw,receipt,basis,cool,geo,gh,[]);
+ assert.equal(review.rows.length,takeoff.objects.length);
+ assert.ok(review.rows.every(r=>r.issue==='missing-confirmed-crossing-inventory'));
+ assert.ok(review.penetrationCSV.includes(digest));
+ await verifyPenetration(raw,receipt,basis,cool,geo,gh,[],review);
+ const forgedReview=structuredClone(review);forgedReview.rows[0].status='declared-crossings-clear';
+ await assert.rejects(verifyPenetration(raw,receipt,basis,cool,geo,gh,[],forgedReview),/stale or altered/);
+
  await assert.rejects(check(raw,receipt,basis,cool,geo,h),/stale or altered/);
  const invalid=structuredClone(geo);invalid.conditions[0].plants[0].network.branches[0].pipeSegments[0].objectSHA256='0'.repeat(64);
  const ig=(await water(raw,receipt,basis,cool,invalid)).conditions[0];assert.equal(ig.plants[0].status,'blocked-water-input');assert.deepEqual(ig.plants.slice(1),gh.conditions[0].plants.slice(1));
@@ -1050,4 +1059,26 @@ for(const [label,L,d,w] of [['residential scale',12,.056,.003],['office scale',3
  const revised=calc({...g,end:[0,0,2*L]},.024,2,9.81);near(revised.wallVolumeM3,2*q.wallVolumeM3);
  const blocked=sum([{conditionId:'winter',plants:[{systemId:'plant-A',status:'blocked-water-input',water:{coils:[{}]}}]}]);assert.equal(blocked.knownLengthM,null);assert.equal(blocked.coverage[0].mappedCoils,0);
  const foreign={...plant,systemId:'plant-B'};const conflict=sum([...conditions,{conditionId:'other',plants:[foreign]}]);assert.deepEqual(conflict.conflictingObjectIds,['pipe-A']);assert.equal(conflict.knownLengthM,null);
+});
+
+for(const [label,d,hole,ins,allow] of [['residential',.08,.18,.02,.01],['office',.12,.24,.025,.015]])test('mapped hydronic penetration '+label,async()=>{
+ const {assessMappedHydronicPenetration:assess,mappedHydronicContextSHA256:context}=await import('../../dist/core/energy/mapped-hydronic-penetration.js');
+ const {circularPipeHeadCoefficient:calc,summarizeMappedPipeQuantities:sum}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const src='Public independent synthetic vertical pipe crossing; explicit geometric allowances only';
+ const rect=(x,y,w)=>[[x-w/2,y-w/2],[x+w/2,y-w/2],[x+w/2,y+w/2],[x-w/2,y+w/2]];
+ const pipe=(i)=>({id:'pipe-'+i,category:'pipe',phase:'new',levelId:'L',systemId:'water',geometry:{kind:'segment',section:'circle',start:[2+i*3,2,-1],end:[2+i*3,2,1],diameter:d,wallThickness:.004}});
+ const slab=(i)=>({id:'slab-'+i,category:'slab',phase:'new',levelId:'L',geometry:{kind:'extrusion',profile:rect(2+i*3,2,2),holes:[rect(2+i*3,2,hole)],z:0,height:.2}});
+ const p={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'synthetic-'+label,revision:1,buildings:[{id:'B',x:10,y:20}],levels:[{id:'L',buildingId:'B',elevation:3}],bim:{systems:[{id:'water',discipline:'plumbing'}],elements:[pipe(0),pipe(1),slab(0),slab(1)],assignments:[]}};
+ const hyd=async project=>{const segments=await Promise.all(project.bim.elements.filter(e=>e.category==='pipe').map(async e=>({objectId:e.id,objectSHA256:await hashJSON(e),pipeSystemId:'water',...calc(e.geometry,.02,0,9.81)})));return {association:{projectSHA256:await hashJSON(project),sourceRevision:project.revision},pipeQuantity:sum([{conditionId:'design',plants:[{systemId:'plant',status:'candidate-water-duty',water:{coils:[{},{}]},geometryEvidence:segments.map((s,i)=>({coilObjectId:'coil-'+i,segments:[s]}))}]}])};};
+ const inv=async(project,i)=>({pipeId:'pipe-'+i,pipeContextSHA256:await context(project,'pipe-'+i,'pipe'),confirmed:true,source:src,crossings:[{slabId:'slab-'+i,slabContextSHA256:await context(project,'slab-'+i,'slab'),geometrySource:src,insulationM:ins,insulationSource:src,radialAllowanceM:allow,allowanceSource:src}]});
+ const h=await hyd(p),inventory=await Promise.all([0,1].map(i=>inv(p,i))),prior=await assess(p,h,inventory),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' != '+b);
+ assert.equal(prior.coverage.calculatedCrossings,2);assert.equal(prior.rows[0].status,'declared-crossings-clear');
+ near(prior.rows[0].crossings[0].candidateOpening.widthM,d+2*(ins+allow));near(prior.rows[0].crossings[0].bestInstallationMarginM,(hole-d-2*(ins+allow))/2);
+ const next=structuredClone(p);next.revision++;next.bim.elements[0].geometry.diameter=d+.06;
+ const h2=await hyd(next),stale=await assess(next,h2,inventory);assert.equal(stale.rows[0].issue,'stale-pipe-context');assert.deepEqual(stale.rows[1],prior.rows[1]);
+ const revised=await assess(next,h2,[await inv(next,0),inventory[1]]);assert.equal(revised.rows[0].status,'requires-correction');near(revised.rows[0].crossings[0].candidateOpening.widthM,d+.06+2*(ins+allow));near(revised.rows[0].crossings[0].bestInstallationMarginM,(hole-d-.06-2*(ins+allow))/2);assert.deepEqual(revised.rows[1],prior.rows[1]);assert.equal(p.bim.elements[0].geometry.diameter,d);
+ const missing=await assess(next,h2,[inventory[1]]);assert.equal(missing.rows[0].issue,'missing-confirmed-crossing-inventory');assert.deepEqual(missing.rows[1],prior.rows[1]);
+ const badSlab=await inv(next,0);badSlab.crossings[0].slabContextSHA256='0'.repeat(64);assert.equal((await assess(next,h2,[badSlab,inventory[1]])).rows[0].status,'incomplete');
+ await assert.rejects(assess(next,h,inventory),/mixed hydronic project/);await assert.rejects(assess(p,h,[...inventory,inventory[0]]),/duplicate/);assert.equal(revised.readyForConstruction,false);
+ console.log(JSON.stringify({mappedHydronicPenetration:{label,beforeWidthM:prior.rows[0].crossings[0].candidateOpening.widthM,beforeMarginM:prior.rows[0].crossings[0].bestInstallationMarginM,afterWidthM:revised.rows[0].crossings[0].candidateOpening.widthM,afterMarginM:revised.rows[0].crossings[0].bestInstallationMarginM,independentUnchanged:true}}));
 });
