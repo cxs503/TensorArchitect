@@ -3092,7 +3092,7 @@ for(const scale of [1,1.5])test('reviewed opening revision remeshes current wall
  console.log('Opening reviewed replay',JSON.stringify({scale,areas:result.result.prepared.map(v=>v.areaM2),reactions:result.after.report.cases.map(c=>c.reactionZN),coverage:result.after.report.coverage,status:result.after.report.status,force:result.after.report.cases.map(c=>c.relativeForceError),moment:result.after.report.cases.map(c=>c.relativeMomentError)}));
 });
 
-import {runOpeningRevisionRcReview} from '../../dist/core/structural/opening-rc-review.js';
+import {runOpeningRevisionRcReview,runOpeningRevisionHoopReview} from '../../dist/core/structural/opening-rc-review.js';
 
 // Current RC section trials after actual remeshing, not automatic design adoption.
 for(const scale of [1,1.5])test('reviewed opening revision current RC trials, scale '+scale,async()=>{
@@ -3141,5 +3141,46 @@ for(const scale of [1,1.5])test('reviewed opening revision current RC trials, sc
  const partialBook=JSON.parse(partial.files['review.json']).calculationBook.rcBook;
  assert.equal(partialBook.coverage.filter(v=>v.status==='missing-section-mapping').length,15);
  assert.equal(partial.receipt.quantityRelease,false);
+
+ // Explicit nominal hoops based on the current RC trials. No transferred approvals.
+ const hoopMembers=book.replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,
+  geometry:{diameterMm:8,coverMm:20,innerRadiusMm:12,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:24,geometrySource:src,densitySource:src},
+  steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:150,leverArmYmm:280,cotTheta:1,source:src},
+  stations:{endCoverUm:20000,minimumClearGapUm:10000,firstCenterUm:30000,lastCenterUm:Math.round(m.lengthM*1e6)-30000,source:src},
+  candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P200',maximumPitchUm:200000,source:src}]}));
+ const hoopReview={expectedRcReceiptSHA256:out.receiptSHA256,expectedReplaySHA256:book.replaySHA256,members:hoopMembers};
+ const hoopSaved=structuredClone(hoopReview),hoop=await runOpeningRevisionHoopReview(after.project,replay,rcReview,hoopReview);
+ const hbook=JSON.parse(hoop.files['review.json']).calculationBook.rcBook,h=hbook.hoopCandidate;
+ assert.equal(hoop.receiptSHA256,await hashJSON(hoop.receipt));assert.equal(hoop.receipt.openingRcReceiptSHA256,out.receiptSHA256);
+ assert.equal(hoop.receipt.hoopResultSHA256,await hashJSON(h));assert.equal(hbook.replaySHA256,book.replaySHA256);
+ assert.equal(hoop.receipt.quantityRelease,false);assert.equal(hoop.receipt.engineeringApproved,false);
+ assert.equal(h.members.length,16);assert.ok(hoop.files['hoop-candidates.csv']);assert.ok(hoop.files['hoop-coverage.csv']);
+ // Independent rounded-rectangle centerline and circular steel area; station count
+ // from the explicit maximum pitch on the known synthetic member lengths.
+ const ringLengthMm=2*(352+202-4*16)+2*Math.PI*16,ringMassKg=Math.PI*4**2*ringLengthMm*7850/1e9;
+ let totalRings=0,totalMassKg=0;
+ for(const m of h.members){
+  const trial=book.replay.members.find(v=>v.memberId===m.memberId),lengthUm=Math.round(trial.lengthM*1e6);
+  assert.equal(m.status,'conditional-nominal-candidate');assert.equal(m.screened.selectedCandidateId,'P200');
+  assert.equal(m.rings.length,Math.ceil((lengthUm-60000)/200000)+1);
+  assert.equal(m.rings[0].stationUm,30000);assert.equal(m.rings.at(-1).stationUm,lengthUm-30000);
+  near(m.ring.centerlineLengthMm,ringLengthMm,1e-8);near(m.totalNominalMassKg,m.rings.length*ringMassKg,1e-8);
+  totalRings+=m.rings.length;totalMassKg+=m.totalNominalMassKg;
+ }
+ near(totalMassKg,totalRings*ringMassKg,1e-8);
+ assert.equal(hoop.files['hoop-candidates.csv'].trimEnd().split('\r\n').length,totalRings+1);
+ const wrongReceipt={...hoopReview,expectedRcReceiptSHA256:'0'.repeat(64)};
+ await assert.rejects(()=>runOpeningRevisionHoopReview(after.project,replay,rcReview,wrongReceipt),/Stale opening RC/);
+ const wrongSection=structuredClone(hoopReview);wrongSection.members[0].sectionSHA256='0'.repeat(64);
+ await assert.rejects(()=>runOpeningRevisionHoopReview(after.project,replay,rcReview,wrongSection),/Stale hoop host/);
+ const partialHoop=await runOpeningRevisionHoopReview(after.project,replay,{...rcReview,members:members.slice(0,1)},
+  {...hoopReview,expectedRcReceiptSHA256:partial.receiptSHA256,expectedReplaySHA256:partialBook.replaySHA256,members:hoopMembers.filter(m=>m.memberId===members[0].memberId),coverageMode:'selected-members-only'});
+ const partialH=JSON.parse(partialHoop.files['review.json']).calculationBook.rcBook;
+ assert.equal(partialH.hoopCandidate.omittedMemberIds.length,15);assert.equal(partialH.hoopCoverage.filter(v=>v.status==='missing-section-mapping').length,15);
+ assert.equal(partialHoop.receipt.quantityRelease,false);
+ assert.deepEqual(hoopReview,hoopSaved);assert.deepEqual({replay,rcReview,project:after.project},saved);
+ assert.deepEqual((await runWholeBuildingStatic(after.project,JSON.parse(hoop.files['packet.json']))).files,hoop.current.files);
+ console.log('Opening current hoop review',JSON.stringify({scale,totalRings,totalMassKg,ringLengthMm,ringMassKg,omitted:15,receiptSHA256:hoop.receiptSHA256}));
+
  console.log('Opening current RC review',JSON.stringify({scale,members:book.replay.members.length,stations:count,maxResidual,missingPartial:15,coverage:out.current.report.coverage}));
 });

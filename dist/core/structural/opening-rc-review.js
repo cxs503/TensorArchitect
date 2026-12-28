@@ -40,3 +40,33 @@ export async function runOpeningRevisionRcReview(project,replay,rcReview){
   return {receipt,receiptSHA256:await hashJSON(receipt),current,
     files:{...current.files,'opening-rc-review.json':canonicalJSON(receipt)+'\n'}};
 }
+
+/** Current-revision transverse steel screening. The explicit RC trial and
+ * hoop mapping must both be pinned to the actual revised static replay. */
+export async function runOpeningRevisionHoopReview(project,replay,rcReview,hoopReview){
+  hoopReview=structuredClone(checkJSON(hoopReview));
+  plain(hoopReview,['expectedRcReceiptSHA256','expectedReplaySHA256','members','coverageMode'],'current opening hoop review');
+  const {expectedRcReceiptSHA256,...mapping}=hoopReview;
+  const rc=await runOpeningRevisionRcReview(project,replay,rcReview);
+  const prior=JSON.parse(rc.files['review.json']).calculationBook.rcBook;
+  if(rc.receiptSHA256!==expectedRcReceiptSHA256||prior.replaySHA256!==mapping.expectedReplaySHA256)
+    throw new RangeError('Stale opening RC receipt or hoop replay');
+  const packet=JSON.parse(rc.current.files['packet.json']);
+  const current=await runWholeBuildingStatic(project,{...packet,rcReview:{...packet.rcReview,hoopReview:mapping}});
+  const book=JSON.parse(current.files['review.json']).calculationBook?.rcBook;
+  const hoops=book?.hoopCandidate;
+  if(!hoops||current.report.projectSHA256!==rc.receipt.projectSHA256||
+     current.report.sourceRevision!==rc.receipt.sourceRevision||
+     current.report.combinationResultSHA256!==rc.receipt.combinationResultSHA256||
+     book.replaySHA256!==prior.replaySHA256||hoops.replaySHA256!==prior.replaySHA256)
+    throw new RangeError('Opening hoop result does not match current RC replay');
+  const receipt={format:'tensorarchitect-opening-hoop-review',schemaVersion:1,
+    projectSHA256:rc.receipt.projectSHA256,sourceRevision:rc.receipt.sourceRevision,
+    openingRcReceiptSHA256:rc.receiptSHA256,combinationResultSHA256:rc.receipt.combinationResultSHA256,
+    replaySHA256:book.replaySHA256,rcBookSHA256:book.rcBookSHA256,currentReportSHA256:current.reportSHA256,
+    hoopReviewSHA256:await hashJSON(hoopReview),hoopResultSHA256:await hashJSON(hoops),
+    engineeringApproved:false,quantityRelease:false,readyForConstruction:false,priorCoupledResultsReusable:false};
+  return {receipt,receiptSHA256:await hashJSON(receipt),current,
+    files:{...current.files,'opening-rc-review.json':rc.files['opening-rc-review.json'],
+      'opening-hoop-review.json':canonicalJSON(receipt)+'\n'}};
+}
