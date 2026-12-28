@@ -378,22 +378,26 @@ function context(input){
   const dossier=normalizeProjectDossier(input),conditions=new Map(dossier.conditions.map(row=>[row.id,row])),roles=new Map(PROJECT_DOCUMENT_ROLES.map(role=>[role.id,dossier.documents.filter(row=>row.role===role.id)]));
   const reviews=dossier.reviews.map(row=>({...row,current:row.sourceRevision===dossier.sourceRevision,status:row.sourceRevision===dossier.sourceRevision?'recorded':'stale',identityVerified:false,evidenceIndependentlyVerified:false}));
   // Insertion order is the immutable record order; timestamps supplied by callers never override it.
-  const latestReviews=new Map(),scenarioTasks=new Map(),scenarios=new Map();
+  const latestReviews=new Map(),currentChecks=new Map(),scenarios=new Map();
   for(const row of reviews){
-    if(!row.scenarioId){if(row.current)latestReviews.set(row.taskId,row);continue;}
+    // Only a check of the same scope and result can supersede a finding.
+    if(row.current){
+      if(!row.scenarioId)latestReviews.set(row.taskId,row);
+      if(!currentChecks.has(row.taskId))currentChecks.set(row.taskId,new Map());
+      const scope=JSON.stringify([row.scenarioId??null,row.kind,row.calculationRef?.id,row.calculationRef?.sha256]);
+      currentChecks.get(row.taskId).set(scope,row);
+    }
+    if(!row.scenarioId)continue;
     if(!scenarios.has(row.scenarioId))scenarios.set(row.scenarioId,{id:row.scenarioId,reviews:[]});
     const {id,taskId,kind,outcome,sourceRevision,current,status}=row;
     scenarios.get(row.scenarioId).reviews.push({id,taskId,kind,outcome,sourceRevision,current,status});
-    if(!row.current)continue;
-    if(!scenarioTasks.has(row.taskId))scenarioTasks.set(row.taskId,new Map());
-    scenarioTasks.get(row.taskId).set(row.scenarioId,row);
   }
-  const openScenarioReviews=new Map();
-  for(const [taskId,records] of scenarioTasks){
+  const openChecks=new Map();
+  for(const [taskId,records] of currentChecks){
     const open=[...records.values()].filter(row=>row.outcome!=='pass');
-    if(open.length)openScenarioReviews.set(taskId,open);
+    if(open.length)openChecks.set(taskId,open);
   }
-  return {dossier,conditions,roles,reviews,latestReviews,openScenarioReviews,scenarios:[...scenarios.values()]};
+  return {dossier,conditions,roles,reviews,latestReviews,openChecks,scenarios:[...scenarios.values()]};
 }
 function conditionBlocker(key,state){
   const definition=definitions.get(key),row=state.conditions.get(key);
@@ -423,9 +427,9 @@ function referenceCoverage(dossier){
   return {status:eligible.length&&!missing.length?'recorded':'incomplete',requiredAspects:aspects,coveredAspects:covered,missingAspects:missing,eligibleReferenceIds:eligible.map(row=>row.id),engineeringTransferApproved:false};
 }
 function plan(state){
-  const {dossier,roles,latestReviews,openScenarioReviews}=state,required=dossier.requiredDisciplines;
+  const {dossier,roles,latestReviews,openChecks}=state,required=dossier.requiredDisciplines;
   const selected=TASKS.filter(row=>row.discipline==='coordination'||required.includes(row.discipline)),selectedIds=new Set(selected.map(row=>row.id));
-  const scopedImpact=downstreamTasks(selected,[...openScenarioReviews.keys()].filter(key=>selectedIds.has(key)));
+  const reviewImpact=downstreamTasks(selected,[...openChecks.keys()].filter(key=>selectedIds.has(key)));
   const tasks=selected.map(definition=>{
     const blocks=[];
     for(const key of definition.conditions){const issue=conditionBlocker(key,state);if(issue)blocks.push(issue);}
@@ -436,20 +440,24 @@ function plan(state){
     if(definition.standards&&definition.discipline!=='coordination')blocks.push(...standardBlockers(dossier,[definition.discipline]));
     const dependencies=definition.dependencies.filter(key=>selectedIds.has(key));
     for(const dependency of dependencies){
-      const open=scopedImpact.has(dependency);
-      if(open||latestReviews.get(dependency)?.outcome!=='pass')blocks.push(blocker('dependency',dependency,TASKS.find(row=>row.id===dependency).title,open?'前置任务仍有本版联审场景问题。':'前置任务没有与当前项目来源修订一致的通过记录及证据。'));
+      const open=reviewImpact.has(dependency);
+      if(open||latestReviews.get(dependency)?.outcome!=='pass')blocks.push(blocker('dependency',dependency,TASKS.find(row=>row.id===dependency).title,open?'前置任务或其上游仍有本版复核问题。':'前置任务没有与当前项目来源修订一致的通过记录及证据。'));
     }
     const excludedDependencies=definition.dependencies.filter(key=>!selectedIds.has(key));
     for(const dependency of excludedDependencies)blocks.push(blocker('scope-dependency',dependency,TASKS.find(row=>row.id===dependency).title,'前置专业不在本次委托范围内；须补充其交付输入或调整专业范围，不能静默跳过。'));
     const capability={mode:definition.capability,available:definition.capability==='builtin',scope:definition.scope||'此步骤需要外部已验收专业工具与责任人；平台只登记计划和证据。',validatedForThisProject:false};
     if(!capability.available)blocks.push(blocker('capability','capability-'+definition.id,'专业能力与验证','需接入对应专业工具或责任人，并留存本项目的执行与复核证据。'));
     const review=latestReviews.get(definition.id)??null;
-    const scoped=openScenarioReviews.get(definition.id)??[];
-    for(const row of scoped)blocks.push(blocker('scenario-review',row.id,'联审场景 '+row.scenarioId,row.outcome==='fail'?'此场景的本版复核未通过。':'此场景的本版复核仍需补充资料。'));
+    const scoped=openChecks.get(definition.id)??[];
+    for(const row of scoped){
+      const scope=row.scenarioId?'联审场景 '+row.scenarioId:'任务复核';
+      blocks.push(blocker(row.scenarioId?'scenario-review':'task-review',row.id,
+        scope+' · '+row.kind+' · '+row.id,row.outcome==='fail'?'本版复核未通过。':'本版复核仍需补充资料。'));
+    }
     const inputBlockers=blocks.filter(row=>row.kind!=='capability');
     let status=inputBlockers.length?'blocked':capability.available?'ready':'needs-capability';
-    if(review?.outcome==='fail'||scoped.some(row=>row.outcome==='fail'))status='needs-rework';
-    else if(review?.outcome==='pass'&&!scopedImpact.has(definition.id))status='evidence-recorded';
+    if(scoped.some(row=>row.outcome==='fail'))status='needs-rework';
+    else if(review?.outcome==='pass'&&!reviewImpact.has(definition.id))status='evidence-recorded';
     return {id:definition.id,discipline:definition.discipline,title:definition.title,status,dependencies,excludedDependencies,blockers:blocks,deliverables:[...definition.deliverables],capability,execution:'not-executed-by-this-module',review,unresolvedBlockers:blocks.length,engineeringApproved:false};
   });
   const disciplinesOut=required.map(id=>({id,label:PROJECT_DISCIPLINES.find(row=>row.id===id).label,tasks:tasks.filter(row=>row.discipline===id).map(row=>row.id),deliverables:tasks.filter(row=>row.discipline===id).flatMap(row=>row.deliverables),readyTasks:tasks.filter(row=>row.discipline===id&&row.status==='ready').length,blockedTasks:tasks.filter(row=>row.discipline===id&&row.blockers.length).length}));

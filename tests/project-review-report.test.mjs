@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createProjectDossier, analyzeProjectDossier, addProjectDocument, setProjectCondition,
-  addProjectRequirement, addProjectStandard, addProjectDecision, addProjectReference,
+  addProjectRequirement, addProjectStandard, updateProjectStandard, addProjectDecision, addProjectReference,
   addProjectReview, updateProjectDossierInfo, setActiveProjectModel,
 } from '../dist/core/project-dossier.js';
 import {listDesignCalculators, runDesignCalculation} from '../dist/core/design-calculations.js';
@@ -328,4 +328,88 @@ test('count, byte, depth, row and HTML expansion limits fail explicitly without 
   assert.throws(() => render(dossier, {calculations: oversizedTotal}), /全部计算记录超过/);
   const expanded = Array.from({length: 200}, (_, index) => ({id: 'expand-' + index, report: {note: '&'.repeat(50000)}}));
   assert.throws(() => render(dossier, {calculations: expanded}), /HTML 报告超过/);
+});
+
+test('a different review kind cannot release a failed structure check or its downstream drawings', () => {
+  let dossier = fresh();
+  const record = (id, taskId, kind, outcome) => {
+    dossier = addProjectReview(dossier, {id, taskId, kind, outcome, reviewer: '结构复核', evidence: [id]});
+  };
+  record('failed', 'structure.analysis', 'professional-review', 'fail');
+  record('input', 'structure.analysis', 'input-check', 'pass');
+  record('member', 'structure.members', 'calculation-check', 'pass');
+  record('drawing', 'structure.drawings', 'drawing-check', 'pass');
+  record('independent', 'hvac.loads', 'input-check', 'pass');
+  const tasks = () => new Map(render(JSON.parse(JSON.stringify(dossier))).summary.tasks.map(t => [t.id, t]));
+  const open = tasks();
+  assert.equal(open.get('structure.analysis').status, 'needs-rework');
+  assert.ok(open.get('structure.analysis').blockers.some(b => b.id === 'failed'));
+  assert.equal(open.get('structure.members').status, 'blocked');
+  assert.equal(open.get('structure.drawings').status, 'blocked');
+  assert.equal(open.get('hvac.loads').status, 'evidence-recorded');
+  record('corrected', 'structure.analysis', 'professional-review', 'pass');
+  assert.equal(tasks().get('structure.analysis').status, 'evidence-recorded');
+  assert.equal(tasks().get('structure.members').status, 'evidence-recorded');
+  assert.equal(render(dossier).summary.engineeringApproved, false);
+});
+
+test('same-scenario CAD findings survive drawing checks and stay historical on source change', () => {
+  const taskId = 'hvac.drawings';
+  let dossier = fresh();
+  const record = (id, kind, outcome, scenarioId) => {
+    dossier = addProjectReview(dossier, {id, taskId, kind, outcome, ...(scenarioId ? {scenarioId} : {}), reviewer: '机电复核', evidence: [id]});
+  };
+  record('general', 'input-check', 'pass', undefined);
+  record('pending', 'cad-roundtrip', 'needs-information', 'pipe-B');
+  record('plan', 'drawing-check', 'pass', 'pipe-B');
+  record('other', 'cad-roundtrip', 'pass', 'pipe-A');
+  const task = () => render(dossier).summary.tasks.find(t => t.id === taskId);
+  assert.equal(task().status, 'blocked');
+  assert.ok(task().blockers.some(b => b.id === 'pending'));
+  record('received', 'cad-roundtrip', 'pass', 'pipe-B');
+  assert.equal(task().status, 'evidence-recorded');
+  record('reopened', 'cad-roundtrip', 'fail', 'pipe-B');
+  dossier = updateProjectDossierInfo(dossier, {brief: '变更管道标高'});
+  assert.equal(render(dossier).summary.counts.staleReviews, 6);
+  assert.ok(!task().blockers.some(b => b.id === 'reopened'));
+  assert.notEqual(task().status, 'evidence-recorded');
+});
+
+test('a check of a different calculation cannot clear an open calculation finding', () => {
+  let dossier = fresh();
+  const taskId = 'hvac.loads';
+  const record = (id, key, digest, outcome) => {
+    dossier = addProjectReview(dossier, {id, taskId, kind: 'calculation-check', outcome,
+      reviewer: '复核', evidence: [id], calculationRef: {id: key, sha256: digest.repeat(64)}});
+  };
+  const task = () => analyzeProjectDossier(dossier).planning.tasks.find(t => t.id === taskId);
+  record('open', 'load', 'a', 'fail');
+  record('other-id', 'load-2', 'a', 'pass');
+  record('other-result', 'load', 'b', 'pass');
+  assert.equal(task().status, 'needs-rework');
+  record('rechecked', 'load', 'a', 'pass');
+  assert.equal(task().status, 'evidence-recorded');
+});
+
+test('replacing a basis retires the fire review and preserves the impacts of a reopened coordination finding', () => {
+  let d = addProjectStandard(fresh(), {id: 'basis', title: '联审测试依据', code: 'TEST-F', edition: 'A',
+    region: '测试区', source: '合成任务书', disciplineIds: ['fire'], applicability: 'applicable',
+    confirmedBy: '测试人', rationale: '校审流程测试', effectiveDate: '2026-01-01'});
+  const review = (id, kind, outcome) => {
+    d = addProjectReview(d, {id, taskId: 'fire.strategy', kind, outcome, reviewer: '联审测试', evidence: [id]});
+  };
+  review('old', 'professional-review', 'pass');
+  d = updateProjectStandard(d, 'basis', {edition: 'B'});
+  assert.equal(d.standards[0].applicability, 'unconfirmed');
+  assert.deepEqual(d.standards[0].history[0].reviewIds, ['old']);
+  assert.equal(d.standards[0].history[0].basis.edition, 'A');
+  review('reopened', 'professional-review', 'fail');
+  review('independent-input', 'input-check', 'pass');
+  const summary = render(JSON.parse(JSON.stringify(d))).summary;
+  assert.equal(summary.counts.staleReviews, 1);
+  for (const id of ['hvac.systems', 'fire.systems', 'coordination.model', 'cad.dwg']) {
+    const task = summary.tasks.find(t => t.id === id);
+    assert.ok(task.blockers.some(b => b.kind === 'dependency' && b.message.includes('复核问题')), id);
+  }
+  assert.equal(summary.readyForConstruction, false);
 });
