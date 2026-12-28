@@ -7,7 +7,7 @@ import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
 import {currentFinishBatch,operateCurrentFinishArchive} from '../../dist/core/project-delivery/current-finish-archive.js';
 import {createDesignProduction,createProductionTask} from '../../dist/core/design-production.js';
-import {createProductionController} from '../../dist/design-production-ui.js';
+import {createProductionController,rebindCurrentProductionModel} from '../../dist/design-production-ui.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 async function archiveResult(archive){
   const members=await readStageDeliveryMembers(archive.bytes);
@@ -48,9 +48,9 @@ function checkRevisionRows(before,after,missing,w,h,width){
 const source='synthetic independent shared finish',q=value=>({value,source,region:'synthetic',date:'2026-12-28'});
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`),add=(collection,value)=>({op:'add',collection,value});
 const face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,exclusions:[],rate:q(value)});
-for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels:4,w:8,h:9,win:1.7}])test('current saved finish archive '+c.name,async()=>{
+for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels:4,w:8,h:9,win:1.7},{name:'residential',levels:2,w:4,h:5,win:1.2}])test('current saved finish archive '+c.name,async()=>{
   let p=createBimProject({id:'P-'+c.name,name:c.name,width:40,depth:40,floorCount:c.levels});
-  p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.authoring=emptyAuthoringData();
+  p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.authoring=emptyAuthoringData();p.brief.use=c.name;
   const B=p.buildings[0].id,L=p.levels.at(-1).id,cmd=[],x=2,y=2,w=c.w,h=c.h,s=x+w+.2;
   const rings=[[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],[[s,y],[s+w,y],[s+w,y+h],[s,y+h]]];
   const selections=[];
@@ -62,7 +62,7 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
       if(!(r===1&&shared))wall(id,ring[i],ring[(i+1)%4]);
       edges.push({edgeIndex:i,wallId:id,side:r===1&&shared?'right':'left',skirtingHeightM:.1,revealDetails:shared?[{openingId:'F',depthM:{start:.1,end:.1,head:.1,sill:.1},source}]:[],measurementSource:source,rates:{wall:q(50),skirting:q(100),reveal:q(200)}});
     }
-    selections.push(edges);cmd.push(add('rooms',{id:'R'+r,levelId:L,kind:'other',name:c.name,profile:ring,holes:[]}));
+    selections.push(edges);cmd.push(add('rooms',{id:'R'+r,levelId:L,kind:c.name==='residential'?'residential':c.name==='office'?'office':'storage',name:c.name,profile:ring,holes:[]}));
   }
   cmd.push(add('openings',{id:'F',wallId:'S',kind:'window',anchor:'start',offset:1.3,width:c.win,height:1,sill:1}));
   p=applyAuthoringCommands(normalizeBuildingProject(p),cmd);
@@ -93,5 +93,51 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
   const stale=f.controller.state().workspace;stale.tasks[0].input.horizontalFinish.expectedRevision++;await assert.rejects(currentFinishBatch(stale,f.taskIds),/模型已变化/);
   let reads=0;await assert.rejects(f.run({readCurrent:async()=>{const r=await f.readCurrent();if(++reads===2)r.platformProject.revision++;return r;}}),/已变化/);
   await assert.rejects(f.run({receive:{bytes,sha256:'0'.repeat(64),issue}}),/发布记录/);
-  console.log(JSON.stringify({case:c.name,before:a.manifest.selectedTotal,after:b.manifest.selectedTotal,missing:missing.manifest.knownSubtotal,verifiedFiles:receipt.verifiedFileCount}));
+  // Keep the original workbench and task identities through the actual window edit.
+  const live=f.controller,runOptions={createdAt:'2026-12-28T00:00:00.000Z'};
+  const task=(report,id)=>report.tasks.find(t=>t.id===id);
+  live.edit(ws=>ws.tasks.push(createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})));
+  const oldReport=(await live.run(runOptions)).report;
+  for(const id of [...f.taskIds,'independent-pump'])assert.equal(task(oldReport,id).status,'calculated',JSON.stringify(task(oldReport,id).error));
+  const review=(id,report,tag,decision='accepted')=>({id:tag+'-'+id,taskId:id,role:'checker',reviewer:'synthetic regression witness',date:runOptions.createdAt,decision,resultSHA256:task(report,id).resultSHA256,note:'test record only; no actual signoff'});
+  live.edit(ws=>ws.reviews.push(...[...f.taskIds,'independent-pump'].map(id=>review(id,oldReport,'before'))));
+  const oldReviewReport=(await live.run(runOptions)).report;assert.ok(oldReviewReport.reviews.every(r=>r.status==='current-record'&&!r.professionalSignoff));
+  const oldSession=structuredClone(live.session()),oldModelSHA=await hashJSON(p),freshRecord={...g.records.buildingRecord,revision:2};
+  const rebindArgs={readSelection:()=>({projectId:g.records.platformProject.id,buildingDocumentId:freshRecord.id}),loadProjectModel:async()=>freshRecord};
+  const impact=(await rebindCurrentProductionModel(live,{...rebindArgs,previewOnly:true}));
+  assert.ok(impact.impact.changes.some(v=>v.id==='F'&&v.kind==='modified'));
+  await rebindCurrentProductionModel(live,{...rebindArgs,taskIds:f.taskIds,reviewedPreview:impact});
+  const pending=(await live.run(runOptions)).report;
+  // Rebinding never silently re-authorizes old room conditions.
+  for(const id of f.taskIds)assert.equal(task(pending,id).status,'blocked');
+  assert.ok(pending.reviews.filter(r=>f.taskIds.includes(r.taskId)).every(r=>r.status==='stale-record'));
+  assert.equal(pending.reviews.find(r=>r.taskId==='independent-pump').status,'current-record');
+  // Explicitly supply reviewed successor inputs from the same controlled model.
+  live.edit(ws=>{for(const id of f.taskIds){const t=ws.tasks.find(t=>t.id===id),next=g.controller.state().workspace.tasks.find(t=>t.id===id);t.input=structuredClone(next.input);t.basis=structuredClone(next.basis);}});
+  const revised=(await live.run(runOptions)).report;
+  for(const id of f.taskIds){assert.equal(task(revised,id).status,'calculated',JSON.stringify(task(revised,id).error));assert.notEqual(task(revised,id).resultSHA256,task(oldReport,id).resultSHA256);}
+  assert.equal(task(revised,'independent-pump').resultSHA256,task(oldReport,'independent-pump').resultSHA256);
+  assert.equal(await hashJSON(p),oldModelSHA);assert.deepEqual(live.state().workspace.reviews,oldSession.workspace.reviews);
+  live.edit(ws=>ws.reviews.push(...f.taskIds.map(id=>review(id,revised,'resubmitted','changes-requested'))));
+  const submitted=(await live.run(runOptions)).report;
+  assert.equal(submitted.reviews.filter(r=>r.status==='stale-record').length,2);
+  assert.equal(submitted.reviews.filter(r=>r.status==='current-record'&&r.decision==='changes-requested').length,2);
+  assert.ok(submitted.reviews.every(r=>!r.professionalSignoff&&!r.identityVerified));assert.equal(submitted.summary.professionalSignoff,false);
+  // Reopen the successor session and receive the reissued archive on that exact saved baseline.
+  const reopened=createProductionController();reopened.restore(JSON.parse(JSON.stringify(live.session())));
+  const reopenedReport=(await reopened.run(runOptions)).report;assert.deepEqual(reopenedReport.reviews,submitted.reviews);
+  const saved=structuredClone(g.records);saved.buildingRecord=freshRecord;saved.platformProject.revision=2;
+  const {sha256:discardSHA,bytes:discardBytes,...savedProduction}=saved.productionRecord;
+  savedProduction.revision=2;savedProduction.payload=reopened.session();const serialized=JSON.stringify(savedProduction);
+  saved.productionRecord={...savedProduction,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
+  const replay=opts=>operateCurrentFinishArchive(reopened,{taskIds:f.taskIds,readCurrent:async()=>structuredClone(saved),...opts});
+  const reissued=await replay();close(reissued.manifest.selectedTotal,b.manifest.selectedTotal);
+  assert.equal(reissued.baseline.model.revision,2);assert.equal(reissued.baseline.production.revision,2);
+  assert.equal(reissued.baseline.production.workspaceSHA256,await hashJSON(reopened.session().workspace));
+  await assert.rejects(replay({receive:{bytes,sha256:a.archiveSHA256,issue}}),/发布记录/);
+  const {bytes:successorBytes,...successorIssue}=reissued;
+  const successorReceipt=await replay({receive:{bytes:successorBytes,sha256:reissued.archiveSHA256,issue:successorIssue}});
+  assert.equal(successorReceipt.verifiedFileCount,reissued.manifest.files.length+1);assert.equal(successorReceipt.engineeringApproved,false);
+
+  console.log(JSON.stringify({case:c.name,before:a.manifest.selectedTotal,after:b.manifest.selectedTotal,missing:missing.manifest.knownSubtotal,verifiedFiles:receipt.verifiedFileCount,staleReviewRecords:2,newReviewRequests:2,unrelatedReviewCurrent:true}));
 });
