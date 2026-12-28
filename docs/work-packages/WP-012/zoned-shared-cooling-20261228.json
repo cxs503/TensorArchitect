@@ -1,0 +1,88 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseline": "e37d22652f24a5702c9d25ab14e4bd743aaaac2b",
+  "claim": 8135092538,
+  "sourceBlob": "a8e6d484be949d77701019f32900f2751c1e2f1d",
+  "testBlob": "4be882b57a3c5b80dc36abb9290cbbeee1ff4a34",
+  "testAppendBytes": 9243,
+  "testAppendFNV1a32": 354669975,
+  "execution": {
+    "node": "22.16.0",
+    "actualCommand": "node --test tests/hvac/zoned-shared-local.test.mjs",
+    "reproduction": "node --test --test-name-pattern='zoned shared cooling' tests/hvac/single-fan-air-loop.test.mjs",
+    "detail": "Local reconstructed publish artifact at 40bc7016d814016aac586f373796af74279e2183, outer SHA256 1aedbaa391fb94cb38d30b7af87d267dae56fa582584e7a3680615d868e138ef; inner ZIP CRC and all 10 publish checksums verified. Source and added test block identical to posted content (new source git blob and test block length/FNV readback). Local test harness imports node:test and assert and the exact appended block only, not full repository. 11 current baseline direct/related source blobs compared, main checkout unavailable (git DNS). Root test registration and planning checks not independently rerun in local reconstruction; exact PR CI required.",
+    "pass": 2,
+    "fail": 0,
+    "durationMs": 3244.530865
+  },
+  "units": {
+    "cooling": "kW thermal",
+    "electric": "kW electric",
+    "ambient": "deg C",
+    "auxiliary": "kW electric",
+    "energyResidual": "kW",
+    "powerBoundary": "running unit input excluding pumps/fans/reheat; explicit separate auxiliary"
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "coils": 2,
+          "coolingKW": 48.07842135974097,
+          "electricKW": 13.936691817068848,
+          "residualKW": -3.552713678800501e-15
+        }
+      ],
+      "gapKnownCoolingKW": 24.85282300450108,
+      "gapKnownElectricKW": null,
+      "limitedUnmetKW": 47.07842135974097
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "coils": 2,
+          "coolingKW": 68.92111411033605,
+          "electricKW": 19.89174688866744,
+          "residualKW": -3.552713678800501e-15
+        },
+        {
+          "systemId": "plant-B",
+          "coils": 1,
+          "coolingKW": 26.32941148526421,
+          "electricKW": 7.722688995789774,
+          "residualKW": -2.6645352591003757e-15
+        }
+      ],
+      "gapKnownCoolingKW": 24.85282300450108,
+      "gapKnownElectricKW": 7.722688995789774,
+      "limitedUnmetKW": 67.92111411033605
+    }
+  ],
+  "checks": [
+    "Independent quadratic pressure/mass and moist air enthalpy balance reference; COP 3.5 and available capacity 110 kW interpolated analytically; separate 0.2 kW auxiliary per unit",
+    "Missing shared coil duty blocks compressor total, preserves known thermal subtotal; independent second plant byte-equivalent result",
+    "Plant capacity reduced to 1 kW retains unmet load and rejects complete service",
+    "Omitted coil inventory, wrong coil digest and forged total rejected; revised duty invalidates old receipt"
+  ],
+  "limitations": [
+    "Synthetic steady design point, not shared water network, dynamic thermal coupling, actual control or annual energy",
+    "One unit per plant, declared air-cooled performance table; no manufacturer or installation verification",
+    "No registration, merge, deployment or real project acceptance. No private inputs."
+  ]
+}
