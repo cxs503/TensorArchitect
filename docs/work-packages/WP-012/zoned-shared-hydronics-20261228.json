@@ -13,16 +13,16 @@
   "baseline": "e857e1dff801fd2a4fd6390d21defed3c9b44b50",
   "claim": 8136251269,
   "sourceBlob": "971ddab6463422f4fa76cf5f1ebee5ec7a1f7337",
-  "testBlob": "2afac6ff869ad344a731c3f5fc9427e8e979acc1",
+  "testBlob": "19e7e410cc1213a424b9a8ff94dcc2e97af081f5",
   "testAppendBytes": 3176,
   "testAppendSHA256": "80d7dc5aa0afcb72a34caadebd75ab304c7aab66e06b34bc6b15201130f501bf",
   "execution": {
     "node": "22.16.0",
-    "actualCommand": "node --test tests/hvac/zoned-shared-hydronics-local.test.mjs",
+    "actualCommand": "node --test tests/hvac/zoned-shared-hydronics-local.test.mjs tests/hvac/zoned-shared-hydronics-replay-local.test.mjs",
     "reproduction": "node --test --test-name-pattern='zoned shared hydronics' tests/hvac/single-fan-air-loop.test.mjs",
-    "pass": 2,
+    "pass": 4,
     "fail": 0,
-    "scope": "Actual new solver and existing solveParallelPumpDuty imported in a reconstructed archive. Isolated appended regression block with node:test and assert; not full checkout or full-file regression. No end-to-end replay through buildZonedSharedHydronics executed locally.",
+    "scope": "Actual numerical solver and existing parallel pump solver plus full shared cooling BIM replay on 22/44-room synthetic projects, using reconstructed source archive and exact appended test blocks in isolated node:test harnesses. Not full checkout or full-file regression; exact PR CI, root registration, plan and actual workbench verification pending.",
     "archive": {
       "id": 18008017378,
       "sourceCommit": "40bc7016d814016aac586f373796af74279e2183",
@@ -105,10 +105,60 @@
     "hydraulicPower": "W, not electrical power"
   },
   "limits": [
-    "synthetic component networks of different sizes, not whole buildings",
-    "not actual pipe route or valve control",
-    "BIM wrapper and stale receipt rejection implemented but not exercised end-to-end locally; integration/CI required",
-    "no formal signoff or private data"
+    "Synthetic component networks and 22/44-room modeled design conditions, not actual whole-building installation or annual operation",
+    "No actual pipe route or valve control, thermal feedback, or pump electrical conversion",
+    "Full exact-repository regression and workbench registration not executed locally",
+    "No formal signoff or private data"
   ],
-  "historicalZIP": "No exact title matches on this run; original bytes unknown."
+  "historicalZIP": "No exact title matches on this run; original bytes unknown.",
+  "replayTestAppendBytes": 9569,
+  "replayTestAppendSHA256": "215a112e9f2b78a2dfde78ab708e3a8d39d7ee0ed115219bcb261c139a6de764",
+  "replayTestAppendFNV1a32": 1243618228,
+  "replayCases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "demandLPS": 2.3004029358727744,
+          "actualLPS": 4.803844614152614,
+          "powerW": 489.38243190407803,
+          "coils": 2
+        }
+      ],
+      "gapStatus": "blocked-network",
+      "blockedStatus": "blocked-water-input"
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "demandLPS": 3.2976609622170363,
+          "actualLPS": 4.803844614152614,
+          "powerW": 489.38243190407803,
+          "coils": 2
+        },
+        {
+          "systemId": "plant-B",
+          "demandLPS": 1.259780453840393,
+          "actualLPS": 3.273268353539886,
+          "powerW": 412.85266133433794,
+          "coils": 1
+        }
+      ],
+      "gapStatus": "blocked-network",
+      "blockedStatus": "blocked-water-input"
+    }
+  ],
+  "replayChecks": [
+    "full room -> pressure -> thermal -> shared cooling -> water replay",
+    "independent identical-branch analytic reference Q=sqrt(15/(4e5+1e6/N^2))",
+    "missing network retains design flow, independent plant B unchanged",
+    "wrong pump digest retains known design flow",
+    "mismatched cooling digest, revised water basis using old receipt, and forged total rejected",
+    "version-bound coilCSV produced"
+  ]
 }
