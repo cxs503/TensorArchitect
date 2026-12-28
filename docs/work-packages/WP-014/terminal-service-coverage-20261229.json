@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-29",
+  "base": "f944a49826e881af1f480c2900e87ffdc3de1f7b",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8164274833",
+  "scope": "selected terminal duty coverage only; synthetic data; no actual building or approval",
+  "method": "Node v22.16.0 --test on exact new helper extracted as standalone module; independent count and negative assertions, not entire production module",
+  "executed": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "cases": [
+      {
+        "purpose": "residential-scale",
+        "active": 3,
+        "candidateBefore": 3,
+        "candidateAfter": 2,
+        "partialActive": 4,
+        "partialCandidate": 2,
+        "unrelatedUnchanged": true
+      },
+      {
+        "purpose": "office-scale",
+        "active": 12,
+        "candidateBefore": 12,
+        "candidateAfter": 11,
+        "partialActive": 13,
+        "partialCandidate": 11,
+        "unrelatedUnchanged": true
+      }
+    ]
+  },
+  "negativeCases": [
+    "thermal insufficient",
+    "omitted room",
+    "selected without thermal terminal",
+    "operating envelope requires review",
+    "blocked electrical duty",
+    "empty inventory"
+  ],
+  "nativeRegression": {
+    "command": "node --test --test-name-pattern='terminal service coverage' tests/electrical/radial-load-route-delivery.test.mjs",
+    "status": "registered in existing file, not executed locally; direct Git DNS failure; exact CI required"
+  },
+  "limitations": [
+    "No full module execution locally",
+    "No verified whole-building MEP coverage, actual load or CAD/BIM receipt",
+    "Selected rooms without terminal have unknown applicability; not inferred not applicable",
+    "No merge or deploy"
+  ]
+}

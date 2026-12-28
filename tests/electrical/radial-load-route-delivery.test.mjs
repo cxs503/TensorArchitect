@@ -389,3 +389,37 @@ for(const [label,iref,vnode] of [['residential-scale',.6,399.631],['office-scale
  assert.equal(assessRoomPointOperatingEnvelope(p,{...env,equipmentContext:undefined},vnode,ctx).issue,'missing-or-stale-equipment-envelope-context');
  assert.equal(assessRoomPointOperatingEnvelope(p,env,vnode,undefined).issue,'missing-or-stale-equipment-envelope-context');
 });
+
+import {summarizeTerminalServiceCoverage} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
+for(const [name,n] of [['residential-scale',3],['office-scale',12]])test('terminal service coverage independent '+name,()=>{
+ const rows=Array.from({length:n},(_,i)=>({spaceId:`R${i}`,thermalStatus:'candidate-room-duty',status:'candidate-declared-duty'}));
+ const good=summarizeTerminalServiceCoverage(rows,[],[]);assert.equal(good.activeRooms,n);assert.equal(good.candidateTerminalRooms,n);assert.equal(good.allActiveRoomsHaveCandidateTerminalDuty,true);assert.equal(good.wholeBuildingMEPVerified,false);
+ const failed=structuredClone(rows);failed[0].thermalStatus='incomplete';const bad=summarizeTerminalServiceCoverage(failed,[],[]);assert.equal(bad.candidateTerminalRooms,n-1);assert.deepEqual(bad.incompleteTerminalSpaceIds,['R0']);assert.equal(bad.allSelectedTerminalDutiesCandidate,false);assert.deepEqual(failed.slice(1),rows.slice(1));
+ const partial=summarizeTerminalServiceCoverage(rows.slice(0,-1),[`R${n-1}`],['UNASSESSED']);assert.equal(partial.activeRooms,n+1);assert.equal(partial.allSelectedTerminalDutiesCandidate,true);assert.equal(partial.allActiveRoomsHaveCandidateTerminalDuty,false);assert.deepEqual(partial.selectedWithoutTerminalSpaceIds,['UNASSESSED']);
+ failed[0]={...rows[0],operatingEnvelopeCheck:{status:'requires-review'}};assert.equal(summarizeTerminalServiceCoverage(failed,[],[]).allSelectedTerminalDutiesCandidate,false);failed[0]={...rows[0],status:'blocked'};assert.equal(summarizeTerminalServiceCoverage(failed,[],[]).allSelectedTerminalDutiesCandidate,false);assert.equal(summarizeTerminalServiceCoverage([],[],[]).allActiveRoomsHaveCandidateTerminalDuty,false);
+});
+for(const variant of [{purpose:'Synthetic residence',roomWidth:6,occupants:2},{purpose:'Synthetic office',roomWidth:8,occupants:4}])test('terminal service coverage capacity and omission '+variant.purpose,async()=>{
+ const x=await terminalElectricalFixture(variant);
+ for(const d of x.radialInput.routeInput.thermalInput.conductors)for(const role of ['phase','pe'])d[role].sectionMilliMM2=35000;
+ for(const d of x.radialInput.ratings.branches)d.phaseSectionMM2=35;
+ const good=await buildRoomTerminalElectricalDelivery(x),before=await buildRoomTerminalElectricalDuty(x);
+ assert.equal(good.manifest.roomServiceCoverage.allActiveRoomsHaveCandidateTerminalDuty,true);
+ assert.equal(good.manifest.allDeclaredChecksPassed,true);
+ x.openingInput.rooms[0].thermalTerminal.sensibleCapacityW=100;
+ const opening=await buildRoomOpeningDelivery(x.openingInput);
+ assert.equal(opening.rooms[0].thermalTerminal.status,'incomplete');
+ x.bindings[0].roomDependencySHA256=opening.rooms[0].dependencySHA256;
+ const short=await buildRoomTerminalElectricalDuty(x),archive=await buildRoomTerminalElectricalDelivery(x);
+ assert.ok(short.radial);assert.equal(short.radial.results.allDeclaredChecksPassed,true);
+ assert.equal(archive.manifest.allDeclaredChecksPassed,false);
+ assert.deepEqual(short.roomServiceCoverage.incompleteTerminalSpaceIds,[opening.rooms[0].spaceId]);
+ assert.deepEqual(short.rows[1],before.rows[1]);
+ await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,good),/stale or altered/);
+ x.openingInput.rooms.shift();const removed=x.bindings.shift();
+ Object.assign(x.backgroundLoads.find(b=>b.nodeId===removed.nodeId),{realPowerW:removed.realPowerW,reactivePowerVar:removed.reactivePowerVar});
+ const partial=await buildRoomTerminalElectricalDuty(x);
+ assert.ok(partial.radial);assert.equal(partial.roomServiceCoverage.activeRooms,2);
+ assert.deepEqual(partial.roomServiceCoverage.unselectedSpaceIds,[removed.spaceId]);
+ assert.equal(partial.roomServiceCoverage.allActiveRoomsHaveCandidateTerminalDuty,false);
+ assert.equal(partial.roomServiceCoverage.wholeBuildingMEPVerified,false);
+});
