@@ -1,6 +1,8 @@
 import {checkJSON,csv,hashJSON,json,sha256,validateFileNames} from '../production-data.js';
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
 import {runCoordinatedPolygonFinishProduction} from './polygon-shared-finish.js';
+import {createDesignArchive} from "../bim-exchange.js";
+import {readStageDeliveryMembers,readStageDeliveryJSON,STAGE_ARCHIVE_MAX_BYTES} from "../project-intake-archive.js";
 
 /** Recalculate a selected-room batch before issuing version-bound draft files. */
 export async function deliverCoordinatedPolygonFinishes(input){
@@ -30,4 +32,30 @@ export async function deliverCoordinatedPolygonFinishes(input){
   const manifest={association,scope:batch.scope,levels:batch.levels,knownSubtotal:batch.knownSubtotal,selectedTotal:batch.total,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,sheets,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)})))};
   add('manifest.json','application/json',json(manifest));
   return {manifest,files:validateFileNames(files)};
+}
+
+
+/** Issue an actual portable draft ZIP; retain the digest independently of the archive. */
+export async function archiveCoordinatedPolygonFinishes(input){
+  const {manifest,files}=await deliverCoordinatedPolygonFinishes(input);
+  const bytes=createDesignArchive(files);
+  return {bytes,archiveSHA256:await sha256(bytes),association:manifest.association,manifest};
+}
+
+/** Read-only receipt for a trusted issued digest and expected current input association. */
+export async function receiveCoordinatedPolygonFinishArchive(bytes,{expectedArchiveSHA256,expectedAssociation}){
+  if(!(bytes instanceof Uint8Array)||bytes.length>STAGE_ARCHIVE_MAX_BYTES||bytes.length<22)throw new RangeError('invalid finish archive size');
+  bytes=bytes.slice();checkJSON(expectedAssociation);expectedAssociation=structuredClone(expectedAssociation);
+  const archiveSHA256=await sha256(bytes);
+  if(!/^[a-f0-9]{64}$/.test(expectedArchiveSHA256)||archiveSHA256!==expectedArchiveSHA256)throw new RangeError('finish archive digest mismatch');
+  const members=await readStageDeliveryMembers(bytes);
+  const manifest=readStageDeliveryJSON(members.get('manifest.json'),'manifest.json');
+  if(await hashJSON(manifest.association)!==await hashJSON(expectedAssociation))throw new RangeError('finish archive association mismatch');
+  if(manifest.engineeringApproved!==false||manifest.readyForConstruction!==false||manifest.wholeProjectBudget!==null)throw new RangeError('finish archive must remain selected draft');
+  if(!Array.isArray(manifest.files)||manifest.files.length+1!==members.size)throw new RangeError('finish archive member count mismatch');
+  validateFileNames([...manifest.files,{name:'manifest.json'}]);
+  for(const f of manifest.files){
+    if(!members.has(f.name)||!(/^[a-f0-9]{64}$/.test(f.sha256))||await sha256(members.get(f.name))!==f.sha256)throw new RangeError('finish archive member digest mismatch: '+f.name);
+  }
+  return {archiveSHA256,manifest,verifiedFileCount:members.size,engineeringApproved:false,readyForConstruction:false};
 }

@@ -6,7 +6,9 @@ import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js'
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {runCoordinatedPolygonFinishProduction} from '../../dist/core/interiors/polygon-shared-finish.js';
-import {deliverCoordinatedPolygonFinishes} from '../../dist/core/interiors/polygon-finish-batch-delivery.js';
+import {writeFileSync} from 'node:fs';
+import {createDesignArchive} from '../../dist/core/bim-exchange.js';
+import {deliverCoordinatedPolygonFinishes,archiveCoordinatedPolygonFinishes,receiveCoordinatedPolygonFinishArchive} from '../../dist/core/interiors/polygon-finish-batch-delivery.js';
 const source='synthetic independent level coverage',q=value=>({value,source,region:'synthetic',date:'2026-12-28'});
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`),add=(collection,value)=>({op:'add',collection,value});
 const face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,exclusions:[],rate:q(value)});
@@ -51,5 +53,21 @@ for(const c of [{name:'office',levels:2,w:4,h:5,win:.8},{name:'storage',levels:3
     assert.deepEqual(new Set(d.manifest.sheets.map(s=>s.spaceId)),new Set(['R0','R1']));
   }
   await assert.rejects(deliverCoordinatedPolygonFinishes({...after,rooms:before.rooms}),/mismatch/);
+  const oldZip=await archiveCoordinatedPolygonFinishes(before),nextZip=await archiveCoordinatedPolygonFinishes(after),missingZip=await archiveCoordinatedPolygonFinishes(missing);
+  const receive=(z,association=z.association)=>receiveCoordinatedPolygonFinishArchive(z.bytes,{expectedArchiveSHA256:z.archiveSHA256,expectedAssociation:association});
+  for(const [z,d] of [[oldZip,issued],[nextZip,revised],[missingZip,unpriced]]){
+    const receipt=await receive(z);assert.deepEqual(receipt.manifest,d.manifest);assert.equal(receipt.verifiedFileCount,d.files.length);
+    assert.equal(receipt.readyForConstruction,false);assert.equal(receipt.engineeringApproved,false);
+  }
+  await assert.rejects(receive(oldZip,nextZip.association),/association mismatch/);
+  await assert.rejects(receive(missingZip,nextZip.association),/association mismatch/);
+  const changedFiles=revised.files.map(f=>f.name==='room-budget.csv'?{...f,content:f.content+'changed'}:f);
+  const tampered=createDesignArchive(changedFiles);
+  await assert.rejects(receive({...nextZip,bytes:tampered}),/digest mismatch/);
+  await assert.rejects(receive({...nextZip,bytes:tampered,archiveSHA256:await sha256(tampered)}),/member digest mismatch/);
+  const extra=createDesignArchive([...revised.files,{name:'unlisted.txt',content:'unlisted'}]);
+  await assert.rejects(receive({...nextZip,bytes:extra,archiveSHA256:await sha256(extra)}),/member count mismatch/);
+  if(process.env.TA_FINISH_ARCHIVE_CAPTURE)writeFileSync(process.env.TA_FINISH_ARCHIVE_CAPTURE+'/'+c.name+'.zip',nextZip.bytes);
+  console.log(JSON.stringify({archive:c.name,bytes:nextZip.bytes.length,sha:nextZip.archiveSHA256,verifiedFiles:revised.files.length}));
   console.log(JSON.stringify({case:c.name,old:a.total,next:b.total,levels:b.levels,missing:m.knownSubtotal,sheets:revised.manifest.sheets.length,files:revised.files.length}));
 });
