@@ -32,24 +32,62 @@ export function solveSharedCoilWaterNetwork(coils,fluid,network){
  const balanced=Math.abs(mass)<=1e-10*Math.max(Q,1e-12)&&Math.abs(hCommon+hBranch-op.headerHeadM)<=1e-10*Math.max(1,op.headerHeadM)&&out.every(c=>Math.abs(c.headResidualM)<=1e-10*Math.max(1,hBranch));
  return {...base,coils:out,pumpResult,commonHeadM:hCommon,branchHeaderHeadM:hBranch,massResidualM3S:mass,hydraulicPowerW,status:!balanced?'numerical-failure':pumpResult.status==='pass-given-inputs'&&out.every(c=>c.flowSatisfied)?'candidate-water-duty':'requires-correction'};
 }
+
+// Darcy-Weisbach fixed-factor head loss. BIM segment dimensions are metres;
+// diameter is outside diameter. No inferred fittings or Reynolds-dependent factor.
+export function circularPipeHeadCoefficient(geometry,frictionFactor,minorLossK,gravityMS2){
+ checkJSON(geometry);
+ if(geometry?.kind!=='segment'||geometry.section!=='circle'||geometry.transverseBores?.length)throw new RangeError('unsupported pipe geometry');
+ const d=finite(geometry.diameter,'outside diameter',1e-6,100),w=finite(geometry.wallThickness,'wall thickness',1e-9,d/2);
+ const D=d-2*w;if(D<=0)throw new RangeError('invalid pipe bore');
+ const points=[geometry.start,geometry.end].map(p=>{if(!Array.isArray(p)||p.length!==3)throw new RangeError('3D pipe endpoints required');return p.map(x=>finite(x,'pipe coordinate'));});
+ const L=Math.hypot(...points[1].map((v,i)=>v-points[0][i]));if(L<1e-6)throw new RangeError('zero pipe length');
+ const f=finite(frictionFactor,'declared Darcy friction factor',1e-8,1),k=finite(minorLossK,'declared minor loss K',0,1e6),g=finite(gravityMS2,'gravity',1,20);
+ const A=Math.PI*D*D/4,coefficient=(f*L/D+k)/(2*g*A*A);
+ return {lengthM:L,insideDiameterM:D,areaM2:A,coefficient:finite(coefficient,'pipe coefficient',0,1e12)};
+}
+// Explicit branch membership is supplied by the designer; this does not infer
+// hydraulic connectivity from proximity, or validate route/ports/installation.
+async function resolveModeledBranches(branches,elements,plumbingSystems,systemId,fluid){
+ const used=new Set(),geometryEvidence=[];
+ const resolved=[];
+ for(const b of rows(branches,'branches',100)){
+  if(!Object.hasOwn(b,'pipeSegments')){resolved.push(b);continue;}
+  exact(b,['coilObjectId','pipeSegments','remainingCoefficient','source'],'geometry branch');
+  const coilObjectId=id(b.coilObjectId),source=text(b.source,'branch topology source'),remaining=finite(b.remainingCoefficient,'declared coil and other non-pipe coefficient',0,1e12);
+  const segments=[];
+  for(const x of rows(b.pipeSegments,'pipe segments',100)){
+   exact(x,['objectId','objectSHA256','frictionFactor','minorLossK','source'],'pipe loss basis');
+   const k=id(x.objectId),e=elements.get(k);text(x.source,'pipe friction and fittings source');
+   const links=e?.properties.filter(p=>p.set==='TensorArchitectChilledWater'&&p.name==='SystemId')??[];
+   if(!e||e.category!=='pipe'||e.phase==='demolished'||!plumbingSystems.has(e.systemId)||links.length!==1||links[0].type!=='text'||links[0].unit||links[0].value!==systemId||used.has(k)||await hashJSON(e)!==x.objectSHA256)throw new RangeError('foreign, unlinked, duplicate or stale pipe identity');
+   used.add(k);segments.push({...x,pipeSystemId:e.systemId,...circularPipeHeadCoefficient(e.geometry,x.frictionFactor,x.minorLossK,fluid.gravityMS2)});
+  }
+  if(!segments.length)throw new RangeError('nonempty pipe segment inventory required');
+  const coefficient=finite(remaining+segments.reduce((n,x)=>n+x.coefficient,0),'branch coefficient',1e-6,1e12);
+  resolved.push({coilObjectId,coefficient,source});geometryEvidence.push({coilObjectId,remainingCoefficient:remaining,coefficient,segments,source});
+ }
+ return {branches:resolved,geometryEvidence};
+}
+
 export async function buildZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,basis){
  for(const x of [raw,receipt,coolingBasis,coolingReceipt,basis])checkJSON(x);
  [raw,receipt,coolingBasis,coolingReceipt,basis]=[raw,receipt,coolingBasis,coolingReceipt,basis].map(x=>structuredClone(x));
  exact(basis,['projectSHA256','sourceRevision','coolingReceiptSHA256','conditions'],'hydronic basis');
  const cooling=await verifyZonedSharedCooling(raw,receipt,coolingBasis,coolingReceipt),project=normalizeBuildingProject(raw.pressureInput.batchInput.project),coolingReceiptSHA256=await hashJSON(cooling);
  if(basis.projectSHA256!==cooling.association.projectSHA256||basis.sourceRevision!==project.revision||basis.coolingReceiptSHA256!==coolingReceiptSHA256)throw new RangeError('stale hydronic binding');
- const elements=new Map(project.bim.elements.map(e=>[e.id,e])),by=new Map();
+ const elements=new Map(project.bim.elements.map(e=>[e.id,e])),plumbingSystems=new Set(project.bim.systems.filter(s=>s.discipline==='plumbing').map(s=>s.id)),by=new Map();
  for(const c of rows(basis.conditions,'conditions',50)){exact(c,['conditionId','plants'],'condition');const k=id(c.conditionId),current=cooling.conditions.find(v=>v.conditionId===k);if(!current||by.has(k))throw new RangeError('unknown or duplicate condition');const plants=new Map();for(const p of rows(c.plants,'plants',50)){exact(p,['systemId','fluid','network'],'plant');const s=id(p.systemId);if(plants.has(s)||!current.plants.some(v=>v.systemId===s))throw new RangeError('unknown or duplicate plant');plants.set(s,p);}by.set(k,plants);}
  const conditions=[];
  for(const c of cooling.conditions){const plants=[];for(const p of c.plants){const b=by.get(c.conditionId)?.get(p.systemId),base={systemId:p.systemId,coolingStatus:p.status,water:null,status:'blocked-fluid',reason:null};
-  try{if(!b?.fluid)throw new RangeError('explicit fluid basis required');const duties=p.coils.map(v=>({coilObjectId:v.coilObjectId,coolingKW:v.coolingKW}));base.water=solveSharedCoilWaterNetwork(duties,b.fluid,null);let network=null;
-   if(b.network!==null){exact(b.network,['basis','commonCoefficient','branches','pumps','source',...(b.network.basis==='closed-balanced-parallel-quadratic-common-speed'?['control']:[])],'modeled network');const pumps=[];for(const x of rows(b.network.pumps,'modeled pumps',32)){exact(x,['objectSHA256','curve'],'pump');const e=elements.get(id(x.curve?.id));if(!e||e.category!=='equipment'||e.phase==='demolished'||e.systemId!==p.systemId||e.id===p.equipmentObjectId||p.coils.some(v=>v.coilObjectId===e.id)||await hashJSON(e)!==x.objectSHA256)throw new RangeError('foreign or stale pump identity');pumps.push(x.curve);}network={...b.network,pumps};}
-   const water=solveSharedCoilWaterNetwork(duties,b.fluid,network);plants.push({...base,water,status:water.status==='candidate-water-duty'&&p.status!=='candidate-coincident-duty'?'requires-correction':water.status});
+  try{if(!b?.fluid)throw new RangeError('explicit fluid basis required');const duties=p.coils.map(v=>({coilObjectId:v.coilObjectId,coolingKW:v.coolingKW}));base.water=solveSharedCoilWaterNetwork(duties,b.fluid,null);let network=null,geometryEvidence=[];
+   if(b.network!==null){exact(b.network,['basis','commonCoefficient','branches','pumps','source',...(b.network.basis==='closed-balanced-parallel-quadratic-common-speed'?['control']:[])],'modeled network');const pumps=[];for(const x of rows(b.network.pumps,'modeled pumps',32)){exact(x,['objectSHA256','curve'],'pump');const e=elements.get(id(x.curve?.id));if(!e||e.category!=='equipment'||e.phase==='demolished'||e.systemId!==p.systemId||e.id===p.equipmentObjectId||p.coils.some(v=>v.coilObjectId===e.id)||await hashJSON(e)!==x.objectSHA256)throw new RangeError('foreign or stale pump identity');pumps.push(x.curve);}const mapped=await resolveModeledBranches(b.network.branches,elements,plumbingSystems,p.systemId,b.fluid);geometryEvidence=mapped.geometryEvidence;network={...b.network,pumps,branches:mapped.branches};}
+   const water=solveSharedCoilWaterNetwork(duties,b.fluid,network);plants.push({...base,water,...(geometryEvidence.length?{geometryEvidence}:{}),status:water.status==='candidate-water-duty'&&p.status!=='candidate-coincident-duty'?'requires-correction':water.status});
   }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;plants.push({...base,status:'blocked-water-input',reason:e.message});}}
   const valid=plants.filter(p=>p.water?.hydraulicPowerW!=null),complete=valid.length===plants.length&&valid.length>0&&c.completeService;conditions.push({conditionId:c.conditionId,plants,knownHydraulicW:valid.length?valid.reduce((n,p)=>n+p.water.hydraulicPowerW,0):null,completeService:complete&&plants.every(p=>p.status==='candidate-water-duty')});}
  const association={...cooling.association,coolingReceiptSHA256,hydronicBasisSHA256:await hashJSON(basis)},keys=['conditionId','systemId','coilObjectId','requiredFlowM3S','actualFlowM3S','branchHeadM','headResidualM','flowSatisfied','status'];
  const coilCSV=csv([['projectSHA256','sourceRevision','hydronicBasisSHA256',...keys],...conditions.flatMap(c=>c.plants.flatMap(p=>(p.water?.coils??[]).map(v=>[association.projectSHA256,association.sourceRevision,association.hydronicBasisSHA256,...keys.map(k=>safe({...v,conditionId:c.conditionId,systemId:p.systemId,status:p.status}[k]))])))]);
- return {schema:'tensorarchitect.zoned-shared-hydronics/1',association,conditions,coilCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed-open parallel quadratic branches and common series loss, fixed-speed pumps with ideal check valves. Branch coefficients are declared equivalent losses, not extracted from installed pipes. Design temperature rise is prescribed, not actual heat transfer; optional steady ideal balancing and common speed affinity scaling with declared valve limits; no dynamic valve control, NPSH, pump electricity or annual energy.']};
+ return {schema:'tensorarchitect.zoned-shared-hydronics/1',association,conditions,coilCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed-open parallel quadratic branches and common series loss, fixed-speed pumps with ideal check valves. Branch coefficients are declared equivalent losses or derived from explicitly mapped BIM circular segments in plumbing systems linked to the mechanical plant by TensorArchitectChilledWater/SystemId, with declared fixed Darcy factors and minor losses; topology, fittings and installation are not verified. Design temperature rise is prescribed, not actual heat transfer; optional steady ideal balancing and common speed affinity scaling with declared valve limits; no dynamic valve control, NPSH, pump electricity or annual energy.']};
 }
 export async function verifyZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,basis,result){checkJSON(result);result=structuredClone(result);const current=await buildZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,basis);if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered shared hydronics result');return current;}
 
