@@ -491,11 +491,13 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
   data.push({id:c.id,reaction:audit.reactionForceN[2],iterations:actual.execution.contactIterations,minimumContact:Math.min(...actual.footings.map(v=>v.contactAreaM2)),maxMemberDifference:max,balance:Math.max(audit.relativeForceError,audit.relativeMomentError)});
  }
  assert.equal(data[0].iterations,0);assert.ok(data[1].minimumContact<1&&data[2].minimumContact<1);
+ const superpositionDifference=Math.max(...out.results[2].result.frameMembers.flatMap((m,j)=>m.localEndForces.map((v,k)=>Math.abs(v+.1*out.results[0].result.frameMembers[j].localEndForces[k]-1.1*out.results[1].result.frameMembers[j].localEndForces[k]))));assert.ok(superpositionDifference>1e-3);
+ const mixed=structuredClone(raw),other=structuredClone(f);other.project.revision++;const newer=await prepareContact(other,cfg.extra,src);mixed.cases[1].request=structuredClone(newer.staticRequest);mixed.cases[1].request.model.frame.loadCases[0].id='Q';mixed.cases[1].request.expectedModelSHA256=await hashJSON(mixed.cases[1].request.model);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(mixed),/one structural\/source revision/);
  const linear=structuredClone(raw);delete linear.unilateralContactSource;linear.format='tensorarchitect-multi-surface-load-combinations';await assert.rejects(()=>solveMultiSurfaceLoadCombinations(linear),/Full footing contact not demonstrated/);
  await assert.rejects(()=>solveMultiSurfaceLoadCombinations(raw),/Unknown|Unexpected|Unsupported|unilateralContactSource/i);
  const missing=structuredClone(raw);delete missing.unilateralContactSource;await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(missing),/source/i);
  const stale=structuredClone(raw);stale.cases[1].request.expectedModelSHA256='0'.repeat(64);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(stale),/Stale/);
  const zero=structuredClone(raw);zero.combinations[0].factors.forEach(v=>v.factor=0);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(zero),/All-zero/);
  assert.deepEqual(raw,snapshot);assert.deepEqual(f,before);
- console.log('UNILATERAL_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,data}));
+ console.log('UNILATERAL_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,superpositionDifference,data}));
 });
