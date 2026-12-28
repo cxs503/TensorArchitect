@@ -74,10 +74,18 @@ export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV,exp
 
 /** Selected terminal service is distinct from whole-building MEP applicability.
  * Keep declared electrical diagnostics when thermal service is insufficient. */
-export function summarizeTerminalServiceCoverage(rows,unselectedSpaceIds,otherSelectedSpaceIds){
- const incomplete=rows.filter(r=>r.thermalStatus!=='candidate-room-duty'||r.status!=='candidate-declared-duty'||(r.operatingEnvelopeCheck&&r.operatingEnvelopeCheck.status!=='pass')).map(r=>r.spaceId);
- const selected=rows.length,active=selected+unselectedSpaceIds.length+otherSelectedSpaceIds.length;
- return {scope:'room-terminal-duty-only',activeRooms:active,selectedTerminalRooms:selected,candidateTerminalRooms:selected-incomplete.length,incompleteTerminalSpaceIds:incomplete,unselectedSpaceIds:[...unselectedSpaceIds],selectedWithoutTerminalSpaceIds:[...otherSelectedSpaceIds],allSelectedTerminalDutiesCandidate:selected>0&&incomplete.length===0,allActiveRoomsHaveCandidateTerminalDuty:active>0&&selected===active&&incomplete.length===0,wholeBuildingMEPVerified:false};
+export function summarizeTerminalServiceCoverage(rows,unselectedSpaceIds,otherSelectedSpaceIds,expectedActiveRooms){
+ const coverageRows=[
+  ...rows.map(r=>({spaceId:r.spaceId,scopeStatus:r.thermalStatus==='candidate-room-duty'&&r.status==='candidate-declared-duty'&&(!r.operatingEnvelopeCheck||r.operatingEnvelopeCheck.status==='pass')?'candidate-terminal-duty':'incomplete-terminal-duty',thermalStatus:r.thermalStatus,electricalStatus:r.status,operatingEnvelopeStatus:r.operatingEnvelopeCheck?.status??null})),
+  ...unselectedSpaceIds.map(spaceId=>({spaceId,scopeStatus:'unselected',thermalStatus:null,electricalStatus:null,operatingEnvelopeStatus:null})),
+  ...otherSelectedSpaceIds.map(spaceId=>({spaceId,scopeStatus:'terminal-applicability-unconfirmed',thermalStatus:null,electricalStatus:null,operatingEnvelopeStatus:null}))
+ ];
+ const ids=coverageRows.map(r=>r.spaceId);
+ if(ids.some(id=>typeof id!=='string'||!id.trim())||new Set(ids).size!==ids.length)throw new RangeError('invalid or duplicate active room coverage identity');
+ if(expectedActiveRooms!==undefined&&(!Number.isSafeInteger(expectedActiveRooms)||expectedActiveRooms!==ids.length))throw new RangeError('active room coverage inventory mismatch');
+ const incomplete=coverageRows.filter(r=>r.scopeStatus==='incomplete-terminal-duty').map(r=>r.spaceId);
+ const selected=rows.length,active=coverageRows.length;
+ return {scope:'room-terminal-duty-only',activeRooms:active,selectedTerminalRooms:selected,candidateTerminalRooms:selected-incomplete.length,incompleteTerminalSpaceIds:incomplete,unselectedSpaceIds:[...unselectedSpaceIds],selectedWithoutTerminalSpaceIds:[...otherSelectedSpaceIds],coverageRows,allSelectedTerminalDutiesCandidate:selected>0&&incomplete.length===0,allActiveRoomsHaveCandidateTerminalDuty:active>0&&selected===active&&incomplete.length===0,wholeBuildingMEPVerified:false};
 }
 
 export async function buildRoomTerminalElectricalDuty(raw){
@@ -127,7 +135,7 @@ export async function buildRoomTerminalElectricalDuty(raw){
   if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV,context);
  }
  const envelopeRows=out.filter(r=>r.operatingEnvelopeCheck),envelopeSummary=envelopeRows.length?{scope:'selected-room-operating-points-only',required:envelopeRows.length,passed:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status==='pass').length,blockedSpaceIds:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status!=='pass').map(r=>r.spaceId),allPassed:envelopeRows.every(r=>r.operatingEnvelopeCheck.status==='pass')}:null;
- const roomServiceCoverage=summarizeTerminalServiceCoverage(out,opening.coverage.unselectedSpaceIds,opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId));
+ const roomServiceCoverage=summarizeTerminalServiceCoverage(out,opening.coverage.unselectedSpaceIds,opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId),opening.coverage.activeRooms);
  const association={...opening.association,electricalInputSHA256:await hashJSON(x)};
  const report={schema:'tensorarchitect.room-terminal-electrical-duty/1',association,coverage:{selectedRooms:selected.length,boundRooms:map.size,calculatedRooms:out.filter(r=>r.realPowerW!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId)},roomServiceCoverage,rows:out,ledger,radial,...(envelopeSummary?{operatingEnvelope:envelopeSummary}:{}),engineeringApproved:false,readyForConstruction:false,limitations:['Explicit coincident balanced three-phase constant-P/Q duties only. Electrical connection objects are declared associations, not installed port verification. No inferred COP, actual consumption, single-phase, starting, harmonics or whole-building acceptance. An incomplete or mismatched demand ledger withholds the network.']};
  const cols=['spaceId','levelId','objectId','electricalObjectId','nodeId','thermalStatus','sensibleDemandW','realPowerW','reactivePowerVar','connectionSource','powerSource','status','issue'];
@@ -150,6 +158,7 @@ export async function buildRoomTerminalElectricalDelivery(raw){
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  const table=(name,columns,records)=>add(name,csv([columns,...records.map(row=>columns.map(k=>safe(row[k])))]),'text/csv');
  add('input.json',json(input));add('electrical-duty.json',r.calculationJSON);add('terminal.csv',r.terminalCSV,'text/csv');
+ table('room-service-coverage.csv',['projectSHA256','electricalInputSHA256','spaceId','scopeStatus','thermalStatus','electricalStatus','operatingEnvelopeStatus'],r.roomServiceCoverage.coverageRows.map(row=>({...row,projectSHA256:r.association.projectSHA256,electricalInputSHA256:r.association.electricalInputSHA256})));
  table('load-ledger.csv',['nodeId','realPowerW','reactivePowerVar','backgroundSource','status'],r.ledger);
  if(radial){
   if(rr.association.projectSHA256!==r.association.projectSHA256||rr.association.inputSHA256!==await hashJSON(input.radialInput))throw new RangeError('mixed electrical delivery dependency');

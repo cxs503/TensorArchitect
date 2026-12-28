@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-29",
+  "base": "4fd60dedf79c86f6be1734db9b5be9cb4fd78828",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8165670951",
+  "scope": "Synthetic room-terminal coverage ledger, not whole-building MEP",
+  "method": "Exact amended production helper evaluated in V8; independently specified partition, count, change isolation and invalid-input assertions. Native archive regression authored, not executed locally.",
+  "cases": [
+    {
+      "purpose": "residential-scale",
+      "active": 3,
+      "candidateBefore": 3,
+      "candidateAfter": 2,
+      "partialCandidate": 1,
+      "unselected": 1,
+      "applicabilityUnconfirmed": 1,
+      "unrelatedUnchanged": true,
+      "negativeRejected": 5
+    },
+    {
+      "purpose": "office-scale",
+      "active": 12,
+      "candidateBefore": 12,
+      "candidateAfter": 11,
+      "partialCandidate": 10,
+      "unselected": 1,
+      "applicabilityUnconfirmed": 1,
+      "unrelatedUnchanged": true,
+      "negativeRejected": 5
+    }
+  ],
+  "nativeCommand": "node --test --test-name-pattern='terminal service coverage' tests/electrical/radial-load-route-delivery.test.mjs",
+  "archive": "room-coordination/terminal-electrical/room-service-coverage.csv; bound to projectSHA256 and electricalInputSHA256; indexed and hashed by existing archive machinery",
+  "limitations": [
+    "No full module or CAD/BIM client execution this round",
+    "No inference of applicability or approval",
+    "No numeric solver change",
+    "No shared registration or deployment",
+    "Direct git DNS failed"
+  ]
+}

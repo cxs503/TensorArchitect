@@ -404,6 +404,9 @@ for(const variant of [{purpose:'Synthetic residence',roomWidth:6,occupants:2},{p
  for(const d of x.radialInput.ratings.branches)d.phaseSectionMM2=35;
  const good=await buildRoomTerminalElectricalDelivery(x),before=await buildRoomTerminalElectricalDuty(x);
  assert.equal(good.manifest.roomServiceCoverage.allActiveRoomsHaveCandidateTerminalDuty,true);
+ const coverageFile=good.files.find(f=>f.name.endsWith('/room-service-coverage.csv'));
+ assert.ok(coverageFile);assert.ok(coverageFile.content.includes(good.manifest.association.projectSHA256));
+ assert.ok(good.manifest.files.some(f=>f.name===coverageFile.name&&f.sha256));
  assert.equal(good.manifest.allDeclaredChecksPassed,true);
  x.openingInput.rooms[0].thermalTerminal.sensibleCapacityW=100;
  const opening=await buildRoomOpeningDelivery(x.openingInput);
@@ -422,4 +425,24 @@ for(const variant of [{purpose:'Synthetic residence',roomWidth:6,occupants:2},{p
  assert.deepEqual(partial.roomServiceCoverage.unselectedSpaceIds,[removed.spaceId]);
  assert.equal(partial.roomServiceCoverage.allActiveRoomsHaveCandidateTerminalDuty,false);
  assert.equal(partial.roomServiceCoverage.wholeBuildingMEPVerified,false);
+ const partialArchive=await buildRoomTerminalElectricalDelivery(x);
+ const partialCSV=partialArchive.files.find(f=>f.name.endsWith('/room-service-coverage.csv'));
+ assert.ok(partialCSV.content.includes(removed.spaceId));assert.ok(partialCSV.content.includes('unselected'));
+ assert.equal(partialArchive.manifest.roomServiceCoverage.coverageRows.length,2);
+});
+
+for(const [purpose,n] of [['residential',3],['office',12]])test('terminal service coverage ledger partition '+purpose,()=>{
+ const rows=Array.from({length:n},(_,i)=>({spaceId:'R'+i,thermalStatus:'candidate-room-duty',status:'candidate-declared-duty'}));
+ const result=summarizeTerminalServiceCoverage(rows.slice(0,n-2),['R'+(n-2)],['R'+(n-1)],n);
+ assert.equal(result.coverageRows.length,n);
+ assert.equal(result.coverageRows.filter(r=>r.scopeStatus==='candidate-terminal-duty').length,n-2);
+ assert.deepEqual(result.coverageRows.slice(-2).map(r=>r.scopeStatus),['unselected','terminal-applicability-unconfirmed']);
+ assert.equal(result.coverageRows.at(-1).electricalStatus,null);
+ assert.throws(()=>summarizeTerminalServiceCoverage(rows,['R0'],[],n+1),/duplicate/);
+ assert.throws(()=>summarizeTerminalServiceCoverage(rows,[],[],n+1),/inventory mismatch/);
+ assert.throws(()=>summarizeTerminalServiceCoverage(rows,[],[''],n+1),/identity/);
+ const changed=structuredClone(rows);changed[0].thermalStatus='incomplete';
+ const before=summarizeTerminalServiceCoverage(rows,[],[],n),after=summarizeTerminalServiceCoverage(changed,[],[],n);
+ assert.equal(after.coverageRows[0].scopeStatus,'incomplete-terminal-duty');
+ assert.deepEqual(before.coverageRows.slice(1),after.coverageRows.slice(1));
 });
