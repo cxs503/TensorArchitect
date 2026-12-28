@@ -7,7 +7,7 @@ import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-openi
 import {checkSlabPenetrations} from '../../dist/core/mep-layout/slab-penetration.js';
 import {calculateConstructionBudget,normalizeConstructionBudget} from '../../dist/core/construction-cost.js';
 import {createProductionTask,createDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
-import {createProductionController,rebindCurrentProductionModel} from '../../dist/design-production-ui.js';
+import {createProductionController,rebindCurrentProductionModel,prepareSlabStageForm} from '../../dist/design-production-ui.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 const src='Explicit synthetic numerical and price basis; not engineering approval',time='2026-12-28T00:00:00Z',rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]],near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),String(a)+' != '+String(b));
@@ -57,6 +57,12 @@ for(const [name,floors,d,hole,shift] of [['residential',2,.08,.20,.10],['office'
  const baseline=await captureProductionBaseline({workspace,platformProject,buildingRecord:rec,productionRecord});const archive=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline});const receipt=await receiveStageDelivery(archive.bytes,{expectedSHA256:archive.zipSHA256});assert.equal(receipt.engineeringApproved,false);assert.deepEqual(receipt.reviews,submitted.reviews);assert.ok(archive.files.some(f=>f.name==='tasks/plate/tables/plate-boundary.csv'));
  const awaitedOldSlabHash=await hashJSON(p.bim.elements.find(e=>e.id==='slab'));
  const slabRequest={expectedWorkspaceSHA256:await hashJSON(workspace),expectedProjectSHA256:await hashJSON(q),crossings,currency:'CNY',rates:[{objectId:'slab',objectSHA256:await hashJSON(q.bim.elements.find(e=>e.id==='slab')),unitRate:600,priceSource:src,priceDate:'2026-12-28'}]};
+ const fields={...crossings[0],insulationM:String(crossings[0].insulationM),radialAllowanceM:String(crossings[0].radialAllowanceM),currency:'CNY',unitRate:'600',priceSource:src,priceDate:'2026-12-28'};
+ const form=await prepareSlabStageForm(reopened.state(),fields);assert.deepEqual(form,{...slabRequest,crossings:[crossings[0]]});
+ const noPrice=await prepareSlabStageForm(reopened.state(),{...fields,unitRate:'',priceSource:'',priceDate:''});assert.deepEqual(noPrice.rates,[]);
+ for(const patch of [{insulationM:''},{allowanceSource:''},{slabId:'foreign'},{priceDate:'2026-02-31'},{unitRate:''}])await assert.rejects(()=>prepareSlabStageForm(reopened.state(),{...fields,...patch}));
+ await assert.rejects(()=>prepareSlabStageForm({...reopened.state(),report:{...replay,workspaceSHA256:'stale'}},fields),/过期/);
+ const viaForm=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,slabCrossingStage:form});const formReceipt=await receiveStageDelivery(viaForm.bytes,{expectedSHA256:viaForm.zipSHA256});assert.equal(formReceipt.slabCrossingStage.hostCount,1);near(formReceipt.slabCrossingStage.knownCost,600*area*.2);assert.equal(formReceipt.engineeringApproved,false);
  const combined=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,slabCrossingStage:slabRequest});
  const received=await receiveStageDelivery(combined.bytes,{expectedSHA256:combined.zipSHA256});assert.equal(received.slabCrossingStage.reconstructed,true);assert.equal(received.slabCrossingStage.fileCount,11);assert.equal(received.slabCrossingStage.hostCount,1);near(received.slabCrossingStage.knownCost,600*area*.2);assert.equal(received.slabCrossingStage.totalCost,null);assert.deepEqual(received.reviews,submitted.reviews);
  const {addSlabCrossingStage}=await import('../../dist/core/project-delivery/slab-crossing-stage.js');const replayFiles=new Map();const missing=structuredClone(slabRequest);missing.rates=[];delete missing.crossings[0].insulationSource;const partial=await addSlabCrossingStage(workspace,replay,missing,(n,c)=>replayFiles.set(n,c));assert.equal(partial.blockedCount,1);assert.equal(partial.hostCount,1);assert.equal(JSON.parse(replayFiles.get('slab-crossing-stage/budget.json')).rows[0].cost,null);assert.equal(partial.totalCost,null);
