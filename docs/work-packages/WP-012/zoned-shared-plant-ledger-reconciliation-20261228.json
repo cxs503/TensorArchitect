@@ -1,0 +1,105 @@
+{
+  "base": "14ff74c75c0b6e904325125863dfda6c0b1e40d3",
+  "priorHead": "59a1a4bd93201a638550621682ff086031b527fb",
+  "claim": 8140870921,
+  "sourceCommit": "d3f0614239d9886b3735cae7df05608c6cf7fd41",
+  "testCommit": "c53f50af07a01958b93a7770130e3159097fd850",
+  "method": "Actual fetched production numerical modules and appended test body executed in V8, imports isolated; JSON-only clone and UTF8 compatibility as necessary; no mock solver or ledger. No async BIM replay.",
+  "inputs": "Synthetic 1/2 plants, 2/4 coils, four explicit hours; independent declared fan 0.5 kW; explicit PV generation, 1 kW export limit, four carbon factors. No actual building use or annual inference.",
+  "command": "node --test --test-name-pattern='zoned shared plant hourly' tests/hvac/single-fan-air-loop.test.mjs",
+  "dependencies": [
+    {
+      "path": "dist/core/production-data.js",
+      "blob": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    },
+    {
+      "path": "dist/core/plumbing/parallel-pump-duty.js",
+      "blob": "443c56c6a1540ab518f107eee92b3593aedd76c3"
+    },
+    {
+      "path": "dist/core/energy/cooling-performance.js",
+      "blob": "7619af349f833fa152fc886a409b230d052a9302"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "blob": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/operational-energy.js",
+      "blob": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765"
+    }
+  ],
+  "cases": [
+    {
+      "name": "zoned shared plant hourly 1 plants",
+      "pass": true
+    },
+    {
+      "name": "zoned shared plant hourly 2 plants",
+      "pass": true
+    }
+  ],
+  "results": [
+    {
+      "sharedPlantLedger": {
+        "plants": 1,
+        "hours": 4,
+        "coolingKWh": 24.8,
+        "pumpKWh": 0.08227744485762485,
+        "fanKWh": 2,
+        "electricDemandKWh": 26.882277444857625,
+        "gridImportKWh": 10.08085404182161,
+        "pvSelfUseKWh": 16.801423403036015,
+        "pvExportKWh": 2,
+        "pvCurtailedKWh": 4.999999999999998,
+        "carbonKgCO2e": 4.704398552850085,
+        "electricResidualKWh": 0,
+        "pvResidualKWh": -1.7763568394002505e-15
+      }
+    },
+    {
+      "sharedPlantHourly": {
+        "plants": 1,
+        "hours": 4,
+        "coolingKWh": 24.8,
+        "pumpKWh": 0.08227744485762485,
+        "plantKWh": 24.882277444857625,
+        "missingHourKnownKWh": 18.66170808364322
+      }
+    },
+    {
+      "sharedPlantLedger": {
+        "plants": 2,
+        "hours": 4,
+        "coolingKWh": 61.599999999999994,
+        "pumpKWh": 0.2839638212521087,
+        "fanKWh": 2,
+        "electricDemandKWh": 63.8839638212521,
+        "gridImportKWh": 23.956486432969538,
+        "pvSelfUseKWh": 39.92747738828257,
+        "pvExportKWh": 2,
+        "pvCurtailedKWh": 5.0000000000000036,
+        "carbonKgCO2e": 11.179693668719118,
+        "electricResidualKWh": 0,
+        "pvResidualKWh": -3.552713678800501e-15
+      }
+    },
+    {
+      "sharedPlantHourly": {
+        "plants": 2,
+        "hours": 4,
+        "coolingKWh": 61.599999999999994,
+        "pumpKWh": 0.2839638212521087,
+        "plantKWh": 61.8839638212521,
+        "missingHourKnownKWh": 46.412972865939075
+      }
+    }
+  ],
+  "limitations": [
+    "Native ESM, full BIM change, planning and exact CI not run in this execution",
+    "No residential/office actual receiving or signed acceptance",
+    "Fan power is independently declared, not solved by this change"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
