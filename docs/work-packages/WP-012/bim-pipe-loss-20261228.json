@@ -1,0 +1,36 @@
+{
+  "baseline": "beff30bcef09eaa5afdbff12d548dca0c802ad49",
+  "scope": "Synthetic explicit pipe membership, fixed Darcy coefficient only; no actual routing/penetrations/receiving/approval",
+  "actualV8Numeric": [
+    {
+      "label": "residential",
+      "lengthM": 12,
+      "insideDiameterM": 0.05,
+      "coefficient": 102589.50590036825,
+      "revisedCoefficient": 178738.41749651788,
+      "headM": 0.5695412844036699,
+      "referenceHeadM": 0.5695412844036697,
+      "rejects": 3
+    },
+    {
+      "label": "office",
+      "lengthM": 36,
+      "insideDiameterM": 0.08,
+      "coefficient": 25820.892875213518,
+      "revisedCoefficient": 47607.271238674926,
+      "headM": 0.9394495412844044,
+      "referenceHeadM": 0.9394495412844035,
+      "rejects": 3
+    }
+  ],
+  "failure": null,
+  "nativeNode": "not executed: git DNS failed; exact CI required",
+  "plannedRegression": "node --test --test-name-pattern='BIM circular pipe loss|zoned shared hydronics BIM replay' tests/hvac/single-fan-air-loop.test.mjs",
+  "sharedRegistration": "none; existing registered regression file; integration owner verifies",
+  "scenarios": {
+    "SCN-003": "candidate only",
+    "SCN-004": "geometry coefficient/old receipt negative, actual model edit not executed",
+    "SCN-006": "not executed",
+    "SCN-011": "not executed"
+  }
+}
