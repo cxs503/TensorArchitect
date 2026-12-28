@@ -1,0 +1,43 @@
+{
+  "schema": "tensorarchitect.wp014-terminal-point-pq-evidence/1",
+  "base": "53e9c7f6e003489a1eef6580ce76baae61a719d7",
+  "method": "Executed the exact new reconcileRoomPointPQ function in V8 before generating its source with Function.toString; independent Pythagorean S check and explicit negatives; no BIM or radial solver executed locally.",
+  "cases": [
+    {
+      "label": "residential-scale",
+      "voltageV": 400,
+      "currentA": 0.5,
+      "apparentVA": 346.41016151377545,
+      "realPowerW": 277.1281292110204,
+      "reactivePowerVar": 207.84609690826525,
+      "independentApparentVA": 346.41016151377545,
+      "residualVA": 0,
+      "negativePassed": 9,
+      "legacyUnchanged": true
+    },
+    {
+      "label": "office-scale",
+      "voltageV": 400,
+      "currentA": 1.2,
+      "apparentVA": 831.384387633061,
+      "realPowerW": 665.1075101064489,
+      "reactivePowerVar": 498.83063257983656,
+      "independentApparentVA": 831.384387633061,
+      "residualVA": 0,
+      "negativePassed": 9,
+      "legacyUnchanged": true
+    }
+  ],
+  "registeredCommand": "node --test --test-name-pattern='terminal point PQ' tests/electrical/radial-load-route-delivery.test.mjs",
+  "registeredNativeTests": "Two authored-window/radial-ledger regressions and two numeric regressions, not executed locally; exact CI pending.",
+  "priorPR": {
+    "number": 781,
+    "prCI": "52311107728 failed platform-plan: SCN-004 does not belong to declared work packages",
+    "mergedMainCI": "52314982037 six jobs success"
+  },
+  "limits": [
+    "Synthetic only; explicitly sourced balanced sinusoidal constant-PQ reconciliation, not harmonics or single phase.",
+    "No installed equipment validation, source voltage-at-load equivalence, conductor sizing approval or formal receiving.",
+    "No shared changes; SCN-004 supporting evidence only, not claimed as WP-014 planning scenario."
+  ]
+}

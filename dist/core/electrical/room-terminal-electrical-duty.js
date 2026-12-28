@@ -31,6 +31,47 @@ export async function terminalElectricalConnectionSHA256(project,routeInput,node
  });
  return hashJSON({schema:'tensorarchitect.terminal-electrical-connection/3',projectId:p.id,system,own,connections});
 }
+/** Reconcile the optional room operating point with an independently declared constant-PQ load.
+ * True PF alone does not determine reactive power under distortion; never infer Q or its sign.
+ * Explicit source and supported balanced sinusoidal basis are required; this is not a nameplate or installation check. */
+export function reconcileRoomPointPQ(point,binding){
+ if(point===undefined){
+  if(Object.hasOwn(binding,'pointPQBasis')||Object.hasOwn(binding,'pointPQSource'))throw new RangeError('PQ basis supplied without a room electrical point');
+  return null;
+ }
+ if(!point||point.status!=='candidate-terminal-electrical-point')throw new RangeError('room electrical point is blocked or stale');
+ if(point.phase!=='balanced-three-phase')throw new RangeError('room electrical point is not balanced three phase');
+ if(binding.pointPQBasis!=='balanced-sinusoidal-constant-pq'||typeof binding.pointPQSource!=='string'||!binding.pointPQSource.trim()||binding.pointPQSource.length>500||/[\x00-\x1f\x7f]/.test(binding.pointPQSource))throw new RangeError('missing confirmed sinusoidal constant-PQ source');
+ const P=binding.realPowerW,Q=binding.reactivePowerVar,S=point.apparentVA,W=point.activeW;
+ if(![P,Q,S,W].every(Number.isFinite)||Math.min(P,Q,S,W)<0)throw new RangeError('invalid nonnegative declared P/Q or room electrical point');
+ const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+ if(!near(P,W)||!near(Math.hypot(P,Q),S))throw new RangeError('declared P/Q inconsistent with room electrical point');
+ return {basis:binding.pointPQBasis,source:binding.pointPQSource,pointSource:point.source,apparentVA:S,activeW:W,declaredReactiveVar:Q};
+}
+
+/** Candidate constant-PQ terminal current at the solved node; never a feeder rating or protection proof. */
+export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV,expectedEquipmentContext){
+ const result={status:'blocked',issue:null,source:null,equipmentContext:null,minimumLineVoltageV:null,maximumLineVoltageV:null,maximumContinuousOperatingCurrentA:null,referenceVoltageV:null,referenceCurrentA:null,nodeVoltageV:null,terminalOperatingCurrentA:null,protectionVerified:false};
+ const block=issue=>({...result,issue});
+ if(!point||point.status!=='candidate-terminal-electrical-point'||point.phase!=='balanced-three-phase')return block('missing-or-invalid-balanced-room-point');
+ if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||Object.keys(envelope).some(k=>!['confirmed','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','equipmentContext'].includes(k))||envelope.confirmed!==true||typeof envelope.source!=='string'||!envelope.source.trim()||envelope.source.length>500||/[\x00-\x1f\x7f]/.test(envelope.source))return block('missing-or-unconfirmed-equipment-envelope');
+ const keys=['projectId','spaceId','objectId','systemId','equipmentSource'];
+ const validContext=c=>c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===keys.length&&keys.every(k=>Object.hasOwn(c,k)&&typeof c[k]==='string'&&c[k].trim()&&c[k].length<=500&&!/[\x00-\x1f\x7f]/.test(c[k]));
+ if(!validContext(expectedEquipmentContext)||!validContext(envelope.equipmentContext)||keys.some(k=>envelope.equipmentContext[k]!==expectedEquipmentContext[k]))return block('missing-or-stale-equipment-envelope-context');
+ const lo=envelope.minimumLineVoltageV,hi=envelope.maximumLineVoltageV,imax=envelope.maximumContinuousOperatingCurrentA;
+ if(![lo,hi,imax].every(Number.isFinite)||lo<=0||hi<=lo||imax<=0)return block('invalid-equipment-envelope');
+ const v=point.voltageV,i=point.currentA,s=point.apparentVA;
+ if(![v,i,s].every(Number.isFinite)||v<=0||i<0||s<0||Math.abs(s-Math.sqrt(3)*v*i)>1e-9*Math.max(1,s))return block('invalid-reference-operating-point');
+ const common={...result,source:envelope.source,equipmentContext:{...expectedEquipmentContext},minimumLineVoltageV:lo,maximumLineVoltageV:hi,maximumContinuousOperatingCurrentA:imax,referenceVoltageV:v,referenceCurrentA:i};
+ if(!Number.isFinite(nodeVoltageV)||nodeVoltageV<=0)return {...common,issue:'unresolved-radial-node-voltage'};
+ const actualI=s/(Math.sqrt(3)*nodeVoltageV);
+ if(!Number.isFinite(actualI))return {...common,issue:'nonfinite-terminal-current'};
+ const margins=[v-lo,hi-v,imax-i,nodeVoltageV-lo,hi-nodeVoltageV,imax-actualI],scales=[lo,hi,imax,lo,hi,imax];
+ const failed=margins.some((m,j)=>m< -1e-10*Math.max(1,scales[j]));
+ const edge=margins.some((m,j)=>m<=1e-10*Math.max(1,scales[j]));
+ return {...common,nodeVoltageV,terminalOperatingCurrentA:actualI,status:failed?'fail':edge?'requires-review':'pass',issue:failed?'outside-declared-equipment-envelope':edge?'at-declared-equipment-envelope-boundary':null};
+}
+
 export async function buildRoomTerminalElectricalDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);
  plain(x,['openingInput','radialInput','bindings','backgroundLoads'],'terminal electrical duty');
@@ -42,7 +83,7 @@ export async function buildRoomTerminalElectricalDuty(raw){
  if(nodes.size!==x.radialInput.routeInput.nodes.length||loads.size!==x.radialInput.normalInput.nodes.length)throw new RangeError('duplicate electrical nodes');
  const map=new Map(),used=new Set(),background=new Map();
  for(const b of rows(x.bindings,'terminal electrical bindings',100)){
-  plain(b,['spaceId','objectId','roomDependencySHA256','nodeId','electricalObjectId','confirmed','connectionSource','electricalConnectionSHA256','powerSource','realPowerW','reactivePowerVar'],'terminal electrical binding');
+  plain(b,['spaceId','objectId','roomDependencySHA256','nodeId','electricalObjectId','confirmed','connectionSource','electricalConnectionSHA256','powerSource','realPowerW','reactivePowerVar','pointPQBasis','pointPQSource','operatingEnvelope'],'terminal electrical binding');
   const r=rm.get(id(b.spaceId)),n=nodes.get(id(b.nodeId)),e=p.bim.elements.find(v=>v.id===b.electricalObjectId);
   if(!r||map.has(b.spaceId)||used.has(b.nodeId)||!loads.has(b.nodeId)||!n||n.objectId!==id(b.electricalObjectId)||!e||e.levelId!==r.levelId||e.category!=='equipment')throw new RangeError('invalid or duplicate room-to-electrical-node mapping');
   id(b.objectId);map.set(b.spaceId,b);used.add(b.nodeId);
@@ -59,7 +100,8 @@ export async function buildRoomTerminalElectricalDuty(raw){
    if(t.sensibleDemandW==null||(t.kind==='vrf-cooling'&&t.moistureDemandKgS==null))throw new RangeError('unknown room thermal demand');
    text(b.connectionSource,'connection source');text(b.powerSource,'electrical operating duty source');
    if(b.electricalConnectionSHA256!==await terminalElectricalConnectionSHA256(p,x.radialInput.routeInput,b.nodeId))throw new RangeError('stale electrical connection context');
-   return {...base,realPowerW:finite(b.realPowerW,'terminal real power W',0,1e9),reactivePowerVar:finite(b.reactivePowerVar,'terminal reactive power var',0,1e9),connectionSource:b.connectionSource,powerSource:b.powerSource,status:'candidate-declared-duty'};
+   const pointReconciliation=reconcileRoomPointPQ(t.electricalPoint,b);
+   return {...base,realPowerW:finite(b.realPowerW,'terminal real power W',0,1e9),reactivePowerVar:finite(b.reactivePowerVar,'terminal reactive power var',0,1e9),connectionSource:b.connectionSource,powerSource:b.powerSource,status:'candidate-declared-duty',...(pointReconciliation?{pointReconciliation}:{})};
   }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;return {...base,issue:e.message};}
  }));
  const mapped=new Map(out.filter(r=>r.nodeId).map(r=>[r.nodeId,r]));
@@ -70,11 +112,20 @@ export async function buildRoomTerminalElectricalDuty(raw){
  });
  const complete=selected.length>0&&out.every(r=>r.status==='candidate-declared-duty')&&ledger.every(r=>r.status==='matched')&&opening.association.conditionId!==null;
  const radial=complete?await buildRadialLoadRouteDelivery(x.radialInput):null;
+ const solvedNodes=new Map((radial?.results.loadRows??[]).map(v=>[v.nodeId,v]));
+ for(const row of out){
+  const terminal=rm.get(row.spaceId)?.thermalTerminal,point=terminal?.electricalPoint,b=map.get(row.spaceId);
+  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source};
+  if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV,context);
+ }
+ const envelopeRows=out.filter(r=>r.operatingEnvelopeCheck),envelopeSummary=envelopeRows.length?{scope:'selected-room-operating-points-only',required:envelopeRows.length,passed:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status==='pass').length,blockedSpaceIds:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status!=='pass').map(r=>r.spaceId),allPassed:envelopeRows.every(r=>r.operatingEnvelopeCheck.status==='pass')}:null;
  const association={...opening.association,electricalInputSHA256:await hashJSON(x)};
- const report={schema:'tensorarchitect.room-terminal-electrical-duty/1',association,coverage:{selectedRooms:selected.length,boundRooms:map.size,calculatedRooms:out.filter(r=>r.realPowerW!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId)},rows:out,ledger,radial,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit coincident balanced three-phase constant-P/Q duties only. Electrical connection objects are declared associations, not installed port verification. No inferred COP, actual consumption, single-phase, starting, harmonics or whole-building acceptance. An incomplete or mismatched demand ledger withholds the network.']};
+ const report={schema:'tensorarchitect.room-terminal-electrical-duty/1',association,coverage:{selectedRooms:selected.length,boundRooms:map.size,calculatedRooms:out.filter(r=>r.realPowerW!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId)},rows:out,ledger,radial,...(envelopeSummary?{operatingEnvelope:envelopeSummary}:{}),engineeringApproved:false,readyForConstruction:false,limitations:['Explicit coincident balanced three-phase constant-P/Q duties only. Electrical connection objects are declared associations, not installed port verification. No inferred COP, actual consumption, single-phase, starting, harmonics or whole-building acceptance. An incomplete or mismatched demand ledger withholds the network.']};
  const cols=['spaceId','levelId','objectId','electricalObjectId','nodeId','thermalStatus','sensibleDemandW','realPowerW','reactivePowerVar','connectionSource','powerSource','status','issue'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
- return {...report,terminalCSV:csv([['projectSHA256','electricalInputSHA256',...cols],...out.map(r=>[association.projectSHA256,association.electricalInputSHA256,...cols.map(k=>safe(r[k]))])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
+ const pointCols=['basis','source','pointSource','apparentVA','activeW','declaredReactiveVar'],hasPoint=selected.some(r=>Object.hasOwn(r.thermalTerminal,'electricalPoint'));
+ const envelopeCols=['status','issue','source','equipmentContext','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','referenceVoltageV','referenceCurrentA','nodeVoltageV','terminalOperatingCurrentA'];
+ return {...report,terminalCSV:csv([['projectSHA256','electricalInputSHA256',...cols,...(hasPoint?pointCols.map(k=>'pointPQ_'+k):[]),...(envelopeSummary?envelopeCols.map(k=>'operatingEnvelope_'+k):[])],...out.map(r=>[association.projectSHA256,association.electricalInputSHA256,...cols.map(k=>safe(r[k])),...(hasPoint?pointCols.map(k=>safe(r.pointReconciliation?.[k])):[]),...(envelopeSummary?envelopeCols.map(k=>safe(k==='equipmentContext'&&r.operatingEnvelopeCheck?.[k]?JSON.stringify(r.operatingEnvelopeCheck[k]):r.operatingEnvelopeCheck?.[k])):[])])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
 }
 export async function verifyRoomTerminalElectricalDuty(raw,receipt){checkJSON(receipt);const current=await buildRoomTerminalElectricalDuty(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered electrical duty');return current;}
 
@@ -98,7 +149,8 @@ export async function buildRoomTerminalElectricalDelivery(raw){
   for(const [i,s] of sheets.entries())if(s.sourceReferences.some(v=>v.diagramId?.startsWith('radial-route-')))add('route-'+(i+1)+'.dxf',exportProductionSheetDXF(s),'application/dxf');
  }
  add('tables-index.json',json(tables));
- const manifest={schema:'tensorarchitect.room-terminal-electrical-delivery/1',association:r.association,coverage:r.coverage,status:!rr?'blocked-network':rr.allDeclaredChecksPassed?'replayed-checks-passed-not-approved':'replayed-checks-not-demonstrated',blockedSpaceIds:r.rows.filter(v=>v.status==='blocked').map(v=>v.spaceId),unmatchedNodeIds:r.ledger.filter(v=>v.status!=='matched').map(v=>v.nodeId),normalStatus:rr?.normal.status??null,backupDutyStatus:rr?.duty.status??null,allDeclaredChecksPassed:rr?.allDeclaredChecksPassed??null,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Replayed candidate results, not approved equipment or construction drawings. No network tables or route sheets when the load ledger is blocked; unknown is not zero. Normal load, fault/backup and thermal duty statuses remain distinct. DXF is a carrier reference view, not installed cable geometry. No single-phase, startup, harmonics or whole-building acceptance.']};
+ const allChecks=rr?rr.allDeclaredChecksPassed&&(r.operatingEnvelope?.allPassed??true):null;
+ const manifest={schema:'tensorarchitect.room-terminal-electrical-delivery/1',association:r.association,coverage:r.coverage,status:!rr?'blocked-network':allChecks?'replayed-checks-passed-not-approved':'replayed-checks-not-demonstrated',blockedSpaceIds:r.rows.filter(v=>v.status==='blocked').map(v=>v.spaceId),unmatchedNodeIds:r.ledger.filter(v=>v.status!=='matched').map(v=>v.nodeId),normalStatus:rr?.normal.status??null,backupDutyStatus:rr?.duty.status??null,allDeclaredChecksPassed:allChecks,...(r.operatingEnvelope?{operatingEnvelope:r.operatingEnvelope}:{}),files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Replayed candidate results, not approved equipment or construction drawings. No network tables or route sheets when the load ledger is blocked; unknown is not zero. Normal load, fault/backup and thermal duty statuses remain distinct. DXF is a carrier reference view, not installed cable geometry. No single-phase, startup, harmonics or whole-building acceptance.']};
  add('index.json',json(manifest));validateFileNames(files);return {manifest,files};
 }
 export async function verifyRoomTerminalElectricalDelivery(raw,receipt){
