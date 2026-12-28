@@ -437,3 +437,30 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:4000,nodal:2000,foot
  assert.ok(Math.abs(results[1].reaction-results[0].reaction-1962)<1e-6);assert.notEqual(results[0].reportSHA,results[1].reportSHA);assert.ok(results[1].frequency<results[0].frequency);
  console.log('JOINT_SURFACE_EXPANSION',JSON.stringify({bays:cfg.bays,members:f.members.length,results}));
 });
+
+import {runPreparedBimBuilding} from '../../dist/core/structural/bim-building-model-input.js';
+import {solveMultiSurfaceFrame,solveMultiSurfaceFrameUnilateral} from '../../dist/core/structural/multi-surface-frame.js';
+async function prepareContact(f,extra){
+ const project=normalizeBuildingProject(f.project),sha=await hashJSON(project),g={project,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-RAY',basis:{source:src},memberAssignments:f.members,nodeConditions:f.nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:f.nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-f.nodal-(n.id==='N0-0-2'?extra:0)],moments:[0,0,0]}))}]},plates:f.plates,walls:f.walls,footings:f.feet};
+ return runPreparedBimBuilding(g);
+}
+for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,depth:4,height:3,extra:50000}])test('BIM unilateral multi-surface revision '+cfg.bays+' bay',async()=>{
+ const f=fixture({...cfg,pressure:1000,nodal:500,footings:true}),before=structuredClone(f);
+ const p0=await prepareContact(f,0),r0=await solveMultiSurfaceFrameUnilateral(p0.staticRequest),linear=await solveMultiSurfaceFrame(p0.staticRequest);
+ assert.equal(p0.status,'candidate-solved');assert.equal(r0.execution.contactIterations,0);assert.deepEqual(r0.frameNodes,linear.frameNodes);
+ const revised=structuredClone(f);revised.project.revision++;const p=await prepareContact(revised,cfg.extra);
+ assert.equal(p.status,'blocked');assert.equal(p.gaps.length,1);assert.match(p.gaps[0].message,/Full footing contact not demonstrated/);
+ const request=structuredClone(p.staticRequest),r=await solveMultiSurfaceFrameUnilateral(request);
+ assert.equal(r.status,'candidate-static-unilateral-equilibrium');assert.equal(r.sourceRevision,p.sourceRevision);assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);assert.notEqual(r.sourceModelSHA256,r0.sourceModelSHA256);
+ assert.equal(r.frameMembers.length,f.members.length);assert.equal(r.surfaces.length,f.plates.length+f.walls.length);assert.equal(r.footings.length,f.feet.length);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.ok(r.footings.some(v=>v.contactStatus==='partial-contact'));assert.ok(r.execution.contactIterations>0);assert.ok(Math.max(r.execution.forceResidual,r.execution.momentResidual,r.execution.energyResidual,r.execution.freeBackwardError)<=1e-8);
+ assert.ok(Math.abs(r.frameNodes.reduce((s,v)=>s+v.reaction[2],0)-f.vertical-cfg.extra)<1e-4);
+ let max=0;const n=600;
+ for(const v of r.footings){const m=request.model.footings.find(m=>m.id===v.id),[u,rx,ry]=v.centerDisplacement,L=m.lengthM,B=m.widthM,k=m.subgradeModulusNPerM3,da=L*B/n**2,ref=[0,0,0];let area=0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=L*((i+.5)/n-.5),y=B*((j+.5)/n-.5),p=Math.max(0,-k*(u+rx*y-ry*x));if(p>0)area+=da;const q=p*da;ref[0]+=q;ref[1]+=q*y;ref[2]-=q*x;}
+  const e=Math.max(...ref.map((x,i)=>Math.abs(x-v.centerReaction[i])/Math.max(1,ref[0]*(i===0?1:Math.max(L,B)))));max=Math.max(max,e);assert.ok(e<2e-5);assert.ok(Math.abs(area-v.contactAreaM2)<.002*L*B);assert.ok(v.pressurePa.every(x=>x>=0));
+ }
+ await assert.rejects(()=>solveMultiSurfaceFrame(request),/Full footing contact not demonstrated/);await assert.rejects(()=>solveMultiSurfaceFrameUnilateral({...request,expectedModelSHA256:p0.staticRequest.expectedModelSHA256}),/Stale/);
+ assert.deepEqual(request,p.staticRequest);assert.deepEqual(f,before);
+ console.log('UNILATERAL_BIM_EVIDENCE',JSON.stringify({bays:cfg.bays,extraN:cfg.extra,members:r.frameMembers.length,surfaces:r.surfaces.length,feet:r.footings.map(v=>({id:v.id,status:v.contactStatus,area:v.contactAreaM2,reaction:v.centerReaction})),reactionN:r.frameNodes.reduce((s,v)=>s+v.reaction[2],0),iterations:r.execution.contactIterations,maxIndependent:max,execution:r.execution}));
+});
