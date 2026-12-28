@@ -1,3 +1,4 @@
+import {mountCurrentFinishArchive} from './core/project-delivery/current-finish-archive.js';
 import {MIXED_MAINTENANCE_TOOL,mixedMaintenanceRefs} from './core/project-tasks/mixed-maintenance-production.js';
 import {renderImpactPanel,selectableImpactTask,hasCalculationSource,applyTaskSource} from './project/model-impact-ui.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds} from './core/project-tasks/cross-service-production.js';
@@ -368,7 +369,7 @@ function tableHTML(table,max=40){return '<div class="production-table-scroll"><t
 function download(name,content,mime='application/json'){const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function launch(){
  const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,plate=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false,currentTaskPending=false;
- let drainagePreview=null, drainageBusy=false, wholeBuilding=null;
+ let drainagePreview=null, drainageBusy=false, wholeBuilding=null, finishBatch=null;
  const impactButton=document.createElement('button'),impactSummary=document.createElement('pre');
  impactButton.type='button';impactButton.id='production-impact-preview';impactButton.className='button secondary';impactButton.textContent='预览模型变更影响';
  impactSummary.id='production-impact-summary';impactSummary.className='production-code';impactSummary.setAttribute('role','status');impactSummary.hidden=true;
@@ -439,7 +440,7 @@ function launch(){
   if(lastGeneration!==s.generation){clearImpact();clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
-  renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);wholeBuilding?.render(s,projectExportPending);
+  renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);wholeBuilding?.render(s,projectExportPending);finishBatch?.render(s);
  }
  function renderStructural(){
   if(!structural||!$('production-structure-preview-result'))return;
@@ -536,6 +537,12 @@ function launch(){
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或模型选择已变化，当前输入保持不变。');
   latestModel=buildingRecord;return {projectId:selected.projectId,selectedBuildingId:selected.buildingDocumentId,platformProject,buildingRecord};
  };
+ finishBatch=mountCurrentFinishArchive({document,controller,download,runExclusive:withCurrentTaskPreparation,readCurrent:async()=>{
+  const selected=readPlatformProjectContext(),current=await readCurrentModel(),context=await contextPromise,library=await context.getPlatformLibrary();
+  const productionRecord=await library.getWorkspace(selected.projectId,'production'),intake=controller.state().workspace.sources.some(s=>s.intakeRef)?await context.loadProjectIntake(selected.projectId):null,after=readPlatformProjectContext();
+  if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('当前工程已变化。');
+  return {...current,productionRecord,intake};
+ }});
  wholeBuilding=mountWholeBuildingReview({document,controller,readCurrent:readCurrentModel,download,
   invalidateExport:()=>{deliveryReview.invalidateExport();$('production-files').replaceChildren();}});
  structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentModel});
