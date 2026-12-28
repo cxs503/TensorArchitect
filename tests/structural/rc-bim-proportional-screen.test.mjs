@@ -334,3 +334,31 @@ test('rerouting a pipe or rotating equipment inside world bounds invalidates obs
   await assert.rejects(()=>run(revised),/outside native mass envelope/);
  }
 });
+
+import {extrusionEnvelopeGap} from '../../dist/core/structural/mass-extrusion-envelope.js';
+test('extrusion mass envelope distance agrees with independent analytic polygon cases',()=>{
+ for(const s of [1,2.5]){
+  const g={profile:[[0,0],[4,0],[4,1],[1,1],[1,4],[0,4]].map(p=>p.map(x=>x*s)),holes:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8]].map(p=>p.map(x=>x*s))],z:2*s,height:s};
+  for(const [p,expected] of [[[.5,.5,2.5],.3],[[2,2,2.5],1],[[.1,.1,2.5],0],[[.5,.5,1],Math.hypot(.3,1)],[[.2,.5,2.5],0],[[4.2,.5,3.5],Math.hypot(.2,.5)]])
+   assert.ok(Math.abs(extrusionEnvelopeGap(g,p.map(x=>x*s))-expected*s)<1e-12);
+ }
+});
+
+test('reviewed extrusion mass mount rejects a new hole or concave notch inside unchanged bounds',async()=>{
+ for(const s of [.5,1]){
+  const transform=ring=>ring.map(([x,y])=>[x*s,3+y*s]);
+  const original={kind:'extrusion',profile:transform([[-1,-1],[1,-1],[1,1],[-1,1]]),holes:[],z:3,height:.4};
+  const hole={...original,holes:[transform([[-.2,-.2],[.2,-.2],[.2,.2],[-.2,.2]])]};
+  const notch={...original,profile:transform([[-1,-1],[1,-1],[1,-.4],[-.4,-.4],[-.4,.4],[1,.4],[1,1],[-1,1]])};
+  const run=async geometry=>{
+   const {place}=await mountFixture({support:'SLAB-2',category:'equipment',geometry});
+   const p=place('N0-1-2'),snapshot=structuredClone(p);
+   try{return await reviewBimBuildingModal(p);}finally{assert.deepEqual(p,snapshot);}
+  };
+  const valid=await run(original);
+  assert.equal(valid.report.additionalMassAttachmentReview.spectrumCandidateEligible,true);
+  assert.equal(valid.report.additionalMassAttachmentReview.entries[0].physicalAttachmentVerified,false);
+  await assert.rejects(()=>run(hole),/outside native mass envelope/);
+  await assert.rejects(()=>run(notch),/outside native mass envelope/);
+ }
+});
