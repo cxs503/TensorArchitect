@@ -846,3 +846,34 @@ for(const n of [2,4])test('zoned shared hydronics balancing '+n+' coils',()=>{
 });
 }
 // END shared hydronics balancing regression
+
+ // BEGIN shared hydronics electric regression
+{
+const {solveSharedCoilWaterNetwork:solve,accountSharedHydronicPumpPower:account}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+const src='Independent synthetic pump point evidence';
+for(const n of [2,4])test('zoned shared hydronics electric '+n+' coils',()=>{
+ const fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src};
+ const coils=Array.from({length:n},(_,i)=>({coilObjectId:'coil-'+i,coolingKW:i===n-1?18:12}));
+ const branches=coils.map((c,i)=>({coilObjectId:c.coilObjectId,coefficient:i===n-1?4e6:1e6,source:src}));
+ const pumps=Array.from({length:n/2+1},(_,i)=>({id:'pump-'+i,enabled:i<n/2,shutoffHeadM:12,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.007,curveSource:src,branchSource:src,stateSource:src}));
+ const fixed={basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:2e5,branches,pumps,source:src};
+ const control={minimumSpeedRatio:.2,maximumSpeedRatio:1,valves:coils.map(c=>({coilObjectId:c.coilObjectId,maximumAddedCoefficient:2e7,source:src})),source:src};
+ const balanced={...fixed,basis:'closed-balanced-parallel-quadratic-common-speed',control};
+ const modeled=pumps.map((curve,i)=>({curve,objectSHA256:String(i+1).repeat(64)}));
+ const evidence=w=>w.pumpResult.operatingPoint.pumps.map((p,i)=>({pumpId:p.id,objectSHA256:modeled[i].objectSHA256,mode:p.enabled?'conducting':'disabled-standby',speedRatio:p.enabled?(w.control?.speedRatio??1):0,flowM3S:p.flowM3S,headM:p.pumpHeadM,wireToWaterEfficiency:p.enabled?.65:null,auxiliaryW:p.enabled?8:2,availableElectricW:2000,source:src}));
+ const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),a+' != '+b);
+ const original=solve(coils,fluid,fixed),w=solve(coils,fluid,balanced),e=evidence(w),a=account(w,fluid,modeled,e);
+ assert.equal(w.status,'candidate-water-duty');assert.equal(a.status,'candidate-electric-duty');
+ const qs=coils.map(c=>c.coolingKW/20900),Q=qs.reduce((a,b)=>a+b,0),H=4e6*qs.at(-1)**2+2e5*Q**2,pq=Q/(n/2),hyd=9810*Q*(H+1e5*pq**2);
+ near(a.completeElectricW,hyd/.65+8*(n/2)+2);near(a.balanceResidualW,0);near(a.pumps.at(-1).electricW,2);
+ const prior=account(original,fluid,modeled,evidence(original));near(prior.completeElectricW,original.hydraulicPowerW/.65+8*(n/2)+2);
+ const stale=structuredClone(e);stale[0].speedRatio=1;const gap=account(w,fluid,modeled,stale);assert.equal(gap.completeElectricW,null);assert.equal(gap.status,'blocked-electric-input');near(gap.knownElectricW,a.completeElectricW-a.pumps[0].electricW);
+ const missing=account(w,fluid,modeled,e.slice(0,-1));assert.equal(missing.completeElectricW,null);near(missing.knownElectricW,a.completeElectricW-2);
+ const cap=structuredClone(e);cap[0].availableElectricW=1;assert.equal(account(w,fluid,modeled,cap).status,'requires-correction');
+ const wrong=structuredClone(e);wrong[0].objectSHA256='0'.repeat(64);assert.equal(account(w,fluid,modeled,wrong).completeElectricW,null);
+ assert.throws(()=>account(w,fluid,modeled,[...e,e[0]]),/duplicate/);
+ const changed=structuredClone(coils);changed[0].coolingKW=13;const next=solve(changed,fluid,balanced);assert.equal(account(next,fluid,modeled,e).completeElectricW,null);
+ console.log(JSON.stringify({sharedHydronicElectric:{coils:n,activePumps:n/2,disabledPumps:1,speedRatio:w.control.speedRatio,hydraulicW:w.hydraulicPowerW,electricW:a.completeElectricW,fixedElectricW:prior.completeElectricW,partialW:gap.knownElectricW,balanceW:a.balanceResidualW}}));
+});
+}
+// END shared hydronics electric regression
