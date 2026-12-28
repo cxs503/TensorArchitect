@@ -816,3 +816,33 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
  console.log(JSON.stringify({zonedHydronicReplay:{floors,rooms:p.spaces.length,plants:c.plants.map(v=>({systemId:v.systemId,demandLPS:v.water.completeRequiredFlowM3S*1000,actualLPS:v.water.pumpResult.operatingPoint.totalFlowM3S*1000,powerW:v.water.hydraulicPowerW,coils:v.water.coils.length})),gapStatus:g.plants[0].status,blockedStatus:blocked.plants[0].status}}));
 });
 // END shared hydronics BIM replay
+
+// BEGIN shared hydronics balancing regression
+{
+const {solveSharedCoilWaterNetwork:solve}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+const src='Independent synthetic steady design conditions';
+const expect=(v,m)=>{if(!v)throw new Error(m);};
+const near=(a,b)=>expect(Number.isFinite(a)&&Math.abs(a-b)<=1e-9*Math.max(1e-9,Math.abs(b)),a+' != '+b);
+for(const n of [2,4])test('zoned shared hydronics balancing '+n+' coils',()=>{
+ const fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src};
+ const coils=Array.from({length:n},(_,i)=>({coilObjectId:'coil-'+i,coolingKW:i===n-1?18:12}));
+ const branches=coils.map((c,i)=>({coilObjectId:c.coilObjectId,coefficient:i===n-1?4e6:1e6,source:src}));
+ const pumps=Array.from({length:n/2},(_,i)=>({id:'pump-'+i,enabled:true,shutoffHeadM:12,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.007,curveSource:src,branchSource:src,stateSource:src}));
+ const fixed={basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:2e5,branches,pumps,source:src};
+ const control={minimumSpeedRatio:.2,maximumSpeedRatio:1,valves:coils.map(c=>({coilObjectId:c.coilObjectId,maximumAddedCoefficient:2e7,source:src})),source:src};
+ const network={...fixed,basis:'closed-balanced-parallel-quadratic-common-speed',control};
+ const prior=solve(coils,fluid,fixed),r=solve(coils,fluid,network);
+ const qs=coils.map(c=>c.coolingKW/20900),Q=qs.reduce((a,b)=>a+b,0),Hbranch=4e6*qs.at(-1)**2,H=Hbranch+2e5*Q**2,pq=Q/pumps.length,s=Math.sqrt((H+3e5*pq**2)/12),power=9810*Q*(H+1e5*pq**2);
+ expect(r.status==='candidate-water-duty',r.status);near(r.control.speedRatio,s);near(r.branchHeaderHeadM,Hbranch);near(r.pumpResult.operatingPoint.headerHeadM,H);near(r.hydraulicPowerW,power);
+ for(let i=0;i<n;i++){near(r.coils[i].actualFlowM3S,qs[i]);near(r.control.valves[i].addedCoefficient,Hbranch/qs[i]**2-branches[i].coefficient);expect(r.coils[i].flowSatisfied,'coil under/over flow');}
+ expect(Math.abs(r.massResidualM3S)<1e-12,'mass balance');expect(r.hydraulicPowerW<prior.hydraulicPowerW,'power reduction');
+ const noValve=structuredClone(network);noValve.control.valves[0].maximumAddedCoefficient=0;expect(solve(coils,fluid,noValve).status==='valve-range-limited','valve limit');
+ const speed=structuredClone(network);speed.control.maximumSpeedRatio=.25;expect(solve(coils,fluid,speed).status==='speed-range-limited','speed limit');
+ const missing=structuredClone(network);missing.control.valves.pop();expect(solve(coils,fluid,missing).status==='blocked-valve-inventory','inventory');
+ const gap=structuredClone(coils);gap[0].coolingKW=null;expect(solve(gap,fluid,network).completeRequiredFlowM3S===null,'missing duty');
+ const zero=structuredClone(coils);zero[0].coolingKW=0;expect(solve(zero,fluid,network).status==='blocked-zero-coil-target','zero target');
+ const revised=structuredClone(coils);revised[0].coolingKW=13;const next=solve(revised,fluid,network);expect(next.status==='candidate-water-duty',next.status);near(next.coils[0].actualFlowM3S,13/20900);near(next.coils.at(-1).actualFlowM3S,qs.at(-1));expect(next.control.speedRatio!==s,'revision');
+ console.log(JSON.stringify({balancing:{coils:n,pumps:pumps.length,fixedFlowLPS:prior.pumpResult.operatingPoint.totalFlowM3S*1000,balancedFlowLPS:r.pumpResult.operatingPoint.totalFlowM3S*1000,branchFlowLPS:r.coils.map(c=>c.actualFlowM3S*1000),speedRatio:r.control.speedRatio,headM:H,baselinePowerW:prior.hydraulicPowerW,balancedPowerW:r.hydraulicPowerW,massResidual:r.massResidualM3S,revisedSpeedRatio:next.control.speedRatio}}));
+});
+}
+// END shared hydronics balancing regression
