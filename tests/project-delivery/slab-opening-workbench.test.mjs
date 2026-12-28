@@ -7,7 +7,7 @@ import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-openi
 import {checkSlabPenetrations} from '../../dist/core/mep-layout/slab-penetration.js';
 import {calculateConstructionBudget,normalizeConstructionBudget} from '../../dist/core/construction-cost.js';
 import {createProductionTask,createDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
-import {createProductionController,rebindCurrentProductionModel,prepareSlabStageForm} from '../../dist/design-production-ui.js';
+import {createProductionController,rebindCurrentProductionModel,prepareSlabStageForm,previewSlabStageForm} from '../../dist/design-production-ui.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 const src='Explicit synthetic numerical and price basis; not engineering approval',time='2026-12-28T00:00:00Z',rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]],near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),String(a)+' != '+String(b));
@@ -69,4 +69,22 @@ for(const [name,floors,d,hole,shift] of [['residential',2,.08,.20,.10],['office'
  await assert.rejects(()=>addSlabCrossingStage(workspace,replay,{...slabRequest,expectedProjectSHA256:pin},()=>{}),/stale model/);await assert.rejects(()=>addSlabCrossingStage(workspace,replay,{...slabRequest,rates:[{...slabRequest.rates[0],objectSHA256:awaitedOldSlabHash}]},()=>{}),/stale/);
  console.log(JSON.stringify({name,slabStageMembers:received.slabCrossingStage.fileCount,combinedMembers:received.memberCount,selectedSlabCost:received.slabCrossingStage.knownCost,blocked:partial.blockedCount}));
  console.log(JSON.stringify({name,areaBefore:oldArea,areaAfter:area,forceBefore:1000*oldArea,forceAfter:1000*area,budgetDelta:newBudget.knownCost-oldBudget.knownCost,archiveMembers:receipt.memberCount,staleReview:1}));
+});
+
+
+// Fast preflight regression uses actual saved production state and geometry kernel.
+for(const [name,floors,width,d,hole] of [['residential',2,4,.08,.20],['office',3,6,.12,.26]])test('selected slab preflight '+name,async()=>{
+ const raw=createBuildingProject({floorCount:floors});raw.id=name+'-preflight';raw.schemaVersion=2;raw.bim=emptyBimData();
+ const base={levelId:raw.levels[0].id,typeId:null,materialId:null,phase:'new',locked:false,description:src,classification:null,properties:[]};
+ raw.bim.systems.push({id:'water',name:'Water',discipline:'plumbing',description:src});
+ raw.bim.elements.push({...base,id:'pipe',name:'Pipe',category:'pipe',systemId:'water',geometry:{kind:'segment',start:[1,1,0],end:[1,1,3],section:'circle',diameter:d,wallThickness:.004}}, {...base,id:'slab',name:'Slab',category:'slab',systemId:null,geometry:{kind:'extrusion',profile:rect(0,0,width,2),holes:[rect(1-hole/2,1-hole/2,hole,hole)],z:1,height:.2}});
+ const p=normalizeBuildingProject(raw),w=createDesignProduction({project:p});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true})];
+ const c=createProductionController();c.load(w);const old=(await c.run({createdAt:time})).report;
+ const fields={pipeId:'pipe',slabId:'slab',geometrySource:src,insulationM:'0.02',insulationSource:src,radialAllowanceM:'0.01',allowanceSource:src,currency:'CNY',unitRate:'',priceSource:'',priceDate:''};
+ const a=await previewSlabStageForm(c.state(),fields);assert.equal(a.preflight.scopeClear,true);near(a.preflight.checks[0].bestInstallationMarginM,hole/2-d/2-.03);assert.equal(a.preflight.engineeringApproved,false);assert.deepEqual(a.request,await prepareSlabStageForm(c.state(),fields));
+ const b=await previewSlabStageForm(c.state(),{...fields,radialAllowanceM:'0.10'});assert.equal(b.preflight.scopeClear,false);assert.equal(b.preflight.checks[0].status,'installation-allowance-insufficient');near(b.preflight.checks[0].bestInstallationMarginM,hole/2-d/2-.12);assert.equal(b.preflight.readyForConstruction,false);assert.deepEqual(b.request.rates,[]);
+ c.edit(w=>{w.project.bim.elements.find(e=>e.id==='pipe').geometry.end[0]+=0.1;w.project.revision++;});await assert.rejects(()=>previewSlabStageForm(c.state(),fields));
+ const revised=(await c.run({createdAt:time})).report;assert.equal(revised.tasks[0].resultSHA256,old.tasks[0].resultSHA256);
+ const after=await previewSlabStageForm(c.state(),fields);assert.notEqual(after.request.expectedProjectSHA256,a.request.expectedProjectSHA256);assert.notEqual(after.request.expectedWorkspaceSHA256,a.request.expectedWorkspaceSHA256);
+ assert.equal(await hashJSON(p),a.request.expectedProjectSHA256);console.log(JSON.stringify({name,clearanceM:a.preflight.checks[0].bestInstallationMarginM,blockedMarginM:b.preflight.checks[0].bestInstallationMarginM,afterMarginM:after.preflight.checks[0].bestInstallationMarginM,pumpUnchanged:true}));
 });
