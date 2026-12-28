@@ -879,6 +879,15 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
   near(plant.water.pumpResult.operatingPoint.totalFlowM3S,Q);near(plant.water.massResidualM3S,0);
   for(const [i,row] of plant.geometryEvidence.entries()){near(row.coefficient,ks[i]);near(row.segments[0].lengthM,lens[i]);assert.equal(row.segments[0].pipeSystemId,plant.systemId+'-water');near(plant.water.coils[i].actualFlowM3S,Q/Math.sqrt(ks[i])/conductance);}
  }
+ const takeoff=gh.pipeQuantity;
+ assert.equal(takeoff.objects.length,zoneIds.length);
+ assert.equal(takeoff.wholeNetworkQuantityComplete,false);assert.equal(takeoff.price,null);
+ near(takeoff.knownLengthM,(zoneIds.length-1+factor)*floors*5);
+ near(takeoff.knownWallVolumeM3,Math.PI*(.08**2-.072**2)/4*takeoff.knownLengthM);
+ near(takeoff.knownExternalLateralAreaM2,Math.PI*.08*takeoff.knownLengthM);
+ assert.ok(gh.pipeQuantityCSV.includes(digest));assert.ok(gh.pipeQuantityCSV.includes('wallVolumeM3'));
+ assert.ok(takeoff.objects.every(v=>v.objectId!==unlinkedId));
+ if(previous){const before=previous.h.pipeQuantity;near(takeoff.knownLengthM-before.knownLengthM,floors*5);assert.deepEqual(takeoff.objects.filter(v=>v.objectId!==zoneIds[0]+'-water-pipe'),before.objects.filter(v=>v.objectId!==zoneIds[0]+'-water-pipe'));}
  await check(raw,receipt,basis,cool,geo,gh);
  await assert.rejects(check(raw,receipt,basis,cool,geo,h),/stale or altered/);
  const invalid=structuredClone(geo);invalid.conditions[0].plants[0].network.branches[0].pipeSegments[0].objectSHA256='0'.repeat(64);
@@ -1027,4 +1036,18 @@ for(const [label,L,D,w] of [['residential synthetic',12,.05,.003],['office synth
  assert.throws(()=>calc({...g,end:g.start},f,k,gravity));
  assert.throws(()=>calc(g,null,k,gravity));
  console.log(JSON.stringify({bimCircularPipe:{label,lengthM:L,diameterM:D,coefficient:a.coefficient,revisedCoefficient:b.coefficient,headM:a.coefficient*Q**2}}));
+});
+
+for(const [label,L,d,w] of [['residential scale',12,.056,.003],['office scale',36,.088,.004]])test('mapped pipe quantity '+label,async()=>{
+ const {circularPipeHeadCoefficient:calc,summarizeMappedPipeQuantities:sum}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const g={kind:'segment',section:'circle',start:[0,0,0],end:[0,0,L],diameter:d,wallThickness:w},q=calc(g,.024,2,9.81),D=d-2*w;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10*Math.max(1,Math.abs(b)),a+' != '+b);
+ near(q.wallVolumeM3,Math.PI*(d*d-D*D)*L/4);near(q.externalLateralAreaM2,Math.PI*d*L);
+ const segment={objectId:'pipe-A',objectSHA256:'a'.repeat(64),pipeSystemId:'water-A',...q};
+ const plant={systemId:'plant-A',status:'candidate-water-duty',water:{coils:[{}]},geometryEvidence:[{coilObjectId:'coil-A',segments:[segment]}]};
+ const conditions=[{conditionId:'winter',plants:[plant]},{conditionId:'summer',plants:[plant]}];
+ const r=sum(conditions);assert.equal(r.objects.length,1);near(r.knownLengthM,L);assert.deepEqual(r.objects[0].conditionIds,['summer','winter']);assert.equal(r.wholeNetworkQuantityComplete,false);
+ const revised=calc({...g,end:[0,0,2*L]},.024,2,9.81);near(revised.wallVolumeM3,2*q.wallVolumeM3);
+ const blocked=sum([{conditionId:'winter',plants:[{systemId:'plant-A',status:'blocked-water-input',water:{coils:[{}]}}]}]);assert.equal(blocked.knownLengthM,null);assert.equal(blocked.coverage[0].mappedCoils,0);
+ const foreign={...plant,systemId:'plant-B'};const conflict=sum([...conditions,{conditionId:'other',plants:[foreign]}]);assert.deepEqual(conflict.conflictingObjectIds,['pipe-A']);assert.equal(conflict.knownLengthM,null);
 });
