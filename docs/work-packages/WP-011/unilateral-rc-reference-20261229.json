@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-29",
+  "base": "157e1de87e426375f11d8a3eaa3dc9c73f8b8859",
+  "claim": 8165585929,
+  "scope": "Synthetic static unilateral RC end-station witnesses, not capacity or engineering acceptance",
+  "artifact": {
+    "id": 18085202947,
+    "sha256": "8ddf52daa974999ddb9ac526ee4a7de0072a4bcda6d7935a155bcd28ac0493c4",
+    "outerAndInnerCRC": true,
+    "publishChecksums": 10,
+    "originalSourceBlobsVerified": [
+      "94ef5d0d262f896e98dff806cf066bed96f73091",
+      "d23e8be21c18433112036f1aef7fc29ec653a302",
+      "e5737df55f386009eef864dfcb8c803a1b30a932",
+      "7de8492dfaa69aafdc53dd678341a18087ca1ad0"
+    ]
+  },
+  "productionBlobs": [
+    "5c89beb14a05ec4ab6a389b41696df178a0e4e12",
+    "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289"
+  ],
+  "testBlob": "501e552a217f9fbdbc7ab460038a6be64f147c79",
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test --test-name-pattern='BIM unilateral simultaneous RC reference' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "scope": "Recovered release tree, copied existing synthetic fixture and independent integral plus complete new test bodies, not full registered suite/current tree",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 4077.640752,
+    "logSHA256": "e7a5c674156adce850f1d1949adcb7bec70edadfe1c24927a8758107ce75df7e",
+    "appendedTestBytes": 4610,
+    "appendedTestSHA256": "45e55be696e70b6362d4dd27e6b18e2e34a4a2a5365c8766ea94c61833d1d574"
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "actions": 80,
+      "witnesses": 78,
+      "maxIndependentScaledError": 0.0001427493547024967,
+      "minimumContact": 0.997138646502681,
+      "status": "partial-reference"
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "actions": 128,
+      "witnesses": 128,
+      "maxIndependentScaledError": 0.0007244428556288929,
+      "minimumContact": 0.8102297087370612,
+      "status": "discrete-reference"
+    }
+  ],
+  "checks": [
+    "all simultaneous six-component end vectors match fresh nonlinear result with explicit sign conversion",
+    "independent 192x192 concrete and 32x32 steel-patch midpoint integration; tolerance 0.002 scaled by max(1, absolute target in kN or kNm)",
+    "wrong section isolated, unaffected member witnesses identical",
+    "legacy linear entry and stale BIM revision refused",
+    "altered actions CSV refused on fresh replay",
+    "original request unchanged"
+  ],
+  "limitations": [
+    "Two single-bay station inversions not demonstrated; remain partial",
+    "No independent global FE assembly, nonlinear stability, seismic, shear/torsion resistance, full-length resistance, anchorage or construction approval",
+    "No private project, client edit/save, signoff, shared registration or deployment",
+    "Exact PR CI and plan gates not locally executed"
+  ]
+}
