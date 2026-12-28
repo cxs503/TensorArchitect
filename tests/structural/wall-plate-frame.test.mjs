@@ -3033,3 +3033,37 @@ test('whole-building static replays one changed floor load without contaminating
   console.log('Whole building single-floor load change',JSON.stringify({areaM2:area,caseDeltaPa:600,baseN,halfBeforeN:before.report.cases[1].reactionZN,halfAfterN:after.report.cases[1].reactionZN,deltaN,status,coverage:after.report.coverage,forceError:after.report.cases[1].relativeForceError,momentError:after.report.cases[1].relativeMomentError,packetBefore:before.report.packetSHA256,packetAfter:after.report.packetSHA256}));
  }
 });
+
+import {replayReviewedOpeningRevision} from '../../dist/core/structural/opening-reviewed-replay.js';
+
+// Explicit re-review of wall conditions on each source revision, never rebinding an old packet.
+for(const scale of [1,1.5])test('reviewed opening revision remeshes current walls and replays all combinations, scale '+scale,async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ for(const f of m.footings){f.centerM[0]=b.x+(f.centerM[0]-b.x)*scale;f.centerM[1]=b.y+(f.centerM[1]-b.y)*scale;f.lengthM*=scale;f.widthM*=scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ for(const w of m.walls)w.model.lengthM*=scale;
+ q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const revised=structuredClone(q);revised.project.revision++;revised.project.bim.authoring.openings[0].width=.5*scale;revised.project=normalizeBuildingProject(revised.project);await rebindPlateFixture(revised);
+ const side=async raw=>{const f=await reviewedBoundWallsFixture(raw);return {project:f.workspace.project,expectedProjectSHA256:f.review.auditInput.expectedProjectSHA256,packet:coupledBuildingPacket(f)};};
+ const before=await side(q),after=await side(revised),input={before,after,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]},saved=structuredClone(input);
+ const result=await replayReviewedOpeningRevision(input);
+ assert.deepEqual(input,saved);assert.equal(result.result.prepared.length,2);
+ for(const w of result.result.prepared)near(w.areaM2,5.5*scale);
+ for(const [i,n] of [4000+7000*scale**2,4000+7750*scale**2].entries()){
+  near(result.before.report.cases[i].reactionZN,n,1e-8);near(result.after.report.cases[i].reactionZN,n,1e-8);
+  assert.notEqual(result.before.report.cases[i].modelSHA256,result.after.report.cases[i].modelSHA256);
+  const c=result.after.report.cases[i];assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<1e-8);
+ }
+ assert.equal(result.result.quantityRelease,false);assert.equal(result.result.wholeBuildingVerified,false);
+ assert.notEqual(result.before.reportSHA256,result.after.reportSHA256);
+ assert.deepEqual((await runWholeBuildingStatic(after.project,JSON.parse(result.after.files['packet.json']))).files,result.after.files);
+ await assert.rejects(()=>replayReviewedOpeningRevision({...input,after:{...after,packet:before.packet}}),/Current explicit/);
+ await assert.rejects(()=>replayReviewedOpeningRevision({...input,wallOpeningSources:[]}),/coverage/);
+ const off=structuredClone(input);off.after.project.bim.authoring.openings[0].width+=.01;await assert.rejects(()=>replayReviewedOpeningRevision(off),/Stale/);
+ console.log('Opening reviewed replay',JSON.stringify({scale,areas:result.result.prepared.map(v=>v.areaM2),reactions:result.after.report.cases.map(c=>c.reactionZN),coverage:result.after.report.coverage,status:result.after.report.status,force:result.after.report.cases.map(c=>c.relativeForceError),moment:result.after.report.cases.map(c=>c.relativeMomentError)}));
+});
