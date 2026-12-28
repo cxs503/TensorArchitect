@@ -1,0 +1,58 @@
+{
+  "schema": "tensorarchitect.wp012-terminal-electric-point-evidence/1",
+  "base": "cad840ac14d969c15a0ff7ad61beabb172437877",
+  "sourceBlobs": [
+    {
+      "path": "dist/core/hvac/room-thermal-terminal-service.js",
+      "sha": "648cbb3b93393d76490c46cc7dd7f142d0775cbc"
+    },
+    {
+      "path": "dist/core/hvac/room-opening-delivery.js",
+      "sha": "e081650c8ab910b3a1170f60c062182850979f28"
+    },
+    {
+      "path": "tests/hvac/room-condition-batch.test.mjs",
+      "sha": "cbbb5e29dd7b241c18cd08d65ce2af5162a748ba"
+    }
+  ],
+  "method": "Actual V8 execution of exact candidate thermal service and existing production plain validator; independent voltage-current-PF arithmetic; no mock solver. Full BIM module regression registered, not locally executed (Git DNS exit 128). Synthetic operating points, not whole-project or installed service acceptance.",
+  "command": "node --test --test-name-pattern='VRF electrical point' tests/hvac/room-condition-batch.test.mjs",
+  "results": [
+    {
+      "terminalElectrical": {
+        "label": "residential-duty",
+        "originalDemandW": 1250,
+        "revisedDemandW": 1500,
+        "originalVA": 184,
+        "originalW": 156.4,
+        "revisedW": 195.5,
+        "staleBlocked": true,
+        "foreignBlocked": true
+      }
+    },
+    {
+      "terminalElectrical": {
+        "label": "office-duty",
+        "originalDemandW": 3100,
+        "revisedDemandW": 3350,
+        "originalVA": 762.1023553303061,
+        "originalW": 685.8921197972754,
+        "revisedW": 810.5997779422346,
+        "staleBlocked": true,
+        "foreignBlocked": true
+      }
+    },
+    {
+      "name": "VRF electrical point numeric residential-duty",
+      "passed": true
+    },
+    {
+      "name": "VRF electrical point numeric office-duty",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Indoor terminal point only, no inferred COP, plant power, circuits, conductor/protection, or engineering approval.",
+    "Native authored window regression registered; exact CI pending."
+  ]
+}

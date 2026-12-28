@@ -2,8 +2,29 @@
 import {plain} from '../production-data.js';
 const label=x=>typeof x==='string'&&!!x.trim()&&x.length<=500&&!/[\x00-\x1f\x7f]/.test(x);
 const num=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
-export function assessThermalTerminal(row,condition,design,raw,placement){
- const t=plain(raw??{},['confirmed','source','objectId','kind','conditionId','period','indoorC','outdoorC','relativeHumidity','sensibleCapacityW','moistureCapacityKgS','water','coordination'],'thermal terminal');
+
+// Optional measured or manufacturer-declared operating point, not a circuit rating.
+// No conversion of room thermal duty to electrical demand without explicit evidence.
+export function assessRoomTerminalElectricalPoint(point,thermal,condition,design,identity){
+ const base={scope:'vrf-indoor-terminal-only',status:'blocked',issue:null,source:null,phase:null,voltageV:null,currentA:null,powerFactor:null,apparentVA:null,activeW:null,protectionVerified:false,wholeSystemVerified:false};
+ const blocked=issue=>({...base,issue});
+ if(!point||typeof point!=='object'||Array.isArray(point))return blocked('missing-electrical-point');
+ try{plain(point,['confirmed','source','scope','projectId','spaceId','objectId','systemId','conditionId','period','indoorC','outdoorC','relativeHumidity','loadScope','sensibleDemandW','moistureDemandKgS','sensibleCapacityW','moistureCapacityKgS','equipmentSource','phase','voltageV','currentA','powerFactor'],'terminal electrical point');}catch(e){if(!(e instanceof TypeError))throw e;return blocked('invalid-electrical-point-fields');}
+ if(thermal.kind!=='vrf-cooling'||thermal.status!=='candidate-room-duty'||!thermal.placement)return blocked('thermal-service-not-ready');
+ if(point.confirmed!==true||!label(point.source)||point.scope!==base.scope)return blocked('unconfirmed-electrical-point');
+ if(!label(identity?.projectId)||!label(identity?.spaceId)||point.projectId!==identity.projectId||point.spaceId!==identity.spaceId||point.objectId!==thermal.placement.objectId||point.systemId!==thermal.placement.systemId||point.equipmentSource!==thermal.source)return blocked('foreign-equipment-or-project');
+ const same=(a,b,tol)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=tol;
+ if(point.conditionId!==condition.conditionId||point.period!==condition.period||point.indoorC!==design.temperatureC||point.outdoorC!==condition.outdoorC||point.relativeHumidity!==design.relativeHumidity||point.loadScope!==thermal.loadScope||
+   !same(point.sensibleDemandW,thermal.sensibleDemandW,1e-6)||!same(point.moistureDemandKgS,thermal.moistureDemandKgS,1e-12)||
+   !same(point.sensibleCapacityW,thermal.sensibleCapacityW,1e-6)||!same(point.moistureCapacityKgS,thermal.moistureCapacityKgS,1e-12))return blocked('stale-or-mismatched-duty');
+ if(!['single-phase','balanced-three-phase'].includes(point.phase)||!num(point.voltageV,1,1000)||!num(point.currentA,0,1000)||!num(point.powerFactor,0,1)||(point.currentA===0&&(thermal.sensibleDemandW>0||thermal.moistureDemandKgS>0)))return blocked('invalid-electrical-values');
+ // RMS applied voltage for single phase; line-line RMS and line current for balanced three phase.
+ const apparentVA=(point.phase==='balanced-three-phase'?Math.sqrt(3):1)*point.voltageV*point.currentA;
+ return {...base,status:'candidate-terminal-electrical-point',source:point.source,phase:point.phase,voltageV:point.voltageV,currentA:point.currentA,powerFactor:point.powerFactor,apparentVA,activeW:apparentVA*point.powerFactor};
+}
+
+export function assessThermalTerminal(row,condition,design,raw,placement,identity){
+ const t=plain(raw??{},['confirmed','source','objectId','kind','conditionId','period','indoorC','outdoorC','relativeHumidity','sensibleCapacityW','moistureCapacityKgS','water','coordination','electricalPoint'],'thermal terminal');
  const issues=[],issue=(field,code)=>issues.push({owner:'HVAC',objectId:t.objectId??row.spaceId,field:'thermalTerminal.'+field,code});
  const kind=['vrf-cooling','radiant-heating'].includes(t.kind)?t.kind:null;
  if(!kind)issue('kind','missing-or-invalid');
@@ -42,5 +63,7 @@ export function assessThermalTerminal(row,condition,design,raw,placement){
  const moistureShortfallKgS=moistureCapacityKgS!=null&&moistureDemandKgS!=null?Math.max(0,moistureDemandKgS-moistureCapacityKgS):null;
  if(sensibleShortfallW>0)issue('sensibleCapacityW','insufficient-capacity');
  if(moistureShortfallKgS>0)issue('moistureCapacityKgS','insufficient-capacity');
- return {kind,source:valid?t.source:null,placement,loadScope,netSensibleW,netMoistureKgS,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
+ const result={kind,source:valid?t.source:null,placement,loadScope,netSensibleW,netMoistureKgS,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
+ if(Object.hasOwn(t,'electricalPoint'))result.electricalPoint=assessRoomTerminalElectricalPoint(t.electricalPoint,result,condition,design,identity);
+ return result;
 }

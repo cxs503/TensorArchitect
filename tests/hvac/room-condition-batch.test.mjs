@@ -634,3 +634,37 @@ test('confirmed zero direct exchange preserves cold-weather radiant duty without
  assert.equal(archive.roomCoordination.engineeringApproved,false);
  console.log('cold zero exchange',JSON.stringify({beforeDemandW:t.sensibleDemandW,afterDemandW:f.thermalTerminal.sensibleDemandW,beforeWaterKgS:t.water.requiredMassFlowKgS,afterWaterKgS:f.thermalTerminal.water.requiredMassFlowKgS,exchangeW:q.sensibleW,moistureKgS:q.moistureKgS,energyResidualW:q.energyResidualW,negativeCases:6,staleWindowBlocked:true,otherRoomUnchanged:true,archiveFiles:files.length}));
 });
+
+for(const [label,duty,moisture,phase,voltage,current,pf] of [['residential-duty',1250,.00004,'single-phase',230,.8,.85],['office-duty',3100,.00012,'balanced-three-phase',400,1.1,.9]])test('VRF electrical point numeric '+label,async()=>{
+ const {assessThermalTerminal:assess}=await import('../../dist/core/hvac/room-thermal-terminal-service.js');
+ const identity={projectId:'public-'+label,spaceId:'space'},condition={conditionId:'summer',period:'peak',outdoorC:35},design={temperatureC:25,relativeHumidity:.5},row={spaceId:'space',sensibleW:duty,moistureKgS:moisture},placement={objectId:'unit',systemId:'mechanical'},source='Independent synthetic simultaneous equipment point';
+ const raw={confirmed:true,source,objectId:'unit',kind:'vrf-cooling',conditionId:'summer',period:'peak',indoorC:25,outdoorC:35,relativeHumidity:.5,sensibleCapacityW:duty+1000,moistureCapacityKgS:moisture+.0001};
+ const t=assess(row,condition,design,raw,placement,identity);assert.equal(t.status,'candidate-room-duty');assert.ok(!Object.hasOwn(t,'electricalPoint'));
+ const point={confirmed:true,source,scope:'vrf-indoor-terminal-only',...identity,objectId:'unit',systemId:'mechanical',conditionId:'summer',period:'peak',indoorC:25,outdoorC:35,relativeHumidity:.5,loadScope:t.loadScope,sensibleDemandW:duty,moistureDemandKgS:moisture,sensibleCapacityW:raw.sensibleCapacityW,moistureCapacityKgS:raw.moistureCapacityKgS,equipmentSource:source,phase,voltageV:voltage,currentA:current,powerFactor:pf};
+ const run=(r,p=point,i=identity)=>assess(r,condition,design,{...raw,electricalPoint:p},placement,i);
+ const first=run(row),e=first.electricalPoint,expected=(phase==='single-phase'?voltage:3*voltage/Math.sqrt(3))*current;
+ assert.equal(e.status,'candidate-terminal-electrical-point');near(e.apparentVA,expected);near(e.activeW,expected*pf);assert.equal(e.protectionVerified,false);
+ const revised={...row,sensibleW:duty+250};
+ assert.equal(run(revised).electricalPoint.issue,'stale-or-mismatched-duty');assert.equal(run(revised).status,'candidate-room-duty');
+ assert.equal(run(row,point,{...identity,projectId:'other'}).electricalPoint.issue,'foreign-equipment-or-project');
+ for(const bad of [null,{...point,confirmed:false},{...point,period:'old'},{...point,powerFactor:1.1},{...point,currentA:null},{...point,voltageV:null},{...point,objectId:'other'}]){const x=run(row,bad);assert.equal(x.electricalPoint.status,'blocked');assert.equal(x.electricalPoint.activeW,null);assert.equal(x.status,'candidate-room-duty');}
+ const newPoint={...point,sensibleDemandW:revised.sensibleW,currentA:current+.2},next=run(revised,newPoint).electricalPoint;
+ near(next.activeW,expected/current*(current+.2)*pf);assert.equal(row.sensibleW,duty);
+ console.log(JSON.stringify({terminalElectrical:{label,originalDemandW:duty,revisedDemandW:revised.sensibleW,originalVA:e.apparentVA,originalW:e.activeW,revisedW:next.activeW,staleBlocked:true,foreignBlocked:true}}));
+});
+
+test('VRF electrical point follows actual authored window revision and room equipment CSV',async()=>{
+ const x=await openingFixture();thermalFixture(x,'vrf-cooling');x.rooms[0].ventilation=naturalVentilationFixture();
+ const base=await openingDelivery(x),t=base.rooms[0].thermalTerminal,record=x.rooms[0].thermalTerminal;
+ const point={confirmed:true,source:S,scope:'vrf-indoor-terminal-only',projectId:x.project.id,spaceId:x.rooms[0].spaceId,objectId:t.placement.objectId,systemId:t.placement.systemId,conditionId:record.conditionId,period:record.period,indoorC:record.indoorC,outdoorC:record.outdoorC,relativeHumidity:record.relativeHumidity,loadScope:t.loadScope,sensibleDemandW:t.sensibleDemandW,moistureDemandKgS:t.moistureDemandKgS,sensibleCapacityW:t.sensibleCapacityW,moistureCapacityKgS:t.moistureCapacityKgS,equipmentSource:t.source,phase:'single-phase',voltageV:230,currentA:.6,powerFactor:.8};
+ record.electricalPoint=point;
+ const a=await openingDelivery(x);near(a.rooms[0].thermalTerminal.electricalPoint.activeW,110.4);assert.ok(a.equipmentCSV.includes('terminalElectrical_activeW'));assert.deepEqual(a.rooms[1],base.rooms[1]);
+ const project=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]),z={...structuredClone(x),project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'public-electric-window-revision'};
+ const old=await openingDelivery(z);assert.equal(old.rooms[0].thermalTerminal.electricalPoint.activeW,null);assert.equal(old.rooms[0].thermalTerminal.electricalPoint.issue,'thermal-service-not-ready');assert.deepEqual(old.rooms[1],a.rooms[1]);await assert.rejects(verifyOpening(z,a),/stale/);
+ const updated=z.rooms[0].thermalTerminal;updated.sensibleCapacityW=2000;
+ const pending=await openingDelivery(z);assert.equal(pending.rooms[0].thermalTerminal.electricalPoint.issue,'stale-or-mismatched-duty');
+ Object.assign(updated.electricalPoint,{sensibleCapacityW:2000,sensibleDemandW:pending.rooms[0].thermalTerminal.sensibleDemandW,currentA:.9});
+ const b=await openingDelivery(z);near(b.rooms[0].thermalTerminal.sensibleDemandW,1707.5);near(b.rooms[0].thermalTerminal.electricalPoint.activeW,165.6);
+ assert.deepEqual(b.rooms[1],a.rooms[1]);await verifyOpening(z,b);assert.equal(x.project.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
+ const report=JSON.parse(b.calculationJSON);near(report.rooms[0].thermalTerminal.electricalPoint.activeW,165.6);assert.equal(b.readyForConstruction,false);
+});
