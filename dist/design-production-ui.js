@@ -385,6 +385,12 @@ function launch(){
  const invalidateMappedPipe=()=>{mappedPipeEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
  mappedPipeFile.addEventListener('change',invalidateMappedPipe);
  document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
+ const slabPanel=document.createElement('details');slabPanel.id='production-slab-crossing-stage';
+ slabPanel.innerHTML='<summary>附入同版穿板洞口协调图与楼板净量（可选）</summary><p>选择当前工程、工作区摘要绑定的穿板请求 JSON，含明确管段、宿主板、保温及净空来源、币种及可选报价。仅复算选定穿板对和宿主几何净量，不自动开洞、签审或代替全专业预算。</p><label>穿板复算请求 JSON <input id="production-slab-crossing-request" type="file" accept=".json,application/json"></label>';
+ $('production-files').before(slabPanel);const slabFileInput=$('production-slab-crossing-request');let slabEpoch=0;
+ const invalidateSlab=()=>{slabEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ slabFileInput.addEventListener('change',invalidateSlab);
+ document.addEventListener('tensorarchitect:project-context',()=>{slabFileInput.value='';invalidateSlab();});
  const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status'),roomReplace=$('production-room-replace');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[],roomPreviewTurn=0;
  const clearRoomPreview=()=>{roomPreviewTurn++;$('production-room-preview-result').textContent='';};
  const invalidateRoom=()=>{roomRequestEpoch++;clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
@@ -812,9 +818,13 @@ function launch(){
   const checkMapped=()=>{if(mappedTurn!==mappedPipeEpoch||mappedFile!==mappedPipeFile.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('管段条件、工程或任务已变化，旧成果未下载。');};
   if(mappedFile&&(!projectId||mappedFile.size>16*1024*1024))throw new Error('管段复算附件须绑定当前工程且不超过16 MiB。');
   const mappedRequest=mappedFile?checkJSON(JSON.parse(await mappedFile.text())):undefined;checkMapped();
-  const options={...attachment.options,...(roomRequest===undefined?{}:{roomCoordination:roomRequest}),...(mappedRequest===undefined?{}:{mappedPipeStage:mappedRequest})};
+  const slabFile=slabFileInput.files[0],slabTurn=slabEpoch;
+  const checkSlab=()=>{if(slabTurn!==slabEpoch||slabFile!==slabFileInput.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('穿板条件、工程或任务已变化，旧成果未下载。');};
+  if(slabFile&&(!projectId||slabFile.size>16*1024*1024))throw new Error('穿板复算附件须绑定当前工程且不超过16 MiB。');
+  const slabRequest=slabFile?checkJSON(JSON.parse(await slabFile.text())):undefined;checkSlab();
+  const options={...attachment.options,...(slabRequest===undefined?{}:{slabCrossingStage:slabRequest}),...(roomRequest===undefined?{}:{roomCoordination:roomRequest}),...(mappedRequest===undefined?{}:{mappedPipeStage:mappedRequest})};
   const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options}):await controller.delivery();
-  checkRoom();checkMapped();attachment.check(d.projectBaseline);
+  checkRoom();checkMapped();checkSlab();attachment.check(d.projectBaseline);
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];
