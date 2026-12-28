@@ -5,11 +5,13 @@ import {listBimObjects} from '../bim-model.js';
 import {authoringOpeningDimensions} from '../bim-authoring.js';
 import {checkJSON,plain,rows,id,text,unique,hashJSON,csv} from '../production-data.js';
 import {assembleRectangularWallMembrane} from './rectangular-wall-membrane.js';
-import {runBimBoundFrameFootings} from './bim-bound-frame-footings.js';
+import {runBimBoundFrameFootings,validateBimBoundUnilateralPatternFrameFootings} from './bim-bound-frame-footings.js';
 const fail=m=>{throw new RangeError(m)},EPS=1e-8;
 const close=(a,b)=>typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<=EPS;
 const vector=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>close(v,b[i]));
-export async function runBimBoundMultiSurfaceWalls(raw){
+export async function runBimBoundMultiSurfaceWalls(raw){return bindWalls(raw,false);}
+export async function validateBimBoundUnilateralPatternWalls(raw){return bindWalls(raw,true);}
+async function bindWalls(raw,patternOnly){
  // Snapshot before any asynchronous digest, including explicit source records.
  raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources','footingSources','wallSources','unilateralContactSource'],'BIM-bound walls');
  const {wallSources,...rest}=raw,project=normalizeBuildingProject(raw.project),p=raw.staticRequest,sha=await hashJSON(project);
@@ -42,7 +44,7 @@ export async function runBimBoundMultiSurfaceWalls(raw){
    interfaces.push({wallEnd,plateId:plate.id,plateObjectId:plate.objectId,frameNodeId:l.frameNodeId,wallNodeId:l.surfaceNodeId,plateNodeId:tie.surfaceNodeId,wallNodeZM:node.position[2],slabUndersideZM:po.bounds.min[2],slabTopZM:po.bounds.max[2],wallNodeToSlabUndersideM:node.position[2]-po.bounds.min[2],wallNodeToSlabTopM:node.position[2]-po.bounds.max[2],physicalConnectionVerified:false});}}
   bindings.push({wallId:w.id,objectId:o.id,levelId:o.levelId,objectSHA256:await hashJSON({host,frame:f,dimensions:d,openings,level,building}),source:sources.find(s=>s.wallId===w.id).source,axis,originM:origin,lengthM:f.length,heightM:d.height,thicknessM:d.thickness,areaM2,volumeM3,openings,meshNodes:mesh.nodes.length,meshTriangles:mesh.elements.length,interfaces});
  }
- const previous=await runBimBoundFrameFootings(rest),covered=new Set(bindings.map(b=>b.objectId));
+ const previous=await (patternOnly?validateBimBoundUnilateralPatternFrameFootings:runBimBoundFrameFootings)(rest),covered=new Set(bindings.map(b=>b.objectId));
  return {...previous,format:'tensorarchitect-bim-bound-multi-surface-walls-result',inputSHA256:await hashJSON(raw),wallBindings:bindings,coverage:{...previous.coverage,walls:bindings.length,wallAnalysisObjectsNotGeometryVerified:[],unrepresentedOrUnverifiedObjects:previous.coverage.unrepresentedOrUnverifiedObjects.filter(o=>!covered.has(o.objectId))},limitations:[...previous.limitations.filter(s=>!s.startsWith('Wall geometry remains unverified.')),'Only axis-aligned homogeneous authored walls with canonical positive analysis axes and strictly interior aligned rectangular openings. Physical wall/slab and footing offsets and load paths are not verified; the existing idealized coincident links are retained. No inferred connection or whole building approval.']};
 }
 export function bimBoundMultiSurfaceWallCSV(r){

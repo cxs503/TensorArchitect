@@ -1,0 +1,83 @@
+{
+  "format": "tensorarchitect-unilateral-load-pattern-local-evidence",
+  "date": "2026-12-29",
+  "claim": 8159560804,
+  "base": "c8ebab1fd8cc1af59428228a467b68bbf94f0036",
+  "syntheticOnly": true,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "artifact": {
+    "id": 18071146684,
+    "sha256": "9d56c61d4bd4e3cb46bc72ca52429d9009100b8af2d07048350c3d42d4a3041e",
+    "checksumsVerified": 10,
+    "archiveCRCVerified": true
+  },
+  "runtime": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural/local-pattern.test.mjs",
+    "registeredCommand": "node --test --test-name-pattern='BIM unilateral load-pattern admission' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 7664.212993,
+    "logSHA256": "18dcf43f5c4cf7061ed98fb439dfee1dac3fb662a1e39a612f501add2f372f3d",
+    "localScope": "Existing fixture reproduced from registered source plus exact appended test bodies; not full registered suite or planning gates.",
+    "suffixBlob": "4e5813201ea72821a1a242c63c62a27c86f9c2ff",
+    "sourceBlobs": [
+      {
+        "path": "dist/core/structural/bim-multi-surface-plates.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "27e933147750c7e3a90a170bd6b6d3c0b75ae56d"
+      },
+      {
+        "path": "dist/core/structural/bim-bound-frame-footings.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "af573fb8384ae39a14b913e9a69e8206cab4ae2b"
+      },
+      {
+        "path": "dist/core/structural/bim-bound-multi-surface-walls.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8b47c2930e5c1b2007ee2b2daf74b3ce2bfbf19e"
+      },
+      {
+        "path": "dist/core/structural/bim-building-model-input.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "65c3b5eea3d69d7572d6e8955cd467d8dc5c3a48"
+      },
+      {
+        "path": "dist/core/structural/bim-building-load-combinations.js",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e5737df55f386009eef864dfcb8c803a1b30a932"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "expectedReactionN": 14000,
+      "reactionN": 13999.999999999472,
+      "relativeWrenchResidual": 2.2559318316992383e-14
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "expectedReactionN": 48000,
+      "reactionN": 47999.99999999726,
+      "relativeWrenchResidual": 2.7927179514314443e-14
+    }
+  ],
+  "negativeCases": [
+    "Standalone uplift and infeasible uplift-only combination: Unilateral contact tangent singular or ill-conditioned: 分析矩阵奇异或病态：存在机构、浮动网络或约束不足",
+    "Missing connection, missing soil source, stale BIM digest refused",
+    "Original input unchanged, no control table when blocked"
+  ],
+  "limitations": [
+    "Explicit opt-in load-pattern mode, legacy standalone equilibrium retained; no independent FE assembly, geometric stability, dynamic, code or project acceptance. Exact CI and shared registration required."
+  ]
+}
