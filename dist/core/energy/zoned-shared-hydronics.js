@@ -250,6 +250,32 @@ export function prepareSharedPlantHourlyAccounting(cooling,electric,accounting,b
  const ledgerReady=completeServicePeriod&&hourly.every(h=>h.readyForLedger);
  return {hourly,missingHours,knownCoolingKWh,knownPumpKWh,knownPlantKWh:sumKnown([knownCoolingKWh,knownPumpKWh]),completePlantKWh:completePowerPeriod?sumKnown([knownCoolingKWh,knownPumpKWh]):null,completePowerPeriod,completeServicePeriod,ledgerReady,preparedAccounting:ledgerReady?{...a,steps:filled}:null};
 }
+
+/** Execute the existing interval ledger, then independently reconcile the
+ * authenticated plant duty to its individual interval and period totals.
+ * Other loads are still declared, not authenticated by this adapter. */
+export function calculateSharedPlantHourlyLedger(prepared){
+ if(prepared?.ledgerReady!==true)return null;
+ const ledger=calculateOperationalEnergy(prepared.preparedAccounting);
+ const hours=prepared.hourly,steps=ledger.results.steps;
+ if(!Array.isArray(hours)||hours.length!==steps.length||!ledger.coverage.completeDeclaredPeriod)throw new RangeError('shared plant ledger coverage mismatch');
+ const near=(a,b,label)=>{if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a-b)>1e-9*Math.max(1,Math.abs(a),Math.abs(b)))throw new RangeError('shared plant ledger reconciliation: '+label);};
+ for(let i=0;i<steps.length;i++){
+  const s=steps[i],h=hours[i];
+  if(s.id!==h.stepId||Date.parse(s.start)!==Date.parse(h.hourUTC)||s.hours!==1||h.readyForLedger!==true)throw new RangeError('shared plant ledger interval mismatch');
+  near(s.coolingElectricityKWh,h.knownCoolingKW,'cooling '+s.id);
+  near(s.pumpsElectricityKWh,h.knownPumpKW,'pumps '+s.id);
+  near(s.deliveredCoolingKWh,h.deliveredKW,'delivered cooling '+s.id);
+  near(s.electricDemandKWh,s.gridImportKWh+s.pvSelfUseKWh,'electricity '+s.id);
+  near(s.pvAvailableKWh,s.pvSelfUseKWh+s.pvExportKWh+s.pvCurtailedKWh,'PV '+s.id);
+ }
+ const totals=ledger.results.totals;
+ near(totals.coolingElectricityKWh,prepared.knownCoolingKWh,'period cooling');
+ near(totals.pumpsElectricityKWh,prepared.knownPumpKWh,'period pumps');
+ near(totals.coolingElectricityKWh+totals.pumpsElectricityKWh,prepared.completePlantKWh,'period plant');
+ return ledger;
+}
+
 export async function buildZonedSharedPlantHourly(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule){
  for(const x of [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule])checkJSON(x);
  [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule]=[raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule].map(x=>structuredClone(x));
@@ -262,7 +288,7 @@ export async function buildZonedSharedPlantHourly(raw,receipt,coolingBasis,cooli
  const association={...e.association,electricReceiptSHA256,accountingSHA256,scheduleSHA256:await hashJSON(schedule)};
  const keys=['stepId','hourUTC','conditionId','knownCoolingKW','knownPumpKW','deliveredKW','completePower','completeService','readyForLedger','source'];
  const hourlyCSV=csv([['projectSHA256','sourceRevision','scheduleSHA256',...keys],...result.hourly.map(h=>[association.projectSHA256,association.sourceRevision,association.scheduleSHA256,...keys.map(k=>safe(h[k]))])]);
- return {schema:'tensorarchitect.zoned-shared-plant-hourly/1',association,...result,ledger:result.ledgerReady?calculateOperationalEnergy(result.preparedAccounting):null,hourlyCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Only replayed central cooling including declared auxiliary and modeled pump electricity authenticated here. Fan, heating, lighting, other electricity, PV and carbon factors remain independently declared; no comfort, whole-building validation or annual extrapolation. Explicit hourly steady condition selection, no inferred off state. Nonzero cooling auxiliary at zero cooling duty cannot be represented by existing COP ledger; power known but ledger blocked. Missing device/hour or unserved duty blocks complete ledger.']};
+ return {schema:'tensorarchitect.zoned-shared-plant-hourly/1',association,...result,ledger:calculateSharedPlantHourlyLedger(result),hourlyCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Only replayed central cooling including declared auxiliary and modeled pump electricity authenticated here. Fan, heating, lighting, other electricity, PV and carbon factors remain independently declared; no comfort, whole-building validation or annual extrapolation. Explicit hourly steady condition selection, no inferred off state. Nonzero cooling auxiliary at zero cooling duty cannot be represented by existing COP ledger; power known but ledger blocked. Missing device/hour or unserved duty blocks complete ledger.']};
 }
 export async function verifyZonedSharedPlantHourly(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule,result){
  checkJSON(result);result=structuredClone(result);
