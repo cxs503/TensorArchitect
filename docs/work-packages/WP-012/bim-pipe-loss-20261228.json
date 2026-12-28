@@ -1,0 +1,109 @@
+{
+  "baseline": "beff30bcef09eaa5afdbff12d548dca0c802ad49",
+  "scope": "Synthetic explicit pipe membership, fixed Darcy coefficient only; no actual routing/penetrations/receiving/approval",
+  "actualV8Numeric": [
+    {
+      "label": "residential",
+      "lengthM": 12,
+      "insideDiameterM": 0.05,
+      "coefficient": 102589.50590036825,
+      "revisedCoefficient": 178738.41749651788,
+      "headM": 0.5695412844036699,
+      "referenceHeadM": 0.5695412844036697,
+      "rejects": 3
+    },
+    {
+      "label": "office",
+      "lengthM": 36,
+      "insideDiameterM": 0.08,
+      "coefficient": 25820.892875213518,
+      "revisedCoefficient": 47607.271238674926,
+      "headM": 0.9394495412844044,
+      "referenceHeadM": 0.9394495412844035,
+      "rejects": 3
+    }
+  ],
+  "failure": null,
+  "nativeNode": "not executed: git DNS failed; exact CI required",
+  "plannedRegression": "node --test --test-name-pattern='BIM circular pipe loss|zoned shared hydronics BIM replay' tests/hvac/single-fan-air-loop.test.mjs",
+  "sharedRegistration": "none; existing registered regression file; integration owner verifies",
+  "scenarios": {
+    "SCN-003": "candidate only",
+    "SCN-004": "geometry coefficient/old receipt negative, actual model edit not executed",
+    "SCN-006": "not executed",
+    "SCN-011": "not executed"
+  },
+  "ciCorrection": {
+    "previousHead": "8b813449abae895fce13d1ccdf590ec9c99d0090",
+    "failedRun": 52244521959,
+    "failedArtifact": {
+      "id": 18030770563,
+      "sha256": "793b056a36302cc8e4ac07eb3440d8716fa774b4626b17c3611239ae03d8e055",
+      "crc": "passed"
+    },
+    "failedTestSummary": {
+      "tests": 3374,
+      "pass": 3372,
+      "fail": 2,
+      "failed": [
+        "zoned shared hydronics BIM replay 2 floors",
+        "zoned shared hydronics BIM replay 4 floors"
+      ],
+      "error": "构件与系统专业不符"
+    },
+    "correction": "Keep pipe category in plumbing system. Explicit plant membership uses existing TensorArchitectChilledWater/SystemId text property; require exact object hash and reject unlinked or foreign pipe. No shared schema edits. Coil inventory filters equipment. Rebuild entire model/air/thermal/plant/water chain on isolated geometry revision and preserve original model.",
+    "localNative": {
+      "node": "22.16.0",
+      "method": "Focused reconstruction of the same synthetic fixtures and geometry replay on real production ESM, not the full exact repository test file",
+      "baseArchive": {
+        "run": 52242915107,
+        "artifact": 18030600190,
+        "sha256": "e92c9a4fa4ab22c9e4e7640b16db719a1618175303c0c4ae5fa0651ca24cbfed",
+        "crc": "outer and inner pass",
+        "publishChecksums": "10/10"
+      },
+      "productionBeforeBlob": "c93aeccd5e110d557aab13117054256d0dacb778",
+      "productionAfterExpectedBlob": "eeefa0f582a6c2ab7fddebd8f8bc47cdc9c2f942",
+      "tests": 2,
+      "pass": 2,
+      "results": [
+        {
+          "floors": 2,
+          "rooms": 22,
+          "initialLengthM": 10,
+          "revisedLengthM": 20,
+          "initialCoefficient": 11615.225778554399,
+          "revisedCoefficient": 20155.832968667928,
+          "initialFlowLPS": 4.793150098730659,
+          "revisedFlowLPS": 4.7892485347540665,
+          "initialBranchFlowLPS": 2.3965750493653295,
+          "revisedBranchFlowLPS": 2.38959130967955,
+          "unchangedIndependentPlants": 0,
+          "massResidual": 0,
+          "unlinkedRejected": true,
+          "staleReceiptRejected": true,
+          "oldBasisRejected": true
+        },
+        {
+          "floors": 4,
+          "rooms": 44,
+          "initialLengthM": 20,
+          "revisedLengthM": 40,
+          "initialCoefficient": 20155.832968667928,
+          "revisedCoefficient": 37237.04734889499,
+          "initialFlowLPS": 4.785331894745196,
+          "revisedFlowLPS": 4.777600151586191,
+          "initialBranchFlowLPS": 2.392665947372598,
+          "revisedBranchFlowLPS": 2.3788835669531085,
+          "unchangedIndependentPlants": 1,
+          "massResidual": -8.673617379884035e-19,
+          "unlinkedRejected": true,
+          "foreignPlantRejected": true,
+          "staleReceiptRejected": true,
+          "oldBasisRejected": true
+        }
+      ]
+    },
+    "remaining": "Exact CI on full registered test, integration registration, residential and office authored project end-to-end, window change, routing/clearance/openings, BOQ, CAD/BIM receiving and approval remain required."
+  }
+}
