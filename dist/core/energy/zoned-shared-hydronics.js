@@ -190,3 +190,82 @@ export async function verifyZonedSharedHydronicsElectric(raw,receipt,coolingBasi
  const current=await buildZonedSharedHydronicsElectric(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis);
  if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered shared hydronic electric result');return current;
 }
+
+/** WP-012: central cooling/pump input from coincident replayed duties.
+ * Other loads remain independently declared. Use build/verify to authenticate. */
+import {normalizeOperationalEnergyInput,calculateOperationalEnergy} from '../operational-energy.js';
+export function prepareSharedPlantHourlyAccounting(cooling,electric,accounting,bindings,inventory){
+ for(const x of [cooling,electric,accounting,bindings,inventory])checkJSON(x);
+ if(accounting?.systems?.cooling?.carrier!=='electricity')throw new RangeError('electric cooling boundary required');
+ const wanted=new Map(),allIds=new Set();
+ for(const p of rows(inventory,'plant inventory',50)){
+  exact(p,['systemId','pumpIds'],'plant inventory');const k=id(p.systemId);
+  if(wanted.has(k))throw new RangeError('duplicate plant inventory');
+  const ids=rows(p.pumpIds,'pump IDs',32).map(v=>id(v));
+  for(const v of ids){if(allIds.has(v))throw new RangeError('duplicate pump identity');allIds.add(v);}
+  wanted.set(k,new Set(ids));
+ }
+ if(!wanted.size)throw new RangeError('nonempty plant inventory required');
+ const rawSteps=rows(accounting.steps,'hourly accounting steps',8784);
+ for(const s of rawSteps)if(s.coolingDemandKW!==null||s.coolingPerformanceRatio!==null||s.electricLoadsKW?.pumps!==null)throw new RangeError('explicit null cooling demand, ratio and pump placeholders required');
+ // Temporary numeric placeholders validate schema only; never calculate energy with them.
+ const a=normalizeOperationalEnergyInput({...accounting,steps:rawSteps.map(s=>({...s,coolingDemandKW:0,coolingPerformanceRatio:1,electricLoadsKW:{...s.electricLoadsKW,pumps:0}}))});
+ const hour=3600000,start=Date.parse(a.period.start),end=Date.parse(a.period.end),n=(end-start)/hour;
+ if(start%hour!==0||!Number.isInteger(n)||n<1||n>8784)throw new RangeError('exact UTC hourly period required');
+ const cs=new Map(cooling.conditions.map(c=>[c.conditionId,c])),es=new Map(electric.conditions.map(c=>[c.conditionId,c])),stepIds=new Set(a.steps.map(s=>s.id)),by=new Map();
+ if(cs.size!==cooling.conditions.length||es.size!==electric.conditions.length||cs.size!==es.size||[...cs.keys()].some(k=>!es.has(k)))throw new RangeError('coincident condition inventory mismatch');
+ for(const b of rows(bindings,'hourly bindings',8784)){
+  exact(b,['stepId','conditionId','source'],'hourly binding');const k=id(b.stepId);
+  if(by.has(k)||!stepIds.has(k)||!cs.has(id(b.conditionId)))throw new RangeError('unknown or duplicate hourly binding');
+  text(b.source,'hourly source');by.set(k,b);
+ }
+ const hourly=[],filled=[],usedHours=new Set(),sumKnown=values=>{const vs=values.filter(v=>v!==null);return vs.length?finite(vs.reduce((x,y)=>x+y,0),'known energy',0):null;};
+ for(const s of a.steps){
+  const t=Date.parse(s.start);
+  if(t%hour!==0||Date.parse(s.end)!==t+hour||usedHours.has(t))throw new RangeError('exact unique hourly steps required');
+  usedHours.add(t);
+  const b=by.get(s.id),c=cs.get(b?.conditionId),e=es.get(b?.conditionId),plants=[];
+  const cBy=new Map((c?.plants??[]).map(p=>[p.systemId,p])),eBy=new Map((e?.plants??[]).map(p=>[p.systemId,p]));
+  if(cBy.size!==(c?.plants??[]).length||eBy.size!==(e?.plants??[]).length||[...cBy.keys(),...eBy.keys()].some(k=>!wanted.has(k)))throw new RangeError('foreign or duplicate plant in receipt');
+  for(const [systemId,ids] of wanted){
+   const cp=cBy.get(systemId),ep=eBy.get(systemId),pr=ep?.power,pRows=pr?.pumps??[],pIds=new Set(pRows.map(p=>p.pumpId));
+   if(pIds.size!==pRows.length||[...pIds].some(k=>!ids.has(k)))throw new RangeError('foreign or duplicate pump in receipt');
+   const num=v=>v==null?null:finite(v,'replayed power or demand',0);
+   const coolingKW=num(cp?.totalElectricKW),deliveredKW=num(cp?.performance?.deliveredCoolingKW),knownPumpW=num(pr?.knownElectricW);
+   const pumpComplete=ids.size>0&&pIds.size===ids.size&&pRows.every(p=>Number.isFinite(p.electricW)&&p.electricW>=0)&&pr?.completeElectricW!=null;
+   if(pumpComplete&&Math.abs(pRows.reduce((n,p)=>n+p.electricW,0)-pr.completeElectricW)>1e-8*Math.max(1,pr.completeElectricW))throw new RangeError('pump power sum mismatch');
+   plants.push({systemId,coolingKW,deliveredKW,knownPumpKW:knownPumpW===null?null:knownPumpW/1000,pumpComplete,coolingComplete:coolingKW!==null&&deliveredKW!==null,servicePassed:cp?.status==='candidate-coincident-duty'&&ep?.status==='candidate-electric-duty'});
+  }
+  const knownCoolingKW=sumKnown(plants.map(p=>p.coolingKW)),knownPumpKW=sumKnown(plants.map(p=>p.knownPumpKW)),deliveredKW=sumKnown(plants.map(p=>p.deliveredKW));
+  const completePower=plants.every(p=>p.coolingComplete&&p.pumpComplete)&&c?.completeElectricKW!=null&&e?.completeElectricW!=null;
+  const completeService=completePower&&c?.completeService===true&&e?.completeService===true&&plants.every(p=>p.servicePassed);
+  // Existing ratio ledger cannot encode nonzero off-state cooling auxiliary.
+  const ratio=completeService?(deliveredKW===0?(knownCoolingKW===0?1:null):knownCoolingKW>0?deliveredKW/knownCoolingKW:null):null;
+  const ready=completeService&&Number.isFinite(ratio)&&ratio>0&&ratio<=100;
+  if(ready)filled.push({...s,coolingDemandKW:deliveredKW,coolingPerformanceRatio:ratio,electricLoadsKW:{...s.electricLoadsKW,pumps:knownPumpKW}});
+  hourly.push({stepId:s.id,hourUTC:new Date(t).toISOString(),conditionId:b?.conditionId??null,source:b?.source??null,plants,knownCoolingKW,knownPumpKW,deliveredKW,completePower,completeService,readyForLedger:ready});
+ }
+ const missingHours=Array.from({length:n},(_,i)=>start+i*hour).filter(t=>!usedHours.has(t)).map(t=>new Date(t).toISOString());
+ const knownCoolingKWh=sumKnown(hourly.map(h=>h.knownCoolingKW)),knownPumpKWh=sumKnown(hourly.map(h=>h.knownPumpKW)),completePowerPeriod=!missingHours.length&&hourly.every(h=>h.completePower),completeServicePeriod=completePowerPeriod&&hourly.every(h=>h.completeService);
+ const ledgerReady=completeServicePeriod&&hourly.every(h=>h.readyForLedger);
+ return {hourly,missingHours,knownCoolingKWh,knownPumpKWh,knownPlantKWh:sumKnown([knownCoolingKWh,knownPumpKWh]),completePlantKWh:completePowerPeriod?sumKnown([knownCoolingKWh,knownPumpKWh]):null,completePowerPeriod,completeServicePeriod,ledgerReady,preparedAccounting:ledgerReady?{...a,steps:filled}:null};
+}
+export async function buildZonedSharedPlantHourly(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule){
+ for(const x of [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule])checkJSON(x);
+ [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule]=[raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule].map(x=>structuredClone(x));
+ const e=await verifyZonedSharedHydronicsElectric(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt),electricReceiptSHA256=await hashJSON(e),accountingSHA256=await hashJSON(accounting);
+ exact(schedule,['projectSHA256','sourceRevision','electricReceiptSHA256','accountingSHA256','steps'],'shared plant schedule');
+ if(schedule.projectSHA256!==e.association.projectSHA256||schedule.sourceRevision!==e.association.sourceRevision||schedule.electricReceiptSHA256!==electricReceiptSHA256||schedule.accountingSHA256!==accountingSHA256)throw new RangeError('stale shared plant hourly binding');
+ const inventory=new Map(coolingBasis.plants.map(p=>[p.systemId,new Set()]));
+ for(const c of hydronicBasis.conditions)for(const p of c.plants)for(const m of p.network?.pumps??[])inventory.get(p.systemId).add(m.curve.id);
+ const result=prepareSharedPlantHourlyAccounting(coolingReceipt,e,accounting,schedule.steps,[...inventory].map(([systemId,ids])=>({systemId,pumpIds:[...ids]})));
+ const association={...e.association,electricReceiptSHA256,accountingSHA256,scheduleSHA256:await hashJSON(schedule)};
+ const keys=['stepId','hourUTC','conditionId','knownCoolingKW','knownPumpKW','deliveredKW','completePower','completeService','readyForLedger','source'];
+ const hourlyCSV=csv([['projectSHA256','sourceRevision','scheduleSHA256',...keys],...result.hourly.map(h=>[association.projectSHA256,association.sourceRevision,association.scheduleSHA256,...keys.map(k=>safe(h[k]))])]);
+ return {schema:'tensorarchitect.zoned-shared-plant-hourly/1',association,...result,ledger:result.ledgerReady?calculateOperationalEnergy(result.preparedAccounting):null,hourlyCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Only replayed central cooling including declared auxiliary and modeled pump electricity authenticated here. Fan, heating, lighting, other electricity, PV and carbon factors remain independently declared; no comfort, whole-building validation or annual extrapolation. Explicit hourly steady condition selection, no inferred off state. Nonzero cooling auxiliary at zero cooling duty cannot be represented by existing COP ledger; power known but ledger blocked. Missing device/hour or unserved duty blocks complete ledger.']};
+}
+export async function verifyZonedSharedPlantHourly(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule,result){
+ checkJSON(result);result=structuredClone(result);
+ const current=await buildZonedSharedPlantHourly(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,electricReceipt,accounting,schedule);
+ if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered shared plant hourly result');return current;
+}
