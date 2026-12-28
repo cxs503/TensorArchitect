@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-28",
+  "base": "5b6a8595dcb434ab6f3f024dddc8d5ff8a0d9e15",
+  "claim": 8151200885,
+  "scope": "Independent public synthetic project witness identity; not actual project acceptance",
+  "defect": "Prior mappedHydronicContextSHA256 hashed object, level, building, assignment but not project ID. Exact same local object contexts copied to a new project retained confirmed context fingerprints. Corrected witness includes project ID; legacy witnesses require explicit reconfirmation.",
+  "environment": "Native Node 22.16.0 WebCrypto SHA-256; targeted extraction of old and amended function and production-data id/text/canonicalJSON/hash functions, not full repository wrapper. SHA-256 abc standard vector passed.",
+  "localResults": [
+    {
+      "label": "residential-scale",
+      "legacyForeignWitnessesReused": 3,
+      "correctedForeignWitnessesReused": 0,
+      "legacyWitnessesInvalidated": 3,
+      "revisionOnlyUnchanged": 3,
+      "editedObjectChanged": 1,
+      "unrelatedObjectsUnchanged": 2,
+      "originalDiameterM": 0.08,
+      "changedDiameterM": 0.14
+    },
+    {
+      "label": "office-scale",
+      "legacyForeignWitnessesReused": 3,
+      "correctedForeignWitnessesReused": 0,
+      "legacyWitnessesInvalidated": 3,
+      "revisionOnlyUnchanged": 3,
+      "editedObjectChanged": 1,
+      "unrelatedObjectsUnchanged": 2,
+      "originalDiameterM": 0.12,
+      "changedDiameterM": 0.18
+    }
+  ],
+  "localHarnessSHA256": "822c8f9a30cf9f8de5892fb5accc97a07d7ec72b7b5c54a2141a94858d10afcd",
+  "registeredCommand": "node --test --test-name-pattern='mapped hydronic project context' tests/hvac/single-fan-air-loop.test.mjs",
+  "registeredPending": [
+    "Actual native production module import and clearance/penetration reducer integration",
+    "Full planning and verify CI"
+  ],
+  "priorCI": {
+    "runId": 52291764439,
+    "conclusion": "success",
+    "requiredJobs": 5
+  },
+  "limitations": [
+    "Same project ID is the identity boundary of this professional helper, not a platform-level authorization proof; unique project identity must be maintained by the integration owner.",
+    "No automatic re-confirmation or migration of pre-change witnesses.",
+    "Local Git DNS failure; no native full checkout.",
+    "No physical collision or actual CAD/BIM receiving, project acceptance or signoff."
+  ]
+}
