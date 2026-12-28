@@ -3,6 +3,7 @@
  * Partition edges are computational cells, not specified joints or finishes.
  */
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
+import {resolvedUntypedHostOpenings} from './window-host-geometry.js';
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
 const one=(items,id)=>{const found=items.filter(x=>x.id===id);need(found.length===1,'missing or duplicate '+id);return found[0];};
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
@@ -24,7 +25,8 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
     project.id===revision.projectId&&f.projectId===project.id&&f.projectRevision===project.revision&&
     f.sourceProjectKey===row.projectSHA256&&f.wallId===revision.wallId&&f.levelId===revision.levelId,'foreign or approved result');
   const w=one(a.walls,revision.wallId),level=one(project.levels,revision.levelId),building=one(project.buildings,level.buildingId);
-  const n0=one(a.nodes,w.startNodeId),n1=one(a.nodes,w.endNodeId),opening=one(a.openings,revision.openingId);
+  const hosted=resolvedUntypedHostOpenings(project,w);
+  const n0=one(a.nodes,w.startNodeId),n1=one(a.nodes,w.endNodeId),opening=one(hosted,revision.openingId);
   need(w.levelId===level.id&&n0.buildingId===building.id&&n1.buildingId===building.id&&opening.wallId===w.id&&opening.kind==='window','host association');
   const L=dist([n0.x,n0.y],[n1.x,n1.y]),origin=[building.x+n0.x,building.y+n0.y,level.elevation],
     u=[(n1.x-n0.x)/L,(n1.y-n0.y)/L,0],normal=[-u[1],u[0],0],face=(f.side==='left'?1:-1)*w.thickness/2;
@@ -33,7 +35,6 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
     need(Array.isArray(p)&&p.length===3&&p.every(Number.isFinite),'invalid world vertex');
     const d=p.map((v,i)=>v-origin[i]);return [d[0]*u[0]+d[1]*u[1],d[2],d[0]*normal[0]+d[1]*normal[1]];
   };
-  const hosted=a.openings.filter(o=>o.wallId===w.id);
   const dims=[{a:[0,0],b:[L,0],offset:-.35},
     {a:[opening.offset,opening.sill],b:[opening.offset+opening.width,opening.sill],offset:opening.height+.18},
     {a:[opening.offset+opening.width,opening.sill],b:[opening.offset+opening.width,opening.sill+opening.height],offset:-.18}];
