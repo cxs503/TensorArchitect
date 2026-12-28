@@ -71,7 +71,6 @@ for(const [name,floors,d,hole,shift] of [['residential',2,.08,.20,.10],['office'
  console.log(JSON.stringify({name,areaBefore:oldArea,areaAfter:area,forceBefore:1000*oldArea,forceAfter:1000*area,budgetDelta:newBudget.knownCost-oldBudget.knownCost,archiveMembers:receipt.memberCount,staleReview:1}));
 });
 
-
 // Fast preflight regression uses actual saved production state and geometry kernel.
 for(const [name,floors,width,d,hole] of [['residential',2,4,.08,.20],['office',3,6,.12,.26]])test('selected slab preflight '+name,async()=>{
  const raw=createBuildingProject({floorCount:floors});raw.id=name+'-preflight';raw.schemaVersion=2;raw.bim=emptyBimData();
