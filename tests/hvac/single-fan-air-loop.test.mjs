@@ -879,7 +879,7 @@ for(const n of [2,4])test('zoned shared hydronics electric '+n+' coils',()=>{
 // END shared hydronics electric regression
 
 {
-const {prepareSharedPlantHourlyAccounting:prepare,solveSharedCoilWaterNetwork:solve,accountSharedHydronicPumpPower:account}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+const {prepareSharedPlantHourlyAccounting:prepare,solveSharedCoilWaterNetwork:solve,accountSharedHydronicPumpPower:account,calculateSharedPlantHourlyLedger:runLedger}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
 const {evaluateCoolingPerformancePoint:point}=await import('../../dist/core/energy/cooling-performance.js');
 for(const count of [1,2])test('zoned shared plant hourly '+count+' plants',()=>{
  const src='Independent synthetic plant hourly conditions',fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src};
@@ -909,7 +909,22 @@ for(const count of [1,2])test('zoned shared plant hourly '+count+' plants',()=>{
  const full=prepare(c,e,accounting,bindings,inventory);
  assert.equal(full.ledgerReady,true);near(full.knownCoolingKWh,4*sum('cool'));near(full.knownPumpKWh,4*sum('pump'));near(full.completePlantKWh,4*(sum('cool')+sum('pump')));
  near(full.preparedAccounting.steps[0].coolingDemandKW/full.preparedAccounting.steps[0].coolingPerformanceRatio,sum('cool'));near(full.preparedAccounting.steps[0].electricLoadsKW.pumps,sum('pump'));
- const gap=prepare(c,e,accounting,bindings.slice(0,3),inventory);assert.equal(gap.ledgerReady,false);assert.equal(gap.completePlantKWh,null);near(gap.knownPlantKWh,3*(sum('cool')+sum('pump')));
+
+ const ledger=runLedger(full),totals=ledger.results.totals;
+ near(totals.coolingElectricityKWh,4*sum('cool'));near(totals.pumpsElectricityKWh,4*sum('pump'));
+ near(totals.fansElectricityKWh,2);near(totals.electricDemandKWh,4*(sum('cool')+sum('pump')+.5));near(totals.operationalKgCO2e,totals.electricDemandKWh*.5);
+ assert.equal(ledger.coverage.periodStatus,'partial-period');assert.equal(ledger.results.eui.annualKWhM2,null);
+ const pv=structuredClone(accounting),duty=sum('cool')+sum('pump')+.5;
+ pv.systems.photovoltaic.maximumExportKW=1;
+ const generation=[0,duty/2,duty+2,duty+5],factors=[.4,.6,.8,1];
+ pv.steps.forEach((s,i)=>{s.pvGenerationKW=generation[i];s.gridCarbonKgCO2ePerKWh=factors[i];});
+ const pvPrepared=prepare(c,e,pv,bindings,inventory),pvLedger=runLedger(pvPrepared),pt=pvLedger.results.totals;
+ near(pt.gridImportKWh,1.5*duty);near(pt.pvSelfUseKWh,2.5*duty);near(pt.pvExportKWh,2);near(pt.pvCurtailedKWh,5);near(pt.operationalKgCO2e,duty*.4+duty/2*.6);
+ near(pvLedger.results.balances.electricityResidualKWh,0);near(pvLedger.results.balances.photovoltaicResidualKWh,0);
+ const changed=structuredClone(pvPrepared);changed.preparedAccounting.steps[0].electricLoadsKW.pumps+=1;assert.throws(()=>runLedger(changed),/reconciliation/);
+ const shifted=structuredClone(pvPrepared);shifted.hourly[0].hourUTC=instant(1);assert.throws(()=>runLedger(shifted),/interval mismatch/);
+ console.log(JSON.stringify({sharedPlantLedger:{plants:count,hours:4,coolingKWh:pt.coolingElectricityKWh,pumpKWh:pt.pumpsElectricityKWh,fanKWh:pt.fansElectricityKWh,electricDemandKWh:pt.electricDemandKWh,gridImportKWh:pt.gridImportKWh,pvSelfUseKWh:pt.pvSelfUseKWh,pvExportKWh:pt.pvExportKWh,pvCurtailedKWh:pt.pvCurtailedKWh,carbonKgCO2e:pt.operationalKgCO2e,electricResidualKWh:pvLedger.results.balances.electricityResidualKWh,pvResidualKWh:pvLedger.results.balances.photovoltaicResidualKWh}}));
+ const gap=prepare(c,e,accounting,bindings.slice(0,3),inventory);assert.equal(gap.ledgerReady,false);assert.equal(runLedger(gap),null);assert.equal(gap.completePlantKWh,null);near(gap.knownPlantKWh,3*(sum('cool')+sum('pump')));
  const missing=structuredClone(e);missing.conditions[0].plants[0].power.pumps=[];missing.conditions[0].plants[0].power.completeElectricW=null;missing.conditions[0].plants[0].power.knownElectricW=null;missing.conditions[0].completeElectricW=null;const partial=prepare(c,missing,accounting,bindings,inventory);assert.equal(partial.ledgerReady,false);near(partial.knownCoolingKWh,full.knownCoolingKWh);
  const unserved=structuredClone(c);unserved.conditions[0].completeService=false;const bad=prepare(unserved,e,accounting,bindings,inventory);assert.equal(bad.completePowerPeriod,true);assert.equal(bad.ledgerReady,false);
  const prefill=structuredClone(accounting);prefill.steps[0].electricLoadsKW.pumps=0;assert.throws(()=>prepare(c,e,prefill,bindings,inventory),/placeholder/);
