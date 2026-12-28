@@ -242,6 +242,8 @@ export async function createProductionDelivery(input,options={}){
  if(packet!==undefined&&!options.projectBaseline)throw new Error('整栋结构成果需要冻结项目基线。');
  if(expected!==undefined&&packet===undefined)throw new Error('缺少整栋结构复算条件。');
  const roomRequest=options.roomCoordination===undefined?undefined:structuredClone(checkJSON(options.roomCoordination));
+ const mappedPipeRequest=options.mappedPipeStage===undefined?undefined:structuredClone(checkJSON(options.mappedPipeStage));
+ if(mappedPipeRequest!==undefined&&!options.projectBaseline)throw new Error('Mapped pipe stage requires frozen project baseline');
  const w=normalizeDesignProduction(input);
  const rawApertures=roomRequest===undefined?null:structuredClone(input.project?.bim?.authoring?.openings??[]);
  const baseline=options.projectBaseline===undefined?null:await validateProductionBaseline(w,options.projectBaseline),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0,modelspaceCount=0;
@@ -251,6 +253,8 @@ export async function createProductionDelivery(input,options={}){
   const {addRoomCoordination}=await import('./project-tasks/room-opening-coordination.js');
   roomCoordination=await addRoomCoordination(w,r,roomRequest,add,rawApertures);
  }
+ let mappedPipeStage;
+ if(mappedPipeRequest!==undefined){const {addMappedPipeStage}=await import('./project-delivery/mapped-pipe-stage.js');mappedPipeStage=await addMappedPipeStage(w,r,mappedPipeRequest,add);}
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
  for(const record of w.engineeringImports??[]){
   const stem='legacy-engineering/'+buildingDrawingFileId(record.id),source=readEngineeringSource(record.sourceText);
@@ -339,10 +343,12 @@ export async function createProductionDelivery(input,options={}){
   if(structure)for(const f of structure.attachments)add(f.name,f.content,f.mime);
   deliveryIndex=await createProductionDeliveryIndex({baseline,report:r,sheets:sheetIndex,files,cadBatches:cad.index});
   if(structure)deliveryIndex.wholeBuilding=structure.entry;
+  if(mappedPipeStage)deliveryIndex.mappedPipeStage=mappedPipeStage;
   add('delivery-index.json',deliveryJSON(deliveryIndex));add('delivery-index.html',renderProductionDeliveryIndex(deliveryIndex),'text/html');
  }
  validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,...(modelspaceCount?{modelspacePlanCount:modelspaceCount}:{}),cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
  if(baseline)manifest.drawingRegisterVersion=1;
+ if(mappedPipeStage)manifest.mappedPipeStage=mappedPipeStage;
  if(deliveryIndex?.wholeBuilding)manifest.wholeBuilding={schemaVersion:deliveryIndex.wholeBuilding.schemaVersion,reportSHA256:deliveryIndex.wholeBuilding.reportSHA256};
  for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,...(roomCoordination?{roomCoordination}:{}),sheets:sheetIndex,cadBatches:cad.index,cadBatchIssues:cad.issues,zipSHA256:await sha256(bytes),...(baseline?{projectBaseline:baseline,deliveryIndex}:{})};
 }

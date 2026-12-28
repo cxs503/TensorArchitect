@@ -1,3 +1,4 @@
+import './project-delivery/mapped-pipe-stage.test.mjs';
 import './project-delivery/current-finish-archive.test.mjs';
 import './project-delivery/drawing-register.test.mjs';
 import './structural-detailing/rc-shared-joint-review.test.mjs';

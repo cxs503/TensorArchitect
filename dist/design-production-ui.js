@@ -379,6 +379,12 @@ function launch(){
  $('production-rebind').before(impactButton);$('production-rebind').parentElement.after(impactPanel,impactDetails);
  let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
+ const mappedPanel=document.createElement('details');mappedPanel.id='production-mapped-pipe-stage';
+ mappedPanel.innerHTML='<summary>附入同版冷冻水管段计量与预算（可选）</summary><p>选择专业计算已生成的映射管段复算请求 JSON，包含实际专业输入、回执及明确报价。随当前项目交付复算；未报价或未映射范围不补零，不是全网预算或签审。</p><label>管段复算请求 JSON <input id="production-mapped-pipe-request" type="file" accept=".json,application/json"></label>';
+ $('production-files').before(mappedPanel);const mappedPipeFile=$('production-mapped-pipe-request');let mappedPipeEpoch=0;
+ const invalidateMappedPipe=()=>{mappedPipeEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ mappedPipeFile.addEventListener('change',invalidateMappedPipe);
+ document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
  const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status'),roomReplace=$('production-room-replace');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[],roomPreviewTurn=0;
  const clearRoomPreview=()=>{roomPreviewTurn++;$('production-room-preview-result').textContent='';};
  const invalidateRoom=()=>{roomRequestEpoch++;clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
@@ -802,9 +808,13 @@ function launch(){
   const checkRoom=()=>{if(roomTurn!==roomRequestEpoch||roomFile!==roomRequestFile.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('房间条件、工程或任务已变化，旧成果未下载。');};
   if(roomFile&&!projectId)throw new Error('房间复核附件须在已选择的项目中导出。');
   const roomRequest=await readRoomCoordinationExportRequest(editedRoomRequest?new File([JSON.stringify(editedRoomRequest)],'room-request.json'):roomFile,roomState);checkRoom();
-  const options=roomRequest===undefined?attachment.options:{...attachment.options,roomCoordination:roomRequest};
+  const mappedFile=mappedPipeFile.files[0],mappedTurn=mappedPipeEpoch;
+  const checkMapped=()=>{if(mappedTurn!==mappedPipeEpoch||mappedFile!==mappedPipeFile.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('管段条件、工程或任务已变化，旧成果未下载。');};
+  if(mappedFile&&(!projectId||mappedFile.size>16*1024*1024))throw new Error('管段复算附件须绑定当前工程且不超过16 MiB。');
+  const mappedRequest=mappedFile?checkJSON(JSON.parse(await mappedFile.text())):undefined;checkMapped();
+  const options={...attachment.options,...(roomRequest===undefined?{}:{roomCoordination:roomRequest}),...(mappedRequest===undefined?{}:{mappedPipeStage:mappedRequest})};
   const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options}):await controller.delivery();
-  checkRoom();attachment.check(d.projectBaseline);
+  checkRoom();checkMapped();attachment.check(d.projectBaseline);
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];

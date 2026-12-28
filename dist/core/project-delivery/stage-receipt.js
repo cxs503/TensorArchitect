@@ -217,6 +217,14 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   }
   const wholeBuilding=await verifyWholeBuildingAttachment({workspace,baseline,manifest,index,files,read});
   const roomCoordination=await verifyRoomCoordination(workspace,report,files,read);
+  let mappedPipeStage;
+  const mappedFiles=[...files.keys()].filter(n=>n.startsWith('mapped-pipe-stage/'));
+  if(mappedFiles.length||index.mappedPipeStage||manifest.mappedPipeStage){
+    const {addMappedPipeStage}=await import('./mapped-pipe-stage.js'),expected=new Map();
+    mappedPipeStage=await addMappedPipeStage(workspace,report,read('mapped-pipe-stage/request.json'),(name,content,mime='application/json')=>expected.set(name,{content:utf8.encode(content),mime}));
+    requireMatch(same(mappedPipeStage,index.mappedPipeStage)&&same(mappedPipeStage,manifest.mappedPipeStage)&&mappedFiles.length===expected.size,'Mapped pipe stage index or coverage mismatch');
+    for(const [name,{content,mime}] of expected){const row=files.get(name);requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Mapped pipe stage replay mismatch '+name);}
+  }
   const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
   const expectedReviews = workspace.reviews.map(review => ({...review,
     status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
@@ -227,6 +235,6 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
     project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
-    ...(roomCoordination?{roomCoordination}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
