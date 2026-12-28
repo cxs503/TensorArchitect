@@ -137,5 +137,102 @@
     "Explicit equipment envelope not manufacturer certification or protective design",
     "Diagnostic radial solution retained when equipment envelope blocked; combined archive check cannot pass",
     "No real receiving or signoff"
-  ]
+  ],
+  "equipmentContextErratum20261229": {
+    "claim": 8160961441,
+    "baseHead": "9b52599f2707525efe2e582bbb3dc3253d3c16a5",
+    "main": "085147b1853c696c55d846e0931ebd363b45d2a8",
+    "method": "Executed exact extracted old and proposed production helper in V8. Independent Iref*Vref/Vnode. Old envelope had no context; foreign equipment identity was not representable or checked. New requires explicit context; old records blocked, not automatically migrated.",
+    "results": [
+      {
+        "label": "residential-scale",
+        "nodeVoltageV": 399.631,
+        "referenceCurrentA": 0.6,
+        "computedCurrentA": 0.6005540110752169,
+        "independentCurrentA": 0.6005540110752169,
+        "negatives": [
+          {
+            "key": "projectId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "spaceId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "objectId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "systemId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "equipmentSource",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "missing supplied",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "missing live",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          }
+        ]
+      },
+      {
+        "label": "office-scale",
+        "nodeVoltageV": 399.61,
+        "referenceCurrentA": 1.3,
+        "computedCurrentA": 1.3012687370185931,
+        "independentCurrentA": 1.3012687370185931,
+        "negatives": [
+          {
+            "key": "projectId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "spaceId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "objectId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "systemId",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "equipmentSource",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "missing supplied",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          },
+          {
+            "key": "missing live",
+            "old": "pass",
+            "new": "missing-or-stale-equipment-envelope-context"
+          }
+        ]
+      }
+    ],
+    "limitations": "Synthetic helper execution only; registered native authored-window and archive regressions not locally executed. No protection qualification or real receiving."
+  }
 }

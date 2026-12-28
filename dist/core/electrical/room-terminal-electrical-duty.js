@@ -50,16 +50,19 @@ export function reconcileRoomPointPQ(point,binding){
 }
 
 /** Candidate constant-PQ terminal current at the solved node; never a feeder rating or protection proof. */
-export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV){
- const result={status:'blocked',issue:null,source:null,minimumLineVoltageV:null,maximumLineVoltageV:null,maximumContinuousOperatingCurrentA:null,referenceVoltageV:null,referenceCurrentA:null,nodeVoltageV:null,terminalOperatingCurrentA:null,protectionVerified:false};
+export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV,expectedEquipmentContext){
+ const result={status:'blocked',issue:null,source:null,equipmentContext:null,minimumLineVoltageV:null,maximumLineVoltageV:null,maximumContinuousOperatingCurrentA:null,referenceVoltageV:null,referenceCurrentA:null,nodeVoltageV:null,terminalOperatingCurrentA:null,protectionVerified:false};
  const block=issue=>({...result,issue});
  if(!point||point.status!=='candidate-terminal-electrical-point'||point.phase!=='balanced-three-phase')return block('missing-or-invalid-balanced-room-point');
- if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||Object.keys(envelope).some(k=>!['confirmed','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA'].includes(k))||envelope.confirmed!==true||typeof envelope.source!=='string'||!envelope.source.trim()||envelope.source.length>500||/[\x00-\x1f\x7f]/.test(envelope.source))return block('missing-or-unconfirmed-equipment-envelope');
+ if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||Object.keys(envelope).some(k=>!['confirmed','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','equipmentContext'].includes(k))||envelope.confirmed!==true||typeof envelope.source!=='string'||!envelope.source.trim()||envelope.source.length>500||/[\x00-\x1f\x7f]/.test(envelope.source))return block('missing-or-unconfirmed-equipment-envelope');
+ const keys=['projectId','spaceId','objectId','systemId','equipmentSource'];
+ const validContext=c=>c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===keys.length&&keys.every(k=>Object.hasOwn(c,k)&&typeof c[k]==='string'&&c[k].trim()&&c[k].length<=500&&!/[\x00-\x1f\x7f]/.test(c[k]));
+ if(!validContext(expectedEquipmentContext)||!validContext(envelope.equipmentContext)||keys.some(k=>envelope.equipmentContext[k]!==expectedEquipmentContext[k]))return block('missing-or-stale-equipment-envelope-context');
  const lo=envelope.minimumLineVoltageV,hi=envelope.maximumLineVoltageV,imax=envelope.maximumContinuousOperatingCurrentA;
  if(![lo,hi,imax].every(Number.isFinite)||lo<=0||hi<=lo||imax<=0)return block('invalid-equipment-envelope');
  const v=point.voltageV,i=point.currentA,s=point.apparentVA;
  if(![v,i,s].every(Number.isFinite)||v<=0||i<0||s<0||Math.abs(s-Math.sqrt(3)*v*i)>1e-9*Math.max(1,s))return block('invalid-reference-operating-point');
- const common={...result,source:envelope.source,minimumLineVoltageV:lo,maximumLineVoltageV:hi,maximumContinuousOperatingCurrentA:imax,referenceVoltageV:v,referenceCurrentA:i};
+ const common={...result,source:envelope.source,equipmentContext:{...expectedEquipmentContext},minimumLineVoltageV:lo,maximumLineVoltageV:hi,maximumContinuousOperatingCurrentA:imax,referenceVoltageV:v,referenceCurrentA:i};
  if(!Number.isFinite(nodeVoltageV)||nodeVoltageV<=0)return {...common,issue:'unresolved-radial-node-voltage'};
  const actualI=s/(Math.sqrt(3)*nodeVoltageV);
  if(!Number.isFinite(actualI))return {...common,issue:'nonfinite-terminal-current'};
@@ -111,8 +114,9 @@ export async function buildRoomTerminalElectricalDuty(raw){
  const radial=complete?await buildRadialLoadRouteDelivery(x.radialInput):null;
  const solvedNodes=new Map((radial?.results.loadRows??[]).map(v=>[v.nodeId,v]));
  for(const row of out){
-  const point=rm.get(row.spaceId)?.thermalTerminal.electricalPoint,b=map.get(row.spaceId);
-  if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV);
+  const terminal=rm.get(row.spaceId)?.thermalTerminal,point=terminal?.electricalPoint,b=map.get(row.spaceId);
+  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source};
+  if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV,context);
  }
  const envelopeRows=out.filter(r=>r.operatingEnvelopeCheck),envelopeSummary=envelopeRows.length?{scope:'selected-room-operating-points-only',required:envelopeRows.length,passed:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status==='pass').length,blockedSpaceIds:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status!=='pass').map(r=>r.spaceId),allPassed:envelopeRows.every(r=>r.operatingEnvelopeCheck.status==='pass')}:null;
  const association={...opening.association,electricalInputSHA256:await hashJSON(x)};
@@ -120,8 +124,8 @@ export async function buildRoomTerminalElectricalDuty(raw){
  const cols=['spaceId','levelId','objectId','electricalObjectId','nodeId','thermalStatus','sensibleDemandW','realPowerW','reactivePowerVar','connectionSource','powerSource','status','issue'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  const pointCols=['basis','source','pointSource','apparentVA','activeW','declaredReactiveVar'],hasPoint=selected.some(r=>Object.hasOwn(r.thermalTerminal,'electricalPoint'));
- const envelopeCols=['status','issue','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','referenceVoltageV','referenceCurrentA','nodeVoltageV','terminalOperatingCurrentA'];
- return {...report,terminalCSV:csv([['projectSHA256','electricalInputSHA256',...cols,...(hasPoint?pointCols.map(k=>'pointPQ_'+k):[]),...(envelopeSummary?envelopeCols.map(k=>'operatingEnvelope_'+k):[])],...out.map(r=>[association.projectSHA256,association.electricalInputSHA256,...cols.map(k=>safe(r[k])),...(hasPoint?pointCols.map(k=>safe(r.pointReconciliation?.[k])):[]),...(envelopeSummary?envelopeCols.map(k=>safe(r.operatingEnvelopeCheck?.[k])):[])])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
+ const envelopeCols=['status','issue','source','equipmentContext','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','referenceVoltageV','referenceCurrentA','nodeVoltageV','terminalOperatingCurrentA'];
+ return {...report,terminalCSV:csv([['projectSHA256','electricalInputSHA256',...cols,...(hasPoint?pointCols.map(k=>'pointPQ_'+k):[]),...(envelopeSummary?envelopeCols.map(k=>'operatingEnvelope_'+k):[])],...out.map(r=>[association.projectSHA256,association.electricalInputSHA256,...cols.map(k=>safe(r[k])),...(hasPoint?pointCols.map(k=>safe(r.pointReconciliation?.[k])):[]),...(envelopeSummary?envelopeCols.map(k=>safe(k==='equipmentContext'&&r.operatingEnvelopeCheck?.[k]?JSON.stringify(r.operatingEnvelopeCheck[k]):r.operatingEnvelopeCheck?.[k])):[])])]),calculationJSON:JSON.stringify(report,null,2)+'\n'};
 }
 export async function verifyRoomTerminalElectricalDuty(raw,receipt){checkJSON(receipt);const current=await buildRoomTerminalElectricalDuty(raw);if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered electrical duty');return current;}
 
