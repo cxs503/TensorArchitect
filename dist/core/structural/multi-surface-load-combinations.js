@@ -1,5 +1,6 @@
 /** Explicit load combinations for the existing multi-surface static candidate. SI. */
-import {solveMultiSurfaceFrame} from './multi-surface-frame.js';
+import {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame,solveMultiSurfaceFrameUnilateral} from './multi-surface-frame.js';
+import {reviewGlobalWrench} from './global-wrench-review.js';
 import {checkJSON,plain,rows,finite,id,text,unique,hashJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 function vector(v,n,label){if(!Array.isArray(v)||v.length!==n)fail(label+' length');return v.map(x=>finite(x,label));}
@@ -18,9 +19,14 @@ function split(request){
  return {m,nodal,pressure,wall};
 }
 /** Every case is a full source-bound request; only the represented explicit loads may differ. */
-export async function solveMultiSurfaceLoadCombinations(raw){
- checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','cases','combinations'],'multi surface combinations');
- if(p.format!=='tensorarchitect-multi-surface-load-combinations'||p.schemaVersion!==1)fail('Unsupported multi surface combination request');
+export async function solveMultiSurfaceLoadCombinations(raw){return solveCombinations(raw,false);}
+/** Explicit nonlinear static candidate; never a linear/modal or signed design receipt. */
+export async function solveMultiSurfaceUnilateralLoadCombinations(raw){return solveCombinations(raw,true);}
+async function solveCombinations(raw,unilateral){
+ checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','cases','combinations',...(unilateral?['unilateralContactSource']:[])],'multi surface combinations');
+ const format=unilateral?'tensorarchitect-multi-surface-unilateral-load-combinations':'tensorarchitect-multi-surface-load-combinations';
+ if(p.format!==format||p.schemaVersion!==1)fail('Unsupported multi surface combination request');
+ const contactSource=unilateral?text(p.unilateralContactSource,'explicit unilateral contact review source',4000):null;
  const cases=rows(p.cases,'cases',20),combinations=rows(p.combinations,'combinations',20);
  if(!cases.length||!combinations.length)fail('Explicit cases and combinations required');
  unique(cases.map(c=>id(c.id)),'case IDs');unique(combinations.map(c=>id(c.id)),'combination IDs');
@@ -29,6 +35,13 @@ export async function solveMultiSurfaceLoadCombinations(raw){
   plain(c,['id','source','request'],'primitive case');text(c.source,'case source',4000);
   const r=plain(c.request,['format','schemaVersion','model','expectedModelSHA256','expectedSourceModelSHA256','expectedSourceRevision'],'primitive request');
   if(r.format!=='tensorarchitect-multi-surface-frame'||r.schemaVersion!==1||await hashJSON(r.model)!==r.expectedModelSHA256)fail('Stale primitive model binding');
+  if(unilateral){
+   // Validate each primitive topology/load/source without demanding an equilibrium
+   // for a primitive considered only as a signed load pattern.
+   if(r.model.frame.loadCases[0]?.id!==c.id)fail('Primitive case identity mismatch');
+   const a=await assembleMultiSurfaceFrameSystem(r);
+   if(!a.feet.length)fail('Explicit footings required for unilateral combinations');
+  }
   const s=split(r),digest=await hashJSON(s.m);
   if(!parts.length){structuralSHA256=digest;sourceRevision=r.expectedSourceRevision;sourceModelSHA256=r.expectedSourceModelSHA256;}
   if(digest!==structuralSHA256||r.expectedSourceRevision!==sourceRevision||r.expectedSourceModelSHA256!==sourceModelSHA256)fail('Cases do not share one structural/source revision');
@@ -47,8 +60,10 @@ export async function solveMultiSurfaceLoadCombinations(raw){
   m.plates.forEach((p,i)=>p.model.elements.forEach((e,j)=>{e.pressurePa=sum(s=>s.pressure[i][j]);}));
   m.walls.forEach((w,i)=>w.model.nodes.forEach((n,j)=>{n.force=[0,1].map(k=>sum(s=>s.wall[i][j][k]));}));
   const request={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model:m,expectedModelSHA256:await hashJSON(m),expectedSourceRevision:sourceRevision,expectedSourceModelSHA256:sourceModelSHA256};
-  const result=await solveMultiSurfaceFrame(request);results.push({id:c.id,source:c.source,factors,request,result});
+  const result=await (unilateral?solveMultiSurfaceFrameUnilateral(request):solveMultiSurfaceFrame(request));
+  const audit=unilateral?reviewGlobalWrench(m,result):null;
+  results.push({id:c.id,source:c.source,factors,request,result,...(unilateral?{independentWrenchAudit:audit}:{})});
  }
  const frameMemberControls=results[0].result.frameMembers.map((member,i)=>({id:member.id,objectId:member.objectId,localEndForces:member.localEndForces.map((_,j)=>{const v=results.map(r=>({caseId:r.id,value:r.result.frameMembers[i].localEndForces[j]}));return {min:v.reduce((a,b)=>b.value<a.value?b:a),max:v.reduce((a,b)=>b.value>a.value?b:a)};})}));
- return {format:'tensorarchitect-multi-surface-load-combinations-result',schemaVersion:1,status:'candidate-static-explicit-combinations',sourceRevision,sourceModelSHA256,structuralSHA256,inputSHA256:await hashJSON(p),cases:parts.map(({id,source,modelSHA256})=>({id,source,modelSHA256})),results,frameMemberControls,engineeringApproved:false,readyForConstruction:false,limitations:['Explicit signed coefficients only; no normative combinations inferred. Every combination is solved, with the existing full-contact linear soil gate.','Only explicit nodal, plate pressure and wall membrane loads; no gravity, member loads, seismic, stability, material design or construction approval.']};
+ return {format:format+'-result',schemaVersion:1,status:unilateral?'candidate-static-unilateral-combinations':'candidate-static-explicit-combinations',...(unilateral?{unilateralContactSource:contactSource}:{}),sourceRevision,sourceModelSHA256,structuralSHA256,inputSHA256:await hashJSON(p),cases:parts.map(({id,source,modelSHA256})=>({id,source,modelSHA256})),results,frameMemberControls,engineeringApproved:false,readyForConstruction:false,limitations:[unilateral?'Explicit signed load coefficients only; each combined load is independently re-solved with compression-only Winkler contact. No result superposition, seismic use or design approval.':'Explicit signed coefficients only; no normative combinations inferred. Every combination is solved, with the existing full-contact linear soil gate.','Only explicit nodal, plate pressure and wall membrane loads; no gravity, member loads, seismic, stability, material design or construction approval.']};
 }
