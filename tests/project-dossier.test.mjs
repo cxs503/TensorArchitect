@@ -103,7 +103,14 @@ test('later negative review supersedes a current pass; recorded pass never hides
   assert.ok(plan.tasks.find(row=>row.id==='intake.requirements').blockers.some(row=>row.id==='intake.inventory'));
   dossier=addProjectReview(dossier,review('cad.dwg',{kind:'drawing-check'}));
   const task=planProjectDisciplines(dossier).tasks.find(row=>row.id==='cad.dwg');
-  assert.equal(task.status,'evidence-recorded');assert.equal(task.capability.available,false);
+  assert.equal(task.status,'blocked');assert.equal(task.capability.available,false);
+  assert.equal(task.review.outcome,'pass');
+  const corrected=addProjectReview(dossier,review('intake.inventory'));
+  const resumed=planProjectDisciplines(corrected).tasks.find(row=>row.id==='cad.dwg');
+  assert.equal(resumed.status,'evidence-recorded');
+  assert.equal(resumed.review.id,task.review.id);
+  assert.ok(resumed.blockers.some(row=>row.kind==='dependency'));
+  assert.equal(resumed.engineeringApproved,false);
   assert.ok(task.blockers.some(row=>row.kind==='capability'));
   assert.ok(task.blockers.some(row=>row.kind==='dependency'));
   assert.equal(task.review.identityVerified,false);assert.equal(task.review.evidenceIndependentlyVerified,false);
