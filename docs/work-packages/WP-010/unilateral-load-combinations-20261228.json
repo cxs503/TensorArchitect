@@ -1,0 +1,121 @@
+{
+  "format": "tensorarchitect-unilateral-load-combinations-local-evidence",
+  "date": "2026-12-28",
+  "fixedMain": "53e9c7f6e003489a1eef6580ce76baae61a719d7",
+  "testedHead": "47060cf2ceeeb21fac1181e063931a9310b679c0",
+  "claim": 8154419380,
+  "syntheticOnly": true,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "sourceBlob": "7de8492dfaa69aafdc53dd678341a18087ca1ad0",
+  "registeredTestBlob": "cb94a12f197dd2a96cafbbcbad426b63691b6936",
+  "runtime": {
+    "node": "22.16.0",
+    "artifact": 18059661519,
+    "archiveSHA256": "36abd986d8e66abe227391e002f1b748b67cbb18cf15e4ab3fdad649747d98cf",
+    "allTenPublishChecksumsVerified": true,
+    "outerInnerCRCVerified": true,
+    "originalSourceBlob": "5f469e7fb69ba9ed117570a3914393fcf8a4b695",
+    "solverBlob": "cb0d96d0277cb1cdeeab43905934f6fec91dab54",
+    "prepareBlob": "a5cb1bf35b9655bf1734b944dd19775eb2ec048d",
+    "auditBlob": "610c6d22ce40238b1642ade461e31464a6716ebe"
+  },
+  "execution": {
+    "command": "node --test tests/structural/local-combinations.test.mjs",
+    "registeredReproduction": "node --test --test-name-pattern='BIM unilateral signed load combinations' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "fixtureFNV1a64": "b0a81a7e3e795be8",
+    "prepareContactFNV1a64": "4709b07b079d95b4",
+    "testSuffixFNV1a64": "c84bda80246097ed",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 3740.265328,
+    "logSHA256": "119ea6b93681814cc07fd0257883327ddf032658bcbb93b2f7b37c3b70cafcdb",
+    "localScope": "Exact existing fixture and prepareContact function and appended bodies isolated, not the full registered file."
+  },
+  "coefficients": [
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      -0.1,
+      1.1
+    ]
+  ],
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "additionalN": 11772,
+      "verticalReactionsN": [
+        15999.999999999407,
+        27772.00000138488,
+        28949.20000000515
+      ],
+      "minimumContactAreaM2": [
+        1,
+        0.997138646502681,
+        0.9656477281996798
+      ],
+      "iterations": [
+        0,
+        1,
+        2
+      ],
+      "relativeWrenchResidual": [
+        2.2232092710005283e-14,
+        2.9919405048751974e-11,
+        1.3964111540600612e-13
+      ],
+      "maxLocalActionDifferenceFromInvalidLinearSuperposition": 2.4322027431157096
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "additionalN": 50000,
+      "verticalReactionsN": [
+        53999.99999999692,
+        103999.99999999753,
+        109000.00000001145
+      ],
+      "minimumContactAreaM2": [
+        1,
+        0.8102297087370612,
+        0.6754616561891192
+      ],
+      "iterations": [
+        0,
+        3,
+        3
+      ],
+      "relativeWrenchResidual": [
+        3.0827769128126565e-14,
+        2.3191568323874745e-14,
+        1.0204351742436466e-13
+      ],
+      "maxLocalActionDifferenceFromInvalidLinearSuperposition": 90.9964420784654
+    }
+  ],
+  "maxRelativeMemberActionDifferenceAgainstDirectResolves": 0,
+  "actionDifferenceUnits": "component-dependent N or N m; raw maximum, not a dimensionless metric",
+  "negativeCases": [
+    "old full-contact route still refuses",
+    "nonlinear format not accepted by linear API",
+    "missing contact source",
+    "stale model hash",
+    "mixed revision",
+    "all-zero factors"
+  ],
+  "limitations": [
+    "Independent wrench integrates loads and reactions, not independent finite element assembly.",
+    "Same solver for direct comparison.",
+    "Coefficients are synthetic, not code factors.",
+    "No BIM combination wrapper, nonlinear dynamic analysis, load capacity, full planning/registered local test or real receiving/signoff."
+  ]
+}

@@ -2,12 +2,16 @@
  * All primitive cases must be admissible static candidates. No default loads,
  * factors, physical support inference or engineering approval. SI. */
 import {checkJSON,plain,rows,id,text,finite,unique,hashJSON,csv} from '../production-data.js';
-import {runPreparedBimBuilding} from './bim-building-model-input.js';
-import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
+import {runPreparedBimBuilding,runPreparedBimBuildingUnilateral} from './bim-building-model-input.js';
+import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations} from './multi-surface-load-combinations.js';
 import {reviewGlobalWrench} from './global-wrench-review.js';
 const fail=m=>{throw new RangeError(m);};
-export async function runPreparedBimBuildingCombinations(raw){
- const p=plain(structuredClone(checkJSON(raw)),['expectedProjectSHA256','cases','combinations'],'BIM combination preparation');
+export async function runPreparedBimBuildingCombinations(raw){return runPreparedCombinations(raw,false);}
+/** Separate explicit nonlinear candidate. Never accepted as the legacy linear design receipt. */
+export async function runPreparedBimBuildingUnilateralCombinations(raw){return runPreparedCombinations(raw,true);}
+async function runPreparedCombinations(raw,unilateral){
+ const p=plain(structuredClone(checkJSON(raw)),['expectedProjectSHA256','cases','combinations',...(unilateral?['unilateralContactSource']:[])],'BIM combination preparation');
+ const contactSource=unilateral?text(p.unilateralContactSource,'explicit unilateral contact review source',4000):null;
  const sha=p.expectedProjectSHA256;if(!/^[a-f0-9]{64}$/.test(sha))fail('Explicit BIM digest required');
  const cases=rows(p.cases,'primitive cases',20),combinations=rows(p.combinations,'combinations',20);
  if(!cases.length||!combinations.length)fail('Explicit cases and combinations required');
@@ -16,6 +20,7 @@ export async function runPreparedBimBuildingCombinations(raw){
  for(const c of cases){
   plain(c,['id','source','input'],'primitive BIM case');text(c.source,'primitive case source',4000);
   if(c.input?.expectedProjectSHA256!==sha)fail('Mixed BIM case source revision');
+  if(Object.hasOwn(c.input,'unilateralContactSource'))fail('Contact source must be specified only at the combination entry');
   const f=c.input.frame;
   if(f?.loadCases?.length!==1||f.loadCases[0].id!==c.id||f.combinations?.length)fail('Exact single primitive frame case identity required');
  }
@@ -29,7 +34,7 @@ export async function runPreparedBimBuildingCombinations(raw){
  const receipts=[],gaps=[],requests=[];
  let sourceRevision=null,coverageSHA256=null;
  for(const c of cases){
-  const r=await runPreparedBimBuilding(c.input);
+  const r=await (unilateral?runPreparedBimBuildingUnilateral({...c.input,unilateralContactSource:contactSource}):runPreparedBimBuilding(c.input));
   if(r.projectSHA256!==sha||sourceRevision!==null&&r.sourceRevision!==sourceRevision)fail('Mixed BIM case source revision');
   sourceRevision=r.sourceRevision;
   const coverage={mapped:r.prepared.map(v=>({category:v.category,objectId:v.objectId,analysisId:v.analysisId})),unmapped:r.unmapped,partialScopeSource:r.partialScopeSource};
@@ -40,15 +45,15 @@ export async function runPreparedBimBuildingCombinations(raw){
  }
  let combinationRequest=null,combined=null,audits=[];
  if(!gaps.length){
-  combinationRequest={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:requests,combinations};
+  combinationRequest={format:unilateral?'tensorarchitect-multi-surface-unilateral-load-combinations':'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:requests,combinations,...(unilateral?{unilateralContactSource:contactSource}:{})};
   try{
-   const out=await solveMultiSurfaceLoadCombinations(combinationRequest);
+   const out=await (unilateral?solveMultiSurfaceUnilateralLoadCombinations(combinationRequest):solveMultiSurfaceLoadCombinations(combinationRequest));
    if(out.sourceModelSHA256!==sha||out.sourceRevision!==sourceRevision||out.inputSHA256!==await hashJSON(combinationRequest))fail('Combination receipt source mismatch');
    audits=out.results.map(c=>({combinationId:c.id,modelSHA256:c.result.modelSHA256,...reviewGlobalWrench(c.request.model,c.result)}));
    combined=out;
   }catch(e){gaps.push({caseId:null,category:'combination',objectId:null,message:String(e?.message??e)});}
  }
- const report=JSON.parse(JSON.stringify({format:'tensorarchitect-prepared-bim-combinations-report',schemaVersion:1,projectSHA256:sha,sourceRevision,inputSHA256:await hashJSON(p),status:combined?'candidate-combinations-solved':'blocked',primitiveCases:receipts,gaps,combinationRequest,combinationInputSHA256:combined?.inputSHA256??null,combinationResultSHA256:combined?await hashJSON(combined):null,combinations:combined,independentWrenchAudits:combined?audits:[],wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Every primitive must pass the existing static full-contact/explicit support gate; an uplift-only primitive is not admitted even if a combination could restore contact.','Existing combination solver requires identical non-load inputs including surface load-source strings; use shared explicit source references when appropriate, never invent provenance.','Control extrema are not simultaneous action vectors; use the full per-combination results for design. No code factors inferred; no seismic, stability or formal approval.']}));
+ const report=JSON.parse(JSON.stringify({format:unilateral?'tensorarchitect-prepared-bim-unilateral-combinations-report':'tensorarchitect-prepared-bim-combinations-report',schemaVersion:1,...(unilateral?{unilateralContactSource:contactSource}:{}),projectSHA256:sha,sourceRevision,inputSHA256:await hashJSON(p),status:combined?(unilateral?'candidate-unilateral-combinations-solved':'candidate-combinations-solved'):'blocked',primitiveCases:receipts,gaps,combinationRequest,combinationInputSHA256:combined?.inputSHA256??null,combinationResultSHA256:combined?await hashJSON(combined):null,combinations:combined,independentWrenchAudits:combined?audits:[],wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:[unilateral?'Every primitive must pass explicit BIM binding and nonlinear static equilibrium; an unbalanced uplift-only primitive remains blocked even if a combination could restore contact. Each combination is independently re-solved, not superposed. No linear or modal design receipt.':'Every primitive must pass the existing static full-contact/explicit support gate; an uplift-only primitive is not admitted even if a combination could restore contact.','Existing combination solver requires identical non-load inputs including surface load-source strings; use shared explicit source references when appropriate, never invent provenance.','Control extrema are not simultaneous action vectors; use the full per-combination results for design. No code factors inferred; no seismic, stability or formal approval.']}));
  checkJSON(report);
  const prefix=[sha,sourceRevision],files={'combination-report.json':JSON.stringify(report,null,2)+'\n','combination-gaps.csv':csv([['projectSHA256','sourceRevision','caseId','category','objectId','message'],...gaps.map(g=>[...prefix,g.caseId,g.category,g.objectId,g.message])])};
  if(combined){
