@@ -1,0 +1,82 @@
+{
+  "basis": "Public synthetic two-storey frame/wall/plate models with explicitly specified loads and soil modulus, no actual project approval",
+  "base": "5b6a8595dcb434ab6f3f024dddc8d5ff8a0d9e15",
+  "sourceArtifact": {
+    "run": 52296008472,
+    "id": 18051642655,
+    "sha256": "e57532c449c5cbdd8cdff03e25d107b7bbbe454cebe8639b233a07a48c59ca4a",
+    "checksumsVerified": 10,
+    "outerAndInnerCRC": "pass"
+  },
+  "localExecution": {
+    "node": "22.16.0",
+    "testScope": "Isolated existing synthetic fixture and new test bodies, real production modules; not full registered test suite",
+    "durationMs": 1262.80219,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "command": "node --test --test-name-pattern='BIM unilateral multi-surface revision' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "localLogSHA256": "ecf34e5f8c7687288aa8c174072da48f420fa9e13c41f867c812c42aa165f24d",
+    "independentQuadrature": "600 by 600 midpoint pressure integrations for each footing, independently recover vertical force and biaxial moments, not independent FE assembly"
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "frameMembers": 20,
+      "surfaces": 4,
+      "footings": 4,
+      "freeDofs": 84,
+      "addedLoadN": 11772,
+      "reactionN": 27772.00000138488,
+      "partialFootingId": "F-N1-1-0",
+      "partialAreaM2": 0.997138646502681,
+      "partialCenterReaction": [
+        1877.1316438289757,
+        -142.01500652624964,
+        195.92517876996288
+      ],
+      "iterations": 1,
+      "independentMaxRelativeError": 2.799150677248117e-7,
+      "freeBackwardError": 2.1711823031455685e-10,
+      "forceResidual": 2.4933007024258996e-11,
+      "momentResidual": 2.991937453344399e-11,
+      "energyResidual": 7.035213593854773e-14
+    },
+    {
+      "bays": 2,
+      "frameMembers": 32,
+      "surfaces": 4,
+      "footings": 6,
+      "freeDofs": 126,
+      "addedLoadN": 50000,
+      "reactionN": 103999.99999999753,
+      "partialFootingId": "F-N2-1-0",
+      "partialAreaM2": 0.8102297087370612,
+      "partialCenterReaction": [
+        2338.2243943069734,
+        -438.18570263137195,
+        327.0163466438812
+      ],
+      "iterations": 3,
+      "independentMaxRelativeError": 4.1736751325088403e-7,
+      "freeBackwardError": 3.1995392441291984e-16,
+      "forceResidual": 2.3191568323874745e-14,
+      "momentResidual": 1.205279928752945e-14,
+      "energyResidual": 1.1175262512585863e-14
+    }
+  ],
+  "negative": [
+    "Unchanged original default solver rejects partial contact on each revised input",
+    "Stale expected model digest rejected",
+    "Full-contact baseline frame node results match existing default solver exactly",
+    "Original synthetic model and request remain unchanged"
+  ],
+  "limitations": [
+    "Explicit dense static candidate only, current preparation must have completed all mapping checks and fail solely on full-contact guard",
+    "No automatic changes to default BIM preparation or modal/combination/review paths",
+    "No signed seismic combinations, geotechnical approval, soil yielding or physically verified connection",
+    "Independent quadrature is not a separate FE matrix assembly",
+    "No real CAD/BIM recipient or formal signoff",
+    "Full registered tests and plan gates pending exact PR CI; legacy shared solver regression not separately executed locally"
+  ]
+}
