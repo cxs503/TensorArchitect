@@ -345,7 +345,7 @@ export function fillRoomCondition(request,{spaceId,objectId,group,field,value,so
 }
 export function fillRoomEnvelopeU(request,edit){return fillRoomCondition(request,{...edit,group:'envelope',field:'uWM2K'});}
 /** Build a version-pinned selected crossing request, not an opening approval. */
-export async function prepareSlabStageForm(state,fields){
+export async function previewSlabStageForm(state,fields){
  const w=state.workspace,p=w.project;if(!state.canExport||!p||state.invalidCount)throw new Error('请先运行当前模型和任务');
  const workspaceSHA256=await hashJSON(w),projectSHA256=await hashJSON(p);
  if(state.report?.workspaceSHA256!==workspaceSHA256)throw new Error('计算结果已过期');
@@ -353,14 +353,15 @@ export async function prepareSlabStageForm(state,fields){
  const number=(v,label,max)=>{const n=Number(explicit(v,label));if(!Number.isFinite(n)||n<0||n>max)throw new Error(label+' 数值超限');return n;};
  const crossing={pipeId:explicit(fields.pipeId,'管段'),slabId:explicit(fields.slabId,'楼板'),geometrySource:explicit(fields.geometrySource,'几何依据'),insulationM:number(fields.insulationM,'保温厚度',10),insulationSource:explicit(fields.insulationSource,'保温依据'),radialAllowanceM:number(fields.radialAllowanceM,'径向净空',10),allowanceSource:explicit(fields.allowanceSource,'净空依据')};
  const currency=explicit(fields.currency,'币种');if(!/^[A-Z]{3}$/.test(currency))throw new Error('币种须为三位大写代码');
- await checkSlabPenetrations({project:p,expectedProjectSHA256:projectSHA256,crossings:[crossing]});
+ const preflight=await checkSlabPenetrations({project:p,expectedProjectSHA256:projectSHA256,crossings:[crossing]});
  const rates=[];if([fields.unitRate,fields.priceSource,fields.priceDate].some(v=>String(v??'').trim())){
   const unitRate=number(fields.unitRate,'楼板单价',1e12),priceSource=explicit(fields.priceSource,'报价依据'),priceDate=explicit(fields.priceDate,'报价日期');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(priceDate)||!Number.isFinite(Date.parse(priceDate))||new Date(priceDate).toISOString().slice(0,10)!==priceDate)throw new Error('报价日期无效');
   const host=p.bim.elements.find(e=>e.id===crossing.slabId);rates.push({objectId:host.id,objectSHA256:await hashJSON(host),unitRate,priceSource,priceDate});
  }
- return {expectedWorkspaceSHA256:workspaceSHA256,expectedProjectSHA256:projectSHA256,crossings:[crossing],currency,rates};
+ return {request:{expectedWorkspaceSHA256:workspaceSHA256,expectedProjectSHA256:projectSHA256,crossings:[crossing],currency,rates},preflight};
 }
+export async function prepareSlabStageForm(state,fields){return (await previewSlabStageForm(state,fields)).request;}
 export async function exportCurrentProjectProduction(controller,{saveCurrent,readCurrent,options={}}){
  const start=controller.state();if(!start.canExport)throw new Error('请先运行当前输入，再生成项目成果');
  const unchanged=()=>{if(controller.state().generation!==start.generation)throw new Error('准备或核验交付期间输入已变化，旧包未下载；请重新运行当前输入');};
@@ -419,7 +420,7 @@ function launch(){
   for(const id of slabFields)$('slab-form-'+id).value='';
   for(const [field,category] of [['pipeId','pipe'],['slabId','slab']]){const select=$('slab-form-'+field);select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='请选择';select.append(first);for(const o of p?.bim?.elements??[]){if(o.category!==category||o.phase==='demolished')continue;const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.name+' / '+o.id+' / '+o.levelId;select.append(opt);}}
  };
- $('slab-form-prepare').onclick=async()=>{try{resetSlabForm();const state=controller.state(),turn=slabEpoch,selection=readPlatformProjectContext();if(!selection.projectId||!$('slab-form-use').checked||slabFileInput.files[0])throw new Error('请选择当前工程、启用表单并移除外部请求文件');const request=await prepareSlabStageForm(state,Object.fromEntries(slabFields.map(id=>[id,$('slab-form-'+id).value])));if(turn!==slabEpoch||controller.state().generation!==state.generation||readPlatformProjectContext().projectId!==selection.projectId)throw new Error('准备期间条件或项目已变化');preparedSlab=request;$('slab-form-status').textContent='已绑定当前工作区与模型；生成交付包时将实际复算。'+(request.rates.length?'已录入显式报价。':'无报价，金额保持未知。');}catch(err){$('slab-form-status').textContent=err.message??String(err);}};
+ $('slab-form-prepare').onclick=async()=>{try{resetSlabForm();const state=controller.state(),turn=slabEpoch,selection=readPlatformProjectContext();if(!selection.projectId||!$('slab-form-use').checked||slabFileInput.files[0])throw new Error('请选择当前工程、启用表单并移除外部请求文件');const {request,preflight}=await previewSlabStageForm(state,Object.fromEntries(slabFields.map(id=>[id,$('slab-form-'+id).value])));if(turn!==slabEpoch||controller.state().generation!==state.generation||readPlatformProjectContext().projectId!==selection.projectId)throw new Error('准备期间条件或项目已变化');preparedSlab=request;const check=preflight.checks[0],margin=check.bestInstallationMarginM;$('slab-form-status').textContent='已绑定当前工作区与模型；'+(preflight.scopeClear?'所选穿板几何净空通过。':'所选穿板须复核：'+check.status+'。')+(margin===null?'无已建洞口。':'安装净空余量 '+(margin*1000).toFixed(3)+' mm。')+'仅为几何预检，不是结构或施工批准；交付时实际复算。'+(request.rates.length?'已录入显式报价。':'无报价，金额保持未知。');}catch(err){$('slab-form-status').textContent=err.message??String(err);}};
  const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status'),roomReplace=$('production-room-replace');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[],roomPreviewTurn=0;
  const clearRoomPreview=()=>{roomPreviewTurn++;$('production-room-preview-result').textContent='';};
  const invalidateRoom=()=>{roomRequestEpoch++;clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
