@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-28",
+  "base": "1e3b841bc46013b32b9fe330904436989f4411d9",
+  "claim": 8148003603,
+  "scope": "Declared mapped hydronic slab crossing review only; no structural or installation approval",
+  "execution": "V8 actual production-data validators, slab checker and pipe geometry/quantity functions fetched at exact base plus exact candidate reducer; real SHA-256 UTF-8 compatibility, known abc vector verified; minimal metric synthetic fixtures, not full normalized BIM replay; Node integration tests registered, not executed here",
+  "passed": 2,
+  "results": [
+    {
+      "mappedHydronicPenetration": {
+        "label": "residential",
+        "beforeWidthM": 0.14000000000000057,
+        "beforeMarginM": 0.019999999999999574,
+        "afterWidthM": 0.1999999999999993,
+        "afterMarginM": -0.010000000000001563,
+        "independentUnchanged": true
+      }
+    },
+    {
+      "mappedHydronicPenetration": {
+        "label": "office",
+        "beforeWidthM": 0.1999999999999993,
+        "beforeMarginM": 0.019999999999999574,
+        "afterWidthM": 0.26000000000000156,
+        "afterMarginM": -0.009999999999999787,
+        "independentUnchanged": true
+      }
+    }
+  ],
+  "negativeCases": [
+    "stale pipe context",
+    "missing inventory",
+    "stale slab context",
+    "mixed project",
+    "duplicate inventory"
+  ],
+  "limitations": [
+    "No crossing discovery",
+    "No actual client CAD/BIM acceptance",
+    "No approval",
+    "Full Node and planning CI pending"
+  ]
+}
