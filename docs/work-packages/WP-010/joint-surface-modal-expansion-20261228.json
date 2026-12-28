@@ -1,0 +1,185 @@
+{
+  "format": "tensorarchitect-joint-surface-modal-expansion-evidence",
+  "date": "2026-12-28",
+  "scope": "public synthetic two-storey single-bay and double-bay models; no actual project or engineering approval",
+  "baseSHA256Note": "Git SHA-1 base and blob identifiers",
+  "baseCommit": "a4cb5d17c4c0d88e4ba7602e54367302e76a0904",
+  "productionBlob": "6bbe9cc75f725953acbe9fc5320b7ca691fff51a",
+  "registeredTestBlob": "16391160d787edc95ea71aab7b2b08536f367872",
+  "localExecution": {
+    "node": "22.16.0",
+    "command": "node --test --test-name-pattern='BIM joint surface modal expansion' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "scope": "isolated copy of existing fixture/make/withSpectrum and unchanged appended test bodies; complete registered test module not locally run",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "durationSeconds": 7.499047504,
+    "logSHA256": "1ef0ed45f9bba0aa4784cd911945d44c55a36789743ef02d5654d4019315c2af",
+    "testDeltaSHA256": "610074cb2fe68657a01af22c91097da22aa50911b32e0a898a1cb58e46bc4701",
+    "runtimeArtifactId": 18040562571,
+    "runtimeArtifactSHA256": "16cdee110b5b72767a74ab9719cad65c27064e0009b38c07462aee7fe129fe1d",
+    "publishArtifactId": 18040023325,
+    "publishArtifactSHA256": "14d224431d3534e2a070f3941ee2f8a3fc5aacde2c9fd40956b06f9d919686ed",
+    "publishChecksumsPassed": 10,
+    "matchedRuntimeBlobs": [
+      "bed442b1eb8cf1d494d9a70c198b5cb82e9dae80",
+      "7f415f84311369cc373dfe331ff0dca354bf0bc7",
+      "12b617a06206795d4f179166f4c189abc9c6e276",
+      "2d97439c467e79d9c101e4e3862b315c2ef910a3",
+      "39e40fe32d724cbab2551ae58a5eaa9fe0ac8c56",
+      "1f84309756dcbfd28c2f61160e7afc8bc1b54f59"
+    ]
+  },
+  "inputs": {
+    "massKg": [
+      1000,
+      1200
+    ],
+    "gravityN": [
+      9810,
+      11772
+    ],
+    "direction": "X",
+    "dampingRatio": 0.05,
+    "minimumRepresentedMassRatio": 0.9,
+    "maximumModeCount": 250,
+    "relativeTolerance": 0.01,
+    "absoluteTolerances": {
+      "displacementM": 1e-7,
+      "driftRatio": 1e-7,
+      "forceN": 1,
+      "momentNm": 1
+    },
+    "surfaceAbsoluteTolerances": {
+      "stressPa": 1,
+      "membraneForceNPerM": 1,
+      "plateMomentNmPerM": 1,
+      "transverseShearNPerM": 1
+    }
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "results": [
+        {
+          "massKg": 1000,
+          "reactionN": 105809.9999999972,
+          "frequencyHz": 3.7586810786289147,
+          "modeCounts": [
+            6,
+            12,
+            24,
+            48,
+            84
+          ],
+          "ratios": [
+            0.8190956534440944,
+            0.8312335912207929,
+            0.9111968939652895,
+            0.9385612107169542,
+            0.955234710275449
+          ],
+          "surfaceChannels": 34,
+          "maxRelativeCQCError": 7.451528858671804e-15,
+          "reportSHA256": "e749a0401c6f194cbcfacca7d86afa22d878843d4946110cd106f47431d255df"
+        },
+        {
+          "massKg": 1200,
+          "reactionN": 107771.9999999974,
+          "frequencyHz": 3.7010380508874645,
+          "modeCounts": [
+            6,
+            12,
+            24,
+            48,
+            84
+          ],
+          "ratios": [
+            0.8204344798494493,
+            0.8332620901880522,
+            0.9121797512604257,
+            0.9393313284481094,
+            0.9557982852210074
+          ],
+          "surfaceChannels": 34,
+          "maxRelativeCQCError": 6.859575996285918e-15,
+          "reportSHA256": "82a7505f14ebbd870133a3b68ad7e7f4a8ea7283381604c21114de4b6f8bf8b1"
+        }
+      ]
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "results": [
+        {
+          "massKg": 1000,
+          "reactionN": 90809.99999999987,
+          "frequencyHz": 5.936400388379517,
+          "modeCounts": [
+            6,
+            12,
+            24,
+            48,
+            96,
+            108
+          ],
+          "ratios": [
+            0.32752430066141774,
+            0.7162486676225136,
+            0.7750528232628393,
+            0.8950878783595525,
+            0.9118410043924222,
+            0.9129178328368202
+          ],
+          "surfaceChannels": 68,
+          "maxRelativeCQCError": 8.227357643760102e-15,
+          "reportSHA256": "9aba7676df77bfc914335650387ca83b9ae0b7caf68c86539f4e0728cdb9cff1"
+        },
+        {
+          "massKg": 1200,
+          "reactionN": 92771.9999999999,
+          "frequencyHz": 5.882272174190139,
+          "modeCounts": [
+            6,
+            12,
+            24,
+            48,
+            96,
+            108
+          ],
+          "ratios": [
+            0.3296784330329743,
+            0.7136755915212374,
+            0.7762367910923126,
+            0.8954906390906718,
+            0.912341473721833,
+            0.9134123111288671
+          ],
+          "surfaceChannels": 68,
+          "maxRelativeCQCError": 7.609868720563894e-15,
+          "reportSHA256": "d8c1401cde1e14222f64699ddaedf351c88da65aab8da16ea46e02e38c2cae1c"
+        }
+      ]
+    }
+  ],
+  "allCases": {
+    "status": "candidate-prefix-converged",
+    "frameResponsePassed": true,
+    "surfacePassed": true,
+    "engineeringApproved": false
+  },
+  "negativeCases": [
+    "missing surface tolerances withholds joint convergence",
+    "competing surface truncation rejected",
+    "missing stress tolerance rejected",
+    "wrong node rejected",
+    "stale combination digest rejected"
+  ],
+  "limitations": [
+    "Independent CQC recombination from returned modal actions and periods, not independent element assembly or eigensolution.",
+    "90% threshold is explicit synthetic test criterion, not a code requirement claim.",
+    "Directional represented mass only; no missing-mass, foundation uplift, design combination, real residential/office workflow, CAD/BIM receiving or signature acceptance.",
+    "Native Git DNS unavailable; runtime restored from prior CI artifact with six core blobs matched to frozen main, not a full clean checkout."
+  ]
+}

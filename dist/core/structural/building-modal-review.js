@@ -36,9 +36,9 @@ export async function reviewBuildingModal(coupled,raw,projectInput=null){
  const requestModal={format:'tensorarchitect-multi-surface-modal',schemaVersion:1,staticRequest:request,
    surfaceMass:p.surfaceMass,modeCount:p.modeCount,...(Object.hasOwn(p,'additionalNodalMass')?{additionalNodalMass:p.additionalNodalMass}:{}),...(Object.hasOwn(p,'residualMassReview')?{residualMassReview:p.residualMassReview}:{})};
  // Bounded prefix refinement of one dense eigenbasis. The cap is a user budget, not a design threshold.
- let expansion=null,spectrumInput=p.spectrumReview;
+ let expansion=null,spectrumInput=p.spectrumReview,surfaceInput=p.surfaceForceReview;
  if(Object.hasOwn(p,'modeExpansion')){
-  const q=plain(p.modeExpansion,['maximumModeCount','source','relativeTolerance','absoluteTolerances'],'mode expansion');
+  const q=plain(p.modeExpansion,['maximumModeCount','source','relativeTolerance','absoluteTolerances','surfaceAbsoluteTolerances'],'mode expansion');
   text(q.source,'mode expansion source',4000);
   const initial=finite(p.modeCount,'initial mode count',1,250),maximum=finite(q.maximumModeCount,'maximum mode count',initial,250);
   if(!Number.isInteger(initial)||!Number.isInteger(maximum))fail('Integer mode expansion counts required');
@@ -49,6 +49,13 @@ export async function reviewBuildingModal(coupled,raw,projectInput=null){
   const probe=await assembleMultiSurfaceModalSystem({...requestModal,modeCount:1});
   const free=probe.s.free.length,limit=Math.min(maximum,free),counts=[Math.min(initial,limit)];
   while(counts.at(-1)<limit){const next=counts.length===7?limit:Math.min(limit,counts.at(-1)*2);counts.push(next);}
+  if(Object.hasOwn(q,'surfaceAbsoluteTolerances')){
+   if(!surfaceInput||Object.hasOwn(surfaceInput,'modeTruncationReview'))fail('Surface mode expansion requires surface force review and no competing truncation plan');
+   const keys=['stressPa','membraneForceNPerM','plateMomentNmPerM','transverseShearNPerM'];
+   const values=plain(q.surfaceAbsoluteTolerances,keys,'surface mode expansion tolerances');
+   for(const k of keys)finite(values[k],k+' absolute tolerance',1e-15,1e6);
+   if(counts.length>1)surfaceInput={...surfaceInput,modeTruncationReview:{source:q.source,modeCounts:counts,relativeTolerance:q.relativeTolerance,absoluteTolerances:values}};
+  }
   requestModal.modeCount=limit;
   if(counts.length>1)spectrumInput={...spectrumInput,modeTruncationReview:{source:q.source,modeCounts:counts,relativeTolerance:q.relativeTolerance,absoluteTolerances:tolerance}};
   expansion={source:q.source,requestedInitialModeCount:initial,requestedMaximumModeCount:maximum,availableFreeDofs:free,solvedModeCount:limit,modeCounts:counts,relativeTolerance:q.relativeTolerance,absoluteTolerances:tolerance};
@@ -63,7 +70,14 @@ export async function reviewBuildingModal(coupled,raw,projectInput=null){
   Object.assign(expansion,{representedMassRatio:m.ratio,maximumRepresentableRatio:ceiling,minimumModeledMassRatio:m.minimumModeledMassRatio,massPassed:m.passed,responsePassed:t?.responsePassed??null,
    status:ceiling+1e-10<m.minimumModeledMassRatio?'projected-mass-ceiling-below-target':!m.passed?'mode-budget-mass-insufficient':!t?'no-distinct-prefix-comparison':!t.responsePassed?'prefix-response-not-converged':'candidate-prefix-converged',completeSpectrumVerified:false,engineeringApproved:false});
  }
- const surfaceForceReview=Object.hasOwn(p,'surfaceForceReview')?reviewCoupledSurfaceActions(result,spectrumReview,(await assembleMultiSurfaceModalSystem(requestModal)).s,p.surfaceForceReview):null;
+ const surfaceForceReview=Object.hasOwn(p,'surfaceForceReview')?reviewCoupledSurfaceActions(result,spectrumReview,(await assembleMultiSurfaceModalSystem(requestModal)).s,surfaceInput):null;
+ if(expansion&&surfaceForceReview){
+  const t=surfaceForceReview.modeTruncationReview;
+  const samePrefixes=Boolean(t&&t.prefixes.length===expansion.modeCounts.length&&t.prefixes.every((v,i)=>v.modeCount===expansion.modeCounts[i]));
+  const surfacePassed=samePrefixes?t.passed:null;
+  Object.assign(expansion,{surfacePrefixPlanMatches:samePrefixes,surfaceResponsePassed:samePrefixes?t.responsePassed:null,surfaceMassPassed:samePrefixes?t.massPassed:null,surfacePassed});
+  if(expansion.status==='candidate-prefix-converged'&&surfacePassed!==true)expansion.status=samePrefixes?'surface-prefix-response-not-converged':'surface-prefix-evidence-missing';
+ }
  return {format:'tensorarchitect-building-modal-review',schemaVersion:1,caseId:p.caseId,source:p.source,
    combinationResultSHA256:sha,staticResultSHA256:await hashJSON(staticResult),request:requestModal,result,...(attachmentReview?{additionalMassAttachmentReview:attachmentReview}:{}),...(expansion?{modeExpansion:expansion}:{}),...(spectrumReview?{spectrumReview}:{}),...(surfaceForceReview?{surfaceForceReview}:{}),
    wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
