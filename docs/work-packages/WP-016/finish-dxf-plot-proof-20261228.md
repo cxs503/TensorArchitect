@@ -1,0 +1,21 @@
+# Independent A3 finish DXF print proof (2026-12-28)
+
+Claim #54 comments 8139642872 and 8139689708, existing draft #759; inspected main 14ff74c75c0b6e904325125863dfda6c0b1e40d3 and prior head 809ae4c4fb7d420f4384223b702c7cdff2bea92d. WP-016/015, REQ-023/024/027/029, SCN-003/004. Prior head CI 52221829247 completed success (five successful jobs, publish skipped; earlier attempt cancelled). Not CI evidence for this new head.
+
+The optional standalone print-proof adapter consumes the same selected-room finish archive and independently retained SHA256/current project/current input. It writes real landscape A3 PDF pages (420 x 297 mm, 1 paper-coordinate mm = 72/25.4 PDF points, no automatic fit). Supported DXF subset: planar LINE with resolved continuous lineweight and left aligned unrotated plain TEXT, explicitly mapped NotoSansCJKsc-Regular.otf to a supplied SC face. Monochrome proof, not CTB/STB or a general CAD plot engine. Reject unsupported entity or text transform, missing glyph, out-of-page metric rectangle, wrong version, incorrect archive/member digest, extra/duplicate members. Frame warnings are conservative font metrics, not exact ink, internal overlap or engineering correctness. The original archive is unchanged. No output overwrite. Input association and PDF SHA256, selected font digest/index, page records and raster digests returned; no engineering approval or target print certification.
+
+Actual Python ezdxf 1.4.4, PyMuPDF 1.26.7, fontTools 4.63.0; system NotoSansCJK-Regular.ttc face 2, Noto Sans CJK SC Regular, SHA256 b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a. Font explicitly substituted, subset by actual glyphs; no font files committed. First attempt PyMuPDF font subsetting emitted Index bounds to stdout, invalidating machine JSON; switched to fontTools subsetting before rendering, reran both proofs and standalone regression cleanly.
+
+| Independent synthetic input | Pages | LINE | TEXT | Frame warnings | PDF bytes | SHA256 |
+|---|---:|---:|---:|---:|---:|---|
+| office |22|866|691|0|207015|5b2fe836f0c6a4a5713dba8d1c6f1f2b88f3b1dfacf42907d799202f1d3494a9|
+| storage |22|866|694|0|216900|48d262183f3389c37220cea5fd9e5485b4b258b6894ec8c4f4939f62cbe54a5f|
+
+All 44 pages independently reopened/rasterized via MuPDF; actual A3 media size and input marker checked, actual glyph coverage checked before plot. Poppler independent raster and visual spot check: office page 1 quantity table, storage page 8 wall elevation. No claim of all-page visual examination or internal text collision checking. Positive regression compared entity counts against previous receipt per sheet; each fixture refused wrong archive, wrong project, wrong input and a rehashed archive containing deliberately rotated text (8/8 negatives); no rejected PDF created. Source and test run locally: blob b16a12ca514af124df28f51d099c7cfa773f6167 (7448 bytes), 43f3c56f334744e8798c1d023f23028720646757 (3386 bytes).
+
+Reproduce using prior #754 synthetic archives (see WP-015 archive evidence and capture command), independent #759 receipt with trusted expected association, explicit font mapping:
+```sh
+python scripts/project-acceptance/finish_dxf_plot.py "$ARCHIVE" --archive-sha "$ISSUED_SHA" --project-sha "$CURRENT_PROJECT_SHA" --input-sha "$CURRENT_INPUT_SHA" --font "$SC_FONT_COLLECTION" --font-index "$SC_FACE_INDEX" --output "$NEW_PDF" > plot-receipt.json
+python scripts/project-acceptance/test_finish_dxf_plot.py "$ARCHIVE" "$PRIOR_RECEIPT_JSON" --font "$SC_FONT_COLLECTION" --font-index "$SC_FACE_INDEX"
+```
+Repeat independently for office/storage. Synthetic fixture expectations use previous retained receiving receipts (project/input originally taken from fixture manifest, independently issued archive digest matched); for actual production use trusted current project records, not archive claims. Test expects zero frame warnings for these fixtures, not a universal acceptance criterion. No changes to shared workbench, root CI registration, main or deployment. Exact full-tree local plan gates not run; integration owner to run/check current CI and optional script with real trusted record. No native DWG/IFC target-client proof, real project, physical printer or formal receiving. No private project information.
