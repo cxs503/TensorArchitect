@@ -42,3 +42,5 @@ for(const c of [{name:'office',levels:2,w:4,h:5,win:.8},{name:'storage',levels:3
   await assert.rejects(runCoordinatedPolygonFinishProduction(d),/positive-area room overlap/);
   console.log(JSON.stringify({case:c.name,old:a.total,next:b.total,missing:m.knownSubtotal,shared:a.sharedWalls[0]}));
 });
+
+import './level-coverage.test.mjs';

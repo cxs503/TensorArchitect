@@ -48,5 +48,17 @@ export async function runCoordinatedPolygonFinishProduction(input){
   const budgets=outputs.map(({spaceId,result})=>({spaceId,...result.results.combinedFinishBudget}));
   const knownSubtotal=budgets.reduce((s,b)=>s+b.knownSubtotal,0);
   if(!Number.isFinite(knownSubtotal))fail('nonfinite selected subtotal');
-  return {projectId:p.id,projectRevision:expectedRevision,projectSHA256:expectedProjectSHA256,currency,rooms:outputs,sharedWalls:shared,budgets,knownSubtotal,total:budgets.some(b=>b.total===null)?null:knownSubtotal,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected room surface rates only; shared host interval and opening reveal overlap checked; no independent junction, intrusion, installation thickness or whole-building acceptance.'};
+  // Coverage is limited to active native authored rooms; legacy/mixed objects remain outside this contract.
+  const activeRooms=p.bim.authoring.rooms.filter(r=>(p.bim.assignments.find(a=>a.objectId===r.id)?.phase??r.phase)!=='demolished');
+  const levels=p.levels.map(level=>{
+    const roomIds=activeRooms.filter(r=>r.levelId===level.id).map(r=>r.id).sort();
+    const selectedRoomIds=roomIds.filter(id=>seen.has(id));
+    const unselectedRoomIds=roomIds.filter(id=>!seen.has(id));
+    const rows=budgets.filter(b=>selectedRoomIds.includes(b.spaceId));
+    const knownSubtotal=rows.reduce((s,b)=>s+b.knownSubtotal,0);
+    const selectedTotal=rows.length&&!rows.some(b=>b.total===null)?knownSubtotal:null;
+    return {levelId:level.id,buildingId:level.buildingId,selectedRoomIds,unselectedRoomIds,knownSubtotal,selectedTotal,
+      allActiveAuthoredRoomsSelected:roomIds.length>0&&unselectedRoomIds.length===0};
+  });
+  return {levels,projectId:p.id,projectRevision:expectedRevision,projectSHA256:expectedProjectSHA256,currency,rooms:outputs,sharedWalls:shared,budgets,knownSubtotal,total:budgets.some(b=>b.total===null)?null:knownSubtotal,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected room surface rates only; shared host interval and opening reveal overlap checked; no independent junction, intrusion, installation thickness or whole-building acceptance.'};
 }
