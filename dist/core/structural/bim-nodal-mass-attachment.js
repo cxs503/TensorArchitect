@@ -2,6 +2,7 @@
  * establish a physical connection. Never assign or move a requested node. */
 import {listBimObjects} from '../bim-model.js';
 import {id} from '../production-data.js';
+import {extrusionEnvelopeGap} from './mass-extrusion-envelope.js';
 
 const EPS=.001; // 1 mm geometry comparison, not a design acceptance tolerance.
 const fail=m=>{throw new RangeError(m);};
@@ -14,8 +15,9 @@ const gapToBounds=(x,b)=>x.map((v,i)=>Math.max(0,b.min[i]-v,v-b.max[i]));
 // rotation. Check the outer solid only; a hit is not proof of load transfer.
 // Segment axes follow elementGeometry, including its near-vertical convention.
 function outsideEnvelope(g,position,building,level){
- if(g.kind!=='box'&&g.kind!=='segment')return false;
  const p=[position[0]-building.x,position[1]-building.y,position[2]-level.elevation];
+ if(g.kind==='extrusion')return extrusionEnvelopeGap(g,p)>EPS;
+ if(g.kind!=='box'&&g.kind!=='segment')return true;
  if(g.kind==='box'){
   const r=g.rotation*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
   const x=p[0]-g.x,y=p[1]-g.y;
@@ -105,5 +107,5 @@ export function reviewBimMassAttachments(project,selected,bound){
  const spectrumCandidateEligible=entries.every(v=>v.spectrumCandidateEligible);
  return {status:spectrumCandidateEligible?'candidate-attachments-reviewed':'attachment-review-withheld',
   spectrumCandidateEligible,physicalAttachmentVerified:false,engineeringApproved:false,entries,
-  limitations:['Only the modeled support, incidence and bounding box were checked. Physical attachment, stiffness and load path remain unverified.']};
+  limitations:['Only the modeled support, incidence and native outer envelope (including extrusion holes) were checked. Physical attachment, stiffness and load path remain unverified.']};
 }
