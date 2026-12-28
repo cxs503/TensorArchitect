@@ -5,13 +5,15 @@ import {checkJSON,plain,rows,id,text,finite,unique,hashJSON,csv} from '../produc
 import {prepareBimFrameModel} from './bim-frame-model-input.js';
 import {prepareBimPlateModel} from './bim-plate-model-input.js';
 import {prepareBimWallModel} from './bim-wall-model-input.js';
-import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
-import {runBimBoundFrameFootings} from './bim-bound-frame-footings.js';
+import {runBimBoundMultiSurfaceWalls,validateBimBoundUnilateralPatternWalls} from './bim-bound-multi-surface-walls.js';
+import {runBimBoundFrameFootings,validateBimBoundUnilateralPatternFrameFootings} from './bim-bound-frame-footings.js';
 const fail=m=>{throw new RangeError(m)};
 export async function runPreparedBimBuilding(raw){return prepareBimBuilding(raw,false);}
 /** Explicit reviewed static contact candidate; never substitutes for the default full-contact or modal route. */
 export async function runPreparedBimBuildingUnilateral(raw){return prepareBimBuilding(raw,true);}
-async function prepareBimBuilding(raw,unilateral){
+/** Geometry and assembly only; never a standalone equilibrium receipt. */
+export async function prepareBimBuildingUnilateralPattern(raw){return prepareBimBuilding(raw,true,true);}
+async function prepareBimBuilding(raw,unilateral,patternOnly=false){
  // Freeze the validated caller input before the first asynchronous digest.
  raw=structuredClone(checkJSON(raw));plain(raw,['project','expectedProjectSHA256','frame','plates','walls','footings','partialScopeSource',...(unilateral?['unilateralContactSource']:[])],'building preparation');
  const contactSource=unilateral?text(raw.unilateralContactSource,'explicit unilateral contact review source',4000):null;
@@ -55,8 +57,8 @@ async function prepareBimBuilding(raw,unilateral){
  if(!gaps.length&&frame?.model){
   const model={frame:frame.model,plates:plateModels,walls:wallModels,footings:footingModels};
   staticRequest={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedModelSHA256:await hashJSON(model),expectedSourceModelSHA256:projectSHA256,expectedSourceRevision:project.revision};
-  try{const q={project,staticRequest,plateSources,footingSources,...(unilateral?{unilateralContactSource:contactSource}:{})};result=wallModels.length?await runBimBoundMultiSurfaceWalls({...q,wallSources}):await runBimBoundFrameFootings(q);}catch(e){note('coupled-solve',null,e);for(const gap of e.surfaceConnectionGaps??[])note('surface-connection',gap.objectId,gap.message);}
+  try{const q={project,staticRequest,plateSources,footingSources,...(unilateral?{unilateralContactSource:contactSource}:{})};result=wallModels.length?await (patternOnly?validateBimBoundUnilateralPatternWalls:runBimBoundMultiSurfaceWalls)({...q,wallSources}):await (patternOnly?validateBimBoundUnilateralPatternFrameFootings:runBimBoundFrameFootings)(q);}catch(e){note('coupled-solve',null,e);for(const gap of e.surfaceConnectionGaps??[])note('surface-connection',gap.objectId,gap.message);}
  }
- return {format:'tensorarchitect-prepared-bim-building-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,status:result?(unilateral?'candidate-unilateral-solved':'candidate-solved'):'blocked',...(unilateral?{unilateralContactSource:contactSource}:{}),prepared,unmapped,gaps,partialScopeSource,frameIssues:frame?.issues??[],staticRequest,result,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
+ return {format:'tensorarchitect-prepared-bim-building-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,status:result?(patternOnly?'validated-load-pattern-no-equilibrium':unilateral?'candidate-unilateral-solved':'candidate-solved'):'blocked',...(unilateral?{unilateralContactSource:contactSource}:{}),prepared,unmapped,gaps,partialScopeSource,frameIssues:frame?.issues??[],staticRequest,result,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
 export function preparedBimBuildingGapCSV(r){return csv([['projectSHA256','sourceRevision','category','objectId','status','message'],...r.unmapped.map(v=>[r.projectSHA256,r.sourceRevision,v.category,v.objectId,'unmapped',v.source]),...r.gaps.map(v=>[r.projectSHA256,r.sourceRevision,v.category,v.objectId,'blocked',v.message])]);}
