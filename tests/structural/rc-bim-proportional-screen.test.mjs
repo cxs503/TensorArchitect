@@ -438,11 +438,11 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:4000,nodal:2000,foot
  console.log('JOINT_SURFACE_EXPANSION',JSON.stringify({bays:cfg.bays,members:f.members.length,results}));
 });
 
-import {runPreparedBimBuilding} from '../../dist/core/structural/bim-building-model-input.js';
+import {runPreparedBimBuilding,runPreparedBimBuildingUnilateral} from '../../dist/core/structural/bim-building-model-input.js';
 import {solveMultiSurfaceFrame,solveMultiSurfaceFrameUnilateral} from '../../dist/core/structural/multi-surface-frame.js';
-async function prepareContact(f,extra){
+async function prepareContact(f,extra,contactSource){
  const project=normalizeBuildingProject(f.project),sha=await hashJSON(project),g={project,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-RAY',basis:{source:src},memberAssignments:f.members,nodeConditions:f.nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:f.nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-f.nodal-(n.id==='N0-0-2'?extra:0)],moments:[0,0,0]}))}]},plates:f.plates,walls:f.walls,footings:f.feet};
- return runPreparedBimBuilding(g);
+ return contactSource===undefined?runPreparedBimBuilding(g):runPreparedBimBuildingUnilateral({...g,unilateralContactSource:contactSource});
 }
 for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,depth:4,height:3,extra:50000}])test('BIM unilateral multi-surface revision '+cfg.bays+' bay',async()=>{
  const f=fixture({...cfg,pressure:1000,nodal:500,footings:true}),before=structuredClone(f);
@@ -451,6 +451,13 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
  const revised=structuredClone(f);revised.project.revision++;const p=await prepareContact(revised,cfg.extra);
  assert.equal(p.status,'blocked');assert.equal(p.gaps.length,1);assert.match(p.gaps[0].message,/Full footing contact not demonstrated/);
  const request=structuredClone(p.staticRequest),r=await solveMultiSurfaceFrameUnilateral(request);
+ const explicit=await prepareContact(revised,cfg.extra,src);
+ assert.equal(explicit.status,'candidate-unilateral-solved');assert.equal(explicit.unilateralContactSource,src);assert.deepEqual(explicit.gaps,[]);assert.deepEqual(explicit.staticRequest,request);assert.notEqual(explicit.inputSHA256,p.inputSHA256);
+ assert.equal(explicit.result.unilateralContactSource,src);assert.equal(explicit.result.sourceRevision,revised.project.revision);assert.equal(explicit.result.projectSHA256,p.projectSHA256);assert.equal(explicit.result.modelSHA256,request.expectedModelSHA256);assert.deepEqual(explicit.result.result,r);
+ assert.equal(explicit.result.wallBindings.length,f.walls.length);assert.equal(explicit.result.plateBindings.length,f.plates.length);assert.equal(explicit.result.footingBindings.length,f.feet.length);assert.equal(explicit.engineeringApproved,false);assert.equal(explicit.readyForConstruction,false);
+ await assert.rejects(()=>prepareContact(revised,cfg.extra,''),/source/i);
+ const invalid=structuredClone(revised);invalid.plates[0].connections[0].frameNodeId='MISSING-NODE';const denied=await prepareContact(invalid,cfg.extra,src);assert.equal(denied.status,'blocked');assert.equal(denied.result,null);assert.ok(denied.gaps.length>0);
+ const absent=structuredClone(revised);delete absent.feet[0].source;const noSoil=await prepareContact(absent,cfg.extra,src);assert.equal(noSoil.status,'blocked');assert.equal(noSoil.result,null);assert.ok(noSoil.gaps.some(v=>v.category==='foundation'));
  assert.equal(r.status,'candidate-static-unilateral-equilibrium');assert.equal(r.sourceRevision,p.sourceRevision);assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);assert.notEqual(r.sourceModelSHA256,r0.sourceModelSHA256);
  assert.equal(r.frameMembers.length,f.members.length);assert.equal(r.surfaces.length,f.plates.length+f.walls.length);assert.equal(r.footings.length,f.feet.length);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
  assert.ok(r.footings.some(v=>v.contactStatus==='partial-contact'));assert.ok(r.execution.contactIterations>0);assert.ok(Math.max(r.execution.forceResidual,r.execution.momentResidual,r.execution.energyResidual,r.execution.freeBackwardError)<=1e-8);

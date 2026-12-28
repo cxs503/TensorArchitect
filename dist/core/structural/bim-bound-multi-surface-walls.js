@@ -11,7 +11,7 @@ const close=(a,b)=>typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<=EPS;
 const vector=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>close(v,b[i]));
 export async function runBimBoundMultiSurfaceWalls(raw){
  // Snapshot before any asynchronous digest, including explicit source records.
- raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources','footingSources','wallSources'],'BIM-bound walls');
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources','footingSources','wallSources','unilateralContactSource'],'BIM-bound walls');
  const {wallSources,...rest}=raw,project=normalizeBuildingProject(raw.project),p=raw.staticRequest,sha=await hashJSON(project);
  if(p.expectedSourceRevision!==project.revision||p.expectedSourceModelSHA256!==sha||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const walls=rows(p.model.walls,'analysis walls',60),sources=rows(wallSources,'wall sources',60).map(s=>{plain(s,['wallId','source'],'wall source');return {wallId:id(s.wallId),source:text(s.source,'explicit structural wall role and idealization source',3000)};});
