@@ -136,7 +136,7 @@ import {reviewBuildingModal} from '../../dist/core/structural/building-modal-rev
 
 // Same two-storey native fixture as the replay tests. The equipment starts at
 // world z=6. The node at z=3 is in the equipment's storey band but 3 m below it.
-async function mountFixture({support,node='N0-1-2',offset=false}={}){
+async function mountFixture({support,node='N0-1-2',offset=false,category='equipment',geometry}={}){
  const cfg={bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:false},f=fixture(cfg);
  const properties=[];
  if(support){
@@ -144,8 +144,8 @@ async function mountFixture({support,node='N0-1-2',offset=false}={}){
   if(node)properties.push({set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:node});
  }
  const eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'MOUNT-EQ',name:'Synthetic upper equipment',
-  category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,properties,
-  geometry:{kind:'box',x:offset ? .5 : 0,y:cfg.depth,z:cfg.height,width:.2,depth:.3,height:.4,rotation:0}};
+  category,typeId:'TYPE-'+category.toUpperCase(),levelId:f.project.levels[1].id,properties,
+  geometry:geometry??{kind:'box',x:offset ? .5 : 0,y:cfg.depth,z:cfg.height,width:.2,depth:.3,height:.4,rotation:0}};
  f.project.bim.elements.push(eq);
  const {input:combinationInput}=await make(f),c=await runPreparedBimBuildingCombinations(combinationInput),model=c.report.combinations.results[0].request.model;
  const modalReview={caseId:'C',expectedCombinationResultSHA256:c.report.combinationResultSHA256,source:src,modeCount:6,
@@ -313,4 +313,24 @@ test('single modeled mount cannot certify explicitly distributed mass',async()=>
  const row=p.modalReview.additionalNodalMass.entries[0];delete row.nodeId;
  row.attachments=[{nodeId:'N0-1-2',massKg:400},{nodeId:'N0-1-1',massKg:600}];
  await assert.rejects(()=>reviewBimBuildingModal(p),/Distributed mass requires per-node modeled support evidence/);
+});
+
+test('rerouting a pipe or rotating equipment inside world bounds invalidates obsolete BIM mass mounts',async()=>{
+ // A two-storey frame with a reviewed roof support at world (0,3,6).
+ // The pipe centre line crosses it, then moves 0.2/sqrt(2) m away.
+ // The rotated box has a longitudinal coordinate 0.1/sqrt(2) m beyond its 0.04 m width.
+ const pipe=dy=>({kind:'segment',start:[-1,2+dy,3],end:[1,4+dy,3],section:'circle',diameter:.1,wallThickness:.003});
+ const box=rotation=>({kind:'box',x:0,y:2.9,z:3,width:.04,depth:.4,height:.4,rotation});
+ // A near-vertical duct uses the alternative local section orientation.
+ const duct=dx=>({kind:'segment',start:[-.1+dx,3,2],end:[.1+dx,3,4],section:'rectangle',width:.08,height:.2,wallThickness:.003});
+ for(const [category,original,revised] of [['pipe',pipe(0),pipe(.2)],['equipment',box(0),box(45)],['duct',duct(0),duct(.06)]]){
+  const run=async geometry=>{
+   const {place}=await mountFixture({support:'SLAB-2',category,geometry});
+   const p=withSpectrum(place('N0-1-2'));
+   return reviewBimBuildingModal(p);
+  };
+  const valid=await run(original);
+  assert.equal(valid.report.additionalMassAttachmentReview.spectrumCandidateEligible,true);
+  await assert.rejects(()=>run(revised),/outside native mass envelope/);
+ }
 });

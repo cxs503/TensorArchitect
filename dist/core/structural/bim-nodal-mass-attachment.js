@@ -10,6 +10,31 @@ const categories=new Set(['equipment','furniture','pipe','duct','cabletray','cov
 const inBand=(x,a,b)=>x>=a-EPS&&x<=b+EPS;
 const gapToBounds=(x,b)=>x.map((v,i)=>Math.max(0,b.min[i]-v,v-b.max[i]));
 
+// A world-axis box can still contain the old support after routing or
+// rotation. Check the outer solid only; a hit is not proof of load transfer.
+// Segment axes follow elementGeometry, including its near-vertical convention.
+function outsideEnvelope(g,position,building,level){
+ if(g.kind!=='box'&&g.kind!=='segment')return false;
+ const p=[position[0]-building.x,position[1]-building.y,position[2]-level.elevation];
+ if(g.kind==='box'){
+  const r=g.rotation*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+  const x=p[0]-g.x,y=p[1]-g.y;
+  return Math.hypot(...gapToBounds([c*x+s*y,c*y-s*x,p[2]-g.z],
+   {min:[0,0,0],max:[g.width,g.depth,g.height]}))>EPS;
+ }
+ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+ const axis=g.end.map((v,i)=>v-g.start[i]),length=Math.hypot(...axis);
+ const direction=axis.map(v=>v/length),delta=p.map((v,i)=>v-g.start[i]);
+ const t=dot(delta,direction),endGap=Math.max(-t,t-length,0);
+ const radial=delta.map((v,i)=>v-t*direction[i]);
+ if(g.section==='circle')return Math.hypot(endGap,Math.max(0,Math.hypot(...radial)-g.diameter/2))>EPS;
+ const [dx,dy,dz]=direction;
+ const transverse=Math.abs(dz)>.99?[dz,0,-dx]:[-dy,dx,0];
+ const widthAxis=transverse.map(v=>v/Math.hypot(...transverse));
+ const u=dot(delta,widthAxis),v=Math.hypot(...radial.map((a,i)=>a-u*widthAxis[i]));
+ return Math.hypot(endGap,Math.max(0,Math.abs(u)-g.width/2),Math.max(0,v-g.height/2))>EPS;
+}
+
 function authoredMount(o){
  const props=(o.properties??[]).filter(p=>p.set===setName);
  if(!props.length)return null;
@@ -68,6 +93,8 @@ export function reviewBimMassAttachments(project,selected,bound){
   // With no matching node, retain diagnostic modes only for unbound entries.
   if(!distributed&&geometryMismatch&&(modeled||frame.nodes.some(n=>n.id!==node.id&&inBuilding(n.id,building.id)&&Math.hypot(...gapToBounds(n.position,bounds))<=EPS)))
    fail('Additional mass attachment conflicts with BIM geometry for '+o.id+' at '+node.id+' (gap '+distanceToObjectBoundsM+' m)');
+  if(modeled&&outsideEnvelope(o.geometry,position,building,level))
+   fail('Modeled attachment outside native mass envelope for '+o.id+' at '+node.id);
   const status=distributed?'withheld-distributed-support-unreviewed':geometryMismatch?'withheld-unreviewed-geometry-mismatch':modeled?'modeled-mount-consistent':'provisional-author-assertion';
   return {objectId:o.id,objectLevelId:level.id,objectBuildingId:building.id,objectLevelElevationM:level.elevation,
    objectWorldBoundsM:bounds,frameNodeId:node.id,frameNodePositionM:position,massKg:v.massKg,

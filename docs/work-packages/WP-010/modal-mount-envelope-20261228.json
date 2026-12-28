@@ -1,0 +1,19 @@
+{
+  "base": "14ff74c75c0b6e904325125863dfda6c0b1e40d3",
+  "node": "24.24.0",
+  "scope": "Public synthetic two-storey frame, 1000 kg, current slab and frame node, explicit single mount. Coordinates in m. Geometry contradiction only. No engineering approval.",
+  "command": "node --test --test-name-pattern=rerouting tests/structural/rc-bim-proportional-screen.test.mjs",
+  "baselineProcedure": "Use base runtime with proposed test file. In rerouting test replace the assert.rejects line with: const previous=await run(revised); assert.equal(previous.report.additionalMassAttachmentReview.spectrumCandidateEligible,true); console.log('falsePositive',category,previous.report.additionalMassAttachmentReview.entries[0].distanceToObjectBoundsM);",
+  "baseline": "falsePositive pipe 0\nfalsePositive equipment 0\nfalsePositive duct 0\n",
+  "firstFailure": "  AssertionError [ERR_ASSERTION]: Missing expected rejection.\n",
+  "independentEnvelopeClearanceM": {
+    "pipe": 0.0914213562373095,
+    "equipment": 0.03071067811865475,
+    "duct": 0.01970223141259935
+  },
+  "toleranceM": 0.001,
+  "finalRegression": "✔ rerouting a pipe or rotating equipment inside world bounds invalidates obsolete BIM mass mounts (18809.829933ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19654.965593\n",
+  "otherTargetedResults": "Before adding final near-vertical duct pair, focused existing and new tests",
+  "targeted": "✔ BIM equipment at roof rejects lower, fixed-base and displaced existing nodes without reassignment (5748.792524ms)\n✔ BIM response requires a current declared support that actually meets the selected node (5413.097151ms)\n✔ offset mass remains diagnostic only even through direct coupled review (1337.758423ms)\n✔ explicit nodal mass matrix energy and atomic invalid attachment rejection (4.166474ms)\nEXPLICIT_NODAL_MASS_EVIDENCE {\"bays\":1,\"massBefore\":[14685,10560,19185],\"massAfter\":[15685,11560,20185],\"frequencyBefore\":4.077105143181104,\"frequencyAfter\":3.7586810786289147,\"partition\":0,\"closure\":7.40568756897133e-15}\n✔ BIM explicit nodal mass replay 1 bay (4997.02103ms)\nEXPLICIT_NODAL_MASS_EVIDENCE {\"bays\":2,\"massBefore\":[34011,20736,52011],\"massAfter\":[35011,21736,53011],\"frequencyBefore\":6.199501070255776,\"frequencyAfter\":5.936400388379517,\"partition\":2.220446049250313e-16,\"closure\":2.324526688318801e-15}\n✔ BIM explicit nodal mass replay 2 bay (9752.306441ms)\n✔ distributed nodal mass explicit allocation and atomic rejection (10.757588ms)\n✔ BIM distributed nodal mass replay 1 bay (6405.105996ms)\n✔ BIM distributed nodal mass replay 2 bay (10876.930675ms)\n✔ single modeled mount cannot certify explicitly distributed mass (3895.817472ms)\n✔ rerouting a pipe or rotating equipment inside world bounds invalidates obsolete BIM mass mounts (12712.693212ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61819.998736\n",
+  "planning": "Initial partial checkout lacked planning evidence files. Restored #758 source archive, plan:check and plan:render -- --check passed. Registered via tests/structural/wall-plate-frame.test.mjs."
+}
