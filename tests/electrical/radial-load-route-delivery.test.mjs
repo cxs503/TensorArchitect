@@ -332,7 +332,7 @@ for(const variant of [{purpose:'Synthetic gallery',roomWidth:8,occupants:6},{pur
 }
 
 
-import {reconcileRoomPointPQ} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
+import {reconcileRoomPointPQ,assessRoomPointOperatingEnvelope} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
 for(const [label,current] of [['residential-scale',.5],['office-scale',1.2]])test('terminal point PQ independent numeric '+label,()=>{
  const apparentVA=Math.sqrt(3)*400*current,activeW=.8*apparentVA,reactivePowerVar=.6*apparentVA;
  const point={status:'candidate-terminal-electrical-point',phase:'balanced-three-phase',apparentVA,activeW,source:S};
@@ -355,7 +355,9 @@ for(const [variant,current] of [[{purpose:'Synthetic residence',roomWidth:6,occu
   Object.assign(node,{realPowerW:b.realPowerW,reactivePowerVar:b.reactivePowerVar});
  };
  await refresh(current);
- const a=await buildRoomTerminalElectricalDuty(x);assert.ok(a.radial);assert.equal(a.rows[0].pointReconciliation.activeW,b.realPowerW);assert.ok(a.terminalCSV.includes('pointPQ_apparentVA'));
+ const missingEnvelope=await buildRoomTerminalElectricalDuty(x);assert.ok(missingEnvelope.radial);assert.equal(missingEnvelope.rows[0].operatingEnvelopeCheck.status,'blocked');assert.equal((await buildRoomTerminalElectricalDelivery(x)).manifest.allDeclaredChecksPassed,false);
+ b.operatingEnvelope={confirmed:true,source:S,minimumLineVoltageV:380,maximumLineVoltageV:420,maximumContinuousOperatingCurrentA:current+.5};
+ const a=await buildRoomTerminalElectricalDuty(x);assert.ok(a.radial);assert.equal(a.rows[0].operatingEnvelopeCheck.status,'pass');assert.equal(a.rows[0].pointReconciliation.activeW,b.realPowerW);assert.ok(a.terminalCSV.includes('pointPQ_apparentVA'));
  const originalRow=structuredClone(a.rows[1]);const source=a.radial.results.sourceRow;
  assert.ok(Math.abs(source.realPowerW-b.realPowerW-x.bindings[1].realPowerW-source.realLossW)<1e-7);
  const p=normalizeBuildingProject(applyAuthoringCommands(x.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:2.2}}])),digest=await hashJSON(p);
@@ -364,8 +366,18 @@ for(const [variant,current] of [[{purpose:'Synthetic residence',roomWidth:6,occu
  b.roomDependencySHA256=(await buildRoomOpeningDelivery(x.openingInput)).rooms[0].dependencySHA256;
  const stale=await buildRoomTerminalElectricalDuty(x);assert.equal(stale.radial,null);assert.match(stale.rows[0].issue,/point is blocked or stale/);assert.deepEqual(stale.rows[1],originalRow);
  await refresh(current+.1);const revised=await buildRoomTerminalElectricalDuty(x);assert.ok(revised.radial);assert.ok(revised.rows[0].realPowerW>a.rows[0].realPowerW);assert.deepEqual(revised.rows[1],originalRow);
+ const op=revised.rows[0].operatingEnvelopeCheck;assert.equal(op.status,'pass');assert.ok(Math.abs(op.terminalOperatingCurrentA-400*(current+.1)/op.nodeVoltageV)<1e-12);
+ const previousEnvelope=structuredClone(b.operatingEnvelope);b.operatingEnvelope.maximumContinuousOperatingCurrentA=current+.1;
+ const exceeded=await buildRoomTerminalElectricalDuty(x);assert.ok(exceeded.radial);assert.equal(exceeded.rows[0].operatingEnvelopeCheck.status,'fail');assert.deepEqual(exceeded.rows[1],originalRow);assert.equal((await buildRoomTerminalElectricalDelivery(x)).manifest.allDeclaredChecksPassed,false);b.operatingEnvelope=previousEnvelope;
  const nextSource=revised.radial.results.sourceRow;assert.ok(Math.abs(nextSource.realPowerW-b.realPowerW-x.bindings[1].realPowerW-nextSource.realLossW)<1e-7);
  await assert.rejects(()=>verifyRoomTerminalElectricalDuty(x,a),/stale/);assert.equal(oldProject.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
  b.reactivePowerVar+=1;node.reactivePowerVar+=1;const mismatched=await buildRoomTerminalElectricalDuty(x);assert.equal(mismatched.radial,null);assert.match(mismatched.rows[0].issue,/inconsistent/);assert.deepEqual(mismatched.rows[1],originalRow);
  console.log('point PQ window',JSON.stringify({purpose:variant.purpose,before:a.rows[0],after:revised.rows[0],source:nextSource}));
+});
+
+for(const [label,iref,vnode] of [['residential-scale',.6,399.631],['office-scale',1.3,399.610]])test('terminal operating envelope independent '+label,()=>{
+ const p={status:'candidate-terminal-electrical-point',phase:'balanced-three-phase',voltageV:400,currentA:iref,apparentVA:Math.sqrt(3)*400*iref};
+ const env={confirmed:true,source:S,minimumLineVoltageV:380,maximumLineVoltageV:420,maximumContinuousOperatingCurrentA:iref*1.1};
+ const a=assessRoomPointOperatingEnvelope(p,env,vnode),independent=400*iref/vnode;assert.equal(a.status,'pass');assert.ok(Math.abs(a.terminalOperatingCurrentA-independent)<1e-12);
+ for(const [point,e,v,expected] of [[p,undefined,vnode,'blocked'],[p,{...env,confirmed:false},vnode,'blocked'],[p,{...env,source:''},vnode,'blocked'],[p,{...env,maximumLineVoltageV:380},vnode,'blocked'],[p,{...env,maximumContinuousOperatingCurrentA:0},vnode,'blocked'],[p,env,null,'blocked'],[{...p,phase:'single-phase'},env,vnode,'blocked'],[{...p,apparentVA:0},env,vnode,'blocked'],[p,{...env,minimumLineVoltageV:399.9},vnode,'fail'],[p,{...env,maximumContinuousOperatingCurrentA:iref},vnode,'fail'],[p,env,380,'requires-review'],[p,{...env,maximumContinuousOperatingCurrentA:independent},vnode,'requires-review']])assert.equal(assessRoomPointOperatingEnvelope(point,e,v).status,expected);
 });

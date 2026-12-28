@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-29",
+  "claim": 8157792837,
+  "workPackage": "WP-014",
+  "baseMain": "66154dd58a6f57e02ef1c0d5df1f23c39f26579d",
+  "parent": "36b3cef662e6381ad2455fcd0c2858f75a5a80f2",
+  "sourcePath": "dist/core/electrical/room-terminal-electrical-duty.js",
+  "method": "Actual V8 execution of exact added production helper (serialized from the executed function); independent constant-PQ current via Iref*Vref/Vnode; node voltages are synthetic declared comparison inputs, not a fresh solver run.",
+  "positiveCases": 2,
+  "negativeAndBoundaryCases": 24,
+  "cases": [
+    {
+      "label": "residential-scale",
+      "referenceVoltageV": 400,
+      "referenceCurrentA": 0.6,
+      "syntheticSolvedNodeVoltageV": 399.631,
+      "terminalOperatingCurrentA": 0.6005540110752169,
+      "independentCurrentA": 0.6005540110752169,
+      "absoluteErrorA": 0,
+      "positiveStatus": "pass",
+      "negativeAndBoundaryCases": [
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "fail",
+          "actual": "fail"
+        },
+        {
+          "expected": "fail",
+          "actual": "fail"
+        },
+        {
+          "expected": "requires-review",
+          "actual": "requires-review"
+        },
+        {
+          "expected": "requires-review",
+          "actual": "requires-review"
+        }
+      ]
+    },
+    {
+      "label": "office-scale",
+      "referenceVoltageV": 400,
+      "referenceCurrentA": 1.3,
+      "syntheticSolvedNodeVoltageV": 399.61,
+      "terminalOperatingCurrentA": 1.3012687370185931,
+      "independentCurrentA": 1.3012687370185931,
+      "absoluteErrorA": 0,
+      "positiveStatus": "pass",
+      "negativeAndBoundaryCases": [
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "blocked",
+          "actual": "blocked"
+        },
+        {
+          "expected": "fail",
+          "actual": "fail"
+        },
+        {
+          "expected": "fail",
+          "actual": "fail"
+        },
+        {
+          "expected": "requires-review",
+          "actual": "requires-review"
+        },
+        {
+          "expected": "requires-review",
+          "actual": "requires-review"
+        }
+      ]
+    }
+  ],
+  "nativeCommand": "node --test --test-name-pattern='terminal operating envelope|terminal point PQ authored window' tests/electrical/radial-load-route-delivery.test.mjs",
+  "nativeExecution": "not run in this session; exact CI required",
+  "limitations": [
+    "Balanced sinusoidal constant-PQ selected VRF terminal only",
+    "Explicit equipment envelope not manufacturer certification or protective design",
+    "Diagnostic radial solution retained when equipment envelope blocked; combined archive check cannot pass",
+    "No real receiving or signoff"
+  ]
+}
