@@ -334,3 +334,69 @@ test('rerouting a pipe or rotating equipment inside world bounds invalidates obs
   await assert.rejects(()=>run(revised),/outside native mass envelope/);
  }
 });
+
+import {extrusionEnvelopeGap} from '../../dist/core/structural/mass-extrusion-envelope.js';
+test('extrusion mass envelope distance agrees with independent analytic polygon cases',()=>{
+ for(const s of [1,2.5]){
+  const g={profile:[[0,0],[4,0],[4,1],[1,1],[1,4],[0,4]].map(p=>p.map(x=>x*s)),holes:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8]].map(p=>p.map(x=>x*s))],z:2*s,height:s};
+  for(const [p,expected] of [[[.5,.5,2.5],.3],[[2,2,2.5],1],[[.1,.1,2.5],0],[[.5,.5,1],Math.hypot(.3,1)],[[.2,.5,2.5],0],[[4.2,.5,3.5],Math.hypot(.2,.5)]])
+   assert.ok(Math.abs(extrusionEnvelopeGap(g,p.map(x=>x*s))-expected*s)<1e-12);
+ }
+});
+
+test('reviewed extrusion mass mount rejects a new hole or concave notch inside unchanged bounds',async()=>{
+ for(const s of [.5,1]){
+  const transform=ring=>ring.map(([x,y])=>[x*s,3+y*s]);
+  const original={kind:'extrusion',profile:transform([[-1,-1],[1,-1],[1,1],[-1,1]]),holes:[],z:3,height:.4};
+  const hole={...original,holes:[transform([[-.2,-.2],[.2,-.2],[.2,.2],[-.2,.2]])]};
+  const notch={...original,profile:transform([[-1,-1],[1,-1],[1,-.4],[-.4,-.4],[-.4,.4],[1,.4],[1,1],[-1,1]])};
+  const run=async geometry=>{
+   const {place}=await mountFixture({support:'SLAB-2',category:'equipment',geometry});
+   const p=place('N0-1-2'),snapshot=structuredClone(p);
+   try{return await reviewBimBuildingModal(p);}finally{assert.deepEqual(p,snapshot);}
+  };
+  const valid=await run(original);
+  assert.equal(valid.report.additionalMassAttachmentReview.spectrumCandidateEligible,true);
+  assert.equal(valid.report.additionalMassAttachmentReview.entries[0].physicalAttachmentVerified,false);
+  await assert.rejects(()=>run(hole),/outside native mass envelope/);
+  await assert.rejects(()=>run(notch),/outside native mass envelope/);
+ }
+});
+
+// Joint gravity/inertia revision: gravity is an explicit G load, never inferred by the solver.
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:4000,nodal:2000,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM joint equipment gravity and spectrum revision '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),nodeId='N0-1-2',eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'JOINT-EQ',name:'Synthetic equipment',category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,geometry:{kind:'box',x:0,y:cfg.depth,z:cfg.height,width:.2,depth:.3,height:.4,rotation:0},properties:[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'SLAB-2'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:nodeId}]};
+ f.project.bim.elements.push(eq);
+ // The original lower symmetric gravity baseline actually failed full footing contact.
+ // Preserve that failure as a negative case, rather than accepting the contact assumption.
+ if(cfg.footings){
+  const low=fixture({...cfg,pressure:1000,nodal:500});low.project.bim.elements.push(structuredClone(eq));low.project.revision++;
+  const {input}=await make(low);input.cases[0].input.frame.loadCases[0].nodalLoads.find(v=>v.nodeId===nodeId).forces[2]-=11772;
+  const blocked=await runPreparedBimBuildingCombinations(input);assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.combinations,null);assert.ok(blocked.report.gaps.some(g=>g.message.includes('Full footing contact not demonstrated')));
+ }
+ const results=[];
+ for(const [revision,massKg,gravityN] of [[0,1000,9810],[1,1200,11772]]){
+  const next=structuredClone(f);next.project.revision+=revision;
+  const {input:combinationInput}=await make(next);
+  // Explicit synthetic gravity in G only; Q and all other nodal loads unchanged.
+  const load=combinationInput.cases[0].input.frame.loadCases[0].nodalLoads.find(v=>v.nodeId===nodeId);load.forces[2]-=gravityN;
+  const c=await runPreparedBimBuildingCombinations(combinationInput),r=c.report;assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));const model=r.combinations.results[0].request.model,audit=r.independentWrenchAudits[0];
+  assert.equal(r.status,'candidate-combinations-solved');assert.ok(Math.abs(audit.reactionForceN[2]-(1.5*f.vertical+gravityN))<1e-6);assert.ok(audit.relativeForceError<1e-8&&audit.relativeMomentError<1e-8);
+  const input=withSpectrum({combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview:{caseId:'C',expectedCombinationResultSHA256:r.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),additionalNodalMass:{sourceModelSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,entries:[{objectId:eq.id,nodeId,massKg,source:src}]}}});
+  input.modalReview.spectrumReview.memberForceReview={source:src};
+  const before=structuredClone(input),a=await reviewBimBuildingModal(input),m=a.report.modal,s=m.spectrumReview;
+  assert.deepEqual(input,before);assert.equal(a.report.additionalMassAttachmentReview.spectrumCandidateEligible,true);assert.equal(a.report.engineeringApproved,false);
+  assert.equal(s.massCheck.passed,false);assert.equal(s.memberForceReview.members.length,f.members.length);assert.equal(s.memberForceReview.simultaneousSignedState,false);
+  // Independent equal-damping CQC formula from modal periods, not the returned correlation matrix.
+  const z=.05,peak=v=>Math.sqrt(Math.max(0,v.reduce((sum,x,i)=>sum+v.reduce((q,y,j)=>{const b=s.modes[i].periodS/s.modes[j].periodS;return q+x*y*8*z*z*(1+b)*b**1.5/((1-b*b)**2+4*z*z*b*(1+b)**2);},0),0)));
+  const close=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b));
+  assert.ok(close(s.equivalentDirectionalInertiaPeakN,peak(m.result.modes.map(v=>2*v.effectiveMassKg[0]))));
+  let maxActionError=0;for(const v of s.memberForceReview.members)for(let j=0;j<12;j++){const expected=peak(v.modalActions.map(x=>x.localEndActions[j]));assert.ok(close(v.peakAbsoluteLocalEndActions[j],expected));maxActionError=Math.max(maxActionError,Math.abs(v.peakAbsoluteLocalEndActions[j]-expected));}
+  results.push({input,reportSHA:a.reportSHA256,staticSHA:m.staticResultSHA256,reaction:audit.reactionForceN[2],massKg,represented:m.result.mass.representedKg[0],frequency:m.result.modes[0].frequencyHz,inertia:s.equivalentDirectionalInertiaPeakN,drift:s.driftPairs[0].peakDriftRatio,massRatio:s.massCheck.ratio,maxActionError});
+ }
+ const [a,b]=results;assert.ok(Math.abs(b.reaction-a.reaction-1962)<1e-6);assert.ok(Math.abs(b.represented-a.represented-200)<1e-7);assert.ok(b.frequency<a.frequency);assert.notEqual(a.staticSHA,b.staticSHA);assert.notEqual(a.reportSHA,b.reportSHA);
+ assert.deepEqual(a.input.combinationInput.cases[1].input.frame.loadCases,b.input.combinationInput.cases[1].input.frame.loadCases);
+ await assert.rejects(()=>reviewBimBuildingModal({...b.input,expectedCombinationReportSHA256:a.input.expectedCombinationReportSHA256}),/Stale/);
+ const wrong=structuredClone(b.input);wrong.modalReview.additionalNodalMass.entries[0].nodeId='N0-1-1';await assert.rejects(()=>reviewBimBuildingModal(wrong),/Modeled mass mount frame node differs/);
+ console.log('JOINT_GRAVITY_SPECTRUM',JSON.stringify({bays:cfg.bays,members:f.members.length,results:results.map(({input,...v})=>v)}));
+});

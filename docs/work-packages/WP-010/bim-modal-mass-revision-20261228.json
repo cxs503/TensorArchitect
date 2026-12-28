@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-28",
+  "sourceHead": "94423e9b4778f807c007d06cb924474cd1115597",
+  "scriptBlob": "62de88f01c2e619e6edd2a91805a343658d542ed",
+  "command": "python scripts/structural/validate-bim-modal-mass-revision.py",
+  "units": {
+    "width": "m",
+    "depth": "m",
+    "height": "m",
+    "pressure": "Pa",
+    "nodal": "N",
+    "mass": "kg",
+    "frequency": "Hz"
+  },
+  "scope": "Independent reduced eigensolve, not independent element assembly or engineering approval",
+  "cases": [
+    {
+      "config": {
+        "bays": 1,
+        "width": 2,
+        "depth": 3,
+        "height": 3,
+        "pressure": 1000,
+        "nodal": 500,
+        "footings": true
+      },
+      "members": 20,
+      "reactionN": 23999.9999999991,
+      "expectedReactionN": 24000,
+      "revisions": [
+        {
+          "massKg": 0,
+          "firstModeHz": 4.077105142998321,
+          "maxSixModeRelativeError": 4.4831471868178596e-11,
+          "changedMassEntries": 0,
+          "massClosureRelativeError": 6.764524235423811e-15,
+          "staticSHA": "3d8c8093fd3c26f369bb6abdf0e6e68f7ce519c70bfb9caadbe149f7b43a0946",
+          "reportSHA": "3abdf3e2f16dccab47d59c52934c2c249fa3793360c12474c237d05b3500b81e"
+        },
+        {
+          "massKg": 1000,
+          "firstModeHz": 3.7586810787056617,
+          "maxSixModeRelativeError": 3.454037056371817e-11,
+          "changedMassEntries": 3,
+          "massClosureRelativeError": 7.40568756897133e-15,
+          "staticSHA": "3d8c8093fd3c26f369bb6abdf0e6e68f7ce519c70bfb9caadbe149f7b43a0946",
+          "reportSHA": "a4fc9373f5481d495dd6e86f097300bb56414677c01b9e2240a0cc8cdae8d965"
+        },
+        {
+          "massKg": 1200,
+          "firstModeHz": 3.7010380507359377,
+          "maxSixModeRelativeError": 4.09416944791019e-11,
+          "changedMassEntries": 3,
+          "massClosureRelativeError": 1.5694518581987565e-14,
+          "staticSHA": "3d8c8093fd3c26f369bb6abdf0e6e68f7ce519c70bfb9caadbe149f7b43a0946",
+          "reportSHA": "e5542078616422a7a0df05b7b4f5117e1ee36b35c17102a0079370804f194f6e"
+        }
+      ]
+    },
+    {
+      "config": {
+        "bays": 2,
+        "width": 3,
+        "depth": 4,
+        "height": 3.2,
+        "pressure": 1000,
+        "nodal": 500,
+        "footings": false
+      },
+      "members": 32,
+      "reactionN": 80999.99999999987,
+      "expectedReactionN": 81000,
+      "revisions": [
+        {
+          "massKg": 0,
+          "firstModeHz": 6.199501070288836,
+          "maxSixModeRelativeError": 5.332623231879552e-12,
+          "changedMassEntries": 0,
+          "massClosureRelativeError": 5.929715440524653e-16,
+          "staticSHA": "d2f17b886007cb7fb3b39e5c4945e645d5d0e08f1851e1fdeeecfe0f87b9490f",
+          "reportSHA": "461353fc6ff6decba25af175c1f533c223d2ff6d52869e23d7d13e05317e29a8"
+        },
+        {
+          "massKg": 1000,
+          "firstModeHz": 5.936400388426094,
+          "maxSixModeRelativeError": 7.845946115025981e-12,
+          "changedMassEntries": 3,
+          "massClosureRelativeError": 2.324526688318801e-15,
+          "staticSHA": "d2f17b886007cb7fb3b39e5c4945e645d5d0e08f1851e1fdeeecfe0f87b9490f",
+          "reportSHA": "021510a49382121e7268408b102f0c32e0bf4bfdc25e6add63b247fabf82c5f5"
+        },
+        {
+          "massKg": 1200,
+          "firstModeHz": 5.882272174237179,
+          "maxSixModeRelativeError": 7.996936446375003e-12,
+          "changedMassEntries": 3,
+          "massClosureRelativeError": 2.7493958216045853e-15,
+          "staticSHA": "d2f17b886007cb7fb3b39e5c4945e645d5d0e08f1851e1fdeeecfe0f87b9490f",
+          "reportSHA": "c73b1eb806080294788ed840869f9085dc85543e4e1da770215bea792940f52a"
+        }
+      ]
+    }
+  ],
+  "priorCI": {
+    "run": 52244274740,
+    "requiredJobsPassed": 5,
+    "registeredTestsPassed": 3374,
+    "registeredTestsFailed": 0,
+    "registeredTestsSkipped": 0,
+    "artifact": 18030172383,
+    "sha256": "7fe3d4afb157623cc399268ff47da0b8a75f087f1a6121f7396c41bdbf77030c"
+  },
+  "local": {
+    "node": "22.16.0",
+    "focusedTestsPassed": 7,
+    "focusedTestsFailed": 0,
+    "focusedTestsSkipped": 0,
+    "focusedDurationMs": 24225.362451,
+    "tapSHA256": "d4136880b8fc15026c3447a636adbc2260d68be51e3b64b423ea4925c39e0617",
+    "sourceArtifact": 18030890686,
+    "sourceArtifactSHA256": "788111924d62e038c371f3da46f2ce5b231279a2e8f21bc518f8fae73cbf0678",
+    "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored exact matching vendor archive, rerun passed",
+    "planCheck": "pass",
+    "planRenderCheck": "pass",
+    "scriptRegistration": "not in root CI yet"
+  },
+  "limitations": [
+    "Two public synthetic sizes; not actual residential/office project acceptance.",
+    "Mass-only modal review, not changed gravitational load, seismic response spectrum or independent element assembly.",
+    "Explicit modeled support and node do not establish actual physical attachment.",
+    "Existing source/fixture prefix reused; script intentionally fails if fixture delimiter changes.",
+    "No new CAD/BIM receiving, formal signing, merge or deployment."
+  ]
+}
