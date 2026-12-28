@@ -1082,3 +1082,34 @@ for(const [label,d,hole,ins,allow] of [['residential',.08,.18,.02,.01],['office'
  await assert.rejects(assess(next,h,inventory),/mixed hydronic project/);await assert.rejects(assess(p,h,[...inventory,inventory[0]]),/duplicate/);assert.equal(revised.readyForConstruction,false);
  console.log(JSON.stringify({mappedHydronicPenetration:{label,beforeWidthM:prior.rows[0].crossings[0].candidateOpening.widthM,beforeMarginM:prior.rows[0].crossings[0].bestInstallationMarginM,afterWidthM:revised.rows[0].crossings[0].candidateOpening.widthM,afterMarginM:revised.rows[0].crossings[0].bestInstallationMarginM,independentUnchanged:true}}));
 });
+
+for(const [label,d,h,ins,allow,oblique] of [['residential',.08,.09,.02,.01,false],['office',.12,.12,.025,.015,true]])test('mapped hydronic corridor clearance geometry '+label,async()=>{
+ const {evaluateMappedPipeCorridor:calc}=await import('../../dist/core/energy/mapped-hydronic-clearance.js');
+ const g={kind:'segment',section:'circle',start:[0,0,0],end:[3,oblique?4:0,0],diameter:d,wallThickness:.004},origin=[10,20,3],box={minM:[9,19,3-h],maxM:[14,25,3+h]},r=d/2+ins+allow;
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' != '+b);
+ const a=calc(g,origin,box,ins,allow),b=calc({...g,diameter:d+.06},origin,box,ins,allow);
+ assert.equal(a.status,'fits-declared-corridor');assert.equal(b.status,'requires-correction');near(a.minimumMarginM,h-r);near(b.minimumMarginM,h-r-.03);
+ near(a.lengthM,oblique?5:3);near(a.requiredEnvelope.minM[0],10-(oblique?.8:0)*r);near(a.requiredEnvelope.minM[1],20-(oblique?.6:1)*r);
+ const boundary=calc(g,origin,{minM:[9,19,3-r],maxM:[14,25,3+r]},ins,allow);assert.equal(boundary.status,'boundary-review');
+ assert.throws(()=>calc({...g,end:g.start},origin,box,ins,allow));assert.throws(()=>calc(g,origin,box,null,allow));assert.throws(()=>calc({...g,wallThickness:d/2},origin,box,ins,allow));assert.equal(g.diameter,d);
+ console.log(JSON.stringify({mappedHydronicClearance:{label,beforeMarginM:a.minimumMarginM,afterMarginM:b.minimumMarginM,lengthM:a.lengthM}}));
+});
+
+test('mapped hydronic corridor clearance revision isolation',async()=>{
+ const {assessMappedHydronicClearance:assess}=await import('../../dist/core/energy/mapped-hydronic-clearance.js');
+ const {mappedHydronicContextSHA256:context}=await import('../../dist/core/energy/mapped-hydronic-penetration.js');
+ const {circularPipeHeadCoefficient:loss,summarizeMappedPipeQuantities:sum}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const src='Independent public synthetic explicit corridor',pipe=i=>({id:'pipe-'+i,category:'pipe',phase:'new',levelId:'L',systemId:'water',geometry:{kind:'segment',section:'circle',start:[0,i*6,0],end:[3,i*6,0],diameter:.08,wallThickness:.004}});
+ const p={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'synthetic-corridor',revision:1,buildings:[{id:'B',x:10,y:20}],levels:[{id:'L',buildingId:'B',elevation:3}],bim:{systems:[{id:'water',discipline:'plumbing'}],elements:[pipe(0),pipe(1)],assignments:[]}};
+ const hyd=async project=>{const segments=await Promise.all(project.bim.elements.map(async e=>({objectId:e.id,objectSHA256:await hashJSON(e),pipeSystemId:'water',...loss(e.geometry,.02,0,9.81)})));return {association:{projectSHA256:await hashJSON(project),sourceRevision:project.revision},pipeQuantity:sum([{conditionId:'design',plants:[{systemId:'plant',status:'candidate-water-duty',water:{coils:[{},{}]},geometryEvidence:segments.map((s,i)=>({coilObjectId:'coil-'+i,segments:[s]}))}]}])};};
+ const inv=async(project,i)=>({pipeId:'pipe-'+i,pipeContextSHA256:await context(project,'pipe-'+i,'pipe'),confirmed:true,corridor:{minM:[9,19+i*6,2.91],maxM:[14,25+i*6,3.09]},corridorSource:src,insulationM:.02,insulationSource:src,radialAllowanceM:.01,allowanceSource:src});
+ const h=await hyd(p),inventory=await Promise.all([0,1].map(i=>inv(p,i))),prior=await assess(p,h,inventory);
+ assert.equal(prior.coverage.calculatedPipes,2);assert.equal(prior.rows[0].status,'fits-declared-corridor');
+ const next=structuredClone(p);next.revision++;next.bim.elements[0].geometry.diameter=.14;
+ const h2=await hyd(next),stale=await assess(next,h2,inventory);assert.equal(stale.rows[0].issue,'stale-pipe-context');assert.deepEqual(stale.rows[1],prior.rows[1]);
+ const revised=await assess(next,h2,[await inv(next,0),inventory[1]]);assert.equal(revised.rows[0].status,'requires-correction');assert.deepEqual(revised.rows[1],prior.rows[1]);assert.equal(p.bim.elements[0].geometry.diameter,.08);
+ const missing=await assess(next,h2,[inventory[1]]);assert.equal(missing.rows[0].issue,'missing-confirmed-corridor');assert.deepEqual(missing.rows[1],prior.rows[1]);
+ const bad=await inv(next,0);bad.corridorSource='';assert.equal((await assess(next,h2,[bad,inventory[1]])).rows[0].status,'blocked');
+ await assert.rejects(assess(next,h,inventory),/mixed hydronic project/);await assert.rejects(assess(p,h,[...inventory,inventory[0]]),/duplicate/);
+ assert.equal(revised.readyForConstruction,false);assert.equal(revised.coverage.wholeNetworkClearanceComplete,false);
+});
