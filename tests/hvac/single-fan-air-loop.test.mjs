@@ -795,16 +795,23 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
   const K=2+3+4+5.76+Kb/l.rooms.length**2,m=2*P/(slope*vs+Math.sqrt((slope*vs)**2+4*K*P));ref.push({m,ret});
   systems.push({systemId:k,spaceIds:selected.map(s=>s.id),source:src,loopInput:l});ext.push({systemId:k,outdoor,coil:{objectId:l.internal[0].objectId,minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:src}});
  }
- // Two independently declared pipe paths per shared plant, modeled as circular segments.
+ // Keep native discipline validation: pipe systems are plumbing, explicitly linked to a mechanical plant.
+ for(const plant of plantIds)p.bim.systems.push({id:plant+'-water',name:plant+'-water',discipline:'plumbing',description:src});
  for(const [i,k] of zoneIds.entries()){
-  const plant=plantIds[i===2?1:0],pid=add(k+'-water-pipe',plant,'pipe');
+  const plant=plantIds[i===2?1:0],pid=add(k+'-water-pipe',plant+'-water','pipe',[{set:'TensorArchitectChilledWater',name:'SystemId',type:'text',value:plant,unit:''}]);
   p.bim.elements.find(e=>e.id===pid).geometry={kind:'segment',section:'circle',start:[0,i,2],end:[floors*5,i,2],diameter:.08,wallThickness:.004};
  }
- const project=normalizeBuildingProject(p),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e]));
- for(const {loopInput:l} of systems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'].flatMap(k=>l[k]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
- const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:src,supply,rooms:roomInputs}]},pressureInput={batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems}]},raw={pressureInput,pressureReceipt:await pressure(pressureInput),thermalConditions:[{conditionId:'base',systems:ext}]},receipt=await thermal(raw);
+ const unlinkedId=add('unlinked-water-pipe',plantIds[0]+'-water','pipe');
+ p.bim.elements.find(e=>e.id===unlinkedId).geometry=structuredClone(p.bim.elements.find(e=>e.id===zoneIds[0]+'-water-pipe').geometry);
+ let previous=null;
+ for(const factor of [1,2]){
+ const input=structuredClone(p);
+ if(factor===2){input.revision++;input.bim.elements.find(e=>e.id===zoneIds[0]+'-water-pipe').geometry.end[0]*=2;}
+ const project=normalizeBuildingProject(input),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e])),replaySystems=structuredClone(systems);
+ for(const {loopInput:l} of replaySystems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'].flatMap(k=>l[k]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
+ const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:src,supply,rooms:roomInputs}]},pressureInput={batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems:replaySystems}]},raw={pressureInput,pressureReceipt:await pressure(pressureInput),thermalConditions:[{conditionId:'base',systems:ext}]},receipt=await thermal(raw);
  assert.equal(receipt.conditions[0].completeRoomService,true,JSON.stringify(receipt.conditions[0].systems.map(z=>[z.status,z.reason,z.thermalDelivery?.issues])));
- const plants=[];for(const k of plantIds){const unit=k+'-unit',coils=[];for(const e of project.bim.elements.filter(e=>e.properties.some(p=>p.value===k)))coils.push({airSystemId:e.systemId,coilObjectId:e.id,coilObjectSHA256:await hashJSON(e)});
+ const plants=[];for(const k of plantIds){const unit=k+'-unit',coils=[];for(const e of project.bim.elements.filter(e=>e.category==='equipment'&&e.properties.some(p=>p.set==='TensorArchitectChilledWater'&&p.name==='SystemId'&&p.value===k)))coils.push({airSystemId:e.systemId,coilObjectId:e.id,coilObjectSHA256:await hashJSON(e)});
   plants.push({systemId:k,equipmentObjectSHA256:await hashJSON(by.get(unit)),equipment:{id:unit,source:src,powerBoundary:'unit-running-electric-input',partLoadFractions:[.05,1],temperatureRows:[{ambientC:20,availableCoolingKW:120,cop:[4,4]},{ambientC:40,availableCoolingKW:100,cop:[3,3]}]},source:src,boundary:'unit-running-electric-input-excludes-fans-pumps-reheat-plus-explicit-separate-auxiliary',coils});}
  const basis={projectSHA256:digest,sourceRevision:project.revision,thermalReceiptSHA256:await hashJSON(receipt),plants,conditions:[{conditionId:'base',plants:plantIds.map(systemId=>({systemId,ambientC:30,auxiliaryKW:.2,source:src}))}]};
  const {buildZonedSharedHydronics:water,verifyZonedSharedHydronics:check}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
@@ -866,16 +873,27 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
   plant.network.branches[i]={coilObjectId:old.coilObjectId,remainingCoefficient:1e6,source:src,pipeSegments:[{objectId:pipe.id,objectSHA256:await hashJSON(pipe),frictionFactor:.02,minorLossK:1,source:src}]};
  }
  const gh=await water(raw,receipt,basis,cool,geo);
- const D=.072,A=Math.PI*D**2/4,C=(.02*floors*5/D+1)/(2*9.81*A*A);
- for(const p of gh.conditions[0].plants){const N=p.water.coils.length,Q=Math.sqrt(15/(4e5+(1e6+C)/N**2));near(p.water.pumpResult.operatingPoint.totalFlowM3S,Q);near(p.water.massResidualM3S,0);for(const row of p.geometryEvidence){near(row.coefficient,1e6+C);near(row.segments[0].lengthM,floors*5);}}
+ const D=.072,A=Math.PI*D**2/4,coef=L=>(.02*L/D+1)/(2*9.81*A*A),C=coef(floors*5);
+ for(const plant of gh.conditions[0].plants){
+  const lens=plant.water.coils.map(c=>floors*5*(c.coilObjectId===zoneIds[0]+'-coil'?factor:1)),ks=lens.map(L=>1e6+coef(L)),conductance=ks.reduce((n,k)=>n+1/Math.sqrt(k),0),K=1/conductance**2,Q=Math.sqrt(15/(4e5+K));
+  near(plant.water.pumpResult.operatingPoint.totalFlowM3S,Q);near(plant.water.massResidualM3S,0);
+  for(const [i,row] of plant.geometryEvidence.entries()){near(row.coefficient,ks[i]);near(row.segments[0].lengthM,lens[i]);assert.equal(row.segments[0].pipeSystemId,plant.systemId+'-water');near(plant.water.coils[i].actualFlowM3S,Q/Math.sqrt(ks[i])/conductance);}
+ }
  await check(raw,receipt,basis,cool,geo,gh);
  await assert.rejects(check(raw,receipt,basis,cool,geo,h),/stale or altered/);
  const invalid=structuredClone(geo);invalid.conditions[0].plants[0].network.branches[0].pipeSegments[0].objectSHA256='0'.repeat(64);
  const ig=(await water(raw,receipt,basis,cool,invalid)).conditions[0];assert.equal(ig.plants[0].status,'blocked-water-input');assert.deepEqual(ig.plants.slice(1),gh.conditions[0].plants.slice(1));
  const dup=structuredClone(geo),bs=dup.conditions[0].plants[0].network.branches;bs[1].pipeSegments=structuredClone(bs[0].pipeSegments);
  assert.equal((await water(raw,receipt,basis,cool,dup)).conditions[0].plants[0].status,'blocked-water-input');
- console.log(JSON.stringify({geometryReplay:{floors,pipeCoefficient:C,plants:gh.conditions[0].plants.map(v=>({systemId:v.systemId,flowM3S:v.water.pumpResult.operatingPoint.totalFlowM3S}))}}));
+ const unlinked=structuredClone(geo),slot=unlinked.conditions[0].plants[0].network.branches[0].pipeSegments[0];
+ slot.objectId=unlinkedId;slot.objectSHA256=await hashJSON(by.get(unlinkedId));
+ const unlinkedResult=(await water(raw,receipt,basis,cool,unlinked)).conditions[0];assert.equal(unlinkedResult.plants[0].status,'blocked-water-input');assert.match(unlinkedResult.plants[0].reason,/unlinked/);assert.deepEqual(unlinkedResult.plants.slice(1),gh.conditions[0].plants.slice(1));
+ if(plantIds.length>1){const wrong=structuredClone(geo);wrong.conditions[0].plants[0].network.branches[0].pipeSegments=structuredClone(wrong.conditions[0].plants[1].network.branches[0].pipeSegments);const result=(await water(raw,receipt,basis,cool,wrong)).conditions[0];assert.equal(result.plants[0].status,'blocked-water-input');assert.deepEqual(result.plants[1],gh.conditions[0].plants[1]);}
+ if(previous){assert.notEqual(gh.association.projectSHA256,previous.h.association.projectSHA256);assert.deepEqual(gh.conditions[0].plants.slice(1),previous.h.conditions[0].plants.slice(1));await assert.rejects(check(raw,receipt,basis,cool,geo,previous.h),/stale or altered/);await assert.rejects(water(raw,receipt,basis,cool,previous.basis),/stale hydronic binding/);assert.equal(p.bim.elements.find(e=>e.id===zoneIds[0]+'-water-pipe').geometry.end[0],floors*5);}
+ previous={h:gh,basis:geo};
+ console.log(JSON.stringify({geometryReplay:{floors,factor,pipeCoefficient:C,plants:gh.conditions[0].plants.map(v=>({systemId:v.systemId,flowM3S:v.water.pumpResult.operatingPoint.totalFlowM3S,branchFlowM3S:v.water.coils.map(c=>c.actualFlowM3S),massResidualM3S:v.water.massResidualM3S}))}}));
  console.log(JSON.stringify({zonedHydronicReplay:{floors,rooms:p.spaces.length,plants:c.plants.map(v=>({systemId:v.systemId,demandLPS:v.water.completeRequiredFlowM3S*1000,actualLPS:v.water.pumpResult.operatingPoint.totalFlowM3S*1000,powerW:v.water.hydraulicPowerW,coils:v.water.coils.length})),gapStatus:g.plants[0].status,blockedStatus:blocked.plants[0].status}}));
+ }
 });
 // END shared hydronics BIM replay
 
