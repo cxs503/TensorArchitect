@@ -471,3 +471,51 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
  assert.deepEqual(request,p.staticRequest);assert.deepEqual(f,before);
  console.log('UNILATERAL_BIM_EVIDENCE',JSON.stringify({bays:cfg.bays,extraN:cfg.extra,members:r.frameMembers.length,surfaces:r.surfaces.length,feet:r.footings.map(v=>({id:v.id,status:v.contactStatus,area:v.contactAreaM2,reaction:v.centerReaction})),reactionN:r.frameNodes.reduce((s,v)=>s+v.reaction[2],0),iterations:r.execution.contactIterations,maxIndependent:max,execution:r.execution}));
 });
+
+import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,depth:4,height:3,extra:50000}])test('BIM unilateral signed load combinations '+cfg.bays+' bay',async()=>{
+ const f=fixture({...cfg,pressure:1000,nodal:500,footings:true}),before=structuredClone(f);
+ const p=await prepareContact(f,0),q=await prepareContact(f,cfg.extra,src);
+ assert.equal(p.status,'candidate-solved');assert.equal(q.status,'candidate-unilateral-solved');
+ const r=structuredClone(q.staticRequest);r.model.frame.loadCases[0].id='Q';r.expectedModelSHA256=await hashJSON(r.model);
+ const raw={format:'tensorarchitect-multi-surface-unilateral-load-combinations',schemaVersion:1,unilateralContactSource:src,cases:[{id:'G',source:src,request:p.staticRequest},{id:'Q',source:src,request:r}],combinations:[[1,0],[0,1],[-.1,1.1]].map(([a,b],i)=>({id:'C'+i,source:src,factors:[{caseId:'G',factor:a},{caseId:'Q',factor:b}]}))};
+ const snapshot=structuredClone(raw),out=await solveMultiSurfaceUnilateralLoadCombinations(raw),data=[];
+ assert.equal(out.status,'candidate-static-unilateral-combinations');assert.equal(out.format,raw.format+'-result');assert.equal(out.inputSHA256,await hashJSON(raw));assert.equal(out.unilateralContactSource,src);assert.equal(out.engineeringApproved,false);
+ for(const [i,c] of out.results.entries()){
+  const b=raw.combinations[i].factors[1].factor,direct=await prepareContact(f,b*cfg.extra,src);assert.equal(direct.status,'candidate-unilateral-solved');
+  const ref=direct.result.result,actual=c.result,audit=c.independentWrenchAudit;
+  assert.equal(actual.status,'candidate-static-unilateral-equilibrium');assert.equal(actual.frameMembers.length,f.members.length);assert.equal(actual.surfaces.length,f.plates.length+f.walls.length);assert.equal(actual.footings.length,f.feet.length);
+  assert.ok(Math.abs(audit.reactionForceN[2]-f.vertical-b*cfg.extra)<1e-4);assert.ok(Math.max(audit.relativeForceError,audit.relativeMomentError)<1e-8);
+  let max=0;for(const [j,m] of actual.frameMembers.entries())for(const [k,v] of m.localEndForces.entries()){const expected=ref.frameMembers[j].localEndForces[k];max=Math.max(max,Math.abs(v-expected)/Math.max(1,Math.abs(expected)));}assert.ok(max<1e-7);
+  assert.ok(actual.footings.every((v,j)=>Math.abs(v.contactAreaM2-ref.footings[j].contactAreaM2)<1e-8));
+  data.push({id:c.id,reaction:audit.reactionForceN[2],iterations:actual.execution.contactIterations,minimumContact:Math.min(...actual.footings.map(v=>v.contactAreaM2)),maxMemberDifference:max,balance:Math.max(audit.relativeForceError,audit.relativeMomentError)});
+ }
+ assert.equal(data[0].iterations,0);assert.ok(data[1].minimumContact<1&&data[2].minimumContact<1);
+ const superpositionDifference=Math.max(...out.results[2].result.frameMembers.flatMap((m,j)=>m.localEndForces.map((v,k)=>Math.abs(v+.1*out.results[0].result.frameMembers[j].localEndForces[k]-1.1*out.results[1].result.frameMembers[j].localEndForces[k]))));assert.ok(superpositionDifference>1e-3);
+ const mixed=structuredClone(raw),other=structuredClone(f);other.project.revision++;const newer=await prepareContact(other,cfg.extra,src);mixed.cases[1].request=structuredClone(newer.staticRequest);mixed.cases[1].request.model.frame.loadCases[0].id='Q';mixed.cases[1].request.expectedModelSHA256=await hashJSON(mixed.cases[1].request.model);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(mixed),/one structural\/source revision/);
+ const linear=structuredClone(raw);delete linear.unilateralContactSource;linear.format='tensorarchitect-multi-surface-load-combinations';await assert.rejects(()=>solveMultiSurfaceLoadCombinations(linear),/Full footing contact not demonstrated/);
+ await assert.rejects(()=>solveMultiSurfaceLoadCombinations(raw),/Unknown|Unexpected|Unsupported|unilateralContactSource/i);
+ const missing=structuredClone(raw);delete missing.unilateralContactSource;await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(missing),/source/i);
+ const stale=structuredClone(raw);stale.cases[1].request.expectedModelSHA256='0'.repeat(64);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(stale),/Stale/);
+ const zero=structuredClone(raw);zero.combinations[0].factors.forEach(v=>v.factor=0);await assert.rejects(()=>solveMultiSurfaceUnilateralLoadCombinations(zero),/All-zero/);
+ assert.deepEqual(raw,snapshot);assert.deepEqual(f,before);
+ console.log('UNILATERAL_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,superpositionDifference,data}));
+});
+
+import {runPreparedBimBuildingUnilateralCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,depth:4,height:3,extra:50000}])test('BIM prepared unilateral combinations receipt '+cfg.bays+' bay',async()=>{
+ const f=fixture({...cfg,pressure:1000,nodal:500,footings:true}),project=normalizeBuildingProject(f.project),sha=await hashJSON(project);
+ const g={project,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-RAY',basis:{source:src},memberAssignments:f.members,nodeConditions:f.nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:f.nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-f.nodal],moments:[0,0,0]}))}]},plates:f.plates,walls:f.walls,footings:f.feet};
+ const q=structuredClone(g);q.frame.loadCases[0].id='Q';q.frame.loadCases[0].nodalLoads.find(n=>n.nodeId==='N0-0-2').forces[2]-=cfg.extra;
+ const raw={expectedProjectSHA256:sha,unilateralContactSource:src,cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}],combinations:[[1,0],[0,1],[-.1,1.1]].map(([a,b],i)=>({id:'C'+i,source:src,factors:[{caseId:'G',factor:a},{caseId:'Q',factor:b}]}))};
+ const snapshot=structuredClone(raw),out=await runPreparedBimBuildingUnilateralCombinations(raw),r=out.report;
+ assert.equal(r.status,'candidate-unilateral-combinations-solved',JSON.stringify(r.gaps));assert.equal(r.format,'tensorarchitect-prepared-bim-unilateral-combinations-report');assert.equal(r.unilateralContactSource,src);assert.equal(r.projectSHA256,sha);assert.equal(r.inputSHA256,await hashJSON(raw));assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.equal(out.reportSHA256,await hashJSON(JSON.parse(out.files['combination-report.json'])));assert.equal(r.combinationResultSHA256,await hashJSON(r.combinations));assert.ok(r.primitiveCases.every(c=>c.status==='candidate-unilateral-solved'));assert.equal(r.combinations.frameMemberControls.length,f.members.length);
+ const data=r.combinations.results.map((c,i)=>{const a=r.independentWrenchAudits[i],b=raw.combinations[i].factors[1].factor;assert.ok(Math.abs(a.reactionForceN[2]-f.vertical-b*cfg.extra)<1e-4);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<1e-8);assert.equal(c.result.frameMembers.length,f.members.length);return {reaction:a.reactionForceN[2],contact:Math.min(...c.result.footings.map(v=>v.contactAreaM2)),balance:Math.max(a.relativeForceError,a.relativeMomentError)};});
+ assert.ok(data[2].contact<data[1].contact&&data[1].contact<1);assert.ok(out.files['frame-control-actions.csv'].includes('N m'));assert.ok(out.files['combination-balance.csv'].includes('reactionFzN'));
+ const linear=structuredClone(raw);delete linear.unilateralContactSource;const old=await runPreparedBimBuildingCombinations(linear);assert.equal(old.report.status,'blocked');assert.equal(old.report.combinations,null);assert.equal(old.files['frame-control-actions.csv'],undefined);
+ await assert.rejects(()=>runPreparedBimBuildingCombinations(raw),/unilateralContactSource|unexpected|unknown/i);await assert.rejects(()=>runPreparedBimBuildingUnilateralCombinations(linear),/source/i);
+ const mixed=structuredClone(raw);mixed.cases[1].input.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>runPreparedBimBuildingUnilateralCombinations(mixed),/Mixed BIM/);
+ const missing=structuredClone(raw);delete missing.cases[1].input.footings[0].source;const blocked=await runPreparedBimBuildingUnilateralCombinations(missing);assert.equal(blocked.report.status,'blocked');assert.equal(blocked.report.combinations,null);assert.ok(blocked.report.gaps.some(v=>v.caseId==='Q'&&v.category==='foundation'));assert.equal(blocked.files['frame-control-actions.csv'],undefined);
+ assert.deepEqual(raw,snapshot);console.log('PREPARED_UNILATERAL_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,data}));
+});

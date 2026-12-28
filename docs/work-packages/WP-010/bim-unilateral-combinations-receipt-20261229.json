@@ -1,0 +1,89 @@
+{
+  "format": "tensorarchitect-bim-unilateral-combinations-receipt-local-evidence",
+  "date": "2026-12-29",
+  "claim": 8156276261,
+  "observedMain": "11c2d5fda252d40ed7f5728d4408d1ca76c1310d",
+  "baseHead": "d31ac888921b8fef468477569eae6ada9fd273c3",
+  "testedSourceAndTestHead": "faebc987f24400e759fa909b4e0caa8bcdbcff9b",
+  "syntheticOnly": true,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "runtime": {
+    "node": "22.16.0",
+    "artifact": 18060944281,
+    "archiveSHA256": "bf60fc02c49408ec753da114b08897699226fd256eca689959e7f0d3e77fcfe9",
+    "outerInnerCRCVerified": true,
+    "allTenPublishChecksumsVerified": true,
+    "originalWrapperBlob": "2d97439c467e79d9c101e4e3862b315c2ef910a3",
+    "combinationSolverBlob": "7de8492dfaa69aafdc53dd678341a18087ca1ad0",
+    "preparationBlob": "a5cb1bf35b9655bf1734b944dd19775eb2ec048d",
+    "newWrapperBlob": "20b3912df799eeb5131425a0a97c0aff7a83757d",
+    "testBlob": "e5b79061f75a2192e5453895387837bb9fd050f9"
+  },
+  "execution": {
+    "command": "node --test tests/structural/local.test.mjs",
+    "registeredReproduction": "node --test --test-name-pattern='BIM prepared unilateral combinations receipt' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "fixtureFNV1a64": "b0a81a7e3e795be8",
+    "suffixFNV1a64": "18e6345b6f002912",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 1356.711413,
+    "logSHA256": "22f1af800f8b07bd74a6ad6ae01730a6ba818b3c84209d1913572136f7ce7804",
+    "localScope": "Exact existing fixture and new appended test bodies executed in isolation on verified CI release artifact, not the full registered file or plan gates."
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "verticalReactionsN": [
+        15999.999999999407,
+        27772.00000138488,
+        28949.20000000515
+      ],
+      "minimumContactAreaM2": [
+        1,
+        0.997138646502681,
+        0.9656477281996798
+      ],
+      "relativeWrenchResidual": [
+        2.2232092710005283e-14,
+        2.9919405048751974e-11,
+        1.3964111540600612e-13
+      ]
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "verticalReactionsN": [
+        53999.99999999692,
+        103999.99999999753,
+        109000.00000001145
+      ],
+      "minimumContactAreaM2": [
+        1,
+        0.8102297087370612,
+        0.6754616561891192
+      ],
+      "relativeWrenchResidual": [
+        3.0827769128126565e-14,
+        2.3191568323874745e-14,
+        1.0204351742436466e-13
+      ]
+    }
+  ],
+  "checks": [
+    "Exact BIM digest and input/combination/report hashes",
+    "Frame member control coverage and SI units",
+    "Linear route remains blocked on partial contact",
+    "Missing explicit contact source and mixed BIM digest refuse",
+    "Missing soil source gives case/object gap without controls output",
+    "Input unchanged"
+  ],
+  "limitations": [
+    "Only independently equilibrated primitive BIM cases admitted; unbalanced uplift-only patterns still blocked by this wrapper.",
+    "Independent wrench audit is not independent FE assembly. Same synthetic cases rerun to verify production entry, not new numerical formulation or benchmark scope.",
+    "No shared workbench registration, geotechnical/stability/seismic approval, real CAD/BIM receiving or signoff."
+  ]
+}
