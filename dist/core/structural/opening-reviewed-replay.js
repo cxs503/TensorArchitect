@@ -5,6 +5,46 @@ import {prepareBimWallModel} from './bim-wall-model-input.js';
 import {runWholeBuildingStatic} from './whole-building-static.js';
 import {checkJSON,plain,rows,unique,hashJSON,canonicalJSON} from '../production-data.js';
 
+// Compare only identical physical member ends, axes and combination definitions.
+// A matching ID alone does not justify comparing local signed components.
+function memberActionDelta(prior,current){
+  const oldReview=JSON.parse(prior.files['review.json']).coupled,nextReview=JSON.parse(current.files['review.json']).coupled;
+  const old=oldReview.combinations.results,next=nextReview.combinations.results;
+  const index=(list,key)=>new Map(list.map(v=>[v[key],v]));
+  const union=(a,b)=>[...new Set([...a.keys(),...b.keys()])].sort();
+  const same=(a,b)=>canonicalJSON(a)===canonicalJSON(b);
+  const position=(c,id)=>c.request.model.frame.nodes.find(n=>n.id===id)?.position??null;
+  const a=index(old,'id'),b=index(next,'id'),oldMembers=index(oldReview.audit.members,'objectId'),nextMembers=index(nextReview.audit.members,'objectId'),cases=[];
+  for(const id of union(a,b)){
+    const x=a.get(id),y=b.get(id),u=index(x?.result.frameMembers??[],'objectId'),v=index(y?.result.frameMembers??[],'objectId');
+    const comparableCase=!!x&&!!y&&same(x.factors,y.factors)&&x.source===y.source;
+    const members=[];
+    for(const objectId of union(u,v)){
+      const p=u.get(objectId),q=v.get(objectId),beforeLevelId=oldMembers.get(objectId)?.levelId??null,afterLevelId=nextMembers.get(objectId)?.levelId??null;
+      let reason=null;
+      if(!comparableCase)reason='combination-not-comparable';
+      else if(!p||!q)reason='member-not-covered-on-both-revisions';
+      else if(!beforeLevelId||beforeLevelId!==afterLevelId||p.id!==q.id||p.from!==q.from||p.to!==q.to||!same(p.localAxes,q.localAxes)||
+        !same(position(x,p.from),position(y,q.from))||!same(position(x,p.to),position(y,q.to)))reason='member-end-or-axes-changed';
+      const before=p?.localEndForces??null,after=q?.localEndForces??null;
+      members.push({objectId,beforeLevelId,afterLevelId,beforeMemberId:p?.id??null,afterMemberId:q?.id??null,
+        beforeEnds:p?[p.from,p.to]:null,afterEnds:q?[q.from,q.to]:null,beforeAxes:p?.localAxes??null,afterAxes:q?.localAxes??null,
+        before,after,delta:reason?null:after.map((f,i)=>f-before[i]),reason});
+    }
+    cases.push({id,beforeModelSHA256:x?.result.modelSHA256??null,afterModelSHA256:y?.result.modelSHA256??null,
+      beforeFactors:x?.factors??null,afterFactors:y?.factors??null,comparableCase,members});
+  }
+  return {format:'tensorarchitect-opening-member-action-delta',schemaVersion:1,projectId:current.report.projectId,
+    beforeRevision:prior.report.sourceRevision,afterRevision:current.report.sourceRevision,
+    beforeReportSHA256:prior.reportSHA256,afterReportSHA256:current.reportSHA256,
+    beforeProjectSHA256:prior.report.projectSHA256,afterProjectSHA256:current.report.projectSHA256,
+    components:['Fx','Fy','Fz','Mx','My','Mz'],units:['N','N','N','N m','N m','N m'],endOrder:['from','to'],cases,
+    engineeringApproved:false,quantityRelease:false,priorCoupledResultsReusable:false,
+    limitations:['Signed simultaneous local end actions only; no mixed envelopes or RC design.',
+      'Differences compare complete reviewed revisions; other changed loads or properties may contribute.',
+      'Null delta means not comparable, never zero. Unchanged demand is not permission to reuse old design.']};
+}
+
 export async function replayReviewedOpeningRevision(input){
   input=structuredClone(checkJSON(input));
   plain(input,['before','after','wallOpeningSources'],'reviewed opening replay');
@@ -41,9 +81,10 @@ export async function replayReviewedOpeningRevision(input){
     const r=JSON.parse(out.files['review.json']);
     for(const c of changes)if(!r.openings.some(o=>o.objectId===c.objectId&&o.meshMatched))throw new RangeError('Changed opening not matched to solved mesh');
   }
+  const actionDelta=memberActionDelta(prior,current);
   const result={format:'tensorarchitect-reviewed-opening-replay',schemaVersion:1,impactSHA256:impact.resultSHA256,
-    beforeReportSHA256:prior.reportSHA256,afterReportSHA256:current.reportSHA256,prepared,
+    beforeReportSHA256:prior.reportSHA256,afterReportSHA256:current.reportSHA256,prepared,memberActionDeltaSHA256:await hashJSON(actionDelta),
     beforeStatus:prior.report.status,afterStatus:current.report.status,priorCoupledResultsReusable:false,
     engineeringApproved:false,quantityRelease:false,wholeBuildingVerified:false};
-  return {result,resultSHA256:await hashJSON(result),files:{...impact.files,'opening-reviewed-replay.json':canonicalJSON(result)+'\n'},before:prior,after:current};
+  return {result,resultSHA256:await hashJSON(result),files:{...impact.files,'opening-reviewed-replay.json':canonicalJSON(result)+'\n','opening-member-action-delta.json':canonicalJSON(actionDelta)+'\n'},before:prior,after:current};
 }
