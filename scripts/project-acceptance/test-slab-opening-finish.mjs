@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
+import {createDesignProduction,createProductionTask,createProductionDelivery} from '../../dist/core/design-production.js';
+import {createProductionController,rebindCurrentProductionModel} from '../../dist/design-production-ui.js';
+import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
+import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 import {runHorizontalFinishProduction} from '../../dist/core/interiors/horizontal-finish-production.js';
 import {reviseSlabOpeningFinish} from '../../dist/core/interiors/slab-opening-finish.js';
 const rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
@@ -11,7 +15,7 @@ const rate=value=>({value,source:'synthetic rate',region:'synthetic',date:'2026-
 for(const {name,floors,w,d,hole,extra,side,z,thickness,diameter,shift,faceRate} of [
  {name:'residence',floors:2,w:4,d:4,hole:.20,extra:.15,side:'floor',z:.8,thickness:.2,diameter:.08,shift:.2,faceRate:80},
  {name:'office',floors:3,w:6,d:5,hole:.26,extra:.20,side:'ceiling',z:2.5,thickness:.25,diameter:.12,shift:.15,faceRate:null}
-])test(name,async()=>{
+])test('mapped slab opening finish '+name,async()=>{
  const p=createBuildingProject({floorCount:floors});p.id=name;p.name='Synthetic '+name;p.schemaVersion=2;p.bim=emptyBimData();
  const levelId=p.levels[0].id;const base={levelId,typeId:null,materialId:null,phase:'new',locked:false,description:'synthetic',classification:null,properties:[]};
  p.spaces=[{...p.spaces[0],id:'target-room',name:'Target',kind:'other',programId:null,x:.5,y:.5,width:w,depth:d},{...p.spaces[0],id:'independent-room',name:'Independent',kind:'other',programId:null,x:9,y:.5,width:3,depth:3}];
@@ -44,5 +48,36 @@ for(const {name,floors,w,d,hole,extra,side,z,thickness,diameter,shift,faceRate} 
  await assert.rejects(reviseSlabOpeningFinish({...request,mapping:{...mapping,taskId:'invalid:sheet'}}),/路径/);
  const stale=structuredClone(finish);stale.horizontalFinish.expectedRevision++;
  await assert.rejects(reviseSlabOpeningFinish({...request,finish:stale,expectedFinishSHA256:await hashJSON(stale)}),/revision/);
+ // The same existing production task must survive the reviewed model rebind.
+ const time='2026-12-28T00:00:00Z',taskId=mapping.taskId,workspace=createDesignProduction({project});
+ const task=createProductionTask('interiors.finishes',{taskId,project});
+ task.spaceIds=[mapping.spaceId];task.objectIds=['slab'];task.input={project:null,...finish};
+ workspace.tasks=[task,createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
+ const ctl=createProductionController();ctl.load(workspace);
+ const run=async()=> (await ctl.run({createdAt:time})).report;
+ const at=(r,id)=>r.tasks.find(t=>t.id===id),old=await run();
+ assert.equal(at(old,taskId).status,'calculated',JSON.stringify(at(old,taskId).error));
+ const review=(r,id,tag,decision)=>({id:tag+'-'+id,taskId:id,role:'checker',reviewer:'synthetic test only',date:time,decision,resultSHA256:at(r,id).resultSHA256,note:'synthetic source'});
+ ctl.edit(w=>w.reviews.push(review(old,taskId,'old','accepted'),review(old,'independent-pump','old','accepted')));
+ const candidate=result.candidate,raw=JSON.stringify(candidate),record={id:'building-doc',project:candidate,revision:2,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+ const args={readSelection:()=>({projectId:'workbench-'+name,buildingDocumentId:record.id}),loadProjectModel:async()=>structuredClone(record)};
+ const preview=await rebindCurrentProductionModel(ctl,{...args,previewOnly:true});
+ await rebindCurrentProductionModel(ctl,{...args,taskIds:[taskId],reviewedPreview:preview});
+ const staleRun=await run();assert.equal(at(staleRun,taskId).status,'blocked');
+ assert.equal(staleRun.reviews.find(r=>r.taskId===taskId).status,'stale-record');
+ ctl.edit(w=>{w.tasks.find(t=>t.id===taskId).input={project:null,...result.afterBasis};});
+ const revised=await run();assert.equal(at(revised,taskId).status,'calculated',JSON.stringify(at(revised,taskId).error));
+ near(at(revised,taskId).result.results.rooms[0][side].netAreaM2,result.delta.afterNetArea);
+ assert.equal(at(revised,'independent-pump').resultSHA256,at(old,'independent-pump').resultSHA256);
+ ctl.edit(w=>w.reviews.push(review(revised,taskId,'new','changes-requested')));
+ const submitted=await run();assert.equal(submitted.reviews.filter(r=>r.status==='stale-record').length,1);assert.ok(submitted.reviews.every(r=>!r.professionalSignoff));
+ const current=ctl.state().workspace,platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'workbench-'+name,name,stage:'design',revision:2,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:record.id,scope:'local'}]},saved={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:platformProject.id,kind:'production',revision:2,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:ctl.session()},serialized=JSON.stringify(saved),productionRecord={...saved,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
+ const baseline=await captureProductionBaseline({workspace:current,platformProject,buildingRecord:record,productionRecord});
+ const stage={expectedWorkspaceSHA256:await hashJSON(current),expectedProjectSHA256:result.candidateSHA256,crossings:opening.crossings,currency:'CNY',rates:[]};
+ const packet=await createProductionDelivery(current,{createdAt:time,projectBaseline:baseline,slabCrossingStage:stage});
+ const receipt=await receiveStageDelivery(packet.bytes,{expectedSHA256:packet.zipSHA256});
+ assert.deepEqual(receipt.reviews,submitted.reviews);assert.equal(receipt.slabCrossingStage.reconstructed,true);assert.equal(receipt.engineeringApproved,false);
+ assert.ok(receipt.tasks.find(t=>t.id===taskId).drawings.length>0);
+ console.log(JSON.stringify({name,combinedMembers:receipt.memberCount,staleReview:1,finishDrawings:receipt.tasks.find(t=>t.id===taskId).drawings.length}));
  console.log(JSON.stringify({name,side,delta:result.delta,files:result.files.length}));
 });

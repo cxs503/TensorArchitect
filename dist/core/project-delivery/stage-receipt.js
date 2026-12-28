@@ -225,6 +225,14 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     requireMatch(same(mappedPipeStage,index.mappedPipeStage)&&same(mappedPipeStage,manifest.mappedPipeStage)&&mappedFiles.length===expected.size,'Mapped pipe stage index or coverage mismatch');
     for(const [name,{content,mime}] of expected){const row=files.get(name);requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Mapped pipe stage replay mismatch '+name);}
   }
+  let slabCrossingStage;
+  const slabFiles=[...files.keys()].filter(n=>n.startsWith('slab-crossing-stage/'));
+  if(slabFiles.length||index.slabCrossingStage||manifest.slabCrossingStage){
+    const {addSlabCrossingStage}=await import('./slab-crossing-stage.js'),expected=new Map();
+    slabCrossingStage=await addSlabCrossingStage(workspace,report,read('slab-crossing-stage/request.json'),(name,content,mime='application/json')=>expected.set(name,{content:typeof content==='string'?utf8.encode(content):content,mime}));
+    requireMatch(same(slabCrossingStage,index.slabCrossingStage)&&same(slabCrossingStage,manifest.slabCrossingStage)&&slabFiles.length===expected.size,'Slab crossing stage index or coverage mismatch');
+    for(const [name,{content,mime}] of expected){const row=files.get(name);requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Slab crossing stage replay mismatch '+name);}
+  }
   const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
   const expectedReviews = workspace.reviews.map(review => ({...review,
     status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
@@ -235,6 +243,6 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
     project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
-    ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),...(slabCrossingStage?{slabCrossingStage:{...slabCrossingStage,reconstructed:true,fileCount:slabFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
