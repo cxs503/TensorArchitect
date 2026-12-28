@@ -8,7 +8,7 @@ import {join} from 'node:path';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 for(const c of [{name:'residential',L:6,H:3,T:.2,offset:2,width:1,newWidth:1.5,sill:1,height:1.2,x:12.3,y:4.2,z:3.6,vertical:false},{name:'office',L:9,H:4,T:.32,offset:3,width:1.8,newWidth:2.4,sill:.8,height:2,x:27.1,y:18.2,z:8.4,vertical:true}])test(c.name+' rough host sections follow actual window revision',async()=>{
  const p={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:c.name,revision:1,buildings:[{id:'B',x:c.x,y:c.y}],levels:[{id:'L',buildingId:'B',elevation:c.z}],walls:[{id:'W',levelId:'L',x1:0,y1:0,x2:c.vertical?0:c.L,y2:c.vertical?c.L:0,height:c.H,thickness:c.T}],openings:[{id:'F',wallId:'W',kind:'window',offset:c.offset,width:c.width,sill:c.sill,height:c.height},{id:'D',wallId:'W',kind:'door',offset:.2,width:.8,sill:0,height:2.9}],bim:{assignments:[],authoring:{nodes:[{id:'N0',buildingId:'B',x:0,y:0},{id:'N1',buildingId:'B',x:c.vertical?0:c.L,y:c.vertical?c.L:0}],walls:[{id:'W',levelId:'L',startNodeId:'N0',endNodeId:'N1',height:c.H,thickness:c.T}],openings:[]}}};
- p.bim.authoring.openings=structuredClone(p.openings);const before=JSON.stringify(p),revision={projectId:p.id,roomId:'R',wallId:'W',levelId:'L',openingId:'F',frameId:'candidate',candidateOnly:true,engineeringApproved:false,readyForConstruction:false};
+ p.openings.forEach(o=>o.anchor='start');p.bim.authoring.openings=structuredClone(p.openings);const before=JSON.stringify(p),revision={projectId:p.id,roomId:'R',wallId:'W',levelId:'L',openingId:'F',frameId:'candidate',candidateOnly:true,engineeringApproved:false,readyForConstruction:false};
  const out=[];
  for(const side of ['before','after']){
   const q=structuredClone(p);if(side==='after'){q.revision++;q.openings[0].width=c.newWidth;q.bim.authoring.openings[0].width=c.newWidth;}
@@ -27,3 +27,5 @@ for(const c of [{name:'residential',L:6,H:3,T:.2,offset:2,width:1,newWidth:1.5,s
  }
  near(out[1].net-out[0].net,-(c.newWidth-c.width)*c.height);assert.deepEqual(out[0].section.diagram.lines,out[1].section.diagram.lines);assert.equal(JSON.stringify(p),before);
 });
+
+import './window-anchor-replay.test.mjs';
