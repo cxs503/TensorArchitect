@@ -1,6 +1,8 @@
 /** WP-010/011: explicitly reviewed current RC sections after a wall-opening
  * replay. Never transfer old section approvals or component envelopes. */
 import {runWholeBuildingStatic} from './whole-building-static.js';
+import {runReviewedFloorCoupledHoopsFromConditions} from './reviewed-floor-coupled.js';
+import {createDesignProduction} from '../design-production.js';
 import {checkJSON,plain,hashJSON,canonicalJSON} from '../production-data.js';
 
 export async function runOpeningRevisionRcReview(project,replay,rcReview){
@@ -69,4 +71,37 @@ export async function runOpeningRevisionHoopReview(project,replay,rcReview,hoopR
   return {receipt,receiptSHA256:await hashJSON(receipt),current,
     files:{...current.files,'opening-rc-review.json':rc.files['opening-rc-review.json'],
       'opening-hoop-review.json':canonicalJSON(receipt)+'\n'}};
+}
+
+/** Explicit current opening cage references, never automatic BIM adoption. */
+export async function runOpeningRevisionCageReview(project,replay,rcReview,hoopReview,cageReview){
+  [project,replay,rcReview,hoopReview,cageReview]=[project,replay,rcReview,hoopReview,cageReview].map(v=>structuredClone(checkJSON(v)));
+  plain(cageReview,['expectedHoopReceiptSHA256','assignments'],'current opening cage review');
+  if(Object.hasOwn(hoopReview,'coverageMode'))throw new RangeError('Cage references require complete reviewed hoop mappings');
+  const hoop=await runOpeningRevisionHoopReview(project,replay,rcReview,hoopReview);
+  if(cageReview.expectedHoopReceiptSHA256!==hoop.receiptSHA256)throw new RangeError('Stale opening hoop receipt');
+  const packet=JSON.parse(hoop.files['packet.json']);
+  const {review,conditions,geometrySources,rcReview:{members,hoopReview:mapping}}=packet;
+  const h=await runReviewedFloorCoupledHoopsFromConditions(createDesignProduction({project}),review,conditions,geometrySources,members,mapping);
+  if(h.receipt.projectSHA256!==hoop.receipt.projectSHA256||h.receipt.sourceRevision!==hoop.receipt.sourceRevision||
+     h.receipt.combinationResultSHA256!==hoop.receipt.combinationResultSHA256||h.receipt.replaySHA256!==hoop.receipt.replaySHA256||
+     h.receipt.hoopResultSHA256!==hoop.receipt.hoopResultSHA256)
+    throw new RangeError('Opening cage hoop source mismatch');
+  const current=await runWholeBuildingStatic(project,{...packet,cageReview:{expectedReceiptSHA256:h.receiptSHA256,assignments:cageReview.assignments}});
+  const book=JSON.parse(current.files['review.json']).calculationBook?.rcBook;
+  const cages=current.report.memberReview?.cages;
+  if(!cages||current.report.projectSHA256!==hoop.receipt.projectSHA256||current.report.sourceRevision!==hoop.receipt.sourceRevision||
+     current.report.combinationResultSHA256!==hoop.receipt.combinationResultSHA256||book?.rcBookSHA256!==hoop.receipt.rcBookSHA256||
+     await hashJSON(JSON.parse(current.files['cages/manifest.json']))!==cages.manifestSHA256)
+    throw new RangeError('Opening cage result does not match current hoop replay');
+  const receipt={format:'tensorarchitect-opening-cage-review',schemaVersion:1,
+    projectSHA256:hoop.receipt.projectSHA256,sourceRevision:hoop.receipt.sourceRevision,
+    openingHoopReceiptSHA256:hoop.receiptSHA256,reviewedHoopReceiptSHA256:h.receiptSHA256,
+    combinationResultSHA256:hoop.receipt.combinationResultSHA256,rcBookSHA256:book.rcBookSHA256,
+    cageReviewSHA256:await hashJSON(cageReview),cageManifestSHA256:cages.manifestSHA256,currentReportSHA256:current.reportSHA256,
+    engineeringApproved:false,quantityRelease:false,readyForConstruction:false,priorCoupledResultsReusable:false};
+  return {receipt,receiptSHA256:await hashJSON(receipt),current,
+    files:{...current.files,'opening-rc-review.json':hoop.files['opening-rc-review.json'],
+      'opening-hoop-review.json':hoop.files['opening-hoop-review.json'],
+      'opening-cage-review.json':canonicalJSON(receipt)+'\n'}};
 }
