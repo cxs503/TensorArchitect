@@ -61,6 +61,16 @@ export async function prepareCurrentCrossServiceTask(controller,{readCurrent,rea
  const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
  return {taskId,objectCount:objectIds.length,retainedAllowanceCount:t.input.allowances.length,removedObjectIds,removedAllowanceCount};
 }
+/** Candidate selection only; actual geometry, overlap and source checks remain in the production solver. */
+export function currentHorizontalFinishRoomChoices(project){
+ const legacy=listHorizontalFinishRooms(project),byId=new Map(legacy.map(room=>[room.id,{...room,geometryMode:null}]));
+ const phase=o=>project.bim.assignments.find(a=>a.objectId===o.id)?.phase??o.phase??'new';
+ for(const room of project.bim?.authoring?.rooms??[]){
+  if(byId.has(room.id)||phase(room)==='demolished'||['stair','lift'].includes(room.kind))continue;
+  byId.set(room.id,{...room,geometryMode:'authored-polygon'});
+ }
+ return [...byId.values()];
+}
 /** Prepare one room's horizontal finish task from the current saved model.
  * Old measurement, elevation and pricing conditions are not approved for a new
  * revision by changing their hash. The caller must save the old workspace and
@@ -80,12 +90,14 @@ export async function prepareCurrentHorizontalFinishTask(controller,{spaceId,rea
  }
  const same=(a,b)=>a.r.id===b.r.id&&a.r.revision===b.r.revision&&a.r.sha256===b.r.sha256&&a.digest===b.digest;
  const first=await read(),fresh=await read();if(!same(first,fresh))throw new Error('保存模型已变化。');
- const room=listHorizontalFinishRooms(fresh.model).find(r=>r.id===spaceId);if(!room)throw new Error('当前房间已删除、拆除或不支持完成面计量，请核对模型。');
+ const room=currentHorizontalFinishRoomChoices(fresh.model).find(r=>r.id===spaceId);if(!room)throw new Error('当前房间已删除、拆除或不支持完成面计量，请核对模型。');
  const matches=start.workspace.tasks.filter(t=>t.toolId==='interiors.finishes'&&t.input.horizontalFinish&&t.spaceIds.includes(spaceId));
  if(matches.length>1)throw new Error('此房间有多个完成面任务，请先核对任务。');
  const old=matches[0],key=buildingProjectKey(fresh.model),prior=old?.input.horizontalFinish;
  if(old&&(old.spaceIds.length!==1||old.objectIds.length||prior?.selections?.length!==1||prior.selections[0]?.spaceId!==spaceId||old.bindings.length!==1||old.bindings[0].source.kind!=='project'||old.bindings[0].targetPath.join('.')!=='project'))throw new Error('原完成面任务的对象、条件或参数绑定不符；请先核对，不能自动重置。');
- const current=old&&old.projectKey===key&&prior.expectedProjectSHA256===fresh.digest&&prior.expectedRevision===fresh.model.revision;
+ const authored=fresh.model.bim?.authoring?.rooms?.find(r=>r.id===spaceId);
+ const mode=room.geometryMode??(authored&&prior?.geometryMode==='authored-polygon'?'authored-polygon':null);
+ const current=old&&old.projectKey===key&&prior.expectedProjectSHA256===fresh.digest&&prior.expectedRevision===fresh.model.revision&&(prior.geometryMode??null)===mode;
  if(current){if(previousDigest!==fresh.digest)throw new Error('旧工作与当前任务模型版本不一致，请先核对。');return {taskId:old.id,reset:false};}
  if(old&&!current){
   const accepted=await confirmReset({taskId:old.id,spaceId,previousRevision:prior.expectedRevision,currentRevision:fresh.model.revision});guard();
@@ -95,7 +107,7 @@ export async function prepareCurrentHorizontalFinishTask(controller,{spaceId,rea
  const next=fresh.next,ids=new Set(next.tasks.map(t=>t.id));let n=1;while(ids.has('task-'+n))n++;
  const taskId=old?.id??'task-'+n,t=old?next.tasks.find(t=>t.id===taskId):engine.createProductionTask('interiors.finishes',{taskId,project:fresh.model});
  t.title=(room.name+' · 楼地面与吊顶').slice(0,500);t.spaceIds=[spaceId];t.projectKey=key;
- if(!current){t.input=emptyHorizontalFinishInput(fresh.model,fresh.digest,spaceId);t.basis={status:'provisional',source:''};}
+ if(!current){t.input=emptyHorizontalFinishInput(fresh.model,fresh.digest,spaceId);if(mode)t.input.horizontalFinish.geometryMode=mode;t.basis={status:'provisional',source:''};}
  if(!old)next.tasks.push(t);
  const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
  return {taskId,reset:!!old&&!current};
@@ -475,15 +487,15 @@ function launch(){
  function horizontalRoomPicker(){
   const project=controller.state().workspace.project;
   if(!project)return '';
-  const choices=listHorizontalFinishRooms(project).map(room=>
-   '<option value="'+e(room.id)+'">'+e(room.name)+' · '+e(room.levelId)+' · '+e(room.id)+'</option>');
-  if(!choices.length)return '<p>当前模型没有可选的矩形房间。</p>';
+  const choices=currentHorizontalFinishRoomChoices(project).map(room=>
+   '<option value="'+e(room.id)+'">'+e(room.name)+' · '+e(room.levelId)+' · '+e(room.id)+(room.geometryMode?' · 多边形候选':' · 矩形候选')+'</option>');
+  if(!choices.length)return '<p>当前模型没有可选的完成面房间。</p>';
   return '<label class="field"><span>楼地面与吊顶算量房间</span><select id="finish-room-choice"><option value="">请选择房间</option>'+choices.join('')+
    '</select></label><button class="button secondary" data-room-finish>按当前模型建立或更新算量</button>';
  }
  function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div>'+ (t.id==='interiors.finishes'?horizontalRoomPicker():'')+'</article>').join('');}
  function inputForm(task){if(task.toolId===MIXED_MAINTENANCE_TOOL)return '<p>填写当前版房间完成面、路线、末端与设备选择、检修盒和障碍物的完整输入 JSON。模型由当前工作区绑定；输入摘要和修订须与当前模型一致。保存输入时同步明确引用，不自动确认旧参数。</p>';if(task.toolId==='interiors.finishes'&&Object.hasOwn(task.input,'horizontalFinish')){
-  return '<p>请在完整输入 JSON 填写币种、净高目标及来源，并分别填写楼地面和吊顶的标高偏移（m）、测量与做法来源。exclusions 使用房间局部米坐标，每项填写 id、x、y、width、depth、source，无扣除时填 []。单价 rate 填写 value、source、region、date（年-月-日），待询价时保留 null。</p>';
+  return '<p>请在完整输入 JSON 填写币种、净高目标及来源，并分别填写楼地面和吊顶的标高偏移（m）、测量与做法来源。'+(task.input.horizontalFinish?.geometryMode==='authored-polygon'?'多边形扣除区 exclusions 沿建筑 XY 轴，从房间实际外环最小 x/y 起算（m）；模型内洞由求解器单独扣除，不得重复登记。可选材料构造 materialLayers 和墙面 wallFinish 须使用当前版本及显式来源。':'exclusions 使用房间局部米坐标。')+' 每项填写 id、x、y、width、depth、source，无扣除时填 []。单价 rate 填写 value、source、region、date（年-月-日），待询价时保留 null。</p>';
  }if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>!(hasCalculationSource(task)&&v.path.length===2&&v.path[0]==='basis'&&v.path[1]==='source')&&v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
   const sample=readPath(descriptor.inputExample??{},v.path).value,kind=typeof(v.value??sample),path=v.path.join('.'),label=v.path.map(k=>names[k]??k).join(' / '),attrs=' data-input-task="'+e(task.id)+'" data-input-path="'+e(JSON.stringify(v.path))+'" data-input-kind="'+e(kind)+'"';
   if(kind==='boolean')return '<label>'+e(label)+'<select'+attrs+'><option value=""'+(v.value===null?' selected':'')+'>待填写</option><option value="true"'+(v.value===true?' selected':'')+'>是 / true</option><option value="false"'+(v.value===false?' selected':'')+'>否 / false</option></select></label>';
@@ -622,7 +634,7 @@ function launch(){
  async function openHorizontalRoomTask(spaceId){
   if(projectExportPending||saveOperation)throw new Error('请先完成当前保存或交付。');
   const result=await prepareCurrentHorizontalFinishTask(controller,{spaceId,readCurrent:readCurrentModel,confirmReset:async diff=>{
-   if(!globalThis.confirm('房间 '+diff.spaceId+' 的模型版本已变化。将先保存旧任务条件，再清空本任务的标高、扣减、净高目标和量价条件以便重新确认；其他任务保留。继续？'))return false;
+   if(!globalThis.confirm('房间 '+diff.spaceId+' 的模型版本或计量模式已变化。将先保存旧任务条件，再清空本任务的标高、扣减、净高目标和量价条件以便重新确认；其他任务保留。继续？'))return false;
    await saveProjectInput();return true;
   }});
   if(result.discarded){notice('取消变更，原工作保留。');return;}

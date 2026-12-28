@@ -263,3 +263,37 @@ for(const [use,floors,width,depth] of [['office-building-impact',2,28,18],['work
   assert.equal(get(after,'main').status,'calculated');assert.equal(get(after,'annex').status,'stale');assert.equal(get(after,'pump').resultSHA256,get(before.report,'pump').resultSHA256);
  });
 }
+
+
+for(const [name,floors,profile,area,newProfile,newArea] of [
+ ['polygon-picker-office',2,[[2,2],[10,2],[10,6],[7,6],[7,8],[2,8]],42,[[2,2],[10,2],[10,6],[7,6],[7,9],[2,9]],47],
+ ['polygon-picker-storage',3,[[2,2],[14,2],[2,10]],48,[[2,2],[16,2],[2,10]],56]
+])test(name+': current authored polygon room to real finish production',async()=>{
+ const {createBimProject}=await import('../../dist/core/bim-model.js');
+ const {emptyAuthoringData}=await import('../../dist/core/bim-authoring.js');
+ const {prepareCurrentHorizontalFinishTask,currentHorizontalFinishRoomChoices}=await import('../../dist/design-production-ui.js');
+ const p=createBimProject({id:name,name,floorCount:floors,width:32,depth:24});
+ p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.elements=[];p.bim.assignments=[];p.bim.authoring=emptyAuthoringData();p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);
+ const room=(id,levelId,points,phase='new')=>({id,name:id,levelId,kind:'office',profile:points,holes:[],boundary:[],typeId:null,materialId:null,phase,locked:false});
+ p.bim.authoring.rooms=[room('R',p.levels[0].id,profile),room('S',p.levels.at(-1).id,[[2,2],[5,2],[5,5],[2,5]]),room('D',p.levels[0].id,[[20,2],[24,2],[20,5]],'demolished')];
+ const model=normalizeBuildingProject(p),c=createProductionController();c.load(createDesignProduction({project:model}));
+ const receipt=async(project,revision)=>({id:'document-'+name,revision,project,sha256:await sha256(JSON.stringify(project)),bytes:utf8.encode(JSON.stringify(project)).length});
+ let stored=await receipt(model,1);const selection={projectId:'platform-'+name,buildingDocumentId:stored.id},args={readSelection:()=>selection,readCurrent:async()=>({projectId:selection.projectId,buildingRecord:stored})};
+ const choices=currentHorizontalFinishRoomChoices(model);assert.equal(choices.find(r=>r.id==='R').geometryMode,'authored-polygon');assert.equal(choices.find(r=>r.id==='S').geometryMode,null);assert.ok(!choices.some(r=>r.id==='D'));
+ await assert.rejects(prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'D'}),/不支持完成面/);
+ const a=await prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'R'}),b=await prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'S'});
+ const source='synthetic explicitly supplied rate and geometry basis',rate=value=>({value,source,region:'synthetic',date:'2026-12-28'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,exclusions:[],rate:rate(value)});
+ function supply(w,id){const t=w.tasks.find(t=>t.id===id);t.input.horizontalFinish.currency='CNY';t.input.horizontalFinish.selections=[{spaceId:t.spaceIds[0],floor:face(.05,80),ceiling:face(2.7,100),requiredClearHeightM:2.5,clearHeightSource:source}];t.basis.source=source;}
+ const get=(r,id)=>r.tasks.find(t=>t.id===id),near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,`${x} != ${y}`);
+ c.edit(w=>{supply(w,a.taskId);supply(w,b.taskId);w.tasks.push(createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}));});
+ const r0=(await c.run(options)).report;assert.equal(get(r0,a.taskId).status,'calculated',JSON.stringify(get(r0,a.taskId).error));near(get(r0,a.taskId).result.results.selectedScopeTotal,area*180);assert.equal(get(r0,b.taskId).status,'calculated');
+ const before=c.session();assert.equal((await prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'R'})).reset,false);assert.deepEqual(c.session(),before);
+ const next=structuredClone(model);next.revision++;next.bim.authoring.rooms.find(r=>r.id==='R').profile=newProfile;const revised=normalizeBuildingProject(next);stored=await receipt(revised,2);
+ assert.equal((await prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'R'})).discarded,true);assert.deepEqual(c.session(),before);
+ const bad={...stored,sha256:'0'.repeat(64)};await assert.rejects(prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'R',readCurrent:async()=>({projectId:selection.projectId,buildingRecord:bad})}),/摘要不符/);
+ const changed=await prepareCurrentHorizontalFinishTask(c,{...args,spaceId:'R',confirmReset:async()=>true});assert.equal(changed.taskId,a.taskId);assert.equal(changed.reset,true);assert.deepEqual(c.state().workspace.tasks.slice(1),before.workspace.tasks.slice(1));
+ const pending=(await c.run(options)).report;assert.equal(get(pending,a.taskId).status,'blocked');assert.equal(get(pending,b.taskId).status,'stale');assert.equal(get(pending,'pump').resultSHA256,get(r0,'pump').resultSHA256);
+ c.edit(w=>supply(w,a.taskId));const restored=createProductionController();restored.restore(JSON.parse(JSON.stringify(c.session())));const r1=(await restored.run(options)).report;assert.equal(get(r1,a.taskId).status,'calculated',JSON.stringify(get(r1,a.taskId).error));near(get(r1,a.taskId).result.results.selectedScopeTotal,newArea*180);assert.notEqual(get(r1,a.taskId).resultSHA256,get(r0,a.taskId).resultSHA256);
+ const d=await restored.delivery(options);assert.equal(d.manifest.readyForConstruction,false);assert.ok(d.files.some(f=>f.name===`tasks/${a.taskId}/tables/horizontal-finish-quantities.csv`));assert.ok(d.sheets.some(s=>s.taskId===a.taskId&&s.dxf));
+ console.log(JSON.stringify({name,area,newArea,oldCost:area*180,newCost:newArea*180,independentPumpUnchanged:true}));
+});

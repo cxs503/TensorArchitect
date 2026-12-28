@@ -1,3 +1,8 @@
+## 2026-12-28 — Current project polygon finish picker (candidate)
+
+- Integration claim #717 comment 8133624712. Fixed main 40bc7016d814016aac586f373796af74279e2183, push CI 52187905628 six jobs success; #740/741/742/744 already merged. Restored source/vendor from exact publish artifact 18008017378 SHA256 1aedbaa391fb94cb38d30b7af87d267dae56fa582584e7a3680615d868e138ef, outer/inner CRC and ten published checksums verified.
+- Existing finish room picker now includes authored nonrectangular candidates with explicit authored-polygon geometry mode, keeps legacy rectangles, identifies local coordinate basis and retains reset consent, version pin, and no inferred rates. Reuses #744 real producer; candidate selection is not geometry approval. Node 22.16.0 real targeted 4/4 (two legacy, two polygon). L-shaped 42 to 47 m2 / 7560 to 8460 CNY; triangular 48 to 56 m2 / 8640 to 10080 CNY. Explicit synthetic rates, missing conditions blocked, wrong saved SHA and demolished candidate refused, unrelated task input preserved, independent pump identical, old model task stale, actual CSV and DXF generated after save/reopen. Syntax and plan check/render passed. No new browser execution, wall-edge UI input editor, formal receiving, or deployment; SCN-003/004/006/011 remain planned. No private data.
+ 
 ## 2026-12-28 — Explicit revision of confirmed room conditions (#743 candidate)
 
 - Fixed main 572aa25f074e647102d49439dced6b4a982948a7, push CI 52127406112 success; artifact 17993101970 outer SHA256 5d75709a5ccedf33f384dc8f2e690cee0b87e5560a2d35ee46d61b557bc212fd, CRC and all ten publish checksums verified. Existing PR head 06cd219af03bab031fb48297a1170489b0398391, three exact runtime/test blobs recovered from prior attachments and compared with remote. 
