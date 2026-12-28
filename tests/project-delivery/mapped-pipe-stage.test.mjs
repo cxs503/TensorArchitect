@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
+import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
+import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
+import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
+import {addMappedPipeStage} from '../../dist/core/project-delivery/mapped-pipe-stage.js';
+import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
+const time='2026-12-28T00:00:00.000Z';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+async function prepare(request,revision){
+ const project=request.raw.pressureInput.batchInput.project,w=createDesignProduction({project});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
+ const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time});request.expectedWorkspaceSHA256=report.workspaceSHA256;
+ const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'synthetic-stage',name:'synthetic stage',stage:'design',revision,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:'doc',scope:'local'}]},modelText=JSON.stringify(workspace.project),buildingRecord={id:'doc',project:workspace.project,revision,sha256:await sha256(modelText),bytes:utf8.encode(modelText).length};
+ const record={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:platformProject.id,kind:'production',revision,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}},raw=JSON.stringify(record),productionRecord={...record,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+ return {workspace,report,baseline:await captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord})};
+}
+for(const floors of [2,4])test('mapped pipe stage revision '+floors+' floors',async()=>{
+ const {createBuildingProject,normalizeBuildingProject}=await import('../../dist/core/building-project.js'),{emptyBimData}=await import('../../dist/core/bim-schema.js'),{hashJSON}=await import('../../dist/core/production-data.js');
+ const {psychrometricState,mixMoistAir}=await import('../../dist/core/hvac/psychrometrics.js'),{buildRoomConditionBatch}=await import('../../dist/core/hvac/room-condition-batch.js');
+ const {buildRoomConditionZonedPressureHandoff:pressure,buildRoomConditionZonedPressureThermalHandoff:thermal}=await import('../../dist/core/hvac/room-condition-pressure-handoff.js');
+ const {buildZonedSharedCooling:run,verifyZonedSharedCooling:verify}=await import('../../dist/core/energy/zoned-shared-cooling.js');
+ const src='Independent synthetic design assumptions; not certified equipment',sources={temperatureC:src,relativeHumidity:src,pressurePa:src},p=createBuildingProject({floorCount:floors});p.schemaVersion=2;p.bim=emptyBimData();
+ const nz=floors===2?2:3,zoneIds=Array.from({length:nz},(_,i)=>'zone-'+i),plantIds=floors===2?['plant-A']:['plant-A','plant-B'];
+ p.bim.systems=[...zoneIds,...plantIds].map(id=>({id,name:id,discipline:'mechanical',description:src}));
+ const add=(id,systemId,category,properties=[])=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:src,classification:null,properties,geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});return id;};
+ for(const k of plantIds){add(k+'-unit',k,'equipment');add(k+'-pump',k,'equipment');}
+ const supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources},air=psychrometricState(supply),outdoor={temperatureC:34,relativeHumidity:.65,source:src},oa=psychrometricState({...supply,temperatureC:34,relativeHumidity:.65});
+ const systems=[],ext=[],roomInputs=[],ref=[];
+ for(const [i,k] of zoneIds.entries()){
+  const water=plantIds[i===2?1:0],ret=psychrometricState({...supply,temperatureC:26+i,relativeHumidity:.55}),stream=(v,m)=>({temperatureC:v.temperatureC,relativeHumidity:v.relativeHumidity,dryAirKgS:m,sources:{temperatureC:src,relativeHumidity:src,dryAirKgS:src}}),mix=mixMoistAir({pressurePa:101325,sources:{pressurePa:src},streams:[stream(oa,.4),stream(ret,.6)]}).outlet;
+  const component=(name,loss,v,cat='duct',props=[])=>({objectId:add(k+'-'+name,k,cat,props),lossK:loss/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:src});
+  const vs=air.specificVolumeM3PerKgDryAir,vr=ret.specificVolumeM3PerKgDryAir,vo=oa.specificVolumeM3PerKgDryAir,P=110+30*i,slope=2+i,Kb=50000+10000*i;
+  const l={topologySource:src,fan:{objectId:add(k+'-fan',k,'equipment'),specificVolumeM3PerKgDryAir:vs,humidityRatio:air.humidityRatio,densityKgM3:(1+air.humidityRatio)/vs,densitySource:src,curveSource:src,curve:[{flowM3S:0,totalPressurePa:P,totalEfficiency:.5},{flowM3S:10,totalPressurePa:P-10*slope,totalEfficiency:.5}]},commonSupply:[component('cs',2,vs)],commonReturn:[component('cr',3,vr)],internal:[component('coil',4,mix.specificVolumeM3PerKgDryAir,'equipment',[{set:'TensorArchitectChilledWater',name:'SystemId',type:'text',value:water,unit:''}])],recirculation:[component('recirc',16,vr)],outdoor:[component('outside',15,vo)],exhaust:[component('exhaust',21,vr)],rooms:[]};
+  const selected=p.spaces.filter(s=>Math.min(nz-1,Math.floor(p.levels.findIndex(v=>v.id===s.levelId)*nz/floors))===i);
+  for(const [j,s] of selected.entries()){
+   const t=component('terminal-'+j,.55*Kb,vs,'equipment'),r=component('return-'+j,.45*Kb,vr,'equipment');l.rooms.push({spaceId:s.id,supply:[t],return:[r],minimumSupplyM3S:.001,maximumSupplyM3S:1,minimumOutdoorDryAirKgS:0,source:src});
+   roomInputs.push({spaceId:s.id,terminalId:t.objectId,temperatureC:26+i,relativeHumidity:.55,stateSource:src,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:src}],internalSensibleW:100,moistureKgS:.00001,loadSource:src,minimumSupplyM3S:0,minimumSupplySource:src,mappingSource:src});
+  }
+  const K=2+3+4+5.76+Kb/l.rooms.length**2,m=2*P/(slope*vs+Math.sqrt((slope*vs)**2+4*K*P));ref.push({m,ret});
+  systems.push({systemId:k,spaceIds:selected.map(s=>s.id),source:src,loopInput:l});ext.push({systemId:k,outdoor,coil:{objectId:l.internal[0].objectId,minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:src}});
+ }
+ // Keep native discipline validation: pipe systems are plumbing, explicitly linked to a mechanical plant.
+ for(const plant of plantIds)p.bim.systems.push({id:plant+'-water',name:plant+'-water',discipline:'plumbing',description:src});
+ for(const [i,k] of zoneIds.entries()){
+  const plant=plantIds[i===2?1:0],pid=add(k+'-water-pipe',plant+'-water','pipe',[{set:'TensorArchitectChilledWater',name:'SystemId',type:'text',value:plant,unit:''}]);
+  p.bim.elements.find(e=>e.id===pid).geometry={kind:'segment',section:'circle',start:[0,i,2],end:[floors*5,i,2],diameter:.08,wallThickness:.004};
+ }
+ const unlinkedId=add('unlinked-water-pipe',plantIds[0]+'-water','pipe');
+ p.bim.elements.find(e=>e.id===unlinkedId).geometry=structuredClone(p.bim.elements.find(e=>e.id===zoneIds[0]+'-water-pipe').geometry);
+ let previous=null;
+ for(const factor of [1,2]){
+ const input=structuredClone(p);
+ if(factor===2){input.revision++;input.bim.elements.find(e=>e.id===zoneIds[0]+'-water-pipe').geometry.end[0]*=2;}
+ const project=normalizeBuildingProject(input),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e])),replaySystems=structuredClone(systems);
+ for(const {loopInput:l} of replaySystems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'].flatMap(k=>l[k]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
+ const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:src,supply,rooms:roomInputs}]},pressureInput={batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems:replaySystems}]},raw={pressureInput,pressureReceipt:await pressure(pressureInput),thermalConditions:[{conditionId:'base',systems:ext}]},receipt=await thermal(raw);
+ assert.equal(receipt.conditions[0].completeRoomService,true,JSON.stringify(receipt.conditions[0].systems.map(z=>[z.status,z.reason,z.thermalDelivery?.issues])));
+ const plants=[];for(const k of plantIds){const unit=k+'-unit',coils=[];for(const e of project.bim.elements.filter(e=>e.category==='equipment'&&e.properties.some(p=>p.set==='TensorArchitectChilledWater'&&p.name==='SystemId'&&p.value===k)))coils.push({airSystemId:e.systemId,coilObjectId:e.id,coilObjectSHA256:await hashJSON(e)});
+  plants.push({systemId:k,equipmentObjectSHA256:await hashJSON(by.get(unit)),equipment:{id:unit,source:src,powerBoundary:'unit-running-electric-input',partLoadFractions:[.05,1],temperatureRows:[{ambientC:20,availableCoolingKW:120,cop:[4,4]},{ambientC:40,availableCoolingKW:100,cop:[3,3]}]},source:src,boundary:'unit-running-electric-input-excludes-fans-pumps-reheat-plus-explicit-separate-auxiliary',coils});}
+ const basis={projectSHA256:digest,sourceRevision:project.revision,thermalReceiptSHA256:await hashJSON(receipt),plants,conditions:[{conditionId:'base',plants:plantIds.map(systemId=>({systemId,ambientC:30,auxiliaryKW:.2,source:src}))}]};
+ const {buildZonedSharedHydronics:water,verifyZonedSharedHydronics:check}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const cool=await run(raw,receipt,basis),fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src},waterPlants=[];
+ for(const plant of plants){const systemId=plant.systemId,pumpId=systemId+'-pump';waterPlants.push({systemId,fluid,network:{basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:1e5,branches:plant.coils.map(c=>({coilObjectId:c.coilObjectId,coefficient:1e6,source:src})),pumps:[{objectSHA256:await hashJSON(by.get(pumpId)),curve:{id:pumpId,enabled:true,shutoffHeadM:15,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.008,curveSource:src,branchSource:src,stateSource:src}}],source:src}});}
+ const hb={projectSHA256:digest,sourceRevision:project.revision,coolingReceiptSHA256:await hashJSON(cool),conditions:[{conditionId:'base',plants:waterPlants}]};
+ const geo=structuredClone(hb);
+ for(const plant of geo.conditions[0].plants)for(let i=0;i<plant.network.branches.length;i++){
+  const old=plant.network.branches[i],zone=old.coilObjectId.replace(/-coil$/,''),pipe=by.get(zone+'-water-pipe');
+  plant.network.branches[i]={coilObjectId:old.coilObjectId,remainingCoefficient:1e6,source:src,pipeSegments:[{objectId:pipe.id,objectSHA256:await hashJSON(pipe),frictionFactor:.02,minorLossK:1,source:src}]};
+ }
+ const gh=await water(raw,receipt,basis,cool,geo);
+ const request={raw,thermalReceipt:receipt,coolingBasis:basis,coolingReceipt:cool,hydronicBasis:geo,hydronicReceipt:gh,currency:'CNY',rates:gh.pipeQuantity.objects.map(v=>({objectId:v.objectId,objectSHA256:v.objectSHA256,unitRate:50,priceSource:'synthetic quote',priceDate:'2026-12-28'}))};const original=await hashJSON(request.raw.pressureInput.batchInput.project),{workspace,report,baseline}=await prepare(request,factor);
+ const opts={createdAt:time,projectBaseline:baseline,mappedPipeStage:request};
+ const stage=await createProductionDelivery(workspace,opts),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256}),i=received.mappedPipeStage;
+ assert.equal(i.reconstructed,true);assert.equal(i.fileCount,5);assert.equal(i.totalCost,null);assert.equal(i.wholeNetworkQuantityComplete,false);near(i.knownCost,50*floors*5*(zoneIds.length-1+factor));
+ const members=await readStageDeliveryMembers(stage.bytes),budget=readStageDeliveryJSON(members.get('mapped-pipe-stage/budget.json'),'budget.json');
+ if(previous){near(i.knownCost-previous.index.knownCost,50*floors*5);assert.deepEqual(budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'),previous.budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'));assert.equal(report.tasks[0].resultSHA256,previous.pump);const old=structuredClone(previous.request);old.expectedWorkspaceSHA256=request.expectedWorkspaceSHA256;await assert.rejects(addMappedPipeStage(workspace,report,old,()=>{}),/foreign or stale model/);}
+ if(factor===2){const missing=structuredClone(request);missing.rates.shift();let reportBudget;const m=await addMappedPipeStage(workspace,report,missing,(n,c)=>{if(n.endsWith('/budget.json'))reportBudget=JSON.parse(c)});assert.equal(m.unpricedCount,1);assert.equal(m.totalCost,null);assert.equal(reportBudget.lines.filter(r=>r.amount===null).length,1);
+ const forged=structuredClone(request);forged.hydronicReceipt.pipeQuantity.knownLengthM++;await assert.rejects(addMappedPipeStage(workspace,report,forged,()=>{}),/stale or altered/);
+ const stale=structuredClone(request);stale.rates[0].objectSHA256='0'.repeat(64);await assert.rejects(addMappedPipeStage(workspace,report,stale,()=>{}),/stale rate/);assert.equal(await hashJSON(request.raw.pressureInput.batchInput.project),original);}
+ previous={index:i,budget,pump:report.tasks[0].resultSHA256,request};console.log(JSON.stringify({floors,factor,cost:i.knownCost,mapped:i.mappedCount,members:received.memberCount,stageSHA256:stage.zipSHA256}));
+ }
+});
