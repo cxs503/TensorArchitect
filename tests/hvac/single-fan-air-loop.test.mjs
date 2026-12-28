@@ -813,6 +813,48 @@ for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' flo
  const gap=structuredClone(hb);gap.conditions[0].plants[0].network=null;const g=(await water(raw,receipt,basis,cool,gap)).conditions[0];assert.equal(g.plants[0].status,'blocked-network');assert.equal(g.completeService,false);near(g.plants[0].water.completeRequiredFlowM3S,c.plants[0].water.completeRequiredFlowM3S);if(plantIds.length>1)assert.deepEqual(g.plants[1],c.plants[1]);await assert.rejects(check(raw,receipt,basis,cool,gap,h),/stale or altered/);
  const stale=structuredClone(hb);stale.conditions[0].plants[0].network.pumps[0].objectSHA256='0'.repeat(64);const blocked=(await water(raw,receipt,basis,cool,stale)).conditions[0];assert.equal(blocked.plants[0].status,'blocked-water-input');near(blocked.plants[0].water.completeRequiredFlowM3S,c.plants[0].water.completeRequiredFlowM3S);const mixed={...hb,coolingReceiptSHA256:'0'.repeat(64)};await assert.rejects(water(raw,receipt,basis,cool,mixed),/stale hydronic/);
  const forged=structuredClone(h);forged.conditions[0].knownHydraulicW=0;await assert.rejects(check(raw,receipt,basis,cool,hb,forged),/stale or altered/);
+ // Pipe-loss revision on the existing closed branches. Only the external
+ // hydraulic basis changes. No new BIM geometry or inferred pipe sizing.
+ for (const weight of [2, 300]) {
+  const revision=structuredClone(hb);
+  const pipe=revision.conditions[0].plants[0].network.branches[0];
+  pipe.coefficient=1e6*weight**2;
+  pipe.source='Synthetic branch resistance revision '+weight+' (m per (m3/s)^2)';
+  const revised=await water(raw,receipt,basis,cool,revision);
+  const result=revised.conditions[0], first=result.plants[0].water;
+  // Equal head with two parallel paths implies q_other = weight * q_changed.
+  // Pump 15 - 2e5 Q², inlet and return series losses 2e5 Q².
+  assert.equal(first.coils.length,2);
+  const low=Math.sqrt(15/(4e5*(1+weight)**2+1e6*weight**2));
+  const Q=low*(1+weight);
+  near(first.pumpResult.operatingPoint.totalFlowM3S,Q);
+  near(first.hydraulicPowerW,9810*Q*(15-2e5*Q**2));
+  near(first.massResidualM3S,0);
+  for(const coil of first.coils){
+   const expected=coil.coilObjectId===pipe.coilObjectId?low:low*weight;
+   near(coil.actualFlowM3S,expected);
+   near(coil.branchHeadM,1e6*(low*weight)**2);
+   assert.equal(coil.flowSatisfied,expected>=coil.requiredFlowM3S);
+  }
+  near(first.completeRequiredFlowM3S,c.plants[0].water.completeRequiredFlowM3S);
+  // The four-floor first coil serves twice as many rooms. At weight 2,
+  // only that larger system loses service, despite excess aggregate flow.
+  const served=floors===2 && weight===2;
+  assert.equal(result.completeService,served);
+  assert.equal(first.status,served?'candidate-water-duty':'requires-correction');
+  assert.equal(Q>first.completeRequiredFlowM3S,weight===2||floors===2);
+  if(!served){
+   assert.deepEqual(first.coils.filter(v=>!v.flowSatisfied).map(v=>v.coilObjectId),[pipe.coilObjectId]);
+  }
+  assert.deepEqual(result.plants.slice(1),c.plants.slice(1));
+  assert.equal(revised.association.coolingReceiptSHA256,h.association.coolingReceiptSHA256);
+  assert.notEqual(revised.association.hydronicBasisSHA256,h.association.hydronicBasisSHA256);
+  assert.ok(revised.coilCSV.includes(revised.association.hydronicBasisSHA256));
+  assert.ok(!revised.coilCSV.includes(h.association.hydronicBasisSHA256));
+  await assert.rejects(check(raw,receipt,basis,cool,revision,h),/stale or altered/);
+  await check(raw,receipt,basis,cool,revision,revised);
+  console.log(JSON.stringify({pipeRevision:{floors,rooms:p.spaces.length,coefficient:pipe.coefficient,totalLPS:Q*1000,requiredLPS:first.completeRequiredFlowM3S*1000,branchLPS:low*1000,powerW:first.hydraulicPowerW,complete:result.completeService}}));
+ }
  console.log(JSON.stringify({zonedHydronicReplay:{floors,rooms:p.spaces.length,plants:c.plants.map(v=>({systemId:v.systemId,demandLPS:v.water.completeRequiredFlowM3S*1000,actualLPS:v.water.pumpResult.operatingPoint.totalFlowM3S*1000,powerW:v.water.hydraulicPowerW,coils:v.water.coils.length})),gapStatus:g.plants[0].status,blockedStatus:blocked.plants[0].status}}));
 });
 // END shared hydronics BIM replay

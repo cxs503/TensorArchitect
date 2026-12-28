@@ -1,0 +1,102 @@
+{
+  "base": "14ff74c75c0b6e904325125863dfda6c0b1e40d3",
+  "testBlob": "7e75475e1c1f2350867af327db3d225a05cfa55b",
+  "fixture": "synthetic; only imposed equivalent resistance in m/(m3/s)^2 changes, unchanged BIM; fixed speed and 2 unequal parallel branches with fixed valves",
+  "node": "v24.24.0",
+  "command": "node --test --test-name-pattern='zoned shared hydronics BIM replay' tests/hvac/single-fan-air-loop.test.mjs",
+  "firstFailure": "Incorrect expectation of full service for four floors at 4e6. Required first coil 2.1085306749203335 L/s, actual 1.404878717372541 L/s. Accepted solver refusal; unchanged solver and tolerance. Rechecked independently against 15 = 4e5 Q^2 + 1e6 q_other^2.",
+  "evidence": [
+    {
+      "pipeRevision": {
+        "floors": 2,
+        "rooms": 22,
+        "coefficient": 4000000,
+        "totalLPS": 4.214636152117623,
+        "requiredLPS": 2.3004029358727744,
+        "branchLPS": 1.404878717372541,
+        "powerW": 473.2980943089247,
+        "complete": true
+      }
+    },
+    {
+      "pipeRevision": {
+        "floors": 2,
+        "rooms": 22,
+        "coefficient": 90000000000,
+        "totalLPS": 3.2810507213703013,
+        "requiredLPS": 2.3004029358727744,
+        "branchLPS": 0.010900500735449506,
+        "powerW": 413.5058794896229,
+        "complete": false
+      }
+    },
+    {
+      "zonedHydronicReplay": {
+        "floors": 2,
+        "rooms": 22,
+        "plants": [
+          {
+            "systemId": "plant-A",
+            "demandLPS": 2.3004029358727744,
+            "actualLPS": 4.803844614152614,
+            "powerW": 489.38243190407803,
+            "coils": 2
+          }
+        ],
+        "gapStatus": "blocked-network",
+        "blockedStatus": "blocked-water-input"
+      }
+    },
+    {
+      "pipeRevision": {
+        "floors": 4,
+        "rooms": 44,
+        "coefficient": 4000000,
+        "totalLPS": 4.214636152117623,
+        "requiredLPS": 3.2976609622170363,
+        "branchLPS": 1.404878717372541,
+        "powerW": 473.2980943089247,
+        "complete": false
+      }
+    },
+    {
+      "pipeRevision": {
+        "floors": 4,
+        "rooms": 44,
+        "coefficient": 90000000000,
+        "totalLPS": 3.2810507213703013,
+        "requiredLPS": 3.2976609622170363,
+        "branchLPS": 0.010900500735449506,
+        "powerW": 413.5058794896229,
+        "complete": false
+      }
+    },
+    {
+      "zonedHydronicReplay": {
+        "floors": 4,
+        "rooms": 44,
+        "plants": [
+          {
+            "systemId": "plant-A",
+            "demandLPS": 3.2976609622170363,
+            "actualLPS": 4.803844614152614,
+            "powerW": 489.38243190407803,
+            "coils": 2
+          },
+          {
+            "systemId": "plant-B",
+            "demandLPS": 1.259780453840393,
+            "actualLPS": 3.273268353539886,
+            "powerW": 412.85266133433794,
+            "coils": 1
+          }
+        ],
+        "gapStatus": "blocked-network",
+        "blockedStatus": "blocked-water-input"
+      }
+    }
+  ],
+  "passed": 2,
+  "failed": 0,
+  "readyForConstruction": false
+}
