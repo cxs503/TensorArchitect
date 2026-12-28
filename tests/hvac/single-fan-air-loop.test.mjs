@@ -1113,3 +1113,35 @@ test('mapped hydronic corridor clearance revision isolation',async()=>{
  await assert.rejects(assess(next,h,inventory),/mixed hydronic project/);await assert.rejects(assess(p,h,[...inventory,inventory[0]]),/duplicate/);
  assert.equal(revised.readyForConstruction,false);assert.equal(revised.coverage.wholeNetworkClearanceComplete,false);
 });
+
+for(const [label,d,L,z] of [['residential-scale',.08,3,3],['office-scale',.12,5,4]])test('mapped hydronic project context '+label,async()=>{
+ const {mappedHydronicContextSHA256:context,assessMappedHydronicPenetration:penetration}=await import('../../dist/core/energy/mapped-hydronic-penetration.js');
+ const {assessMappedHydronicClearance:clearance}=await import('../../dist/core/energy/mapped-hydronic-clearance.js');
+ const {circularPipeHeadCoefficient:loss,summarizeMappedPipeQuantities:sum}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const src='Independent public synthetic confirmed inventory';
+ const pipe=i=>({id:'pipe-'+i,category:'pipe',phase:'new',levelId:'L',systemId:'water',geometry:{kind:'segment',section:'circle',start:[0,i*6,0],end:[L,i*6,0],diameter:d,wallThickness:.004}});
+ const p={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'synthetic-'+label,revision:1,buildings:[{id:'B',x:10,y:20}],levels:[{id:'L',buildingId:'B',elevation:z}],bim:{systems:[{id:'water',discipline:'plumbing'}],elements:[pipe(0),pipe(1),{id:'slab',category:'slab',phase:'new',levelId:'L',geometry:{kind:'extrusion',profile:[[0,0],[1,0],[1,1],[0,1]],z:0,height:.2}}],assignments:[]}};
+ const targets=[['pipe-0','pipe'],['pipe-1','pipe'],['slab','slab']],dig=x=>Promise.all(targets.map(([i,c])=>context(x,i,c)));
+ const legacy=async x=>Promise.all(targets.map(([i])=>hashJSON({object:x.bim.elements.find(e=>e.id===i),level:x.levels[0],building:x.buildings[0],assignment:null})));
+ const current=await dig(p),foreign=structuredClone(p);foreign.id+='-copy';foreign.revision++;
+ assert.deepEqual(await legacy(p),await legacy(foreign));
+ assert.ok((await dig(foreign)).every((v,i)=>v!==current[i]));
+ assert.ok((await legacy(p)).every((v,i)=>v!==current[i]));
+ const revision=structuredClone(p);revision.revision++;assert.deepEqual(await dig(revision),current);
+ const changed=structuredClone(revision);changed.bim.elements[0].geometry.diameter+=.06;
+ const updated=await dig(changed);assert.notEqual(updated[0],current[0]);assert.deepEqual(updated.slice(1),current.slice(1));
+ const hyd=async project=>{const segments=await Promise.all(project.bim.elements.filter(e=>e.category==='pipe').map(async e=>({objectId:e.id,objectSHA256:await hashJSON(e),pipeSystemId:'water',...loss(e.geometry,.02,0,9.81)})));return {association:{projectSHA256:await hashJSON(project),sourceRevision:project.revision},pipeQuantity:sum([{conditionId:'design',plants:[{systemId:'plant',status:'candidate-water-duty',water:{coils:[{},{}]},geometryEvidence:segments.map((s,i)=>({coilObjectId:'coil-'+i,segments:[s]}))}]}])};};
+ const invC=await Promise.all([0,1].map(async i=>({pipeId:'pipe-'+i,pipeContextSHA256:current[i],confirmed:true,corridor:{minM:[9,19+i*6,z-1],maxM:[11+L,21+i*6,z+1]},corridorSource:src,insulationM:.02,insulationSource:src,radialAllowanceM:.01,allowanceSource:src})));
+ const invP=[0,1].map(i=>({pipeId:'pipe-'+i,pipeContextSHA256:current[i],confirmed:true,source:src,crossings:[]}));
+ const beforeC=await clearance(p,await hyd(p),invC),beforeP=await penetration(p,await hyd(p),invP);
+ assert.equal(beforeC.coverage.calculatedPipes,2);assert.ok(beforeP.rows.every(v=>v.status==='no-declared-crossing'));
+ for(const [assess,inv,before] of [[clearance,invC,beforeC],[penetration,invP,beforeP]]){
+  const foreignResult=await assess(foreign,await hyd(foreign),inv);assert.ok(foreignResult.rows.every(v=>v.issue==='stale-pipe-context'));
+  const same=await assess(revision,await hyd(revision),inv);assert.deepEqual(same.rows,before.rows);
+  const after=await assess(changed,await hyd(changed),inv);assert.equal(after.rows[0].issue,'stale-pipe-context');assert.deepEqual(after.rows[1],before.rows[1]);
+  const old=structuredClone(inv),legacyHashes=await legacy(p);old.forEach((v,i)=>v.pipeContextSHA256=legacyHashes[i]);
+  assert.ok((await assess(p,await hyd(p),old)).rows.every(v=>v.issue==='stale-pipe-context'));
+ }
+ assert.equal(p.bim.elements[0].geometry.diameter,d);
+ console.log(JSON.stringify({mappedHydronicProjectContext:{label,foreignRejected:3,unchangedRevision:3,unrelatedUnchanged:2,legacyRejected:true}}));
+});
