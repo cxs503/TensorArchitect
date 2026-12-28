@@ -8,6 +8,43 @@ import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
 import {currentFinishBatch,operateCurrentFinishArchive} from '../../dist/core/project-delivery/current-finish-archive.js';
 import {createDesignProduction,createProductionTask} from '../../dist/core/design-production.js';
 import {createProductionController} from '../../dist/design-production-ui.js';
+import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
+async function archiveResult(archive){
+  const members=await readStageDeliveryMembers(archive.bytes);
+  return readStageDeliveryJSON(members.get('production-result.json'),'production-result.json');
+}
+function quantityRows(result,w,h,width,missing=false){
+  const rows=new Map();
+  for(const {spaceId,result:room} of result.rooms){
+    const r=room.results;
+    for(const q of r.lines){
+      const key=JSON.stringify([spaceId,'horizontal',q.surface]);
+      assert.ok(!rows.has(key));close(q.areaM2,w*h);close(q.amount,w*h*(q.surface==='floor'?80:100));rows.set(key,[q.areaM2,q.amount]);
+    }
+    for(const q of r.wallFinish.quantities){
+      const key=JSON.stringify([spaceId,q.wallId,q.role]),length=q.edgeIndex%2===0?w:h,shared=q.wallId==='S';
+      const area={wall:length*2.65-(shared?width:0),skirting:length*.1,reveal:shared?.1*(2+2*width):0}[q.role];
+      assert.ok(!rows.has(key));close(q.areaM2,area);
+      if(missing&&spaceId==='R0'&&q.wallId==='W00'&&q.role==='wall'){assert.equal(q.rate,null);assert.equal(q.amount,null);}
+      else close(q.amount,area*({wall:50,skirting:100,reveal:200}[q.role]));
+      rows.set(key,[q.areaM2,q.amount]);
+    }
+  }
+  assert.equal(rows.size,28);return rows;
+}
+function checkRevisionRows(before,after,missing,w,h,width){
+  const a=quantityRows(before,w,h,width),b=quantityRows(after,w,h,width+.2),c=quantityRows(missing,w,h,width+.2,true);
+  assert.deepEqual([...a.keys()],[...b.keys()]);assert.deepEqual([...b.keys()],[...c.keys()]);
+  let changed=0,unchanged=0,missingCount=0;
+  for(const [key,[area,amount]] of a){
+    const [space,object,role]=JSON.parse(key),[nextArea,nextAmount]=b.get(key),[missingArea,missingAmount]=c.get(key);
+    if(object==='S'&&(role==='wall'||role==='reveal')){close(nextArea-area,role==='wall'?-.2:.04);close(nextAmount-amount,role==='wall'?-10:8);changed++;}
+    else{close(nextArea,area);close(nextAmount,amount);unchanged++;}
+    close(missingArea,nextArea);
+    if(space==='R0'&&object==='W00'&&role==='wall'){assert.equal(missingAmount,null);missingCount++;}else close(missingAmount,nextAmount);
+  }
+  assert.equal(changed,4);assert.equal(unchanged,24);assert.equal(missingCount,1);
+}
 const source='synthetic independent shared finish',q=value=>({value,source,region:'synthetic',date:'2026-12-28'});
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`),add=(collection,value)=>({op:'add',collection,value});
 const face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,exclusions:[],rate:q(value)});
@@ -50,6 +87,7 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
   const g=await fixture(changed),b=await g.run();close(b.manifest.selectedTotal-a.manifest.selectedTotal,-4);
   await assert.rejects(g.run({receive:{bytes,sha256:a.archiveSHA256,issue}}),/发布记录/);
   const missing=await (await fixture(changed,true)).run();assert.equal(missing.manifest.selectedTotal,null);assert.ok(missing.manifest.knownSubtotal<b.manifest.selectedTotal);
+  checkRevisionRows(await archiveResult(a),await archiveResult(b),await archiveResult(missing),w,h,c.win);
   await assert.rejects(f.run({taskIds:['finish-0','finish-0']}),/唯一/);
   await assert.rejects(f.run({receive:{bytes,sha256:a.archiveSHA256,issue:{...issue,baseline:{...issue.baseline,project:{...issue.baseline.project,id:'foreign'}}}}}),/发布记录/);
   const stale=f.controller.state().workspace;stale.tasks[0].input.horizontalFinish.expectedRevision++;await assert.rejects(currentFinishBatch(stale,f.taskIds),/模型已变化/);
