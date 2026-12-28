@@ -162,3 +162,51 @@ export async function verifyConnectorPumpDistribution(raw,receipt,basis,pumpRece
  checkJSON(result);result=structuredClone(result);const current=await buildConnectorPumpDistribution(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,distributionBasis);
  if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered pump distribution result');return current;
 }
+
+/** WP-012: replay a single declared pump inventory into the existing hourly shared-device ledger. */
+import {normalizeOperationalEnergyInput} from '../operational-energy.js';
+export async function buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule){
+ for(const x of [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule])checkJSON(x);
+ [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule]=[raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule].map(x=>structuredClone(x));
+ const y=await verifyConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt),electricReceiptSHA256=await hashJSON(y),accountingSHA256=await hashJSON(accounting);
+ exact(schedule,['projectSHA256','sourceRevision','electricReceiptSHA256','accountingSHA256','steps'],'pump hourly schedule');
+ if(schedule.projectSHA256!==y.association.projectSHA256||schedule.sourceRevision!==y.association.sourceRevision||schedule.electricReceiptSHA256!==electricReceiptSHA256||schedule.accountingSHA256!==accountingSHA256)throw new RangeError('stale pump hourly binding');
+ const project=normalizeBuildingProject(raw.batchInput.project),objects=new Map(project.bim.elements.map(e=>[e.id,e])),inventory=new Map();let waterSystemId=null;
+ for(const b of basis.conditions){if(!b.plant)continue;
+  const sys=id(b.plant.waterSystemId),local=new Map();
+  for(const p of rows(b.plant.pumps,'hourly modeled pumps',32)){
+   const k=id(p.curve?.id),e=objects.get(k);
+   if(!e||e.category!=='equipment'||e.phase==='demolished'||e.systemId!==sys||await hashJSON(e)!==p.objectSHA256||local.has(k))throw new RangeError('invalid or stale hourly pump inventory');local.set(k,p.objectSHA256);
+  }
+  if(!local.size)throw new RangeError('nonempty hourly pump inventory required');
+  if(waterSystemId===null){waterSystemId=sys;for(const [k,v] of local)inventory.set(k,v);}
+  else if(sys!==waterSystemId||local.size!==inventory.size||[...local].some(([k,v])=>inventory.get(k)!==v))throw new RangeError('one consistent modeled pump inventory required');
+ }
+ if(!inventory.size)throw new RangeError('no modeled hourly pump inventory');
+ const a=normalizeOperationalEnergyInput(accounting),start=Date.parse(a.period.start),end=Date.parse(a.period.end),hour=3600000,n=(end-start)/hour,at=t=>new Date(t).toISOString();
+ if(start%hour!==0||!Number.isInteger(n)||n<1||n>8784)throw new RangeError('bounded UTC hourly pump period required');
+ const stepIds=new Set(a.steps.map(s=>s.id)),conditions=new Map(y.conditions.map(c=>[c.conditionId,c])),byStep=new Map();
+ for(const s of rows(schedule.steps,'pump hourly schedule steps',8784)){
+  exact(s,['stepId','conditionId','source'],'pump hourly schedule row');const k=id(s.stepId);
+  if(!stepIds.has(k)||byStep.has(k)||!conditions.has(id(s.conditionId)))throw new RangeError('unknown or duplicate pump hourly step or condition');text(s.source,'pump schedule source');byStep.set(k,s);
+ }
+ const sharedDevices=[...inventory.keys()].map(objectId=>({objectId,use:'pumps',source:'replayed pump electric receipt '+electricReceiptSHA256,hourly:[]})),hourly=[],supplied=new Set();
+ for(const s of a.steps){const t=Date.parse(s.start),hourUTC=at(t);
+  if(t%hour!==0||Date.parse(s.end)!==t+hour||supplied.has(t))throw new RangeError('exact unique hourly pump target steps required');supplied.add(t);
+  const binding=byStep.get(s.id),c=conditions.get(binding?.conditionId),by=new Map((c?.pumps??[]).map(p=>[p.pumpId,p])),missingDeviceIds=[];let knownPumpKW=0;
+  for(const d of sharedDevices){const p=by.get(d.objectId);
+   if(!p||p.objectSHA256!==inventory.get(d.objectId)||!Number.isFinite(p.electricW)||p.electricW<0){missingDeviceIds.push(d.objectId);continue;}
+   const powerKW=p.electricW/1000;knownPumpKW+=powerKW;d.hourly.push({hourUTC,powerKW});
+  }
+  const declaredPumpKW=s.electricLoadsKW.pumps,delta=knownPumpKW-declaredPumpKW,tol=1e-9*Math.max(1,knownPumpKW,declaredPumpKW),complete=!missingDeviceIds.length;
+  if(delta>tol||(complete&&Math.abs(delta)>tol))throw new RangeError('replayed pump electricity does not reconcile with declared aggregate');
+  hourly.push({hourUTC,conditionId:binding?.conditionId??null,source:binding?.source??null,pumpDutyStatus:c?.status??null,knownPumpKW,declaredPumpKW,missingDeviceIds,complete});
+ }
+ const missingBaseHours=Array.from({length:n},(_,i)=>start+i*hour).filter(t=>!supplied.has(t)).map(at),missingDutyHours=hourly.filter(h=>!h.complete).map(h=>h.hourUTC),knownPumpKWh=finite(hourly.reduce((v,h)=>v+h.knownPumpKW,0),'known pump kWh',0),completePeriod=!missingBaseHours.length&&!missingDutyHours.length;
+ const association={...y.association,electricReceiptSHA256,accountingSHA256,scheduleSHA256:await hashJSON(schedule),waterSystemId};
+ return {schema:'tensorarchitect.connector-pump-hourly-shared-devices/1',association,sharedDevices,hourly,missingBaseHours,missingDutyHours,knownPumpKWh,completePumpKWh:completePeriod?knownPumpKWh:null,completePeriod,engineeringApproved:false,readyForConstruction:false,limitations:['One consistent modeled pump inventory and explicit hourly selection of steady duty; no inferred off power, no annual extrapolation or simultaneous alternative conditions. Target pump aggregate is declared independently and never used to fill missing pump duty. Shared devices use the existing object-bound hourly interface; receiving ledger must reject other duplicate devices and double counting with plant COP. Electrical duty does not prove room service, installation or whole-building acceptance.']};
+}
+export async function verifyConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule,result){
+ checkJSON(result);result=structuredClone(result);const current=await buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule);
+ if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered hourly pump result');return current;
+}
