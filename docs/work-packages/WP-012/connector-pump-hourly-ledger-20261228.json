@@ -1,0 +1,99 @@
+{
+  "schema": "tensorarchitect.synthetic-development-evidence/1",
+  "date": "2026-12-28",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claimComment": 8133907795,
+  "observedMain": "40bc7016d814016aac586f373796af74279e2183",
+  "previousPR": {
+    "number": 742,
+    "head": "6bc403d7e0d859f70734202c68b7e76d056d451a",
+    "merge": "20bda1bbbc69f81a79724222ba77d376f5450747",
+    "run": 52185819923,
+    "conclusion": "failure",
+    "reason": "platform-plan scope check reported three shared UI/test files outside declared scope; verify skipped. Integration owner merged separately; subsequent main run 52187905628 succeeded six jobs, build software tests 3339 pass/0 fail."
+  },
+  "sourceArtifact": {
+    "id": 18008017378,
+    "sha256": "1aedbaa391fb94cb38d30b7af87d267dae56fa582584e7a3680615d868e138ef",
+    "outerAndNestedCRC": "pass",
+    "publishChecksums": "10/10",
+    "changedBaseBlobs": [
+      "28a9375f997b2047f40b24a0a8df359de84970ac",
+      "9064b14eb0e1cfd95f70d455e2e6e3a0a10cdd28"
+    ],
+    "eightAdditionalDependencyAndTestBlobs": "matched exact observed main",
+    "boundary": "reconstructed source/vendor package, not git checkout"
+  },
+  "sourceCommit": "9172a1a02d80e5e455bc7f8b16d5050b7f733852",
+  "testCommit": "941685e235b484cfddb7ff0762c7e3f7445824c2",
+  "sourceBlob": "3d395e05bf5944bce6395c8a88324201586c8955",
+  "testBlob": "a1b0bba86d05d54761a6739fe707a0ceb1ce8bae",
+  "inputs": {
+    "schedule": "project SHA256, sourceRevision, electric receipt SHA256, target accounting SHA256; stepId, conditionId, explicit source",
+    "units": "hourly UTC intervals, electric W -> kW -> kWh; independently declared pump aggregate kW",
+    "scope": "one closed water system, consistent modeled pump inventory, explicit steady duty per hour"
+  },
+  "outputs": "sharedDevices {objectId,use:'pumps',source,hourly:[{hourUTC,powerKW}]} passed to existing accountFanBoundDynamicPartitions; hourly coverage, known and complete pump kWh, missing base/duty hours, verification receipt",
+  "method": "Independent analytic quadratic parallel pump duty and sourced wire-to-water efficiencies; 4 hours, 2 conditions, 2 pumps and real existing fan and dedicated thermal partitions. Missing second pump for 2 hours, no inference from aggregate.",
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test --test-name-pattern='connector pump hourly shared ledger' tests/hvac/connector-schedule.test.mjs",
+    "pass": 2,
+    "fail": 0,
+    "elapsedSeconds": 15.23330868,
+    "related": "broader selected run interrupted after eight observed passes, no observed failures; not complete",
+    "syntax": "pass",
+    "planCheck": "pass",
+    "planRenderCheck": "pass"
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "expectedPumpKWh": 3.711086538044233,
+      "actualPumpKWh": 3.711086538044233,
+      "knownGapPumpKWh": 2.878622862923293,
+      "gapAccountedHours": 2,
+      "knownDedicatedKWh": 145.80015078209757,
+      "balanceKWh": 0,
+      "missingBaseKnownPumpKWh": 2.783314903533175
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "expectedPumpKWh": 5.392988280809596,
+      "actualPumpKWh": 5.392988280809596,
+      "knownGapPumpKWh": 4.186768662851908,
+      "gapAccountedHours": 2,
+      "knownDedicatedKWh": 291.60030156419515,
+      "balanceKWh": 0,
+      "missingBaseKnownPumpKWh": 4.044741210607197
+    }
+  ],
+  "negativeTests": [
+    "missing pump duty preserved independent fan/room results",
+    "missing source and base hour",
+    "partial subtotal above aggregate and complete inconsistent aggregate rejected",
+    "duplicate device or schedule step rejected",
+    "old electric receipt and altered bridge rejected",
+    "unrelated first two hours identical"
+  ],
+  "limitations": [
+    "same-type synthetic different scale",
+    "not variable speed, shared plant or actual water-side feedback",
+    "not annual validation",
+    "caller must avoid double-counted plant COP and use verifier before passing devices",
+    "shared workbench registration and exact merge CI required",
+    "no private project, engineering approval, deployment or merge by worker"
+  ]
+}
