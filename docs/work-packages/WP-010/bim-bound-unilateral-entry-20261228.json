@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "workPackage": "WP-010",
+  "scope": "Public synthetic explicit BIM-bound unilateral static candidate, not engineering approval",
+  "testedSourceCommit": "dc55a96d353d7ab0e1dba3cd01ae38bd5e501620",
+  "previousHead": "6865f4225bbbab9199dfd120cc42413159b9eb79",
+  "runtime": {
+    "artifactId": 18054800840,
+    "sha256": "28e17ee3353b99c9d8148599e830095ee4c6b631428f143f7a37419ef61cf7c2",
+    "zipCRC": "pass",
+    "node": "22.16.0",
+    "productionBlobs": {
+      "bim-building-model-input.js": "a5cb1bf35b9655bf1734b944dd19775eb2ec048d",
+      "bim-bound-multi-surface-walls.js": "09505f34d2885d2bb5060058e710d28853c8c7ca",
+      "bim-bound-frame-footings.js": "2ea05bc6a9a239a3652f99b3e3aafddff3dd8113",
+      "bim-multi-surface-plates.js": "ad7af6d39ac464dbd09a68d8b6bddeef44b9b89c",
+      "multi-surface-frame.js": "cb0d96d0277cb1cdeeab43905934f6fec91dab54",
+      "unilateral-equilibrium.js": "887ca2c674bf1448e2696d9668d36a95f1c476b0"
+    }
+  },
+  "test": {
+    "registeredFile": "tests/structural/rc-bim-proportional-screen.test.mjs",
+    "registeredBlob": "e2f7b76b1fcd70514819ae0d090f8888f6c9a576",
+    "reproduce": "node --test --test-name-pattern='BIM unilateral multi-surface revision' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "actual": "node --test tests/structural/focused.test.mjs (isolated registered fixture prefix and exact target suffix; FNV1a64 matched remote for each)",
+    "prefixBytes": 4815,
+    "prefixFNV1a64": "f95dcb9c73d00098",
+    "suffixBytes": 5653,
+    "suffixFNV1a64": "cd7cae567054c238",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 1350.800535,
+    "logSHA256": "c83afaae877a60cfa1b9465579876c4c36b815e8cb5d59e9cb810a8bd9303aab"
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "surfaces": 4,
+      "footings": 4,
+      "extraN": 11772,
+      "reactionN": 27772.00000138488,
+      "partialContactAreaM2": 0.997138646502681,
+      "iterations": 1,
+      "maximumResidual": 2.1711823031455685e-10,
+      "independentPressureResultantError": 2.799150677248117e-7
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "surfaces": 4,
+      "footings": 6,
+      "extraN": 50000,
+      "reactionN": 103999.99999999753,
+      "partialContactAreaM2": 0.8102297087370612,
+      "iterations": 3,
+      "maximumResidual": 2.3191568323874745e-14,
+      "independentPressureResultantError": 4.1736751325088403e-7
+    }
+  ],
+  "asserted": [
+    "default preparation blocks partial contact",
+    "explicit sourced entry returns candidate-unilateral-solved",
+    "full geometry bindings and version digests retained",
+    "exact solver result matches explicit entry",
+    "missing source rejects",
+    "invalid connection blocks",
+    "missing soil source blocks",
+    "stale analysis digest rejects",
+    "original fixture and request unchanged",
+    "independent 600 by 600 contact quadrature per footing"
+  ],
+  "limitations": [
+    "No independent FE assembly",
+    "No new nonlinear seismic or load-combination verification",
+    "No workspace registration or client receiving",
+    "No private project data or formal signing",
+    "Full registered suite and planning gates not executed locally; exact CI required",
+    "Native git ls-remote failed DNS exit 128"
+  ],
+  "previousEvidence": "docs/work-packages/WP-010/multi-surface-unilateral-20261228.json"
+}
