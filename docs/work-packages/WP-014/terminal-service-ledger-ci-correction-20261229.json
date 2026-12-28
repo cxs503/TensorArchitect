@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-29",
+  "scope": "synthetic specialist electrical archive only",
+  "priorHead": "bfec28cc7552007c755e4c9bf41fca2a29ffdbf0",
+  "observedMain": "16a4c0920cd2432fc830091a0e9d92e333c1d454",
+  "run": 52394775692,
+  "job": 162079955087,
+  "artifact": 18094636050,
+  "artifactSHA256": "e8f60c8eae3bb95b4cd67f439c623502ae62703f6e8508d02ceabd68bcc6c207",
+  "tap": {
+    "pass": 3426,
+    "fail": 1,
+    "failedTest": "fresh room digest cannot authorize unknown thermal duty for electrical archive",
+    "expected": 6,
+    "actual": 7,
+    "passedNewCoverageTests": [
+      1630,
+      1631,
+      1632,
+      1633,
+      1634,
+      1635
+    ]
+  },
+  "correction": "Assert exact diagnostic members including the added room coverage CSV, manifest membership and CSV bytes/digest, input identity, incomplete duty, no whole-building acceptance and no blocked radial tables or DXF. Preserve replay and unknown-demand guards.",
+  "verification": "Prior exact native CI TAP retained; corrected test requires new exact CI. No local full execution; native Git DNS unavailable. No real project or acceptance."
+}

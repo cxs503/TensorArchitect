@@ -164,12 +164,14 @@ class NativeWindowFinishReplay(unittest.TestCase):
                 self.assertEqual(sheet_index["projectRevision"], projects[side]["revision"])
                 self.assertFalse(sheet_index["engineeringApproved"])
                 self.assertFalse(sheet_index["targetClientReceivingVerified"])
-                self.assertEqual(len(sheet_index["sheets"]), 5)
+                self.assertEqual(len(sheet_index["sheets"]), 7)
+                self.assertEqual([v["diagram"]["id"] for v in sheet_index["sheets"][-2:]],
+                                 ["host-window-plan-cut", "host-window-vertical-cut"])
                 aperture = selected(side)
                 elevation = sheet_index["sheets"][0]
                 self.assertAlmostEqual(elevation["sourceReferences"][0]["dimensions"][1]["lengthMm"],
                                        aperture["widthM"] * 1000, places=7)
-                self.assertAlmostEqual(sum(v["diagram"]["areaM2"] for v in sheet_index["sheets"][1:]),
+                self.assertAlmostEqual(sum(v["diagram"]["areaM2"] for v in sheet_index["sheets"][1:-2]),
                                        sum(p["areaM2"] for p in result[side]["finish"]["patches"]
                                            if p["role"] == "reveal" and p["openingId"] == opening_id), places=8)
                 for view in sheet_index["sheets"]:
@@ -190,11 +192,11 @@ class NativeWindowFinishReplay(unittest.TestCase):
                             self.assertAlmostEqual(actual, expected, places=6)
                         for actual, expected in zip(entity.dxf.end, paper(segment["b"])):
                             self.assertAlmostEqual(actual, expected, places=6)
-                    if view is elevation:
+                    if view is elevation or view["diagram"]["id"].endswith("-cut"):
                         first = entities[0]
                         new_x = first.dxf.end.x + 1.0
                         first.dxf.end = (new_x, first.dxf.end.y, first.dxf.end.z)
-                        edited = output / (side + "-edited-sheet.dxf")
+                        edited = output / (view["id"] + "-edited-sheet.dxf")
                         doc.saveas(edited)
                         again = ezdxf.readfile(edited)
                         reread = [e for e in again.modelspace().query("LINE")

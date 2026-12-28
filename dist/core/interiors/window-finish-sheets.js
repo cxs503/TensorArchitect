@@ -55,8 +55,33 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
       elevation.push(...ring(q.map(v=>v.slice(0,2))));
     }
   }
+  // Two true section planes of the rough host geometry, not unfolded reveals.
+  // Intervals are half-open at the cut coordinate; no inferred frame or layers.
+  const T=w.thickness,H=w.height;
+  need([T,H].every(v=>Number.isFinite(v)&&v>0),'invalid host dimensions');
+  for(const o of hosted)need([o.offset,o.width,o.sill,o.height].every(Number.isFinite)&&o.offset>=0&&o.sill>=0&&o.width>0&&o.height>0&&o.offset+o.width<=L+1e-8&&o.sill+o.height<=H+1e-8,'invalid aperture dimensions '+o.id);
+  function solids(limit,voids){
+    let end=0;const out=[];
+    for(const [lo,hi] of voids.sort((a,b)=>a[0]-b[0])){
+      if(lo>end+1e-9)out.push([end,lo]);end=Math.max(end,hi);
+    }
+    if(end<limit-1e-9)out.push([end,limit]);return out;
+  }
+  const zCut=opening.sill+opening.height/2,uCut=opening.offset+opening.width/2;
+  const horizontal=solids(L,hosted.filter(o=>o.sill<=zCut&&zCut<o.sill+o.height).map(o=>[o.offset,o.offset+o.width]));
+  const vertical=solids(H,hosted.filter(o=>o.offset<=uCut&&uCut<o.offset+o.width).map(o=>[o.sill,o.sill+o.height]));
+  const notes=['Rough host cut only; window frame, layers, flashing and fixings not specified.','Half-open cut convention; no construction or metering approval.'];
+  const cuts=[{id:'host-window-plan-cut',title:'Window horizontal cut / rough host',kind:'geometry',units:'m',
+    cut:{axes:['u','v'],fixedAxis:'z',fixedM:zCut,worldElevationM:origin[2]+zCut,solidIntervalsM:horizontal},
+    lines:horizontal.flatMap(([a,b])=>rect(a,-T/2,b-a,T)),
+    dimensions:[{a:[opening.offset,-T/2],b:[opening.offset+opening.width,-T/2],offset:-.12},{a:[0,-T/2],b:[0,T/2],offset:.12}],notes},
+    {id:'host-window-vertical-cut',title:'Window vertical cut / rough host',kind:'geometry',units:'m',
+    cut:{axes:['v','z'],fixedAxis:'u',fixedM:uCut,worldOriginM:origin.map((v,i)=>v+uCut*u[i]),solidIntervalsM:vertical},
+    lines:vertical.flatMap(([a,b])=>rect(-T/2,a,T,b-a)),
+    dimensions:[{a:[T/2,opening.sill],b:[T/2,opening.sill+opening.height],offset:-.12},{a:[-T/2,0],b:[T/2,0],offset:-.12}],notes}];
+  if(opening.sill>1e-9)cuts[1].dimensions.push({a:[-T/2,0],b:[-T/2,opening.sill],offset:.12});
   const diagrams=[{id:'host-elevation',title:'Selected host wall / interior elevation',kind:'geometry',units:'m',lines:distinct(elevation),dimensions:dims,
-    notes:['Review only. Partition edges are calculation cells, not finish joints.','Dimensions mm; local wall direction and level datum in sheet index.','No material, construction or metering approval.']},...reveals];
+    notes:['Review only. Partition edges are calculation cells, not finish joints.','Dimensions mm; local wall direction and level datum in sheet index.','No material, construction or metering approval.']},...reveals,...cuts];
   const sheets=createProductionSheets({diagrams},{projectName:project.id,discipline:'Architecture / interiors',taskId:'window-finish-'+side,revision:project.revision,inputSHA256});
   need(sheets.length===diagrams.length,'sheet coverage mismatch');
   const index={format:'tensorarchitect-window-finish-sheets/1',side,projectId:project.id,projectRevision:project.revision,
