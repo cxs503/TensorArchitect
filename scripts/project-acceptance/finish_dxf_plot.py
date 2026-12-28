@@ -12,6 +12,8 @@ import fitz
 from fontTools.ttLib import TTFont
 from fontTools import subset
 
+from finish_dxf_receipt import check_pair
+
 MM = 72 / 25.4
 
 
@@ -58,10 +60,11 @@ def proof(archive, archive_sha, project_sha, input_sha, font_path, font_index, o
         font = fitz.Font(fontfile=font_file)
         records = []
         with fitz.open() as pdf:
-            for name in sheets:
+            for sheet, name in zip(m['sheets'], sheets):
                 d = ezdxf.read(io.StringIO(z.read(name).decode('utf-8')))
                 audit = d.audit()
                 require(not audit.errors and not audit.fixes and d.units == 4, 'DXF audit or units')
+                check_pair(z, sheet, d, input_sha)
                 entities = list(d.modelspace())
                 require(entities and all(e.dxftype() in ('LINE', 'TEXT') for e in entities), 'unsupported entity')
                 page = pdf.new_page(width=420 * MM, height=297 * MM)
