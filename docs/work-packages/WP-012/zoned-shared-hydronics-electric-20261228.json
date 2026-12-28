@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-28",
+  "base": "8dbf73865db480bfb942f4eafc1854262fcb2ae9",
+  "scope": "WP-012, steady pump electrical point accounting",
+  "execution": "Actual fetched solver and production-data source in V8, imports stripped, UTF-8 and JSON clone compatibility, no mock solver. Native Node ESM and async BIM replay not executed.",
+  "dependencyBlobs": {
+    "hydronics": "72947538d0e74a1fe044e8c495004e4326455fe7",
+    "parallelPump": "443c56c6a1540ab518f107eee92b3593aedd76c3",
+    "productionData": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "tests": "7a8c60b492a321e89d2f959d091257ce152dd905"
+  },
+  "command": "node --test --test-name-pattern='zoned shared hydronics electric' tests/hvac/single-fan-air-loop.test.mjs",
+  "testsPassed": 2,
+  "failures": [],
+  "results": [
+    {
+      "sharedHydronicElectric": {
+        "coils": 2,
+        "activePumps": 1,
+        "disabledPumps": 1,
+        "speedRatio": 0.5771453627662593,
+        "hydraulicW": 50.48276822973516,
+        "electricW": 87.66579727651563,
+        "fixedElectricW": 518.8563385470125,
+        "partialW": 2,
+        "balanceW": 7.105427357601002e-15
+      }
+    },
+    {
+      "sharedHydronicElectric": {
+        "coils": 4,
+        "activePumps": 2,
+        "disabledPumps": 1,
+        "speedRatio": 0.6326383025178663,
+        "hydraulicW": 113.27288719685751,
+        "electricW": 192.2659803028577,
+        "fixedElectricW": 921.2630896512876,
+        "partialW": 97.13299015142886,
+        "balanceW": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic steady design cases, point-specific efficiencies assumed for synthetic evidence, no field efficiency data, no actual electrical savings or annual energy claim.",
+    "Native module, full regression, plan checks, root registration, workbench, real project and signoff pending."
+  ]
+}
