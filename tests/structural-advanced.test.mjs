@@ -161,3 +161,6 @@ import './structural/floor-connectivity-audit.test.mjs';
 import './structural/reviewed-floor-coupled.test.mjs';
 
 import './structural/reviewed-coupled-member-demands.test.mjs';
+
+// Register merged opening revision dependency review in the normal structural gate.
+import './structural/opening-revision-impact.test.mjs';
