@@ -100,3 +100,93 @@ export function solveBalancedCoilWaterNetwork(coils,fluid,network){
  const pass=result.status!=='numerical-failure'&&op.checks.positiveFlow&&op.checks.allEnabledPumpsConduct&&op.checks.minimumHeaderHead&&Math.abs(op.totalFlowM3S-Q)<=tol&&checked.every(c=>c.flowSatisfied);
  return {...result,coils:checked,status:pass?'candidate-water-duty':'requires-correction',control:out};
 }
+
+/** WP-012: pump electrical duty at the verified actual speed, head and flow.
+ * Wire-to-water efficiency excludes the separately declared auxiliary load.
+ * No efficiency extrapolation, inferred standby, or summing alternative conditions. */
+export function accountSharedHydronicPumpPower(water,fluid,modeledPumps,evidence){
+ for(const v of [water,fluid,modeledPumps,evidence])checkJSON(v);
+ const ids=new Map();
+ for(const m of rows(modeledPumps,'modeled pumps',32)){
+  exact(m,['objectSHA256','curve'],'modeled pump');
+  const k=id(m.curve.id);if(ids.has(k)||!/^[a-f0-9]{64}$/.test(m.objectSHA256))throw new RangeError('duplicate or invalid pump identity');ids.set(k,m);
+ }
+ const by=new Map();
+ for(const e of rows(evidence,'pump electrical evidence',32)){
+  const k=id(e.pumpId);if(!ids.has(k)||by.has(k))throw new RangeError('foreign or duplicate pump evidence');by.set(k,e);
+ }
+ const base={pumps:[],knownElectricW:null,completeElectricW:null,completeLossW:null,balanceResidualW:null,status:'blocked-hydraulic-duty'};
+ const op=water?.pumpResult?.operatingPoint;
+ if(!op?.checks.balanced||water.hydraulicPowerW===null||water.hydraulicPowerW===undefined)return base;
+ if(op.pumps.length!==ids.size||op.pumps.some(p=>!ids.has(p.id))||new Set(op.pumps.map(p=>p.id)).size!==ids.size)throw new RangeError('hydraulic pump inventory mismatch');
+ const rho=finite(fluid.densityKgM3,'density',500,1500),g=finite(fluid.gravityMS2,'gravity',1,20),speed=water.control?.speedRatio??1;
+ finite(speed,'actual speed ratio',.01,1);
+ const close=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1e-9,Math.abs(a),Math.abs(b));
+ for(const p of op.pumps){
+  const m=ids.get(p.id),e=by.get(p.id),hydraulicW=rho*g*p.flowM3S*(p.pumpHeadM??0);
+  const row={pumpId:p.id,objectSHA256:m.objectSHA256,hydraulicState:p.state,speedRatio:p.enabled?speed:0,flowM3S:p.flowM3S,headM:p.pumpHeadM,hydraulicW,electricW:null,lossW:null,source:null,status:'blocked-electric-input',reason:null};
+  try{
+   if(!e)throw new RangeError('explicit point evidence required');
+   exact(e,['pumpId','objectSHA256','mode','speedRatio','flowM3S','headM','wireToWaterEfficiency','auxiliaryW','availableElectricW','source'],'pump evidence');
+   if(e.objectSHA256!==m.objectSHA256)throw new RangeError('stale pump identity');
+   const src=text(e.source,'electric source'),aux=finite(e.auxiliaryW,'auxiliary W',0,1e8),cap=finite(e.availableElectricW,'available W',0,1e10);
+   let power;
+   if(p.state==='conducting'){
+    if(e.mode!=='conducting'||!close(finite(e.speedRatio,'speed ratio',.01,1),speed)||!close(finite(e.flowM3S,'flow m3/s',0,100),p.flowM3S)||!close(finite(e.headM,'head m',0,1e4),p.pumpHeadM))throw new RangeError('efficiency evidence does not match actual speed, flow and head');
+    power=hydraulicW/finite(e.wireToWaterEfficiency,'wire to water efficiency',1e-6,1)+aux;
+   }else if(p.state==='disabled'){
+    if(e.mode!=='disabled-standby'||e.speedRatio!==0||e.flowM3S!==0||e.headM!==null||e.wireToWaterEfficiency!==null)throw new RangeError('explicit disabled standby required');
+    power=aux;
+   }else throw new RangeError('enabled nonconducting or below-range pump not characterized');
+   row.electricW=power;row.lossW=power-hydraulicW;row.source=src;row.status=power>cap?'electric-capacity-limited':power>0&&close(power,cap)?'requires-review':'calculated';
+  }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;row.reason=e.message;}
+  base.pumps.push(row);
+ }
+ const valid=base.pumps.filter(p=>p.electricW!==null),sum=k=>valid.reduce((a,p)=>a+p[k],0);
+ if(valid.length)base.knownElectricW=sum('electricW');
+ if(valid.length!==base.pumps.length||!valid.length)return {...base,status:'blocked-electric-input'};
+ base.completeElectricW=base.knownElectricW;base.completeLossW=sum('lossW');base.balanceResidualW=base.completeElectricW-water.hydraulicPowerW-base.completeLossW;
+ base.status=Math.abs(base.balanceResidualW)>1e-9*Math.max(1,base.completeElectricW)?'numerical-failure':water.status!=='candidate-water-duty'||valid.some(p=>p.status==='electric-capacity-limited')?'requires-correction':valid.some(p=>p.status==='requires-review')?'requires-review':'candidate-electric-duty';
+ return base;
+}
+export async function buildZonedSharedHydronicsElectric(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis){
+ for(const x of [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis])checkJSON(x);
+ [raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis]=[raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis].map(x=>structuredClone(x));
+ exact(electricBasis,['projectSHA256','sourceRevision','hydronicReceiptSHA256','conditions'],'electric basis');
+ const h=await verifyZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt),digest=await hashJSON(h);
+ if(electricBasis.projectSHA256!==h.association.projectSHA256||electricBasis.sourceRevision!==h.association.sourceRevision||electricBasis.hydronicReceiptSHA256!==digest)throw new RangeError('stale hydronic electric binding');
+ const bindings=new Map();
+ for(const c of rows(electricBasis.conditions,'electric conditions',50)){
+  exact(c,['conditionId','plants'],'electric condition');const k=id(c.conditionId),current=h.conditions.find(v=>v.conditionId===k);
+  if(!current||bindings.has(k))throw new RangeError('unknown or duplicate electric condition');
+  const plants=new Map();
+  for(const p of rows(c.plants,'electric plants',50)){
+   exact(p,['systemId','pumps'],'electric plant');const k=id(p.systemId);
+   if(plants.has(k)||!current.plants.some(v=>v.systemId===k))throw new RangeError('unknown or duplicate electric plant');plants.set(k,p.pumps);
+  }
+  bindings.set(k,plants);
+ }
+ const conditions=h.conditions.map(c=>{
+  const hb=hydronicBasis.conditions.find(v=>v.conditionId===c.conditionId);
+  const plants=c.plants.map(p=>{
+   const b=hb?.plants.find(v=>v.systemId===p.systemId),base={systemId:p.systemId,waterStatus:p.status,power:null,status:'blocked-hydraulic-duty',reason:null};
+   try{
+    if(!b?.network){if(bindings.get(c.conditionId)?.has(p.systemId))throw new RangeError('electric evidence without network');return base;}
+    const power=accountSharedHydronicPumpPower(p.water,b.fluid,b.network.pumps,bindings.get(c.conditionId)?.get(p.systemId)??[]);
+    return {...base,power,status:p.status!=='candidate-water-duty'&&power.status==='candidate-electric-duty'?'requires-correction':power.status};
+   }catch(e){if(!(e instanceof RangeError||e instanceof TypeError))throw e;return {...base,status:'blocked-electric-input',reason:e.message};}
+  });
+  const valid=plants.filter(p=>p.power?.knownElectricW!=null),knownElectricW=valid.length?valid.reduce((n,p)=>n+p.power.knownElectricW,0):null;
+  const complete=plants.length>0&&plants.every(p=>p.power?.completeElectricW!=null);
+  return {conditionId:c.conditionId,plants,knownElectricW,completeElectricW:complete?knownElectricW:null,completeService:complete&&c.completeService&&plants.every(p=>p.status==='candidate-electric-duty')};
+ });
+ const association={...h.association,hydronicReceiptSHA256:digest,electricBasisSHA256:await hashJSON(electricBasis)};
+ const prefix=['projectSHA256','sourceRevision','hydronicReceiptSHA256','electricBasisSHA256'],keys=['pumpId','objectSHA256','hydraulicState','speedRatio','flowM3S','headM','hydraulicW','electricW','lossW','status','reason','source'];
+ const pumpCSV=csv([[...prefix,'conditionId','systemId',...keys],...conditions.flatMap(c=>c.plants.flatMap(p=>(p.power?.pumps??[]).map(v=>[...prefix.map(k=>association[k]),c.conditionId,p.systemId,...keys.map(k=>v[k])].map(safe))))]);
+ return {schema:'tensorarchitect.zoned-shared-hydronics-electric/1',association,conditions,pumpCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Steady point evidence only; alternative conditions are not summed. No energy schedule, efficiency curve interpolation, motor starting, installation approval or annual estimate.']};
+}
+export async function verifyZonedSharedHydronicsElectric(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis,result){
+ checkJSON(result);result=structuredClone(result);
+ const current=await buildZonedSharedHydronicsElectric(raw,receipt,coolingBasis,coolingReceipt,hydronicBasis,hydronicReceipt,electricBasis);
+ if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered shared hydronic electric result');return current;
+}
