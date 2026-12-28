@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-opening-candidate.js';
+const rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,`${x} != ${y}`);
+for(const [name,floors,d,hole,shift] of [['residential',2,.08,.20,.10],['office',3,.12,.26,.15]])test(name,async()=>{
+ const p=createBuildingProject({floorCount:floors});p.id=name;p.schemaVersion=2;p.bim=emptyBimData();
+ const base={levelId:p.levels[0].id,typeId:null,materialId:null,phase:'new',locked:false,description:'synthetic',classification:null,properties:[]};
+ p.bim.systems.push({id:'water',name:'Water',discipline:'plumbing',description:'synthetic'});
+ for(const [id,x,s] of [['changed',2,shift],['other',5,0]])p.bim.elements.push({...base,id,name:id,category:'pipe',systemId:'water',geometry:{kind:'segment',start:[x,2,0],end:[x+s,2,3],section:'circle',diameter:d,wallThickness:.004}});
+ for(const [id,z] of [['slab',1],['other-slab',2]])p.bim.elements.push({...base,id,name:id,category:'slab',systemId:null,geometry:{kind:'extrusion',profile:rect(0,0,8,5),holes:[rect(2-hole/2,2-hole/2,hole,hole),rect(5-hole/2,2-hole/2,hole,hole)],z,height:.2}});
+ const project=normalizeBuildingProject(p),pin=await hashJSON(project),b=project.buildings[0];
+ const crossings=[['changed','slab'],['other','slab'],['other','other-slab']].map(([pipeId,slabId])=>({pipeId,slabId,geometrySource:'synthetic',insulationM:.02,insulationSource:'explicit',radialAllowanceM:.01,allowanceSource:'explicit'}));
+ const edit={pipeId:'changed',slabId:'slab',holeIndex:0,minWorldM:[b.x+2-hole/2,b.y+2-hole/2],maxWorldM:[b.x+2+hole/2+.1,b.y+2+hole/2],source:'explicit synthetic candidate'};
+ const request={project,expectedProjectSHA256:pin,crossings,edit};const result=await prepareSlabOpeningCandidate(request);
+ near(result.quantity.deltaNetVolume,-hole*.1*.2);assert.equal(result.affected[0].after,'clear-for-declared-crossing');assert.equal(result.affected[1].after,'clear-for-declared-crossing');assert.equal(result.affected[2].geometryChanged,false);assert.equal(result.affected[2].requiresReview,false);assert.equal(result.affected[1].requiresReview,true);
+ assert.equal(await hashJSON(project),pin);assert.equal(result.candidate.revision,project.revision+1);assert.equal(result.structuralApproval,false);assert.equal(result.beforeDrawing.files.length,10);assert.equal(result.afterDrawing.files.length,10);
+ assert.deepEqual(result.candidate.bim.elements.filter(e=>e.id!=='slab'),project.bim.elements.filter(e=>e.id!=='slab'));
+ await assert.rejects(prepareSlabOpeningCandidate({...request,expectedProjectSHA256:'old'}),/pin/);
+ await assert.rejects(prepareSlabOpeningCandidate({...request,edit:{...edit,source:''}}),/source/);
+ await assert.rejects(prepareSlabOpeningCandidate({...request,edit:{...edit,holeIndex:1}}),/index/);
+ await assert.rejects(prepareSlabOpeningCandidate({...request,edit:{...edit,minWorldM:[edit.minWorldM[0]+.01,edit.minWorldM[1]]}}),/contain/);
+ await assert.rejects(prepareSlabOpeningCandidate({...request,edit:{...edit,maxWorldM:[b.x+5,b.y+2+hole/2]}}));
+ console.log(JSON.stringify({name,before:result.affected[0].before,after:result.affected[0].after,delta:result.quantity.deltaNetVolume,files:result.beforeDrawing.files.length+result.afterDrawing.files.length}));
+});
