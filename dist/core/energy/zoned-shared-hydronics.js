@@ -9,6 +9,7 @@ const safe=v=>typeof v==='string'&&(/^[\s]*[=+@-]|^[\t\r\n]/.test(v))?"'"+v:v;
  * Shared common loss is in series. All declared branches remain open. */
 export function solveSharedCoilWaterNetwork(coils,fluid,network){
  for(const v of [coils,fluid,network])checkJSON(v);
+ if(network?.basis==='closed-balanced-parallel-quadratic-common-speed')return solveBalancedCoilWaterNetwork(coils,fluid,network);
  exact(fluid,['densityKgM3','cpJKgK','temperatureRiseK','gravityMS2','source'],'fluid');
  const rho=finite(fluid.densityKgM3,'density',500,1500),cp=finite(fluid.cpJKgK,'cp',3000,5000),dt=finite(fluid.temperatureRiseK,'temperature rise',.1,40),g=finite(fluid.gravityMS2,'gravity',1,20);text(fluid.source,'fluid source');
  const ids=new Set(),design=rows(coils,'coils',100).map(c=>{exact(c,['coilObjectId','coolingKW'],'coil duty');const k=id(c.coilObjectId);if(ids.has(k))throw new RangeError('duplicate coil');ids.add(k);const q=c.coolingKW===null?null:1000*finite(c.coolingKW,'cooling kW',0,1e8)/(rho*cp*dt);return {...c,requiredFlowM3S:q,designResidualW:q===null?null:rho*cp*dt*q-1000*c.coolingKW,actualFlowM3S:null,branchHeadM:null,headResidualM:null,flowSatisfied:null};});
@@ -42,12 +43,60 @@ export async function buildZonedSharedHydronics(raw,receipt,coolingBasis,cooling
  const conditions=[];
  for(const c of cooling.conditions){const plants=[];for(const p of c.plants){const b=by.get(c.conditionId)?.get(p.systemId),base={systemId:p.systemId,coolingStatus:p.status,water:null,status:'blocked-fluid',reason:null};
   try{if(!b?.fluid)throw new RangeError('explicit fluid basis required');const duties=p.coils.map(v=>({coilObjectId:v.coilObjectId,coolingKW:v.coolingKW}));base.water=solveSharedCoilWaterNetwork(duties,b.fluid,null);let network=null;
-   if(b.network!==null){exact(b.network,['basis','commonCoefficient','branches','pumps','source'],'modeled network');const pumps=[];for(const x of rows(b.network.pumps,'modeled pumps',32)){exact(x,['objectSHA256','curve'],'pump');const e=elements.get(id(x.curve?.id));if(!e||e.category!=='equipment'||e.phase==='demolished'||e.systemId!==p.systemId||e.id===p.equipmentObjectId||p.coils.some(v=>v.coilObjectId===e.id)||await hashJSON(e)!==x.objectSHA256)throw new RangeError('foreign or stale pump identity');pumps.push(x.curve);}network={...b.network,pumps};}
+   if(b.network!==null){exact(b.network,['basis','commonCoefficient','branches','pumps','source',...(b.network.basis==='closed-balanced-parallel-quadratic-common-speed'?['control']:[])],'modeled network');const pumps=[];for(const x of rows(b.network.pumps,'modeled pumps',32)){exact(x,['objectSHA256','curve'],'pump');const e=elements.get(id(x.curve?.id));if(!e||e.category!=='equipment'||e.phase==='demolished'||e.systemId!==p.systemId||e.id===p.equipmentObjectId||p.coils.some(v=>v.coilObjectId===e.id)||await hashJSON(e)!==x.objectSHA256)throw new RangeError('foreign or stale pump identity');pumps.push(x.curve);}network={...b.network,pumps};}
    const water=solveSharedCoilWaterNetwork(duties,b.fluid,network);plants.push({...base,water,status:water.status==='candidate-water-duty'&&p.status!=='candidate-coincident-duty'?'requires-correction':water.status});
   }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;plants.push({...base,status:'blocked-water-input',reason:e.message});}}
   const valid=plants.filter(p=>p.water?.hydraulicPowerW!=null),complete=valid.length===plants.length&&valid.length>0&&c.completeService;conditions.push({conditionId:c.conditionId,plants,knownHydraulicW:valid.length?valid.reduce((n,p)=>n+p.water.hydraulicPowerW,0):null,completeService:complete&&plants.every(p=>p.status==='candidate-water-duty')});}
  const association={...cooling.association,coolingReceiptSHA256,hydronicBasisSHA256:await hashJSON(basis)},keys=['conditionId','systemId','coilObjectId','requiredFlowM3S','actualFlowM3S','branchHeadM','headResidualM','flowSatisfied','status'];
  const coilCSV=csv([['projectSHA256','sourceRevision','hydronicBasisSHA256',...keys],...conditions.flatMap(c=>c.plants.flatMap(p=>(p.water?.coils??[]).map(v=>[association.projectSHA256,association.sourceRevision,association.hydronicBasisSHA256,...keys.map(k=>safe({...v,conditionId:c.conditionId,systemId:p.systemId,status:p.status}[k]))])))]);
- return {schema:'tensorarchitect.zoned-shared-hydronics/1',association,conditions,coilCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed-open parallel quadratic branches and common series loss, fixed-speed pumps with ideal check valves. Branch coefficients are declared equivalent losses, not extracted from installed pipes. Design temperature rise is prescribed, not actual heat transfer; no balancing valve control, NPSH, pump electricity or annual energy.']};
+ return {schema:'tensorarchitect.zoned-shared-hydronics/1',association,conditions,coilCSV,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed-open parallel quadratic branches and common series loss, fixed-speed pumps with ideal check valves. Branch coefficients are declared equivalent losses, not extracted from installed pipes. Design temperature rise is prescribed, not actual heat transfer; optional steady ideal balancing and common speed affinity scaling with declared valve limits; no dynamic valve control, NPSH, pump electricity or annual energy.']};
 }
 export async function verifyZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,basis,result){checkJSON(result);result=structuredClone(result);const current=await buildZonedSharedHydronics(raw,receipt,coolingBasis,coolingReceipt,basis);if(await hashJSON(current)!==await hashJSON(result))throw new RangeError('stale or altered shared hydronics result');return current;}
+
+// Steady design balancing: positive coil targets, ideal quadratic valves,
+// common speed affinity scaling within explicitly declared operating limits.
+export function solveBalancedCoilWaterNetwork(coils,fluid,network){
+ for(const x of [coils,fluid,network])checkJSON(x);
+ exact(network,['basis','commonCoefficient','branches','pumps','source','control'],'controlled network');
+ if(network.basis!=='closed-balanced-parallel-quadratic-common-speed')throw new RangeError('unsupported control topology');
+ const {control,...rest}=network,fixed={...rest,basis:'closed-fixed-open-parallel-quadratic'};
+ const design=solveSharedCoilWaterNetwork(coils,fluid,null),baseline=solveSharedCoilWaterNetwork(coils,fluid,fixed);
+ const blocked=(status,detail={})=>({...design,status,control:{...detail,source:control?.source??null}});
+ if(baseline.status==='blocked-branch-inventory'||design.completeRequiredFlowM3S===null)return blocked(baseline.status);
+ if(design.completeRequiredFlowM3S===0)return blocked('no-design-demand');
+ if(design.coils.some(c=>c.requiredFlowM3S===0))return blocked('blocked-zero-coil-target');
+ if(control===null)return blocked('blocked-control');
+ exact(control,['minimumSpeedRatio','maximumSpeedRatio','valves','source'],'control');
+ const lo=finite(control.minimumSpeedRatio,'minimum speed ratio',.01,1),hi=finite(control.maximumSpeedRatio,'maximum speed ratio',lo,1);
+ text(control.source,'control source');
+ const valves=new Map();
+ for(const v of rows(control.valves,'control valves',100)){
+  exact(v,['coilObjectId','maximumAddedCoefficient','source'],'valve');
+  const k=id(v.coilObjectId);if(valves.has(k)||!design.coils.some(c=>c.coilObjectId===k))throw new RangeError('foreign or duplicate valve');
+  text(v.source,'valve source');valves.set(k,finite(v.maximumAddedCoefficient,'maximum valve coefficient',0,1e12));
+ }
+ if(valves.size!==design.coils.length)return blocked('blocked-valve-inventory');
+ const loss=new Map(fixed.branches.map(b=>[b.coilObjectId,b])),Q=design.completeRequiredFlowM3S;
+ const targetBranchHeadM=Math.max(...design.coils.map(c=>loss.get(c.coilObjectId).coefficient*c.requiredFlowM3S**2)),targetHeaderHeadM=targetBranchHeadM+fixed.commonCoefficient*Q**2;
+ const settings=design.coils.map(c=>{
+  const b=loss.get(c.coilObjectId),effective=Math.max(b.coefficient,targetBranchHeadM/c.requiredFlowM3S**2);
+  return {coilObjectId:c.coilObjectId,requiredFlowM3S:c.requiredFlowM3S,baseCoefficient:b.coefficient,addedCoefficient:effective-b.coefficient,effectiveCoefficient:effective,maximumAddedCoefficient:valves.get(c.coilObjectId)};
+ });
+ const detail={targetBranchHeadM,targetHeaderHeadM,valves:settings,minimumSpeedRatio:lo,maximumSpeedRatio:hi,source:control.source};
+ if(settings.some(v=>!Number.isFinite(v.effectiveCoefficient)||v.addedCoefficient>v.maximumAddedCoefficient||v.effectiveCoefficient>1e12))return blocked('valve-range-limited',{targetBranchHeadM,targetHeaderHeadM});
+ const active=fixed.pumps.filter(p=>p.enabled);
+ if(!active.length)return blocked('no-enabled-pumps',detail);
+ const at=s=>active.reduce((total,p)=>total+Math.sqrt(Math.max(0,(s*s*p.shutoffHeadM-targetHeaderHeadM)/(p.pumpCoefficient+p.branchCoefficient))),0);
+ const tol=1e-10*Q;
+ if(at(hi)<Q-tol||at(lo)>Q+tol)return blocked('speed-range-limited',detail);
+ let a=lo,b=hi;
+ for(let i=0;i<100;i++){const m=(a+b)/2;if(m===a||m===b)break;if(at(m)<Q)a=m;else b=m;}
+ const speedRatio=Math.abs(at(a)-Q)<=Math.abs(at(b)-Q)?a:b;
+ const adjusted={...fixed,branches:fixed.branches.map(v=>({...v,coefficient:settings.find(s=>s.coilObjectId===v.coilObjectId).effectiveCoefficient})),pumps:fixed.pumps.map(p=>({...p,shutoffHeadM:p.shutoffHeadM*speedRatio**2,minimumFlowM3S:p.minimumFlowM3S*speedRatio,maximumFlowM3S:p.maximumFlowM3S*speedRatio}))};
+ const result=solveSharedCoilWaterNetwork(coils,fluid,adjusted),op=result.pumpResult?.operatingPoint;
+ const out={...detail,speedRatio,baselineHydraulicPowerW:baseline.hydraulicPowerW,flowToleranceM3S:tol};
+ if(!op?.checks.balanced)return {...result,status:'unresolved-controlled-pump-duty',control:out};
+ const checked=result.coils.map(c=>({...c,flowSatisfied:Math.abs(c.actualFlowM3S-c.requiredFlowM3S)<=1e-10*c.requiredFlowM3S}));
+ const pass=result.status!=='numerical-failure'&&op.checks.positiveFlow&&op.checks.allEnabledPumpsConduct&&op.checks.minimumHeaderHead&&Math.abs(op.totalFlowM3S-Q)<=tol&&checked.every(c=>c.flowSatisfied);
+ return {...result,coils:checked,status:pass?'candidate-water-duty':'requires-correction',control:out};
+}
