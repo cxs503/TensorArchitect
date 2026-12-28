@@ -1,0 +1,64 @@
+{
+  "scope": "WP-012 steady positive design-flow balancing, synthetic only",
+  "baseHead": "620b6b8ead41fdb9b5ce98af8a1f0cf154413326",
+  "sourceBaseBlob": "971ddab6463422f4fa76cf5f1ebee5ec7a1f7337",
+  "dependencyBlobs": {
+    "productionData": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "parallelPumpDuty": "443c56c6a1540ab518f107eee92b3593aedd76c3"
+  },
+  "method": "Actual fetched source evaluated in V8 with import/export syntax removed; actual dependency functions loaded. Runtime lacks native TextEncoder and structuredClone, so UTF8 encoding and JSON-only clone compatibility functions supplied. Initial attempt failed at missing TextEncoder before tests. Only pure solver tests run; BIM wrapper and registered Node test not executed in this run. Independent analytical identical pump references.",
+  "cases": [
+    {
+      "name": "zoned shared hydronics balancing 2 coils",
+      "pass": true
+    },
+    {
+      "name": "zoned shared hydronics balancing 4 coils",
+      "pass": true
+    }
+  ],
+  "results": [
+    {
+      "balancing": {
+        "coils": 2,
+        "pumps": 1,
+        "fixedFlowLPS": 3.564531154716027,
+        "balancedFlowLPS": 1.435406698564593,
+        "branchFlowLPS": [
+          0.5741626794258372,
+          0.8612440191387558
+        ],
+        "speedRatio": 0.5771453627662593,
+        "headM": 3.3790435200659323,
+        "baselinePowerW": 330.75662005555813,
+        "balancedPowerW": 50.48276822973516,
+        "massResidual": 0,
+        "revisedSpeedRatio": 0.5821644703126582
+      }
+    },
+    {
+      "balancing": {
+        "coils": 4,
+        "pumps": 2,
+        "fixedFlowLPS": 5.8006955332552925,
+        "balancedFlowLPS": 2.583732057416268,
+        "branchFlowLPS": [
+          0.5741626794258373,
+          0.5741626794258373,
+          0.5741626794258373,
+          0.8612440191387559
+        ],
+        "speedRatio": 0.6326383025178663,
+        "headM": 4.302099310913212,
+        "baselinePowerW": 587.1210082733371,
+        "balancedPowerW": 113.27288719685751,
+        "massResidual": 0,
+        "revisedSpeedRatio": 0.6371418716275769
+      }
+    }
+  ],
+  "limits": [
+    "Fixed quadratic equivalent losses, ideal valves, explicit source and bounds, common speed affinity scaling; all coil targets positive, no shutoff or dynamic control, no electrical or annual energy, no installation or engineering approval.",
+    "Full exact repo CI, planning and workbench registration pending."
+  ]
+}

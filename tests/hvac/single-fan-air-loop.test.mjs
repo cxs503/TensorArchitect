@@ -744,3 +744,105 @@ for(const floors of [2,4])test('zoned shared cooling '+floors+' floors',async()=
  console.log(JSON.stringify({zonedSharedCooling:{floors,rooms:p.spaces.length,plants:c.plants.map(v=>({systemId:v.systemId,coils:v.coils.length,coolingKW:v.completeCoolingKW,electricKW:v.totalElectricKW,residualKW:v.energyResidualKW})),gapKnownCoolingKW:g.plants[0].knownCoolingKW,gapKnownElectricKW:g.knownElectricKW,limitedUnmetKW:lim.plants[0].performance.unmetCoolingKW}}));
 });
 // END shared cooling regression
+
+// BEGIN shared hydronics regression
+{
+const {solveSharedCoilWaterNetwork:solve}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+const src='Independent synthetic network; explicit equivalent losses';
+const fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src};
+const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-10*Math.max(1e-6,Math.abs(b)),`${a} != ${b}`);
+for(const count of [2,4])test('zoned shared hydronics parallel network '+count+' coils',()=>{
+ const coils=Array.from({length:count},(_,i)=>({coilObjectId:'coil-'+i,coolingKW:i===count-1?18:12}));
+ const branches=coils.map((c,i)=>({coilObjectId:c.coilObjectId,coefficient:i===count-1?4e6:1e6,source:src}));
+ const pumps=Array.from({length:count/2},(_,i)=>({id:'pump-'+i,enabled:true,shutoffHeadM:12,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.007,curveSource:src,branchSource:src,stateSource:src}));
+ const network={basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:2e5,branches,pumps,source:src};
+ const expectedK=1e6/(count-.5)**2, Q=Math.sqrt(12/(2e5+expectedK+3e5/pumps.length**2)), r=solve(coils,fluid,network);
+ near(r.pumpResult.operatingPoint.totalFlowM3S,Q);near(r.branchHeaderHeadM,expectedK*Q**2);near(r.commonHeadM,2e5*Q**2);near(r.massResidualM3S,0);
+ for(const [i,c] of r.coils.entries()){near(c.actualFlowM3S,Q*(i===count-1?.5:1)/(count-.5));near(c.requiredFlowM3S,c.coolingKW/20900);assert.ok(Math.abs(c.designResidualW)<1e-8);assert.ok(Math.abs(c.headResidualM)<1e-10);}
+ near(r.hydraulicPowerW,9810*Q*(12-2e5*(Q/pumps.length)**2));assert.equal(r.status,count===2?'candidate-water-duty':'requires-correction');assert.equal(r.coils.at(-1).flowSatisfied,count===2);assert.ok(Q>r.completeRequiredFlowM3S);
+ const revised=structuredClone(coils);revised.at(-1).coolingKW=80;const bad=solve(revised,fluid,network);assert.equal(bad.status,'requires-correction');assert.equal(bad.coils.at(-1).flowSatisfied,false);near(bad.coils[0].actualFlowM3S,r.coils[0].actualFlowM3S);
+ const gap=structuredClone(coils);gap[0].coolingKW=null;const partial=solve(gap,fluid,network);assert.equal(partial.completeRequiredFlowM3S,null);assert.equal(partial.pumpResult,null);near(partial.knownRequiredFlowM3S,r.completeRequiredFlowM3S-r.coils[0].requiredFlowM3S);
+ const absent=solve(coils,fluid,{...network,branches:branches.slice(1)});assert.equal(absent.status,'blocked-branch-inventory');assert.equal(absent.pumpResult,null);near(absent.completeRequiredFlowM3S,r.completeRequiredFlowM3S);
+ assert.equal(solve(coils,fluid,null).status,'blocked-network');assert.equal(solve(coils.map(c=>({...c,coolingKW:0})),fluid,network).status,'no-design-demand');assert.throws(()=>solve(coils,fluid,{...network,branches:[...branches,branches[0]]}),/foreign or duplicate/);
+ console.log(JSON.stringify({coils:count,pumps:pumps.length,requiredLPS:r.completeRequiredFlowM3S*1000,actualLPS:Q*1000,branchLPS:r.coils.map(c=>c.actualFlowM3S*1000),headM:r.pumpResult.operatingPoint.headerHeadM,powerW:r.hydraulicPowerW,massResidual:r.massResidualM3S,partialLPS:partial.knownRequiredFlowM3S*1000,limit:bad.status}));
+});
+}
+// END shared hydronics regression
+
+// BEGIN shared hydronics BIM replay
+for(const floors of [2,4])test('zoned shared hydronics BIM replay '+floors+' floors',async()=>{
+ const {createBuildingProject,normalizeBuildingProject}=await import('../../dist/core/building-project.js'),{emptyBimData}=await import('../../dist/core/bim-schema.js'),{hashJSON}=await import('../../dist/core/production-data.js');
+ const {psychrometricState,mixMoistAir}=await import('../../dist/core/hvac/psychrometrics.js'),{buildRoomConditionBatch}=await import('../../dist/core/hvac/room-condition-batch.js');
+ const {buildRoomConditionZonedPressureHandoff:pressure,buildRoomConditionZonedPressureThermalHandoff:thermal}=await import('../../dist/core/hvac/room-condition-pressure-handoff.js');
+ const {buildZonedSharedCooling:run,verifyZonedSharedCooling:verify}=await import('../../dist/core/energy/zoned-shared-cooling.js');
+ const src='Independent synthetic design assumptions; not certified equipment',sources={temperatureC:src,relativeHumidity:src,pressurePa:src},p=createBuildingProject({floorCount:floors});p.schemaVersion=2;p.bim=emptyBimData();
+ const nz=floors===2?2:3,zoneIds=Array.from({length:nz},(_,i)=>'zone-'+i),plantIds=floors===2?['plant-A']:['plant-A','plant-B'];
+ p.bim.systems=[...zoneIds,...plantIds].map(id=>({id,name:id,discipline:'mechanical',description:src}));
+ const add=(id,systemId,category,properties=[])=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:src,classification:null,properties,geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});return id;};
+ for(const k of plantIds){add(k+'-unit',k,'equipment');add(k+'-pump',k,'equipment');}
+ const supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources},air=psychrometricState(supply),outdoor={temperatureC:34,relativeHumidity:.65,source:src},oa=psychrometricState({...supply,temperatureC:34,relativeHumidity:.65});
+ const systems=[],ext=[],roomInputs=[],ref=[];
+ for(const [i,k] of zoneIds.entries()){
+  const water=plantIds[i===2?1:0],ret=psychrometricState({...supply,temperatureC:26+i,relativeHumidity:.55}),stream=(v,m)=>({temperatureC:v.temperatureC,relativeHumidity:v.relativeHumidity,dryAirKgS:m,sources:{temperatureC:src,relativeHumidity:src,dryAirKgS:src}}),mix=mixMoistAir({pressurePa:101325,sources:{pressurePa:src},streams:[stream(oa,.4),stream(ret,.6)]}).outlet;
+  const component=(name,loss,v,cat='duct',props=[])=>({objectId:add(k+'-'+name,k,cat,props),lossK:loss/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:src});
+  const vs=air.specificVolumeM3PerKgDryAir,vr=ret.specificVolumeM3PerKgDryAir,vo=oa.specificVolumeM3PerKgDryAir,P=110+30*i,slope=2+i,Kb=50000+10000*i;
+  const l={topologySource:src,fan:{objectId:add(k+'-fan',k,'equipment'),specificVolumeM3PerKgDryAir:vs,humidityRatio:air.humidityRatio,densityKgM3:(1+air.humidityRatio)/vs,densitySource:src,curveSource:src,curve:[{flowM3S:0,totalPressurePa:P,totalEfficiency:.5},{flowM3S:10,totalPressurePa:P-10*slope,totalEfficiency:.5}]},commonSupply:[component('cs',2,vs)],commonReturn:[component('cr',3,vr)],internal:[component('coil',4,mix.specificVolumeM3PerKgDryAir,'equipment',[{set:'TensorArchitectChilledWater',name:'SystemId',type:'text',value:water,unit:''}])],recirculation:[component('recirc',16,vr)],outdoor:[component('outside',15,vo)],exhaust:[component('exhaust',21,vr)],rooms:[]};
+  const selected=p.spaces.filter(s=>Math.min(nz-1,Math.floor(p.levels.findIndex(v=>v.id===s.levelId)*nz/floors))===i);
+  for(const [j,s] of selected.entries()){
+   const t=component('terminal-'+j,.55*Kb,vs,'equipment'),r=component('return-'+j,.45*Kb,vr,'equipment');l.rooms.push({spaceId:s.id,supply:[t],return:[r],minimumSupplyM3S:.001,maximumSupplyM3S:1,minimumOutdoorDryAirKgS:0,source:src});
+   roomInputs.push({spaceId:s.id,terminalId:t.objectId,temperatureC:26+i,relativeHumidity:.55,stateSource:src,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:src}],internalSensibleW:100,moistureKgS:.00001,loadSource:src,minimumSupplyM3S:0,minimumSupplySource:src,mappingSource:src});
+  }
+  const K=2+3+4+5.76+Kb/l.rooms.length**2,m=2*P/(slope*vs+Math.sqrt((slope*vs)**2+4*K*P));ref.push({m,ret});
+  systems.push({systemId:k,spaceIds:selected.map(s=>s.id),source:src,loopInput:l});ext.push({systemId:k,outdoor,coil:{objectId:l.internal[0].objectId,minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:src}});
+ }
+ const project=normalizeBuildingProject(p),digest=await hashJSON(project),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ for(const {loopInput:l} of systems){l.project=project;l.expectedProjectSHA256=digest;for(const c of [l.fan,...['commonSupply','commonReturn','internal','recirculation','outdoor','exhaust'].flatMap(k=>l[k]),...l.rooms.flatMap(r=>[...r.supply,...r.return])])c.objectSHA256=await hashJSON(by.get(c.objectId));}
+ const batchInput={project,expectedProjectSHA256:digest,conditions:[{conditionId:'base',conditionSource:src,supply,rooms:roomInputs}]},pressureInput={batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),systemConditions:[{conditionId:'base',systems}]},raw={pressureInput,pressureReceipt:await pressure(pressureInput),thermalConditions:[{conditionId:'base',systems:ext}]},receipt=await thermal(raw);
+ assert.equal(receipt.conditions[0].completeRoomService,true,JSON.stringify(receipt.conditions[0].systems.map(z=>[z.status,z.reason,z.thermalDelivery?.issues])));
+ const plants=[];for(const k of plantIds){const unit=k+'-unit',coils=[];for(const e of project.bim.elements.filter(e=>e.properties.some(p=>p.value===k)))coils.push({airSystemId:e.systemId,coilObjectId:e.id,coilObjectSHA256:await hashJSON(e)});
+  plants.push({systemId:k,equipmentObjectSHA256:await hashJSON(by.get(unit)),equipment:{id:unit,source:src,powerBoundary:'unit-running-electric-input',partLoadFractions:[.05,1],temperatureRows:[{ambientC:20,availableCoolingKW:120,cop:[4,4]},{ambientC:40,availableCoolingKW:100,cop:[3,3]}]},source:src,boundary:'unit-running-electric-input-excludes-fans-pumps-reheat-plus-explicit-separate-auxiliary',coils});}
+ const basis={projectSHA256:digest,sourceRevision:project.revision,thermalReceiptSHA256:await hashJSON(receipt),plants,conditions:[{conditionId:'base',plants:plantIds.map(systemId=>({systemId,ambientC:30,auxiliaryKW:.2,source:src}))}]};
+ const {buildZonedSharedHydronics:water,verifyZonedSharedHydronics:check}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+ const cool=await run(raw,receipt,basis),fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src},waterPlants=[];
+ for(const plant of plants){const systemId=plant.systemId,pumpId=systemId+'-pump';waterPlants.push({systemId,fluid,network:{basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:1e5,branches:plant.coils.map(c=>({coilObjectId:c.coilObjectId,coefficient:1e6,source:src})),pumps:[{objectSHA256:await hashJSON(by.get(pumpId)),curve:{id:pumpId,enabled:true,shutoffHeadM:15,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.008,curveSource:src,branchSource:src,stateSource:src}}],source:src}});}
+ const hb={projectSHA256:digest,sourceRevision:project.revision,coolingReceiptSHA256:await hashJSON(cool),conditions:[{conditionId:'base',plants:waterPlants}]};
+ const h=await water(raw,receipt,basis,cool,hb),c=h.conditions[0],near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1e-6,Math.abs(b)),`${a} != ${b}`);
+ assert.equal(c.completeService,true);assert.equal(h.engineeringApproved,false);assert.ok(h.coilCSV.includes('actualFlowM3S'));
+ for(const plant of c.plants){const w=plant.water,N=w.coils.length,Q=Math.sqrt(15/(4e5+1e6/N**2));near(w.pumpResult.operatingPoint.totalFlowM3S,Q);for(const coil of w.coils){near(coil.actualFlowM3S,Q/N);near(coil.requiredFlowM3S,coil.coolingKW/20900);}near(w.massResidualM3S,0);}
+ await check(raw,receipt,basis,cool,hb,h);
+ const gap=structuredClone(hb);gap.conditions[0].plants[0].network=null;const g=(await water(raw,receipt,basis,cool,gap)).conditions[0];assert.equal(g.plants[0].status,'blocked-network');assert.equal(g.completeService,false);near(g.plants[0].water.completeRequiredFlowM3S,c.plants[0].water.completeRequiredFlowM3S);if(plantIds.length>1)assert.deepEqual(g.plants[1],c.plants[1]);await assert.rejects(check(raw,receipt,basis,cool,gap,h),/stale or altered/);
+ const stale=structuredClone(hb);stale.conditions[0].plants[0].network.pumps[0].objectSHA256='0'.repeat(64);const blocked=(await water(raw,receipt,basis,cool,stale)).conditions[0];assert.equal(blocked.plants[0].status,'blocked-water-input');near(blocked.plants[0].water.completeRequiredFlowM3S,c.plants[0].water.completeRequiredFlowM3S);const mixed={...hb,coolingReceiptSHA256:'0'.repeat(64)};await assert.rejects(water(raw,receipt,basis,cool,mixed),/stale hydronic/);
+ const forged=structuredClone(h);forged.conditions[0].knownHydraulicW=0;await assert.rejects(check(raw,receipt,basis,cool,hb,forged),/stale or altered/);
+ console.log(JSON.stringify({zonedHydronicReplay:{floors,rooms:p.spaces.length,plants:c.plants.map(v=>({systemId:v.systemId,demandLPS:v.water.completeRequiredFlowM3S*1000,actualLPS:v.water.pumpResult.operatingPoint.totalFlowM3S*1000,powerW:v.water.hydraulicPowerW,coils:v.water.coils.length})),gapStatus:g.plants[0].status,blockedStatus:blocked.plants[0].status}}));
+});
+// END shared hydronics BIM replay
+
+// BEGIN shared hydronics balancing regression
+{
+const {solveSharedCoilWaterNetwork:solve}=await import('../../dist/core/energy/zoned-shared-hydronics.js');
+const src='Independent synthetic steady design conditions';
+const expect=(v,m)=>{if(!v)throw new Error(m);};
+const near=(a,b)=>expect(Number.isFinite(a)&&Math.abs(a-b)<=1e-9*Math.max(1e-9,Math.abs(b)),a+' != '+b);
+for(const n of [2,4])test('zoned shared hydronics balancing '+n+' coils',()=>{
+ const fluid={densityKgM3:1000,cpJKgK:4180,temperatureRiseK:5,gravityMS2:9.81,source:src};
+ const coils=Array.from({length:n},(_,i)=>({coilObjectId:'coil-'+i,coolingKW:i===n-1?18:12}));
+ const branches=coils.map((c,i)=>({coilObjectId:c.coilObjectId,coefficient:i===n-1?4e6:1e6,source:src}));
+ const pumps=Array.from({length:n/2},(_,i)=>({id:'pump-'+i,enabled:true,shutoffHeadM:12,pumpCoefficient:2e5,branchCoefficient:1e5,minimumFlowM3S:0,maximumFlowM3S:.007,curveSource:src,branchSource:src,stateSource:src}));
+ const fixed={basis:'closed-fixed-open-parallel-quadratic',commonCoefficient:2e5,branches,pumps,source:src};
+ const control={minimumSpeedRatio:.2,maximumSpeedRatio:1,valves:coils.map(c=>({coilObjectId:c.coilObjectId,maximumAddedCoefficient:2e7,source:src})),source:src};
+ const network={...fixed,basis:'closed-balanced-parallel-quadratic-common-speed',control};
+ const prior=solve(coils,fluid,fixed),r=solve(coils,fluid,network);
+ const qs=coils.map(c=>c.coolingKW/20900),Q=qs.reduce((a,b)=>a+b,0),Hbranch=4e6*qs.at(-1)**2,H=Hbranch+2e5*Q**2,pq=Q/pumps.length,s=Math.sqrt((H+3e5*pq**2)/12),power=9810*Q*(H+1e5*pq**2);
+ expect(r.status==='candidate-water-duty',r.status);near(r.control.speedRatio,s);near(r.branchHeaderHeadM,Hbranch);near(r.pumpResult.operatingPoint.headerHeadM,H);near(r.hydraulicPowerW,power);
+ for(let i=0;i<n;i++){near(r.coils[i].actualFlowM3S,qs[i]);near(r.control.valves[i].addedCoefficient,Hbranch/qs[i]**2-branches[i].coefficient);expect(r.coils[i].flowSatisfied,'coil under/over flow');}
+ expect(Math.abs(r.massResidualM3S)<1e-12,'mass balance');expect(r.hydraulicPowerW<prior.hydraulicPowerW,'power reduction');
+ const noValve=structuredClone(network);noValve.control.valves[0].maximumAddedCoefficient=0;expect(solve(coils,fluid,noValve).status==='valve-range-limited','valve limit');
+ const speed=structuredClone(network);speed.control.maximumSpeedRatio=.25;expect(solve(coils,fluid,speed).status==='speed-range-limited','speed limit');
+ const missing=structuredClone(network);missing.control.valves.pop();expect(solve(coils,fluid,missing).status==='blocked-valve-inventory','inventory');
+ const gap=structuredClone(coils);gap[0].coolingKW=null;expect(solve(gap,fluid,network).completeRequiredFlowM3S===null,'missing duty');
+ const zero=structuredClone(coils);zero[0].coolingKW=0;expect(solve(zero,fluid,network).status==='blocked-zero-coil-target','zero target');
+ const revised=structuredClone(coils);revised[0].coolingKW=13;const next=solve(revised,fluid,network);expect(next.status==='candidate-water-duty',next.status);near(next.coils[0].actualFlowM3S,13/20900);near(next.coils.at(-1).actualFlowM3S,qs.at(-1));expect(next.control.speedRatio!==s,'revision');
+ console.log(JSON.stringify({balancing:{coils:n,pumps:pumps.length,fixedFlowLPS:prior.pumpResult.operatingPoint.totalFlowM3S*1000,balancedFlowLPS:r.pumpResult.operatingPoint.totalFlowM3S*1000,branchFlowLPS:r.coils.map(c=>c.actualFlowM3S*1000),speedRatio:r.control.speedRatio,headM:H,baselinePowerW:prior.hydraulicPowerW,balancedPowerW:r.hydraulicPowerW,massResidual:r.massResidualM3S,revisedSpeedRatio:next.control.speedRatio}}));
+});
+}
+// END shared hydronics balancing regression

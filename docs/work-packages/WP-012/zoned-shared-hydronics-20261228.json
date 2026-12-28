@@ -1,0 +1,164 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseline": "e857e1dff801fd2a4fd6390d21defed3c9b44b50",
+  "claim": 8136251269,
+  "sourceBlob": "971ddab6463422f4fa76cf5f1ebee5ec7a1f7337",
+  "testBlob": "19e7e410cc1213a424b9a8ff94dcc2e97af081f5",
+  "testAppendBytes": 3176,
+  "testAppendSHA256": "80d7dc5aa0afcb72a34caadebd75ab304c7aab66e06b34bc6b15201130f501bf",
+  "execution": {
+    "node": "22.16.0",
+    "actualCommand": "node --test tests/hvac/zoned-shared-hydronics-local.test.mjs tests/hvac/zoned-shared-hydronics-replay-local.test.mjs",
+    "reproduction": "node --test --test-name-pattern='zoned shared hydronics' tests/hvac/single-fan-air-loop.test.mjs",
+    "pass": 4,
+    "fail": 0,
+    "scope": "Actual numerical solver and existing parallel pump solver plus full shared cooling BIM replay on 22/44-room synthetic projects, using reconstructed source archive and exact appended test blocks in isolated node:test harnesses. Not full checkout or full-file regression; exact PR CI, root registration, plan and actual workbench verification pending.",
+    "archive": {
+      "id": 18008017378,
+      "sourceCommit": "40bc7016d814016aac586f373796af74279e2183",
+      "outerSHA256": "1aedbaa391fb94cb38d30b7af87d267dae56fa582584e7a3680615d868e138ef",
+      "outerCRC": true,
+      "innerCRC": true,
+      "publishChecksums": "10/10",
+      "reconstructedNewerSharedCoolingBlob": "a8e6d484be949d77701019f32900f2751c1e2f1d"
+    },
+    "baselineBlobChecks": {
+      "parallel-pump-duty.js": "443c56c6a1540ab518f107eee92b3593aedd76c3",
+      "production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "room-condition-pressure-handoff.js": "c70c4d13bd01f0279a148c1af2e5e7ab4a50653b",
+      "cooling-performance.js": "7619af349f833fa152fc886a409b230d052a9302",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+      "psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "room-condition-batch.js": "1e74f806b4d523bf9b29f473b446c11ec7a4668c"
+    }
+  },
+  "failures": [
+    {
+      "attempt": 1,
+      "detail": "2-coil pass; 4-coil test falsely expected absolute zero head residual within 1e-16 m; observed 4.440892098500626e-16 m. Explicit independent residual limits 1e-10 m and 1e-8 W; solver tolerance unchanged."
+    },
+    {
+      "attempt": 2,
+      "detail": "4-coil test incorrectly expected candidate service despite undersupplied high-resistance branch. Corrected analytic expectation: actual 0.828670790465 L/s vs required 0.861244019139 L/s, despite sufficient total flow. Preserve solver rejection."
+    }
+  ],
+  "cases": [
+    {
+      "coils": 2,
+      "pumps": 1,
+      "requiredLPS": 1.4354066985645932,
+      "actualLPS": 3.564531154716027,
+      "branchLPS": [
+        2.3763541031440183,
+        1.1881770515720091
+      ],
+      "headM": 8.188235294117646,
+      "powerW": 330.75662005555813,
+      "massResidualM3S": 0,
+      "partialLPS": 0.8612440191387559,
+      "status": "candidate-water-duty"
+    },
+    {
+      "coils": 4,
+      "pumps": 2,
+      "requiredLPS": 2.583732057416268,
+      "actualLPS": 5.8006955332552925,
+      "branchLPS": [
+        1.6573415809300835,
+        1.6573415809300835,
+        1.6573415809300835,
+        0.8286707904650418
+      ],
+      "headM": 9.476394849785407,
+      "powerW": 587.1210082733371,
+      "massResidualM3S": 0,
+      "partialLPS": 2.009569377990431,
+      "status": "requires-correction"
+    }
+  ],
+  "independentReference": "For N branches, one 4x resistance and remaining 1e6 m/(m3/s)^2, Kparallel=1e6/(N-0.5)^2. M identical pumps, Q=sqrt(12/(2e5+Kparallel+3e5/M^2)). Branch q=Q*(0.5 or 1)/(N-0.5); design q=1000*coolingKW/(rho*cp*dT). Compare head, branch flow, water heat balance, pump hydraulic power.",
+  "negativeChecks": [
+    "missing coil demand isolates known demand and blocks pump result",
+    "missing branch inventory preserves design total",
+    "duplicate branch rejected",
+    "zero design demand not a pump-off assertion",
+    "higher coil duty rechecks service without changing fixed-open network flow"
+  ],
+  "units": {
+    "cooling": "kW thermal",
+    "flow": "m3/s (reported L/s)",
+    "fluidCp": "J/(kg K)",
+    "density": "kg/m3",
+    "head": "m",
+    "coefficient": "m/(m3/s)^2",
+    "hydraulicPower": "W, not electrical power"
+  },
+  "limits": [
+    "Synthetic component networks and 22/44-room modeled design conditions, not actual whole-building installation or annual operation",
+    "No actual pipe route or valve control, thermal feedback, or pump electrical conversion",
+    "Full exact-repository regression and workbench registration not executed locally",
+    "No formal signoff or private data"
+  ],
+  "historicalZIP": "No exact title matches on this run; original bytes unknown.",
+  "replayTestAppendBytes": 9569,
+  "replayTestAppendSHA256": "215a112e9f2b78a2dfde78ab708e3a8d39d7ee0ed115219bcb261c139a6de764",
+  "replayTestAppendFNV1a32": 1243618228,
+  "replayCases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "demandLPS": 2.3004029358727744,
+          "actualLPS": 4.803844614152614,
+          "powerW": 489.38243190407803,
+          "coils": 2
+        }
+      ],
+      "gapStatus": "blocked-network",
+      "blockedStatus": "blocked-water-input"
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "plants": [
+        {
+          "systemId": "plant-A",
+          "demandLPS": 3.2976609622170363,
+          "actualLPS": 4.803844614152614,
+          "powerW": 489.38243190407803,
+          "coils": 2
+        },
+        {
+          "systemId": "plant-B",
+          "demandLPS": 1.259780453840393,
+          "actualLPS": 3.273268353539886,
+          "powerW": 412.85266133433794,
+          "coils": 1
+        }
+      ],
+      "gapStatus": "blocked-network",
+      "blockedStatus": "blocked-water-input"
+    }
+  ],
+  "replayChecks": [
+    "full room -> pressure -> thermal -> shared cooling -> water replay",
+    "independent identical-branch analytic reference Q=sqrt(15/(4e5+1e6/N^2))",
+    "missing network retains design flow, independent plant B unchanged",
+    "wrong pump digest retains known design flow",
+    "mismatched cooling digest, revised water basis using old receipt, and forged total rejected",
+    "version-bound coilCSV produced"
+  ]
+}
