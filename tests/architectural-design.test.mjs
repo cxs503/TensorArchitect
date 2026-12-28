@@ -182,3 +182,6 @@ import './mep-layout/authored-ceiling-terminal.test.mjs';
 import './mep-layout/authored-ceiling-round-maintenance.test.mjs';
 
 import './interiors/window-finish-revision.test.mjs';
+
+// Register merged selected polygon shared finish coordination in the normal architectural gate.
+import './interiors/polygon-shared-finish.test.mjs';
