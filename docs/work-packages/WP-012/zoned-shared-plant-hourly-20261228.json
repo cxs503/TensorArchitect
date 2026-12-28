@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-28",
+  "base": "14ff74c75c0b6e904325125863dfda6c0b1e40d3",
+  "claim": 8139691306,
+  "method": "Actual fetched production-data, parallel-pump, cooling-performance, operational-energy and shared hydronics kernels, V8 module imports removed, UTF8/JSON-only clone compatibility, no mock solver. Synthetic point receipts assembled from executed kernels, not BIM replay.",
+  "dependencies": [
+    "548d905813b9a810cfb3077cd5c8e8878234c078",
+    "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "443c56c6a1540ab518f107eee92b3593aedd76c3",
+    "7619af349f833fa152fc886a409b230d052a9302",
+    "cf1dba0342ff333790efbe9e3aa7dc2f8e736765"
+  ],
+  "initialFailure": "2/2 failed in V8 because structuredClone was not supplied to actual kernel; injected JSON-only clone after checkJSON. No solver threshold changed.",
+  "results": [
+    {
+      "name": "zoned shared plant hourly 1 plants",
+      "status": "passed"
+    },
+    {
+      "name": "zoned shared plant hourly 2 plants",
+      "status": "passed"
+    }
+  ],
+  "logs": [
+    {
+      "sharedPlantHourly": {
+        "plants": 1,
+        "hours": 4,
+        "coolingKWh": 24.8,
+        "pumpKWh": 0.08227744485762485,
+        "plantKWh": 24.882277444857625,
+        "missingHourKnownKWh": 18.66170808364322
+      }
+    },
+    {
+      "sharedPlantHourly": {
+        "plants": 2,
+        "hours": 4,
+        "coolingKWh": 61.599999999999994,
+        "pumpKWh": 0.2839638212521087,
+        "plantKWh": 61.8839638212521,
+        "missingHourKnownKWh": 46.412972865939075
+      }
+    }
+  ],
+  "command": "node --test --test-name-pattern='zoned shared plant hourly' tests/hvac/single-fan-air-loop.test.mjs",
+  "limitations": [
+    "Native Node ESM, asynchronous receipt replay, final calculateOperationalEnergy, full CI and planning gates not run locally",
+    "No fan replay, actual installation, whole-building or annual acceptance"
+  ]
+}
