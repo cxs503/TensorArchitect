@@ -8,9 +8,13 @@ import {prepareBimWallModel} from './bim-wall-model-input.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
 import {runBimBoundFrameFootings} from './bim-bound-frame-footings.js';
 const fail=m=>{throw new RangeError(m)};
-export async function runPreparedBimBuilding(raw){
+export async function runPreparedBimBuilding(raw){return prepareBimBuilding(raw,false);}
+/** Explicit reviewed static contact candidate; never substitutes for the default full-contact or modal route. */
+export async function runPreparedBimBuildingUnilateral(raw){return prepareBimBuilding(raw,true);}
+async function prepareBimBuilding(raw,unilateral){
  // Freeze the validated caller input before the first asynchronous digest.
- raw=structuredClone(checkJSON(raw));plain(raw,['project','expectedProjectSHA256','frame','plates','walls','footings','partialScopeSource'],'building preparation');
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','expectedProjectSHA256','frame','plates','walls','footings','partialScopeSource',...(unilateral?['unilateralContactSource']:[])],'building preparation');
+ const contactSource=unilateral?text(raw.unilateralContactSource,'explicit unilateral contact review source',4000):null;
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
  if(raw.expectedProjectSHA256!==projectSHA256)fail('Stale BIM building preparation');
  const bound={project,expectedProjectSHA256:projectSHA256},objects=listBimObjects(project),lookup=new Map(objects.map(o=>[o.id,o]));
@@ -46,12 +50,13 @@ export async function runPreparedBimBuilding(raw){
  const covered=new Set(prepared.map(v=>v.objectId)),unmapped=objects.filter(o=>o.phase!=='demolished'&&['beam','column','wall','slab','foundation','roof'].includes(o.category)&&!covered.has(o.id)).map(o=>({objectId:o.id,category:o.category,levelId:o.levelId,source:o.source}));
  const partialScopeSource=raw.partialScopeSource===undefined?null:text(raw.partialScopeSource,'explicit partial candidate scope',4000);
  if(unmapped.length&&!partialScopeSource)note('coverage',null,'Unmapped BIM objects require explicit partial candidate scope; no complete-building claim');
+ if(unilateral&&!footingModels.length)note('foundation',null,'Explicit footings required for unilateral contact review');
  let staticRequest=null,result=null;
  if(!gaps.length&&frame?.model){
   const model={frame:frame.model,plates:plateModels,walls:wallModels,footings:footingModels};
   staticRequest={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedModelSHA256:await hashJSON(model),expectedSourceModelSHA256:projectSHA256,expectedSourceRevision:project.revision};
-  try{const q={project,staticRequest,plateSources,footingSources};result=wallModels.length?await runBimBoundMultiSurfaceWalls({...q,wallSources}):await runBimBoundFrameFootings(q);}catch(e){note('coupled-solve',null,e);for(const gap of e.surfaceConnectionGaps??[])note('surface-connection',gap.objectId,gap.message);}
+  try{const q={project,staticRequest,plateSources,footingSources,...(unilateral?{unilateralContactSource:contactSource}:{})};result=wallModels.length?await runBimBoundMultiSurfaceWalls({...q,wallSources}):await runBimBoundFrameFootings(q);}catch(e){note('coupled-solve',null,e);for(const gap of e.surfaceConnectionGaps??[])note('surface-connection',gap.objectId,gap.message);}
  }
- return {format:'tensorarchitect-prepared-bim-building-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,status:result?'candidate-solved':'blocked',prepared,unmapped,gaps,partialScopeSource,frameIssues:frame?.issues??[],staticRequest,result,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
+ return {format:'tensorarchitect-prepared-bim-building-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,status:result?(unilateral?'candidate-unilateral-solved':'candidate-solved'):'blocked',...(unilateral?{unilateralContactSource:contactSource}:{}),prepared,unmapped,gaps,partialScopeSource,frameIssues:frame?.issues??[],staticRequest,result,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
 export function preparedBimBuildingGapCSV(r){return csv([['projectSHA256','sourceRevision','category','objectId','status','message'],...r.unmapped.map(v=>[r.projectSHA256,r.sourceRevision,v.category,v.objectId,'unmapped',v.source]),...r.gaps.map(v=>[r.projectSHA256,r.sourceRevision,v.category,v.objectId,'blocked',v.message])]);}

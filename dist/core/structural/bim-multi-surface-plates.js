@@ -4,11 +4,12 @@ import {normalizeBuildingProject} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {checkJSON,plain,rows,id,text,unique,hashJSON,csv} from '../production-data.js';
 import {inspectBimMeshPlateGeometry} from './bim-mesh-plate.js';
-import {solveMultiSurfaceFrame} from './multi-surface-frame.js';
+import {solveMultiSurfaceFrame,solveMultiSurfaceFrameUnilateral} from './multi-surface-frame.js';
 const fail=m=>{throw new RangeError(m);};
 export async function runBimBoundMultiSurfacePlates(raw){
  // Snapshot before any asynchronous digest, including explicit source records.
- raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources'],'BIM-bound coupled plates');
+ raw=structuredClone(checkJSON(raw));plain(raw,['project','staticRequest','plateSources','unilateralContactSource'],'BIM-bound coupled plates');
+ const unilateral=Object.hasOwn(raw,'unilateralContactSource'),contactSource=unilateral?text(raw.unilateralContactSource,'explicit unilateral contact review source',4000):null;
  const project=normalizeBuildingProject(raw.project),p=structuredClone(raw.staticRequest),projectSHA256=await hashJSON(project);
  if(p.expectedSourceModelSHA256!==projectSHA256||p.expectedSourceRevision!==project.revision||p.expectedModelSHA256!==await hashJSON(p.model))fail('Stale BIM or analysis model binding');
  const plates=rows(p.model.plates,'coupled plates',30),sources=rows(raw.plateSources,'plate geometry sources',30).map(s=>{plain(s,['plateId','source'],'plate source');return {plateId:id(s.plateId),source:text(s.source,'geometry and structural role source',3000)};});
@@ -20,9 +21,9 @@ export async function runBimBoundMultiSurfacePlates(raw){
   const association=await inspectBimMeshPlateGeometry({project,objectId:plate.objectId,expectedProjectSHA256:projectSHA256,geometrySource:sources.find(s=>s.plateId===plate.id).source,model:plate.model},{worldElevationM:plate.elevationM});
   bindings.push({plateId:plate.id,...association,connections:structuredClone(plate.connections)});
  }
- const result=await solveMultiSurfaceFrame(p);
+ const result=await (unilateral?solveMultiSurfaceFrameUnilateral(p):solveMultiSurfaceFrame(p));
  const covered=new Set(bindings.map(b=>b.objectId)),unrepresentedSlabIds=slabs.map(o=>o.id).filter(id=>!covered.has(id));
- return {format:'tensorarchitect-bim-bound-multi-surface-plates-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,modelSHA256:p.expectedModelSHA256,bindings,result,coverage:{analysisPlates:plates.length,matchedAnalysisPlates:bindings.length,explicitLiveBimSlabs:slabs.length,unrepresentedSlabIds},engineeringApproved:false,readyForConstruction:false,limitations:['Only selected horizontal explicit extruded slabs are geometrically bound; frame, walls and footings remain supplied analysis candidates, not BIM geometry-verified.','No inferred ties or support; coincident links and restraints are explicit. Whole building scope, materials, loading, stability and code acceptance remain separate.']};
+ return {format:'tensorarchitect-bim-bound-multi-surface-plates-result',schemaVersion:1,inputSHA256:await hashJSON(raw),projectSHA256,sourceRevision:project.revision,modelSHA256:p.expectedModelSHA256,bindings,result,...(unilateral?{unilateralContactSource:contactSource}:{}),coverage:{analysisPlates:plates.length,matchedAnalysisPlates:bindings.length,explicitLiveBimSlabs:slabs.length,unrepresentedSlabIds},engineeringApproved:false,readyForConstruction:false,limitations:['Only selected horizontal explicit extruded slabs are geometrically bound; frame, walls and footings remain supplied analysis candidates, not BIM geometry-verified.','No inferred ties or support; coincident links and restraints are explicit. Whole building scope, materials, loading, stability and code acceptance remain separate.']};
 }
 /** Editable audit schedule, bound to exact analysis and BIM digests. */
 export function bimBoundMultiSurfacePlateCSV(receipt){
