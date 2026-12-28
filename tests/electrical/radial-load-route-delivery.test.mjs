@@ -330,3 +330,42 @@ for(const variant of [{purpose:'Synthetic gallery',roomWidth:8,occupants:6},{pur
   console.log('foreign-project revalidated',JSON.stringify({purpose:variant.purpose,calculated:current.coverage.calculatedRooms,powerBalanceW:balance,blockedFiles:blocked.files.length,candidateFiles:next.files.length,oldArchiveRejected:true}));
  });
 }
+
+
+import {reconcileRoomPointPQ} from '../../dist/core/electrical/room-terminal-electrical-duty.js';
+for(const [label,current] of [['residential-scale',.5],['office-scale',1.2]])test('terminal point PQ independent numeric '+label,()=>{
+ const apparentVA=Math.sqrt(3)*400*current,activeW=.8*apparentVA,reactivePowerVar=.6*apparentVA;
+ const point={status:'candidate-terminal-electrical-point',phase:'balanced-three-phase',apparentVA,activeW,source:S};
+ const binding={realPowerW:activeW,reactivePowerVar,pointPQBasis:'balanced-sinusoidal-constant-pq',pointPQSource:S};
+ const r=reconcileRoomPointPQ(point,binding);assert.ok(Math.abs(Math.sqrt(activeW**2+reactivePowerVar**2)-r.apparentVA)<1e-10);
+ assert.equal(r.declaredReactiveVar,reactivePowerVar);
+ for(const [p,b] of [[{...point,status:'blocked'},binding],[{...point,phase:'single-phase'},binding],[point,{...binding,pointPQBasis:null}],[point,{...binding,pointPQSource:''}],[point,{...binding,realPowerW:activeW+1}],[point,{...binding,reactivePowerVar:reactivePowerVar+1}],[point,{...binding,reactivePowerVar:-reactivePowerVar}],[undefined,binding],[point,{...binding,reactivePowerVar:null}]])assert.throws(()=>reconcileRoomPointPQ(p,b),RangeError);
+ assert.equal(reconcileRoomPointPQ(undefined,{realPowerW:1,reactivePowerVar:0}),null);
+});
+for(const [variant,current] of [[{purpose:'Synthetic residence',roomWidth:6,occupants:2},.5],[{purpose:'Synthetic office',roomWidth:8,occupants:4},1.2]])test('terminal point PQ authored window and radial ledger '+variant.purpose,async()=>{
+ const x=await terminalElectricalFixture(variant),record=x.openingInput.rooms[0].thermalTerminal,b=x.bindings[0],node=x.radialInput.normalInput.nodes[0];
+ record.sensibleCapacityW=5000;record.moistureCapacityKgS=.001;
+ const oldProject=structuredClone(x.openingInput.project);
+ const refresh=async amperes=>{
+  const opening=await buildRoomOpeningDelivery(x.openingInput),r=opening.rooms[0],t=r.thermalTerminal;
+  assert.equal(t.status,'candidate-room-duty');
+  record.electricalPoint={confirmed:true,source:S,scope:'vrf-indoor-terminal-only',projectId:x.openingInput.project.id,spaceId:r.spaceId,objectId:t.placement.objectId,systemId:t.placement.systemId,conditionId:record.conditionId,period:record.period,indoorC:record.indoorC,outdoorC:record.outdoorC,relativeHumidity:record.relativeHumidity,loadScope:t.loadScope,sensibleDemandW:t.sensibleDemandW,moistureDemandKgS:t.moistureDemandKgS,sensibleCapacityW:t.sensibleCapacityW,moistureCapacityKgS:t.moistureCapacityKgS,equipmentSource:t.source,phase:'balanced-three-phase',voltageV:400,currentA:amperes,powerFactor:.8};
+  const SVA=Math.sqrt(3)*400*amperes;
+  Object.assign(b,{roomDependencySHA256:(await buildRoomOpeningDelivery(x.openingInput)).rooms[0].dependencySHA256,realPowerW:.8*SVA,reactivePowerVar:.6*SVA,pointPQBasis:'balanced-sinusoidal-constant-pq',pointPQSource:S});
+  Object.assign(node,{realPowerW:b.realPowerW,reactivePowerVar:b.reactivePowerVar});
+ };
+ await refresh(current);
+ const a=await buildRoomTerminalElectricalDuty(x);assert.ok(a.radial);assert.equal(a.rows[0].pointReconciliation.activeW,b.realPowerW);assert.ok(a.terminalCSV.includes('pointPQ_apparentVA'));
+ const originalRow=structuredClone(a.rows[1]);const source=a.radial.results.sourceRow;
+ assert.ok(Math.abs(source.realPowerW-b.realPowerW-x.bindings[1].realPowerW-source.realLossW)<1e-7);
+ const p=normalizeBuildingProject(applyAuthoringCommands(x.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:2.2}}])),digest=await hashJSON(p);
+ Object.assign(x.openingInput,{project:p,expectedProjectSHA256:digest});Object.assign(x.radialInput.routeInput,{project:p,expectedProjectSHA256:digest});
+ // Refresh outer room digest only: stale embedded electrical operating point must still block.
+ b.roomDependencySHA256=(await buildRoomOpeningDelivery(x.openingInput)).rooms[0].dependencySHA256;
+ const stale=await buildRoomTerminalElectricalDuty(x);assert.equal(stale.radial,null);assert.match(stale.rows[0].issue,/point is blocked or stale/);assert.deepEqual(stale.rows[1],originalRow);
+ await refresh(current+.1);const revised=await buildRoomTerminalElectricalDuty(x);assert.ok(revised.radial);assert.ok(revised.rows[0].realPowerW>a.rows[0].realPowerW);assert.deepEqual(revised.rows[1],originalRow);
+ const nextSource=revised.radial.results.sourceRow;assert.ok(Math.abs(nextSource.realPowerW-b.realPowerW-x.bindings[1].realPowerW-nextSource.realLossW)<1e-7);
+ await assert.rejects(()=>verifyRoomTerminalElectricalDuty(x,a),/stale/);assert.equal(oldProject.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
+ b.reactivePowerVar+=1;node.reactivePowerVar+=1;const mismatched=await buildRoomTerminalElectricalDuty(x);assert.equal(mismatched.radial,null);assert.match(mismatched.rows[0].issue,/inconsistent/);assert.deepEqual(mismatched.rows[1],originalRow);
+ console.log('point PQ window',JSON.stringify({purpose:variant.purpose,before:a.rows[0],after:revised.rows[0],source:nextSource}));
+});
