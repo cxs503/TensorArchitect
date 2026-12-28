@@ -10,7 +10,9 @@ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
 export async function mappedHydronicContextSHA256(project,objectId,category){
  const object=project.bim.elements.find(e=>e.id===id(objectId)),level=project.levels.find(l=>l.id===object?.levelId),building=project.buildings.find(b=>b.id===level?.buildingId),assignment=project.bim.assignments.find(a=>a.objectId===object?.id)??null;
  if(!object||object.category!==category||!level||!building||!['new','existing'].includes(object.phase)||!['new','existing'].includes(assignment?.phase??object.phase))throw new RangeError('missing live mapped object context');
- return hashJSON({object,level,building,assignment});
+ // A copied project can retain every local object ID and its geometry. A confirmed
+ // witness is valid only inside its original project; legacy witnesses must be reconfirmed.
+ return hashJSON({projectId:id(project.id,'project ID'),object,level,building,assignment});
 }
 
 // Receipts passed to this reducer must already have been independently replayed;
