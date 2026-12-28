@@ -400,3 +400,40 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:4000,nodal:2000,foot
  const wrong=structuredClone(b.input);wrong.modalReview.additionalNodalMass.entries[0].nodeId='N0-1-1';await assert.rejects(()=>reviewBimBuildingModal(wrong),/Modeled mass mount frame node differs/);
  console.log('JOINT_GRAVITY_SPECTRUM',JSON.stringify({bays:cfg.bays,members:f.members.length,results:results.map(({input,...v})=>v)}));
 });
+
+// Same solved modal prefixes for frame and surface responses after an explicit equipment revision.
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:4000,nodal:2000,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM joint surface modal expansion '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),nodeId='N0-1-2';
+ f.project.bim.elements.push({...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'JOINT-SURFACE-EQ',name:'Synthetic equipment',category:'equipment',typeId:'TYPE-EQUIPMENT',levelId:f.project.levels[1].id,geometry:{kind:'box',x:0,y:cfg.depth,z:cfg.height,width:.2,depth:.3,height:.4,rotation:0},properties:[{set:'TensorArchitectMassMount',name:'SupportObjectId',type:'text',value:'SLAB-2'},{set:'TensorArchitectMassMount',name:'FrameNodeId',type:'text',value:nodeId}]});
+ const results=[];
+ for(const [revision,massKg,gravityN] of [[0,1000,9810],[1,1200,11772]]){
+  const next=structuredClone(f);next.project.revision+=revision;
+  const {input:combinationInput}=await make(next);combinationInput.cases[0].input.frame.loadCases[0].nodalLoads.find(v=>v.nodeId===nodeId).forces[2]-=gravityN;
+  const c=await runPreparedBimBuildingCombinations(combinationInput),r=c.report;assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));
+  const audit=r.independentWrenchAudits[0],model=r.combinations.results[0].request.model;
+  assert.ok(Math.abs(audit.reactionForceN[2]-(1.5*f.vertical+gravityN))<1e-6);assert.ok(audit.relativeForceError<1e-8&&audit.relativeMomentError<1e-8);
+  const input=withSpectrum({combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview:{caseId:'C',expectedCombinationResultSHA256:r.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),additionalNodalMass:{sourceModelSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,entries:[{objectId:'JOINT-SURFACE-EQ',nodeId,massKg,source:src}]}}});
+  input.modalReview.spectrumReview.memberForceReview={source:src};input.modalReview.surfaceForceReview={source:src};
+  input.modalReview.modeExpansion={maximumModeCount:250,source:src,relativeTolerance:.01,absoluteTolerances:{displacementM:1e-7,driftRatio:1e-7,forceN:1,momentNm:1},surfaceAbsoluteTolerances:{stressPa:1,membraneForceNPerM:1,plateMomentNmPerM:1,transverseShearNPerM:1}};
+  const before=structuredClone(input),a=await reviewBimBuildingModal(input),m=a.report.modal,e=m.modeExpansion,s=m.spectrumReview,t=m.surfaceForceReview.modeTruncationReview;
+  assert.deepEqual(input,before);assert.equal(e.surfacePrefixPlanMatches,true);assert.deepEqual(t.prefixes.map(v=>v.modeCount),e.modeCounts);assert.deepEqual(s.modeTruncationReview.prefixes.map(v=>v.modeCount),e.modeCounts);assert.equal(e.surfacePassed,t.passed);assert.equal(e.solvedModeCount,e.availableFreeDofs);assert.equal(s.memberForceReview.members.length,f.members.length);assert.equal(m.surfaceForceReview.surfaceCount,model.plates.length+model.walls.length);assert.equal(e.engineeringApproved,false);
+  assert.ok(Math.abs(e.representedMassRatio-e.maximumRepresentableRatio)<1e-10);assert.ok(t.prefixes[0].representedMassRatio<.9);assert.ok(t.prefixes.every((v,i)=>i===0||v.representedMassRatio>=t.prefixes[i-1].representedMassRatio));
+  // Independent equal-damping CQC from periods, not the returned correlation matrix.
+  const z=.05,peak=(v,n)=>Math.sqrt(Math.max(0,v.slice(0,n).reduce((sum,x,i)=>sum+v.slice(0,n).reduce((q,y,j)=>{const b=s.modes[i].periodS/s.modes[j].periodS;return q+x*y*8*z*z*(1+b)*b**1.5/((1-b*b)**2+4*z*z*b*(1+b)**2);},0),0)));
+  let checks=0,maxRelativeError=0;
+  for(const v of m.surfaceForceReview.surfaces)for(const el of v.elements)for(let j=0;j<v.componentOrder.length;j++){
+   const expected=peak(el.modalActions.map(x=>x.components[j]),e.solvedModeCount),actual=el.peakAbsoluteComponents[j],err=Math.abs(actual-expected)/Math.max(1,Math.abs(expected));assert.ok(err<1e-8);maxRelativeError=Math.max(maxRelativeError,err);checks++;
+  }
+  assert.equal(checks,t.channelCount);assert.equal(a.reportSHA256,await hashJSON(JSON.parse(a.files['modal-review.json'])));
+  if(revision===1){
+   const noTolerance=structuredClone(input);delete noTolerance.modalReview.modeExpansion.surfaceAbsoluteTolerances;const held=(await reviewBimBuildingModal(noTolerance)).report.modal.modeExpansion;assert.equal(held.surfacePrefixPlanMatches,false);assert.notEqual(held.status,'candidate-prefix-converged');
+   const conflict=structuredClone(input);conflict.modalReview.surfaceForceReview.modeTruncationReview={};await assert.rejects(()=>reviewBimBuildingModal(conflict),/no competing truncation plan/);
+   const missing=structuredClone(input);delete missing.modalReview.modeExpansion.surfaceAbsoluteTolerances.stressPa;await assert.rejects(()=>reviewBimBuildingModal(missing),/stressPa/);
+   const wrong=structuredClone(input);wrong.modalReview.additionalNodalMass.entries[0].nodeId='N0-1-1';await assert.rejects(()=>reviewBimBuildingModal(wrong),/Modeled mass mount frame node differs/);
+   await assert.rejects(()=>reviewBimBuildingModal({...input,expectedCombinationReportSHA256:results[0].combinationSHA}),/Stale/);
+  }
+  results.push({combinationSHA:c.reportSHA256,reportSHA:a.reportSHA256,reaction:audit.reactionForceN[2],massKg,frequency:m.result.modes[0].frequencyHz,counts:e.modeCounts,ratios:t.prefixes.map(v=>v.representedMassRatio),status:e.status,frameResponsePassed:e.responsePassed,surfacePassed:e.surfacePassed,checks,maxRelativeError});
+ }
+ assert.ok(Math.abs(results[1].reaction-results[0].reaction-1962)<1e-6);assert.notEqual(results[0].reportSHA,results[1].reportSHA);assert.ok(results[1].frequency<results[0].frequency);
+ console.log('JOINT_SURFACE_EXPANSION',JSON.stringify({bays:cfg.bays,members:f.members.length,results}));
+});
