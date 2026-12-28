@@ -3092,7 +3092,7 @@ for(const scale of [1,1.5])test('reviewed opening revision remeshes current wall
  console.log('Opening reviewed replay',JSON.stringify({scale,areas:result.result.prepared.map(v=>v.areaM2),reactions:result.after.report.cases.map(c=>c.reactionZN),coverage:result.after.report.coverage,status:result.after.report.status,force:result.after.report.cases.map(c=>c.relativeForceError),moment:result.after.report.cases.map(c=>c.relativeMomentError)}));
 });
 
-import {runOpeningRevisionRcReview,runOpeningRevisionHoopReview} from '../../dist/core/structural/opening-rc-review.js';
+import {runOpeningRevisionRcReview,runOpeningRevisionHoopReview,runOpeningRevisionCageReview} from '../../dist/core/structural/opening-rc-review.js';
 
 // Current RC section trials after actual remeshing, not automatic design adoption.
 for(const scale of [1,1.5])test('reviewed opening revision current RC trials, scale '+scale,async()=>{
@@ -3181,6 +3181,33 @@ for(const scale of [1,1.5])test('reviewed opening revision current RC trials, sc
  assert.deepEqual(hoopReview,hoopSaved);assert.deepEqual({replay,rcReview,project:after.project},saved);
  assert.deepEqual((await runWholeBuildingStatic(after.project,JSON.parse(hoop.files['packet.json']))).files,hoop.current.files);
  console.log('Opening current hoop review',JSON.stringify({scale,totalRings,totalMassKg,ringLengthMm,ringMassKg,omitted:15,receiptSHA256:hoop.receiptSHA256}));
+ // Select one explicitly assigned member. Nominal geometry and DXF are received
+ // by the existing whole-building package; unassigned members remain missing.
+ const selected=book.replay.members[0];
+ const assignment={memberId:selected.memberId,objectId:selected.objectId,sectionSHA256:selected.sectionSHA256,
+  bars:section.patches.map(p=>({id:p.id,xMm:p.xMm,yMm:p.yMm,diameterMm:24/Math.sqrt(Math.PI)})),
+  geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:24,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:0};
+ const cageReview={expectedHoopReceiptSHA256:hoop.receiptSHA256,assignments:[assignment]},cageSaved=structuredClone(cageReview);
+ const cage=await runOpeningRevisionCageReview(after.project,replay,rcReview,hoopReview,cageReview);
+ const summary=cage.current.report.memberReview.cages,row=summary.coverage.find(v=>v.memberId===selected.memberId);
+ assert.equal(cage.receiptSHA256,await hashJSON(cage.receipt));assert.equal(cage.receipt.openingHoopReceiptSHA256,hoop.receiptSHA256);
+ assert.equal(cage.receipt.cageManifestSHA256,summary.manifestSHA256);assert.equal(cage.receipt.quantityRelease,false);
+ assert.equal(row.status,'nominal-cage-reference',JSON.stringify(row));assert.equal(summary.received,1);assert.equal(summary.unreceived,15);
+ assert.equal(summary.referenceDXF,2);assert.equal(row.barCount,4);
+ const reference=h.members.find(v=>v.memberId===selected.memberId);
+ assert.equal(row.hoopCount,reference.rings.length);
+ const expectedBarMass=4*144*(selected.lengthM*1000-40)*7850/1e9;
+ near(row.nominalMassKg,expectedBarMass+reference.totalNominalMassKg,1e-8);
+ const geo=JSON.parse(cage.files['cages/'+row.fileNames.find(n=>n.endsWith('/geometry.json'))]);
+ near(geo.longitudinal.totalMassKg,expectedBarMass,1e-8);assert.deepEqual(geo.transverse.layout.stationsUm,reference.rings.map(v=>v.stationUm));
+ for(const name of ['section.dxf','elevation.dxf'])assert.ok(cage.files['cages/'+row.fileNames.find(n=>n.endsWith('/'+name))].includes('BINDING SHA256 '+row.bindingSHA256));
+ assert.ok(summary.coverage.filter(v=>v.memberId!==selected.memberId).every(v=>v.nominalMassKg===null));
+ await assert.rejects(()=>runOpeningRevisionCageReview(after.project,replay,rcReview,hoopReview,{...cageReview,expectedHoopReceiptSHA256:'0'.repeat(64)}),/Stale opening hoop receipt/);
+ await assert.rejects(()=>runOpeningRevisionCageReview(after.project,replay,rcReview,{...hoopReview,coverageMode:'selected-members-only'},cageReview),/complete reviewed hoop/);
+ assert.deepEqual(cageReview,cageSaved);assert.deepEqual({replay,rcReview,project:after.project},saved);
+ assert.deepEqual((await runWholeBuildingStatic(after.project,JSON.parse(cage.files['packet.json']))).files,cage.current.files);
+ console.log('Opening current cage reference',JSON.stringify({scale,selected:selected.memberId,received:summary.received,unreceived:summary.unreceived,bars:row.barCount,rings:row.hoopCount,massKg:row.nominalMassKg,receiptSHA256:cage.receiptSHA256}));
+
 
  console.log('Opening current RC review',JSON.stringify({scale,members:book.replay.members.length,stations:count,maxResidual,missingPartial:15,coverage:out.current.report.coverage}));
 });
