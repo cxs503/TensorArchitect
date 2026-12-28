@@ -3059,6 +3059,30 @@ for(const scale of [1,1.5])test('reviewed opening revision remeshes current wall
   assert.notEqual(result.before.report.cases[i].modelSHA256,result.after.report.cases[i].modelSHA256);
   const c=result.after.report.cases[i];assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<1e-8);
  }
+ const delta=JSON.parse(result.files['opening-member-action-delta.json']);
+ assert.equal(await hashJSON(delta),result.result.memberActionDeltaSHA256);
+ assert.equal(delta.beforeReportSHA256,result.before.reportSHA256);assert.equal(delta.afterReportSHA256,result.after.reportSHA256);
+ assert.equal(delta.beforeProjectSHA256,before.expectedProjectSHA256);assert.equal(delta.afterProjectSHA256,after.expectedProjectSHA256);
+ const old=JSON.parse(result.before.files['review.json']).coupled.combinations.results,next=JSON.parse(result.after.files['review.json']).coupled.combinations.results;
+ let changed=0,maxForce=0,maxMoment=0;
+ for(const c of delta.cases){
+  assert.equal(c.comparableCase,true);assert.equal(c.members.length,16);
+  for(const row of c.members){
+   const a=old.find(v=>v.id===c.id).result.frameMembers.find(v=>v.objectId===row.objectId),b=next.find(v=>v.id===c.id).result.frameMembers.find(v=>v.objectId===row.objectId);
+   assert.ok(row.beforeLevelId);assert.equal(row.beforeLevelId,row.afterLevelId);
+   assert.equal(row.reason,null);assert.deepEqual(row.before,a.localEndForces);assert.deepEqual(row.after,b.localEndForces);
+   assert.deepEqual(row.delta,b.localEndForces.map((v,i)=>v-a.localEndForces[i]));
+   for(const [i,v] of row.delta.entries())if(i%6<3)maxForce=Math.max(maxForce,Math.abs(v));else maxMoment=Math.max(maxMoment,Math.abs(v));
+   if(row.delta.some(v=>Math.abs(v)>1e-6))changed++;
+  }
+ }
+ assert.ok(changed>0);assert.equal(delta.priorCoupledResultsReusable,false);
+ const changedCase=structuredClone(input);changedCase.after.packet.conditions.combinations[1].factors[0].factor=.25;changedCase.after.packet.conditions.combinations[1].factors[1].factor=.75;
+ const changedReplay=await replayReviewedOpeningRevision(changedCase),different=JSON.parse(changedReplay.files['opening-member-action-delta.json']);
+ assert.ok(different.cases.find(c=>c.id==='Base').members.every(m=>m.reason===null));
+ assert.ok(different.cases.find(c=>c.id==='Half').members.every(m=>m.delta===null&&m.reason==='combination-not-comparable'));
+ assert.equal((await replayReviewedOpeningRevision(saved)).files['opening-member-action-delta.json'],result.files['opening-member-action-delta.json']);
+ console.log('Opening member action delta',JSON.stringify({scale,compared:delta.cases.reduce((n,c)=>n+c.members.length,0),changed,maxForce,maxMoment}));
  assert.equal(result.result.quantityRelease,false);assert.equal(result.result.wholeBuildingVerified,false);
  assert.notEqual(result.before.reportSHA256,result.after.reportSHA256);
  assert.deepEqual((await runWholeBuildingStatic(after.project,JSON.parse(result.after.files['packet.json']))).files,result.after.files);
