@@ -7,7 +7,7 @@ import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-openi
 import {checkSlabPenetrations} from '../../dist/core/mep-layout/slab-penetration.js';
 import {calculateConstructionBudget,normalizeConstructionBudget} from '../../dist/core/construction-cost.js';
 import {createProductionTask,createDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
-import {createProductionController,rebindCurrentProductionModel,prepareSlabStageForm,previewSlabStageForm,previewSlabStageBatchForm} from '../../dist/design-production-ui.js';
+import {createProductionController,rebindCurrentProductionModel,prepareSlabStageForm,previewSlabStageForm,previewSlabStageBatchForm,removeSlabStageBatchPair} from '../../dist/design-production-ui.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 const src='Explicit synthetic numerical and price basis; not engineering approval',time='2026-12-28T00:00:00Z',rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]],near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),String(a)+' != '+String(b));
@@ -92,4 +92,34 @@ for(const [name,floors,width,d,hole] of [['residential',2,4,.08,.20],['office',3
  const revised=(await c.run({createdAt:time})).report;assert.equal(revised.tasks[0].resultSHA256,old.tasks[0].resultSHA256);
  const after=await previewSlabStageForm(c.state(),fields);assert.notEqual(after.request.expectedProjectSHA256,a.request.expectedProjectSHA256);assert.notEqual(after.request.expectedWorkspaceSHA256,a.request.expectedWorkspaceSHA256);
  assert.equal(await hashJSON(p),a.request.expectedProjectSHA256);console.log(JSON.stringify({name,clearanceM:a.preflight.checks[0].bestInstallationMarginM,blockedMarginM:b.preflight.checks[0].bestInstallationMarginM,afterMarginM:after.preflight.checks[0].bestInstallationMarginM,pumpUnchanged:true}));
+});
+
+// Two distinct geometric scopes, not complete occupancy or engineering designs.
+for(const [name,floors,width,depth,holes,thickness,rate] of [
+ ['residential',2,4,3,[.24,.30],[.18,.22],525],
+ ['office',3,6,4,[.30,.36],[.24,.28],680]
+])test('remove selected crossing from multi-host stage '+name,async()=>{
+ const raw=createBuildingProject({name:'Synthetic '+name,floorCount:floors});raw.id=name+'-multi-host';raw.schemaVersion=2;raw.bim=emptyBimData();raw.brief.use=name;raw.spaces=[];raw.walls=[];raw.openings=[];raw.program=[];
+ const base={typeId:null,materialId:null,phase:'new',locked:false,description:src,classification:null,properties:[]};
+ raw.bim.systems.push({id:'water',name:'Water',discipline:'plumbing',description:src});
+ const L0=raw.levels[0],L1=raw.levels[1];
+ for(const [i,l] of [L0,L1].entries())raw.bim.elements.push({...base,levelId:l.id,id:'slab-'+i,name:'Host '+i,category:'slab',systemId:null,geometry:{kind:'extrusion',profile:rect(0,0,width,depth),holes:[rect(1-holes[i]/2,1-holes[i]/2,holes[i],holes[i])],z:1,height:thickness[i]}});
+ raw.bim.elements.push({...base,levelId:L0.id,id:'riser',name:'Riser',category:'pipe',systemId:'water',geometry:{kind:'segment',start:[1,1,0],end:[1,1,L1.elevation+2],section:'circle',diameter:.12,wallThickness:.004}});
+ const p=normalizeBuildingProject(raw),originalPin=await hashJSON(p),w=createDesignProduction({project:p});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true})];
+ const c=createProductionController();c.load(w);const initial=(await c.run({createdAt:time})).report;
+ const fields=['slab-0','slab-1'].map((slabId,i)=>({pipeId:'riser',slabId,geometrySource:src,insulationM:'0.02',insulationSource:src,radialAllowanceM:'0.01',allowanceSource:src,currency:'CNY',unitRate:i?'':String(rate),priceSource:i?'':src,priceDate:i?'':'2026-12-28'}));
+ const batch=await previewSlabStageBatchForm(c.state(),fields);assert.equal(batch.preflight.scopeClear,true);assert.equal(batch.request.rates.length,1);assert.equal(batch.preflight.checks.length,2);
+ for(const [i,check] of batch.preflight.checks.entries())near(check.bestInstallationMarginM,holes[i]/2-.09);
+ const workspace=c.state().workspace, rec=await record(p,1),platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'workbench-'+name,name,stage:'design',revision:1,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:rec.id,scope:'local'}]},saved={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:platformProject.id,kind:'production',revision:1,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:c.session()},serialized=JSON.stringify(saved),productionRecord={...saved,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
+ const baseline=await captureProductionBaseline({workspace,platformProject,buildingRecord:rec,productionRecord});
+ const issue=async request=>{const archive=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,slabCrossingStage:request});const receipt=await receiveStageDelivery(archive.bytes,{expectedSHA256:archive.zipSHA256});assert.equal(receipt.engineeringApproved,false);return receipt;};
+ const before=await issue(batch.request);assert.equal(before.slabCrossingStage.hostCount,2);near(before.slabCrossingStage.knownCost,(width*depth-holes[0]**2)*thickness[0]*rate);assert.equal(before.slabCrossingStage.totalCost,null);
+ const removed=await removeSlabStageBatchPair(c.state(),fields,'riser','slab-0');assert.deepEqual(removed.entries,[fields[1]]);assert.deepEqual(removed.request.rates,[]);assert.equal(removed.request.crossings.length,1);assert.deepEqual(removed.preflight.checks,[batch.preflight.checks[1]]);
+ const after=await issue(removed.request);assert.equal(after.slabCrossingStage.hostCount,1);assert.equal(after.slabCrossingStage.crossingCount,1);assert.equal(after.slabCrossingStage.knownCost,0);assert.equal(after.slabCrossingStage.totalCost,null);
+ const keepPriced=await removeSlabStageBatchPair(c.state(),fields,'riser','slab-1');assert.deepEqual(keepPriced.request.rates,batch.request.rates);
+ const empty=await removeSlabStageBatchPair(c.state(),removed.entries,'riser','slab-1');assert.equal(empty.request,undefined);assert.deepEqual(empty.entries,[]);
+ await assert.rejects(()=>removeSlabStageBatchPair(c.state(),fields,'riser','foreign'));await assert.rejects(()=>removeSlabStageBatchPair(c.state(),[fields[0],...fields],'riser','slab-0'));
+ await assert.rejects(()=>removeSlabStageBatchPair({...c.state(),report:{...initial,workspaceSHA256:'old'}},removed.entries,'riser','slab-1'));
+ assert.equal(await hashJSON(p),originalPin);assert.equal(c.state().report.tasks[0].resultSHA256,initial.tasks[0].resultSHA256);assert.equal(fields.length,2);
+ console.log(JSON.stringify({name,hostCountBefore:2,hostCountAfter:1,budgetBefore:before.slabCrossingStage.knownCost,budgetAfter:after.slabCrossingStage.knownCost,unpricedTotal:after.slabCrossingStage.totalCost,margins:batch.preflight.checks.map(x=>x.bestInstallationMarginM),beforeFiles:before.memberCount,afterFiles:after.memberCount}));
 });

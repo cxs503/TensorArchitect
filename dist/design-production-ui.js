@@ -368,6 +368,14 @@ export async function previewSlabStageBatchForm(state,fieldsList){
  const preflight=await checkSlabPenetrations({project:p,expectedProjectSHA256:projectSHA256,crossings});
  return {request:{expectedWorkspaceSHA256:workspaceSHA256,expectedProjectSHA256:projectSHA256,crossings,currency,rates:[...rateMap.values()]},preflight};
 }
+/** Remove exactly one explicit crossing, rebuilding host rates from the remaining entries. */
+export async function removeSlabStageBatchPair(state,fieldsList,pipeId,slabId){
+ if(!Array.isArray(fieldsList)||fieldsList.filter(e=>e.pipeId===pipeId&&e.slabId===slabId).length!==1)throw new Error('穿板对不存在或不唯一');
+ const entries=fieldsList.filter(e=>e.pipeId!==pipeId||e.slabId!==slabId);
+ // Even the last removal must not adopt a stale calculation or workspace.
+ if(!state.canExport||!state.workspace.project||state.invalidCount||state.report?.workspaceSHA256!==await hashJSON(state.workspace))throw new Error('计算结果已过期');
+ return {entries,...(entries.length?await previewSlabStageBatchForm(state,entries):{request:undefined,preflight:null})};
+}
 export async function previewSlabStageForm(state,fields){return previewSlabStageBatchForm(state,[fields]);}
 export async function prepareSlabStageForm(state,fields){return (await previewSlabStageForm(state,fields)).request;}
 export async function exportCurrentProjectProduction(controller,{saveCurrent,readCurrent,options={}}){
@@ -430,16 +438,22 @@ function launch(){
  const renderSlabForm=s=>{if(slabFormGeneration===s.generation)return;slabFormGeneration=s.generation;clearSlabForm();const p=s.workspace.project,model=JSON.stringify(p??null);if(model===slabFormModel)return;slabFormModel=model;
   for(const [field,category] of [['pipeId','pipe'],['slabId','slab']]){const select=$('slab-form-'+field);select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='请选择';select.append(first);for(const o of p?.bim?.elements??[]){if(o.category!==category||o.phase==='demolished')continue;const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.name+' / '+o.id+' / '+o.levelId;select.append(opt);}}
  };
- $('slab-form-prepare').onclick=async()=>{try{
-  resetSlabForm();const state=controller.state(),turn=slabEpoch,selection=readPlatformProjectContext();if(!selection.projectId||!$('slab-form-use').checked||slabFileInput.files[0])throw new Error('请选择当前工程、启用表单并移除外部请求文件');
-  const fields=Object.fromEntries(slabFields.map(id=>[id,$('slab-form-'+id).value])),next=slabFormEntries.filter(e=>e.pipeId!==fields.pipeId||e.slabId!==fields.slabId).concat(fields);
-  const {request,preflight}=await previewSlabStageBatchForm(state,next);
-  if(turn!==slabEpoch||controller.state().generation!==state.generation||readPlatformProjectContext().projectId!==selection.projectId)throw new Error('准备期间条件或项目已变化');
-  slabFormEntries=next;preparedSlab=request;const list=$('slab-form-pairs');list.replaceChildren();
-  for(const check of preflight.checks){const row=document.createElement('li'),margin=check.bestInstallationMarginM;row.textContent=check.pipeId+' / '+check.slabId+'：'+check.status+'；'+(margin===null?'无已建洞口':'安装净空余量 '+(margin*1000).toFixed(3)+' mm');list.append(row);}
-  $('slab-form-status').textContent='已绑定当前工作区与模型；'+request.crossings.length+' 对，'+request.rates.length+' 个宿主有明确报价。'+(preflight.scopeClear?'所选穿板几何净空通过。':'存在须复核的穿板对。')+'缺价保持未知，仅为几何预检，不是结构或施工批准；交付时实际复算。';
+ const showSlabBatch=(entries,request,preflight)=>{
+  slabFormEntries=entries;preparedSlab=request;const list=$('slab-form-pairs');list.replaceChildren();
+  for(const check of preflight?.checks??[]){const row=document.createElement('li'),margin=check.bestInstallationMarginM;row.textContent=check.pipeId+' / '+check.slabId+'：'+check.status+'；'+(margin===null?'无已建洞口':'安装净空余量 '+(margin*1000).toFixed(3)+' mm');
+   const remove=document.createElement('button');remove.type='button';remove.className='button secondary';remove.textContent='移除此穿板对';remove.onclick=()=>changeSlabBatch({pipeId:check.pipeId,slabId:check.slabId});row.append(remove);list.append(row);}
+  $('slab-form-status').textContent=request?'已绑定当前工作区与模型；'+request.crossings.length+' 对，'+request.rates.length+' 个宿主有明确报价。'+(preflight.scopeClear?'所选穿板几何净空通过。':'存在须复核的穿板对。')+'缺价保持未知，仅为几何预检，不是结构或施工批准；交付时实际复算。':'已移除最后一个穿板对；请重新选择，或关闭可选穿板表单。';
   for(const id of slabFields)$('slab-form-'+id).value='';
+ };
+ const changeSlabBatch=async removal=>{try{
+  resetSlabForm();const state=controller.state(),turn=slabEpoch,selection=readPlatformProjectContext();if(!selection.projectId||!$('slab-form-use').checked||slabFileInput.files[0])throw new Error('请选择当前工程、启用表单并移除外部请求文件');
+  let outcome;
+  if(removal)outcome=await removeSlabStageBatchPair(state,slabFormEntries,removal.pipeId,removal.slabId);
+  else{const fields=Object.fromEntries(slabFields.map(id=>[id,$('slab-form-'+id).value])),entries=slabFormEntries.filter(e=>e.pipeId!==fields.pipeId||e.slabId!==fields.slabId).concat(fields);outcome={entries,...await previewSlabStageBatchForm(state,entries)};}
+  if(turn!==slabEpoch||controller.state().generation!==state.generation||readPlatformProjectContext().projectId!==selection.projectId)throw new Error('准备期间条件或项目已变化');
+  showSlabBatch(outcome.entries,outcome.request,outcome.preflight);
  }catch(err){$('slab-form-status').textContent=err.message??String(err);}};
+ $('slab-form-prepare').onclick=()=>changeSlabBatch(null);
  const roomRequestFile=$('production-room-request'),roomTarget=$('production-room-u-target'),roomEditorStatus=$('production-room-u-status'),roomReplace=$('production-room-replace');let roomRequestEpoch=0,editedRoomRequest,roomTargets=[],roomPreviewTurn=0;
  const clearRoomPreview=()=>{roomPreviewTurn++;$('production-room-preview-result').textContent='';};
  const invalidateRoom=()=>{roomRequestEpoch++;clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
