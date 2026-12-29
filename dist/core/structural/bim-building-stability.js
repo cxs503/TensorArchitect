@@ -30,3 +30,28 @@ export async function reviewBimBuildingStability(raw){
  if(reviews.some(v=>v.stability))files['stability-member-axial.csv']=csv([['projectSHA256','sourceRevision','combinationReportSHA256','combinationId','modelSHA256','memberId','objectId','compressionN','lengthM'],...reviews.flatMap(v=>(v.stability?.referenceAxialForces??[]).map(a=>[...prefix,v.combinationId,v.modelSHA256,a.id,a.objectId,a.compressionN,a.lengthM]))]);
  return {report,reportSHA256:await hashJSON(report),files};
 }
+
+import {runPreparedBimBuildingUnilateralCombinations} from './bim-building-load-combinations.js';
+import {assembleMultiSurfaceUnilateralStaticPrestressReview} from './multi-surface-modal.js';
+/** Replay the current BIM combination, not a caller-supplied stress matrix. SI. */
+export async function reviewBimBuildingUnilateralPrestress(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['combinationInput','expectedCombinationReportSHA256','caseId','source'],'BIM unilateral prestress review');
+ const source=text(p.source,'prestress review source',4000),caseId=text(p.caseId,'combination ID',160);
+ const fresh=await runPreparedBimBuildingUnilateralCombinations(p.combinationInput),r=fresh.report;
+ if(fresh.reportSHA256!==p.expectedCombinationReportSHA256)fail('Stale or changed BIM combination report');
+ if(!p.combinationInput.combinations.some(c=>c.id===caseId))fail('Unknown prestress combination');
+ let review=null,staticResultSHA256=null,modelSHA256=null;
+ if(r.combinations){
+  const selected=r.combinations.results.filter(c=>c.id===caseId);
+  if(selected.length!==1)fail('Unique solved prestress combination required');
+  const {request,result}=selected[0];
+  modelSHA256=result.modelSHA256;staticResultSHA256=await hashJSON(result);
+  review=await assembleMultiSurfaceUnilateralStaticPrestressReview({format:'tensorarchitect-multi-surface-unilateral-static-prestress',schemaVersion:1,staticRequest:request,unilateralContactSource:r.unilateralContactSource});
+  if(review.preloadSHA256!==staticResultSHA256||review.sourceModelSHA256!==r.projectSHA256||review.sourceRevision!==r.sourceRevision||review.modelSHA256!==modelSHA256||review.staticCaseId!==caseId)fail('Prestress replay source mismatch');
+ }
+ const report={format:'tensorarchitect-bim-unilateral-prestress-review',schemaVersion:1,source,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationReportSHA256:fresh.reportSHA256,combinationResultSHA256:r.combinationResultSHA256,inputSHA256:await hashJSON(p),caseId,modelSHA256,staticResultSHA256,status:review?'candidate-incomplete-prestress-review':'upstream-blocked',upstreamGaps:r.gaps,review,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Static represented frame and wall prestress only. No mass assumption, full tangent, second-order equilibrium, stability or seismic admission.']};
+ checkJSON(report);
+ const prefix=[r.projectSHA256,r.sourceRevision,fresh.reportSHA256,caseId,modelSHA256],files={'prestress-review.json':JSON.stringify(report,null,2)+'\n','prestress-gaps.csv':csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','objectId','missing'],...r.gaps.map(g=>[...prefix,g.objectId,g.message]),...(review?.blocked??[]).map(g=>[...prefix,g.objectId,g.missing])])};
+ if(review)files['prestress-member-axial.csv']=csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','memberId','objectId','axialTensionN'],...review.frameMembers.map(m=>[...prefix,m.id,m.objectId,m.axialTensionN])]);
+ return {report,reportSHA256:await hashJSON(report),files};
+}

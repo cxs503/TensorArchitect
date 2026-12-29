@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-29",
+  "scope": "synthetic BIM selected unilateral combination -> static represented prestress, not full tangent",
+  "base": "3dadcd4dd023acd9f818773d849267795b05d568",
+  "previousHead": "68299a25736f410c5403e12dbdd446cea8ce2af2",
+  "claim": 8180331139,
+  "previousExactCI": {
+    "run": 52479012946,
+    "required": "5/5",
+    "tests": 3449,
+    "pass": 3449,
+    "fail": 0,
+    "skipped": 0,
+    "validationArtifact": 18126199738,
+    "sha256": "aa644fe65b817e774ea3aa9bb26befe8df7920ee7466560612978abb365b6b4a"
+  },
+  "local": {
+    "runtime": "Node 22.16.0",
+    "sourceArtifact": 18128256004,
+    "sha256": "cbb6f4939548c823e2aaa1f23314032b968e9dc8f1d606f422085ed507020f23",
+    "outerAndInnerCRC": true,
+    "publishChecksums": "10/10",
+    "command": "node --test local-fixture.mjs (isolated existing fixture and new test bodies, not full registered suite)",
+    "testSuffixSHA256": "f067ad004cc8bdfbed139fbcc93b3a394b7af7157247cf5a8bb738066da8c6e0",
+    "logSHA256": "b2968f6a0720336b228c06114c50e90b96c05474ecdaac9f2937d1645cea5904",
+    "pass": 2,
+    "fail": 0,
+    "rows": [
+      {
+        "bays": 1,
+        "members": 20,
+        "blocked": 4,
+        "beforeN": 27772.00000138488,
+        "afterN": 28022.00002881265,
+        "wrenchRelativeError": 6.164259914453073e-10
+      },
+      {
+        "bays": 2,
+        "members": 32,
+        "blocked": 4,
+        "beforeN": 103999.99999999753,
+        "afterN": 104249.99999999149,
+        "wrenchRelativeError": 4.082911466952017e-14
+      }
+    ]
+  },
+  "expectedLocalBlobs": [
+    "105d12b4ec10e7b4d71095403872d80c83e171da",
+    "8d58dbcf36b3cbb02f3902b9498e87abbe10b816"
+  ],
+  "negatives": [
+    "stale combination digest",
+    "unknown combination ID",
+    "missing soil source yields blocked report and no axial table"
+  ],
+  "reproduce": "node --test --test-name-pattern='BIM unilateral static prestress handoff' tests/structural/rc-bim-proportional-screen.test.mjs",
+  "limitations": [
+    "No modal mass or mode count required for static-only route; no mass assignment inferred.",
+    "Missing plate membrane stress and wall out-of-plane response explicitly listed.",
+    "No full tangent, second-order equilibrium, seismic, workbench registration, CAD/BIM receiving or approval.",
+    "Full new CI and plan gate not run locally."
+  ]
+}

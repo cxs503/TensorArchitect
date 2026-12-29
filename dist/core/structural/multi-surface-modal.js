@@ -214,7 +214,24 @@ function wallPrestressContribution(a){
  * cannot provide their missing initial stress terms by inference.
  */
 export async function assembleMultiSurfaceUnilateralPrestressReview(raw){
- const a=await assembleMultiSurfaceUnilateralTangentModalSystem(raw);
+ return representedPrestressReview(await assembleMultiSurfaceUnilateralTangentModalSystem(raw));
+}
+/** Static-only route: no invented surface mass or modal count is needed. */
+export async function assembleMultiSurfaceUnilateralStaticPrestressReview(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['format','schemaVersion','staticRequest','unilateralContactSource'],'static prestress request');
+ if(p.format!=='tensorarchitect-multi-surface-unilateral-static-prestress'||p.schemaVersion!==1)fail('Unsupported static prestress request');
+ const source=text(p.unilateralContactSource,'explicit contact review source',4000),s=await assembleMultiSurfaceFrameSystem(p.staticRequest);
+ if(!s.feet.length||s.free.length>250)fail('Explicit footings and at most 250 free DOFs required');
+ const preload=await solveMultiSurfaceFrameUnilateral(p.staticRequest);
+ const contacts=s.feet.map(v=>{
+  const f=preload.footings.find(x=>x.id===v.id),c=f?.centerDisplacement;
+  if(!c||c.every(x=>x===0))fail('Zero or missing displacement plane has no unique contact tangent');
+  const t=evaluateUnilateralFooting(v.L,v.B,v.k,c);
+  return {id:v.id,objectId:v.objectId,contactStatus:t.contactStatus,contactAreaM2:t.contactAreaM2,centerDisplacement:c};
+ });
+ return representedPrestressReview({s,preload,contactTangent:{source,preloadSHA256:await hashJSON(preload),contacts},inputSHA256:await hashJSON(p)});
+}
+function representedPrestressReview(a){
  const f=framePrestressContribution(a),w=wallPrestressContribution(a);
  const G=f.frameGeometricStiffness.map((row,i)=>row.map((x,j)=>x+w.wallGeometricStiffness[i][j]));
  if(G.some(row=>row.some(x=>!Number.isFinite(x))))fail('Nonfinite represented prestress contribution');
