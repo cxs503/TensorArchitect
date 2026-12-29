@@ -297,6 +297,29 @@ export async function serializeRoomCoordinationRequest(request,state){
  const validated=await readRoomCoordinationExportRequest(new File([text],'room-request.json',{type:'application/json'}),state);
  return {text,requestSHA256:await hashJSON(validated)};
 }
+/** Reuse the existing mapped hydronic stage, without silently adopting old pins. */
+export async function readMappedPipeStageExportRequest(file,state){
+ if(!file)return undefined;
+ if(file.size>engine.PRODUCTION_MAX_BYTES)throw new Error('管段复算条件 JSON 超过 16 MiB。');
+ if(!state.canExport||!state.workspace.project||!state.report)throw new Error('请先运行当前项目模型与专业任务。');
+ const request=checkJSON(JSON.parse(await file.text()));
+ const workspace=engine.normalizeDesignProduction(state.workspace),digest=await hashJSON(workspace);
+ if(request?.expectedWorkspaceSHA256!==digest||state.report.workspaceSHA256!==digest||request?.raw?.pressureInput?.batchInput?.expectedProjectSHA256!==await hashJSON(workspace.project))throw new Error('管段复算条件与当前工作区或模型版本不一致；请重新获取专业回执，不自动重绑。');
+ return request;
+}
+/** Actual read-only replay, with the same producer as the final delivery. */
+export async function previewMappedPipeStage(file,state){
+ const snapshot=clone(state),request=await readMappedPipeStageExportRequest(file,snapshot);
+ if(!request)throw new Error('请先选择同版管段复算请求。');
+ const workspace=engine.normalizeDesignProduction(snapshot.workspace),{addMappedPipeStage}=await import('./core/project-delivery/mapped-pipe-stage.js');
+ let fileCount=0,bytes=0,budget;
+ const binding=await addMappedPipeStage(workspace,snapshot.report,request,(name,content)=>{
+  fileCount++;bytes+=typeof content==='string'?utf8.encode(content).length:content.length;
+  if(bytes>128*1024*1024)throw new RangeError('管段复算预览超过 128 MiB。');
+  if(name==='mapped-pipe-stage/budget.json')budget=JSON.parse(content);
+ });
+ return {binding,lines:budget.lines,fileCount,bytes,previewOnly:true,liveWorkspaceVerified:false,engineeringApproved:false};
+}
 /** Run the actual optional room supplement without assembling a full delivery archive.
  * This previews the executed workspace, not a fresh saved-library read or a receipt. */
 export async function previewRoomCoordination(request,state){
@@ -415,9 +438,20 @@ function launch(){
  let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
  const mappedPanel=document.createElement('details');mappedPanel.id='production-mapped-pipe-stage';
- mappedPanel.innerHTML='<summary>附入同版冷冻水管段计量与预算（可选）</summary><p>选择专业计算已生成的映射管段复算请求 JSON，包含实际专业输入、回执及明确报价。随当前项目交付复算；未报价或未映射范围不补零，不是全网预算或签审。</p><label>管段复算请求 JSON <input id="production-mapped-pipe-request" type="file" accept=".json,application/json"></label>';
- $('production-files').before(mappedPanel);const mappedPipeFile=$('production-mapped-pipe-request');let mappedPipeEpoch=0;
- const invalidateMappedPipe=()=>{mappedPipeEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ mappedPanel.innerHTML='<summary>附入同版冷冻水管段计量与预算（可选）</summary><p>选择专业计算已生成的映射管段复算请求 JSON，包含实际专业输入、回执及明确报价。随当前项目交付复算；未报价或未映射范围不补零，不是全网预算或签审。</p><label>管段复算请求 JSON <input id="production-mapped-pipe-request" type="file" accept=".json,application/json"></label><button type="button" class="button secondary" id="production-mapped-pipe-preview">复算并核对映射管段与报价</button><pre id="production-mapped-pipe-preview-result" class="production-code" role="status"></pre>';
+ $('production-files').before(mappedPanel);const mappedPipeFile=$('production-mapped-pipe-request');let mappedPipeEpoch=0,mappedPreviewTurn=0;
+ const clearMappedPreview=()=>{mappedPreviewTurn++;$('production-mapped-pipe-preview-result').textContent='';};
+ const invalidateMappedPipe=()=>{mappedPipeEpoch++;clearMappedPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ $('production-mapped-pipe-preview').onclick=async()=>{
+  clearMappedPreview();const turn=mappedPreviewTurn,epoch=mappedPipeEpoch,state=controller.state(),file=mappedPipeFile.files[0],selection=readPlatformProjectContext();
+  const current=()=>turn===mappedPreviewTurn&&epoch===mappedPipeEpoch&&state.generation===controller.state().generation&&controller.state().canExport&&file===mappedPipeFile.files[0]&&selection.projectId===readPlatformProjectContext().projectId&&selection.buildingDocumentId===readPlatformProjectContext().buildingDocumentId;
+  try{
+   if(!selection.projectId)throw new Error('请选择当前工程后复算。');
+   const result=await previewMappedPipeStage(file,state);if(!current())return;
+   const b=result.binding,lines=result.lines.map(r=>r.objectId+' / '+r.systemId+'：'+(r.quantityM??'待补')+' m；单价 '+(r.unitRate??'未报价')+'；金额 '+(r.amount??'未知')+' '+b.currency+'；'+r.status);
+   $('production-mapped-pipe-preview-result').textContent=['本次实际复算（当前已执行工作区，非正式接收或签审）','已映射 '+b.mappedCount+' 段；未计价 '+b.unpricedCount+' 段；已知小计 '+(b.knownCost??'未知')+' '+b.currency+'；完整管网总价未知','请求 SHA-256：'+b.requestSHA256,...lines].join('\n');
+  }catch(err){if(current())$('production-mapped-pipe-preview-result').textContent=err.message??String(err);}
+ };
  mappedPipeFile.addEventListener('change',invalidateMappedPipe);
  document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
  const slabPanel=document.createElement('details');slabPanel.id='production-slab-crossing-stage';
@@ -513,7 +547,9 @@ function launch(){
   $('production-rebind').disabled=!s.workspace.project&&!latestModel;impactButton.disabled=currentTaskPending||projectExportPending||!s.workspace.project||s.invalidCount>0||s.busy||s.exporting;$('production-run').disabled=s.busy||s.exporting||projectExportPending||currentTaskPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
   $('production-export').disabled=!s.canExport||projectExportPending||currentTaskPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
   renderSlabForm(s);
-  if(lastGeneration!==s.generation){clearImpact();clearRoomPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
+  $('production-mapped-pipe-preview').disabled=!s.canExport||projectExportPending||currentTaskPending;
+  if(!s.report)clearMappedPreview();
+  if(lastGeneration!==s.generation){clearImpact();clearRoomPreview();clearMappedPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
   renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);wholeBuilding?.render(s,projectExportPending);finishBatch?.render(s);
@@ -881,7 +917,7 @@ function launch(){
   const mappedFile=mappedPipeFile.files[0],mappedTurn=mappedPipeEpoch;
   const checkMapped=()=>{if(mappedTurn!==mappedPipeEpoch||mappedFile!==mappedPipeFile.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('管段条件、工程或任务已变化，旧成果未下载。');};
   if(mappedFile&&(!projectId||mappedFile.size>16*1024*1024))throw new Error('管段复算附件须绑定当前工程且不超过16 MiB。');
-  const mappedRequest=mappedFile?checkJSON(JSON.parse(await mappedFile.text())):undefined;checkMapped();
+  const mappedRequest=await readMappedPipeStageExportRequest(mappedFile,roomState);checkMapped();
   const slabFile=slabFileInput.files[0],slabTurn=slabEpoch;
   const checkSlab=()=>{if(slabTurn!==slabEpoch||slabFile!==slabFileInput.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('穿板条件、工程或任务已变化，旧成果未下载。');};
   if(slabFile&&(!projectId||slabFile.size>16*1024*1024))throw new Error('穿板复算附件须绑定当前工程且不超过16 MiB。');
