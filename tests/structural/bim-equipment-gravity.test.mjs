@@ -90,3 +90,25 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  assert.deepEqual(old[1].result.frameNodes,newer[1].result.frameNodes);assert.deepEqual(old[1].result.frameMembers,newer[1].result.frameMembers);
  console.log('EQUIPMENT_GRAVITY_REROUTE',JSON.stringify({bays:cfg.bays,memberCount,massKg:cfg.mass,routeShiftM:depth,momentDeltaNm:momentDelta,expectedMomentDeltaNm:expected,forceDeltaN:a.reactionForceN[2]-b.reactionForceN[2],maxResidual:Math.max(a.relativeForceError,a.relativeMomentError),zeroFactorUnchanged:true,staleRejections:3}));
 });
+
+
+import {replayBimEquipmentCoupled} from '../../dist/core/structural/bim-equipment-coupled-replay.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('joint equipment gravity and modal replay '+cfg.bays,async()=>{
+ const {raw,base,memberCount}=await fixture(cfg),model=base.report.combinations.results[0].request.model;
+ const settings={caseId:'C',source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),spectrumReview:{direction:'X',minimumModeledMassRatio:.01,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:1},{period:100,acceleration:1}]},driftPairs:[{id:'D',lowerNodeId:'N0-1-1',upperNodeId:'N0-1-2',source:src}]}};
+ const input={gravity:raw,modalReview:settings},snapshot=structuredClone(input),before=await replayBimEquipmentCoupled(input);
+ const revised=structuredClone(raw),p=revised.combinationInput.cases[0].input.project,pipe=p.bim.elements.find(o=>o.id==='PIPE');p.revision++;pipe.geometry.start[1]=0;pipe.geometry.end[1]=0;
+ const mounts=JSON.parse(pipe.properties[0].value).map(m=>({...m,frameNodeId:m.frameNodeId.replace('-1-2','-0-2')}));pipe.properties[0].value=JSON.stringify(mounts);
+ const n=normalizeBuildingProject(p),sha=await hashJSON(n);revised.combinationInput.expectedProjectSHA256=sha;for(const c of revised.combinationInput.cases){c.input.project=n;c.input.expectedProjectSHA256=sha;}
+ revised.expectedCombinationReportSHA256=(await runPreparedBimBuildingCombinations(revised.combinationInput)).reportSHA256;
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:revised,modalReview:settings}),/stale|source|revision|digest/i);
+ revised.mass.sourceModelSHA256=sha;revised.mass.sourceRevision=n.revision;revised.mass.entries[0].attachments.forEach((a,i)=>{a.nodeId=mounts[i].frameNodeId;});
+ const after=await replayBimEquipmentCoupled({gravity:revised,modalReview:settings});
+ for(const v of [before,after]){assert.equal(v.report.status,'candidate-coupled-replayed');assert.equal(v.report.engineeringApproved,false);assert.equal(v.reportSHA256,await hashJSON(JSON.parse(v.files['equipment-coupled-replay.json'])));assert.equal(v.modalReport.modal.result.additionalNodalMass.totalKg,cfg.mass);assert.equal(v.report.attachments.reduce((s,a)=>s+a.massKg,0),cfg.mass);assert.equal(v.report.combinationReportSHA256,v.modalReport.combinationReportSHA256);assert.equal(v.combinationReport.combinations.results[0].result.frameMembers.length,memberCount);assert.ok(v.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio>0);}
+ const b=before.combinationReport.independentWrenchAudits[0],a=after.combinationReport.independentWrenchAudits[0],delta=a.appliedMomentNm[0]-b.appliedMomentNm[0];assert.ok(Math.abs(delta-cfg.mass*9.81*cfg.depth*1.2)<1e-6);assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2])<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError)<1e-8);
+ assert.notDeepEqual(before.report.attachments,after.report.attachments);assert.notEqual(before.reportSHA256,after.reportSHA256);assert.deepEqual(input,snapshot);
+ assert.deepEqual(before.combinationReport.combinations.results[1].result.frameMembers,after.combinationReport.combinations.results[1].result.frameMembers);
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,additionalNodalMass:raw.mass}}),/additionalNodalMass/);
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,caseId:'U'}}),/nonzero/);
+ console.log('COUPLED_EQUIPMENT',JSON.stringify({bays:cfg.bays,massKg:cfg.mass,memberCount,deltaMomentNm:delta,residual:Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError),frequencyBefore:before.modalReport.modal.result.modes[0].frequencyHz,frequencyAfter:after.modalReport.modal.result.modes[0].frequencyHz,driftBefore:before.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio,driftAfter:after.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio}));
+});
