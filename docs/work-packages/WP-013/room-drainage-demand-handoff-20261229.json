@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-29",
+  "base": "78336664628f16d28fb25a61e2a81d26a745c90f",
+  "scope": "Exact synchronous allocation helper executed in V8 with existing production-data validators; independent arithmetic, not full native BIM solver.",
+  "cases": [
+    {
+      "rooms": 3,
+      "levels": 2,
+      "baseNodeA": 0.005,
+      "revisedNodeA": 0.006,
+      "unchangedNodeB": 0.002,
+      "missingNodeA": null,
+      "negativeRejected": 6
+    },
+    {
+      "rooms": 12,
+      "levels": 3,
+      "baseNodeA": 0.023000000000000007,
+      "revisedNodeA": 0.024000000000000007,
+      "unchangedNodeB": 0.002,
+      "missingNodeA": null,
+      "negativeRejected": 6
+    }
+  ],
+  "nativeRegression": "node --test --test-name-pattern='explicit room discharge feeds' tests/plumbing/drainage-flow-continuity.test.mjs",
+  "nativeStatus": "authored, not run; git DNS failure; exact CI required",
+  "limitations": [
+    "Explicit coincident room flow and non-room local inflows",
+    "Single declared topology, no fixture-unit inference or approval",
+    "Shared registration pending"
+  ]
+}

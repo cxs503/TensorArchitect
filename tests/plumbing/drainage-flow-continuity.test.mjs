@@ -122,3 +122,29 @@ test('scoped drainage reuses continuity with isolated node IDs, coverage and edi
  assert.equal(review.readyForConstruction,false);assert.equal(r.engineeringApproved,false);
  console.log('scoped-drainage',JSON.stringify({pipeCount:r.expectedPipeCount,scoped:r.scopedPipeCount,unsubmitted:r.unsubmittedPipeIds,unassigned:r.unassignedPipeIds,localCollisions:r.localNodeIdCollisions.length,normal:[q(a),q(b)],peak:[q(a,1),q(b,1)],capacity:row(a,'normal','A-2').capacityM3s,revisedCapacity:row(upgraded.scopes[0],'peak','A-2').capacityM3s,referenceCapacity:cap,missingA:q(rr.scopes[0]),unchangedB:q(rr.scopes[1]),fileCount:review.files.length,files:review.fileIndex}));
 });
+
+import {buildRoomDrainageDemandHandoff,verifyRoomDrainageDemandHandoff} from '../../dist/core/plumbing/room-drainage-demand-handoff.js';
+test('explicit room discharge feeds existing gravity solver and revision guard',async()=>{
+ for(const floorCount of [2,4]){
+  const project=createBuildingProject({floorCount});project.schemaVersion=2;project.bim=emptyBimData();
+  const s='Synthetic explicit coincident design demand';
+  project.bim.systems.push({id:'D',name:'D',discipline:'plumbing',description:s});
+  const positions={A:[0,2,.2],J:[10,2,.1],O:[20,2,0],B:[0,8,.2],P:[10,8,.1]};
+  const edges=[['A1','A','J'],['A2','J','O'],['B1','B','P']];
+  for(const [id,from,to] of edges)project.bim.elements.push({id,name:id,systemId:'D',levelId:'L01',category:'pipe',geometry:{kind:'segment',section:'circle',start:positions[from],end:positions[to],diameter:id==='A1'?.27:.22,wallThickness:.01}});
+  const nodes=Object.entries(positions).map(([nodeId,p])=>({nodeId,buildingId:'B01',positionM:[p[0]+12,p[1]+12,p[2]],kind:['O','P'].includes(nodeId)?'outlet':'junction',source:s}));
+  const pipes=edges.map(([objectId,from,to])=>({objectId,from,to,direction:'start-to-end',geometrySource:s,serviceSource:s}));
+  const rooms=project.spaces.map((r,i)=>({spaceId:r.id,levelId:r.levelId,applicability:i<2?'required':'not-applicable',nodeId:i===0?'A':i===1?'B':null,flowM3s:i===0?.02:i===1?.003:null,confirmed:true,source:s}));
+  const raw={project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),sourceRevision:'synthetic-1',topology:{source:s,endpointToleranceM:.002,nodes,pipes},conditions:[{conditionId:'peak',conditionSource:s,rooms,otherInflows:nodes.map(n=>({nodeId:n.nodeId,flowM3s:0,confirmed:true,source:s})),hydraulics:pipes.map(p=>({objectId:p.objectId,manningN:.013,roughnessSource:s,maxFillRatio:.5,fillLimitSource:s}))}]};
+  const original=JSON.stringify(raw),first=await buildRoomDrainageDemandHandoff(raw),ledger=x=>x.continuity.ledgers[0],row=(x,k)=>x.continuity.batch.conditions[0].rows.find(r=>r.objectId===k);
+  assert.equal(first.allRoomAllocationsKnown,true);assert.ok(Math.abs(ledger(first).totalOutletM3s-.023)<1e-12);assert.equal(row(first,'A2').status,'capacity-exceeded');assert.ok(first.roomCSV.includes(rooms[0].spaceId));assert.equal(first.wholeBuildingDrainageVerified,false);
+  const revised=structuredClone(raw);revised.project.bim.elements.find(e=>e.id==='A2').geometry.diameter=.27;revised.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(revised.project));revised.sourceRevision='synthetic-2';
+  const after=await buildRoomDrainageDemandHandoff(revised);assert.equal(row(after,'A2').status,'solved');assert.deepEqual(row(first,'B1'),row(after,'B1'));
+  assert.ok(Math.abs(row(after,'A2').capacityM3s-Math.PI*.25**2/8*(.25/4)**(2/3)*Math.sqrt(.01)/.013)<1e-12);
+  await assert.rejects(()=>verifyRoomDrainageDemandHandoff(revised,first),/stale|altered/);await verifyRoomDrainageDemandHandoff(raw,first);
+  const missing=structuredClone(raw);missing.conditions[0].rooms[0].flowM3s=null;const partial=await buildRoomDrainageDemandHandoff(missing);
+  assert.equal(partial.allRoomAllocationsKnown,false);assert.equal(ledger(partial).totalOutletM3s,null);assert.deepEqual(row(partial,'B1'),row(first,'B1'));
+  const wrong=structuredClone(raw);wrong.conditions[0].rooms[0].nodeId='O';await assert.rejects(()=>buildRoomDrainageDemandHandoff(wrong),/receiving node/);
+  assert.equal(JSON.stringify(raw),original);
+ }
+});
