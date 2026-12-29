@@ -1,0 +1,797 @@
+{
+  "base": "8224d855cf392a3e9b9b5b36f74d159af5fc4801",
+  "scope": "synthetic normalized-shape inputs, actual synchronous production functions in V8; native async test authored not executed",
+  "sourceBlobs": {
+    "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d",
+    "dist/core/bim-geometry.js": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "dist/core/bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+    "dist/core/plumbing/drainage-flow-continuity.js": "2c82dbc69539ac3fc504c55305090561db3ffc0e",
+    "dist/core/plumbing/drainage-batch-schedule.js": "7076156ec6153e126b6b837850fec95316d97902",
+    "dist/core/plumbing/gravity-drainage.js": "58e058376490ca24073275783d01374c1889eec4",
+    "dist/core/project-tasks/gravity-drainage-production.js": "5b609f96adea24c73a45541be92ea7aff4071723",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "dist/core/plumbing/room-drainage-demand-handoff.js": "f94f69b968e5a362222c1a5ddd52795a1747ac79",
+    "tests/plumbing/drainage-flow-continuity.test.mjs": "c03a341d55f11c79242f155600d882e6ed6be802"
+  },
+  "evidence": [
+    {
+      "rooms": 6,
+      "floors": 2,
+      "conditions": 2,
+      "uniquePipes": 3,
+      "beforeLengthM": 30.001499962501875,
+      "afterLengthM": 35.00133330463096,
+      "beforeMaterialM3": 0.19793023294562762,
+      "afterMaterialM3": 0.25447832480380195,
+      "independentLengthErrorM": 0,
+      "independentVolumeErrorM3": 1.1102230246251565e-16,
+      "missingDemandQuantityUnchanged": true,
+      "mismatchedEndpointBlocked": [
+        "A2"
+      ],
+      "unrelatedPipeUnchanged": true,
+      "originalUnchanged": true,
+      "fixture": {
+        "project": {
+          "buildings": [
+            {
+              "id": "B",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "levels": [
+            {
+              "id": "L0",
+              "buildingId": "B",
+              "elevation": 0
+            },
+            {
+              "id": "L1",
+              "buildingId": "B",
+              "elevation": 3
+            }
+          ],
+          "bim": {
+            "systems": [
+              {
+                "id": "D",
+                "discipline": "plumbing"
+              }
+            ],
+            "elements": [
+              {
+                "id": "A1",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "end": [
+                    10,
+                    0,
+                    0.1
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              },
+              {
+                "id": "A2",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    10,
+                    0,
+                    0.1
+                  ],
+                  "end": [
+                    20,
+                    0,
+                    0
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              },
+              {
+                "id": "B1",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    0,
+                    5,
+                    0.2
+                  ],
+                  "end": [
+                    10,
+                    5,
+                    0.1
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              }
+            ]
+          }
+        },
+        "topology": {
+          "source": "Independent synthetic input",
+          "endpointToleranceM": 0.002,
+          "nodes": [
+            {
+              "nodeId": "A",
+              "positionM": [
+                0,
+                0,
+                0.2
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "J",
+              "positionM": [
+                10,
+                0,
+                0.1
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "O",
+              "positionM": [
+                20,
+                0,
+                0
+              ],
+              "buildingId": "B",
+              "kind": "outlet",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "B",
+              "positionM": [
+                0,
+                5,
+                0.2
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "P",
+              "positionM": [
+                10,
+                5,
+                0.1
+              ],
+              "buildingId": "B",
+              "kind": "outlet",
+              "source": "Independent synthetic input"
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "A1",
+              "from": "A",
+              "to": "J",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            },
+            {
+              "objectId": "A2",
+              "from": "J",
+              "to": "O",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            },
+            {
+              "objectId": "B1",
+              "from": "B",
+              "to": "P",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Independent synthetic input",
+            "inflows": [
+              {
+                "nodeId": "A",
+                "flowM3s": 0.0025,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "J",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "O",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "B",
+                "flowM3s": 0.0005,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "P",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              }
+            ],
+            "hydraulics": [
+              {
+                "objectId": "A1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "A2",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "B1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Independent synthetic input",
+            "inflows": [
+              {
+                "nodeId": "A",
+                "flowM3s": 0.005,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "J",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "O",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "B",
+                "flowM3s": 0.001,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "P",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              }
+            ],
+            "hydraulics": [
+              {
+                "objectId": "A1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "A2",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "B1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              }
+            ]
+          }
+        ],
+        "inventory": [
+          {
+            "id": "R0",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R1",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R2",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R3",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R4",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R5",
+            "levelId": "L1",
+            "buildingId": "B"
+          }
+        ]
+      }
+    },
+    {
+      "rooms": 20,
+      "floors": 4,
+      "conditions": 2,
+      "uniquePipes": 3,
+      "beforeLengthM": 30.001499962501875,
+      "afterLengthM": 35.00133330463096,
+      "beforeMaterialM3": 0.19793023294562762,
+      "afterMaterialM3": 0.25447832480380195,
+      "independentLengthErrorM": 0,
+      "independentVolumeErrorM3": 1.1102230246251565e-16,
+      "missingDemandQuantityUnchanged": true,
+      "mismatchedEndpointBlocked": [
+        "A2"
+      ],
+      "unrelatedPipeUnchanged": true,
+      "originalUnchanged": true,
+      "fixture": {
+        "project": {
+          "buildings": [
+            {
+              "id": "B",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "levels": [
+            {
+              "id": "L0",
+              "buildingId": "B",
+              "elevation": 0
+            },
+            {
+              "id": "L1",
+              "buildingId": "B",
+              "elevation": 3
+            },
+            {
+              "id": "L2",
+              "buildingId": "B",
+              "elevation": 6
+            },
+            {
+              "id": "L3",
+              "buildingId": "B",
+              "elevation": 9
+            }
+          ],
+          "bim": {
+            "systems": [
+              {
+                "id": "D",
+                "discipline": "plumbing"
+              }
+            ],
+            "elements": [
+              {
+                "id": "A1",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "end": [
+                    10,
+                    0,
+                    0.1
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              },
+              {
+                "id": "A2",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    10,
+                    0,
+                    0.1
+                  ],
+                  "end": [
+                    20,
+                    0,
+                    0
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              },
+              {
+                "id": "B1",
+                "category": "pipe",
+                "systemId": "D",
+                "levelId": "L0",
+                "geometry": {
+                  "kind": "segment",
+                  "section": "circle",
+                  "start": [
+                    0,
+                    5,
+                    0.2
+                  ],
+                  "end": [
+                    10,
+                    5,
+                    0.1
+                  ],
+                  "diameter": 0.22,
+                  "wallThickness": 0.01
+                }
+              }
+            ]
+          }
+        },
+        "topology": {
+          "source": "Independent synthetic input",
+          "endpointToleranceM": 0.002,
+          "nodes": [
+            {
+              "nodeId": "A",
+              "positionM": [
+                0,
+                0,
+                0.2
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "J",
+              "positionM": [
+                10,
+                0,
+                0.1
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "O",
+              "positionM": [
+                20,
+                0,
+                0
+              ],
+              "buildingId": "B",
+              "kind": "outlet",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "B",
+              "positionM": [
+                0,
+                5,
+                0.2
+              ],
+              "buildingId": "B",
+              "kind": "junction",
+              "source": "Independent synthetic input"
+            },
+            {
+              "nodeId": "P",
+              "positionM": [
+                10,
+                5,
+                0.1
+              ],
+              "buildingId": "B",
+              "kind": "outlet",
+              "source": "Independent synthetic input"
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "A1",
+              "from": "A",
+              "to": "J",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            },
+            {
+              "objectId": "A2",
+              "from": "J",
+              "to": "O",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            },
+            {
+              "objectId": "B1",
+              "from": "B",
+              "to": "P",
+              "direction": "start-to-end",
+              "geometrySource": "Independent synthetic input",
+              "serviceSource": "Independent synthetic input"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Independent synthetic input",
+            "inflows": [
+              {
+                "nodeId": "A",
+                "flowM3s": 0.009500000000000005,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "J",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "O",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "B",
+                "flowM3s": 0.0005,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "P",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              }
+            ],
+            "hydraulics": [
+              {
+                "objectId": "A1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "A2",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "B1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Independent synthetic input",
+            "inflows": [
+              {
+                "nodeId": "A",
+                "flowM3s": 0.01900000000000001,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "J",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "O",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "B",
+                "flowM3s": 0.001,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              },
+              {
+                "nodeId": "P",
+                "flowM3s": 0,
+                "source": "Explicit room allocation and non-room inflow; see bound ledger"
+              }
+            ],
+            "hydraulics": [
+              {
+                "objectId": "A1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "A2",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              },
+              {
+                "objectId": "B1",
+                "manningN": 0.013,
+                "roughnessSource": "Independent synthetic input",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Independent synthetic input"
+              }
+            ]
+          }
+        ],
+        "inventory": [
+          {
+            "id": "R0",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R1",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R2",
+            "levelId": "L2",
+            "buildingId": "B"
+          },
+          {
+            "id": "R3",
+            "levelId": "L3",
+            "buildingId": "B"
+          },
+          {
+            "id": "R4",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R5",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R6",
+            "levelId": "L2",
+            "buildingId": "B"
+          },
+          {
+            "id": "R7",
+            "levelId": "L3",
+            "buildingId": "B"
+          },
+          {
+            "id": "R8",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R9",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R10",
+            "levelId": "L2",
+            "buildingId": "B"
+          },
+          {
+            "id": "R11",
+            "levelId": "L3",
+            "buildingId": "B"
+          },
+          {
+            "id": "R12",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R13",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R14",
+            "levelId": "L2",
+            "buildingId": "B"
+          },
+          {
+            "id": "R15",
+            "levelId": "L3",
+            "buildingId": "B"
+          },
+          {
+            "id": "R16",
+            "levelId": "L0",
+            "buildingId": "B"
+          },
+          {
+            "id": "R17",
+            "levelId": "L1",
+            "buildingId": "B"
+          },
+          {
+            "id": "R18",
+            "levelId": "L2",
+            "buildingId": "B"
+          },
+          {
+            "id": "R19",
+            "levelId": "L3",
+            "buildingId": "B"
+          }
+        ]
+      }
+    }
+  ],
+  "changes": "A2 endpoint +5m, diameter .27m, matching outlet x +5m; missing peak A demand null; mismatch outlet x +.02m",
+  "reference": "Euclidean length and annular area pi*t*(D-t)*length",
+  "command": "node --test tests/plumbing/drainage-flow-continuity.test.mjs",
+  "limitations": [
+    "No real project or CAD receiving/approval, fittings or rates.",
+    "Native full project normalization and async replay require CI. First harness failed TextEncoder unavailable, rerun exact synchronous validators only."
+  ]
+}
