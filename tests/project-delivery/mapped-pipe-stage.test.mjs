@@ -1,28 +1,33 @@
 import test from 'node:test';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
 import {addMappedPipeStage} from '../../dist/core/project-delivery/mapped-pipe-stage.js';
-import {previewMappedPipeStage,readMappedPipeStageExportRequest} from '../../dist/design-production-ui.js';
+import {previewMappedPipeStage,readMappedPipeStageExportRequest,createProductionController,prepareMappedPipeProductionTask,mappedPipeRequestFromTask} from '../../dist/design-production-ui.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 const time='2026-12-28T00:00:00.000Z';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 async function prepare(request,revision){
  const project=request.raw.pressureInput.batchInput.project,w=createDesignProduction({project});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
  const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time});request.expectedWorkspaceSHA256=report.workspaceSHA256;
+ return {workspace,report,baseline:await capture(workspace,report,revision)};
+}
+async function capture(workspace,report,revision){
  const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'synthetic-stage',name:'synthetic stage',stage:'design',revision,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:'doc',scope:'local'}]},modelText=JSON.stringify(workspace.project),buildingRecord={id:'doc',project:workspace.project,revision,sha256:await sha256(modelText),bytes:utf8.encode(modelText).length};
  const record={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:platformProject.id,kind:'production',revision,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}},raw=JSON.stringify(record),productionRecord={...record,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
- return {workspace,report,baseline:await captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord})};
+ return captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord});
 }
-for(const floors of [2,4])test('mapped pipe stage revision '+floors+' floors',async()=>{
+for(const {floors,linked} of [{floors:2,linked:false},{floors:4,linked:false},{floors:2,linked:true},{floors:1,linked:true}])test('mapped pipe stage revision '+floors+' floors'+(linked?' linked review':''),async()=>{
  const {createBuildingProject,normalizeBuildingProject}=await import('../../dist/core/building-project.js'),{emptyBimData}=await import('../../dist/core/bim-schema.js'),{hashJSON}=await import('../../dist/core/production-data.js');
  const {psychrometricState,mixMoistAir}=await import('../../dist/core/hvac/psychrometrics.js'),{buildRoomConditionBatch}=await import('../../dist/core/hvac/room-condition-batch.js');
  const {buildRoomConditionZonedPressureHandoff:pressure,buildRoomConditionZonedPressureThermalHandoff:thermal}=await import('../../dist/core/hvac/room-condition-pressure-handoff.js');
  const {buildZonedSharedCooling:run,verifyZonedSharedCooling:verify}=await import('../../dist/core/energy/zoned-shared-cooling.js');
  const src='Independent synthetic design assumptions; not certified equipment',sources={temperatureC:src,relativeHumidity:src,pressurePa:src},p=createBuildingProject({floorCount:floors});p.schemaVersion=2;p.bim=emptyBimData();
- const nz=floors===2?2:3,zoneIds=Array.from({length:nz},(_,i)=>'zone-'+i),plantIds=floors===2?['plant-A']:['plant-A','plant-B'];
+ if(floors===1){p.id='synthetic-residential-pipe';p.name='Synthetic single-level residence';p.brief.use='residential';p.buildings[0].name='Synthetic residence';for(const s of p.spaces)if(['office','meeting'].includes(s.kind)){s.kind='residential';s.name='Residential '+s.id;}for(const s of p.program)if(['office','meeting'].includes(s.kind)){s.kind='residential';s.name='Residential '+s.id;}p.provenance.reference='Independent synthetic residential-purpose geometry';}
+ const nz=floors===1?1:floors===2?2:3,zoneIds=Array.from({length:nz},(_,i)=>'zone-'+i),plantIds=floors<=2?['plant-A']:['plant-A','plant-B'];
  p.bim.systems=[...zoneIds,...plantIds].map(id=>({id,name:id,discipline:'mechanical',description:src}));
  const add=(id,systemId,category,properties=[])=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:src,classification:null,properties,geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});return id;};
  for(const k of plantIds){add(k+'-unit',k,'equipment');add(k+'-pump',k,'equipment');}
@@ -70,8 +75,23 @@ for(const floors of [2,4])test('mapped pipe stage revision '+floors+' floors',as
   plant.network.branches[i]={coilObjectId:old.coilObjectId,remainingCoefficient:1e6,source:src,pipeSegments:[{objectId:pipe.id,objectSHA256:await hashJSON(pipe),frictionFactor:.02,minorLossK:1,source:src}]};
  }
  const gh=await water(raw,receipt,basis,cool,geo);
- const request={raw,thermalReceipt:receipt,coolingBasis:basis,coolingReceipt:cool,hydronicBasis:geo,hydronicReceipt:gh,currency:'CNY',rates:gh.pipeQuantity.objects.map(v=>({objectId:v.objectId,objectSHA256:v.objectSHA256,unitRate:50,priceSource:'synthetic quote',priceDate:'2026-12-28'}))};const original=await hashJSON(request.raw.pressureInput.batchInput.project),{workspace,report,baseline}=await prepare(request,factor);
- const state={workspace,report,canExport:true},asFile=v=>new File([JSON.stringify(v)],'mapped-pipe-request.json',{type:'application/json'});
+ let request={raw,thermalReceipt:receipt,coolingBasis:basis,coolingReceipt:cool,hydronicBasis:geo,hydronicReceipt:gh,currency:'CNY',rates:gh.pipeQuantity.objects.map(v=>({objectId:v.objectId,objectSHA256:v.objectSHA256,unitRate:50,priceSource:'synthetic quote',priceDate:'2026-12-28'}))};const original=await hashJSON(request.raw.pressureInput.batchInput.project);let {workspace,report,baseline}=await prepare(request,factor);
+ const asFile=v=>new File([JSON.stringify(v)],'mapped-pipe-request.json',{type:'application/json'});
+ if(linked){
+  const controller=createProductionController();
+  if(previous){workspace.tasks.push(structuredClone(previous.task));workspace.reviews=structuredClone(previous.reviews);}
+  controller.load(workspace);await controller.run({createdAt:time});request.expectedWorkspaceSHA256=controller.state().report.workspaceSHA256;
+  if(previous){const before=await hashJSON(controller.state().workspace);assert.equal(controller.state().report.tasks.find(t=>t.id==='pipe-review').status,'stale');assert.equal((await prepareMappedPipeProductionTask(asFile(request),controller,{taskId:'pipe-review'})).discarded,true);assert.equal(await hashJSON(controller.state().workspace),before);}
+  const adopted=await prepareMappedPipeProductionTask(asFile(request),controller,{taskId:'pipe-review',confirmReplace:async()=>true});assert.equal(adopted.objectCount,zoneIds.length);
+  assert.equal(controller.state().report,null);await controller.run({createdAt:time});
+  const r=controller.state().report,pipe=r.tasks.find(t=>t.id==='pipe-review');assert.equal(pipe.status,'calculated',pipe.error?.message);
+  if(previous){assert.equal(r.reviews.filter(v=>v.taskId==='pipe-review'&&v.status==='stale-record').length,2);assert.equal(r.reviews.find(v=>v.taskId==='independent-pump').status,'current-record');assert.equal(pipe.id,previous.task.id);assert.notEqual(pipe.resultSHA256,previous.taskResult);}
+  controller.edit(w=>{for(const role of ['checker','reviewer'])w.reviews.push({id:'pipe-'+factor+'-'+role,taskId:'pipe-review',role,reviewer:'Synthetic review fixture',date:time,decision:previous?'changes-requested':'accepted',resultSHA256:pipe.resultSHA256,note:'Software test; no professional signoff'});if(!previous)w.reviews.push({id:'pump-review',taskId:'independent-pump',role:'checker',reviewer:'Synthetic review fixture',date:time,decision:'accepted',resultSHA256:r.tasks.find(t=>t.id==='independent-pump').resultSHA256,note:''});});
+  await controller.run({createdAt:time});const session=controller.session();controller.restore(session);await controller.run({createdAt:time});
+  const final=controller.state();workspace=final.workspace;report=final.report;baseline=await capture(workspace,report,factor);request=await mappedPipeRequestFromTask(final,'pipe-review');
+  assert.equal(report.reviews.filter(v=>v.taskId==='pipe-review'&&v.status==='current-record').length,2);assert.ok(report.reviews.every(v=>!v.professionalSignoff&&!v.identityVerified));
+ }
+ const state={workspace,report,canExport:true};
  const preview=await previewMappedPipeStage(asFile(request),state);
  assert.equal(preview.previewOnly,true);assert.equal(preview.liveWorkspaceVerified,false);assert.equal(preview.engineeringApproved,false);assert.equal(preview.fileCount,5);
  near(preview.binding.knownCost,50*floors*5*(zoneIds.length-1+factor));assert.equal(preview.binding.totalCost,null);
@@ -80,14 +100,15 @@ for(const floors of [2,4])test('mapped pipe stage revision '+floors+' floors',as
  await assert.rejects(readMappedPipeStageExportRequest(asFile(request),{...state,canExport:false}),/请先运行/);
  const opts={createdAt:time,projectBaseline:baseline,mappedPipeStage:request};
  const stage=await createProductionDelivery(workspace,opts),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256}),i=received.mappedPipeStage;
- assert.equal(i.reconstructed,true);assert.equal(i.fileCount,5);assert.equal(i.totalCost,null);assert.equal(i.wholeNetworkQuantityComplete,false);near(i.knownCost,50*floors*5*(zoneIds.length-1+factor));
+ assert.equal(i.reconstructed,true);assert.equal(i.fileCount,5);if(linked){assert.equal(i.productionTask.taskId,'pipe-review');assert.equal(i.productionTask.resultSHA256,report.tasks.find(t=>t.id==='pipe-review').resultSHA256);assert.equal(received.reviews.filter(v=>v.taskId==='pipe-review'&&v.status==='current-record').length,2);assert.ok(received.reviews.every(v=>!v.professionalSignoff&&!v.identityVerified));}assert.equal(i.totalCost,null);assert.equal(i.wholeNetworkQuantityComplete,false);near(i.knownCost,50*floors*5*(zoneIds.length-1+factor));
  const members=await readStageDeliveryMembers(stage.bytes),budget=readStageDeliveryJSON(members.get('mapped-pipe-stage/budget.json'),'budget.json');
  assert.deepEqual(preview.lines,budget.lines);assert.deepEqual(preview.binding,received.mappedPipeStage&&Object.fromEntries(Object.entries(received.mappedPipeStage).filter(([k])=>!['reconstructed','fileCount'].includes(k))));
  if(previous){near(i.knownCost-previous.index.knownCost,50*floors*5);assert.deepEqual(budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'),previous.budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'));assert.equal(report.tasks[0].resultSHA256,previous.pump);const old=structuredClone(previous.request);old.expectedWorkspaceSHA256=request.expectedWorkspaceSHA256;await assert.rejects(addMappedPipeStage(workspace,report,old,()=>{}),/foreign or stale model/);}
- if(factor===2){const missing=structuredClone(request);missing.rates.shift();let reportBudget;const m=await addMappedPipeStage(workspace,report,missing,(n,c)=>{if(n.endsWith('/budget.json'))reportBudget=JSON.parse(c)});assert.equal(m.unpricedCount,1);assert.equal(m.totalCost,null);assert.equal(reportBudget.lines.filter(r=>r.amount===null).length,1);
+ if(factor===2){const missing=structuredClone(request);missing.rates.shift();if(linked){await assert.rejects(addMappedPipeStage(workspace,report,missing,()=>{}),/task replay mismatch/);delete missing.productionTaskId;} let reportBudget;const m=await addMappedPipeStage(workspace,report,missing,(n,c)=>{if(n.endsWith('/budget.json'))reportBudget=JSON.parse(c)});assert.equal(m.unpricedCount,1);assert.equal(m.totalCost,null);assert.equal(reportBudget.lines.filter(r=>r.amount===null).length,1);
  const partial=await previewMappedPipeStage(asFile(missing),state);assert.deepEqual(partial.binding,m);assert.deepEqual(partial.lines,reportBudget.lines);assert.equal(partial.binding.totalCost,null);
  const forged=structuredClone(request);forged.hydronicReceipt.pipeQuantity.knownLengthM++;await assert.rejects(addMappedPipeStage(workspace,report,forged,()=>{}),/stale or altered/);await assert.rejects(previewMappedPipeStage(asFile(forged),state),/stale or altered/);
  const stale=structuredClone(request);stale.rates[0].objectSHA256='0'.repeat(64);await assert.rejects(addMappedPipeStage(workspace,report,stale,()=>{}),/stale rate/);assert.equal(await hashJSON(request.raw.pressureInput.batchInput.project),original);}
- previous={index:i,budget,pump:report.tasks[0].resultSHA256,request};console.log(JSON.stringify({floors,factor,cost:i.knownCost,mapped:i.mappedCount,members:received.memberCount,stageSHA256:stage.zipSHA256}));
+ if(linked&&process.env.TA_PIPE_REVIEW_DIR){const dir=process.env.TA_PIPE_REVIEW_DIR;mkdirSync(dir,{recursive:true});writeFileSync(`${dir}/${floors}-${factor}.zip`,stage.bytes);}
+ previous={index:i,budget,pump:report.tasks[0].resultSHA256,request,task:workspace.tasks.find(t=>t.id==='pipe-review'),reviews:workspace.reviews,taskResult:report.tasks.find(t=>t.id==='pipe-review')?.resultSHA256};console.log(JSON.stringify({floors,factor,cost:i.knownCost,mapped:i.mappedCount,members:received.memberCount,stageSHA256:stage.zipSHA256}));
  }
 });
