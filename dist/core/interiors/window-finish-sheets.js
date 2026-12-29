@@ -3,7 +3,7 @@
  * Partition edges are computational cells, not specified joints or finishes.
  */
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
-import {canonicalJSON,checkJSON,hashJSON} from '../production-data.js';
+import {canonicalJSON,checkJSON,hashJSON,sha256,utf8,validateFileNames} from '../production-data.js';
 import {compareWindowFinishRevision} from './window-finish-revision.js';
 import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
 import {verifyWindowRevealPatch} from './window-reveal-sheet-geometry.js';
@@ -37,6 +37,35 @@ export async function createPinnedWindowFinishSheets(revision,input,side,expecte
     wallId:expected.wallId,levelId:expected.levelId,revealSourceReceipt:f.revealSourceReceipt,quantities:f.quantities,
     budget:f.budget,candidateOnly:true,quantityEligible:false,engineeringApproved:false};
   return writeWindowFinishSheets(expected,project,side,expectedInputSHA256,sourceReplay);
+}
+/** Receive the actual professional sheet inventory, not a self-declared hash list.
+ * Caller supplies the independently retained original task-input pin. The index
+ * is compared as canonical JSON; sheet files are checked byte for byte.
+ * This does not establish native CAD authenticity or target-client acceptance. */
+export async function receivePinnedWindowFinishSheets(revision,input,side,expectedInputSHA256,received){
+  need(received&&Array.isArray(received.files),'missing received sheets');
+  const index=structuredClone(checkJSON(received.index));
+  const files=received.files.map(f=>{
+    need(f&&typeof f.name==='string'&&typeof f.mime==='string'&&
+      (typeof f.content==='string'||f.content instanceof Uint8Array),'invalid received sheet descriptor');
+    return {name:f.name,mime:f.mime,content:typeof f.content==='string'?utf8.encode(f.content):new Uint8Array(f.content)};
+  });
+  validateFileNames(files);
+  const expected=await createPinnedWindowFinishSheets(revision,input,side,expectedInputSHA256);
+  need(canonicalJSON(index)===canonicalJSON(expected.index),'received sheet index differs from pinned replay');
+  need(files.length===expected.files.length,'received sheet inventory mismatch');
+  const actual=new Map(files.map(f=>[f.name,f]));
+  const receipts=[];
+  for(const f of expected.files){
+    const a=actual.get(f.name),body=utf8.encode(f.content);
+    need(a&&a.mime===f.mime&&a.content.length===body.length&&
+      a.content.every((v,i)=>v===body[i]),'received sheet differs from pinned replay '+f.name);
+    receipts.push({name:f.name,mime:f.mime,bytes:body.length,sha256:await sha256(body)});
+  }
+  return {format:'tensorarchitect-window-finish-sheet-receipt/1',state:'producer-replayed-exact-bytes',
+    inputSHA256:expectedInputSHA256,indexSHA256:await hashJSON(index),projectSHA256:index.projectSHA256,
+    projectRevision:index.projectRevision,side,wallId:index.wallId,openingId:index.openingId,files:receipts,
+    candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false,targetClientReceivingVerified:false};
 }
 export function createWindowFinishSheets(revision,project,side,inputSHA256){
   return writeWindowFinishSheets(revision,project,side,inputSHA256);
