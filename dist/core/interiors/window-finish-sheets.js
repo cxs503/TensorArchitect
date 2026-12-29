@@ -4,7 +4,7 @@
  */
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
 import {canonicalJSON} from '../production-data.js';
-import {resolvedUntypedHostOpenings,resolvedFinishHostWall} from './window-host-geometry.js';
+import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
 const one=(items,id)=>{const found=items.filter(x=>x.id===id);need(found.length===1,'missing or duplicate '+id);return found[0];};
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
@@ -74,6 +74,7 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   const vertical=solids(H,hosted.filter(o=>o.offset<=uCut&&uCut<o.offset+o.width).map(o=>[o.sill,o.sill+o.height]));
   const layers=w.constructionLayers;
   need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
+  need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
   const interfaces=layers.slice(0,-1).map(l=>l.v1M);
   const notes=[layers.length?'Rough host cut / BIM construction layer interfaces; no frame, flashing or fixing design.':'Rough host cut only; window frame, layers, flashing and fixings not specified.', 'Half-open cut convention; no construction or metering approval.'];
   const cuts=[{id:'host-window-plan-cut',title:'Window horizontal cut / rough host',kind:'geometry',units:'m',

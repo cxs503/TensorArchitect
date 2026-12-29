@@ -40,4 +40,17 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
   }
   const stale=structuredClone(p1);stale.bim.types[0].construction.layers[0].name='stale';assert.throws(()=>createWindowFinishSheets(result,stale,'after',digest),/stale host construction/);
   const wrong=structuredClone(p1);wrong.revision++;assert.throws(()=>createWindowFinishSheets(result,wrong,'after',digest),/foreign/);
+  // A revision number is not a geometry pin. Width, position, sill and sibling
+  // aperture changes must not mix new cuts with prior quantity/finish patches.
+  for(const mutate of [p=>p.bim.authoring.openings[0].width+=.25,
+    p=>p.bim.authoring.openings[0].offset+=.15,p=>p.bim.authoring.openings[0].sill+=.1,
+    p=>p.bim.authoring.openings[1].width+=.1]){
+    const sameRevision=structuredClone(p1);mutate(sameRevision);
+    assert.equal(sameRevision.revision,p1.revision);
+    assert.notEqual(await hashJSON(sameRevision),result.after.projectSHA256);
+    assert.throws(()=>createWindowFinishSheets(result,sameRevision,'after',digest),/stale host sheet geometry/);
+  }
+  const legacy=structuredClone(result);delete legacy.after.hostSheetSource;
+  assert.throws(()=>createWindowFinishSheets(legacy,p1,'after',digest),/stale host sheet geometry/);
+  assert.equal(JSON.stringify(input),saved);
 });

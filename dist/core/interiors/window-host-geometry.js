@@ -37,3 +37,14 @@ export function resolvedFinishHostWall(project,wall){
   const constructionLayers=layers.map((l,index)=>{const v0M=v;v+=l.thickness;return {typeId,index,name:l.name,materialId:l.materialId,function:l.function,thickness:l.thickness,v0M,v1M:v};});
   return {...wall,thickness:d.thickness,height:d.height,constructionLayers};
 }
+
+/** Explicit selected-host inputs consumed by the synchronous sheet writer.
+ * The archive binds the full model digest; this also prevents mixing local
+ * geometry and prior quantities when a caller reuses a numeric revision. */
+export function finishHostSheetSource(wall,hosted,n0,n1,level,building){
+  return {wallId:wall.id,levelId:level.id,buildingId:building.id,
+    buildingXYM:[building.x,building.y],levelElevationM:level.elevation,
+    startNode:{id:n0.id,xyM:[n0.x,n0.y]},endNode:{id:n1.id,xyM:[n1.x,n1.y]},
+    heightM:wall.height,thicknessM:wall.thickness,
+    openings:hosted.map(o=>({id:o.id,kind:o.kind,offsetM:o.offset,widthM:o.width,heightM:o.height,sillM:o.sill}))};
+}

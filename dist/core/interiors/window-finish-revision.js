@@ -4,7 +4,7 @@
  * bind their bytes/JSON, not professional approval or source authenticity. */
 import {canonicalJSON,checkJSON,hashJSON,plain} from '../production-data.js';
 import {measureWallFinishDetail} from './wall-finish-detail.js';
-import {resolvedUntypedHostOpenings,resolvedFinishHostWall} from './window-host-geometry.js';
+import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
 const need=(ok,why)=>{if(!ok)throw new RangeError('Window finish: '+why);};
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8;
 const digest=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
@@ -504,7 +504,9 @@ export async function compareWindowFinishRevision(input){
     }
     const metering=await meteringBasis(entry,w,side,room,authoredRoom,offset,{projectSHA256,wall,n0,n1,side:f.side});
     need(near(room.areaM2,side.netAreaM2)||metering.distinctAreaBasis?.state==='distinct-matched-candidate-profiles','room area evidence mismatch');
-    rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result});
+    const building=one(p.buildings,'id',level.buildingId);
+    rows.push({projectSHA256,coordinationSHA256:expected,sourceSHA256:side.sourceSHA256,geometryStatus:room.geometryStatus,roomAreaM2:room.areaM2,metering,finish:result,
+      hostSheetSource:finishHostSheetSource(wall,hosted,n0,n1,level,building)});
   }
   const [before,after]=rows,b=before.finish,a=after.finish;
   if(before.metering.distinctAreaBasis||after.metering.distinctAreaBasis){
