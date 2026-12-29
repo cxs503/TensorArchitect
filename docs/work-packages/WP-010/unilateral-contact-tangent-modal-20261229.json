@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-29",
+  "scope": "synthetic whole-building small-amplitude contact tangent candidate, not seismic or design approval",
+  "base": "d41ec58363957def4955d2f55b1b9ac7a899fc08",
+  "mainRun": 52420249602,
+  "sourceArtifact": 18104456082,
+  "artifactSHA256": "60f94c507a0362e77b0b3f1baa8f31512250eef2be72198e06076c57e6b0e7e6",
+  "publishedChecksumsVerified": 10,
+  "originalBlobs": {
+    "multi-surface-frame.js": "cb0d96d0277cb1cdeeab43905934f6fec91dab54",
+    "unilateral-equilibrium.js": "887ca2c674bf1448e2696d9668d36a95f1c476b0",
+    "footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+    "multi-surface-modal.js": "39e40fe32d724cbab2551ae58a5eaa9fe0ac8c56",
+    "wall-plate-frame-modal.test.mjs": "e23f64671221fbdbef7f0088ec5ab8ce776a5a2c"
+  },
+  "testedBlobs": {
+    "dist/core/structural/multi-surface-modal.js": "d9679bcc988851159121ad4000a40ec84654ba51",
+    "tests/structural/wall-plate-frame-modal.test.mjs": "c22934eca9c723b87949c0aadc31c93e2f6d53f7"
+  },
+  "runtime": "Node 22.16.0",
+  "commands": [
+    {
+      "command": "node --test --test-name-pattern='multi-level unilateral tangent modal candidate' tests/structural/wall-plate-frame-modal.test.mjs",
+      "passed": 2,
+      "failed": 0,
+      "logSHA256": "f66eff8e182536bbbcbd5f942d9554bdf8596f4a744fe248b84d62879a44358d"
+    },
+    {
+      "command": "node --test tests/structural/wall-plate-frame-modal.test.mjs",
+      "passed": 16,
+      "failed": 0,
+      "logSHA256": "fd3df88bf3bbbdea35880e353010b3ffb659f659cd06453e224e2fcbdc0fcd5b"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "prChecked": false
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js on source-only archive; restored original vendor archive from same verified release, then ran both commands successfully",
+  "method": "Manufactured rigid tilt; independently integrate one-way triangular or rectangular pressure and tangent moments; compare reduced global tangent, rigid displacement, full-contact legacy modes and generalized modal residual/mass closure",
+  "cases": [
+    {
+      "levels": 2,
+      "freeDofs": 60,
+      "members": 16,
+      "contactAreasM2": [
+        0.4000000000004967,
+        1,
+        1,
+        0.40000000000045083
+      ],
+      "matrixErrorNormalizedBySoilModulus": 5.006790161132812e-13,
+      "displacementComponentMaxError": 2.155393918901183e-15,
+      "fullContactFrequencyRelativeError": 0,
+      "frequenciesHz": [
+        2.0502274214786547,
+        2.8427700457828062,
+        9.72888968698849,
+        13.853609198203474,
+        22.485720667672773,
+        42.34240027930369
+      ],
+      "maxRelativeResidual": 2.9392363607197302e-12,
+      "maxMassOrthogonalityError": 2.5557954190513765e-12,
+      "massClosureRelativeError": 2.0863487999317243e-14
+    },
+    {
+      "levels": 4,
+      "freeDofs": 108,
+      "members": 32,
+      "contactAreasM2": [
+        0.40000000000113767,
+        1,
+        1,
+        0.4000000000012097
+      ],
+      "matrixErrorNormalizedBySoilModulus": 1.2099742889404296e-12,
+      "displacementComponentMaxError": 1.0932227345605838e-14,
+      "fullContactFrequencyRelativeError": 0,
+      "frequenciesHz": [
+        0.7934377473828056,
+        1.1345454123009289,
+        6.816024923383972,
+        8.065666729598263,
+        13.154502038733881,
+        22.258500006882997
+      ],
+      "maxRelativeResidual": 5.346973903065025e-11,
+      "maxMassOrthogonalityError": 3.4395569725731434e-11,
+      "massClosureRelativeError": 5.753742273916499e-14
+    }
+  ],
+  "negatives": [
+    "legacy modal rejects partial contact",
+    "missing contact source",
+    "stale revision",
+    "residual spectrum request",
+    "missing surface mass",
+    "original input unchanged"
+  ],
+  "limitations": [
+    "One-way manufactured loading; independent check of contact tangent, not independent full structural stiffness or general eigenvalue solution",
+    "Exact zero-displacement plane guard implemented but not isolated in this regression",
+    "No geometric prestress, nonlinear seismic response or spectrum admission, no actual project or formal acceptance",
+    "Not a fresh BIM/workbench mapping, shared integration owner must register and verify",
+    "Full repository CI and exact PR planning gate not yet run locally"
+  ]
+}
