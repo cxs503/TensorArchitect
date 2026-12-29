@@ -55,3 +55,33 @@ export async function reviewBimBuildingUnilateralPrestress(raw){
  if(review)files['prestress-member-axial.csv']=csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','memberId','objectId','axialTensionN'],...review.frameMembers.map(m=>[...prefix,m.id,m.objectId,m.axialTensionN])]);
  return {report,reportSHA256:await hashJSON(report),files};
 }
+
+/** Review every explicit combination against one freshly replayed BIM report; SI. */
+export async function reviewBimBuildingUnilateralPrestressCombinations(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['combinationInput','expectedCombinationReportSHA256','source'],'BIM prestress combinations review');
+ const source=text(p.source,'prestress review source',4000),fresh=await runPreparedBimBuildingUnilateralCombinations(p.combinationInput),r=fresh.report;
+ if(fresh.reportSHA256!==p.expectedCombinationReportSHA256)fail('Stale or changed BIM combination report');
+ const cases=p.combinationInput.combinations,solved=r.combinations?.results??[],reviews=[];
+ if(r.combinations&&(solved.length!==cases.length||new Set(solved.map(c=>c.id)).size!==cases.length))fail('Prestress combination coverage mismatch');
+ for(const c of cases){
+  const row={caseId:c.id,modelSHA256:null,staticResultSHA256:null,status:'upstream-blocked',reason:null,review:null};
+  if(r.combinations){
+   const selected=solved.find(s=>s.id===c.id);
+   if(!selected)fail('Missing solved prestress combination');
+   row.modelSHA256=selected.result.modelSHA256;row.staticResultSHA256=await hashJSON(selected.result);
+   try{row.review=await assembleMultiSurfaceUnilateralStaticPrestressReview({format:'tensorarchitect-multi-surface-unilateral-static-prestress',schemaVersion:1,staticRequest:selected.request,unilateralContactSource:r.unilateralContactSource});}
+   catch(e){if(!(e instanceof RangeError))throw e;row.status='prestress-not-demonstrated';row.reason=e.message;}
+   if(row.review){
+    const v=row.review;
+    if(v.preloadSHA256!==row.staticResultSHA256||v.sourceModelSHA256!==r.projectSHA256||v.sourceRevision!==r.sourceRevision||v.modelSHA256!==row.modelSHA256||v.staticCaseId!==c.id)fail('Prestress replay source mismatch');
+    row.status='candidate-incomplete-prestress-review';
+   }
+  }
+  reviews.push(row);
+ }
+ const report={format:'tensorarchitect-bim-unilateral-prestress-combinations-review',schemaVersion:1,source,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,combinationReportSHA256:fresh.reportSHA256,combinationResultSHA256:r.combinationResultSHA256,inputSHA256:await hashJSON(p),status:!r.combinations?'upstream-blocked':reviews.some(v=>!v.review)?'partial-prestress-review':'candidate-incomplete-prestress-review',reviews,upstreamGaps:r.gaps,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Represented initial stress only; no full tangent, second-order equilibrium, stability or seismic admission. Numerical blockers are not a proof of instability.']};
+ checkJSON(report);
+ const prefix=[r.projectSHA256,r.sourceRevision,fresh.reportSHA256],files={'prestress-combinations-review.json':JSON.stringify(report,null,2)+'\n','prestress-combinations.csv':csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','staticResultSHA256','status','reason'],...reviews.map(v=>[...prefix,v.caseId,v.modelSHA256,v.staticResultSHA256,v.status,v.reason])]),'prestress-combinations-gaps.csv':csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','objectId','missing'],...r.gaps.map(g=>[...prefix,g.caseId,null,g.objectId,g.message]),...reviews.flatMap(v=>[...(v.reason?[[...prefix,v.caseId,v.modelSHA256,null,v.reason]]:[]),...(v.review?.blocked??[]).map(g=>[...prefix,v.caseId,v.modelSHA256,g.objectId,g.missing])])])};
+ if(reviews.some(v=>v.review))files['prestress-combinations-member-axial.csv']=csv([['projectSHA256','sourceRevision','combinationReportSHA256','caseId','modelSHA256','memberId','objectId','axialTensionN'],...reviews.flatMap(v=>(v.review?.frameMembers??[]).map(m=>[...prefix,v.caseId,v.modelSHA256,m.id,m.objectId,m.axialTensionN]))]);
+ return {report,reportSHA256:await hashJSON(report),files};
+}
