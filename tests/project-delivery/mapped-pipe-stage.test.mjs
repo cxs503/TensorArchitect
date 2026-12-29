@@ -149,6 +149,29 @@ for(const floors of [2,4])test('room drainage stage revision '+floors+' floors',
   assert.equal(boundReceipt.mappedPipeStage.productionTask.spaceIds.length,p.spaces.length);
   assert.equal(boundReceipt.reviews.find(v=>v.id==='drainage-review-'+revision).status,'current-record');
   assert.ok(boundReceipt.reviews.every(v=>!v.professionalSignoff&&!v.identityVerified));
+  // The frozen ledger must replay from the validated report even without an external ZIP pin.
+  const {createDesignArchive}=await import('../../dist/core/bim-exchange.js');
+  const ledgerName='missing-and-review.csv',originalMembers=await readStageDeliveryMembers(issued.bytes);
+  for(const mutation of ['remove-review','alter-decision','alter-reviewed-digest']){
+   const members=new Map(originalMembers),manifest=readStageDeliveryJSON(members.get('manifest.json'),'manifest.json'),index=readStageDeliveryJSON(members.get('delivery-index.json'),'delivery-index.json');
+   let ledger=new TextDecoder('utf-8',{ignoreBOM:true}).decode(members.get(ledgerName));
+   if(mutation==='remove-review')ledger=ledger.split('\r\n').filter(line=>!line.includes('"drainage-review-'+revision+'"')).join('\r\n');
+   if(mutation==='alter-decision')ledger=ledger.replace('"changes-requested"','"accepted"');
+   if(mutation==='alter-reviewed-digest')ledger=ledger.replace(dr.resultSHA256,'0'.repeat(64));
+   const bytes=utf8.encode(ledger);
+   assert.notEqual(await sha256(bytes),await sha256(members.get(ledgerName)));
+   members.set(ledgerName,bytes);
+   const updateRow=async(row,content)=>{row.bytes=content.length;row.sha256=await sha256(content);};
+   await updateRow(index.files.find(row=>row.name===ledgerName),bytes);
+   await updateRow(manifest.files.find(row=>row.name===ledgerName),bytes);
+   const indexBytes=utf8.encode(JSON.stringify(index,null,2)+'\n');
+   members.set('delivery-index.json',indexBytes);
+   await updateRow(manifest.files.find(row=>row.name==='delivery-index.json'),indexBytes);
+   members.set('manifest.json',utf8.encode(JSON.stringify(manifest,null,2)+'\n'));
+   const repacked=createDesignArchive([...members].map(([name,content])=>({name,content})));
+   await assert.rejects(receiveStageDelivery(repacked),/校审清单与生产报告不符/);
+   await assert.rejects(receiveStageDelivery(repacked,{expectedSHA256:issued.zipSHA256}),/SHA-256/);
+  }
   previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256,adoptedTask:structuredClone(final.workspace.tasks.find(t=>t.id===dr.id)),adoptedReviews:structuredClone(final.workspace.reviews)};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
   if(process.env.TA_DRAINAGE_STAGE_DIR){mkdirSync(process.env.TA_DRAINAGE_STAGE_DIR,{recursive:true});writeFileSync(`${process.env.TA_DRAINAGE_STAGE_DIR}/${floors}-${revision}.zip`,stage.bytes);}
  }
