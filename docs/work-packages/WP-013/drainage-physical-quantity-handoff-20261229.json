@@ -793,5 +793,85 @@
   "limitations": [
     "No real project or CAD receiving/approval, fittings or rates.",
     "Native full project normalization and async replay require CI. First harness failed TextEncoder unavailable, rerun exact synchronous validators only."
-  ]
+  ],
+  "nativeReplay": {
+    "scope": "Actual Node 22.16.0 native async targeted replay, not full repository CI, no mock; independently generated synthetic project inventory; only two rooms each explicitly require drainage, other rooms explicitly not applicable; three distinct conditions and different pipe lengths; not whole building installation or acceptance.",
+    "testedHead": "8501dd0777e4776fe1650c095414ee94b366f2bc",
+    "base": "8224d855cf392a3e9b9b5b36f74d159af5fc4801",
+    "artifact": {
+      "id": 18131610849,
+      "run": 52485768045,
+      "sourceRevision": "3a56707f2ae19abbdf31a08d9621e89b085854d9",
+      "sha256": "b9ae76309deb27a0fa31ac25226ed089ac5ebea4cc6d21fe9e96c9299eedf303",
+      "outerInnerCRC": "pass",
+      "publishChecksumsVerified": 10,
+      "transitiveStaticImportBlobsMatchedAtHead": 18
+    },
+    "nativeScriptSHA256": "af019189c18f9f5cb0f525fb790a452f54e306724973cc47a8ea835d4c6cb219",
+    "nativeLogSHA256": "cdecd57d5d04b9638f89c376b13750451af939c6d5bc3c3b04c8137168dceb0e",
+    "scriptBytes": 5153,
+    "logBytes": 1130,
+    "command": "From repository root: node --input-type=module -e 'import fs from \"node:fs\"; process.stdout.write(JSON.parse(fs.readFileSync(\"docs/work-packages/WP-013/drainage-physical-quantity-handoff-20261229.json\",\"utf8\")).nativeReplay.script)' | node --input-type=module",
+    "script": "import assert from 'node:assert/strict';\nimport {createBuildingProject,normalizeBuildingProject} from './dist/core/building-project.js';\nimport {emptyBimData} from './dist/core/bim-schema.js';\nimport {hashJSON} from './dist/core/production-data.js';\nimport {buildRoomDrainageDemandHandoff,verifyRoomDrainageDemandHandoff} from './dist/core/plumbing/room-drainage-demand-handoff.js';\nimport {buildRoomDrainageQuantityHandoff,verifyRoomDrainageQuantityHandoff} from './dist/core/plumbing/room-drainage-quantity-handoff.js';\nconst near=(x,y)=>assert.ok(Math.abs(x-y)<1e-10,`${x} != ${y}`);\nfor(const floorCount of [2,4]){\n const project=createBuildingProject({floorCount});project.schemaVersion=2;project.bim=emptyBimData();\n const s='Independent synthetic design flow; not engineering approval';\n project.bim.systems.push({id:'D',name:'D',discipline:'plumbing',description:s});\n const L=floorCount===2?7:12;\n const positions={A:[0,2,.3],J:[L,2,.2],O:[2*L,2,0],B:[0,8,.2],P:[L,8,.1]};\n const edges=[['A1','A','J'],['A2','J','O'],['B1','B','P']];\n for(const [id,from,to] of edges)project.bim.elements.push({id,name:id,systemId:'D',levelId:'L01',category:'pipe',geometry:{kind:'segment',section:'circle',start:positions[from],end:positions[to],diameter:.22,wallThickness:.01}});\n const nodes=Object.entries(positions).map(([nodeId,p])=>({nodeId,buildingId:'B01',positionM:[p[0]+12,p[1]+12,p[2]],kind:['O','P'].includes(nodeId)?'outlet':'junction',source:s}));\n const pipes=edges.map(([objectId,from,to])=>({objectId,from,to,direction:'start-to-end',geometrySource:s,serviceSource:s}));\n const conditions=['normal','peak','low'].map((conditionId,k)=>({conditionId,conditionSource:s,rooms:project.spaces.map((r,i)=>({spaceId:r.id,levelId:r.levelId,applicability:i<2?'required':'not-applicable',nodeId:i===0?'A':i===1?'B':null,flowM3s:i===0?[.005,.019,.002][k]:i===1?.003:null,confirmed:true,source:s})),otherInflows:nodes.map(n=>({nodeId:n.nodeId,flowM3s:0,confirmed:true,source:s})),hydraulics:pipes.map(p=>({objectId:p.objectId,manningN:.013,roughnessSource:s,maxFillRatio:.5,fillLimitSource:s}))}));\n const raw={project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),sourceRevision:'synthetic-quantity-native-1',topology:{source:s,endpointToleranceM:.002,nodes,pipes},conditions};\n const orig=JSON.stringify(raw),r=await buildRoomDrainageDemandHandoff(raw),q=await buildRoomDrainageQuantityHandoff(raw,r);\n assert.equal(q.rows.length,3);assert.equal(q.knownPipeCount,3);assert.equal(q.conditionIds.length,3);assert.equal(q.wholeBuildingQuantityVerified,false);\n const expected0=2*Math.hypot(L,.1)+Math.hypot(L,.2);near(q.knownMappedLengthM,expected0);near(q.knownMappedMaterialVolumeM3,expected0*Math.PI*.01*.21);\n await verifyRoomDrainageQuantityHandoff(raw,r,q);\n const moved=structuredClone(raw);const g=moved.project.bim.elements.find(x=>x.id==='A2').geometry;g.end[0]+=floorCount;g.diameter=.27;moved.topology.nodes.find(x=>x.nodeId==='O').positionM[0]+=floorCount;moved.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(moved.project));moved.sourceRevision='synthetic-quantity-native-2';\n const mr=await buildRoomDrainageDemandHandoff(moved),mq=await buildRoomDrainageQuantityHandoff(moved,mr);const a=Math.hypot(L+floorCount,.2),b=2*Math.hypot(L,.1);near(mq.knownMappedLengthM,a+b);near(mq.knownMappedMaterialVolumeM3,Math.PI*.01*(.26*a+.21*b));assert.deepEqual(mq.rows.find(x=>x.objectId==='B1'),q.rows.find(x=>x.objectId==='B1'));\n await verifyRoomDrainageQuantityHandoff(moved,mr,mq);await assert.rejects(()=>verifyRoomDrainageQuantityHandoff(moved,mr,q),/stale|altered/);await assert.rejects(()=>verifyRoomDrainageDemandHandoff(moved,r),/stale|altered/);\n const tamper=structuredClone(mq);tamper.rows[0].lengthM=0;await assert.rejects(()=>verifyRoomDrainageQuantityHandoff(moved,mr,tamper),/stale|altered/);\n const missing=structuredClone(moved);missing.conditions[1].rooms[0].flowM3s=null;const missingR=await buildRoomDrainageDemandHandoff(missing),missingQ=await buildRoomDrainageQuantityHandoff(missing,missingR);near(missingQ.knownMappedLengthM,mq.knownMappedLengthM);assert.equal(missingR.allRoomAllocationsKnown,false);\n const mismatch=structuredClone(moved);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;const badR=await buildRoomDrainageDemandHandoff(mismatch),badQ=await buildRoomDrainageQuantityHandoff(mismatch,badR);assert.equal(badQ.completeMappedLengthM,null);assert.deepEqual(badQ.blockedMappedPipeIds,['A2']);assert.equal(JSON.stringify(raw),orig);\n console.log(JSON.stringify({floorCount,rooms:project.spaces.length,conditions:3,beforeLength:q.knownMappedLengthM,afterLength:mq.knownMappedLengthM,beforeVolume:q.knownMappedMaterialVolumeM3,afterVolume:mq.knownMappedMaterialVolumeM3,independentLengthError:Math.abs(mq.knownMappedLengthM-(a+b)),independentVolumeError:Math.abs(mq.knownMappedMaterialVolumeM3-Math.PI*.01*(.26*a+.21*b)),projectSHA:mq.association.projectSHA256,receiptSHA:await hashJSON(mq),missingFlowGeometryPreserved:true,wrongVersionRejected:true,tamperRejected:true,blocked:badQ.blockedMappedPipeIds,unrelatedUnchanged:true,originalUnchanged:true}));\n}\n",
+    "stdout": "{\"floorCount\":2,\"rooms\":22,\"conditions\":3,\"beforeLength\":21.004285058554352,\"afterLength\":23.00365044649123,\"beforeVolume\":0.13857250603110638,\"afterVolume\":0.16590366559055225,\"independentLengthError\":0,\"independentVolumeError\":5.551115123125783e-17,\"projectSHA\":\"a98824860331e67cd8ad06a8ef567a2e5796b809ee26e371394e046e0eba89d3\",\"receiptSHA\":\"cc5cc2c11128d23b14234ea2d73929a304c22575d08bbb7175af86e6440fa00e\",\"missingFlowGeometryPreserved\":true,\"wrongVersionRejected\":true,\"tamperRejected\":true,\"blocked\":[\"A2\"],\"unrelatedUnchanged\":true,\"originalUnchanged\":true}\n{\"floorCount\":4,\"rooms\":44,\"conditions\":3,\"beforeLength\":36.00249986980824,\"afterLength\":40.002083270041936,\"beforeVolume\":0.2375208971138997,\"afterVolume\":0.2890422315992808,\"independentLengthError\":0,\"independentVolumeError\":5.551115123125783e-17,\"projectSHA\":\"16da12dd473cfc11066c5bfbce76c8973a17f2afd47c52814a5797e791a69a25\",\"receiptSHA\":\"8dd49271a0359485ad9529d44d975b30d55f01815da7dfe7e925b207288242b0\",\"missingFlowGeometryPreserved\":true,\"wrongVersionRejected\":true,\"tamperRejected\":true,\"blocked\":[\"A2\"],\"unrelatedUnchanged\":true,\"originalUnchanged\":true}\n",
+    "results": [
+      {
+        "floorCount": 2,
+        "rooms": 22,
+        "conditions": 3,
+        "beforeLength": 21.004285058554352,
+        "afterLength": 23.00365044649123,
+        "beforeVolume": 0.13857250603110638,
+        "afterVolume": 0.16590366559055225,
+        "independentLengthError": 0,
+        "independentVolumeError": 5.551115123125783e-17,
+        "projectSHA": "a98824860331e67cd8ad06a8ef567a2e5796b809ee26e371394e046e0eba89d3",
+        "receiptSHA": "cc5cc2c11128d23b14234ea2d73929a304c22575d08bbb7175af86e6440fa00e",
+        "missingFlowGeometryPreserved": true,
+        "wrongVersionRejected": true,
+        "tamperRejected": true,
+        "blocked": [
+          "A2"
+        ],
+        "unrelatedUnchanged": true,
+        "originalUnchanged": true
+      },
+      {
+        "floorCount": 4,
+        "rooms": 44,
+        "conditions": 3,
+        "beforeLength": 36.00249986980824,
+        "afterLength": 40.002083270041936,
+        "beforeVolume": 0.2375208971138997,
+        "afterVolume": 0.2890422315992808,
+        "independentLengthError": 0,
+        "independentVolumeError": 5.551115123125783e-17,
+        "projectSHA": "16da12dd473cfc11066c5bfbce76c8973a17f2afd47c52814a5797e791a69a25",
+        "receiptSHA": "8dd49271a0359485ad9529d44d975b30d55f01815da7dfe7e925b207288242b0",
+        "missingFlowGeometryPreserved": true,
+        "wrongVersionRejected": true,
+        "tamperRejected": true,
+        "blocked": [
+          "A2"
+        ],
+        "unrelatedUnchanged": true,
+        "originalUnchanged": true
+      }
+    ],
+    "ci": {
+      "run": 52497150250,
+      "attempt1": "platform-plan checkout cancelled; independent-engineering, blender-bridge, release-staging-policy success; verify skipped",
+      "retryAccepted": true,
+      "mainFailureRun": 52488667914,
+      "mainValidationArtifact": 18131318703,
+      "mainFailureArtifactSHA256": "9e891b0e292a17b100177192aae7d7bec43cee2a6ca28574289098fcef679d21",
+      "mainFailures": [
+        "tests/interiors/window-layer-cuts.test.mjs (residential, office)",
+        "tests/interiors/window-host-cut.test.mjs (residential, office)"
+      ],
+      "actualError": "RangeError: Finish sheets: invalid reveal geometry or source",
+      "expectedError": "/stale host sheet geometry/",
+      "scope": "Integration/interiors owner; no changes outside claim."
+    }
+  }
 }
