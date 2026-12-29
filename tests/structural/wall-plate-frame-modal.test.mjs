@@ -162,3 +162,41 @@ for(const levels of [2,4])test('multi-level unilateral tangent modal candidate '
  for(const mutate of [q=>delete q.unilateralContactSource,q=>q.staticRequest.expectedSourceRevision++,q=>q.residualMassReview={},q=>q.surfaceMass.pop()]){const q=structuredClone(p);mutate(q);await assert.rejects(()=>solveMultiSurfaceUnilateralTangentModal(q));}
  assert.deepEqual(p,snapshot);console.log('UNILATERAL_TANGENT_MODAL',JSON.stringify({levels,freeDofs:r.execution.freeDofs,members:a.preload.frameMembers.length,contacts:r.contactTangent.contacts.map(c=>c.contactAreaM2),matrixError,displacementError,frequencyError,frequencies:r.modes.map(m=>m.frequencyHz),execution:r.execution}));
 });
+
+import {assembleMultiSurfaceUnilateralFramePrestressContribution} from '../../dist/core/structural/multi-surface-modal.js';
+for(const levels of [2,4])test('whole-building frame axial initial-stress contribution '+levels+' levels',async()=>{
+ const p=await contactModalFixture(levels,.0001),m=p.staticRequest.model;
+ // Apply explicit compressive floor load rather than invent an axial force.
+ for(const n of m.frame.nodes.filter(n=>n.position[2]===levels*H))m.frame.loadCases[0].nodalLoads.push({nodeId:n.id,forces:[0,0,-1000],moments:[0,0,0]});
+ p.staticRequest.expectedModelSHA256=await hashJSON(m);
+ const snapshot=structuredClone(p),a=await assembleMultiSurfaceUnilateralTangentModalSystem(p),r=await assembleMultiSurfaceUnilateralFramePrestressContribution(p);
+ assert.equal(r.preloadSHA256,await hashJSON(a.preload));assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);
+ assert.equal(r.frameMembers.length,m.frame.members.length);assert.equal(r.unsupportedSurfacePrestressObjectIds.length,m.plates.length+m.walls.length);
+ assert.equal(r.completePrestressedTangent,false);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.ok(r.frameMembers.some(v=>v.axialTensionN < -1));
+ const ix=new Map(a.s.free.map((d,i)=>[d,i]));
+ let maxError=0;
+ for(let probe=1;probe<=3;probe++){
+  const v=a.s.free.map((_,i)=>Math.sin((i+1)*probe*.71)),g=r.frameGeometricStiffness;
+  const actual=energy(g,v);let expected=0,scale=0;
+  for(const e of a.s.f.prepared){
+   const f=a.preload.frameMembers.find(x=>x.id===e.member.id).localEndForces;
+   const global=e.dofs.map(d=>ix.has(d)?v[ix.get(d)]:0),local=e.T.map(row=>dot(row,global)),L=e.L;
+   // Independent integral of squared transverse slope of cubic Hermite interpolation.
+   for(const [pt,w] of [[-Math.sqrt(3/5),5/9],[0,8/9],[Math.sqrt(3/5),5/9]]){
+    const t=(pt+1)/2,d=[(-6*t+6*t*t)/L,1-4*t+3*t*t,(6*t-6*t*t)/L,-2*t+3*t*t];
+    const val=f[6]*L*w/2*(dot(d,[local[1],local[5],local[7],local[11]])**2+dot(d,[local[2],-local[4],local[8],-local[10]])**2);
+    expected+=val;scale+=Math.abs(val);
+   }
+  }
+  maxError=Math.max(maxError,Math.abs(actual-expected)/Math.max(1,scale));
+ }
+ assert.ok(maxError<1e-8);
+ for(let i=0;i<r.frameGeometricStiffness.length;i++)for(let j=0;j<i;j++)near(r.frameGeometricStiffness[i][j],r.frameGeometricStiffness[j][i],1e-8);
+ const stale=structuredClone(p);stale.staticRequest.expectedSourceRevision++;
+ await assert.rejects(()=>assembleMultiSurfaceUnilateralFramePrestressContribution(stale));
+ const missing=structuredClone(p);delete missing.unilateralContactSource;
+ await assert.rejects(()=>assembleMultiSurfaceUnilateralFramePrestressContribution(missing));
+ assert.deepEqual(p,snapshot);
+ console.log('FRAME_PRESTRESS_CONTRIBUTION',JSON.stringify({levels,memberCount:r.frameMembers.length,freeDofs:r.freeDofIndices.length,maxError,unsupportedSurfaceCount:r.unsupportedSurfacePrestressObjectIds.length}));
+});
