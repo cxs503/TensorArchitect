@@ -8,7 +8,7 @@ import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
 const one=(items,id)=>{const found=items.filter(x=>x.id===id);need(found.length===1,'missing or duplicate '+id);return found[0];};
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
-const eq=(a,b)=>Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+const eq=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b));
 const line=(a,b)=>({a,b});
 function ring(p){return p.map((a,i)=>line(a,p[(i+1)%p.length]));}
 function rect(u,z,w,h){return ring([[u,z],[u+w,z],[u+w,z+h],[u,z+h]]);}
@@ -75,6 +75,26 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   const layers=w.constructionLayers;
   need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
   need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
+  // Recompute gross, void and net volumes from the same bounded rough host.
+  // The schedule is a geometric candidate, never a procurement or rate table.
+  let materialSchedule=null;
+  if(layers.length){
+    const gross=L*H,voidArea=hosted.reduce((sum,o)=>sum+o.width*o.height,0),net=gross-voidArea;
+    const host=f.hostConstruction;
+    need(net>=0&&eq(host.netHostAreaM2,net)&&host.candidateOnly===true&&host.quantityEligible===false,'stale host material quantities');
+    const display=n=>Number(n.toFixed(6));
+    const rows=layers.map((l,i)=>{
+      const grossVolumeM3=gross*l.thickness,deductedVolumeM3=voidArea*l.thickness,netVolumeM3=net*l.thickness;
+      need(eq(host.layers[i].netVolumeM3,netVolumeM3),'stale host material quantities');
+      return {layer:i+1,materialId:l.materialId,name:l.name,function:l.function,thicknessMm:display(l.thickness*1000),grossVolumeM3:display(grossVolumeM3),deductedVolumeM3:display(deductedVolumeM3),netVolumeM3:display(netVolumeM3)};
+    });
+    materialSchedule={wallId:w.id,typeId:layers[0].typeId,levelId:level.id,openingIds:hosted.map(o=>o.id),
+      grossAreaM2:gross,deductedAreaM2:voidArea,netAreaM2:net,displayDecimals:6,candidateOnly:true,quantityEligible:false,
+      table:{id:'host-material-schedule',title:'Rough host construction layers / candidate quantities',columns:[
+        {key:'layer',label:'Layer order'},{key:'materialId',label:'Material ID'},{key:'name',label:'Layer name'},{key:'function',label:'Function'},
+        {key:'thicknessMm',label:'Thickness',unit:'mm'},{key:'grossVolumeM3',label:'Gross',unit:'m3'},
+        {key:'deductedVolumeM3',label:'Deducted',unit:'m3'},{key:'netVolumeM3',label:'Net',unit:'m3'}],rows}};
+  }
   const interfaces=layers.slice(0,-1).map(l=>l.v1M);
   const notes=[layers.length?'Rough host cut / BIM construction layer interfaces; no frame, flashing or fixing design.':'Rough host cut only; window frame, layers, flashing and fixings not specified.', 'Half-open cut convention; no construction or metering approval.'];
   const cuts=[{id:'host-window-plan-cut',title:'Window horizontal cut / rough host',kind:'geometry',units:'m',
@@ -98,5 +118,13 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
     ...(f.hostConstruction?{hostConstruction:f.hostConstruction}:{}),
     sheets:sheets.map((s,i)=>({id:s.id,scaleLabel:s.scaleLabel,sourceReferences:s.sourceReferences,diagram:diagrams[i]})),
     candidateOnly:true,engineeringApproved:false,readyForConstruction:false,targetClientReceivingVerified:false};
-  return {index,files:productionSheetFiles(sheets,'room-coordination/window-finish/'+side+'-sheets')};
+  // Keep existing geometry IDs stable; the schedule has its own page sequence.
+  const prefix='room-coordination/window-finish/'+side+'-sheets';
+  const files=productionSheetFiles(sheets,prefix);
+  if(materialSchedule){
+    const scheduleSheets=createProductionSheets({tables:[materialSchedule.table]},{projectName:project.id,discipline:'Architecture / interiors',taskId:'window-finish-'+side+'-material',revision:project.revision,inputSHA256});
+    index.materialSchedule={...materialSchedule,sheets:scheduleSheets.map(s=>({id:s.id,scaleLabel:s.scaleLabel,sourceReferences:s.sourceReferences}))};
+    files.push(...productionSheetFiles(scheduleSheets,prefix));
+  }
+  return {index,files};
 }
