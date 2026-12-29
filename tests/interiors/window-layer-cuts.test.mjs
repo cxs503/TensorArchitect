@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
-import {createWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
+import {createWindowFinishSheets,createPinnedWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -26,6 +26,11 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
   assert.deepEqual(result.before.finish.patches.filter(p=>p.openingId==='D'),result.after.finish.patches.filter(p=>p.openingId==='D'));
   for(const [i,side] of ['before','after'].entries()){
     const width=i?c.newWidth:c.width,area=c.L*c.H-width*c.h-.8*2.1,draw=createWindowFinishSheets(result,projects[i],side,digest),[plan,section]=draw.index.sheets.slice(-2),host=draw.index.hostConstruction;
+    const pinned=await createPinnedWindowFinishSheets(result,input,side,digest);
+    assert.deepEqual(pinned.files,draw.files);assert.equal(pinned.index.sourceReplay.state,'replayed-candidate');
+    assert.equal(pinned.index.sourceReplay.inputSHA256,digest);assert.equal(pinned.index.sourceReplay.quantityEligible,false);
+    assert.deepEqual(pinned.index.sourceReplay.revealSourceReceipt,result[side].finish.revealSourceReceipt);
+    assert.deepEqual(pinned.index.sourceReplay.budget,result[side].finish.budget);assert.equal(draw.index.sourceReplay,undefined);
     near(host.netHostAreaM2,area);assert.equal(host.quantityEligible,false);assert.equal(draw.index.readyForConstruction,false);
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
@@ -52,6 +57,21 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
   }
   assert.equal(JSON.stringify(input),saved);
+  const badInput=structuredClone(input);badInput.finish.revealDetails[0].depthM.head+=.01;
+  await assert.rejects(createPinnedWindowFinishSheets(result,badInput,'after',digest),/pinned input digest mismatch/);
+  for(const mutate of [
+    f=>{const p=f.patches.find(p=>p.role==='reveal'&&p.openingId==='F'&&p.edge==='head');const sign=c.side==='left'?1:-1;p.vertices[2][1]-=sign*.02;p.vertices[3][1]-=sign*.02;p.areaM2+=c.newWidth*.02;const e=f.revealSourceReceipt.edges.find(e=>e.openingId==='F'&&e.edge==='head');e.declaredDepthM+=.02;e.areaM2+=c.newWidth*.02;},
+    f=>{f.patches.find(p=>p.role==='reveal'&&p.openingId==='F').source='other source';},
+    f=>{f.quantities.find(q=>q.role==='wall').amount+=1;f.budget.knownSubtotal+=1;},
+    f=>{f.budget.total=0;},
+    f=>{delete f.revealSourceReceipt;},
+    f=>{f.sourceProjectKey='a'.repeat(64);}
+  ]){
+    const altered=structuredClone(result);mutate(altered.after.finish);
+    await assert.rejects(createPinnedWindowFinishSheets(altered,input,'after',digest),/pinned finish source mismatch|foreign/);
+  }
+  const foreign=structuredClone(result);foreign.after.projectSHA256='f'.repeat(64);
+  await assert.rejects(createPinnedWindowFinishSheets(foreign,input,'after',digest),/pinned project digest mismatch/);
   for(const mutate of [p=>p.bim.materials.pop(),p=>p.bim.types[0].construction.layers[0].thickness=0,p=>p.bim.types.pop()]){
     const bad=structuredClone(input);for(const side of ['before','after']){mutate(bad[side+'Project']);bad[side+'Coordination'].projectSHA256=await hashJSON(bad[side+'Project']);bad['expected'+side[0].toUpperCase()+side.slice(1)+'CoordinationSHA256']=await hashJSON(bad[side+'Coordination']);}
     await assert.rejects(compareWindowFinishRevision(bad),/typed or demolished host/);
