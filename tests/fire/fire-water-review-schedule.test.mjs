@@ -236,3 +236,5 @@ test('fire review package: validated snapshot and explicit projection selection'
  const fresh=await reviewPackageInput();fresh.projections=['xy','xy'];await assert.rejects(buildFireWaterReviewPackage(fresh),/unique fire projections/);
  fresh.projections=['auto'];await assert.rejects(buildFireWaterReviewPackage(fresh),/unique fire projections/);
 });
+
+import './fire-water-multiscale-geometry-replay.test.mjs';

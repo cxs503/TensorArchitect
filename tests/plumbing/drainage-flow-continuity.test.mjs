@@ -167,9 +167,71 @@ test('explicit room discharge feeds existing gravity solver and revision guard',
   const mismatch=structuredClone(moved);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;
   const mismatchReceipt=await buildRoomDrainageDemandHandoff(mismatch),badQ=await buildRoomDrainageQuantityHandoff(mismatch,mismatchReceipt);
   assert.equal(badQ.completeMappedLengthM,null);assert.deepEqual(badQ.blockedMappedPipeIds,['A2']);
+  const makeLimits=(input)=>({expectedProjectSHA256:input.expectedProjectSHA256,sourceRevision:input.sourceRevision,limits:['A2','B1'].map(objectId=>({objectId,lowerZ:-.125,upperZ:1,clearanceBelowM:.01,clearanceAboveM:.02,confirmed:true,source:s}))});
+  const limits=makeLimits(multi),installation=await buildRoomDrainageInstallationHandoff(multi,mr,q,limits);
+  const installed=await buildRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved));
+  const inst=(x,id)=>x.rows.find(v=>v.objectId===id);
+  assert.equal(inst(installation,'A2').status,'within-declared-band');
+  assert.equal(inst(installed,'A2').status,'outside-declared-band');
+  assert.equal(inst(installation,'A1').status,'missing-installation-condition');
+  assert.deepEqual(inst(installation,'B1'),inst(installed,'B1'));
+  assert.ok(Math.abs(inst(installed,'A2').bottomZ+.27/2*Math.cos(Math.atan(.1/15)))<1e-12);
+  assert.equal(installed.wholeBuildingInstallationVerified,false);
+  await verifyRoomDrainageInstallationHandoff(multi,mr,q,limits,installation);
+  const obstacleScope={expectedProjectSHA256:multi.expectedProjectSHA256,sourceRevision:multi.sourceRevision,obstacleIds:['absent-structure'],source:s,confirmed:true,clearanceM:.02,maxPairs:10};
+  const obstacle=await buildRoomDrainageObstacleHandoff(multi,mr,q,limits,installation,obstacleScope);
+  assert.deepEqual(obstacle.missingObstacleIds,['absent-structure']);assert.equal(obstacle.declaredScanComplete,false);
+  await verifyRoomDrainageObstacleHandoff(multi,mr,q,limits,installation,obstacleScope,obstacle);
+  await assert.rejects(()=>buildRoomDrainageObstacleHandoff(moved,movedReceipt,mq,makeLimits(moved),installed,obstacleScope),/stale/);
+  const corruptObstacle=structuredClone(obstacle);corruptObstacle.declaredScanComplete=true;
+  await assert.rejects(()=>verifyRoomDrainageObstacleHandoff(multi,mr,q,limits,installation,obstacleScope,corruptObstacle),/stale|altered/);
+
+  await assert.rejects(()=>buildRoomDrainageInstallationHandoff(moved,movedReceipt,mq,limits),/stale/);
+  await assert.rejects(()=>verifyRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved),installation),/stale|altered/);
+  const altered=structuredClone(installed);altered.rows[0].bottomZ=999;
+  await assert.rejects(()=>verifyRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved),altered),/stale|altered/);
+  const blocked=await buildRoomDrainageInstallationHandoff(mismatch,mismatchReceipt,badQ,makeLimits(mismatch));
+  assert.equal(inst(blocked,'A2').status,'blocked-pipe-geometry');
+  assert.deepEqual(inst(blocked,'B1'),inst(installed,'B1'));
   assert.equal(mq.wholeBuildingQuantityVerified,false);assert.equal(mq.engineeringApproved,false);
   assert.equal(JSON.stringify(raw),original);
  }
 });
 
 import {buildRoomDrainageQuantityHandoff,verifyRoomDrainageQuantityHandoff} from '../../dist/core/plumbing/room-drainage-quantity-handoff.js';
+
+import {buildRoomDrainageInstallationHandoff,verifyRoomDrainageInstallationHandoff} from '../../dist/core/plumbing/drainage-installation-envelope.js';
+
+import {scanDrainageObstacles,buildRoomDrainageObstacleHandoff,verifyRoomDrainageObstacleHandoff} from '../../dist/core/plumbing/drainage-obstacle-handoff.js';
+
+function obstacleChecks(check){
+ const output=[];
+ for(const [L,R,y,z,bx,by,elevation] of [[8,.1,.09,.09,12,18,3.2],[13,.16,.15,.14,-7,5,10.5]]){
+  const project={levels:[{id:'L',buildingId:'B',elevation}],buildings:[{id:'B',x:bx,y:by}],bim:{elements:[]}};
+  const add=(id,category,geometry)=>project.bim.elements.push({id,category,levelId:'L',geometry});
+  add('pipe','pipe',{kind:'segment',section:'circle',start:[0,0,0],end:[L,0,0],diameter:2*R,wallThickness:.01});
+  add('host','beam',{kind:'box',x:L/2,y,z,width:.3,depth:.2,height:.2,rotation:0});
+  add('far','slab',{kind:'box',x:0,y:3,z:0,width:L,depth:.2,height:.2,rotation:0});
+  const scope={obstacleIds:['host','far'],clearanceM:.02,maxPairs:2,confirmed:true,source:'explicit synthetic obstacle inventory'},rows=[{objectId:'pipe',status:'within-declared-band'}];
+  const before=scanDrainageObstacles(project,rows,scope);
+  check(before.declaredScanComplete&&before.pairs[0].status==='clearance-candidate'&&before.pairs[1].status==='no-engine-candidate','AABB candidate not hard clash');
+  check(Math.hypot(y,z)-R>.02,'independent analytical gap exceeds declared threshold');
+  const changed=JSON.parse(JSON.stringify(project));changed.bim.elements[0].geometry.diameter=2*(Math.hypot(y,z)+.03);
+  const after=scanDrainageObstacles(changed,rows,scope);
+  check(after.declaredScanComplete&&after.hardClashCount===1&&after.pairs[0].status==='faceted-hard-clash','diameter change hard clash');
+  check(JSON.stringify(before.pairs[1])===JSON.stringify(after.pairs[1]),'unrelated obstacle unchanged');
+  check(project.bim.elements[0].geometry.diameter===2*R,'original geometry preserved');
+  const missing=scanDrainageObstacles(project,rows,{...scope,obstacleIds:['host','far','absent']});
+  check(!missing.declaredScanComplete&&missing.missingObstacleIds.includes('absent')&&missing.pairs[2].status==='blocked-obstacle-geometry','missing obstacle blocks completeness');
+  const omitted=scanDrainageObstacles(project,rows,{...scope,obstacleIds:['host']});
+  check(!omitted.declaredScanComplete&&omitted.omittedStructuralIds.includes('far'),'omitted modeled structural object blocks completeness');
+  const limited=scanDrainageObstacles(project,rows,{...scope,maxPairs:1});
+  check(!limited.declaredScanComplete&&limited.pairs[1].status==='not-scanned-budget','scan budget blocks completeness');
+  check(!scanDrainageObstacles(project,rows,{...scope,confirmed:false}).declaredScanComplete,'unconfirmed scope not complete');
+  check(!after.engineeringApproved&&!after.readyForConstruction&&!after.wholeBuildingCoordinationVerified,'candidate only');
+  output.push({lengthM:L,analyticGapBeforeM:Math.hypot(y,z)-R,analyticGapAfterM:-.03,before:before.pairs.map(p=>p.status),after:after.pairs.map(p=>p.status),missing:missing.missingObstacleIds,omitted:omitted.omittedStructuralIds,limited:limited.pairs.map(p=>p.status)});
+ }
+ return output;
+}
+
+test('declared drainage obstacle inventory distinguishes native SAT and candidate clearance',()=>{obstacleChecks((ok,label)=>assert.ok(ok,label));});
