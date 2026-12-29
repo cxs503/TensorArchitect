@@ -63,28 +63,37 @@ export async function solveRcBiaxialDemand(input){
  // A fixed difference step can straddle the concrete tension/compression
  // transition when the best admissible trial is already close to zero strain.
  // Keep every successful legacy result untouched; only retry a small-residual,
- // near-origin failure. The final residual and physical limits remain identical.
- if(maxAbs(best.r)>tol&&maxAbs(best.r)<=1e-5&&maxAbs(best.z)<=1e-5){
-  let s=best;
-  for(let it=0;it<40;it++){
-   iterations++;
-   const h=Math.max(1e-12,Math.min(step,.01*maxAbs(s.z)));
-   const J=[[],[],[]];let valid=true;
-   for(let j=0;j<3;j++){
-    const plus=s.z.slice(),minus=s.z.slice();plus[j]+=h;minus[j]-=h;
-    const a=sample(plus),b=sample(minus);if(!a&&!b){valid=false;break;}
-    for(let i=0;i<3;i++)J[i][j]=a&&b?(a.r[i]-b.r[i])/(2*h):a?(a.r[i]-s.r[i])/h:(s.r[i]-b.r[i])/h;
+ // near-origin failure, including a near-zero demand for which even the
+ // zero-strain residual can exceed the previous retry bound. The final
+ // residual and physical limits remain identical.
+ if(maxAbs(best.r)>tol&&(maxAbs(best.r)<=1e-5||maxAbs(target)<=1e-3)&&maxAbs(best.z)<=1e-5){
+  const seeds=[best.z];
+  // Near zero the tension/compression transition can defeat a centered
+  // difference at the origin. Seed on either side without changing demand.
+  if(maxAbs(target)<=1e-3)seeds.push([-1e-6,0,0],[1e-6,0,0]);
+  for(const seed of seeds){
+   let s=seed===best.z?best:sample(seed);if(!s)continue;
+   for(let it=0;it<40;it++){
+    iterations++;
+    const h=Math.max(1e-12,Math.min(step,.01*maxAbs(s.z)));
+    const J=[[],[],[]];let valid=true;
+    for(let j=0;j<3;j++){
+     const plus=s.z.slice(),minus=s.z.slice();plus[j]+=h;minus[j]-=h;
+     const a=sample(plus),b=sample(minus);if(!a&&!b){valid=false;break;}
+     for(let i=0;i<3;i++)J[i][j]=a&&b?(a.r[i]-b.r[i])/(2*h):a?(a.r[i]-s.r[i])/h:(s.r[i]-b.r[i])/h;
+    }
+    if(!valid)break;
+    const dx=linearSolve(J,s.r.map(v=>-v));if(!dx)break;
+    let next=null;
+    for(let k=0;k<32;k++){
+     const a=2**(-k),trial=sample(s.z.map((v,i)=>v+a*dx[i]));
+     if(trial&&norm(trial.r)<norm(s.r)){next=trial;break;}
+    }
+    if(!next)break;s=next;
+    if(norm(s.r)<norm(best.r))best=s;
+    if(maxAbs(s.r)<=tol){best=s;break;}
    }
-   if(!valid)break;
-   const dx=linearSolve(J,s.r.map(v=>-v));if(!dx)break;
-   let next=null;
-   for(let k=0;k<32;k++){
-    const a=2**(-k),trial=sample(s.z.map((v,i)=>v+a*dx[i]));
-    if(trial&&norm(trial.r)<norm(s.r)){next=trial;break;}
-   }
-   if(!next)break;s=next;
-   if(norm(s.r)<norm(best.r))best=s;
-   if(maxAbs(s.r)<=tol){best=s;break;}
+   if(maxAbs(best.r)<=tol)break;
   }
  }
  const converged=maxAbs(best.r)<=tol;

@@ -120,3 +120,45 @@ test('four-level coupled wall/plate modal truncation retains all signed response
  const result=await surfaceTruncationWitness((name,ok)=>assert.ok(ok,name));
  console.log('COUPLED_SURFACE_TRUNCATION '+JSON.stringify(result));
 });
+
+import {assembleMultiSurfaceUnilateralTangentModalSystem,solveMultiSurfaceUnilateralTangentModal,solveMultiSurfaceModal} from '../../dist/core/structural/multi-surface-modal.js';
+// Independent manufactured rigid tilt: no member/surface strains, analytic soil
+// loads from rectangular or triangular pressure strips on every foundation.
+async function contactModalFixture(levels,z){
+ const v=modalFixture().model,frame=structuredClone(v.frame),node=(i,k)=>'N'+i+'_'+k,ry=.001,ksoil=20e6;
+ frame.sourceModelHash='b'.repeat(64);frame.sourceRevision=2;frame.nodes=[];frame.members=[];frame.loadCases[0].nodalLoads=[];
+ const plates=[],walls=[],footings=[];
+ for(let i=0;i<=levels;i++){
+  for(let k=0;k<4;k++){
+   const b=v.frame.nodes.find(x=>x.id==='B'+k),[x,y]=b.position;
+   frame.nodes.push({id:node(i,k),position:[x,y,i*H],restraints:Array(6).fill(i===0)});
+   if(i){frame.members.push({...structuredClone(v.frame.members[k]),id:'C'+i+'_'+k,objectId:'OC'+i+'_'+k,from:node(i-1,k),to:node(i,k)});frame.members.push({id:'B'+i+'_'+k,objectId:'OB'+i+'_'+k,from:node(i,k),to:node(i,(k+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});}
+   else{
+    footings.push({id:'F'+k,objectId:'OF'+k,nodeId:node(0,k),centerM:b.position,lengthM:1,widthM:1,subgradeModulusNPerM3:ksoil,source:src});
+    const cut=z/ry-x,a=Math.max(-.5,Math.min(.5,cut)),bnd=.5,P=ksoil*ry*((bnd*bnd-a*a)/2-cut*(bnd-a)),moment=ksoil*ry*((bnd**3-a**3)/3-cut*(bnd*bnd-a*a)/2);
+    frame.loadCases[0].nodalLoads.push({nodeId:node(0,k),forces:[0,0,-P],moments:[0,moment,0]});
+   }
+  }
+  if(!i)continue;
+  const plate=structuredClone(v.plate);plates.push({id:'P'+i,objectId:'OP'+i,model:plate,elevationM:i*H,elevationSource:src,connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:node(i,+l.frameNodeId.slice(1)),source:src}))});
+  const wall=structuredClone(v.wall);wall.originM[2]=(i-1)*H;if(i>1)wall.nodes.forEach(n=>n.fixed=[false,false]);
+  walls.push({id:'W'+i,objectId:'OW'+i,model:wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:node(l.frameNodeId.startsWith('B')?i-1:i,+l.frameNodeId.slice(1)),source:src}))});
+ }
+ const model={frame,plates,walls,footings};return {format:'tensorarchitect-multi-surface-unilateral-tangent-modal',schemaVersion:1,unilateralContactSource:src,staticRequest:{format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:2,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)},surfaceMass:[...plates,...walls].map(s=>({id:s.id,densityKgPerM3:rho,source:src})),modeCount:6};
+}
+for(const levels of [2,4])test('multi-level unilateral tangent modal candidate '+levels+' levels',async()=>{
+ const p=await contactModalFixture(levels,.0001),snapshot=structuredClone(p),a=await assembleMultiSurfaceUnilateralTangentModalSystem(p),r=await solveMultiSurfaceUnilateralTangentModal(p),ksoil=20e6;
+ assert.equal(r.format,'tensorarchitect-multi-surface-unilateral-tangent-modal-result');assert.equal(r.status,'candidate-unilateral-contact-tangent-modal');assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);assert.equal(r.contactTangent.preloadSHA256,await hashJSON(a.preload));assert.equal(r.contactTangent.contacts.filter(f=>f.contactStatus==='partial-contact').length,2);
+ let matrixError=0,displacementError=0;const expected=a.s.K.map(row=>Float64Array.from(row));
+ for(const v of a.s.feet){const x=v.c[0],cut=Math.max(-.5,Math.min(.5,.1-x)),b=.5,w=b-cut,m1=(b*b-cut*cut)/2,m2=(b**3-cut**3)/3;
+  const independent=[[w,0,-m1],[0,w/12,0],[-m1,0,m2]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)expected[v.d[i]][v.d[j]]+=ksoil*independent[i][j];
+ }
+ for(let i=0;i<a.s.free.length;i++)for(let j=0;j<a.s.free.length;j++)matrixError=Math.max(matrixError,Math.abs(a.K[i][j]-expected[a.s.free[i]][a.s.free[j]])/ksoil);
+ for(const n of a.preload.frameNodes){const [x,y,h]=n.position,exact=[.001*h,0,.0001-.001*x,0,.001,0];n.displacement.forEach((v,i)=>displacementError=Math.max(displacementError,Math.abs(v-exact[i])));}
+ assert.ok(matrixError<1e-8);assert.ok(displacementError<1e-10);assert.ok(r.execution.maxRelativeResidual<=1e-7);assert.ok(r.execution.massClosureRelativeError<=1e-10);
+ const full=await contactModalFixture(levels,-.002),fr=await solveMultiSurfaceUnilateralTangentModal(full),legacy=structuredClone(full);delete legacy.unilateralContactSource;legacy.format='tensorarchitect-multi-surface-modal';const lr=await solveMultiSurfaceModal(legacy);let frequencyError=0;for(let i=0;i<fr.modes.length;i++)frequencyError=Math.max(frequencyError,Math.abs(fr.modes[i].frequencyHz/lr.modes[i].frequencyHz-1));assert.ok(frequencyError<1e-10);
+ const old=structuredClone(p);delete old.unilateralContactSource;old.format='tensorarchitect-multi-surface-modal';await assert.rejects(()=>solveMultiSurfaceModal(old),/Full footing contact/);
+ for(const mutate of [q=>delete q.unilateralContactSource,q=>q.staticRequest.expectedSourceRevision++,q=>q.residualMassReview={},q=>q.surfaceMass.pop()]){const q=structuredClone(p);mutate(q);await assert.rejects(()=>solveMultiSurfaceUnilateralTangentModal(q));}
+ assert.deepEqual(p,snapshot);console.log('UNILATERAL_TANGENT_MODAL',JSON.stringify({levels,freeDofs:r.execution.freeDofs,members:a.preload.frameMembers.length,contacts:r.contactTangent.contacts.map(c=>c.contactAreaM2),matrixError,displacementError,frequencyError,frequencies:r.modes.map(m=>m.frequencyHz),execution:r.execution}));
+});

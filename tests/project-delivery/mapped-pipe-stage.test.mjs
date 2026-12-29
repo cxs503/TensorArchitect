@@ -5,6 +5,7 @@ import {captureProductionBaseline} from '../../dist/core/project-delivery/produc
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
 import {addMappedPipeStage} from '../../dist/core/project-delivery/mapped-pipe-stage.js';
+import {previewMappedPipeStage,readMappedPipeStageExportRequest} from '../../dist/design-production-ui.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 const time='2026-12-28T00:00:00.000Z';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -70,13 +71,22 @@ for(const floors of [2,4])test('mapped pipe stage revision '+floors+' floors',as
  }
  const gh=await water(raw,receipt,basis,cool,geo);
  const request={raw,thermalReceipt:receipt,coolingBasis:basis,coolingReceipt:cool,hydronicBasis:geo,hydronicReceipt:gh,currency:'CNY',rates:gh.pipeQuantity.objects.map(v=>({objectId:v.objectId,objectSHA256:v.objectSHA256,unitRate:50,priceSource:'synthetic quote',priceDate:'2026-12-28'}))};const original=await hashJSON(request.raw.pressureInput.batchInput.project),{workspace,report,baseline}=await prepare(request,factor);
+ const state={workspace,report,canExport:true},asFile=v=>new File([JSON.stringify(v)],'mapped-pipe-request.json',{type:'application/json'});
+ const preview=await previewMappedPipeStage(asFile(request),state);
+ assert.equal(preview.previewOnly,true);assert.equal(preview.liveWorkspaceVerified,false);assert.equal(preview.engineeringApproved,false);assert.equal(preview.fileCount,5);
+ near(preview.binding.knownCost,50*floors*5*(zoneIds.length-1+factor));assert.equal(preview.binding.totalCost,null);
+ assert.equal(await hashJSON(workspace),report.workspaceSHA256);
+ if(previous){await assert.rejects(previewMappedPipeStage(asFile(previous.request),state),/版本不一致/);}
+ await assert.rejects(readMappedPipeStageExportRequest(asFile(request),{...state,canExport:false}),/请先运行/);
  const opts={createdAt:time,projectBaseline:baseline,mappedPipeStage:request};
  const stage=await createProductionDelivery(workspace,opts),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256}),i=received.mappedPipeStage;
  assert.equal(i.reconstructed,true);assert.equal(i.fileCount,5);assert.equal(i.totalCost,null);assert.equal(i.wholeNetworkQuantityComplete,false);near(i.knownCost,50*floors*5*(zoneIds.length-1+factor));
  const members=await readStageDeliveryMembers(stage.bytes),budget=readStageDeliveryJSON(members.get('mapped-pipe-stage/budget.json'),'budget.json');
+ assert.deepEqual(preview.lines,budget.lines);assert.deepEqual(preview.binding,received.mappedPipeStage&&Object.fromEntries(Object.entries(received.mappedPipeStage).filter(([k])=>!['reconstructed','fileCount'].includes(k))));
  if(previous){near(i.knownCost-previous.index.knownCost,50*floors*5);assert.deepEqual(budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'),previous.budget.lines.filter(r=>r.objectId!=='zone-0-water-pipe'));assert.equal(report.tasks[0].resultSHA256,previous.pump);const old=structuredClone(previous.request);old.expectedWorkspaceSHA256=request.expectedWorkspaceSHA256;await assert.rejects(addMappedPipeStage(workspace,report,old,()=>{}),/foreign or stale model/);}
  if(factor===2){const missing=structuredClone(request);missing.rates.shift();let reportBudget;const m=await addMappedPipeStage(workspace,report,missing,(n,c)=>{if(n.endsWith('/budget.json'))reportBudget=JSON.parse(c)});assert.equal(m.unpricedCount,1);assert.equal(m.totalCost,null);assert.equal(reportBudget.lines.filter(r=>r.amount===null).length,1);
- const forged=structuredClone(request);forged.hydronicReceipt.pipeQuantity.knownLengthM++;await assert.rejects(addMappedPipeStage(workspace,report,forged,()=>{}),/stale or altered/);
+ const partial=await previewMappedPipeStage(asFile(missing),state);assert.deepEqual(partial.binding,m);assert.deepEqual(partial.lines,reportBudget.lines);assert.equal(partial.binding.totalCost,null);
+ const forged=structuredClone(request);forged.hydronicReceipt.pipeQuantity.knownLengthM++;await assert.rejects(addMappedPipeStage(workspace,report,forged,()=>{}),/stale or altered/);await assert.rejects(previewMappedPipeStage(asFile(forged),state),/stale or altered/);
  const stale=structuredClone(request);stale.rates[0].objectSHA256='0'.repeat(64);await assert.rejects(addMappedPipeStage(workspace,report,stale,()=>{}),/stale rate/);assert.equal(await hashJSON(request.raw.pressureInput.batchInput.project),original);}
  previous={index:i,budget,pump:report.tasks[0].resultSHA256,request};console.log(JSON.stringify({floors,factor,cost:i.knownCost,mapped:i.mappedCount,members:received.memberCount,stageSHA256:stage.zipSHA256}));
  }
