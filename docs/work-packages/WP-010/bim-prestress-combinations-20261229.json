@@ -78,5 +78,23 @@
     "No full tangent, geometric nonlinear equilibrium, stability, seismic, actual window/pipe replay, actual project or signature",
     "Full exact CI and workbench registration pending"
   ],
-  "reproduce": "node --test --test-name-pattern='BIM all explicit unilateral prestress combinations' tests/structural/rc-bim-proportional-screen.test.mjs"
+  "reproduce": "node --test --test-name-pattern='BIM all explicit unilateral prestress combinations' tests/structural/rc-bim-proportional-screen.test.mjs",
+  "ciDeclarationCorrection": {
+    "date": "2026-12-29",
+    "failedRun": 52496676915,
+    "failedJob": 162407963439,
+    "head": "0e7ba34265003a7c4edacdb3dd11ee8baaa92c0c",
+    "reason": "PR scenario SCN-004 does not belong to the declared work packages",
+    "planningUnitTests": "14/14",
+    "passedJobs": [
+      "independent-engineering",
+      "blender-bridge",
+      "release-staging-policy"
+    ],
+    "skippedJobs": [
+      "verify",
+      "publish-cloudflare-bundle"
+    ],
+    "correction": "PR metadata declares SCN-003, SCN-008 for WP-010. Synthetic revision is only a dependency handoff toward SCN-004. No changes to engineering source, test assertions, manifest or planning gates. Fresh CI required."
+  }
 }
