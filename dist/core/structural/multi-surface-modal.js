@@ -218,6 +218,9 @@ export async function assembleMultiSurfaceUnilateralPrestressReview(raw){
 }
 /** Static-only route: no invented surface mass or modal count is needed. */
 export async function assembleMultiSurfaceUnilateralStaticPrestressReview(raw){
+ return representedPrestressReview(await assembleStaticPrestressState(raw));
+}
+async function assembleStaticPrestressState(raw){
  const p=plain(structuredClone(checkJSON(raw)),['format','schemaVersion','staticRequest','unilateralContactSource'],'static prestress request');
  if(p.format!=='tensorarchitect-multi-surface-unilateral-static-prestress'||p.schemaVersion!==1)fail('Unsupported static prestress request');
  const source=text(p.unilateralContactSource,'explicit contact review source',4000),s=await assembleMultiSurfaceFrameSystem(p.staticRequest);
@@ -229,7 +232,7 @@ export async function assembleMultiSurfaceUnilateralStaticPrestressReview(raw){
   const t=evaluateUnilateralFooting(v.L,v.B,v.k,c);
   return {id:v.id,objectId:v.objectId,contactStatus:t.contactStatus,contactAreaM2:t.contactAreaM2,centerDisplacement:c};
  });
- return representedPrestressReview({s,preload,contactTangent:{source,preloadSHA256:await hashJSON(preload),contacts},inputSHA256:await hashJSON(p)});
+ return {s,preload,contactTangent:{source,preloadSHA256:await hashJSON(preload),contacts},inputSHA256:await hashJSON(p)};
 }
 function representedPrestressReview(a){
  const f=framePrestressContribution(a),w=wallPrestressContribution(a);
@@ -242,4 +245,60 @@ function representedPrestressReview(a){
   freeDofIndices:f.freeDofIndices,frameMembers:f.frameMembers,wallComponents:w.wallComponents,representedGeometricStiffness:G,
   blocked,completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
   limitations:['Only the represented frame axial and wall in-plane initial stress terms; missing physics are not zero assumptions.','No second-order equilibrium, stability or seismic admission.']};
+}
+
+/** Frozen represented initial-stress increment. Missing surface physics stays blocked. */
+function solveRepresentedTangentReduced(K,G,rhs){
+ const n=rhs.length;
+ if(!n||K.length!==n||G.length!==n||K.some(r=>r.length!==n)||G.some(r=>r.length!==n)||!rhs.every(Number.isFinite)||!rhs.some(v=>v!==0))throw new RangeError('Invalid represented tangent increment dimensions or load');
+ const T=K.map((row,i)=>Array.from(row,(x,j)=>x+G[i][j]));
+ if(T.some(r=>r.some(x=>!Number.isFinite(x))))throw new RangeError('Nonfinite represented tangent');
+ for(let i=0;i<n;i++)for(let j=0;j<i;j++){
+  if(Math.abs(T[i][j]-T[j][i])>1e-10*Math.max(1,Math.abs(T[i][j]),Math.abs(T[j][i]),Math.sqrt(Math.abs(T[i][i]))*Math.sqrt(Math.abs(T[j][j]))))throw new RangeError('Nonsymmetric represented tangent');
+ }
+ const u=solvePositiveDefinite(T,rhs);
+ let maxRelativeResidual=0;
+ for(let i=0;i<n;i++){
+  let sum=0,scale=Math.abs(rhs[i]);
+  for(let j=0;j<n;j++){const x=T[i][j]*u[j];sum+=x;scale+=Math.abs(x);}
+  maxRelativeResidual=Math.max(maxRelativeResidual,Math.abs(sum-rhs[i])/Math.max(Number.MIN_VALUE,scale));
+ }
+ if(!u.every(Number.isFinite)||!Number.isFinite(maxRelativeResidual)||maxRelativeResidual>1e-8)throw new RangeError('Represented tangent increment equilibrium not demonstrated');
+ return {displacement:u,maxRelativeResidual};
+}
+export async function solveMultiSurfaceUnilateralRepresentedIncrement(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['staticPrestressInput','expectedPreloadSHA256','incrementSource','nodalIncrements'],'represented static tangent increment');
+ const source=text(p.incrementSource,'increment source',4000),a=await assembleStaticPrestressState(p.staticPrestressInput),{s,contactTangent}=a;
+ if(p.expectedPreloadSHA256!==contactTangent.preloadSHA256)fail('Stale or changed static prestress preload');
+ const review=representedPrestressReview(a),ix=new Map(s.free.map((d,i)=>[d,i])),byNode=new Map(s.fn.map((n,i)=>[n.id,i])),rhs=s.free.map(()=>0);
+ const vector=(v,label)=>{if(!Array.isArray(v)||v.length!==3)fail(label+' requires three components');return v.map(x=>finite(x,label));};
+ const loads=rows(p.nodalIncrements,'nodal increments',s.fn.length).map(v=>{
+  plain(v,['nodeId','forcesN','momentsNm','source'],'nodal increment');
+  const j=byNode.get(v.nodeId);if(j===undefined)fail('Unknown increment frame node');
+  return {nodeId:v.nodeId,forcesN:vector(v.forcesN,'increment forces N'),momentsNm:vector(v.momentsNm,'increment moments Nm'),source:text(v.source,'nodal increment source',4000)};
+ });
+ unique(loads.map(v=>v.nodeId),'increment frame node IDs');
+ for(const v of loads){const j=byNode.get(v.nodeId);
+  [...v.forcesN,...v.momentsNm].forEach((x,d)=>{const i=ix.get(6*j+d);if(i===undefined){if(x!==0)fail('Increment on restrained DOF is not supported');}else rhs[i]=x;});
+ }
+ // Identical shared coordinates and current contact tangent; never use bilateral S.
+ const K=s.free.map(i=>s.free.map(j=>s.K[i][j]));
+ for(const v of s.feet){
+  const c=contactTangent.contacts.find(x=>x.id===v.id),t=evaluateUnilateralFooting(v.L,v.B,v.k,c.centerDisplacement);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+   const ii=ix.get(v.d[i]),jj=ix.get(v.d[j]);if(ii===undefined||jj===undefined)fail('Footing free DOF mismatch');
+   K[ii][jj]+=v.H.reduce((z,r,h)=>z+r[i]*t.tangent[h].reduce((w,d,l)=>w+d*v.H[l][j],0),0);
+  }
+ }
+ const solved=solveRepresentedTangentReduced(K,review.representedGeometricStiffness,rhs),u=solved.displacement;
+ const full=Array(s.nd).fill(0);s.free.forEach((d,i)=>full[d]=u[i]);
+ const result={format:'tensorarchitect-unilateral-represented-increment',schemaVersion:1,status:'candidate-incomplete-frozen-increment',
+  source,sourceModelSHA256:review.sourceModelSHA256,sourceRevision:review.sourceRevision,modelSHA256:review.modelSHA256,
+  preloadSHA256:review.preloadSHA256,staticCaseId:review.staticCaseId,inputSHA256:await hashJSON(p),
+  freeDofIndices:s.free,incrementLoads:loads,reducedGeneralizedLoad:rhs,reducedGeneralizedDisplacement:u,
+  frameNodes:s.fn.map((n,j)=>({id:n.id,position:n.position,translationM:full.slice(6*j,6*j+3),rotationRad:full.slice(6*j+3,6*j+6)})),
+  contactTangent,blocked:review.blocked,maxRelativeResidual:solved.maxRelativeResidual,
+  completePrestressedTangent:false,secondOrderEquilibriumVerified:false,wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['Linear small increment at the existing contact and stress state; no contact-set evolution, updated geometry, second-order equilibrium, stability, or seismic admission.','Reduced algebraic equilibrium only, not physical incremental reactions or design actions. Missing plate membrane and wall out-of-plane contributions remain blocked.']};
+ checkJSON(result);return result;
 }
