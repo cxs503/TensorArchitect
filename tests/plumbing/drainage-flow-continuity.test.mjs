@@ -145,6 +145,31 @@ test('explicit room discharge feeds existing gravity solver and revision guard',
   const missing=structuredClone(raw);missing.conditions[0].rooms[0].flowM3s=null;const partial=await buildRoomDrainageDemandHandoff(missing);
   assert.equal(partial.allRoomAllocationsKnown,false);assert.equal(ledger(partial).totalOutletM3s,null);assert.deepEqual(row(partial,'B1'),row(first,'B1'));
   const wrong=structuredClone(raw);wrong.conditions[0].rooms[0].nodeId='O';await assert.rejects(()=>buildRoomDrainageDemandHandoff(wrong),/receiving node/);
+
+  const multi=structuredClone(raw);multi.conditions.push({...structuredClone(multi.conditions[0]),conditionId:'normal'});
+  const mr=await buildRoomDrainageDemandHandoff(multi),q=await buildRoomDrainageQuantityHandoff(multi,mr);
+  assert.equal(q.rows.length,3);assert.equal(q.knownPipeCount,3);assert.equal(q.conditionIds.length,2);
+  assert.ok(Math.abs(q.knownMappedLengthM-3*Math.hypot(10,.1))<1e-12);
+  const moved=structuredClone(multi);moved.project.bim.elements.find(e=>e.id==='A2').geometry.end[0]+=5;
+  moved.project.bim.elements.find(e=>e.id==='A2').geometry.diameter=.27;
+  moved.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=5;
+  moved.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(moved.project));moved.sourceRevision='synthetic-quantity-2';
+  const movedReceipt=await buildRoomDrainageDemandHandoff(moved),mq=await buildRoomDrainageQuantityHandoff(moved,movedReceipt);
+  assert.ok(Math.abs(mq.knownMappedLengthM-(2*Math.hypot(10,.1)+Math.hypot(15,.1)))<1e-12);
+  assert.ok(Math.abs(mq.rows.find(x=>x.objectId==='A2').materialVolumeM3-Math.PI*.01*.26*Math.hypot(15,.1))<1e-12);
+  assert.deepEqual(q.rows.find(x=>x.objectId==='B1'),mq.rows.find(x=>x.objectId==='B1'));
+  await verifyRoomDrainageQuantityHandoff(multi,mr,q);
+  await assert.rejects(()=>verifyRoomDrainageQuantityHandoff(moved,movedReceipt,q),/stale|altered/);
+  const tamper=structuredClone(mq);tamper.rows[0].lengthM=0;await assert.rejects(()=>verifyRoomDrainageQuantityHandoff(moved,movedReceipt,tamper),/stale|altered/);
+  const noFlow=structuredClone(moved);noFlow.conditions[0].rooms[0].flowM3s=null;
+  const noFlowReceipt=await buildRoomDrainageDemandHandoff(noFlow),nq=await buildRoomDrainageQuantityHandoff(noFlow,noFlowReceipt);
+  assert.equal(nq.knownMappedLengthM,mq.knownMappedLengthM);
+  const mismatch=structuredClone(moved);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;
+  const mismatchReceipt=await buildRoomDrainageDemandHandoff(mismatch),badQ=await buildRoomDrainageQuantityHandoff(mismatch,mismatchReceipt);
+  assert.equal(badQ.completeMappedLengthM,null);assert.deepEqual(badQ.blockedMappedPipeIds,['A2']);
+  assert.equal(mq.wholeBuildingQuantityVerified,false);assert.equal(mq.engineeringApproved,false);
   assert.equal(JSON.stringify(raw),original);
  }
 });
+
+import {buildRoomDrainageQuantityHandoff,verifyRoomDrainageQuantityHandoff} from '../../dist/core/plumbing/room-drainage-quantity-handoff.js';
