@@ -1,0 +1,99 @@
+{
+  "format": "tensorarchitect-structural-development-evidence",
+  "scope": "Independent synthetic fixed-base two-storey coupled frame/plate/wall models; candidate only",
+  "claim": 8199772284,
+  "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+  "parent": "122e9889cc8c8f19d9da0e0aa2d7dfaa4524d09c",
+  "sourceCommit": "e18c6dd30bf71566f61d77460af977f1513e0569",
+  "testCommit": "87842cc7a65e2c323b6fa95de095b680ed1c5f4d",
+  "source": {
+    "path": "dist/core/structural/bim-equipment-coupled-replay.js",
+    "blob": "4bdc380e24b578cab9731ae9b57d9b74903988bb",
+    "bytes": 2788
+  },
+  "test": {
+    "path": "tests/structural/bim-equipment-gravity.test.mjs",
+    "blob": "c900efa4f5deef91b26fad98e0679667a5803f90",
+    "bytes": 16102,
+    "addedBytes": 4226
+  },
+  "recovery": {
+    "artifactId": 18143294376,
+    "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+    "innerZipCRC": "pass",
+    "method": "Restored scoped published assets and exact prior PR patches/files; 12 direct and selected dependency source blobs, new source and full test file match remote. Not full exact tree; no local planning or registered platform suite execution.",
+    "verifiedBlobs": {
+      "bim-equipment-gravity.js": "c5b4be57c1d4498b72c576c22cefd9dc173a765c",
+      "bim-nodal-mass-attachment.js": "aebc54c276ed94d925bd8982fdd387cd4c2a8b6e",
+      "bim-building-modal.js": "7f415f84311369cc373dfe331ff0dca354bf0bc7",
+      "building-modal-review.js": "6bbe9cc75f725953acbe9fc5320b7ca691fff51a",
+      "bim-building-load-combinations.js": "e5737df55f386009eef864dfcb8c803a1b30a932",
+      "bim-building-model-input.js": "65c3b5eea3d69d7572d6e8955cd467d8dc5c3a48",
+      "multi-surface-modal.js": "acef32f42729052429b4b6bf49c6182e1c86e6a0",
+      "building-spectrum-review.js": "12b617a06206795d4f179166f4c189abc9c6e276",
+      "additional-nodal-mass.js": "ab2bbfaf1958b6a1617e9b7621bc02e6d0957cdf",
+      "bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    }
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural/bim-equipment-gravity.test.mjs",
+    "pass": 6,
+    "fail": 0,
+    "previousCases": 4,
+    "newCases": 2,
+    "newNegativeChecks": 6,
+    "firstFailure": "Initial two joint tests rejected unsupported drift pair heightM field; height must be derived from current nodes. Removed redundant test input, no solver change or tolerance relaxation. Then restored exact #812 multi-surface-modal blob and reran; full test file matches remote.",
+    "maxRelativeWrenchResidual": 1.0411556525244264e-15,
+    "results": [
+      {
+        "bays": 1,
+        "massKg": 1000,
+        "memberCount": 20,
+        "deltaMomentNm": 35316,
+        "expectedMomentNm": 35316,
+        "residual": 1.0411556525244264e-15,
+        "frequencyBeforeHz": 7.345299374472974,
+        "frequencyAfterHz": 7.345449666293413,
+        "driftBefore": 0.00003702049197820953,
+        "driftAfter": 0.000025525678988616532
+      },
+      {
+        "bays": 2,
+        "massKg": 730,
+        "memberCount": 32,
+        "deltaMomentNm": 34374.23999999999,
+        "expectedMomentNm": 34374.24,
+        "residual": 8.049483907409762e-16,
+        "frequencyBeforeHz": 6.020102669561094,
+        "frequencyAfterHz": 6.0201292778350215,
+        "driftBefore": 0.00003039296586577719,
+        "driftAfter": 0.000025300906927839047
+      }
+    ],
+    "checks": [
+      "single source mass and identical modeled support receipt in static and modal outputs",
+      "revision/hash and selected nonzero gravity combination binding",
+      "independent delta Mx = gamma*m*g*delta y, unchanged net vertical force",
+      "existing unrelated zero-factor member response unchanged",
+      "original input preserved, old mass revision rejected",
+      "separate caller modal mass field rejected",
+      "zero-factor modal combination rejected",
+      "positive explicitly supplied spectrum drift; not a design check"
+    ]
+  },
+  "handoff": {
+    "entry": "replayBimEquipmentCoupled({gravity, modalReview})",
+    "units": "kg, m/s², N, N·m, m, s, Hz; dimensionless load factors and drift ratio",
+    "inputs": "Existing gravity replay input with explicit mass and per-object load exclusions, exact source/baseline digest, support evidence; modal settings caseId/source/surfaceMass/modeCount and optional existing spectrum settings; no independent mass or derived digest override.",
+    "outputs": "equipment-coupled-replay.json, equipment-gravity-replay.json, existing combination reports/CSV, modal-review.json and related modal CSVs; candidate only.",
+    "registration": "Integration owner to register scoped test and workbench/task/artifact interface; no shared registry modification."
+  },
+  "limitations": [
+    "Fixed-base synthetic two-storey models; represented elastic modes only, no actual residential/office receiving test.",
+    "Gravity exclusion and physical support remain author assertions/model consistency, not physical proof. Selected nonzero factor is not normative seismic mass or load combination approval.",
+    "No opening remesh, full second-order stability, foundation/contact or complete seismic check, no real target CAD/BIM, formal review or acceptance. No merge/deploy."
+  ]
+}

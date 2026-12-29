@@ -599,3 +599,65 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
  const missing=structuredClone(raw);delete missing.cases[1].input.footings[0].source;const blocked=await runPreparedBimBuildingUnilateralCombinations(missing),bad=await reviewBimBuildingUnilateralPrestressCombinations({...before.req,combinationInput:missing,expectedCombinationReportSHA256:blocked.reportSHA256});assert.equal(bad.report.status,'upstream-blocked');assert.equal(bad.report.reviews.length,3);assert.ok(bad.report.reviews.every(v=>v.review===null));assert.equal(bad.files['prestress-combinations-member-axial.csv'],undefined);assert.deepEqual(raw,snapshot);
  console.log('BIM_PRESTRESS_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,cases:3,before:before.reactions,after:after.reactions,balance:Math.max(before.balance,after.balance)}));
 });
+
+// Explicit instance mounts for a pipe with two independently mapped support nodes.
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM distributed modeled mount revision '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),a='N0-1-2',b=`N${cfg.bays}-1-2`,massKg=1000;
+ const mounts=[a,b].map(frameNodeId=>({frameNodeId,supportObjectId:'SLAB-2',source:src}));
+ const geometry={kind:'segment',start:[0,cfg.depth,cfg.height],end:[cfg.bays*cfg.width,cfg.depth,cfg.height],section:'circle',diameter:.1,wallThickness:.003};
+ const eq={...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:'MULTI-MOUNT-PIPE',name:'Synthetic two-support pipe',category:'pipe',typeId:'TYPE-PIPE',levelId:f.project.levels[1].id,geometry,properties:[{set:'TensorArchitectMassMount',name:'AttachmentsJSON',type:'text',value:JSON.stringify(mounts)}]};
+ f.project.bim.elements.push(eq);
+ async function prepare(model){
+  const {input:combinationInput}=await make(model),c=await runPreparedBimBuildingCombinations(combinationInput),r=c.report,m=r.combinations.results[0].request.model;
+  const raw={combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview:{caseId:'C',expectedCombinationResultSHA256:r.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...m.plates,...m.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src}))}};
+  const input=withSpectrum(structuredClone(raw));input.modalReview.additionalNodalMass={sourceModelSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,entries:[{objectId:eq.id,massKg,source:src,attachments:[{nodeId:a,massKg:400},{nodeId:b,massKg:600}]}]};
+  return {raw,input,reaction:r.independentWrenchAudits[0].reactionForceN[2]};
+ }
+ const p=await prepare(f),snapshot=structuredClone(p.input),base=await reviewBimBuildingModal(p.raw),valid=await reviewBimBuildingModal(p.input),r=valid.report;
+ assert.equal(r.status,'candidate-modal-review');assert.equal(r.additionalMassAttachmentReview.spectrumCandidateEligible,true);
+ assert.ok(r.additionalMassAttachmentReview.entries.every(e=>e.supportObjectId==='SLAB-2'&&e.modeledBinding.source===src&&!e.physicalAttachmentVerified));
+ assert.equal(r.modal.result.additionalNodalMass.totalKg,massKg);assert.ok(r.modal.result.mass.representedKg.every((v,i)=>Math.abs(v-base.report.modal.result.mass.representedKg[i]-massKg)<1e-7));
+ assert.equal(r.modal.staticResultSHA256,base.report.modal.staticResultSHA256);assert.ok(Math.abs(p.reaction-1.5*f.vertical)<1e-6);assert.equal(r.engineeringApproved,false);assert.deepEqual(p.input,snapshot);
+ const wrong=structuredClone(p.input);wrong.modalReview.additionalNodalMass.entries[0].attachments[1].nodeId='N0-1-1';await assert.rejects(()=>reviewBimBuildingModal(wrong),/mount coverage differs/);
+ const changed=structuredClone(f);changed.project.revision++;const e=changed.project.bim.elements.at(-1);e.geometry.start[1]-=.2;e.geometry.end[1]-=.2;
+ const revised=await prepare(changed);await assert.rejects(()=>reviewBimBuildingModal(revised.input),/conflicts with BIM geometry|outside native mass envelope/);
+ await assert.rejects(()=>reviewBimBuildingModal({...revised.input,expectedCombinationReportSHA256:p.input.expectedCombinationReportSHA256}),/Stale/);
+ for(const [mutate,pattern] of [[m=>m[1].supportObjectId='SLAB-1',/not incident/],[m=>m[1].source='',/mount source/],[m=>m[1].frameNodeId=a,/modeled mass mount nodes/]]){
+  const invalid=structuredClone(f);invalid.project.revision++;const binding=structuredClone(mounts);mutate(binding);invalid.project.bim.elements.at(-1).properties[0].value=JSON.stringify(binding);
+  const q=await prepare(invalid);await assert.rejects(()=>reviewBimBuildingModal(q.input),pattern);
+ }
+ console.log('DISTRIBUTED_MODELED_MOUNT',JSON.stringify({bays:cfg.bays,massKg,reactionN:p.reaction,frequencyBefore:base.report.modal.result.modes[0].frequencyHz,frequencyAfter:r.modal.result.modes[0].frequencyHz,attachments:r.additionalMassAttachmentReview.entries.map(e=>({node:e.frameNodeId,support:e.supportObjectId,massKg:e.massKg})),wrongNodeRejected:true,rerouteRejected:true,staleRejected:true}));
+});
+
+// Positive reroute replay: explicit new support evidence, never infer attachment.
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM distributed mount successful reroute '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),objectId='REROUTE-PIPE',massKg=1000;
+ const nodes=y=>[ `N0-${y}-2`, `N${cfg.bays}-${y}-2` ];
+ const mounts=y=>nodes(y).map(frameNodeId=>({frameNodeId,supportObjectId:'SLAB-2',source:src}));
+ const properties=y=>[{set:'TensorArchitectMassMount',name:'AttachmentsJSON',type:'text',value:JSON.stringify(mounts(y))}];
+ const geometry=y=>({kind:'segment',start:[0,y*cfg.depth,cfg.height],end:[cfg.bays*cfg.width,y*cfg.depth,cfg.height],section:'circle',diameter:.1,wallThickness:.003});
+ f.project.bim.elements.push({...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:objectId,name:'Synthetic reroute pipe',category:'pipe',typeId:'TYPE-PIPE',levelId:f.project.levels[1].id,geometry:geometry(1),properties:properties(1)});
+ const snapshot=structuredClone(f);
+ async function prepare(model,y){
+  const {input:combinationInput}=await make(model),c=await runPreparedBimBuildingCombinations(combinationInput),r=c.report,m=r.combinations.results[0].request.model;
+  const input=withSpectrum({combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview:{caseId:'C',expectedCombinationResultSHA256:r.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...m.plates,...m.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),additionalNodalMass:{sourceModelSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,entries:[{objectId,massKg,source:src,attachments:nodes(y).map((nodeId,i)=>({nodeId,massKg:[400,600][i]}))}]}}});
+  const audit=r.independentWrenchAudits[0];assert.ok(Math.abs(audit.reactionForceN[2]-1.5*model.vertical)<1e-6);assert.ok(Math.max(audit.relativeForceError,audit.relativeMomentError)<1e-8);
+  return {input,audit,staticResult:r.combinations.results[0].result};
+ }
+ const p=await prepare(f,1),before=await reviewBimBuildingModal(p.input),changed=structuredClone(f);changed.project.revision++;
+ const pipe=changed.project.bim.elements.at(-1);pipe.geometry=geometry(0);pipe.properties=properties(0);
+ const q=await prepare(changed,0),qSnapshot=structuredClone(q.input),after=await reviewBimBuildingModal(q.input);
+ for(const [result,y] of [[before,1],[after,0]]){
+  const r=result.report,rows=r.additionalMassAttachmentReview.entries;
+  assert.equal(r.status,'candidate-modal-review');assert.equal(r.additionalMassAttachmentReview.spectrumCandidateEligible,true);assert.equal(r.engineeringApproved,false);
+  assert.deepEqual(rows.map(v=>[v.frameNodeId,v.massKg]),nodes(y).map((id,i)=>[id,[400,600][i]]));assert.ok(rows.every(v=>v.supportObjectId==='SLAB-2'&&!v.physicalAttachmentVerified));
+  assert.equal(r.modal.result.additionalNodalMass.totalKg,massKg);assert.ok(r.modal.spectrumReview.driftPairs[0].peakDriftRatio>0);assert.equal(result.reportSHA256,await hashJSON(JSON.parse(result.files['modal-review.json'])));
+ }
+ assert.deepEqual(before.report.modal.result.mass.representedKg,after.report.modal.result.mass.representedKg);
+ assert.deepEqual(p.staticResult.frameMembers,q.staticResult.frameMembers);assert.deepEqual(p.staticResult.frameNodes,q.staticResult.frameNodes);
+ assert.notEqual(before.reportSHA256,after.reportSHA256);
+ const stale=structuredClone(q.input);stale.modalReview.additionalNodalMass=structuredClone(p.input.modalReview.additionalNodalMass);await assert.rejects(()=>reviewBimBuildingModal(stale),/Stale additional/);
+ const oldNodes=structuredClone(q.input);oldNodes.modalReview.additionalNodalMass.entries[0].attachments=structuredClone(p.input.modalReview.additionalNodalMass.entries[0].attachments);await assert.rejects(()=>reviewBimBuildingModal(oldNodes),/mount coverage differs/);
+ assert.deepEqual(q.input,qSnapshot);assert.deepEqual(f,snapshot);
+ console.log('DISTRIBUTED_MOUNT_REROUTE',JSON.stringify({bays:cfg.bays,members:f.members.length,oldNodes:nodes(1),newNodes:nodes(0),massKg,reactionBeforeN:p.audit.reactionForceN[2],reactionAfterN:q.audit.reactionForceN[2],balance:Math.max(p.audit.relativeForceError,p.audit.relativeMomentError,q.audit.relativeForceError,q.audit.relativeMomentError),frequencyBeforeHz:before.report.modal.result.modes[0].frequencyHz,frequencyAfterHz:after.report.modal.result.modes[0].frequencyHz,driftBefore:before.report.modal.spectrumReview.driftPairs[0].peakDriftRatio,driftAfter:after.report.modal.spectrumReview.driftPairs[0].peakDriftRatio,staleRejected:true,oldNodesRejected:true,unchangedFrameResponse:true}));
+});

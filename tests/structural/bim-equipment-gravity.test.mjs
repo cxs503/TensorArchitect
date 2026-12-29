@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
+import {replayBimEquipmentGravity} from '../../dist/core/structural/bim-equipment-gravity.js';
+const src='Independent synthetic fixture, not an engineering condition';
+// Two different fully fixed-base two-storey buildings with explicit coupled slabs.
+async function fixture({bays,width,depth,height,mass}){
+ const project=createBimDemoProject({id:'SYN-GRAVITY-'+bays}),template=project.bim.elements.find(o=>o.category==='column');
+ project.bim.elements=[];project.bim.assignments=[];project.walls=[];project.openings=[];project.spaces=[];project.levels[1].elevation=height;project.levels.forEach(l=>{l.height=height;l.slabThickness=.25;});
+ project.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[],slabs:[],constraints:[]};
+ const members=[],nodes=[],plates=[],walls=[],nid=(x,y,z)=>`N${x}-${y}-${z}`,L=bays*width,B=bays+1;
+ project.bim.authoring.nodes=[{id:'W-A',name:'A',buildingId:project.buildings[0].id,x:0,y:0},{id:'W-B',name:'B',buildingId:project.buildings[0].id,x:L,y:0}];
+ const elem=(id,category,levelId,geometry,properties=[])=>project.bim.elements.push({...structuredClone(template),id,name:id,category,typeId:'TYPE-'+category.toUpperCase(),levelId,geometry,properties});
+ const member=(id,category,levelId,a,b,from,to,localY)=>{elem('O-'+id,category,levelId,{kind:'segment',start:a,end:b,section:'rectangle',width:.4,height:.25,wallThickness:0});members.push({id,objectId:'O-'+id,from,to,localY,orientation:'forward',connectionSource:src,materialId:'M',sectionId:'S'});};
+ for(let z=0;z<3;z++)for(let y=0;y<2;y++)for(let x=0;x<B;x++)nodes.push({id:nid(x,y,z),restraints:Array(6).fill(z===0),supportSource:src});
+ for(let z=1;z<=2;z++){
+  const levelId=project.levels[z-1].id;
+  for(let x=0;x<B;x++)nodes.push({id:`WT${x}-${z}`,restraints:Array(6).fill(false),supportSource:src});
+  for(let y=0;y<2;y++)for(let x=0;x<B;x++){
+   const a=[width*x,depth*y,0],b=[width*x,depth*y,height],id=`C${x}-${y}-${z}`;
+   if(y===0){const top=[width*x,0,height-.25];member(id,'column',levelId,a,top,nid(x,y,z-1),`WT${x}-${z}`,[1,0,0]);member(id+'-stub','column',levelId,top,b,`WT${x}-${z}`,nid(x,y,z),[1,0,0]);}
+   else member(id,'column',levelId,a,b,nid(x,y,z-1),nid(x,y,z),[1,0,0]);
+   if(x)member(`BX${x}-${y}-${z}`,'beam',levelId,[width*(x-1),depth*y,height],b,nid(x-1,y,z),nid(x,y,z),[0,1,0]);
+   if(y)member(`BY${x}-${y}-${z}`,'beam',levelId,[width*x,0,height],b,nid(x,0,z),nid(x,y,z),[-1,0,0]);
+  }
+  const objectId='SLAB-'+z;elem(objectId,'slab',levelId,{kind:'extrusion',profile:[[0,0],[L,0],[L,depth],[0,depth]],holes:[],z:height-.075,height:.15});
+  const gridX=Array.from({length:B},(_,x)=>x/bays),gridY=[0,1],nodeConditions=[],connections=[];
+  for(let y=0;y<2;y++)for(let x=0;x<B;x++){const id=`N${x}:${y}`;nodeConditions.push({id,fixed:[false,false,false],supportSource:src});connections.push({surfaceNodeId:id,frameNodeId:nid(x,y,z),source:src});}
+  plates.push({id:'P'+z,objectId,source:src,connections,parameters:{gridX,gridY,EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,sources:{geometry:src,material:src,foundation:src,shearCorrection:src},nodeConditions,cellLoads:Array.from({length:bays},(_,x)=>({id:`E${x}:0`,pressurePa:1000,source:src}))}});
+  const wallId='WALL-'+z,wn=[],wc=[];
+  project.bim.authoring.walls.push({id:wallId,name:wallId,levelId,startNodeId:'W-A',endNodeId:'W-B',thickness:.15,heightMode:'fixed',height:height-.25,materialId:'MAT-CONCRETE',kind:'internal'});
+  for(let j=0;j<2;j++)for(let i=0;i<B;i++){const id=`W${i}:${j}`;wn.push({id,fixed:[z===1&&j===0,z===1&&j===0],force:[0,0],supportSource:src,loadSource:src});wc.push({surfaceNodeId:id,frameNodeId:j===0?nid(i,0,z-1):`WT${i}-${z}`,source:src});}
+  walls.push({id:'W'+z,objectId:wallId,source:src,connections:wc,parameters:{subdivisionsU:bays,subdivisionsV:1,EPa:30e9,nu:.2,sources:{geometry:src,material:src,mesh:src},nodes:wn,openingSources:[]}});
+ }
+ const objectId='PIPE',a=nid(0,1,2),b=nid(bays,1,2),mounts=[a,b].map(frameNodeId=>({frameNodeId,supportObjectId:'SLAB-2',source:src}));
+ elem(objectId,'pipe',project.levels[1].id,{kind:'segment',start:[0,depth,height],end:[L,depth,height],section:'circle',diameter:.1,wallThickness:.003},[{set:'TensorArchitectMassMount',name:'AttachmentsJSON',type:'text',value:JSON.stringify(mounts)}]);
+ const normalized=normalizeBuildingProject(project),sha=await hashJSON(normalized);
+ const g={project:normalized,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-G',basis:{source:src},memberAssignments:members,nodeConditions:nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-500],moments:[0,0,0]}))}]},plates,walls,footings:[]};
+ const input={expectedProjectSHA256:sha,cases:[{id:'G',source:src,input:g}],combinations:['C','U'].map(id=>({id,source:src,factors:[{caseId:'G',factor:1}]}))};
+ const base=await runPreparedBimBuildingCombinations(input);assert.equal(base.report.status,'candidate-combinations-solved',JSON.stringify(base.report.gaps));
+ const raw={combinationInput:input,expectedCombinationReportSHA256:base.reportSHA256,mass:{sourceModelSHA256:sha,sourceRevision:normalized.revision,entries:[{objectId,massKg:mass,source:src,attachments:[{nodeId:a,massKg:mass*.4},{nodeId:b,massKg:mass*.6}]}]},gravityAccelerationMPerS2:9.81,gravitySource:src,baselineExclusions:[{objectId,source:src}],caseId:'PIPE-WEIGHT',factors:[{combinationId:'C',factor:1.2,source:src},{combinationId:'U',factor:0,source:src}]};
+ return {raw,base,L,depth,memberCount:members.length};
+}
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('explicit BIM equipment gravity whole-building replay '+cfg.bays,async()=>{
+ const {raw,base,L,depth,memberCount}=await fixture(cfg),snapshot=structuredClone(raw),out=await replayBimEquipmentGravity(raw);
+ assert.equal(out.report.status,'candidate-gravity-replayed',JSON.stringify(out.report.gaps));assert.equal(out.report.engineeringApproved,false);assert.equal(out.reportSHA256,await hashJSON(JSON.parse(out.files['equipment-gravity-replay.json'])));assert.deepEqual(raw,snapshot);
+ const origin=raw.combinationInput.cases[0].input.project.buildings[0],w=cfg.mass*9.81,expected=[0,0,-w,-(origin.y+depth)*w,(origin.x+L*.6)*w,0];
+ assert.ok(expected.every((v,i)=>Math.abs(v-out.report.primitiveAppliedWrench[i])<1e-8));
+ const before=base.report.independentWrenchAudits[0],after=out.combinationReport.independentWrenchAudits[0];
+ const diffs=[...after.appliedForceN.map((v,i)=>v-before.appliedForceN[i]),...after.appliedMomentNm.map((v,i)=>v-before.appliedMomentNm[i])];
+ assert.ok(diffs.every((v,i)=>Math.abs(v-expected[i]*1.2)<1e-6));assert.ok(Math.abs(after.reactionForceN[2]-before.reactionForceN[2]-w*1.2)<1e-6);assert.ok(Math.max(after.relativeForceError,after.relativeMomentError)<1e-8);
+ const old=base.report.combinations.results[1].result,newer=out.combinationReport.combinations.results[1].result;assert.deepEqual(old.frameNodes,newer.frameNodes);assert.deepEqual(old.frameMembers,newer.frameMembers);assert.notDeepEqual(base.report.combinations.results[0].result.frameMembers,out.combinationReport.combinations.results[0].result.frameMembers);
+ await assert.rejects(()=>replayBimEquipmentGravity({...raw,baselineExclusions:[]}),/exclusion coverage/);
+ await assert.rejects(()=>replayBimEquipmentGravity({...raw,expectedCombinationReportSHA256:'0'.repeat(64)}),/Stale baseline/);
+ await assert.rejects(()=>replayBimEquipmentGravity({...raw,combinationInput:out.combinationInput,expectedCombinationReportSHA256:out.report.revisedReportSHA256,caseId:'OTHER'}),/Existing explicit equipment gravity/);
+ const wrong=structuredClone(raw);wrong.mass.entries[0].attachments[1].nodeId='N0-1-1';await assert.rejects(()=>replayBimEquipmentGravity(wrong),/mount coverage differs/);
+ console.log('EQUIPMENT_GRAVITY',JSON.stringify({bays:cfg.bays,memberCount,massKg:cfg.mass,forceDeltaN:after.reactionForceN[2]-before.reactionForceN[2],expectedDeltaN:w*1.2,maxResidual:Math.max(after.relativeForceError,after.relativeMomentError),wrenchDelta:diffs,zeroFactorUnchanged:true}));
+});
+
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('explicit BIM equipment gravity successful reroute '+cfg.bays,async()=>{
+ const {raw,depth,memberCount}=await fixture(cfg),snapshot=structuredClone(raw),before=await replayBimEquipmentGravity(raw);
+ const next=structuredClone(raw),p=next.combinationInput.cases[0].input.project,pipe=p.bim.elements.find(o=>o.id==='PIPE');
+ p.revision++;pipe.geometry.start[1]=0;pipe.geometry.end[1]=0;
+ const mounts=JSON.parse(pipe.properties[0].value).map(m=>({...m,frameNodeId:m.frameNodeId.replace('-1-2','-0-2')}));
+ pipe.properties[0].value=JSON.stringify(mounts);
+ const revised=normalizeBuildingProject(p),sha=await hashJSON(revised);
+ next.combinationInput.expectedProjectSHA256=sha;
+ for(const c of next.combinationInput.cases){c.input.project=revised;c.input.expectedProjectSHA256=sha;}
+ const base=await runPreparedBimBuildingCombinations(next.combinationInput);
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/Stale baseline/);
+ next.expectedCombinationReportSHA256=base.reportSHA256;
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/source|revision|digest|stale/i);
+ next.mass.sourceModelSHA256=sha;next.mass.sourceRevision=revised.revision;
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/mount coverage differs/);
+ next.mass.entries[0].attachments.forEach((a,i)=>{a.nodeId=mounts[i].frameNodeId;});
+ const after=await replayBimEquipmentGravity(next);
+ assert.equal(after.report.status,'candidate-gravity-replayed');assert.notEqual(before.reportSHA256,after.reportSHA256);
+ assert.equal(after.report.sourceRevision,revised.revision);assert.equal(after.report.projectSHA256,sha);
+ assert.deepEqual(raw,snapshot);assert.deepEqual(after.report.attachments.map(a=>a.frameNodeId),mounts.map(m=>m.frameNodeId));
+ const b=before.combinationReport.independentWrenchAudits[0],a=after.combinationReport.independentWrenchAudits[0];
+ const momentDelta=a.appliedMomentNm[0]-b.appliedMomentNm[0],expected=cfg.mass*9.81*depth*1.2;
+ assert.ok(Math.abs(momentDelta-expected)<1e-6);assert.ok(a.appliedForceN.every((v,i)=>Math.abs(v-b.appliedForceN[i])<1e-6));
+ assert.ok(Math.abs(a.appliedMomentNm[1]-b.appliedMomentNm[1])<1e-6);assert.ok(Math.abs(a.appliedMomentNm[2]-b.appliedMomentNm[2])<1e-6);
+ assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2])<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<1e-8);
+ const old=before.combinationReport.combinations.results,newer=after.combinationReport.combinations.results;
+ assert.equal(newer[0].result.frameMembers.length,memberCount);assert.notDeepEqual(old[0].result.frameMembers,newer[0].result.frameMembers);
+ assert.deepEqual(old[1].result.frameNodes,newer[1].result.frameNodes);assert.deepEqual(old[1].result.frameMembers,newer[1].result.frameMembers);
+ console.log('EQUIPMENT_GRAVITY_REROUTE',JSON.stringify({bays:cfg.bays,memberCount,massKg:cfg.mass,routeShiftM:depth,momentDeltaNm:momentDelta,expectedMomentDeltaNm:expected,forceDeltaN:a.reactionForceN[2]-b.reactionForceN[2],maxResidual:Math.max(a.relativeForceError,a.relativeMomentError),zeroFactorUnchanged:true,staleRejections:3}));
+});
+
+
+import {replayBimEquipmentCoupled} from '../../dist/core/structural/bim-equipment-coupled-replay.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('joint equipment gravity and modal replay '+cfg.bays,async()=>{
+ const {raw,base,memberCount}=await fixture(cfg),model=base.report.combinations.results[0].request.model;
+ const settings={caseId:'C',source:src,modeCount:6,surfaceMass:[...model.plates,...model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),spectrumReview:{direction:'X',minimumModeledMassRatio:.01,spectrum:{kind:'pseudo-acceleration',units:{period:'s',acceleration:'m/s²'},source:src,dampingRatio:.05,interpolation:'linear',outOfRange:'error',points:[{period:0,acceleration:1},{period:100,acceleration:1}]},driftPairs:[{id:'D',lowerNodeId:'N0-1-1',upperNodeId:'N0-1-2',source:src}]}};
+ const input={gravity:raw,modalReview:settings},snapshot=structuredClone(input),before=await replayBimEquipmentCoupled(input);
+ const revised=structuredClone(raw),p=revised.combinationInput.cases[0].input.project,pipe=p.bim.elements.find(o=>o.id==='PIPE');p.revision++;pipe.geometry.start[1]=0;pipe.geometry.end[1]=0;
+ const mounts=JSON.parse(pipe.properties[0].value).map(m=>({...m,frameNodeId:m.frameNodeId.replace('-1-2','-0-2')}));pipe.properties[0].value=JSON.stringify(mounts);
+ const n=normalizeBuildingProject(p),sha=await hashJSON(n);revised.combinationInput.expectedProjectSHA256=sha;for(const c of revised.combinationInput.cases){c.input.project=n;c.input.expectedProjectSHA256=sha;}
+ revised.expectedCombinationReportSHA256=(await runPreparedBimBuildingCombinations(revised.combinationInput)).reportSHA256;
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:revised,modalReview:settings}),/stale|source|revision|digest/i);
+ revised.mass.sourceModelSHA256=sha;revised.mass.sourceRevision=n.revision;revised.mass.entries[0].attachments.forEach((a,i)=>{a.nodeId=mounts[i].frameNodeId;});
+ const after=await replayBimEquipmentCoupled({gravity:revised,modalReview:settings});
+ for(const v of [before,after]){assert.equal(v.report.status,'candidate-coupled-replayed');assert.equal(v.report.engineeringApproved,false);assert.equal(v.reportSHA256,await hashJSON(JSON.parse(v.files['equipment-coupled-replay.json'])));assert.equal(v.modalReport.modal.result.additionalNodalMass.totalKg,cfg.mass);assert.equal(v.report.attachments.reduce((s,a)=>s+a.massKg,0),cfg.mass);assert.equal(v.report.combinationReportSHA256,v.modalReport.combinationReportSHA256);assert.equal(v.combinationReport.combinations.results[0].result.frameMembers.length,memberCount);assert.ok(v.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio>0);}
+ const b=before.combinationReport.independentWrenchAudits[0],a=after.combinationReport.independentWrenchAudits[0],delta=a.appliedMomentNm[0]-b.appliedMomentNm[0];assert.ok(Math.abs(delta-cfg.mass*9.81*cfg.depth*1.2)<1e-6);assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2])<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError)<1e-8);
+ assert.notDeepEqual(before.report.attachments,after.report.attachments);assert.notEqual(before.reportSHA256,after.reportSHA256);assert.deepEqual(input,snapshot);
+ assert.deepEqual(before.combinationReport.combinations.results[1].result.frameMembers,after.combinationReport.combinations.results[1].result.frameMembers);
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,additionalNodalMass:raw.mass}}),/additionalNodalMass/);
+ await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,caseId:'U'}}),/nonzero/);
+ console.log('COUPLED_EQUIPMENT',JSON.stringify({bays:cfg.bays,massKg:cfg.mass,memberCount,deltaMomentNm:delta,residual:Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError),frequencyBefore:before.modalReport.modal.result.modes[0].frequencyHz,frequencyAfter:after.modalReport.modal.result.modes[0].frequencyHz,driftBefore:before.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio,driftAfter:after.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio}));
+});
