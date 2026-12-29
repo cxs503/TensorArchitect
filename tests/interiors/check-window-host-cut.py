@@ -1,11 +1,40 @@
 """Independent ezdxf receipt of emitted rough-host cuts; not target client approval."""
 from pathlib import Path
 import json
+import math
 import sys
 import ezdxf
 
 root = Path(sys.argv[1])
-count = lines = 0
+count = lines = typed = expected_lines = 0
+
+def expected_layer_segments(cut):
+    layers = cut['constructionLayers']
+    assert layers and all(math.isfinite(l['thickness']) and l['thickness'] > 0 for l in layers)
+    t = sum(l['thickness'] for l in layers)
+    v = -t / 2
+    boundaries = [v]
+    for layer in layers:
+        assert abs(layer['v0M'] - v) < 1e-8
+        v += layer['thickness']
+        assert abs(layer['v1M'] - v) < 1e-8
+        boundaries.append(v)
+    assert cut['axes'] in (['u', 'v'], ['v', 'z'])
+    def point(u, v):
+        return (u, v) if cut['axes'] == ['u', 'v'] else (v, u)
+    expected = []
+    end = -math.inf
+    for a, b in cut['solidIntervalsM']:
+        assert math.isfinite(a) and math.isfinite(b) and end < a < b
+        end = b
+        lo, hi = boundaries[0], boundaries[-1]
+        expected.extend((point(a, v), point(b, v)) for v in boundaries)
+        expected.extend((point(u, lo), point(u, hi)) for u in (a, b))
+    return expected
+
+def segment_key(a, b):
+    return tuple(sorted((tuple(round(x, 8) for x in a), tuple(round(x, 8) for x in b))))
+
 for idx in sorted(root.glob('*/*/index.json')):
     j = json.loads(idx.read_text())
     assert [s['diagram']['id'] for s in j['sheets'][-2:]] == ['host-window-plan-cut', 'host-window-vertical-cut']
@@ -18,6 +47,17 @@ for idx in sorted(root.glob('*/*/index.json')):
         r = s['sourceReferences'][0]
         seg = s['diagram']['lines']
         assert len(ents) == len(seg)
+        cut = s['diagram']['cut']
+        if 'constructionLayers' in cut:
+            expected = expected_layer_segments(cut)
+            def source_point(p):
+                return tuple((p[k] - r['paperOriginMm'][k]) * r['scale'] / 1000 + r['sourceOrigin'][k] for k in range(2))
+            actual = [segment_key(source_point(e.dxf.start), source_point(e.dxf.end)) for e in ents]
+            assert sorted(actual) == sorted(segment_key(a, b) for a, b in expected), 'typed layer cut mismatch'
+            expected_lines += len(expected)
+            typed += 1
+        else:
+            expected_lines += 4 * len(cut['solidIntervalsM'])
         for e, ln in zip(ents, seg):
             for a, b in [(e.dxf.start, ln['a']), (e.dxf.end, ln['b'])]:
                 assert all(abs(a[k] - ((b[k] - r['sourceOrigin'][k]) * 1000 / r['scale'] + r['paperOriginMm'][k])) < 1e-6 for k in range(2))
@@ -30,5 +70,8 @@ for idx in sorted(root.glob('*/*/index.json')):
         assert p.read_bytes() == raw
         count += 1
         lines += len(ents)
-assert count == 8 and lines == 80, (count, lines)
+assert count == 8 and lines == expected_lines, (count, lines, expected_lines)
+# Preserve the original unlayered regression baseline.
+if not typed:
+    assert lines == 80, lines
 print('DXF cut edit/reopen:', count, 'geometry lines:', lines)
