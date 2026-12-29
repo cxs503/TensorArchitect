@@ -628,3 +628,36 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footi
  }
  console.log('DISTRIBUTED_MODELED_MOUNT',JSON.stringify({bays:cfg.bays,massKg,reactionN:p.reaction,frequencyBefore:base.report.modal.result.modes[0].frequencyHz,frequencyAfter:r.modal.result.modes[0].frequencyHz,attachments:r.additionalMassAttachmentReview.entries.map(e=>({node:e.frameNodeId,support:e.supportObjectId,massKg:e.massKg})),wrongNodeRejected:true,rerouteRejected:true,staleRejected:true}));
 });
+
+// Positive reroute replay: explicit new support evidence, never infer attachment.
+for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM distributed mount successful reroute '+cfg.bays+' bay',async()=>{
+ const f=fixture(cfg),objectId='REROUTE-PIPE',massKg=1000;
+ const nodes=y=>[ `N0-${y}-2`, `N${cfg.bays}-${y}-2` ];
+ const mounts=y=>nodes(y).map(frameNodeId=>({frameNodeId,supportObjectId:'SLAB-2',source:src}));
+ const properties=y=>[{set:'TensorArchitectMassMount',name:'AttachmentsJSON',type:'text',value:JSON.stringify(mounts(y))}];
+ const geometry=y=>({kind:'segment',start:[0,y*cfg.depth,cfg.height],end:[cfg.bays*cfg.width,y*cfg.depth,cfg.height],section:'circle',diameter:.1,wallThickness:.003});
+ f.project.bim.elements.push({...structuredClone(f.project.bim.elements.find(v=>v.category==='column')),id:objectId,name:'Synthetic reroute pipe',category:'pipe',typeId:'TYPE-PIPE',levelId:f.project.levels[1].id,geometry:geometry(1),properties:properties(1)});
+ const snapshot=structuredClone(f);
+ async function prepare(model,y){
+  const {input:combinationInput}=await make(model),c=await runPreparedBimBuildingCombinations(combinationInput),r=c.report,m=r.combinations.results[0].request.model;
+  const input=withSpectrum({combinationInput,expectedCombinationReportSHA256:c.reportSHA256,modalReview:{caseId:'C',expectedCombinationResultSHA256:r.combinationResultSHA256,source:src,modeCount:6,surfaceMass:[...m.plates,...m.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:src})),additionalNodalMass:{sourceModelSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,entries:[{objectId,massKg,source:src,attachments:nodes(y).map((nodeId,i)=>({nodeId,massKg:[400,600][i]}))}]}}});
+  const audit=r.independentWrenchAudits[0];assert.ok(Math.abs(audit.reactionForceN[2]-1.5*model.vertical)<1e-6);assert.ok(Math.max(audit.relativeForceError,audit.relativeMomentError)<1e-8);
+  return {input,audit,staticResult:r.combinations.results[0].result};
+ }
+ const p=await prepare(f,1),before=await reviewBimBuildingModal(p.input),changed=structuredClone(f);changed.project.revision++;
+ const pipe=changed.project.bim.elements.at(-1);pipe.geometry=geometry(0);pipe.properties=properties(0);
+ const q=await prepare(changed,0),qSnapshot=structuredClone(q.input),after=await reviewBimBuildingModal(q.input);
+ for(const [result,y] of [[before,1],[after,0]]){
+  const r=result.report,rows=r.additionalMassAttachmentReview.entries;
+  assert.equal(r.status,'candidate-modal-review');assert.equal(r.additionalMassAttachmentReview.spectrumCandidateEligible,true);assert.equal(r.engineeringApproved,false);
+  assert.deepEqual(rows.map(v=>[v.frameNodeId,v.massKg]),nodes(y).map((id,i)=>[id,[400,600][i]]));assert.ok(rows.every(v=>v.supportObjectId==='SLAB-2'&&!v.physicalAttachmentVerified));
+  assert.equal(r.modal.result.additionalNodalMass.totalKg,massKg);assert.ok(r.modal.spectrumReview.driftPairs[0].peakDriftRatio>0);assert.equal(result.reportSHA256,await hashJSON(JSON.parse(result.files['modal-review.json'])));
+ }
+ assert.deepEqual(before.report.modal.result.mass.representedKg,after.report.modal.result.mass.representedKg);
+ assert.deepEqual(p.staticResult.frameMembers,q.staticResult.frameMembers);assert.deepEqual(p.staticResult.frameNodes,q.staticResult.frameNodes);
+ assert.notEqual(before.reportSHA256,after.reportSHA256);
+ const stale=structuredClone(q.input);stale.modalReview.additionalNodalMass=structuredClone(p.input.modalReview.additionalNodalMass);await assert.rejects(()=>reviewBimBuildingModal(stale),/Stale additional/);
+ const oldNodes=structuredClone(q.input);oldNodes.modalReview.additionalNodalMass.entries[0].attachments=structuredClone(p.input.modalReview.additionalNodalMass.entries[0].attachments);await assert.rejects(()=>reviewBimBuildingModal(oldNodes),/mount coverage differs/);
+ assert.deepEqual(q.input,qSnapshot);assert.deepEqual(f,snapshot);
+ console.log('DISTRIBUTED_MOUNT_REROUTE',JSON.stringify({bays:cfg.bays,members:f.members.length,oldNodes:nodes(1),newNodes:nodes(0),massKg,reactionBeforeN:p.audit.reactionForceN[2],reactionAfterN:q.audit.reactionForceN[2],balance:Math.max(p.audit.relativeForceError,p.audit.relativeMomentError,q.audit.relativeForceError,q.audit.relativeMomentError),frequencyBeforeHz:before.report.modal.result.modes[0].frequencyHz,frequencyAfterHz:after.report.modal.result.modes[0].frequencyHz,driftBefore:before.report.modal.spectrumReview.driftPairs[0].peakDriftRatio,driftAfter:after.report.modal.spectrumReview.driftPairs[0].peakDriftRatio,staleRejected:true,oldNodesRejected:true,unchangedFrameResponse:true}));
+});
