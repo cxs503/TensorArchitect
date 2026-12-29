@@ -153,3 +153,5 @@ test('model handoff recomputes exact receipt, rejects stale project and tampered
   y.bindings.shift();const c=await buildFirePumpModelHandoff(y);check(c.sceneRows[0].status==='blocked'&&!c.allDeclaredScenesMapped);check(c.sceneRows[1].peakRunningW===b.sceneRows[1].peakRunningW);
  }
 });
+
+import './fire-pump-model-native-replay.test.mjs';
