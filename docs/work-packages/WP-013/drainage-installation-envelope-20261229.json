@@ -1,0 +1,84 @@
+{
+  "base": "eee9fa5ed48e3ed57ca51c52ed75f2e6202c7a9e",
+  "scope": "Actual V8 execution of exact new exported pure functions; independent inclination reference. Full async native BIM replay regression authored but not run locally (Git DNS). These two bands are independent synthetic geometries, not whole-building projects.",
+  "results": [
+    {
+      "label": "synthetic-two-floor-band",
+      "start": [
+        12,
+        14,
+        0.1
+      ],
+      "end": [
+        22,
+        14,
+        0
+      ],
+      "diameter": 0.22,
+      "nextDiameter": 0.27,
+      "limit": {
+        "lowerZ": -0.125,
+        "upperZ": 0.8,
+        "clearanceBelowM": 0.01,
+        "clearanceAboveM": 0.02,
+        "confirmed": true,
+        "source": "synthetic explicit constraint"
+      },
+      "before": {
+        "status": "within-declared-band",
+        "requiredBottomZ": -0.11999450041246562,
+        "requiredTopZ": 0.22999450041246564,
+        "lowerMarginM": 0.005005499587534379,
+        "upperMarginM": 0.5700054995875344
+      },
+      "after": {
+        "status": "outside-declared-band",
+        "requiredBottomZ": -0.14499325050620784,
+        "requiredTopZ": 0.25499325050620786,
+        "lowerMarginM": -0.019993250506207844,
+        "upperMarginM": 0.5450067494937922
+      },
+      "independentVerticalRadiusErrorM": 0
+    },
+    {
+      "label": "synthetic-four-floor-band",
+      "start": [
+        40,
+        9,
+        12.4
+      ],
+      "end": [
+        43,
+        13,
+        9.4
+      ],
+      "diameter": 0.16,
+      "nextDiameter": 0.28,
+      "limit": {
+        "lowerZ": 9.3,
+        "upperZ": 13,
+        "clearanceBelowM": 0.01,
+        "clearanceAboveM": 0.02,
+        "confirmed": true,
+        "source": "synthetic explicit constraint"
+      },
+      "before": {
+        "status": "within-declared-band",
+        "requiredBottomZ": 9.321400565942996,
+        "requiredTopZ": 12.488599434057004,
+        "lowerMarginM": 0.021400565942995442,
+        "upperMarginM": 0.5114005659429957
+      },
+      "after": {
+        "status": "outside-declared-band",
+        "requiredBottomZ": 9.269950990400245,
+        "requiredTopZ": 12.540049009599755,
+        "lowerMarginM": -0.03004900959975565,
+        "upperMarginM": 0.45995099040024456
+      },
+      "independentVerticalRadiusErrorM": 0
+    }
+  ],
+  "command": "node --test tests/plumbing/drainage-flow-continuity.test.mjs",
+  "limits": "No collision, actual structural opening, target-client, approval or deployment evidence; full exact CI and integration registration required."
+}
