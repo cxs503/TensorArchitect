@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
+import {createWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const source='independent synthetic layer source';
+for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWidth:1.5,h:1.2,side:'left'},
+  {id:'office',L:9,H:4,z:8.4,parts:[.08,.16,.06,.02],width:1.8,newWidth:2.4,h:2,side:'right'}])test(c.id+' typed host layer revision reaches quantity and CAD cuts',async()=>{
+  const layers=c.parts.map((thickness,i)=>({name:'Layer '+i,materialId:'M'+i,function:i===0?'insulation':i===1?'structure':'finish',thickness}));
+  const type={id:'WT',category:'wall',construction:{layers}};
+  const p0={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:c.id,revision:1,buildings:[{id:'B',x:12,y:7}],levels:[{id:'L',buildingId:'B',elevation:c.z}],walls:[],openings:[],bim:{types:[type],materials:layers.map(l=>({id:l.materialId})),assignments:c.side==='right'?[{objectId:'W',typeId:'WT'}]:[],authoring:{nodes:[{id:'N0',buildingId:'B',x:0,y:0},{id:'N1',buildingId:'B',x:c.L,y:0}],walls:[{id:'W',levelId:'L',startNodeId:'N0',endNodeId:'N1',heightMode:'fixed',height:c.H,thickness:.2,...(c.side==='left'?{typeId:'WT'}:{})}],rooms:[{id:'R',levelId:'L',profile:[[0,0],[c.L,0],[c.L,4],[0,4]],holes:[],boundary:[{wallId:'W',reverse:c.side==='right'}]}],openings:[{id:'F',wallId:'W',kind:'window',anchor:'start',offset:2,width:c.width,sill:.8,height:c.h},{id:'D',wallId:'W',kind:'door',anchor:'start',offset:.2,width:.8,sill:0,height:2.1}]}}};
+  const p1=structuredClone(p0);p1.revision++;p1.bim.authoring.openings[0].width=c.newWidth;
+  const projects=[p0,p1],coord=[],native=[];
+  for(const [i,p] of projects.entries()){
+    const apertures=p.bim.authoring.openings.map(o=>({openingId:o.id,wallId:o.wallId,kind:o.kind,widthM:o.width,heightM:o.height,offsetM:o.offset,segmentM:[[o.offset,0],[o.offset+o.width,0]]}));
+    coord.push({format:'tensorarchitect-room-opening-coordination/1',stage:'review-only',engineeringApproved:false,readyForConstruction:false,projectId:p.id,projectRevision:p.revision,projectSHA256:await hashJSON(p),rooms:[{spaceId:'R',levelId:'L',areaM2:4*c.L,geometryStatus:'provisional',apertures}]});
+    native.push({sourceSHA256:(i?'b':'a').repeat(64),handlePath:['synthetic-window'],widthM:apertures[0].widthM,segmentM:apertures[0].segmentM,netAreaM2:4*c.L,issues:[]});
+  }
+  const nativeReview={kind:'window-revision-review/1',projectId:c.id,levelId:'L',roomId:'R',openingId:'F',frameId:'synthetic',units:'m',sourceReplayVerified:true,twoEndedRoomSupport:true,candidateOnly:true,engineeringApproved:false,height:{state:'confirmed',valueM:c.h,source},previousSourceSHA256:native[0].sourceSHA256,before:native[0],after:native[1]};
+  const input={beforeProject:p0,afterProject:p1,beforeCoordination:coord[0],afterCoordination:coord[1],nativeReview,expectedNativeReviewSHA256:await hashJSON(nativeReview),expectedBeforeCoordinationSHA256:await hashJSON(coord[0]),expectedAfterCoordinationSHA256:await hashJSON(coord[1]),nativeToModelOffsetM:[0,0],frameSource:source,finish:{wallId:'W',side:c.side,bottomM:0,topM:c.H,skirtingHeightM:.1,measurementSource:source,currency:'CNY',revealDetails:[{openingId:'F',depthM:{start:.05,end:.05,head:.05,sill:.05},source},{openingId:'D',depthM:{start:.05,end:.05,head:.05,sill:0},source}],rates:{wall:{value:50,source,region:'synthetic',date:'2026-12-29'},skirting:null,reveal:null}}};
+  const saved=JSON.stringify(input),result=await compareWindowFinishRevision(input),digest=await hashJSON(input),T=c.parts.reduce((s,v)=>s+v,0);
+  near(result.netFaceDeltaM2,-(c.newWidth-c.width)*c.h);assert.equal(result.budget.totalDelta,null);
+  assert.deepEqual(result.before.finish.patches.filter(p=>p.openingId==='D'),result.after.finish.patches.filter(p=>p.openingId==='D'));
+  for(const [i,side] of ['before','after'].entries()){
+    const width=i?c.newWidth:c.width,area=c.L*c.H-width*c.h-.8*2.1,draw=createWindowFinishSheets(result,projects[i],side,digest),[plan,section]=draw.index.sheets.slice(-2),host=draw.index.hostConstruction;
+    near(host.netHostAreaM2,area);assert.equal(host.quantityEligible,false);assert.equal(draw.index.readyForConstruction,false);
+    near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
+    let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
+    for(const s of [plan,section]){assert.equal(s.diagram.cut.constructionLayers.length,c.parts.length);assert.equal(s.diagram.lines.length,s.diagram.cut.solidIntervalsM.length*(4+c.parts.length-1));}
+    assert.equal(draw.files.length,14);
+    if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
+  }
+  assert.equal(JSON.stringify(input),saved);
+  for(const mutate of [p=>p.bim.materials.pop(),p=>p.bim.types[0].construction.layers[0].thickness=0,p=>p.bim.types.pop()]){
+    const bad=structuredClone(input);for(const side of ['before','after']){mutate(bad[side+'Project']);bad[side+'Coordination'].projectSHA256=await hashJSON(bad[side+'Project']);bad['expected'+side[0].toUpperCase()+side.slice(1)+'CoordinationSHA256']=await hashJSON(bad[side+'Coordination']);}
+    await assert.rejects(compareWindowFinishRevision(bad),/typed or demolished host/);
+  }
+  const stale=structuredClone(p1);stale.bim.types[0].construction.layers[0].name='stale';assert.throws(()=>createWindowFinishSheets(result,stale,'after',digest),/stale host construction/);
+  const wrong=structuredClone(p1);wrong.revision++;assert.throws(()=>createWindowFinishSheets(result,wrong,'after',digest),/foreign/);
+  // A revision number is not a geometry pin. Width, position, sill and sibling
+  // aperture changes must not mix new cuts with prior quantity/finish patches.
+  for(const mutate of [p=>p.bim.authoring.openings[0].width+=.25,
+    p=>p.bim.authoring.openings[0].offset+=.15,p=>p.bim.authoring.openings[0].sill+=.1,
+    p=>p.bim.authoring.openings[1].width+=.1]){
+    const sameRevision=structuredClone(p1);mutate(sameRevision);
+    assert.equal(sameRevision.revision,p1.revision);
+    assert.notEqual(await hashJSON(sameRevision),result.after.projectSHA256);
+    assert.throws(()=>createWindowFinishSheets(result,sameRevision,'after',digest),/stale host sheet geometry/);
+  }
+  const legacy=structuredClone(result);delete legacy.after.hostSheetSource;
+  assert.throws(()=>createWindowFinishSheets(legacy,p1,'after',digest),/stale host sheet geometry/);
+  assert.equal(JSON.stringify(input),saved);
+});

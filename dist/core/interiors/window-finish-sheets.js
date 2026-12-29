@@ -3,7 +3,8 @@
  * Partition edges are computational cells, not specified joints or finishes.
  */
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
-import {resolvedUntypedHostOpenings} from './window-host-geometry.js';
+import {canonicalJSON} from '../production-data.js';
+import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
 const one=(items,id)=>{const found=items.filter(x=>x.id===id);need(found.length===1,'missing or duplicate '+id);return found[0];};
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
@@ -24,7 +25,7 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   need(revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false&&
     project.id===revision.projectId&&f.projectId===project.id&&f.projectRevision===project.revision&&
     f.sourceProjectKey===row.projectSHA256&&f.wallId===revision.wallId&&f.levelId===revision.levelId,'foreign or approved result');
-  const w=one(a.walls,revision.wallId),level=one(project.levels,revision.levelId),building=one(project.buildings,level.buildingId);
+  const w=resolvedFinishHostWall(project,one(a.walls,revision.wallId)),level=one(project.levels,revision.levelId),building=one(project.buildings,level.buildingId);
   const hosted=resolvedUntypedHostOpenings(project,w);
   const n0=one(a.nodes,w.startNodeId),n1=one(a.nodes,w.endNodeId),opening=one(hosted,revision.openingId);
   need(w.levelId===level.id&&n0.buildingId===building.id&&n1.buildingId===building.id&&opening.wallId===w.id&&opening.kind==='window','host association');
@@ -71,15 +72,20 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   const zCut=opening.sill+opening.height/2,uCut=opening.offset+opening.width/2;
   const horizontal=solids(L,hosted.filter(o=>o.sill<=zCut&&zCut<o.sill+o.height).map(o=>[o.offset,o.offset+o.width]));
   const vertical=solids(H,hosted.filter(o=>o.offset<=uCut&&uCut<o.offset+o.width).map(o=>[o.sill,o.sill+o.height]));
-  const notes=['Rough host cut only; window frame, layers, flashing and fixings not specified.','Half-open cut convention; no construction or metering approval.'];
+  const layers=w.constructionLayers;
+  need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
+  need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
+  const interfaces=layers.slice(0,-1).map(l=>l.v1M);
+  const notes=[layers.length?'Rough host cut / BIM construction layer interfaces; no frame, flashing or fixing design.':'Rough host cut only; window frame, layers, flashing and fixings not specified.', 'Half-open cut convention; no construction or metering approval.'];
   const cuts=[{id:'host-window-plan-cut',title:'Window horizontal cut / rough host',kind:'geometry',units:'m',
     cut:{axes:['u','v'],fixedAxis:'z',fixedM:zCut,worldElevationM:origin[2]+zCut,solidIntervalsM:horizontal},
-    lines:horizontal.flatMap(([a,b])=>rect(a,-T/2,b-a,T)),
+    lines:horizontal.flatMap(([a,b])=>[...rect(a,-T/2,b-a,T),...interfaces.map(v=>line([a,v],[b,v]))]),
     dimensions:[{a:[opening.offset,-T/2],b:[opening.offset+opening.width,-T/2],offset:-.12},{a:[0,-T/2],b:[0,T/2],offset:.12}],notes},
     {id:'host-window-vertical-cut',title:'Window vertical cut / rough host',kind:'geometry',units:'m',
     cut:{axes:['v','z'],fixedAxis:'u',fixedM:uCut,worldOriginM:origin.map((v,i)=>v+uCut*u[i]),solidIntervalsM:vertical},
-    lines:vertical.flatMap(([a,b])=>rect(-T/2,a,T,b-a)),
+    lines:vertical.flatMap(([a,b])=>[...rect(-T/2,a,T,b-a),...interfaces.map(v=>line([v,a],[v,b]))]),
     dimensions:[{a:[T/2,opening.sill],b:[T/2,opening.sill+opening.height],offset:-.12},{a:[-T/2,0],b:[T/2,0],offset:-.12}],notes}];
+  if(layers.length)for(const cut of cuts)cut.cut.constructionLayers=layers;
   if(opening.sill>1e-9)cuts[1].dimensions.push({a:[-T/2,0],b:[-T/2,opening.sill],offset:.12});
   const diagrams=[{id:'host-elevation',title:'Selected host wall / interior elevation',kind:'geometry',units:'m',lines:distinct(elevation),dimensions:dims,
     notes:['Review only. Partition edges are calculation cells, not finish joints.','Dimensions mm; local wall direction and level datum in sheet index.','No material, construction or metering approval.']},...reveals,...cuts];
@@ -89,6 +95,7 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
     projectSHA256:row.projectSHA256,sourceSHA256:row.sourceSHA256,coordinationSHA256:row.coordinationSHA256,inputSHA256,
     levelId:revision.levelId,roomId:revision.roomId,wallId:w.id,openingId:opening.id,frameId:revision.frameId,
     worldFrame:{originM:origin,wallDirection:u,leftNormal:normal,faceOffsetM:face},sourceUnit:'m',paperUnit:'mm',
+    ...(f.hostConstruction?{hostConstruction:f.hostConstruction}:{}),
     sheets:sheets.map((s,i)=>({id:s.id,scaleLabel:s.scaleLabel,sourceReferences:s.sourceReferences,diagram:diagrams[i]})),
     candidateOnly:true,engineeringApproved:false,readyForConstruction:false,targetClientReceivingVerified:false};
   return {index,files:productionSheetFiles(sheets,'room-coordination/window-finish/'+side+'-sheets')};
