@@ -3,8 +3,8 @@
  * Partition edges are computational cells, not specified joints or finishes.
  */
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
-import {canonicalJSON,checkJSON,hashJSON,plain} from '../production-data.js';
-import {measureWallFinishDetail} from './wall-finish-detail.js';
+import {canonicalJSON,checkJSON,hashJSON} from '../production-data.js';
+import {compareWindowFinishRevision} from './window-finish-revision.js';
 import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
 import {verifyWindowRevealPatch} from './window-reveal-sheet-geometry.js';
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
@@ -21,36 +21,27 @@ function distinct(lines){
     if(seen.has(key))return false;seen.add(key);return true;
   });
 }
-/** Replay the selected host from independent pinned finish inputs, not the receipt. */
-function replayPinnedFinish(project,row,sourceOptions,w,hosted,n0,n1){
-  const projected={format:project.format,schemaVersion:project.schemaVersion,units:project.units,id:project.id,
-    revision:project.revision,buildings:project.buildings,levels:project.levels,
-    walls:[{id:w.id,levelId:w.levelId,x1:n0.x,y1:n0.y,x2:n1.x,y2:n1.y,height:w.height,thickness:w.thickness}],
-    openings:hosted.map(h=>({id:h.id,wallId:h.wallId,kind:h.kind,offset:h.offset,width:h.width,height:h.height,sill:h.sill}))};
-  plain(sourceOptions,['wallId','side','bottomM','topM','skirtingHeightM','revealDetails','measurementSource','currency','rates'],'pinned finish options');
-  const expected=measureWallFinishDetail(projected,{...sourceOptions,expectedRevision:project.revision,sourceProjectKey:row.projectSHA256});
-  checkJSON(row.finish);
-  for(const key of Object.keys(expected))need(Object.hasOwn(row.finish,key)&&canonicalJSON(expected[key])===canonicalJSON(row.finish[key]),'pinned finish source mismatch: '+key);
-  return {state:'replayed-candidate',sourceProjectSHA256:row.projectSHA256,sourceProjectRevision:project.revision,
-    wallId:w.id,levelId:w.levelId,revealSourceReceipt:expected.revealSourceReceipt,quantities:expected.quantities,
-    budget:expected.budget,candidateOnly:true,quantityEligible:false,engineeringApproved:false};
-}
-
-/** Opt-in writer. The expected digest must come from the trusted original task/input record.
- * Selected-side replay only, not external CAD receiving or professional approval. */
+/** Opt-in writer. The digest comes from the trusted original task/input record.
+ * Replay both revisions, including evidence-gated quantities and budgets.
+ * Native CAD source authenticity and professional approval remain external. */
 export async function createPinnedWindowFinishSheets(revision,input,side,expectedInputSHA256){
   need(['before','after'].includes(side)&&typeof expectedInputSHA256==='string'&&/^[0-9a-f]{64}$/.test(expectedInputSHA256),'pinned input digest');
   input=structuredClone(checkJSON(input));revision=structuredClone(checkJSON(revision));
   need(await hashJSON(input)===expectedInputSHA256,'pinned input digest mismatch');
   const project=input[side+'Project'];
   need(project&&await hashJSON(project)===revision[side]?.projectSHA256,'pinned project digest mismatch');
-  need(input.finish&&typeof input.finish==='object','pinned finish input required');
-  return writeWindowFinishSheets(revision,project,side,expectedInputSHA256,input.finish);
+  const expected=await compareWindowFinishRevision(input);
+  need(canonicalJSON(expected)===canonicalJSON(revision),'pinned finish source mismatch: full revision');
+  const row=expected[side],f=row.finish;
+  const sourceReplay={state:'replayed-candidate',sourceProjectSHA256:row.projectSHA256,sourceProjectRevision:project.revision,
+    wallId:expected.wallId,levelId:expected.levelId,revealSourceReceipt:f.revealSourceReceipt,quantities:f.quantities,
+    budget:f.budget,candidateOnly:true,quantityEligible:false,engineeringApproved:false};
+  return writeWindowFinishSheets(expected,project,side,expectedInputSHA256,sourceReplay);
 }
 export function createWindowFinishSheets(revision,project,side,inputSHA256){
   return writeWindowFinishSheets(revision,project,side,inputSHA256);
 }
-function writeWindowFinishSheets(revision,project,side,inputSHA256,sourceOptions){
+function writeWindowFinishSheets(revision,project,side,inputSHA256,sourceReplay){
   need(['before','after'].includes(side)&&/^[0-9a-f]{64}$/.test(inputSHA256),'revision side or input digest');
   const row=revision[side],f=row.finish,a=project.bim.authoring;
   need(revision.candidateOnly===true&&revision.engineeringApproved===false&&revision.readyForConstruction===false&&
@@ -67,7 +58,6 @@ function writeWindowFinishSheets(revision,project,side,inputSHA256,sourceOptions
   const layers=w.constructionLayers;
   need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
   need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
-  const sourceReplay=sourceOptions===undefined?null:replayPinnedFinish(project,row,sourceOptions,w,hosted,n0,n1);
   const projectPoint=p=>{
     need(Array.isArray(p)&&p.length===3&&p.every(Number.isFinite),'invalid world vertex');
     const d=p.map((v,i)=>v-origin[i]);return [d[0]*u[0]+d[1]*u[1],d[2],d[0]*normal[0]+d[1]*normal[1]];
