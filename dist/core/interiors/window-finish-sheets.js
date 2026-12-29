@@ -5,6 +5,7 @@
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
 import {canonicalJSON} from '../production-data.js';
 import {resolvedUntypedHostOpenings,resolvedFinishHostWall,finishHostSheetSource} from './window-host-geometry.js';
+import {verifyWindowRevealPatch} from './window-reveal-sheet-geometry.js';
 const need=(v,m)=>{if(!v)throw new RangeError('Finish sheets: '+m);};
 const one=(items,id)=>{const found=items.filter(x=>x.id===id);need(found.length===1,'missing or duplicate '+id);return found[0];};
 const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
@@ -40,18 +41,21 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
     {a:[opening.offset,opening.sill],b:[opening.offset+opening.width,opening.sill],offset:opening.height+.18},
     {a:[opening.offset+opening.width,opening.sill],b:[opening.offset+opening.width,opening.sill+opening.height],offset:-.18}];
   if(opening.sill>1e-9)dims.push({a:[opening.offset,0],b:[opening.offset,opening.sill],offset:.18});
-  const elevation=[...rect(0,0,L,w.height),...hosted.flatMap(o=>rect(o.offset,o.sill,o.width,o.height))],reveals=[];
+  const elevation=[...rect(0,0,L,w.height),...hosted.flatMap(o=>rect(o.offset,o.sill,o.width,o.height))],reveals=[],seenRevealEdges=new Set();
   for(const [i,p] of f.patches.entries()){
     need(p.wallId===w.id&&['wall','skirting','reveal'].includes(p.role)&&Array.isArray(p.vertices)&&p.vertices.length===4,'invalid patch association');
     const q=p.vertices.map(projectPoint);
     if(p.role==='reveal'){
       if(p.openingId!==opening.id)continue;
+      need(!seenRevealEdges.has(p.edge),'duplicate reveal edge');
+      const geometryReceipt=verifyWindowRevealPatch(p,q,opening,face,w.thickness);
+      seenRevealEdges.add(p.edge);
       const x=dist(p.vertices[0],p.vertices[1]),y=dist(p.vertices[1],p.vertices[2]);
       need(x>0&&y>0&&eq(x*y,p.areaM2)&&eq(dist(p.vertices[2],p.vertices[3]),x)&&eq(dist(p.vertices[3],p.vertices[0]),y),'invalid reveal area');
       reveals.push({id:'reveal-'+p.edge+'-'+i,title:'Window reveal '+p.edge+' / unfolded surface',kind:'geometry',units:'m',
         lines:rect(0,0,x,y),dimensions:[{a:[0,0],b:[x,0],offset:-Math.min(.08,y/2)},{a:[x,0],b:[x,y],offset:-Math.min(.08,x/2)}],
         notes:['Candidate substrate surface; not installed thickness or a construction junction.','World vertices and opening identity in the sheet index.'],
-        patchIndex:i,openingId:p.openingId,edge:p.edge,areaM2:p.areaM2,worldVerticesM:p.vertices});
+        patchIndex:i,openingId:p.openingId,edge:p.edge,areaM2:p.areaM2,worldVerticesM:p.vertices,geometryReceipt});
     }else{
       need(q.every(v=>eq(v[2],face)&&v[0]>=-1e-7&&v[0]<=L+1e-7&&v[1]>=-1e-7&&v[1]<=w.height+1e-7),'face patch outside host plane');
       elevation.push(...ring(q.map(v=>v.slice(0,2))));
