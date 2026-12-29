@@ -553,3 +553,27 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
  const invalid=structuredClone(pkg);invalid.files['rc-end-actions.csv']+='bad';await assert.rejects(()=>verifyBimUnilateralCombinationRcReference(request,invalid,pkg.reportSHA256),/file mismatch/);
  assert.deepEqual(request,snapshot);console.log('UNILATERAL_RC_REFERENCE',JSON.stringify({bays:cfg.bays,members:r.coverage.length,actions,witnesses,maxIndependent:max,minimumContact:Math.min(...out.report.combinations.results[1].result.footings.map(v=>v.contactAreaM2)),status:r.status}));
 });
+
+import {reviewBimBuildingUnilateralPrestress} from '../../dist/core/structural/bim-building-stability.js';
+
+for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,depth:4,height:3,extra:50000}])test('BIM unilateral static prestress handoff '+cfg.bays+' bay',async()=>{
+ const f=fixture({...cfg,pressure:1000,nodal:500,footings:true}),project=normalizeBuildingProject(f.project),sha=await hashJSON(project);
+ const g={project,expectedProjectSHA256:sha,partialScopeSource:src,frame:{modelId:'F-RAY',basis:{source:src},memberAssignments:f.members,nodeConditions:f.nodes,materials:[{id:'M',E:30e9,G:12.5e9,density:2400,source:src}],sections:[{id:'S',A:.1,Iy:.4*.25**3/12,Iz:.25*.4**3/12,J:.0012,source:src}],loadCases:[{id:'G',source:src,nodalLoads:f.nodes.filter(n=>!n.restraints[0]&&n.id.startsWith('N')).map(n=>({nodeId:n.id,forces:[0,0,-f.nodal],moments:[0,0,0]}))}]},plates:f.plates,walls:f.walls,footings:f.feet};
+ const q=structuredClone(g);q.frame.loadCases[0].id='Q';q.frame.loadCases[0].nodalLoads.find(n=>n.nodeId==='N0-0-2').forces[2]-=cfg.extra;
+ const raw={expectedProjectSHA256:sha,unilateralContactSource:src,primitiveMode:'load-pattern',cases:[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}],combinations:[[1,0],[0,1]].map(([a,b],i)=>({id:'C'+i,source:src,factors:[{caseId:'G',factor:a},{caseId:'Q',factor:b}]}))};
+ const snapshot=structuredClone(raw),run=async input=>{
+  const fresh=await runPreparedBimBuildingUnilateralCombinations(input);assert.equal(fresh.report.status,'candidate-unilateral-combinations-solved',JSON.stringify(fresh.report.gaps));
+  const request={combinationInput:input,expectedCombinationReportSHA256:fresh.reportSHA256,caseId:'C1',source:src},pkg=await reviewBimBuildingUnilateralPrestress(request),r=pkg.report,selected=fresh.report.combinations.results[1],a=fresh.report.independentWrenchAudits[1];
+  assert.equal(r.staticResultSHA256,await hashJSON(selected.result));assert.equal(r.review.preloadSHA256,r.staticResultSHA256);assert.equal(r.modelSHA256,selected.result.modelSHA256);assert.equal(r.review.frameMembers.length,f.members.length);assert.equal(r.review.blocked.length,f.plates.length+f.walls.length);assert.equal(r.review.completePrestressedTangent,false);assert.equal(r.wholeBuildingVerified,false);assert.equal(r.readyForConstruction,false);assert.equal(pkg.reportSHA256,await hashJSON(JSON.parse(pkg.files['prestress-review.json'])));assert.ok(pkg.files['prestress-gaps.csv'].includes('plate-membrane-stress'));assert.ok(pkg.files['prestress-member-axial.csv'].includes('axialTensionN'));
+  for(const m of r.review.frameMembers){const e=selected.result.frameMembers.find(v=>v.id===m.id).localEndForces;assert.equal(m.axialTensionN,(e[6]-e[0])/2);}
+  assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<1e-8);
+  return {request,r,reaction:a.reactionForceN[2],balance:Math.max(a.relativeForceError,a.relativeMomentError)};
+ };
+ const before=await run(raw),changed=structuredClone(raw);
+ changed.cases[1].input.frame.loadCases[0].nodalLoads.find(n=>n.nodeId==='N0-0-2').forces[2]-=250;
+ const successor=structuredClone(project);successor.revision++;const newSHA=await hashJSON(successor);changed.expectedProjectSHA256=newSHA;for(const c of changed.cases){c.input.project=structuredClone(successor);c.input.expectedProjectSHA256=newSHA;}
+ const after=await run(changed);assert.ok(Math.abs(after.reaction-before.reaction-250)<1e-4);assert.notEqual(before.r.modelSHA256,after.r.modelSHA256);assert.notEqual(before.r.staticResultSHA256,after.r.staticResultSHA256);assert.deepEqual(before.r.review.blocked,after.r.review.blocked);
+ await assert.rejects(()=>reviewBimBuildingUnilateralPrestress({...after.request,expectedCombinationReportSHA256:before.request.expectedCombinationReportSHA256}),/Stale/);await assert.rejects(()=>reviewBimBuildingUnilateralPrestress({...after.request,caseId:'UNKNOWN'}),/Unknown/);
+ const missing=structuredClone(raw);delete missing.cases[1].input.footings[0].source;const blocked=await runPreparedBimBuildingUnilateralCombinations(missing),bad=await reviewBimBuildingUnilateralPrestress({...before.request,combinationInput:missing,expectedCombinationReportSHA256:blocked.reportSHA256});assert.equal(bad.report.status,'upstream-blocked');assert.equal(bad.report.review,null);assert.equal(bad.files['prestress-member-axial.csv'],undefined);assert.deepEqual(raw,snapshot);
+ console.log('BIM_STATIC_PRESTRESS',JSON.stringify({bays:cfg.bays,members:f.members.length,blocked:before.r.review.blocked.length,before:before.reaction,after:after.reaction,balance:Math.max(before.balance,after.balance)}));
+});

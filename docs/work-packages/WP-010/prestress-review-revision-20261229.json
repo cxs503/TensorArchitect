@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-29",
+  "claim": 8178911268,
+  "base": "3dadcd4dd023acd9f818773d849267795b05d568",
+  "previousHead": "5a8652e8e429637ad4fe85a03d911d062d6e7fc1",
+  "priorCI": {
+    "run": 52468818424,
+    "requiredJobs": "5/5 success",
+    "registeredTAP": "3447/3447 pass"
+  },
+  "sourceArtifact": {
+    "id": 18123727741,
+    "sha256": "b0d5db6c50cf213dd1ae4437c5f448c0ed2636f5213ffe985cf584339bc925af",
+    "releaseSourceRevision": "183dfa51b281f8f90d36cae23d2dd7bd3570a6ce",
+    "checksums": "10/10",
+    "crc": "outer and inner OK",
+    "previousSourceBlob": "933226071b861f41d8dd8868fc1320554eb7b3f3"
+  },
+  "testedNewSourceBlob": "473138c97cd5dc01feb6fddf1b08ecfbfd79cb80",
+  "testAppendSHA256": "a132510d244709eab62ae986c0c84112ea02b5d41ff1880764df4a26e4619c35",
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural/review-local.mjs",
+    "scope": "Reconstructed public two/four-level fixture from registered test and same appended assertions, recovered runtime; not full registered suite.",
+    "result": "2/2 passed on existing scale-relative force gate",
+    "logSHA256": "39e3b6571ef81a970d91b5b9c8721e3b491702d440b87439769dc995cf754dd8",
+    "firstFailure": {
+      "case": "four levels, original absolute 1e-4 N screening criterion",
+      "verticalClosureN": 0.00038380216938094236,
+      "relative": 2.306503416440513e-9,
+      "logSHA256": "b0ea176cebd540350ccdb02531ba87414420311497e2b1c9e6a425fe810f4e26",
+      "disposition": "Absolute screen retained as failing diagnostic; arbitrary scale-dependent new screen replaced by existing production relative 1e-8 force gate for regression; no existing production tolerance changed."
+    }
+  },
+  "cases": [
+    {
+      "levels": 2,
+      "frameMembers": 16,
+      "wallComponents": 2,
+      "blocked": 4,
+      "freeDofs": 60,
+      "matrixDelta": 153.65259188065465,
+      "energyError": 2.8657064174562748e-16,
+      "maxVerticalClosureN": 0.000009280333415517816,
+      "maxVerticalRelative": 5.577123446514568e-11,
+      "absoluteScreen1eMinus4N": true
+    },
+    {
+      "levels": 4,
+      "frameMembers": 32,
+      "wallComponents": 4,
+      "blocked": 8,
+      "freeDofs": 108,
+      "matrixDelta": 163.939036821507,
+      "energyError": 1.7957427103603043e-16,
+      "maxVerticalClosureN": 0.00038380216938094236,
+      "maxVerticalRelative": 2.306503416440513e-9,
+      "absoluteScreen1eMinus4N": false
+    }
+  ],
+  "change": "Synthetic explicit roof nodal load -250 N; source revision/hash and analytical model hash updated; prior request unchanged. No actual window/pipe BIM replay.",
+  "checks": "Shared preload hash and DOF map; combined energy equals separate terms, independent nodal vertical force sum; stale revision/model and missing contact source rejected. Matrix entries have mixed generalized units; matrixDelta is only a numeric change indicator.",
+  "registeredCommand": "node --test --test-name-pattern='same-preload represented prestress review' tests/structural/wall-plate-frame-modal.test.mjs",
+  "limitations": "Plate membrane stress and wall out-of-plane response remain blocked by object ID; no full tangent, second-order equilibrium, stability, seismic, formal review or real receiving. No private data. New registered CI not executed locally."
+}

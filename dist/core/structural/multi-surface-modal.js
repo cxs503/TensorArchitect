@@ -119,3 +119,127 @@ async function solveModal(raw,unilateral){
  const residualMassReview=Object.hasOwn(a.p,'residualMassReview')?residualInertiaReview(a.p.residualMassReview,K,M,b,all,count,projected,a.represented,s.free):null;
  return {format:unilateral?'tensorarchitect-multi-surface-unilateral-tangent-modal-result':'tensorarchitect-multi-surface-modal-result',schemaVersion:1,status:unilateral?'candidate-unilateral-contact-tangent-modal':'candidate-modal',...(unilateral?{contactTangent:a.contactTangent}:{}),inputSHA256:a.inputSHA256,modelSHA256:s.sha,sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,components:a.components,...(a.additionalNodalMass?{additionalNodalMass:a.additionalNodalMass}:{}),freeDofIndices:s.free,...(residualMassReview?{residualMassReview}:{}),mass:{representedKg:a.represented,projectedKg:projected,cumulativeKg:cumulative,cumulativeRatio:cumulative.map((x,i)=>projected[i]>0?x/projected[i]:null)},modes:selected.map((x,i)=>({mode:i+1,frequencyHz:Math.sqrt(x.lambda)/(2*Math.PI),periodS:2*Math.PI/Math.sqrt(x.lambda),eigenvaluePerS2:x.lambda,relativeResidual:x.rel,effectiveMassKg:x.effective,participationFactorsKgSqrt:x.participation,freeMassNormalizedVector:x.v})),execution:{freeDofs:s.free.length,maxRelativeResidual:residual,maxMassOrthogonalityError:orthogonality,massPartitionRelativeError:a.partitionError,massClosureRelativeError:closure},engineeringApproved:false,readyForConstruction:false,limitations:[unilateral?'Infinitesimal elastic tangent at one converged compression-only equilibrium. No geometric prestress, finite-amplitude contact changes or seismic spectrum use.':'Small amplitude undeformed elastic tangent; positive static contact only, no geometric prestress or loss of contact under dynamic response.','Frame centerline inertia, plate bending only, wall in-plane only; no footing/soil inertia, undeclared nonstructural mass, in-plane plate inertia or wall out-of-plane inertia. Directional represented and projected masses are not total building mass.','No seismic spectrum, code compliance or construction approval.']};
 }
+
+// Constant axial-force Euler-Bernoulli initial-stress contribution, tension positive.
+function frameAxialStressMatrix(length, axialTensionN) {
+ if(!(length>0)||!Number.isFinite(length)||!Number.isFinite(axialTensionN))throw new RangeError('Invalid frame initial stress inputs');
+ const L=length,scale=axialTensionN/(30*L);
+ const b=[[36,3*L,-36,3*L],[3*L,4*L*L,-3*L,-L*L],[-36,-3*L,36,-3*L],[3*L,-L*L,-3*L,4*L*L]];
+ const out=Array.from({length:12},()=>new Float64Array(12));
+ for(const [ix,sign] of [[[1,5,7,11],[1,1,1,1]],[[2,4,8,10],[1,-1,1,-1]]]){
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)out[ix[i]][ix[j]]=scale*sign[i]*sign[j]*b[i][j];
+ }
+ return out;
+}
+/** Candidate contribution only; not a complete prestressed tangent or stability result.
+ * Uses a fresh same-version nonlinear static contact equilibrium, never imported member forces.
+ */
+export async function assembleMultiSurfaceUnilateralFramePrestressContribution(raw){
+ return framePrestressContribution(await assembleMultiSurfaceUnilateralTangentModalSystem(raw));
+}
+function framePrestressContribution(a){
+ const {s,preload}=a;
+ const byId=new Map(preload.frameMembers.map(v=>[v.id,v]));
+ if(byId.size!==s.f.prepared.length)fail('Frame prestress coverage mismatch');
+ const freeIndex=new Map(s.free.map((d,i)=>[d,i])),n=s.free.length;
+ const G=Array.from({length:n},()=>Array(n).fill(0)),members=[];
+ for(const e of s.f.prepared){
+  const v=byId.get(e.member.id),f=v?.localEndForces;
+  if(!v||v.objectId!==e.member.objectId||v.from!==e.member.from||v.to!==e.member.to||!Array.isArray(f)||f.length!==12||!f.every(Number.isFinite))fail('Frame prestress mapping mismatch');
+  // No member distributed loads in this static request; opposite end axial
+  // actions must balance. The j end is positive for tensile axial stress.
+  if(Math.abs(f[0]+f[6])>1e-5+1e-8*Math.max(Math.abs(f[0]),Math.abs(f[6])))fail('Frame axial end actions do not balance');
+  const N=(f[6]-f[0])/2,k=frameAxialStressMatrix(e.L,N);
+  const kt=k.map(row=>e.T[0].map((_,j)=>row.reduce((z,x,i)=>z+x*e.T[i][j],0)));
+  for(let i=0;i<12;i++){
+   const ii=freeIndex.get(e.dofs[i]);if(ii===undefined)continue;
+   for(let j=0;j<12;j++){
+    const jj=freeIndex.get(e.dofs[j]);if(jj===undefined)continue;
+    G[ii][jj]+=e.T.reduce((z,t,h)=>z+t[i]*kt[h][j],0);
+   }
+  }
+  members.push({id:v.id,objectId:v.objectId,from:v.from,to:v.to,lengthM:e.L,axialTensionN:N,localEndAxialActionsN:[f[0],f[6]]});
+ }
+ if(G.some(row=>row.some(x=>!Number.isFinite(x))))fail('Nonfinite frame initial stress contribution');
+ return {format:'tensorarchitect-unilateral-frame-prestress-contribution',schemaVersion:1,status:'candidate-frame-contribution-only',
+  sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,modelSHA256:s.sha,inputSHA256:a.inputSHA256,
+  preloadSHA256:a.contactTangent.preloadSHA256,freeDofIndices:s.free,frameMembers:members,frameGeometricStiffness:G,
+  unsupportedSurfacePrestressObjectIds:s.parts.map(v=>v.objectId),completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['Constant axial-force Euler-Bernoulli initial-stress contribution on undeformed frame axes only.','No wall/plate initial stress, re-equilibrated second-order displacement, contact-set evolution, buckling or spectrum admission.']};
+}
+
+/** In-plane CST initial-stress contribution only, evaluated at the same static preload.
+ * Wall bending and plate membrane stresses are not represented by this model.
+ */
+export async function assembleMultiSurfaceUnilateralWallPrestressContribution(raw){
+ return wallPrestressContribution(await assembleMultiSurfaceUnilateralTangentModalSystem(raw));
+}
+function wallPrestressContribution(a){
+ const {s,preload}=a;
+ const walls=s.parts.filter(v=>v.type==='wall'),byId=new Map(preload.surfaces.map(v=>[v.id,v]));
+ const ix=new Map(s.free.map((d,i)=>[d,i])),G=s.free.map(()=>s.free.map(()=>0)),components=[];
+ for(const v of walls){
+  const p=byId.get(v.id);
+  if(!p||p.type!=='wall'||p.objectId!==v.objectId||p.elements.length!==v.a.elements.length)fail('Wall prestress coverage mismatch');
+  const elements=new Map(p.elements.map(e=>[e.id,e])),out=[];
+  if(elements.size!==v.a.elements.length)fail('Duplicate wall prestress element');
+  for(const e of v.a.elements){
+   const q=elements.get(e.id),stress=q?.stress;
+   if(!q||q.nodeIds.length!==3||q.nodeIds.some((id,i)=>id!==e.nodeIds[i])||!Array.isArray(stress)||stress.length!==3||!stress.every(Number.isFinite))fail('Wall prestress mapping mismatch');
+   const [su,sv,tuv]=stress,vol=e.volumeM3;
+   if(!(vol>0)||!Number.isFinite(vol))fail('Invalid wall element volume');
+   const b=e.B[0].filter((_,i)=>i%2===0),c=e.B[1].filter((_,i)=>i%2===1);
+   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const g=vol*(su*b[i]*b[j]+sv*c[i]*c[j]+tuv*(b[i]*c[j]+c[i]*b[j]));
+    for(let d=0;d<2;d++){
+     const ii=ix.get(v.map[e.dof[2*i+d]]),jj=ix.get(v.map[e.dof[2*j+d]]);
+     if(ii!==undefined&&jj!==undefined)G[ii][jj]+=g;
+    }
+   }
+   out.push({id:e.id,nodeIds:e.nodeIds,volumeM3:vol,stressPa:stress});
+  }
+  components.push({id:v.id,objectId:v.objectId,axis:v.a.axis,elements:out});
+ }
+ if(G.some(r=>r.some(x=>!Number.isFinite(x))))fail('Nonfinite wall initial stress contribution');
+ return {format:'tensorarchitect-unilateral-wall-prestress-contribution',schemaVersion:1,status:'candidate-wall-in-plane-contribution-only',
+  sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,modelSHA256:s.sha,inputSHA256:a.inputSHA256,
+  preloadSHA256:a.contactTangent.preloadSHA256,freeDofIndices:s.free,wallComponents:components,wallGeometricStiffness:G,
+  unsupportedPlatePrestressObjectIds:s.parts.filter(v=>v.type==='plate').map(v=>v.objectId),unsupportedWallBendingObjectIds:walls.map(v=>v.objectId),
+  completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['CST in-plane initial stress only on original wall axes; tension positive, stress order uu,vv,uv.','No wall bending, plate membrane stress, finite displacement equilibrium, contact-set evolution, buckling or spectrum admission.']};
+}
+
+/** One same-version preload for the represented frame and wall contributions.
+ * This is not a full tangent; bending-only plates and membrane-only walls
+ * cannot provide their missing initial stress terms by inference.
+ */
+export async function assembleMultiSurfaceUnilateralPrestressReview(raw){
+ return representedPrestressReview(await assembleMultiSurfaceUnilateralTangentModalSystem(raw));
+}
+/** Static-only route: no invented surface mass or modal count is needed. */
+export async function assembleMultiSurfaceUnilateralStaticPrestressReview(raw){
+ const p=plain(structuredClone(checkJSON(raw)),['format','schemaVersion','staticRequest','unilateralContactSource'],'static prestress request');
+ if(p.format!=='tensorarchitect-multi-surface-unilateral-static-prestress'||p.schemaVersion!==1)fail('Unsupported static prestress request');
+ const source=text(p.unilateralContactSource,'explicit contact review source',4000),s=await assembleMultiSurfaceFrameSystem(p.staticRequest);
+ if(!s.feet.length||s.free.length>250)fail('Explicit footings and at most 250 free DOFs required');
+ const preload=await solveMultiSurfaceFrameUnilateral(p.staticRequest);
+ const contacts=s.feet.map(v=>{
+  const f=preload.footings.find(x=>x.id===v.id),c=f?.centerDisplacement;
+  if(!c||c.every(x=>x===0))fail('Zero or missing displacement plane has no unique contact tangent');
+  const t=evaluateUnilateralFooting(v.L,v.B,v.k,c);
+  return {id:v.id,objectId:v.objectId,contactStatus:t.contactStatus,contactAreaM2:t.contactAreaM2,centerDisplacement:c};
+ });
+ return representedPrestressReview({s,preload,contactTangent:{source,preloadSHA256:await hashJSON(preload),contacts},inputSHA256:await hashJSON(p)});
+}
+function representedPrestressReview(a){
+ const f=framePrestressContribution(a),w=wallPrestressContribution(a);
+ const G=f.frameGeometricStiffness.map((row,i)=>row.map((x,j)=>x+w.wallGeometricStiffness[i][j]));
+ if(G.some(row=>row.some(x=>!Number.isFinite(x))))fail('Nonfinite represented prestress contribution');
+ const blocked=[...w.unsupportedPlatePrestressObjectIds.map(objectId=>({objectId,missing:'plate-membrane-stress'})),...w.unsupportedWallBendingObjectIds.map(objectId=>({objectId,missing:'wall-out-of-plane-response'}))];
+ return {format:'tensorarchitect-unilateral-prestress-review',schemaVersion:1,status:'candidate-incomplete-prestress-review',
+  sourceModelSHA256:f.sourceModelSHA256,sourceRevision:f.sourceRevision,modelSHA256:f.modelSHA256,inputSHA256:f.inputSHA256,preloadSHA256:f.preloadSHA256,
+  staticCaseId:a.preload.caseId,preloadExecution:a.preload.execution,contactTangent:a.contactTangent,
+  freeDofIndices:f.freeDofIndices,frameMembers:f.frameMembers,wallComponents:w.wallComponents,representedGeometricStiffness:G,
+  blocked,completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['Only the represented frame axial and wall in-plane initial stress terms; missing physics are not zero assumptions.','No second-order equilibrium, stability or seismic admission.']};
+}

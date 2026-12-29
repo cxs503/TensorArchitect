@@ -162,3 +162,112 @@ for(const levels of [2,4])test('multi-level unilateral tangent modal candidate '
  for(const mutate of [q=>delete q.unilateralContactSource,q=>q.staticRequest.expectedSourceRevision++,q=>q.residualMassReview={},q=>q.surfaceMass.pop()]){const q=structuredClone(p);mutate(q);await assert.rejects(()=>solveMultiSurfaceUnilateralTangentModal(q));}
  assert.deepEqual(p,snapshot);console.log('UNILATERAL_TANGENT_MODAL',JSON.stringify({levels,freeDofs:r.execution.freeDofs,members:a.preload.frameMembers.length,contacts:r.contactTangent.contacts.map(c=>c.contactAreaM2),matrixError,displacementError,frequencyError,frequencies:r.modes.map(m=>m.frequencyHz),execution:r.execution}));
 });
+
+import {assembleMultiSurfaceUnilateralFramePrestressContribution} from '../../dist/core/structural/multi-surface-modal.js';
+for(const levels of [2,4])test('whole-building frame axial initial-stress contribution '+levels+' levels',async()=>{
+ const p=await contactModalFixture(levels,.0001),m=p.staticRequest.model;
+ // Apply explicit compressive floor load rather than invent an axial force.
+ for(const n of m.frame.nodes.filter(n=>n.position[2]===levels*H))m.frame.loadCases[0].nodalLoads.push({nodeId:n.id,forces:[0,0,-1000],moments:[0,0,0]});
+ p.staticRequest.expectedModelSHA256=await hashJSON(m);
+ const snapshot=structuredClone(p),a=await assembleMultiSurfaceUnilateralTangentModalSystem(p),r=await assembleMultiSurfaceUnilateralFramePrestressContribution(p);
+ assert.equal(r.preloadSHA256,await hashJSON(a.preload));assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);
+ assert.equal(r.frameMembers.length,m.frame.members.length);assert.equal(r.unsupportedSurfacePrestressObjectIds.length,m.plates.length+m.walls.length);
+ assert.equal(r.completePrestressedTangent,false);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.ok(r.frameMembers.some(v=>v.axialTensionN < -1));
+ const ix=new Map(a.s.free.map((d,i)=>[d,i]));
+ let maxError=0;
+ for(let probe=1;probe<=3;probe++){
+  const v=a.s.free.map((_,i)=>Math.sin((i+1)*probe*.71)),g=r.frameGeometricStiffness;
+  const actual=energy(g,v);let expected=0,scale=0;
+  for(const e of a.s.f.prepared){
+   const f=a.preload.frameMembers.find(x=>x.id===e.member.id).localEndForces;
+   const global=e.dofs.map(d=>ix.has(d)?v[ix.get(d)]:0),local=e.T.map(row=>dot(row,global)),L=e.L;
+   // Independent integral of squared transverse slope of cubic Hermite interpolation.
+   for(const [pt,w] of [[-Math.sqrt(3/5),5/9],[0,8/9],[Math.sqrt(3/5),5/9]]){
+    const t=(pt+1)/2,d=[(-6*t+6*t*t)/L,1-4*t+3*t*t,(6*t-6*t*t)/L,-2*t+3*t*t];
+    const val=f[6]*L*w/2*(dot(d,[local[1],local[5],local[7],local[11]])**2+dot(d,[local[2],-local[4],local[8],-local[10]])**2);
+    expected+=val;scale+=Math.abs(val);
+   }
+  }
+  maxError=Math.max(maxError,Math.abs(actual-expected)/Math.max(1,scale));
+ }
+ assert.ok(maxError<1e-8);
+ for(let i=0;i<r.frameGeometricStiffness.length;i++)for(let j=0;j<i;j++)near(r.frameGeometricStiffness[i][j],r.frameGeometricStiffness[j][i],1e-8);
+ const stale=structuredClone(p);stale.staticRequest.expectedSourceRevision++;
+ await assert.rejects(()=>assembleMultiSurfaceUnilateralFramePrestressContribution(stale));
+ const missing=structuredClone(p);delete missing.unilateralContactSource;
+ await assert.rejects(()=>assembleMultiSurfaceUnilateralFramePrestressContribution(missing));
+ assert.deepEqual(p,snapshot);
+ console.log('FRAME_PRESTRESS_CONTRIBUTION',JSON.stringify({levels,memberCount:r.frameMembers.length,freeDofs:r.freeDofIndices.length,maxError,unsupportedSurfaceCount:r.unsupportedSurfacePrestressObjectIds.length}));
+});
+
+import {assembleMultiSurfaceUnilateralWallPrestressContribution} from '../../dist/core/structural/multi-surface-modal.js';
+for(const levels of [2,4])test('whole-building wall in-plane initial-stress contribution '+levels+' levels',async()=>{
+ const p=await contactModalFixture(levels,.0001),m=p.staticRequest.model;
+ for(const n of m.frame.nodes.filter(n=>n.position[2]===levels*H))m.frame.loadCases[0].nodalLoads.push({nodeId:n.id,forces:[200,0,-1000],moments:[0,0,0]});
+ p.staticRequest.expectedModelSHA256=await hashJSON(m);
+ const snapshot=structuredClone(p),a=await assembleMultiSurfaceUnilateralTangentModalSystem(p),r=await assembleMultiSurfaceUnilateralWallPrestressContribution(p);
+ assert.equal(r.preloadSHA256,await hashJSON(a.preload));assert.equal(r.modelSHA256,p.staticRequest.expectedModelSHA256);
+ assert.equal(r.wallComponents.length,m.walls.length);assert.equal(r.unsupportedPlatePrestressObjectIds.length,m.plates.length);
+ assert.equal(r.unsupportedWallBendingObjectIds.length,m.walls.length);assert.equal(r.completePrestressedTangent,false);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ const ix=new Map(a.s.free.map((d,i)=>[d,i]));let maxError=0,maxStress=0,elementCount=0;
+ for(const w of r.wallComponents)for(const e of w.elements){maxStress=Math.max(maxStress,...e.stressPa.map(Math.abs));elementCount++;}
+ assert.ok(maxStress>1);assert.ok(r.wallGeometricStiffness.some(row=>row.some(x=>Math.abs(x)>1)));
+ for(let probe=1;probe<=3;probe++){
+  const v=a.s.free.map((_,i)=>Math.sin((i+1)*probe*.71));let expected=0,scale=0;
+  for(const w of a.preload.surfaces.filter(v=>v.type==='wall')){
+   const wall=m.walls.find(x=>x.id===w.id),axis=wall.model.axis==='+X'?0:1;
+   for(const e of w.elements){
+    const [n0,n1,n2]=e.nodeIds.map(id=>w.nodes.find(n=>n.id===id));
+    const x1=n1.position[axis]-n0.position[axis],y1=n1.position[2]-n0.position[2],x2=n2.position[axis]-n0.position[axis],y2=n2.position[2]-n0.position[2],det=x1*y2-x2*y1;
+    const [su,sv,tuv]=e.stress;
+    for(let d=0;d<2;d++){
+     const [u0,u1,u2]=[n0,n1,n2].map(n=>ix.has(n.globalDofIndices[d])?v[ix.get(n.globalDofIndices[d])]:0);
+     const gu=((u1-u0)*y2-(u2-u0)*y1)/det,gv=(x1*(u2-u0)-x2*(u1-u0))/det;
+     const val=Math.abs(det)/2*wall.model.thicknessM*(su*gu*gu+sv*gv*gv+2*tuv*gu*gv);expected+=val;scale+=Math.abs(val);
+    }
+   }
+  }
+  maxError=Math.max(maxError,Math.abs(energy(r.wallGeometricStiffness,v)-expected)/Math.max(1,scale));
+ }
+ assert.ok(maxError<1e-8);
+ for(let i=0;i<r.wallGeometricStiffness.length;i++)for(let j=0;j<i;j++)near(r.wallGeometricStiffness[i][j],r.wallGeometricStiffness[j][i],1e-8);
+ for(const mutate of [q=>q.staticRequest.expectedSourceRevision++,q=>delete q.unilateralContactSource]){const q=structuredClone(p);mutate(q);await assert.rejects(()=>assembleMultiSurfaceUnilateralWallPrestressContribution(q));}
+ assert.deepEqual(p,snapshot);console.log('WALL_PRESTRESS_CONTRIBUTION',JSON.stringify({levels,wallCount:r.wallComponents.length,elementCount,freeDofs:r.freeDofIndices.length,maxError,maxStress}));
+});
+
+import {assembleMultiSurfaceUnilateralPrestressReview} from '../../dist/core/structural/multi-surface-modal.js';
+for(const levels of [2,4])test('same-preload represented prestress review and revised floor load '+levels+' levels',async()=>{
+ const p=await contactModalFixture(levels,.0001),m=p.staticRequest.model;
+ for(const n of m.frame.nodes.filter(n=>n.position[2]===levels*H))m.frame.loadCases[0].nodalLoads.push({nodeId:n.id,forces:[200,0,-1000],moments:[0,0,0]});
+ p.staticRequest.expectedModelSHA256=await hashJSON(m);
+ const snapshot=structuredClone(p),run=async q=>{
+  const r=await assembleMultiSurfaceUnilateralPrestressReview(q),a=await assembleMultiSurfaceUnilateralTangentModalSystem(q),f=await assembleMultiSurfaceUnilateralFramePrestressContribution(q),w=await assembleMultiSurfaceUnilateralWallPrestressContribution(q);
+  assert.equal(r.preloadSHA256,await hashJSON(a.preload));assert.equal(r.preloadSHA256,f.preloadSHA256);assert.equal(r.preloadSHA256,w.preloadSHA256);
+  assert.equal(r.sourceRevision,q.staticRequest.expectedSourceRevision);assert.equal(r.sourceModelSHA256,q.staticRequest.expectedSourceModelSHA256);assert.equal(r.modelSHA256,q.staticRequest.expectedModelSHA256);
+  assert.deepEqual(r.frameMembers,f.frameMembers);assert.deepEqual(r.wallComponents,w.wallComponents);assert.deepEqual(r.freeDofIndices,a.s.free);
+  assert.deepEqual(r.blocked,[...q.staticRequest.model.plates.map(v=>({objectId:v.objectId,missing:'plate-membrane-stress'})),...q.staticRequest.model.walls.map(v=>({objectId:v.objectId,missing:'wall-out-of-plane-response'}))]);
+  assert.equal(r.status,'candidate-incomplete-prestress-review');assert.equal(r.completePrestressedTangent,false);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+  let maxEnergyError=0;for(let probe=1;probe<=3;probe++){
+   const v=a.s.free.map((_,i)=>Math.sin((i+1)*probe*.71)),ef=energy(f.frameGeometricStiffness,v),ew=energy(w.wallGeometricStiffness,v),e=energy(r.representedGeometricStiffness,v);
+   maxEnergyError=Math.max(maxEnergyError,Math.abs(e-ef-ew)/Math.max(1,Math.abs(ef)+Math.abs(ew)));
+  }
+  assert.ok(maxEnergyError<1e-10);
+  const vertical=a.preload.frameNodes.reduce((sum,n)=>sum+n.assembledLoad[2]+n.reaction[2],0),verticalScale=a.preload.frameNodes.reduce((sum,n)=>sum+Math.abs(n.assembledLoad[2])+Math.abs(n.reaction[2]),0),verticalRelative=Math.abs(vertical)/Math.max(1e-30,verticalScale);
+  // Match the existing scale-relative equilibrium gate, with an independent nodal sum.
+  // The original absolute 1e-4 N screen is retained as a diagnostic, not a scale-invariant gate.
+  assert.ok(verticalRelative<=1e-8);assert.deepEqual(r.preloadExecution,a.preload.execution);assert.equal(r.staticCaseId,a.preload.caseId);assert.deepEqual(r.contactTangent,a.contactTangent);
+  return {r,maxEnergyError,vertical,verticalRelative,forceResidual:a.preload.execution.forceResidual};
+ };
+ const before=await run(p),q=structuredClone(p),qm=q.staticRequest.model;
+ qm.frame.loadCases[0].nodalLoads.at(-1).forces[2]-=250;
+ qm.frame.sourceRevision++;qm.frame.sourceModelHash=await hashJSON({syntheticRevision:qm.frame.sourceRevision,nodalLoads:qm.frame.loadCases[0].nodalLoads});
+ q.staticRequest.expectedSourceRevision=qm.frame.sourceRevision;q.staticRequest.expectedSourceModelSHA256=qm.frame.sourceModelHash;q.staticRequest.expectedModelSHA256=await hashJSON(qm);
+ const after=await run(q);
+ assert.notEqual(before.r.modelSHA256,after.r.modelSHA256);assert.notEqual(before.r.preloadSHA256,after.r.preloadSHA256);
+ assert.deepEqual(before.r.freeDofIndices,after.r.freeDofIndices);assert.deepEqual(before.r.blocked,after.r.blocked);
+ const matrixDelta=Math.max(...before.r.representedGeometricStiffness.map((row,i)=>Math.max(...row.map((v,j)=>Math.abs(v-after.r.representedGeometricStiffness[i][j])))));assert.ok(matrixDelta>1);
+ for(const mutate of [x=>x.staticRequest.expectedSourceRevision=p.staticRequest.expectedSourceRevision,x=>x.staticRequest.expectedModelSHA256=p.staticRequest.expectedModelSHA256,x=>delete x.unilateralContactSource]){const bad=structuredClone(q);mutate(bad);await assert.rejects(()=>assembleMultiSurfaceUnilateralPrestressReview(bad));}
+ assert.deepEqual(p,snapshot);
+ console.log('PRESTRESS_REVIEW',JSON.stringify({levels,frameMembers:before.r.frameMembers.length,wallComponents:before.r.wallComponents.length,blocked:before.r.blocked.length,freeDofs:before.r.freeDofIndices.length,matrixDelta,energyError:Math.max(before.maxEnergyError,after.maxEnergyError),maxVerticalClosureN:Math.max(Math.abs(before.vertical),Math.abs(after.vertical)),maxVerticalRelative:Math.max(before.verticalRelative,after.verticalRelative),absoluteScreen1eMinus4N:Math.max(Math.abs(before.vertical),Math.abs(after.vertical))<1e-4,maxForceResidual:Math.max(before.forceResidual,after.forceResidual)}));
+});

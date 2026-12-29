@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-29",
+  "baseSHA": "78336664628f16d28fb25a61e2a81d26a745c90f",
+  "parentSHA": "7e13aa6f93c7194a3c60974ac6beb789a5ca592e",
+  "claim": 8176219401,
+  "scope": "CST in-plane wall initial stress contribution only; original axes; fresh same-version unilateral static preload; synthetic inputs only.",
+  "units": {
+    "stress": "Pa, tension positive, uu/vv/uv",
+    "volume": "m3",
+    "matrix": "generalized SI"
+  },
+  "priorCI": {
+    "run": 52453594285,
+    "requiredJobsPassed": 5,
+    "validationArtifact": 18117019082,
+    "sha256": "05459b9f551c4f5e8ee027d3da29143204e1e0d3e13f6fdeff1a1d23e4ed6c4f",
+    "tap": {
+      "tests": 3443,
+      "pass": 3443,
+      "fail": 0,
+      "frameCases": [
+        {
+          "levels": 2,
+          "memberCount": 16,
+          "freeDofs": 60,
+          "maxError": 5.938366845262949e-16
+        },
+        {
+          "levels": 4,
+          "memberCount": 32,
+          "freeDofs": 108,
+          "maxError": 3.633095299478505e-16
+        }
+      ]
+    }
+  },
+  "localRecovery": {
+    "artifact": 18117980923,
+    "sha256": "0ad8886f2c50c9ffe15c2bc61430579d965dc9bdde369fb286ad14e748aa9e56",
+    "sourceMergeTree": "f1bb2b79fc4d57d0d8680b719f6e99c99e5573eb",
+    "outerAndInnerCRC": "passed",
+    "originalOwnedBlobs": [
+      "a0182ee7a36e5300e949f53510d957e79b418e3e",
+      "ee828d6ce571a3e236d5aa6d3a53ccb42ec9589e",
+      "6a3aae1b463eb9cc46b8a3c18745c782e7360847"
+    ],
+    "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored vendor from same verified outer archive",
+    "runtime": "Node v22.16.0"
+  },
+  "execution": {
+    "command": "node --test tests/structural/wall-plate-frame-modal.test.mjs",
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "independentReference": "Affine gradients reconstructed from physical triangle coordinates and nodal perturbations; independent stress energy summed over elements.",
+    "threshold": 1e-8,
+    "wallCases": [
+      {
+        "levels": 2,
+        "wallCount": 2,
+        "elementCount": 4,
+        "freeDofs": 60,
+        "maxError": 3.8210393338867993e-16,
+        "maxStress": 7883.417725641952
+      },
+      {
+        "levels": 4,
+        "wallCount": 4,
+        "elementCount": 8,
+        "freeDofs": 108,
+        "maxError": 1.9857975504916544e-16,
+        "maxStress": 12067.099702411006
+      }
+    ],
+    "negatives": [
+      "stale source revision",
+      "missing contact source"
+    ],
+    "inputUnchanged": true,
+    "localNewBlobs": [
+      "933226071b861f41d8dd8868fc1320554eb7b3f3",
+      "640ef3afd824ee195d9d8148fcaff8839b61e2ca"
+    ]
+  },
+  "limitations": [
+    "Only in-plane CST wall initial stress; test fixtures +X orientation, two/four levels.",
+    "No wall bending, plate membrane stress, consistent complete second-order equilibrium, seismic, construction or professional approval.",
+    "No shared task registration or actual client/signoff. Exact new head CI required."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

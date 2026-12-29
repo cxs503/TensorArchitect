@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-29",
+  "baseSHA": "78336664628f16d28fb25a61e2a81d26a745c90f",
+  "scope": "Explicit constant axial-force Euler-Bernoulli frame initial-stress matrix contribution on the existing unilateral-contact static equilibrium and reduced DOF map; not a complete prestressed tangent.",
+  "units": {
+    "length": "m",
+    "axialForce": "N (tension positive)",
+    "rotation": "rad",
+    "matrix": "mixed generalized force/displacement SI"
+  },
+  "source": "Synthetic only; existing nonlinear preload recomputed from version-bound static request.",
+  "execution": {
+    "localKernel": {
+      "runtime": "JavaScript V8",
+      "checks": 6,
+      "lengthM": [
+        2.5,
+        7.2
+      ],
+      "axialTensionN": [
+        -100000,
+        0,
+        230000
+      ],
+      "reference": "3-point Gauss integration of independent Hermite transverse slope energy",
+      "maxRelativeError": 1.4333951396406223e-16,
+      "threshold": 1e-12
+    },
+    "wholeBuilding": {
+      "status": "not locally executed",
+      "reason": "Native Git DNS resolution failed, same-version full dependency tree not materialized.",
+      "command": "node --test --test-name-pattern='whole-building frame axial initial-stress contribution' tests/structural/wall-plate-frame-modal.test.mjs",
+      "levels": [
+        2,
+        4
+      ],
+      "criteria": "Actual static preload, mapping and member coverage, negative compression sign, independent integrated energy error <1e-8, matrix symmetry, stale/missing source rejection, original request unchanged",
+      "ci": "required on exact PR head; pending"
+    }
+  },
+  "limitations": [
+    "Wall and plate prestress absent; unsupported object IDs explicitly returned.",
+    "No complete stability, second-order equilibrium, seismic, professional approval or construction claim.",
+    "No shared task registration or actual receiver/signoff."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
