@@ -92,5 +92,64 @@
     "Fixed-base two-storey examples only; nonlinear/contact primitive may block and is not claimed verified.",
     "No geometry-inferred support, physical attachment strength, eccentricity, default factors or formal engineering approval.",
     "No CAD/BIM receiver, workbench integration, real project or formal SCN-003/004/006/011 acceptance. No merge/deployment."
-  ]
+  ],
+  "rerouteContinuation": {
+    "claim": 8198289240,
+    "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+    "parent": "2b2ce536723388744ffe3abd04a0728ed4aa6097",
+    "testCommit": "7bf92213b52102b3f56909f84991c0cfc0c0771e",
+    "testBlob": "854c2650bc84278632fcba33aab1512c6d163173",
+    "testBytes": 11876,
+    "addedTestBytes": 3198,
+    "scope": "Two synthetic fixed-base two-storey frame/wall/slab structures; same pipe identity, changed route, explicit supports, new model revision, fresh source mass and baseline report; existing gravity solver only",
+    "archive": {
+      "artifactId": 18143294376,
+      "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+      "assetCRC": "pass",
+      "verifiedProductionBlobs": 11,
+      "scope": "Recovered prior published assets, exact gravity and mount source restored; checked direct and selected dependency blobs. Not full exact tree."
+    },
+    "execution": {
+      "node": "22.16.0",
+      "command": "node --test tests/structural/bim-equipment-gravity.test.mjs",
+      "pass": 4,
+      "fail": 0,
+      "newCases": 2,
+      "newNegativeChecks": 6,
+      "previousCasesRetained": 2,
+      "results": [
+        {
+          "bays": 1,
+          "memberCount": 20,
+          "massKg": 1000,
+          "routeShiftM": 3,
+          "momentDeltaNm": 35316,
+          "expectedMomentDeltaNm": 35316,
+          "forceDeltaN": -3.637978807091713e-11,
+          "maxResidual": 1.0411556525244264e-15,
+          "zeroFactorUnchanged": true,
+          "staleRejections": 3
+        },
+        {
+          "bays": 2,
+          "memberCount": 32,
+          "massKg": 730,
+          "routeShiftM": 4,
+          "momentDeltaNm": 34374.23999999999,
+          "expectedMomentDeltaNm": 34374.24,
+          "forceDeltaN": 7.275957614183426e-12,
+          "maxResidual": 5.812065661534054e-16,
+          "zeroFactorUnchanged": true,
+          "staleRejections": 3
+        }
+      ],
+      "independentReference": "delta Mx = mass * explicit gravity * transverse route displacement * factor; total force unchanged; My and Mz unchanged. Tolerance 1e-6 SI for wrench delta, existing relative equilibrium 1e-8. Original input protected; exact equality of zero-factor frame node/member response; changed loaded member response and count retained."
+    },
+    "limitations": [
+      "No simultaneous dynamics rerun in this new test; separate earlier modal reroute evidence remains candidate.",
+      "No automatic generation or physical approval of new support, no nonlinear footing or opening remesh, no structural design approval.",
+      "Full planning checks and exact full registered CI not executed locally; integration owner owns root registration and workspace wiring.",
+      "No real project, recipient CAD/BIM execution or formal signoff. No merge/deploy."
+    ]
+  }
 }
