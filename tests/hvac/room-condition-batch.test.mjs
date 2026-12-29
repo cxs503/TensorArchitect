@@ -668,3 +668,39 @@ test('VRF electrical point follows actual authored window revision and room equi
  assert.deepEqual(b.rooms[1],a.rooms[1]);await verifyOpening(z,b);assert.equal(x.project.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
  const report=JSON.parse(b.calculationJSON);near(report.rooms[0].thermalTerminal.electricalPoint.activeW,165.6);assert.equal(b.readyForConstruction,false);
 });
+
+
+test('outdoor-air demand coverage tracks active levels, missing inputs and current occupancy without claiming delivered ventilation',async()=>{
+ for(const [purpose,occupants,personRate,areaRate] of [['Synthetic dwelling',3,.004,.0002],['Synthetic office',9,.006,.0003]]){
+  const x=await openingFixture();
+  for(const r of x.rooms){Object.assign(r.use,{purpose,occupants});Object.assign(r.design,{outdoorM3SPerPerson:personRate,outdoorM3SPerM2:areaRate});}
+  x.rooms[0].ventilation=naturalVentilationFixture();
+  const a=await openingDelivery(x),v=a.outdoorAirDemandCoverage;
+  const demand=occupants*personRate+7.8*4.8*areaRate;
+  assert.equal(v.activeRooms,2);assert.equal(v.knownDemandRooms,2);
+  near(v.totalMinimumOutdoorM3S,2*demand);
+  assert.equal(v.levels.length,2);for(const l of v.levels)near(l.totalMinimumOutdoorM3S,demand);
+  assert.equal(v.outdoorAirDeliveryVerified,false);assert.equal(v.wholeBuildingMEPVerified,false);
+  assert.deepEqual(JSON.parse(a.calculationJSON).outdoorAirDemandCoverage,v);
+  assert.equal(v.roomRows[0].ventilationStrategy,'natural');
+  assert.ok(v.roomRows[0].naturalScreeningM3S>0);
+  const y=structuredClone(x);y.rooms[0].use.occupants+=1;
+  const b=await openingDelivery(y);near(b.outdoorAirDemandCoverage.totalMinimumOutdoorM3S,2*demand+personRate);
+  assert.deepEqual(b.outdoorAirDemandCoverage.roomRows[1],v.roomRows[1]);
+  await assert.rejects(verifyOpening(y,a),/stale/);
+  const changedProject=applyAuthoringCommands(x.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:3}}]);
+  const z={...structuredClone(x),project:changedProject,expectedProjectSHA256:await hashJSON(changedProject),sourceRevision:'public-outdoor-demand-window-revision'};
+  const window=await openingDelivery(z);near(window.outdoorAirDemandCoverage.totalMinimumOutdoorM3S,2*demand);
+  assert.equal(window.outdoorAirDemandCoverage.roomRows[0].naturalScreeningM3S,null);
+  assert.deepEqual(window.outdoorAirDemandCoverage.roomRows[1],v.roomRows[1]);
+  await assert.rejects(verifyOpening(z,a),/stale/);
+  const missing=structuredClone(x);missing.rooms[0].use.confirmed=false;
+  const m=await openingDelivery(missing);assert.equal(m.outdoorAirDemandCoverage.totalMinimumOutdoorM3S,null);
+  near(m.outdoorAirDemandCoverage.knownMinimumOutdoorSubtotalM3S,demand);
+  assert.equal(m.outdoorAirDemandCoverage.roomRows[0].demandStatus,'missing-demand');
+  const subset=structuredClone(x);subset.rooms.shift();
+  const p=await openingDelivery(subset);assert.equal(p.outdoorAirDemandCoverage.totalMinimumOutdoorM3S,null);
+  near(p.outdoorAirDemandCoverage.knownMinimumOutdoorSubtotalM3S,demand);
+  assert.equal(p.outdoorAirDemandCoverage.roomRows[0].demandStatus,'unselected');
+ }
+});

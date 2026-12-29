@@ -252,6 +252,39 @@ function review(row,a){
 
 /** Await with the current project and its normalized hash. Return replayable
  * batchFields, so the existing fan handoff can use {project, ...batchFields}. */
+/** Current active room inventory, demand-only; natural screening is not delivered outdoor air. */
+export function summarizeOutdoorAirDemand(inventory,rooms){
+ const validId=x=>typeof x==='string'&&x.trim().length>0;
+ const ids=new Map();
+ for(const v of inventory){
+  if(!validId(v.id)||!validId(v.levelId)||ids.has(v.id))throw new RangeError('invalid or duplicate outdoor-air room inventory');
+  ids.set(v.id,v.levelId);
+ }
+ const selected=new Map();
+ for(const v of rooms){
+  if(!ids.has(v.spaceId)||ids.get(v.spaceId)!==v.levelId||selected.has(v.spaceId))throw new RangeError('foreign, duplicate or wrong-level outdoor-air room');
+  if(v.minimumOutdoorM3S!==null&&(!Number.isFinite(v.minimumOutdoorM3S)||v.minimumOutdoorM3S<0))throw new RangeError('invalid minimum outdoor-air demand');
+  selected.set(v.spaceId,v);
+ }
+ const roomRows=inventory.map(({id:spaceId,levelId})=>{
+  const r=selected.get(spaceId),minimumOutdoorM3S=r?.minimumOutdoorM3S??null;
+  return {spaceId,levelId,demandStatus:!r?'unselected':minimumOutdoorM3S===null?'missing-demand':'known-demand',
+   minimumOutdoorM3S,ventilationStrategy:r?.ventilation?.strategy??null,
+   naturalScreeningM3S:r?.ventilation?.naturalFlowM3S??null,
+   naturalScreeningShortfallM3S:r?.ventilation?.screeningShortfallM3S??null,
+   outdoorAirDeliveryVerified:false};
+ });
+ const summarize=rs=>{
+  const known=rs.filter(x=>x.demandStatus==='known-demand'),subtotal=known.length?known.reduce((s,x)=>s+x.minimumOutdoorM3S,0):null;
+  if(subtotal!==null&&!Number.isFinite(subtotal))throw new RangeError('outdoor-air demand subtotal overflow');
+  return {activeRooms:rs.length,knownDemandRooms:known.length,unknownDemandSpaceIds:rs.filter(x=>x.demandStatus!=='known-demand').map(x=>x.spaceId),
+   knownMinimumOutdoorSubtotalM3S:subtotal,totalMinimumOutdoorM3S:rs.length>0&&known.length===rs.length?subtotal:null};
+ };
+ return {scope:'declared-minimum-outdoor-air-demand-only',...summarize(roomRows),
+  levels:[...new Set(roomRows.map(r=>r.levelId))].map(levelId=>({levelId,...summarize(roomRows.filter(r=>r.levelId===levelId))})),
+  roomRows,outdoorAirDeliveryVerified:false,wholeBuildingMEPVerified:false};
+}
+
 export async function buildRoomOpeningDelivery(raw){
  checkJSON(raw);
  const input=structuredClone(raw);
@@ -313,7 +346,7 @@ export async function buildRoomOpeningDelivery(raw){
   'Opt-in natural ventilation is a separate source-bound screening calculation. No inference from frame symbols or nominal window area, no reduction in thermal or outdoor-air requirements; VRF and radiant heating are not demonstrated by a fan mapping.',
   'Opt-in thermal terminal duty compares explicitly confirmed simultaneous room-side capacity at one design point; includes optional explicitly sourced direct untreated outdoor exchange only, excludes unmodeled outdoor exchange, plant diversity, refrigerant network, radiant surface temperature and hydraulic solution. No installed or whole-system service verification.'];
  if(includeElectricalPoint)limitations.push('Opt-in VRF indoor terminal electrical point uses explicitly matched RMS voltage, line current and true power factor at a confirmed room duty; not outdoor plant power, annual electricity, circuit loading, conductor sizing or protection design.');
- const report={schema:'tensorarchitect.room-opening-delivery/1',association,coverage,rooms,limitations,engineeringApproved:false,readyForConstruction:false};
+ const report={schema:'tensorarchitect.room-opening-delivery/1',association,coverage,outdoorAirDemandCoverage:summarizeOutdoorAirDemand(inventory,rooms),rooms,limitations,engineeringApproved:false,readyForConstruction:false};
  const calculationJSON=JSON.stringify({...report,condition:input.condition??null,parameters:input.rooms},null,2)+'\n';
  const result={...report,batchFields,batchReceipt,equipmentCSV,calculationJSON,sheets:rooms.map(r=>review(r,association))};
  checkJSON(result);

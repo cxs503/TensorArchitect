@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-29",
+  "base": "0c42e632f50f1738cdb1b8266ed0d87ac0e54cf6",
+  "scope": "actual production helper function executed in V8; input rows synthetic, not full BIM execution",
+  "cases": [
+    {
+      "rooms": 3,
+      "levels": 2,
+      "minimumPerRoomM3S": 0.019200000000000002,
+      "totalM3S": 0.057600000000000005,
+      "independentTotalM3S": 0.057600000000000005,
+      "revisedTotalM3S": 0.06160000000000001,
+      "knownPartialM3S": 0.019200000000000002,
+      "missingRooms": [
+        "R0",
+        "R2"
+      ],
+      "negativeCasesRejected": 6,
+      "unaffectedRows": 2
+    },
+    {
+      "rooms": 12,
+      "levels": 3,
+      "minimumPerRoomM3S": 0.0756,
+      "totalM3S": 0.9072,
+      "independentTotalM3S": 0.9072,
+      "revisedTotalM3S": 0.9132,
+      "knownPartialM3S": 0.756,
+      "missingRooms": [
+        "R0",
+        "R11"
+      ],
+      "negativeCasesRejected": 6,
+      "unaffectedRows": 11
+    }
+  ],
+  "units": "m3/s (declared design demand basis, no measured outdoor delivery)",
+  "nativeRegression": "authored in registered room-condition-batch.test.mjs, not executed locally; exact CI required",
+  "limitations": [
+    "No total supply or installed outdoor-air claim",
+    "No natural screening credit",
+    "No whole-building MEP or signoff",
+    "Direct Git DNS failure"
+  ]
+}
