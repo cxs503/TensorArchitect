@@ -167,9 +167,29 @@ test('explicit room discharge feeds existing gravity solver and revision guard',
   const mismatch=structuredClone(moved);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;
   const mismatchReceipt=await buildRoomDrainageDemandHandoff(mismatch),badQ=await buildRoomDrainageQuantityHandoff(mismatch,mismatchReceipt);
   assert.equal(badQ.completeMappedLengthM,null);assert.deepEqual(badQ.blockedMappedPipeIds,['A2']);
+  const makeLimits=(input)=>({expectedProjectSHA256:input.expectedProjectSHA256,sourceRevision:input.sourceRevision,limits:['A2','B1'].map(objectId=>({objectId,lowerZ:-.125,upperZ:1,clearanceBelowM:.01,clearanceAboveM:.02,confirmed:true,source:s}))});
+  const limits=makeLimits(multi),installation=await buildRoomDrainageInstallationHandoff(multi,mr,q,limits);
+  const installed=await buildRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved));
+  const inst=(x,id)=>x.rows.find(v=>v.objectId===id);
+  assert.equal(inst(installation,'A2').status,'within-declared-band');
+  assert.equal(inst(installed,'A2').status,'outside-declared-band');
+  assert.equal(inst(installation,'A1').status,'missing-installation-condition');
+  assert.deepEqual(inst(installation,'B1'),inst(installed,'B1'));
+  assert.ok(Math.abs(inst(installed,'A2').bottomZ+.27/2*Math.cos(Math.atan(.1/15)))<1e-12);
+  assert.equal(installed.wholeBuildingInstallationVerified,false);
+  await verifyRoomDrainageInstallationHandoff(multi,mr,q,limits,installation);
+  await assert.rejects(()=>buildRoomDrainageInstallationHandoff(moved,movedReceipt,mq,limits),/stale/);
+  await assert.rejects(()=>verifyRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved),installation),/stale|altered/);
+  const altered=structuredClone(installed);altered.rows[0].bottomZ=999;
+  await assert.rejects(()=>verifyRoomDrainageInstallationHandoff(moved,movedReceipt,mq,makeLimits(moved),altered),/stale|altered/);
+  const blocked=await buildRoomDrainageInstallationHandoff(mismatch,mismatchReceipt,badQ,makeLimits(mismatch));
+  assert.equal(inst(blocked,'A2').status,'blocked-pipe-geometry');
+  assert.deepEqual(inst(blocked,'B1'),inst(installed,'B1'));
   assert.equal(mq.wholeBuildingQuantityVerified,false);assert.equal(mq.engineeringApproved,false);
   assert.equal(JSON.stringify(raw),original);
  }
 });
 
 import {buildRoomDrainageQuantityHandoff,verifyRoomDrainageQuantityHandoff} from '../../dist/core/plumbing/room-drainage-quantity-handoff.js';
+
+import {buildRoomDrainageInstallationHandoff,verifyRoomDrainageInstallationHandoff} from '../../dist/core/plumbing/drainage-installation-envelope.js';
