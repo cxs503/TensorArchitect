@@ -132,7 +132,24 @@ for(const floors of [2,4])test('room drainage stage revision '+floors+' floors',
   const preview=await previewMappedPipeStage(asFile(request),state);near(preview.binding.knownCost,Math.hypot(10+dx,.3)*52);assert.equal(preview.binding.mappedCount,2);assert.equal(preview.binding.unpricedCount,1);assert.equal(preview.binding.totalCost,null);assert.equal(preview.lines.find(x=>x.objectId==='B1').amount,null);
   const stage=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,mappedPipeStage:request}),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});assert.equal(received.mappedPipeStage.reconstructed,true);assert.equal(received.mappedPipeStage.kind,'room-drainage');assert.equal(received.mappedPipeStage.fileCount,12);assert.equal(received.mappedPipeStage.engineeringApproved,false);near(received.mappedPipeStage.knownCost,preview.binding.knownCost);
   if(previous){assert.deepEqual(preview.lines.find(x=>x.objectId==='B1'),previous.line);assert.equal(report.tasks[0].resultSHA256,previous.pump);await assert.rejects(addMappedPipeStage(workspace,report,{...previous.request,expectedWorkspaceSHA256:report.workspaceSHA256},()=>{}),/stale drainage model/);const wrong=structuredClone(request);wrong.quantityReceipt.quantityCSV+='forged';await assert.rejects(previewMappedPipeStage(asFile(wrong),state),/stale or altered/);const stale=structuredClone(request);stale.rates=previous.request.rates;await assert.rejects(previewMappedPipeStage(asFile(stale),state),/stale rate/);}
-  previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
+  const controller=createProductionController(),adoptionWorkspace=structuredClone(workspace);
+  if(previous){adoptionWorkspace.tasks.push(structuredClone(previous.adoptedTask));adoptionWorkspace.reviews=structuredClone(previous.adoptedReviews);}
+  controller.load(adoptionWorkspace);await controller.run({createdAt:time});
+  const fresh={...request,expectedWorkspaceSHA256:controller.state().report.workspaceSHA256};
+  if(previous){assert.equal(controller.state().report.tasks.find(t=>t.id==='drainage-review').status,'stale');assert.equal((await prepareMappedPipeProductionTask(asFile(fresh),controller,{taskId:'drainage-review'})).discarded,true);}
+  await prepareMappedPipeProductionTask(asFile(fresh),controller,{taskId:'drainage-review',confirmReplace:async()=>true});await controller.run({createdAt:time});
+  const adopted=controller.state(),dr=adopted.report.tasks.find(t=>t.id==='drainage-review');
+  assert.equal(dr.status,'requires-correction');assert.equal(adopted.workspace.tasks.find(t=>t.id===dr.id).spaceIds.length,p.spaces.length);
+  if(previous){assert.equal(adopted.report.reviews.find(v=>v.taskId===dr.id).status,'stale-record');assert.equal(adopted.report.reviews.find(v=>v.taskId==='independent-pump').status,'current-record');}
+  controller.edit(w=>{w.reviews.push({id:'drainage-review-'+revision,taskId:dr.id,role:'checker',reviewer:'Synthetic fixture',date:time,decision:'changes-requested',resultSHA256:dr.resultSHA256,note:'No signoff'});if(!previous)w.reviews.push({id:'independent-pump-review',taskId:'independent-pump',role:'checker',reviewer:'Synthetic fixture',date:time,decision:'changes-requested',resultSHA256:adopted.report.tasks.find(t=>t.id==='independent-pump').resultSHA256,note:'No signoff'});});await controller.run({createdAt:time});
+  const final=controller.state(),bound=await mappedPipeRequestFromTask(final,dr.id);
+  const issued=await createProductionDelivery(final.workspace,{createdAt:time,projectBaseline:await capture(final.workspace,final.report,revision),mappedPipeStage:bound}),boundReceipt=await receiveStageDelivery(issued.bytes,{expectedSHA256:issued.zipSHA256});
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.resultSHA256,dr.resultSHA256);
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.professionalSignoff,false);
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.spaceIds.length,p.spaces.length);
+  assert.equal(boundReceipt.reviews.find(v=>v.id==='drainage-review-'+revision).status,'current-record');
+  assert.ok(boundReceipt.reviews.every(v=>!v.professionalSignoff&&!v.identityVerified));
+  previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256,adoptedTask:structuredClone(final.workspace.tasks.find(t=>t.id===dr.id)),adoptedReviews:structuredClone(final.workspace.reviews)};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
   if(process.env.TA_DRAINAGE_STAGE_DIR){mkdirSync(process.env.TA_DRAINAGE_STAGE_DIR,{recursive:true});writeFileSync(`${process.env.TA_DRAINAGE_STAGE_DIR}/${floors}-${revision}.zip`,stage.bytes);}
  }
  assert.equal(await hashJSON(initial),original);
@@ -158,7 +175,7 @@ for(const floors of [2,4])test('room drainage stage isolates missing demand, blo
  const mismatch=structuredClone(raw);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;const bad=await replay(mismatch);assert.deepEqual(bad.index.blockedMappedPipeIds,['A2']);near(bad.index.knownCost,2*one);const blocked=bad.budget.lines.find(r=>r.objectId==='A2');assert.equal(blocked.quantityM,null);assert.equal(blocked.amount,null);assert.equal(blocked.status,'blocked-quantity');assert.deepEqual(bad.budget.lines.find(r=>r.objectId==='B1'),full.budget.lines.find(r=>r.objectId==='B1'));
  const noPrice=await replay(raw,[]);assert.equal(noPrice.index.unpricedCount,3);assert.equal(noPrice.index.totalCost,null);assert.ok(noPrice.budget.lines.every(r=>r.amount===null));
  const allBad=structuredClone(raw);for(const n of allBad.topology.nodes)n.positionM[0]+=.02;const none=await replay(allBad);assert.equal(none.index.knownCost,null);assert.equal(none.index.blockedMappedPipeIds.length,3);assert.ok(none.budget.lines.every(r=>r.amount===null));
- await assert.rejects(addMappedPipeStage(workspace,report,{...full.request,productionTaskId:'not-adopted'},()=>{}),/字段|field|unknown/i);
+ await assert.rejects(addMappedPipeStage(workspace,report,{...full.request,productionTaskId:'not-adopted'},()=>{}),/missing current mapped pipe production task/);
  assert.equal(await hashJSON(raw),original);assert.equal(await hashJSON(workspace),report.workspaceSHA256);assert.equal(report.tasks[0].status,'calculated');
  console.log(JSON.stringify({floors,rooms:p.spaces.length,conditions:raw.conditions.length,fullSubtotal:full.index.knownCost,missingDemandSubtotal:partial.index.knownCost,invalidGeometrySubtotal:bad.index.knownCost,allBlockedSubtotal:none.index.knownCost,noPriceCount:noPrice.index.unpricedCount,independentPumpSHA:report.tasks[0].resultSHA256}));
 });
