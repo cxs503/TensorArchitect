@@ -3211,3 +3211,46 @@ for(const scale of [1,1.5])test('reviewed opening revision current RC trials, sc
 
  console.log('Opening current RC review',JSON.stringify({scale,members:book.replay.members.length,stations:count,maxResidual,missingPartial:15,coverage:out.current.report.coverage}));
 });
+
+for(const scale of [1,1.5])test('reviewed opening revision adds and removes authored openings, scale '+scale,async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ for(const f of m.footings){f.centerM[0]=b.x+(f.centerM[0]-b.x)*scale;f.centerM[1]=b.y+(f.centerM[1]-b.y)*scale;f.lengthM*=scale;f.widthM*=scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ for(const w of m.walls)w.model.lengthM*=scale;
+ q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const side=async raw=>{const f=await reviewedBoundWallsFixture(raw);return {project:f.workspace.project,expectedProjectSHA256:f.review.auditInput.expectedProjectSHA256,packet:coupledBuildingPacket(f)};};
+ const closed=structuredClone(q);closed.project.revision++;closed.project.bim.authoring.openings=[];
+ closed.project=normalizeBuildingProject(closed.project);await rebindPlateFixture(closed);
+ const reopened=structuredClone(q);reopened.project.revision+=2;
+ reopened.project=normalizeBuildingProject(reopened.project);await rebindPlateFixture(reopened);
+ const before=await side(q),after=await side(closed),next=await side(reopened);
+ const remove={before,after,wallOpeningSources:[{objectId:'WALL0',openingSources:[]}]},saved=structuredClone(remove);
+ const r=await replayReviewedOpeningRevision(remove);assert.deepEqual(remove,saved);
+ assert.equal(JSON.parse(r.files['opening-revision-impact.json']).openingChanges[0].change,'removed');
+ assert.equal(r.result.prepared.length,2);for(const w of r.result.prepared)near(w.areaM2,6*scale);
+ const closedSide={...after,packet:JSON.parse(r.after.files['packet.json'])};
+ // Force current opening remesh from an explicitly provided closed-wall grid.
+ for(const c of next.packet.conditions.cases)c.walls.find(w=>w.objectId==='WALL0').model=structuredClone(closedSide.packet.conditions.cases.find(v=>v.id===c.id).walls.find(w=>w.objectId==='WALL0').model);
+ const add={before:closedSide,after:next,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]},savedAdd=structuredClone(add);
+ const reopenedReplay=await replayReviewedOpeningRevision(add);assert.deepEqual(add,savedAdd);
+ assert.equal(JSON.parse(reopenedReplay.files['opening-revision-impact.json']).openingChanges[0].change,'added');
+ assert.equal(reopenedReplay.result.prepared.length,2);for(const w of reopenedReplay.result.prepared)near(w.areaM2,5*scale);
+ for(const out of [r,reopenedReplay]){
+  assert.equal(out.result.priorCoupledResultsReusable,false);assert.equal(out.result.engineeringApproved,false);assert.equal(out.result.wholeBuildingVerified,false);
+  assert.notEqual(out.before.reportSHA256,out.after.reportSHA256);
+  const actions=JSON.parse(out.files['opening-member-action-delta.json']);assert.ok(actions.cases.some(c=>c.members.some(m=>m.delta?.some(v=>Math.abs(v)>1e-6))));
+  for(const [i,n] of [4000+7000*scale**2,4000+7750*scale**2].entries())for(const x of [out.before,out.after]){
+   const c=x.report.cases[i];near(c.reactionZN,n,1e-8);assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<1e-8);
+  }
+ }
+ await assert.rejects(()=>replayReviewedOpeningRevision({...remove,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]}),/opening source/);
+ await assert.rejects(()=>replayReviewedOpeningRevision({...add,wallOpeningSources:[{objectId:'WALL0',openingSources:[]}]}),/opening source/);
+ const stale=structuredClone(add);stale.after.expectedProjectSHA256=before.expectedProjectSHA256;await assert.rejects(()=>replayReviewedOpeningRevision(stale),/Current explicit/);
+ const missing=structuredClone(remove);missing.before.packet.conditions.cases[0].walls=missing.before.packet.conditions.cases[0].walls.filter(w=>w.objectId!=='WALL0');await assert.rejects(()=>replayReviewedOpeningRevision(missing),/coverage/);
+ console.log('Authored opening add/remove',JSON.stringify({scale,closedArea:r.result.prepared.map(w=>w.areaM2),reopenedArea:reopenedReplay.result.prepared.map(w=>w.areaM2),coverage:reopenedReplay.after.report.coverage,cases:[r,reopenedReplay].flatMap(o=>[o.before,o.after].flatMap(v=>v.report.cases.map(c=>({reaction:c.reactionZN,force:c.relativeForceError,moment:c.relativeMomentError,vertical:c.relativeVerticalError}))))}));
+});
