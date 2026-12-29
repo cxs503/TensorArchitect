@@ -13,7 +13,16 @@ for(const c of [{name:'residential',L:6,H:3,T:.2,offset:2,width:1,newWidth:1.5,s
  for(const side of ['before','after']){
   const q=structuredClone(p);if(side==='after'){q.revision++;q.openings[0].width=c.newWidth;q.bim.authoring.openings[0].width=c.newWidth;}
   const digest=await hashJSON(q),f=measureWallFinishDetail(q,{wallId:'W',side:'left',expectedRevision:q.revision,sourceProjectKey:digest,bottomM:0,topM:c.H,skirtingHeightM:.1,revealDetails:[{openingId:'F',depthM:{start:.05,end:.05,head:.05,sill:.05},source:'synthetic'},{openingId:'D',depthM:{start:.05,end:.05,head:.05,sill:0},source:'synthetic'}],measurementSource:'synthetic',currency:'CNY',rates:{wall:null,skirting:null,reveal:null}});
-  revision[side]={projectSHA256:digest,sourceSHA256:digest,coordinationSHA256:digest,finish:f};
+  // Independent fixture receipt: bind the same explicit geometry used for measurement.
+  const hostSheetSource={wallId:'W',levelId:'L',buildingId:'B',buildingXYM:[c.x,c.y],levelElevationM:c.z,
+    startNode:{id:'N0',xyM:[0,0]},endNode:{id:'N1',xyM:[c.vertical?0:c.L,c.vertical?c.L:0]},heightM:c.H,thicknessM:c.T,
+    openings:[{id:'F',kind:'window',offsetM:c.offset,widthM:side==='after'?c.newWidth:c.width,heightM:c.height,sillM:c.sill},
+      {id:'D',kind:'door',offsetM:.2,widthM:.8,heightM:2.9,sillM:0}]};
+  revision[side]={projectSHA256:digest,sourceSHA256:digest,coordinationSHA256:digest,finish:f,hostSheetSource};
+  const missingSource=structuredClone(revision);delete missingSource[side].hostSheetSource;
+  assert.throws(()=>createWindowFinishSheets(missingSource,q,side,digest),/stale host sheet geometry/);
+  const changed=structuredClone(q);changed.openings[0].width+=.1;changed.bim.authoring.openings[0].width+=.1;
+  assert.throws(()=>createWindowFinishSheets(revision,changed,side,digest),/stale host sheet geometry/);
   const result=createWindowFinishSheets(revision,q,side,digest),[plan,section]=result.index.sheets.slice(-2),w=q.openings[0].width;
   assert.equal(result.index.sheets.length,7);assert.equal(result.files.length,14);assert.equal(result.index.readyForConstruction,false);
   near(plan.diagram.cut.worldElevationM,c.z+c.sill+c.height/2);near(section.diagram.cut.fixedM,c.offset+w/2);
