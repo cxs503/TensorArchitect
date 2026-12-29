@@ -14,6 +14,37 @@ function samePointSet(actual, expected) {
   }
   return remaining.length === 0;
 }
+// Verify the six rectangular boundary faces, not just the unordered corner set.
+// Each outward-oriented quad must be covered by two distinct triangles sharing a
+// diagonal. Vertex numbering, face order and the choice of diagonal may vary.
+function validStoneBoundary(object, expected) {
+  if (!Array.isArray(object.faces) || object.faces.length !== 12) return false;
+  const corner = object.vertices.map(p=>expected.findIndex(q=>q.every((x,j)=>Math.abs(x-p[j])<=placementToleranceMM)));
+  if (new Set(corner).size!==8 || corner.includes(-1)) return false;
+  const sides = [
+    {ids:[0,3,7,4],axis:0,sign:-1}, {ids:[1,2,6,5],axis:0,sign:1},
+    {ids:[0,1,5,4],axis:1,sign:-1}, {ids:[3,2,6,7],axis:1,sign:1},
+    {ids:[0,1,2,3],axis:2,sign:-1}, {ids:[4,5,6,7],axis:2,sign:1},
+  ].map(s=>({...s,triangles:[]}));
+  for (const face of object.faces) {
+    if (!Array.isArray(face) || face.length!==3 || new Set(face).size!==3 ||
+        !face.every(i=>Number.isInteger(i)&&i>=0&&i<corner.length)) return false;
+    const ids=face.map(i=>corner[i]);
+    const side=sides.find(s=>ids.every(i=>s.ids.includes(i)));
+    if (!side) return false;
+    const [a,b,c]=ids.map(i=>expected[i]);
+    const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
+    const j=(side.axis+1)%3,k=(side.axis+2)%3;
+    if (!(side.sign*(u[j]*v[k]-u[k]*v[j])>0)) return false;
+    side.triangles.push(ids);
+  }
+  return sides.every(({ids,triangles})=>{
+    if (triangles.length!==2 || new Set(triangles.flat()).size!==4) return false;
+    const common=triangles[0].filter(i=>triangles[1].includes(i));
+    if (common.length!==2) return false;
+    return Math.abs(ids.indexOf(common[0])-ids.indexOf(common[1]))===2;
+  });
+}
 function expectedStonePlacement(v, id) {
   const h = v.totalRise / (v.riserCount1 + v.riserCount2);
   const run = (v.riserCount1 - 1) * v.treadDepth;
@@ -84,6 +115,7 @@ export function stairStoneTakeoff(project, model, settings, drawingFingerprint) 
       need(Math.abs(solid.vector[2]-values.stoneThickness) <= placementToleranceMM &&
         samePointSet(solid.profile, placement.ring) && samePointSet(object.vertices, placement.vertices),
         '轮廓位置、标高、厚度或实体顶点与参数不符：' + id);
+      need(validStoneBoundary(object, placement.vertices), '实体边界三角面缺失、重叠或方向错误：' + id);
       // Profiles and OBJ geometry are in millimetres. Convert once after measuring the actual footprint.
       const areaM2 = polygonArea(solid.profile) / 1_000_000;
       if (!(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error('石材水平面轮廓面积无效：' + id);
