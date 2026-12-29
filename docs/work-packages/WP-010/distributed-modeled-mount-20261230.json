@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-30",
+  "claim": 8193348098,
+  "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+  "scope": "Public synthetic two-storey single/double-bay BIM pipe with two modeled supports. Existing additionalNodalMass input and native instance properties; no shared registry or approval.",
+  "archive": {
+    "artifactId": 18143294376,
+    "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+    "outerAndAssetsCRC": "pass",
+    "publishedChecksums": "10/10",
+    "environment": "Node 22.16.0, recovered earlier source/vendor archive; scoped original source/test blobs match fixed main. Native Git DNS unavailable; no exact full current tree."
+  },
+  "blobs": {
+    "source": {
+      "before": "1f84309756dcbfd28c2f61160e7afc8bc1b54f59",
+      "after": "aebc54c276ed94d925bd8982fdd387cd4c2a8b6e",
+      "bytes": 8771
+    },
+    "test": {
+      "before": "c0954e4a253a899124acbcbfe500cac2cf5f7f70",
+      "after": "346bbd41cd077efd7922e04f3e4f421ccaafd10f",
+      "bytes": 90527
+    }
+  },
+  "input": {
+    "set": "TensorArchitectMassMount",
+    "name": "AttachmentsJSON",
+    "type": "text",
+    "unit": "",
+    "rows": [
+      {
+        "frameNodeId": "explicit current frame node ID",
+        "supportObjectId": "explicit incident BIM object ID",
+        "source": "nonempty mount evidence reference"
+      }
+    ],
+    "additionalNodalMass": "Existing explicit source model hash/revision, total kg and per-node kg; no single mount plus distributed mount mixing. Native text property limited to 4000 characters."
+  },
+  "execution": {
+    "command": "node --test --test-name-pattern='BIM distributed modeled mount revision' tests/structural/rc-bim-proportional-screen.test.mjs",
+    "before": "0/2 pass; Incomplete or invalid modeled mass mount MULTI-MOUNT-PIPE",
+    "beforeTAPSHA256": "57b054c6dd6f3a0705b0f9cbc62262be084d73c303a1aa44ed4c60ed84a9750c",
+    "after": "2/2 pass, 12 negative checks total across two fixtures",
+    "afterTAPSHA256": "c2dd3448deafbca95b33080d4e64aa62674635b93cc78a9cb18fc47792ba05db",
+    "broaderRegression": "Timed out after six existing attachment tests passed; no final TAP summary. Original timeout retained; no claim of complete regression.",
+    "partialTAPSHA256": "eb7a4ca240f84997d659e380649b75ee45bc78d183ccf68c7aa29cdc60ea9972",
+    "planning": "npm run plan:check and npm run plan:render -- --check passed on recovered snapshot; PR/changed-file exact gate and full CI pending"
+  },
+  "observations": [
+    {
+      "bays": 1,
+      "footings": true,
+      "declaredMassKg": 1000,
+      "representedIncrementKgXYZ": [
+        1000,
+        1000,
+        1000
+      ],
+      "staticReactionN": 23999.9999999991,
+      "independentExpectedReactionN": 24000,
+      "frequencyBeforeHz": 4.077105143181104,
+      "frequencyAfterHz": 3.75917184889292,
+      "attachments": [
+        {
+          "node": "N0-1-2",
+          "massKg": 400
+        },
+        {
+          "node": "N1-1-2",
+          "massKg": 600
+        }
+      ]
+    },
+    {
+      "bays": 2,
+      "footings": false,
+      "declaredMassKg": 1000,
+      "representedIncrementKgXYZ": [
+        1000,
+        1000,
+        1000
+      ],
+      "staticReactionN": 80999.99999999987,
+      "independentExpectedReactionN": 81000,
+      "frequencyBeforeHz": 6.199501070255776,
+      "frequencyAfterHz": 5.956661044122799,
+      "attachments": [
+        {
+          "node": "N0-1-2",
+          "massKg": 400
+        },
+        {
+          "node": "N2-1-2",
+          "massKg": 600
+        }
+      ]
+    }
+  ],
+  "negatives": [
+    "wrong lower node / coverage mismatch",
+    "translated pipe with old mounts",
+    "stale combination report",
+    "nonincident lower slab support",
+    "missing mount source",
+    "duplicate mount node"
+  ],
+  "limitations": [
+    "Static gravity loads unchanged intentionally: modal mass is explicit and no gravity is inferred. Static result digest preserved within each base/added mass comparison.",
+    "Explicit mount candidate only; no physical attachment stiffness, actual support transfer, whole-building seismic mass, code compliance, construction approval or target client. Unbound distributed entries remain diagnostic only; legacy single mount behavior preserved.",
+    "No real project data, no formal acceptance, no shared registration or deployment."
+  ]
+}
