@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-29",
+  "claim": 8168555854,
+  "base": "0c42e632f50f1738cdb1b8266ed0d87ac0e54cf6",
+  "scope": "Synthetic multilevel nonlinear combination RC equilibrium recovery only, not capacity",
+  "artifact": {
+    "id": 18097823138,
+    "run": 52408506394,
+    "sha256": "e2cd4129b42d6845b2d0e35116019c02d1a1b68963d8c463f1dfed45dc3a90a0",
+    "outerAndInnerCRC": true,
+    "publishChecksums": 10,
+    "verifiedSourceBlobs": [
+      "6503e0622fed877fff1c92b137c039ee0a7140b7",
+      "5d661929a15b03fe8e5ecf94175b4d522e794183",
+      "5c89beb14a05ec4ab6a389b41696df178a0e4e12",
+      "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289"
+    ]
+  },
+  "candidate": {
+    "sourceBlob": "20c3b525420d3053b2996036b026ec2448455c70",
+    "sourceBytes": 6775,
+    "regressionBlob": "f064163439de47da2ee9958ccd54953d3ef65a7d",
+    "tolerance": 1e-8,
+    "retry": "small demand <= 1e-3 in explicit kN/kNm numerical coordinates and best normalized strain <= 1e-5; adaptive differencing plus signed near-origin seeds; unchanged legacy successes and physical limits"
+  },
+  "local": {
+    "node": "22.16.0",
+    "scope": "Recovered release tree, manually transcribed existing synthetic fixture and independent midpoint integral; two actual global solve/RC replay cases with stale and altered package, bad mapping, original request, receipt assertions. Not full registered tests, no planning gates locally.",
+    "syntaxPassed": true,
+    "command": "node --test --test-name-pattern='BIM unilateral simultaneous RC reference' tests/structural/rc-bim-proportional-screen.test.mjs (registered CI reproduction; local isolated equivalent replay)",
+    "verifiedLogSHA256": "9096853a31211ba2c83fd24242c0fba0cad2025efcba04feb10395af3d317178",
+    "baselineLogSHA256": "1bf6c431b4bd109e66da013f7b20f11251f954383fd5d09fc0e2ef1b4a49006d",
+    "firstAttempt": "Widening retry admission alone recovered 1 of 2; zero-origin starting trial still stalled. Retained as failure; signed small strain seeds recovered second.",
+    "priorSuccessfulStationObjectsUnchanged": 206,
+    "failedBefore": 2,
+    "failedAfter": 0
+  },
+  "cases": [
+    {
+      "bays": 1,
+      "members": 20,
+      "actions": 80,
+      "before": 78,
+      "after": 80,
+      "maxIndependentScaledError": 0.0001427493547024967
+    },
+    {
+      "bays": 2,
+      "members": 32,
+      "actions": 128,
+      "before": 128,
+      "after": 128,
+      "maxIndependentScaledError": 0.0007244428556288929
+    }
+  ],
+  "recovered": [
+    {
+      "member": "BX1-1-2",
+      "caseId": "C0",
+      "station": "end-j",
+      "demandKNKNm": [
+        -0.000034881007857862304,
+        0.000023073051731844652,
+        0.00009676366862811836
+      ],
+      "residualBefore": 0.000037846549400352343,
+      "residualAfter": 2.2844127380483494e-11,
+      "strain": [
+        -2.8110443150406168e-9,
+        1.9340804507345852e-11,
+        8.609573657116244e-12
+      ]
+    },
+    {
+      "member": "BY1-1-2",
+      "caseId": "C0",
+      "station": "end-i",
+      "demandKNKNm": [
+        -0.00004196969988788624,
+        -0.00005308186944072269,
+        0.00004989512978444988
+      ],
+      "residualBefore": 0.00005308186944072269,
+      "residualAfter": 1.0986929797212903e-11,
+      "strain": [
+        -3.114708433314532e-9,
+        6.524909191841346e-12,
+        -3.375647623660212e-11
+      ]
+    }
+  ],
+  "limitations": [
+    "The discrete witness is not a capacity, stability, seismic, full-length resistance, anchorage or signoff check.",
+    "No CAD/BIM client receiving, private project data, deployment, shared registration or approval.",
+    "Exact PR full CI pending. SCN-003/004/006/011 remain unaccepted."
+  ]
+}
