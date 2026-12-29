@@ -301,3 +301,31 @@ for(const levels of [2,4])test('represented static tangent increment '+levels+' 
  }
  assert.deepEqual(input,snapshot);console.log('REPRESENTED_TANGENT_INCREMENT',JSON.stringify({levels,freeDofs:n,independentRelativeError:err,maxRelativeResidual:r.maxRelativeResidual,blocked:r.blocked.length}));
 });
+
+for(const levels of [2,4])test('represented static tangent increment after revised contact preload '+levels+' levels',async()=>{
+ const base=await contactModalFixture(levels,.0001),next=await contactModalFixture(levels,-.002),snapshot=structuredClone(base);
+ const m=next.staticRequest.model;
+ m.frame.sourceRevision=base.staticRequest.expectedSourceRevision+1;
+ m.frame.sourceModelHash=await hashJSON({syntheticRevision:m.frame.sourceRevision,nodalLoads:m.frame.loadCases[0].nodalLoads});
+ next.staticRequest.expectedSourceRevision=m.frame.sourceRevision;next.staticRequest.expectedSourceModelSHA256=m.frame.sourceModelHash;next.staticRequest.expectedModelSHA256=await hashJSON(m);
+ const packet=p=>({format:'tensorarchitect-multi-surface-unilateral-static-prestress',schemaVersion:1,staticRequest:p.staticRequest,unilateralContactSource:p.unilateralContactSource});
+ const q=packet(base),q2=packet(next),before=await assembleMultiSurfaceUnilateralStaticPrestressReview(q),after=await assembleMultiSurfaceUnilateralStaticPrestressReview(q2);
+ const top=m.frame.nodes.find(n=>n.position[2]===levels*H),input={staticPrestressInput:q,expectedPreloadSHA256:before.preloadSHA256,incrementSource:src,nodalIncrements:[{nodeId:top.id,forcesN:[100,0,0],momentsNm:[0,0,0],source:src}]};
+ const r=await solveMultiSurfaceUnilateralRepresentedIncrement(input);
+ await assert.rejects(()=>solveMultiSurfaceUnilateralRepresentedIncrement({...input,staticPrestressInput:q2}),/Stale or changed static prestress preload/);
+ const r2=await solveMultiSurfaceUnilateralRepresentedIncrement({...input,staticPrestressInput:q2,expectedPreloadSHA256:after.preloadSHA256});
+ assert.equal(r2.sourceRevision,m.frame.sourceRevision);assert.equal(r2.modelSHA256,next.staticRequest.expectedModelSHA256);assert.notEqual(r2.preloadSHA256,r.preloadSHA256);
+ assert.deepEqual(r2.freeDofIndices,r.freeDofIndices);assert.deepEqual(r2.blocked,r.blocked);assert.deepEqual(r2.incrementLoads,r.incrementLoads);
+ assert.equal(r.contactTangent.contacts.filter(c=>c.contactStatus==='partial-contact').length,2);
+ assert.ok(r2.contactTangent.contacts.every(c=>Math.abs(c.contactAreaM2-1)<1e-10));
+ const delta=Math.hypot(...r2.reducedGeneralizedDisplacement.map((x,i)=>x-r.reducedGeneralizedDisplacement[i]));assert.ok(delta>1e-12);
+ const relativeClosure=[];
+ for(const [p,w] of [[base,r],[next,r2]]){
+  const a=await assembleMultiSurfaceUnilateralTangentModalSystem(p);assert.equal(w.preloadSHA256,await hashJSON(a.preload));
+  const force=a.preload.frameNodes.reduce((s,n)=>s+n.assembledLoad[2]+n.reaction[2],0),scale=a.preload.frameNodes.reduce((s,n)=>s+Math.abs(n.assembledLoad[2])+Math.abs(n.reaction[2]),0);
+  const closure=Math.abs(force)/Math.max(Number.MIN_VALUE,scale);assert.ok(closure<=1e-8);relativeClosure.push(closure);
+  assert.ok(w.maxRelativeResidual<=1e-8);assert.equal(w.secondOrderEquilibriumVerified,false);assert.equal(w.engineeringApproved,false);
+ }
+ assert.deepEqual(base,snapshot);
+ console.log('REPRESENTED_CONTACT_REVISION',JSON.stringify({levels,freeDofs:r.freeDofIndices.length,contactAreaBeforeM2:r.contactTangent.contacts.map(c=>c.contactAreaM2),contactAreaAfterM2:r2.contactTangent.contacts.map(c=>c.contactAreaM2),incrementResponseDeltaNorm:delta,relativeClosure,maxRelativeResidual:Math.max(r.maxRelativeResidual,r2.maxRelativeResidual)}));
+});
