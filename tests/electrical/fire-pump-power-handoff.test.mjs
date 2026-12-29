@@ -109,3 +109,47 @@ test('cross-scale alternate elevation scenes: independent RK4 mass and electrica
   check(b.rows[k].peakRunningW>a.rows[k].peakRunningW);
  }
 });
+
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {mapFirePumpSceneEquipment,buildFirePumpModelHandoff,verifyFirePumpModelHandoff} from '../../dist/core/electrical/fire-pump-model-handoff.js';
+function modelFixture(n){
+ const project=createBuildingProject({floorCount:n});project.schemaVersion=2;project.bim=emptyBimData();
+ const dutyInput=fixture();dutyInput.scenes=dutyInput.scenes.slice(0,n);
+ const bindings=dutyInput.scenes.map((s,i)=>{
+  const ids=['pump','control','supply'].map(role=>role+'-'+s.id);
+  for(const [j,k] of ids.entries())project.bim.elements.push({id:k,name:k,category:'equipment',levelId:project.levels[i].id,geometry:{kind:'segment',section:'circle',start:[1+j,1,0.2],end:[1+j,1,0.8],diameter:.2,wallThickness:0}});
+  return {sceneId:s.id,pumpObjectId:ids[0],controllerObjectId:ids[1],sourceObjectId:ids[2],circuitId:s.mapping.circuitId,loadId:s.mapping.loadId,outputId:s.mapping.outputId,sourceId:s.electrical.source.id,confirmed:true,source:S};
+ });
+ return {project,dutyInput,bindings,sourceRevision:'synthetic-model-r1'};
+}
+test('native equipment mapping: two and four floors, independent missing or wrong binding isolation',()=>{
+ for(const n of [2,4]){
+  const x=modelFixture(n),p=normalizeBuildingProject(x.project);
+  const a=mapFirePumpSceneEquipment(p,x.dutyInput.scenes,x.bindings);check(a.every(v=>v.status==='declared-mapped'));
+  check(a.flatMap(v=>v.objects).length===3*n);
+  const b=structuredClone(x.bindings);b[0].sourceObjectId='foreign';
+  const c=mapFirePumpSceneEquipment(p,x.dutyInput.scenes,b);check(c[0].status==='blocked');check(JSON.stringify(c.slice(1))===JSON.stringify(a.slice(1)));
+  const d=mapFirePumpSceneEquipment(p,x.dutyInput.scenes,x.bindings.slice(1));check(d[0].status==='blocked');
+  b[0]=structuredClone(x.bindings[0]);b[0].sourceId='wrong';check(mapFirePumpSceneEquipment(p,x.dutyInput.scenes,b)[0].issues.includes('solver-identity-mismatch'));
+  b[0]=structuredClone(x.bindings[0]);b[0].controllerObjectId=b[0].pumpObjectId;check(mapFirePumpSceneEquipment(p,x.dutyInput.scenes,b)[0].issues.includes('duplicate-equipment-role'));
+ }
+});
+test('model handoff recomputes exact receipt, rejects stale project and tampered result',async()=>{
+ const rejects=async f=>{let failed=false;try{await f();}catch{failed=true;}check(failed,'expected rejection');};
+ for(const n of [2,4]){
+  const x=modelFixture(n);x.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(x.project));
+  const original=JSON.stringify(x),a=await buildFirePumpModelHandoff(x);
+  check(a.allDeclaredScenesMapped&&a.sceneRows.length===n);check(!a.wholeBuildingFireCoverageVerified&&!a.physicalConnectionsVerified&&!a.engineeringApproved);
+  check(JSON.stringify(x)===original);await verifyFirePumpModelHandoff(x,a);
+  const y=structuredClone(x);y.project.bim.elements[0].geometry.diameter=.3;
+  await rejects(()=>buildFirePumpModelHandoff(y));
+  y.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(y.project));y.dutyInput.scenes[0].duty.electric.motorEfficiency=.65;
+  const b=await buildFirePumpModelHandoff(y);
+  check(b.sceneRows[0].peakRunningW>a.sceneRows[0].peakRunningW);check(JSON.stringify(a.sceneRows.slice(1))===JSON.stringify(b.sceneRows.slice(1)));
+  await rejects(()=>verifyFirePumpModelHandoff(y,a));
+  const forged=structuredClone(b);forged.sceneRows[0].peakRunningW=0;await rejects(()=>verifyFirePumpModelHandoff(y,forged));
+  y.bindings.shift();const c=await buildFirePumpModelHandoff(y);check(c.sceneRows[0].status==='blocked'&&!c.allDeclaredScenesMapped);check(c.sceneRows[1].peakRunningW===b.sceneRows[1].peakRunningW);
+ }
+});
