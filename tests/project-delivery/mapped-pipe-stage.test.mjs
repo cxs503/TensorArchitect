@@ -137,3 +137,28 @@ for(const floors of [2,4])test('room drainage stage revision '+floors+' floors',
  }
  assert.equal(await hashJSON(initial),original);
 });
+
+
+for(const floors of [2,4])test('room drainage stage isolates missing demand, blocked geometry and rates '+floors+' floors',async()=>{
+ const {createBuildingProject,normalizeBuildingProject}=await import('../../dist/core/building-project.js'),{emptyBimData}=await import('../../dist/core/bim-schema.js');
+ const {buildRoomDrainageDemandHandoff}=await import('../../dist/core/plumbing/room-drainage-demand-handoff.js'),{buildRoomDrainageQuantityHandoff}=await import('../../dist/core/plumbing/room-drainage-quantity-handoff.js');
+ const p=createBuildingProject({floorCount:floors}),src='Explicit synthetic regression basis';p.schemaVersion=2;p.bim=emptyBimData();
+ if(floors===2){p.id='synthetic-residential-drainage-isolation';p.brief.use='residential';for(const s of [...p.spaces,...p.program])if(['office','meeting'].includes(s.kind))s.kind='residential';}
+ const b=p.buildings[0],L=p.levels[0],positions={A:[0,2,.2],J:[10,2,.1],O:[20,2,0],B:[0,8,.2],P:[10,8,.1]},edges=[['A1','A','J'],['A2','J','O'],['B1','B','P']];
+ p.bim.systems.push({id:'D',name:'D',discipline:'plumbing',description:src});for(const [id,from,to] of edges)p.bim.elements.push({id,name:id,systemId:'D',levelId:L.id,category:'pipe',geometry:{kind:'segment',section:'circle',start:positions[from],end:positions[to],diameter:.22,wallThickness:.01}});
+ const nodes=Object.entries(positions).map(([nodeId,v])=>({nodeId,buildingId:b.id,positionM:[v[0]+b.x,v[1]+b.y,v[2]+L.elevation],kind:['O','P'].includes(nodeId)?'outlet':'junction',source:src})),pipes=edges.map(([objectId,from,to])=>({objectId,from,to,direction:'start-to-end',geometrySource:src,serviceSource:src}));
+ const [a,c]=p.spaces.filter(s=>s.levelId===L.id);assert.ok(a&&c);
+ const makeCondition=(conditionId,f)=>({conditionId,conditionSource:src,rooms:p.spaces.map(s=>({spaceId:s.id,levelId:s.levelId,applicability:[a.id,c.id].includes(s.id)?'required':'not-applicable',nodeId:s.id===a.id?'A':s.id===c.id?'B':null,flowM3s:s.id===a.id?.002*f:s.id===c.id?.001*f:null,confirmed:true,source:src})),otherInflows:nodes.map(n=>({nodeId:n.nodeId,flowM3s:0,confirmed:true,source:src})),hydraulics:pipes.map(x=>({objectId:x.objectId,manningN:.013,roughnessSource:src,maxFillRatio:.5,fillLimitSource:src}))});
+ const raw={project:p,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(p)),sourceRevision:'synthetic-isolation',topology:{source:src,endpointToleranceM:.002,nodes,pipes},conditions:[makeCondition('normal',1),makeCondition('peak',2)]},original=await hashJSON(raw);
+ const w=createDesignProduction({project:p});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time});
+ const allRates=await Promise.all(edges.map(async([objectId])=>({objectId,objectSHA256:await hashJSON(workspace.project.bim.elements.find(o=>o.id===objectId)),unitRate:37,priceSource:src,priceDate:'2026-12-29'})));
+ const replay=async(input,rates=allRates)=>{const drainageReceipt=await buildRoomDrainageDemandHandoff(input),quantityReceipt=await buildRoomDrainageQuantityHandoff(input,drainageReceipt),request={kind:'room-drainage',expectedWorkspaceSHA256:report.workspaceSHA256,raw:input,drainageReceipt,quantityReceipt,currency:'CNY',rates};let budget;const index=await addMappedPipeStage(workspace,report,request,(n,c)=>{if(n.endsWith('/budget.json'))budget=JSON.parse(c);});return {index,budget,request};};
+ const full=await replay(raw),one=37*Math.hypot(10,.1);near(full.index.knownCost,3*one);assert.equal(full.index.mappedCount,3);assert.equal(full.index.unpricedCount,0);assert.equal(full.index.totalCost,null);
+ const missing=structuredClone(raw);missing.conditions[0].rooms.find(r=>r.spaceId===a.id).flowM3s=null;const partial=await replay(missing);assert.equal(partial.index.allRoomAllocationsKnown,false);near(partial.index.knownCost,full.index.knownCost);assert.equal(partial.index.engineeringApproved,false);
+ const mismatch=structuredClone(raw);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;const bad=await replay(mismatch);assert.deepEqual(bad.index.blockedMappedPipeIds,['A2']);near(bad.index.knownCost,2*one);const blocked=bad.budget.lines.find(r=>r.objectId==='A2');assert.equal(blocked.quantityM,null);assert.equal(blocked.amount,null);assert.equal(blocked.status,'blocked-quantity');assert.deepEqual(bad.budget.lines.find(r=>r.objectId==='B1'),full.budget.lines.find(r=>r.objectId==='B1'));
+ const noPrice=await replay(raw,[]);assert.equal(noPrice.index.unpricedCount,3);assert.equal(noPrice.index.totalCost,null);assert.ok(noPrice.budget.lines.every(r=>r.amount===null));
+ const allBad=structuredClone(raw);for(const n of allBad.topology.nodes)n.positionM[0]+=.02;const none=await replay(allBad);assert.equal(none.index.knownCost,null);assert.equal(none.index.blockedMappedPipeIds.length,3);assert.ok(none.budget.lines.every(r=>r.amount===null));
+ await assert.rejects(addMappedPipeStage(workspace,report,{...full.request,productionTaskId:'not-adopted'},()=>{}),/字段|field|unknown/i);
+ assert.equal(await hashJSON(raw),original);assert.equal(await hashJSON(workspace),report.workspaceSHA256);assert.equal(report.tasks[0].status,'calculated');
+ console.log(JSON.stringify({floors,rooms:p.spaces.length,conditions:raw.conditions.length,fullSubtotal:full.index.knownCost,missingDemandSubtotal:partial.index.knownCost,invalidGeometrySubtotal:bad.index.knownCost,allBlockedSubtotal:none.index.knownCost,noPriceCount:noPrice.index.unpricedCount,independentPumpSHA:report.tasks[0].resultSHA256}));
+});
