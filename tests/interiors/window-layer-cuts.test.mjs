@@ -30,6 +30,15 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
     for(const s of [plan,section]){assert.equal(s.diagram.cut.constructionLayers.length,c.parts.length);assert.equal(s.diagram.lines.length,s.diagram.cut.solidIntervalsM.length*(4+c.parts.length-1));}
+    const revealSheets=draw.index.sheets.filter(s=>s.diagram.openingId==='F'&&s.diagram.edge);
+    assert.equal(revealSheets.length,4);
+    for(const {diagram:d} of revealSheets){
+      const receipt=d.geometryReceipt;
+      assert.equal(receipt.source,source);near(receipt.depthM,.05);
+      near(receipt.edgeLengthM,['start','end'].includes(d.edge)?c.h:width);
+      near(receipt.edgeLengthM*receipt.depthM,d.areaM2);
+      assert.equal(receipt.quantityEligible,false);
+    }
     const schedule=draw.index.materialSchedule;
     assert.equal(schedule.wallId,'W');assert.equal(schedule.typeId,'WT');assert.equal(schedule.levelId,'L');
     assert.deepEqual(schedule.openingIds,['F','D']);assert.equal(schedule.quantityEligible,false);
@@ -63,6 +72,21 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     const tampered=structuredClone(result);mutate(tampered.after.finish.hostConstruction);
     assert.throws(()=>createWindowFinishSheets(tampered,p1,'after',digest),/stale host material quantities/);
   }
+  for(const mutate of [
+    p=>p.vertices.forEach(v=>v[0]+=.1),
+    p=>p.vertices.forEach(v=>v[2]+=.1),
+    p=>{const y=p.vertices[0][1];p.vertices.forEach(v=>v[1]=2*y-v[1]);},
+    p=>p.source='',
+    p=>p.areaM2+=.01,
+    p=>p.vertices[2][0]+=.01
+  ]){
+    const altered=structuredClone(result);
+    mutate(altered.after.finish.patches.find(p=>p.role==='reveal'&&p.openingId==='F'));
+    assert.throws(()=>createWindowFinishSheets(altered,p1,'after',digest),/invalid reveal geometry or source/);
+  }
+  const duplicate=structuredClone(result);
+  duplicate.after.finish.patches.push(structuredClone(duplicate.after.finish.patches.find(p=>p.role==='reveal'&&p.openingId==='F')));
+  assert.throws(()=>createWindowFinishSheets(duplicate,p1,'after',digest),/duplicate reveal edge/);
   const legacy=structuredClone(result);delete legacy.after.hostSheetSource;
   assert.throws(()=>createWindowFinishSheets(legacy,p1,'after',digest),/stale host sheet geometry/);
   assert.equal(JSON.stringify(input),saved);
