@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-29",
+  "claim": 8187997870,
+  "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+  "previousPR": 812,
+  "scope": "Public synthetic two/four-storey coupled frame, plate and wall; independent re-preload with changed explicit foundation nodal forces and moments; frozen incremental response at each state, not nonlinear update within an increment.",
+  "archive": {
+    "artifactId": 18143294376,
+    "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+    "outerAndInnerCRC": "pass",
+    "publishedChecksums": "10/10"
+  },
+  "sourceBlob": "acef32f42729052429b4b6bf49c6182e1c86e6a0",
+  "originalTestBlob": "45a10c9ac0d93a04256fd5c46d7c5e72f9bc01a7",
+  "executedTestBlob": "3d9dee1144503c6c3123032357273ddc9fb570c1",
+  "execution": {
+    "environment": "Node 22.16.0 restored scoped #809 source/vendor and exact #812 source/test blobs, unrelated incoming main changes not applied; native git DNS failed",
+    "command": "node --test --test-name-pattern='represented static tangent increment' tests/structural/wall-plate-frame-modal.test.mjs",
+    "first": "2/2 passed",
+    "final": "4/4 passed",
+    "tapSHA256": "e86efae9680992fa0c02e0d2ac7ec6ea1187e81b6b6b639a8b79d28145a93909",
+    "planning": "plan:check and plan:render -- --check pass on restored planning snapshot; no exact full CI"
+  },
+  "observations": [
+    {
+      "levels": 2,
+      "freeDofs": 60,
+      "independentRelativeError": 1.0322244932543932e-13,
+      "originalResidual": 6.357869272737352e-16,
+      "blocked": 4,
+      "contactAreaBeforeM2": [
+        0.4000000000004967,
+        1,
+        1,
+        0.40000000000045083
+      ],
+      "contactAreaAfterM2": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "incrementResponseDeltaNorm": 0.00014252880328178546,
+      "relativeClosure": [
+        1.2445263674828405e-15,
+        3.2741809263825522e-15
+      ],
+      "revisionResidual": 5.2534288311347045e-16
+    },
+    {
+      "levels": 4,
+      "freeDofs": 108,
+      "independentRelativeError": 1.90050973297182e-11,
+      "originalResidual": 7.589564240457214e-16,
+      "blocked": 8,
+      "contactAreaBeforeM2": [
+        0.40000000000113767,
+        1,
+        1,
+        0.4000000000012097
+      ],
+      "contactAreaAfterM2": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "incrementResponseDeltaNorm": 0.0006535158807894741,
+      "relativeClosure": [
+        1.685206407641155e-14,
+        3.683453542180346e-15
+      ],
+      "revisionResidual": 1.6602426251340879e-15
+    }
+  ],
+  "limitations": [
+    "Norm combines generalized translations and rotations; not a displacement in metres.",
+    "Actual old preload refusal, same increment loads, original source unchanged, blocked physics unchanged; no claim of complete second-order equilibrium, seismic/design admission, target CAD/BIM or formal approval.",
+    "No real project data, full current CI or shared registration."
+  ]
+}
