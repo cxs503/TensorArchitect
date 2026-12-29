@@ -36,3 +36,4 @@ for(const c of [{id:'residential',L:6,H:3,T:.2,z:3.6,anchor:'end',raw:1.25,width
   const stale=structuredClone(afterProject);stale.revision++;assert.throws(()=>createWindowFinishSheets(r,stale,'after',digest),/foreign/);
   const invalid=structuredClone(afterProject);invalid.bim.authoring.openings[0].offset=-1;assert.throws(()=>createWindowFinishSheets(r,invalid,'after',digest),/invalid or unsupported aperture/);
 });
+import './window-layer-cuts.test.mjs';
