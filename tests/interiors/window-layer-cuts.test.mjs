@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
+import {createDesignArchive,readBCFArchive} from '../../dist/core/bim-exchange.js';
 import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
 import {createWindowFinishSheets,createPinnedWindowFinishSheets,receivePinnedWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
 import {writeFileSync,mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
@@ -83,6 +84,40 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
   }
   await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,receivedPackages[0]),/received sheet index differs/);
+
+  // Round-trip both revision inventories through the real bounded ZIP codec.
+  // This is a professional supplement, not the integration-owned full archive.
+  const archiveDir=mkdtempSync(join(tmpdir(),'ta-window-zip-'));
+  try{
+    const root='room-coordination/window-finish/';
+    const archiveFiles=receivedPackages.flatMap((pkg,i)=>[...pkg.files,{name:root+['before','after'][i]+'-sheets.json',mime:'application/json',content:JSON.stringify(pkg.index)}]);
+    const path=join(archiveDir,'window-supplement.zip');
+    const archive=createDesignArchive(archiveFiles);writeFileSync(path,archive);
+    const actual=readFileSync(path);assert.equal(await sha256(actual),await sha256(archive));
+    const extract=async bytes=>{
+      const entries=await readBCFArchive(bytes);
+      assert.equal(entries.size,archiveFiles.length);
+      return ['before','after'].map((side,i)=>({index:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(entries.get(root+side+'-sheets.json'))),
+        files:receivedPackages[i].files.map(f=>({name:f.name,mime:f.mime,content:entries.get(f.name)}))}));
+    };
+    const restored=await extract(actual);
+    for(const [i,side] of ['before','after'].entries()){
+      const receipt=await receivePinnedWindowFinishSheets(result,input,side,digest,restored[i]);
+      assert.equal(receipt.files.length,16);assert.equal(receipt.targetClientReceivingVerified,false);
+    }
+    // Repack with correct ZIP CRC, but wrong content under the correct new name.
+    const bad=structuredClone(archiveFiles),target=bad.find(f=>f.name===receivedPackages[1].files[0].name);
+    target.content=receivedPackages[0].files[0].content;
+    const repacked=await extract(createDesignArchive(bad));
+    await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,repacked[1]),/received sheet differs/);
+    // A changed after-index cannot be made current by a fresh archive CRC.
+    const mixed=structuredClone(archiveFiles);
+    mixed.find(f=>f.name===root+'after-sheets.json').content=JSON.stringify(receivedPackages[0].index);
+    const mixedPackages=await extract(createDesignArchive(mixed));
+    await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,mixedPackages[1]),/received sheet index differs/);
+    assert.equal(await sha256(readFileSync(path)),await sha256(archive));
+    console.log('professional supplement ZIP',c.id,'entries',archiveFiles.length,'bytes',archive.length,'SHA256',await sha256(archive));
+  }finally{rmSync(archiveDir,{recursive:true,force:true});}
   assert.equal(JSON.stringify(input),saved);
   const badInput=structuredClone(input);badInput.finish.revealDetails[0].depthM.head+=.01;
   await assert.rejects(createPinnedWindowFinishSheets(result,badInput,'after',digest),/pinned input digest mismatch/);
