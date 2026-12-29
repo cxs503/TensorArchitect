@@ -6,6 +6,7 @@ import {buildingDrawingFileId} from '../building-drawings.js';
 import {verifyWholeBuildingAttachment} from './whole-building.js';
 import {buildDrawingRegister} from './drawing-register.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
+import {missingAndReviewCSV} from './production-reviews.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
 const digestPattern = /^[0-9a-f]{64}$/;
@@ -203,6 +204,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   requireMatch([index,manifest,report].every(r => r.engineeringApproved === false && r.readyForConstruction === false) &&
     index.regulatoryComplianceChecked === false && report.regulatoryComplianceChecked === false, '阶段资料中有不支持的签发声明。');
   requireMatch(report.dependencyEvidenceVersion===undefined||report.dependencyEvidenceVersion===1,'前置任务证据版本不支持。');
+  requireMatch(await sha256(utf8.encode(missingAndReviewCSV(report))) === files.get('missing-and-review.csv')?.sha256, '校审清单与生产报告不符。');
   const sheets = read('drawing-index.json');
   requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');
   const tasks = await checkTasks(workspace, report, index, sheets, files, members, read);
