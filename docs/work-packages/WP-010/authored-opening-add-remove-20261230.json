@@ -1,0 +1,109 @@
+{
+  "scope": "WP-010 REQ-013/014 SCN-008; supporting SCN-004; synthetic only",
+  "base": "b1ac4153bb075bef5d85664c6d993ba5e92cc40d",
+  "observedMain": "18ff79859e375e9baa3d7c2aa21b7221d96c2a26",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-8202691306",
+  "recovery": "Prior unsynced source/test bytes not found; fresh reimplementation of same gap, not original bytes. Recovered older public source/vendor archive for scoped execution only.",
+  "artifact": {
+    "id": 18143294376,
+    "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+    "outerAndNestedZipCRC": "pass"
+  },
+  "originalBlobs": {
+    "dist/core/structural/opening-reviewed-replay.js": "1cc8a6e34744f868c156847d95c6dbe61f5aa111",
+    "tests/structural/wall-plate-frame.test.mjs": "5b7187e020323df2cfc620796923bd82b46eb813"
+  },
+  "executedCandidateBlobs": {
+    "dist/core/structural/opening-reviewed-replay.js": "e80d4fec002a5f52aad71d475f3bb34c5056e0e5",
+    "tests/structural/wall-plate-frame.test.mjs": "9c4dc619294d8ac3e3a39ba53f071ffccef928e0"
+  },
+  "node": "22.16.0",
+  "commands": {
+    "registered": "node --test --test-name-pattern='reviewed opening revision (remeshes current walls|adds and removes authored openings)' tests/structural/wall-plate-frame.test.mjs",
+    "local": "sed '/^import .*test\\.mjs/d' tests/structural/wall-plate-frame.test.mjs > tests/structural/.opening-replay-isolated.test.mjs; node --test --test-name-pattern='reviewed opening revision (remeshes current walls|adds and removes authored openings)' tests/structural/.opening-replay-isolated.test.mjs"
+  },
+  "runs": {
+    "initialSyntax": {
+      "message": "duplicate identifier a in new test, corrected",
+      "logSHA256": "3305e38f8014019bf8ed9c7e804844f2e37eea74fbc876c67a151c77b4f78f80"
+    },
+    "registeredLoadFailure": {
+      "message": "missing fake-indexeddb in imported project-delivery/whole-building.test.mjs; no mock or substituted engine; isolated execution copy omits unrelated suite imports only",
+      "logSHA256": "51723fc7368756cb51247fe9c548916030316b5c305d40c6ba3cb73983d01229"
+    },
+    "before": {
+      "pass": 0,
+      "fail": 2,
+      "error": "Supported replay requires modified authored opening with unchanged host",
+      "logSHA256": "02de804d7abe4d4fc07000375fbb70fd8cdc5c52ea059f778a73df3971802654"
+    },
+    "after": {
+      "pass": 2,
+      "fail": 0,
+      "logSHA256": "73c89096a97fe0bcc36fddbaa8401a928fedec39998fc26407b73ebdd20582fd"
+    },
+    "combined": {
+      "pass": 4,
+      "fail": 0,
+      "logSHA256": "ba430c8bfff1cbe3dee9b9119137bd0859cd62e1635e297f116eb870b43b7ddb"
+    }
+  },
+  "cases": [
+    {
+      "scale": 1,
+      "closedAreaM2": 6,
+      "reopenedAreaM2": 5,
+      "expectedReactionN": [
+        11000,
+        11750
+      ],
+      "closedActualReactionN": [
+        10999.999999999702,
+        11749.999999999676
+      ],
+      "reopenedActualReactionN": [
+        10999.999999999933,
+        11749.999999999915
+      ],
+      "maxRelativeBalance": 1.3907024973885403e-14
+    },
+    {
+      "scale": 1.5,
+      "closedAreaM2": 9,
+      "reopenedAreaM2": 7.5,
+      "expectedReactionN": [
+        19750,
+        21437.5
+      ],
+      "closedActualReactionN": [
+        19749.999999999432,
+        21437.49999999937
+      ],
+      "reopenedActualReactionN": [
+        19749.999999999567,
+        21437.499999999516
+      ],
+      "maxRelativeBalance": 1.467919145485424e-14
+    }
+  ],
+  "reference": "Explicit net wall area; existing synthetic vertical loads 4000+7000*scale^2 and 4000+7750*scale^2 N, normalized force/moment residual <1e-8. Retained model IDs, changed member actions, preserved inputs, old report not reusable.",
+  "negatives": [
+    "extra opening source after deletion",
+    "missing source after addition",
+    "stale expected project digest",
+    "missing old wall load case coverage"
+  ],
+  "coverage": {
+    "analysisObjects": 24,
+    "liveStructuralObjects": 54,
+    "unrepresented": 30,
+    "matchedOpenings": 1,
+    "liveOpenings": 33
+  },
+  "limits": [
+    "Two scales of same synthetic two-storey family, not independent actual residential and office projects",
+    "No wall self weight change inferred, no physical lintel/support approval, no code design or quantities release",
+    "Full registered CI, planning checks, exact full tree, integration, actual CAD/BIM receiving and formal signatures not executed here",
+    "No new root registration: append existing registered suite; integration owner to verify current base and shared tool/workbench registration"
+  ]
+}

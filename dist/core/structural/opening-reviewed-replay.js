@@ -57,9 +57,22 @@ export async function replayReviewedOpeningRevision(input){
   const side=s=>({project:s.project,expectedProjectSHA256:s.expectedProjectSHA256,roomLinks:s.packet.roomLinks??[]});
   const impact=await reviewBuildingOpeningRevision({before:side(before),after:side(after)});
   const changes=impact.result.openingChanges;
-  if(!changes.length||changes.some(c=>c.change!=='modified'||c.before.source!=='authoring'||c.after.source!=='authoring'||c.before.hostId!==c.after.hostId))
-    throw new RangeError('Supported replay requires modified authored opening with unchanged host');
-  const hosts=[...new Set(changes.map(c=>c.after.hostId))].sort();
+  // An absent opening is valid on exactly one revision, but both host walls
+  // must exist and be explicitly represented. Rehosting and phase-only removal
+  // are not inferred as mesh edits.
+  if(!changes.length||changes.some(c=>{
+    const a=c.before,b=c.after,host=a?.hostId??b?.hostId;
+    const supported=(c.change==='modified'&&a&&b&&a.hostId===b.hostId&&a.levelId===b.levelId)
+      ||(c.change==='added'&&!a&&b)||(c.change==='removed'&&a&&!b);
+    return !supported||!host||[a,b].filter(Boolean).some(o=>o.source!=='authoring')
+      ||c.hosts.length!==1||c.hosts[0].objectId!==host
+      ||!c.hosts[0].beforeDependencySHA256||!c.hosts[0].afterDependencySHA256;
+  }))throw new RangeError('Supported replay requires added, removed or modified authored opening on a retained host');
+  const hosts=[...new Set(changes.map(c=>(c.after??c.before).hostId))].sort();
+  for(const side of [before,after])for(const c of side.packet.conditions.cases)for(const objectId of hosts){
+    if(c.walls.filter(w=>w.objectId===objectId).length!==1)
+      throw new RangeError('Exact changed wall coverage in every load case required');
+  }
   const sources=rows(input.wallOpeningSources,'current wall opening sources',400);
   for(const s of sources)plain(s,['objectId','openingSources'],'current wall opening source');
   unique(sources.map(s=>s.objectId),'wall source host');
@@ -79,7 +92,12 @@ export async function replayReviewedOpeningRevision(input){
   for(const [s,out] of [[before,prior],[after,current]]){
     if(out.report.projectSHA256!==s.expectedProjectSHA256||!out.report.cases.length)throw new RangeError('Reviewed replay not calculated');
     const r=JSON.parse(out.files['review.json']);
-    for(const c of changes)if(!r.openings.some(o=>o.objectId===c.objectId&&o.meshMatched))throw new RangeError('Changed opening not matched to solved mesh');
+    for(const c of changes){
+      const expected=s===before?c.before:c.after;
+      const actual=r.openings.filter(o=>o.objectId===c.objectId&&o.phase!=='demolished');
+      if(expected?(actual.length!==1||!actual[0].meshMatched||actual[0].hostId!==expected.hostId):actual.length!==0)
+        throw new RangeError('Changed opening presence or absence not matched to solved mesh');
+    }
   }
   const actionDelta=memberActionDelta(prior,current);
   const result={format:'tensorarchitect-reviewed-opening-replay',schemaVersion:1,impactSHA256:impact.resultSHA256,
