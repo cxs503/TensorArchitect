@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {createDesignArchive,readBCFArchive} from '../../dist/core/bim-exchange.js';
 import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
-import {createWindowFinishSheets,createPinnedWindowFinishSheets,receivePinnedWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
+import {createWindowFinishSheets,createPinnedWindowFinishSheets,receivePinnedWindowFinishSheets,receivePinnedWindowFinishArchive} from '../../dist/core/interiors/window-finish-sheets.js';
 import {writeFileSync,mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -119,6 +119,38 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     console.log('professional supplement ZIP',c.id,'entries',archiveFiles.length,'bytes',archive.length,'SHA256',await sha256(archive));
   }finally{rmSync(archiveDir,{recursive:true,force:true});}
   assert.equal(JSON.stringify(input),saved);
+  // The integration caller must pass the full decoded inventory, not a filtered list.
+  {
+    const root='room-coordination/window-finish/';
+    const other={name:'other-discipline/unchanged.txt',mime:'text/plain',content:'unrelated synthetic member'};
+    const members=[...receivedPackages.flatMap((pkg,i)=>[...pkg.files,{name:root+['before','after'][i]+'-sheets.json',mime:'application/json',content:JSON.stringify(pkg.index)}]),other];
+    const dir=mkdtempSync(join(tmpdir(),'ta-window-complete-archive-'));
+    try{
+      const path=join(dir,'delivery.zip');writeFileSync(path,createDesignArchive(members));
+      const bytes=readFileSync(path),originalHash=await sha256(bytes),entries=await readBCFArchive(bytes);
+      const receipt=await receivePinnedWindowFinishArchive(result,input,digest,entries);
+      assert.equal(receipt.state,'both-revisions-replayed-exact-bytes');
+      assert.equal(receipt.inputSHA256,digest);assert.equal(receipt.wholeBuildingVerified,false);assert.equal(receipt.targetClientReceivingVerified,false);
+      assert.deepEqual(receipt.receipts.map(r=>[r.side,r.projectRevision,r.files.length]),[['before',1,16],['after',2,16]]);
+      assert.deepEqual(await receivePinnedWindowFinishArchive(result,input,digest,entries),receipt);
+      assert.equal(new TextDecoder().decode(entries.get(other.name)),other.content);
+      const afterFile=receivedPackages[1].files[0],beforeIndex=root+'before-sheets.json',afterIndex=root+'after-sheets.json';
+      const cases=[
+        [a=>a.push({...afterFile,name:root+'after-sheets/unexpected.dxf'}),/inventory mismatch/],
+        [a=>a.push({...afterFile,name:root+'after-sheets/unexpected.txt'}),/unexpected archive sheet type/],
+        [a=>a.push({...afterFile,name:root+'after-sheets-shadow.dxf'}),/unexpected archive sheet path/],
+        [a=>a.splice(a.findIndex(f=>f.name===beforeIndex),1),/missing archive sheet index/],
+        [a=>a.splice(a.findIndex(f=>f.name===afterFile.name),1),/inventory mismatch/],
+        [a=>{a.find(f=>f.name===afterIndex).content=JSON.stringify(receivedPackages[0].index);},/received sheet index differs/],
+        [a=>{a.find(f=>f.name===afterIndex).content='not JSON';},/JSON|Unexpected/],
+        [a=>{a.find(f=>f.name===afterFile.name).name=afterFile.name.replace('after-sheets','AFTER-SHEETS');},/unexpected archive sheet path|交付文件与目录冲突/]
+      ];
+      for(const [mutate,pattern] of cases){const changed=structuredClone(members);mutate(changed);const decoded=await readBCFArchive(createDesignArchive(changed));await assert.rejects(receivePinnedWindowFinishArchive(result,input,digest,decoded),pattern);}
+      await assert.rejects(receivePinnedWindowFinishArchive(result,input,'f'.repeat(64),entries),/pinned input digest mismatch/);
+      assert.equal(await sha256(readFileSync(path)),originalHash);assert.equal(JSON.stringify(input),saved);
+      console.log('complete inventory',c.id,'entries',entries.size,'bytes',bytes.length,'negatives',cases.length+1,'SHA256',originalHash);
+    }finally{rmSync(dir,{recursive:true,force:true});}
+  }
   const badInput=structuredClone(input);badInput.finish.revealDetails[0].depthM.head+=.01;
   await assert.rejects(createPinnedWindowFinishSheets(result,badInput,'after',digest),/pinned input digest mismatch/);
   for(const mutate of [
