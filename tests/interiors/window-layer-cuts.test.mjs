@@ -30,7 +30,7 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     assert.deepEqual(pinned.files,draw.files);assert.equal(pinned.index.sourceReplay.state,'replayed-candidate');
     assert.equal(pinned.index.sourceReplay.inputSHA256,digest);assert.equal(pinned.index.sourceReplay.quantityEligible,false);
     assert.deepEqual(pinned.index.sourceReplay.revealSourceReceipt,result[side].finish.revealSourceReceipt);
-    assert.deepEqual(pinned.index.sourceReplay.budget,result[side].finish.budget);assert.equal(draw.index.sourceReplay,undefined);
+    assert.deepEqual(pinned.index.sourceReplay.budget,result[side].finish.budget);assert.deepEqual(pinned.index.sourceReplay.quantities,result[side].finish.quantities);assert.equal(draw.index.sourceReplay,undefined);
     near(host.netHostAreaM2,area);assert.equal(host.quantityEligible,false);assert.equal(draw.index.readyForConstruction,false);
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
@@ -69,6 +69,17 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
   ]){
     const altered=structuredClone(result);mutate(altered.after.finish);
     await assert.rejects(createPinnedWindowFinishSheets(altered,input,'after',digest),/pinned finish source mismatch|foreign/);
+  }
+  // Full pinned replay must reject metadata and the opposite revision, not only selected patches.
+  for(const mutate of [
+    r=>r.roomId='other',r=>r.frameId='other',r=>r.openingId='D',
+    r=>r.before.sourceSHA256='c'.repeat(64),r=>r.after.coordinationSHA256='c'.repeat(64),
+    r=>r.before.finish.quantities[0].areaM2+=1,r=>r.budget.totalDelta=0,
+    r=>r.after.finish.budget.total=0,r=>r.after.finish.revealSourceReceipt.edges[0].declaredDepthM+=.01,
+    r=>r.quantityEligible=true
+  ]){
+    const altered=structuredClone(result);mutate(altered);
+    await assert.rejects(createPinnedWindowFinishSheets(altered,input,'after',digest),/pinned finish source mismatch/);
   }
   const foreign=structuredClone(result);foreign.after.projectSHA256='f'.repeat(64);
   await assert.rejects(createPinnedWindowFinishSheets(foreign,input,'after',digest),/pinned project digest mismatch/);
