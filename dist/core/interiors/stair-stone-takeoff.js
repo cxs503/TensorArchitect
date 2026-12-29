@@ -1,5 +1,39 @@
 import {polygonArea} from '../geometry.js';
 
+// The supported half-turn model stores coordinates rounded to 5 decimal places (mm).
+// Check the actual placed rectangle and extrusion vertices independently of its area.
+const placementToleranceMM = 1e-5;
+function samePointSet(actual, expected) {
+  if (!Array.isArray(actual) || actual.length !== expected.length) return false;
+  const remaining = expected.slice();
+  for (const p of actual) {
+    if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) return false;
+    const i = remaining.findIndex(q => q.every((x,j) => Math.abs(x-p[j]) <= placementToleranceMM));
+    if (i < 0) return false;
+    remaining.splice(i,1);
+  }
+  return remaining.length === 0;
+}
+function expectedStonePlacement(v, id) {
+  const h = v.totalRise / (v.riserCount1 + v.riserCount2);
+  const run = (v.riserCount1 - 1) * v.treadDepth;
+  let x, y, top, width, depth;
+  if (id === 'landing-middle-stone') {
+    x=0; y=run; top=v.riserCount1*h;
+    width=2*v.flightWidth+v.centralWallThickness; depth=v.landingDepth;
+  } else {
+    const [,flight,step] = /^flight-([12])-tread-(\d+)$/.exec(id);
+    const i = Number(step);
+    x=flight==='1'?0:v.flightWidth+v.centralWallThickness;
+    y=flight==='1'?(i-1)*v.treadDepth:run-i*v.treadDepth;
+    top=(flight==='1'?i:v.riserCount1+i)*h;
+    width=v.flightWidth; depth=v.treadDepth;
+  }
+  const z=top-v.stoneThickness;
+  const ring=[[x,y,z],[x+width,y,z],[x+width,y+depth,z],[x,y+depth,z]];
+  return {ring, vertices:[...ring,...ring.map(p=>[p[0],p[1],top])]};
+}
+
 /** Only the horizontal finish on the two modelled flights and middle landing is in scope. */
 export function stairStoneTakeoff(project, model, settings, drawingFingerprint) {
   const need = (ok, message) => { if (!ok) throw new Error('石材计量来源不一致：' + message); };
@@ -46,6 +80,10 @@ export function stairStoneTakeoff(project, model, settings, drawingFingerprint) 
             point.every(Number.isFinite) && point[2] === solid.profile[0][2])) {
         throw new Error('石材水平面缺少可计量的模型轮廓：' + id);
       }
+      const placement = expectedStonePlacement(values, id);
+      need(Math.abs(solid.vector[2]-values.stoneThickness) <= placementToleranceMM &&
+        samePointSet(solid.profile, placement.ring) && samePointSet(object.vertices, placement.vertices),
+        '轮廓位置、标高、厚度或实体顶点与参数不符：' + id);
       // Profiles and OBJ geometry are in millimetres. Convert once after measuring the actual footprint.
       const areaM2 = polygonArea(solid.profile) / 1_000_000;
       if (!(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error('石材水平面轮廓面积无效：' + id);
