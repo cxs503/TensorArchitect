@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
+import {createDesignArchive,readBCFArchive} from '../../dist/core/bim-exchange.js';
 import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
-import {createWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
-import {writeFileSync,mkdirSync} from 'node:fs';
+import {createWindowFinishSheets,createPinnedWindowFinishSheets,receivePinnedWindowFinishSheets,receivePinnedWindowFinishArchive} from '../../dist/core/interiors/window-finish-sheets.js';
+import {writeFileSync,mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const source='independent synthetic layer source';
@@ -24,8 +26,38 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
   const saved=JSON.stringify(input),result=await compareWindowFinishRevision(input),digest=await hashJSON(input),T=c.parts.reduce((s,v)=>s+v,0);
   near(result.netFaceDeltaM2,-(c.newWidth-c.width)*c.h);assert.equal(result.budget.totalDelta,null);
   assert.deepEqual(result.before.finish.patches.filter(p=>p.openingId==='D'),result.after.finish.patches.filter(p=>p.openingId==='D'));
+  const receivedPackages=[];
   for(const [i,side] of ['before','after'].entries()){
     const width=i?c.newWidth:c.width,area=c.L*c.H-width*c.h-.8*2.1,draw=createWindowFinishSheets(result,projects[i],side,digest),[plan,section]=draw.index.sheets.slice(-2),host=draw.index.hostConstruction;
+    const pinned=await createPinnedWindowFinishSheets(result,input,side,digest);
+    // Receive actual persisted sheets and reject independent index/file substitutions.
+    const receiveDir=mkdtempSync(join(tmpdir(),'ta-window-receive-'));
+    try{
+      writeFileSync(join(receiveDir,'index.json'),JSON.stringify(pinned.index));
+      for(const f of pinned.files)writeFileSync(join(receiveDir,f.name.split('/').at(-1)),f.content);
+      const received={index:JSON.parse(readFileSync(join(receiveDir,'index.json'),'utf8')),files:pinned.files.map(f=>({name:f.name,mime:f.mime,content:readFileSync(join(receiveDir,f.name.split('/').at(-1)))}))};
+      receivedPackages.push(received);
+      const receipt=await receivePinnedWindowFinishSheets(result,input,side,digest,received);
+      assert.equal(receipt.state,'producer-replayed-exact-bytes');assert.equal(receipt.files.length,pinned.files.length);
+      assert.equal(receipt.projectSHA256,result[side].projectSHA256);assert.equal(receipt.inputSHA256,digest);assert.equal(receipt.targetClientReceivingVerified,false);assert.equal(receipt.quantityEligible,false);
+      for(const f of receipt.files)assert.equal(f.sha256,await sha256(received.files.find(a=>a.name===f.name).content));
+      for(const mutate of [
+        r=>{r.index.projectRevision++;},r=>{r.index.materialSchedule.table.rows[0].netVolumeM3+=1;},
+        r=>{r.files[0].content[0]^=1;},r=>{r.files.find(f=>f.mime==='image/svg+xml').content[0]^=1;},
+        r=>{r.files.pop();},r=>{r.files.push(structuredClone(r.files[0]));},
+        r=>{r.files[0].mime='text/plain';},r=>{r.files[0].name='../foreign.dxf';},
+        r=>{r.files[0].name=r.files[0].name.replace(/\.dxf$/,'.other.dxf');}
+      ]){
+        const bad=structuredClone(received);mutate(bad);
+        await assert.rejects(receivePinnedWindowFinishSheets(result,input,side,digest,bad));
+      }
+      await assert.rejects(receivePinnedWindowFinishSheets(result,input,side,'0'.repeat(64),received),/pinned input digest mismatch/);
+      const unchanged=await receivePinnedWindowFinishSheets(result,input,side,digest,received);assert.deepEqual(unchanged,receipt);
+    }finally{rmSync(receiveDir,{recursive:true,force:true});}
+    assert.deepEqual(pinned.files,draw.files);assert.equal(pinned.index.sourceReplay.state,'replayed-candidate');
+    assert.equal(pinned.index.sourceReplay.inputSHA256,digest);assert.equal(pinned.index.sourceReplay.quantityEligible,false);
+    assert.deepEqual(pinned.index.sourceReplay.revealSourceReceipt,result[side].finish.revealSourceReceipt);
+    assert.deepEqual(pinned.index.sourceReplay.budget,result[side].finish.budget);assert.deepEqual(pinned.index.sourceReplay.quantities,result[side].finish.quantities);assert.equal(draw.index.sourceReplay,undefined);
     near(host.netHostAreaM2,area);assert.equal(host.quantityEligible,false);assert.equal(draw.index.readyForConstruction,false);
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
@@ -51,7 +83,100 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     assert.equal(draw.files.length,16);
     if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
   }
+  await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,receivedPackages[0]),/received sheet index differs/);
+
+  // Round-trip both revision inventories through the real bounded ZIP codec.
+  // This is a professional supplement, not the integration-owned full archive.
+  const archiveDir=mkdtempSync(join(tmpdir(),'ta-window-zip-'));
+  try{
+    const root='room-coordination/window-finish/';
+    const archiveFiles=receivedPackages.flatMap((pkg,i)=>[...pkg.files,{name:root+['before','after'][i]+'-sheets.json',mime:'application/json',content:JSON.stringify(pkg.index)}]);
+    const path=join(archiveDir,'window-supplement.zip');
+    const archive=createDesignArchive(archiveFiles);writeFileSync(path,archive);
+    const actual=readFileSync(path);assert.equal(await sha256(actual),await sha256(archive));
+    const extract=async bytes=>{
+      const entries=await readBCFArchive(bytes);
+      assert.equal(entries.size,archiveFiles.length);
+      return ['before','after'].map((side,i)=>({index:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(entries.get(root+side+'-sheets.json'))),
+        files:receivedPackages[i].files.map(f=>({name:f.name,mime:f.mime,content:entries.get(f.name)}))}));
+    };
+    const restored=await extract(actual);
+    for(const [i,side] of ['before','after'].entries()){
+      const receipt=await receivePinnedWindowFinishSheets(result,input,side,digest,restored[i]);
+      assert.equal(receipt.files.length,16);assert.equal(receipt.targetClientReceivingVerified,false);
+    }
+    // Repack with correct ZIP CRC, but wrong content under the correct new name.
+    const bad=structuredClone(archiveFiles),target=bad.find(f=>f.name===receivedPackages[1].files[0].name);
+    target.content=receivedPackages[0].files[0].content;
+    const repacked=await extract(createDesignArchive(bad));
+    await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,repacked[1]),/received sheet differs/);
+    // A changed after-index cannot be made current by a fresh archive CRC.
+    const mixed=structuredClone(archiveFiles);
+    mixed.find(f=>f.name===root+'after-sheets.json').content=JSON.stringify(receivedPackages[0].index);
+    const mixedPackages=await extract(createDesignArchive(mixed));
+    await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,mixedPackages[1]),/received sheet index differs/);
+    assert.equal(await sha256(readFileSync(path)),await sha256(archive));
+    console.log('professional supplement ZIP',c.id,'entries',archiveFiles.length,'bytes',archive.length,'SHA256',await sha256(archive));
+  }finally{rmSync(archiveDir,{recursive:true,force:true});}
   assert.equal(JSON.stringify(input),saved);
+  // The integration caller must pass the full decoded inventory, not a filtered list.
+  {
+    const root='room-coordination/window-finish/';
+    const other={name:'other-discipline/unchanged.txt',mime:'text/plain',content:'unrelated synthetic member'};
+    const members=[...receivedPackages.flatMap((pkg,i)=>[...pkg.files,{name:root+['before','after'][i]+'-sheets.json',mime:'application/json',content:JSON.stringify(pkg.index)}]),other];
+    const dir=mkdtempSync(join(tmpdir(),'ta-window-complete-archive-'));
+    try{
+      const path=join(dir,'delivery.zip');writeFileSync(path,createDesignArchive(members));
+      const bytes=readFileSync(path),originalHash=await sha256(bytes),entries=await readBCFArchive(bytes);
+      const receipt=await receivePinnedWindowFinishArchive(result,input,digest,entries);
+      assert.equal(receipt.state,'both-revisions-replayed-exact-bytes');
+      assert.equal(receipt.inputSHA256,digest);assert.equal(receipt.wholeBuildingVerified,false);assert.equal(receipt.targetClientReceivingVerified,false);
+      assert.deepEqual(receipt.receipts.map(r=>[r.side,r.projectRevision,r.files.length]),[['before',1,16],['after',2,16]]);
+      assert.deepEqual(await receivePinnedWindowFinishArchive(result,input,digest,entries),receipt);
+      assert.equal(new TextDecoder().decode(entries.get(other.name)),other.content);
+      const afterFile=receivedPackages[1].files[0],beforeIndex=root+'before-sheets.json',afterIndex=root+'after-sheets.json';
+      const cases=[
+        [a=>a.push({...afterFile,name:root+'after-sheets/unexpected.dxf'}),/inventory mismatch/],
+        [a=>a.push({...afterFile,name:root+'after-sheets/unexpected.txt'}),/unexpected archive sheet type/],
+        [a=>a.push({...afterFile,name:root+'after-sheets-shadow.dxf'}),/unexpected archive sheet path/],
+        [a=>a.splice(a.findIndex(f=>f.name===beforeIndex),1),/missing archive sheet index/],
+        [a=>a.splice(a.findIndex(f=>f.name===afterFile.name),1),/inventory mismatch/],
+        [a=>{a.find(f=>f.name===afterIndex).content=JSON.stringify(receivedPackages[0].index);},/received sheet index differs/],
+        [a=>{a.find(f=>f.name===afterIndex).content='not JSON';},/JSON|Unexpected/],
+        [a=>{a.find(f=>f.name===afterFile.name).name=afterFile.name.replace('after-sheets','AFTER-SHEETS');},/unexpected archive sheet path|交付文件与目录冲突/]
+      ];
+      for(const [mutate,pattern] of cases){const changed=structuredClone(members);mutate(changed);const decoded=await readBCFArchive(createDesignArchive(changed));await assert.rejects(receivePinnedWindowFinishArchive(result,input,digest,decoded),pattern);}
+      await assert.rejects(receivePinnedWindowFinishArchive(result,input,'f'.repeat(64),entries),/pinned input digest mismatch/);
+      assert.equal(await sha256(readFileSync(path)),originalHash);assert.equal(JSON.stringify(input),saved);
+      console.log('complete inventory',c.id,'entries',entries.size,'bytes',bytes.length,'negatives',cases.length+1,'SHA256',originalHash);
+    }finally{rmSync(dir,{recursive:true,force:true});}
+  }
+  const badInput=structuredClone(input);badInput.finish.revealDetails[0].depthM.head+=.01;
+  await assert.rejects(createPinnedWindowFinishSheets(result,badInput,'after',digest),/pinned input digest mismatch/);
+  for(const mutate of [
+    f=>{const p=f.patches.find(p=>p.role==='reveal'&&p.openingId==='F'&&p.edge==='head');const sign=c.side==='left'?1:-1;p.vertices[2][1]-=sign*.02;p.vertices[3][1]-=sign*.02;p.areaM2+=c.newWidth*.02;const e=f.revealSourceReceipt.edges.find(e=>e.openingId==='F'&&e.edge==='head');e.declaredDepthM+=.02;e.areaM2+=c.newWidth*.02;},
+    f=>{f.patches.find(p=>p.role==='reveal'&&p.openingId==='F').source='other source';},
+    f=>{f.quantities.find(q=>q.role==='wall').amount+=1;f.budget.knownSubtotal+=1;},
+    f=>{f.budget.total=0;},
+    f=>{delete f.revealSourceReceipt;},
+    f=>{f.sourceProjectKey='a'.repeat(64);}
+  ]){
+    const altered=structuredClone(result);mutate(altered.after.finish);
+    await assert.rejects(createPinnedWindowFinishSheets(altered,input,'after',digest),/pinned finish source mismatch|foreign/);
+  }
+  // Full pinned replay must reject metadata and the opposite revision, not only selected patches.
+  for(const mutate of [
+    r=>r.roomId='other',r=>r.frameId='other',r=>r.openingId='D',
+    r=>r.before.sourceSHA256='c'.repeat(64),r=>r.after.coordinationSHA256='c'.repeat(64),
+    r=>r.before.finish.quantities[0].areaM2+=1,r=>r.budget.totalDelta=0,
+    r=>r.after.finish.budget.total=0,r=>r.after.finish.revealSourceReceipt.edges[0].declaredDepthM+=.01,
+    r=>r.quantityEligible=true
+  ]){
+    const altered=structuredClone(result);mutate(altered);
+    await assert.rejects(createPinnedWindowFinishSheets(altered,input,'after',digest),/pinned finish source mismatch/);
+  }
+  const foreign=structuredClone(result);foreign.after.projectSHA256='f'.repeat(64);
+  await assert.rejects(createPinnedWindowFinishSheets(foreign,input,'after',digest),/pinned project digest mismatch/);
   for(const mutate of [p=>p.bim.materials.pop(),p=>p.bim.types[0].construction.layers[0].thickness=0,p=>p.bim.types.pop()]){
     const bad=structuredClone(input);for(const side of ['before','after']){mutate(bad[side+'Project']);bad[side+'Coordination'].projectSHA256=await hashJSON(bad[side+'Project']);bad['expected'+side[0].toUpperCase()+side.slice(1)+'CoordinationSHA256']=await hashJSON(bad[side+'Coordination']);}
     await assert.rejects(compareWindowFinishRevision(bad),/typed or demolished host/);
