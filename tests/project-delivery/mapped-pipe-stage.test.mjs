@@ -132,7 +132,67 @@ for(const floors of [2,4])test('room drainage stage revision '+floors+' floors',
   const preview=await previewMappedPipeStage(asFile(request),state);near(preview.binding.knownCost,Math.hypot(10+dx,.3)*52);assert.equal(preview.binding.mappedCount,2);assert.equal(preview.binding.unpricedCount,1);assert.equal(preview.binding.totalCost,null);assert.equal(preview.lines.find(x=>x.objectId==='B1').amount,null);
   const stage=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,mappedPipeStage:request}),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});assert.equal(received.mappedPipeStage.reconstructed,true);assert.equal(received.mappedPipeStage.kind,'room-drainage');assert.equal(received.mappedPipeStage.fileCount,12);assert.equal(received.mappedPipeStage.engineeringApproved,false);near(received.mappedPipeStage.knownCost,preview.binding.knownCost);
   if(previous){assert.deepEqual(preview.lines.find(x=>x.objectId==='B1'),previous.line);assert.equal(report.tasks[0].resultSHA256,previous.pump);await assert.rejects(addMappedPipeStage(workspace,report,{...previous.request,expectedWorkspaceSHA256:report.workspaceSHA256},()=>{}),/stale drainage model/);const wrong=structuredClone(request);wrong.quantityReceipt.quantityCSV+='forged';await assert.rejects(previewMappedPipeStage(asFile(wrong),state),/stale or altered/);const stale=structuredClone(request);stale.rates=previous.request.rates;await assert.rejects(previewMappedPipeStage(asFile(stale),state),/stale rate/);}
-  previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
+  const controller=createProductionController(),adoptionWorkspace=structuredClone(workspace);
+  if(previous){adoptionWorkspace.tasks.push(structuredClone(previous.adoptedTask));adoptionWorkspace.reviews=structuredClone(previous.adoptedReviews);}
+  controller.load(adoptionWorkspace);await controller.run({createdAt:time});
+  const fresh={...request,expectedWorkspaceSHA256:controller.state().report.workspaceSHA256};
+  if(previous){assert.equal(controller.state().report.tasks.find(t=>t.id==='drainage-review').status,'stale');assert.equal((await prepareMappedPipeProductionTask(asFile(fresh),controller,{taskId:'drainage-review'})).discarded,true);}
+  await prepareMappedPipeProductionTask(asFile(fresh),controller,{taskId:'drainage-review',confirmReplace:async()=>true});await controller.run({createdAt:time});
+  const adopted=controller.state(),dr=adopted.report.tasks.find(t=>t.id==='drainage-review');
+  assert.equal(dr.status,'requires-correction');assert.equal(adopted.workspace.tasks.find(t=>t.id===dr.id).spaceIds.length,p.spaces.length);
+  if(previous){assert.equal(adopted.report.reviews.find(v=>v.taskId===dr.id).status,'stale-record');assert.equal(adopted.report.reviews.find(v=>v.taskId==='independent-pump').status,'current-record');}
+  controller.edit(w=>{w.reviews.push({id:'drainage-review-'+revision,taskId:dr.id,role:'checker',reviewer:'Synthetic fixture',date:time,decision:'changes-requested',resultSHA256:dr.resultSHA256,note:'No signoff'});if(!previous)w.reviews.push({id:'independent-pump-review',taskId:'independent-pump',role:'checker',reviewer:'Synthetic fixture',date:time,decision:'changes-requested',resultSHA256:adopted.report.tasks.find(t=>t.id==='independent-pump').resultSHA256,note:'No signoff'});});await controller.run({createdAt:time});
+  const final=controller.state(),bound=await mappedPipeRequestFromTask(final,dr.id);
+  const issued=await createProductionDelivery(final.workspace,{createdAt:time,projectBaseline:await capture(final.workspace,final.report,revision),mappedPipeStage:bound}),boundReceipt=await receiveStageDelivery(issued.bytes,{expectedSHA256:issued.zipSHA256});
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.resultSHA256,dr.resultSHA256);
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.professionalSignoff,false);
+  assert.equal(boundReceipt.mappedPipeStage.productionTask.spaceIds.length,p.spaces.length);
+  assert.equal(boundReceipt.reviews.find(v=>v.id==='drainage-review-'+revision).status,'current-record');
+  assert.ok(boundReceipt.reviews.every(v=>!v.professionalSignoff&&!v.identityVerified));
+  // The frozen ledger must replay from the validated report even without an external ZIP pin.
+  const {createDesignArchive}=await import('../../dist/core/bim-exchange.js');
+  const ledgerName='missing-and-review.csv',originalMembers=await readStageDeliveryMembers(issued.bytes);
+  for(const mutation of ['remove-review','alter-decision','alter-reviewed-digest']){
+   const members=new Map(originalMembers),manifest=readStageDeliveryJSON(members.get('manifest.json'),'manifest.json'),index=readStageDeliveryJSON(members.get('delivery-index.json'),'delivery-index.json');
+   let ledger=new TextDecoder('utf-8',{ignoreBOM:true}).decode(members.get(ledgerName));
+   if(mutation==='remove-review')ledger=ledger.split('\r\n').filter(line=>!line.includes('"drainage-review-'+revision+'"')).join('\r\n');
+   if(mutation==='alter-decision')ledger=ledger.replace('"changes-requested"','"accepted"');
+   if(mutation==='alter-reviewed-digest')ledger=ledger.replace(dr.resultSHA256,'0'.repeat(64));
+   const bytes=utf8.encode(ledger);
+   assert.notEqual(await sha256(bytes),await sha256(members.get(ledgerName)));
+   members.set(ledgerName,bytes);
+   const updateRow=async(row,content)=>{row.bytes=content.length;row.sha256=await sha256(content);};
+   await updateRow(index.files.find(row=>row.name===ledgerName),bytes);
+   await updateRow(manifest.files.find(row=>row.name===ledgerName),bytes);
+   const indexBytes=utf8.encode(JSON.stringify(index,null,2)+'\n');
+   members.set('delivery-index.json',indexBytes);
+   await updateRow(manifest.files.find(row=>row.name==='delivery-index.json'),indexBytes);
+   members.set('manifest.json',utf8.encode(JSON.stringify(manifest,null,2)+'\n'));
+   const repacked=createDesignArchive([...members].map(([name,content])=>({name,content})));
+   await assert.rejects(receiveStageDelivery(repacked),/校审清单与生产报告不符/);
+   await assert.rejects(receiveStageDelivery(repacked,{expectedSHA256:issued.zipSHA256}),/SHA-256/);
+  }
+  // Rehash the package and both indexes: the receiver must still bind quantities
+  // to the verified task result, independently of an external issued digest.
+  for(const variant of ['csv-value','table-index','task-index']){
+   const m=new Map(originalMembers),read=n=>readStageDeliveryJSON(m.get(n),n),
+     manifest=read('manifest.json'),index=read('delivery-index.json'),task=index.tasks.find(t=>t.id===dr.id),table=task.tables[0];
+   const update=async(n,content)=>{m.set(n,content);for(const list of [manifest.files,index.files]){const row=list.find(x=>x.name===n);if(row){row.bytes=content.length;row.sha256=await sha256(content);}}};
+   const encode=value=>utf8.encode(JSON.stringify(value,null,2)+'\n');
+   if(variant==='csv-value'){
+    const lines=new TextDecoder('utf-8',{ignoreBOM:true}).decode(m.get(table.name)).split('\r\n');
+    const amount=dr.result.tables[0].rows[0].amount,token='"'+String(amount)+'"';
+    assert.ok(Number.isFinite(amount)&&lines[1].includes(token));lines[1]=lines[1].replace(token,'"999999"');
+    const b=utf8.encode(lines.join('\r\n'));assert.notEqual(await sha256(b),table.sha256);await update(table.name,b);table.bytes=b.length;table.sha256=await sha256(b);
+   }else if(variant==='table-index'){
+    const arr=read(task.tablesManifest);arr[0].rowCount+=1;await update(task.tablesManifest,encode(arr));
+   }else table.rowCount+=1;
+   await update('delivery-index.json',encode(index));m.set('manifest.json',encode(manifest));
+   const altered=createDesignArchive([...m].map(([name,content])=>({name,content})));
+   await assert.rejects(receiveStageDelivery(altered),/任务量表/);
+   await assert.rejects(receiveStageDelivery(altered,{expectedSHA256:issued.zipSHA256}),/SHA-256/);
+  }
+  previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256,adoptedTask:structuredClone(final.workspace.tasks.find(t=>t.id===dr.id)),adoptedReviews:structuredClone(final.workspace.reviews)};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
   if(process.env.TA_DRAINAGE_STAGE_DIR){mkdirSync(process.env.TA_DRAINAGE_STAGE_DIR,{recursive:true});writeFileSync(`${process.env.TA_DRAINAGE_STAGE_DIR}/${floors}-${revision}.zip`,stage.bytes);}
  }
  assert.equal(await hashJSON(initial),original);
@@ -158,7 +218,7 @@ for(const floors of [2,4])test('room drainage stage isolates missing demand, blo
  const mismatch=structuredClone(raw);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;const bad=await replay(mismatch);assert.deepEqual(bad.index.blockedMappedPipeIds,['A2']);near(bad.index.knownCost,2*one);const blocked=bad.budget.lines.find(r=>r.objectId==='A2');assert.equal(blocked.quantityM,null);assert.equal(blocked.amount,null);assert.equal(blocked.status,'blocked-quantity');assert.deepEqual(bad.budget.lines.find(r=>r.objectId==='B1'),full.budget.lines.find(r=>r.objectId==='B1'));
  const noPrice=await replay(raw,[]);assert.equal(noPrice.index.unpricedCount,3);assert.equal(noPrice.index.totalCost,null);assert.ok(noPrice.budget.lines.every(r=>r.amount===null));
  const allBad=structuredClone(raw);for(const n of allBad.topology.nodes)n.positionM[0]+=.02;const none=await replay(allBad);assert.equal(none.index.knownCost,null);assert.equal(none.index.blockedMappedPipeIds.length,3);assert.ok(none.budget.lines.every(r=>r.amount===null));
- await assert.rejects(addMappedPipeStage(workspace,report,{...full.request,productionTaskId:'not-adopted'},()=>{}),/字段|field|unknown/i);
+ await assert.rejects(addMappedPipeStage(workspace,report,{...full.request,productionTaskId:'not-adopted'},()=>{}),/missing current mapped pipe production task/);
  assert.equal(await hashJSON(raw),original);assert.equal(await hashJSON(workspace),report.workspaceSHA256);assert.equal(report.tasks[0].status,'calculated');
  console.log(JSON.stringify({floors,rooms:p.spaces.length,conditions:raw.conditions.length,fullSubtotal:full.index.knownCost,missingDemandSubtotal:partial.index.knownCost,invalidGeometrySubtotal:bad.index.knownCost,allBlockedSubtotal:none.index.knownCost,noPriceCount:noPrice.index.unpricedCount,independentPumpSHA:report.tasks[0].resultSHA256}));
 });

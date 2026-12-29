@@ -1,4 +1,4 @@
-import {MAPPED_PIPE_TOOL,mappedPipeObjectIds} from './project-delivery/mapped-pipe-stage.js';
+import {MAPPED_PIPE_TOOL,mappedPipeObjectIds,mappedPipeSpaceIds} from './project-delivery/mapped-pipe-stage.js';
 import {MIXED_MAINTENANCE_TOOL,mixedMaintenanceRefs} from './project-tasks/mixed-maintenance-production.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds,crossServiceModelspaceDelivery} from './project-tasks/cross-service-production.js';
 import {MULTI_SURFACE_BIM_TOOL,multiSurfaceBimRefs} from './project-tasks/multi-surface-bim-production.js';
@@ -180,7 +180,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   }catch(e){bindingError=e.message;}
   if(bindingError){fail('blocked',bindingError);continue;}
   if(['structure.plate.bim','structure.plate.bim-mesh'].includes(t.toolId)&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM板分析必须关联当前项目、项目绑定和明确对象ID');continue;}
-  if(t.toolId===MAPPED_PIPE_TOOL){const refs=mappedPipeObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','冷冻水管段量价须绑定当前模型及全部映射管段');continue;}}
+  if(t.toolId===MAPPED_PIPE_TOOL){const refs=mappedPipeObjectIds(resolved),spaces=mappedPipeSpaceIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||spaces.length!==t.spaceIds.length||new Set(spaces).size!==spaces.length||spaces.some(x=>!t.spaceIds.includes(x))){fail('blocked','管段量价须绑定当前模型、全部映射管段及声明房间范围');continue;}}
   if(t.toolId==='plumbing.gravity-drainage.bim'&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM排水分析必须关联当前项目、项目绑定和明确对象ID');continue;}
   if(t.toolId==='interiors.finishes'&&Object.hasOwn(resolved,'horizontalFinish')){
    const selections=resolved.horizontalFinish?.selections;

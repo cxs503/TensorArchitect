@@ -1,11 +1,12 @@
 /** Read a frozen delivery without executing any received file or changing a project. */
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
-import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames} from '../production-data.js';
+import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames, csv, json} from '../production-data.js';
 import {MIXED_MAINTENANCE_TOOL,receiveMixedMaintenanceProductionEvidence} from '../project-tasks/mixed-maintenance-production.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {verifyWholeBuildingAttachment} from './whole-building.js';
 import {buildDrawingRegister} from './drawing-register.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
+import {missingAndReviewCSV} from './production-reviews.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
 const digestPattern = /^[0-9a-f]{64}$/;
@@ -53,6 +54,34 @@ function checkSheetFiles(sheet, members) {
   requireMatch(same(actual, sheetMetadata), 'SVG 与图纸目录不符：' + svgName);
   const dxfText = decoder.decode(members.get(dxf)).replaceAll('\r\n', '\n');
   requireMatch(dxfText.includes('\n1\n输入 ' + sheet.sourceInputSHA256.slice(0,20) + '\n'), 'DXF 图签与输入版本不符：' + dxf);
+}
+
+// Derive all task quantity/table evidence from the already hash-checked result.
+// A repacked archive must not promote a different CSV or table directory by
+// merely updating the outer file hashes. Historical formatting is unchanged.
+async function checkTaskTables(task, item, stem, files, read) {
+  const expected = [], indexed = [], paths = new Set();
+  const resultUse = ['calculated','prepared','imported'].includes(task.status) ? 'stage-result' : 'diagnostic-or-pending';
+  for (const table of task.result?.tables ?? []) {
+    const filename = 'tables/' + buildingDrawingFileId(table.id) + '.csv', name = stem + '/' + filename;
+    const content = utf8.encode(csv([table.columns.map(c => c.label + (c.unit ? ' / ' + c.unit : '')),
+      ...table.rows.map(row => table.columns.map(c => typeof row[c.key] === 'object' && row[c.key] !== null ? JSON.stringify(row[c.key]) : row[c.key]))]));
+    const row = files.get(name);
+    requireMatch(!paths.has(name) && row?.mime === 'text/csv' && row.bytes === content.length && row.sha256 === await sha256(content), '任务量表与计算结果不符：' + name);
+    paths.add(name);
+    expected.push({id:table.id,title:table.title,file:filename,rowCount:table.rows.length,columns:table.columns,
+      drawingPolicy:table.drawingPolicy ?? 'sheet',drawingReason:table.drawingReason ?? null});
+    indexed.push({id:table.id,title:table.title,rowCount:table.rows.length,...row,resultUse});
+  }
+  const manifest = task.result === null ? null : stem + '/tables-index.json';
+  if (manifest) {
+    const row = files.get(manifest), content = utf8.encode(json(expected));
+    requireMatch(row?.mime === 'application/json' && row.bytes === content.length && row.sha256 === await sha256(content) && same(read(manifest),expected), '任务量表清单与计算结果不符：' + task.id);
+  } else requireMatch(!files.has(stem + '/tables-index.json'), '未计算任务包含任务量表清单：' + task.id);
+  requireMatch(item.tablesManifest === manifest && same(item.tables,indexed) && item.resultUse === resultUse, '任务量表目录与计算结果不符：' + task.id);
+  for (const name of files.keys()) if (name.startsWith(stem + '/tables/')) {
+    requireMatch(paths.has(name), '存在未关联计算结果的任务量表：' + name);
+  }
 }
 
 async function checkTasks(workspace, report, index, sheets, files, members, read) {
@@ -106,6 +135,7 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       requireMatch(item.calculationBook === stem + '/calculation-book.html' && files.has(item.calculationBook), '计算书与任务不符：' + id);
       requireMatch(decoder.decode(members.get(item.calculationBook)).includes('<p>输入 SHA-256：' + task.inputSHA256 + '</p>'), '计算书标注的输入不符：' + id);
     }
+    await checkTaskTables(task, item, stem, files, read);
     let mixedMaintenanceReceipt=null;
     if(task.toolId===MIXED_MAINTENANCE_TOOL){
       const prefix=stem+'/maintenance-review/';
@@ -125,9 +155,9 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       }
     }
     if(task.toolId==='plumbing.mapped-hydronic-pipe-budget.bim'&&task.result!==null){
-      const {runMappedPipeProductionTool,mappedPipeObjectIds}=await import('./mapped-pipe-stage.js');
-      const refs=mappedPipeObjectIds(task.input);
-      requireMatch(request.enabled&&request.projectKey===report.projectKey&&request.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')&&refs.length>0&&new Set(refs).size===refs.length&&refs.length===request.objectIds.length&&refs.every(x=>request.objectIds.includes(x))&&!request.spaceIds.length,'Mapped pipe production object binding mismatch');
+      const {runMappedPipeProductionTool,mappedPipeObjectIds,mappedPipeSpaceIds}=await import('./mapped-pipe-stage.js');
+      const refs=mappedPipeObjectIds(task.input),spaces=mappedPipeSpaceIds(task.input);
+      requireMatch(request.enabled&&request.projectKey===report.projectKey&&request.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')&&refs.length>0&&new Set(refs).size===refs.length&&refs.length===request.objectIds.length&&refs.every(x=>request.objectIds.includes(x))&&spaces.length===request.spaceIds.length&&new Set(spaces).size===spaces.length&&spaces.every(x=>request.spaceIds.includes(x)),'Mapped pipe production object binding mismatch');
       requireMatch(same(task.input.project,workspace.project),'Mapped pipe production model mismatch');
       requireMatch(same(await runMappedPipeProductionTool(task.toolId,task.input),task.result)&&task.status===task.result.status,'Mapped pipe production replay mismatch');
     }
@@ -203,6 +233,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   requireMatch([index,manifest,report].every(r => r.engineeringApproved === false && r.readyForConstruction === false) &&
     index.regulatoryComplianceChecked === false && report.regulatoryComplianceChecked === false, '阶段资料中有不支持的签发声明。');
   requireMatch(report.dependencyEvidenceVersion===undefined||report.dependencyEvidenceVersion===1,'前置任务证据版本不支持。');
+  requireMatch(await sha256(utf8.encode(missingAndReviewCSV(report))) === files.get('missing-and-review.csv')?.sha256, '校审清单与生产报告不符。');
   const sheets = read('drawing-index.json');
   requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');
   const tasks = await checkTasks(workspace, report, index, sheets, files, members, read);

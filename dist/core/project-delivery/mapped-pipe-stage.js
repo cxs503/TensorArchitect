@@ -9,7 +9,16 @@ const requestKeys=['raw','thermalReceipt','coolingBasis','coolingReceipt','hydro
 export const MAPPED_PIPE_TOOL='plumbing.mapped-hydronic-pipe-budget.bim';
 const limitations=['Explicitly mapped straight pipe bodies only; excludes installation, fittings, unmeasured networks and professional approval.'];
 export function listMappedPipeProductionTools(){return [{id:MAPPED_PIPE_TOOL,name:'同版冷冻水管段水力复算与量价复核',discipline:'plumbing',description:'复用专业水力回执重算和 BIM 管段量价，支持当前生产任务校审。',inputExample:{project:null,request:null},inputUnits:{length:'m'},limitations,sources:[]}];}
-export function mappedPipeObjectIds(input){return Array.isArray(input.request?.hydronicReceipt?.pipeQuantity?.objects)?input.request.hydronicReceipt.pipeQuantity.objects.map(v=>v?.objectId):[];}
+export function mappedPipeObjectIds(input){
+ if(input.request?.kind==='room-drainage')return Array.isArray(input.request.raw?.topology?.pipes)?input.request.raw.topology.pipes.map(v=>v?.objectId):[];
+ return Array.isArray(input.request?.hydronicReceipt?.pipeQuantity?.objects)?input.request.hydronicReceipt.pipeQuantity.objects.map(v=>v?.objectId):[];
+}
+export function mappedPipeSpaceIds(input){
+ if(input.request?.kind!=='room-drainage')return [];
+ const p=input.project;if(!p)return [];
+ return [...(p.spaces??[]),...(p.bim?.authoring?.rooms??[])].filter(r=>(p.bim?.assignments?.find(a=>a.objectId===r.id)?.phase??r.phase)!=='demolished').map(r=>r.id);
+}
+const sameRefs=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(x=>b.includes(x));
 async function replayMappedPipe(project,request){
  checkJSON(request);plain(request,requestKeys,'mapped pipe task request');
  const projectSHA256=await hashJSON(project);
@@ -32,20 +41,21 @@ async function replayMappedPipe(project,request){
 }
 function productionResult(replay){
  const {binding,lines}=replay;
+ const needsReview=!lines.length||binding.unpricedCount||binding.kind==='room-drainage'&&(!binding.allRoomAllocationsKnown||binding.blockedMappedPipeIds.length||lines.some(v=>v.hydraulicStatuses.some(h=>!['solved','dry'].includes(h.status))));
  const columns=[{key:'objectId',label:'Object ID'},{key:'systemId',label:'System'},{key:'lengthM',label:'Replayed length',unit:'m'},{key:'quantityM',label:'BIM quantity',unit:'m'},{key:'unitRate',label:'Explicit rate'},{key:'amount',label:'Amount',unit:binding.currency},{key:'status',label:'Status'},{key:'priceSource',label:'Price source'},{key:'priceDate',label:'Price date'}];
- return {toolId:MAPPED_PIPE_TOOL,discipline:'plumbing',version:'1.0.0',status:!lines.length||binding.unpricedCount?'requires-correction':'calculated',results:{binding,lines},tables:[{id:'mapped-pipe-budget',title:'Selected replayed pipe bodies / explicit prices',columns,rows:lines}],diagrams:[],issues:!lines.length||binding.unpricedCount?[{severity:'review',message:'Missing mapped bodies or explicit prices; no complete budget.'}]:[],limitations,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+ return {toolId:MAPPED_PIPE_TOOL,discipline:'plumbing',version:'1.0.0',status:needsReview?'requires-correction':'calculated',results:{binding,lines},tables:[{id:'mapped-pipe-budget',title:'Selected replayed pipe bodies / explicit prices',columns,rows:lines}],diagrams:[],issues:needsReview?[{severity:'review',message:binding.kind==='room-drainage'?'Drainage demand, hydraulics, mapped quantities or prices require review; no complete budget.':'Missing mapped bodies or explicit prices; no complete budget.'}]:[],limitations,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }
 export async function runMappedPipeProductionTool(toolId,input){
  need(toolId===MAPPED_PIPE_TOOL,'unknown tool');checkJSON(input);plain(input,['project','request'],'mapped pipe production input');
- const project=normalizeBuildingProject(input.project),replay=await replayMappedPipe(project,input.request);
+ const project=normalizeBuildingProject(input.project),replay=await (input.request?.kind==='room-drainage'?replayRoomDrainage(project,input.request):replayMappedPipe(project,input.request));
  return productionResult(replay);
 }
-/** Optional drainage supplement. Same frozen stage and receiver; not yet a production task. */
-async function addRoomDrainageStage(workspace,report,request,add){
- plain(request,['kind','expectedWorkspaceSHA256','raw','drainageReceipt','quantityReceipt','currency','rates'],'room drainage stage request');
+/** Replay once for both production task and frozen stage; retain explicit missing conditions. */
+async function replayRoomDrainage(project,request){
+ plain(request,['kind','raw','drainageReceipt','quantityReceipt','currency','rates'],'room drainage task request');
  const {verifyRoomDrainageQuantityHandoff}=await import('../plumbing/room-drainage-quantity-handoff.js');
  const {buildDrainageContinuityReviewFiles}=await import('../plumbing/drainage-flow-continuity.js');
- const project=workspace.project,projectSHA256=await hashJSON(project);
+ const projectSHA256=await hashJSON(project);
  need(await hashJSON(normalizeBuildingProject(request.raw.project))===projectSHA256,'foreign or stale drainage model');
  const q=await verifyRoomDrainageQuantityHandoff(request.raw,request.drainageReceipt,request.quantityReceipt);
  need(q.association.projectSHA256===projectSHA256,'wrong drainage quantity association');
@@ -61,8 +71,26 @@ async function addRoomDrainageStage(workspace,report,request,add){
  const priced=new Map(budget.rows.map(r=>[r.objectIds[0],r]));
  const lines=[...mapped.values()].map(v=>{const r=priced.get(v.objectId);need(!r||Math.abs(r.baseQuantity-v.lengthM)<=1e-9*Math.max(1,v.lengthM),'BIM quantity mismatch '+v.objectId);return {...v,quantityM:r?.baseQuantity??null,unitRate:rates.get(v.objectId)?.unitRate??null,amount:r?.cost??null,status:r?.status??'blocked-quantity',priceSource:rates.get(v.objectId)?.priceSource??'',priceDate:rates.get(v.objectId)?.priceDate??null};});
  const profiles=await buildDrainageContinuityReviewFiles(request.drainageReceipt.continuityInput,request.drainageReceipt.continuity);
- const index={format:'tensorarchitect-mapped-pipe-stage/1',kind:'room-drainage',projectSHA256,sourceRevision:project.revision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),drainageReceiptSHA256:q.association.drainageReceiptSHA256,quantityReceiptSHA256:await hashJSON(q),scope:'explicitly-mapped-straight-drainage-pipe-bodies-only',mappedCount:lines.length,unpricedCount:lines.filter(v=>v.amount===null).length,blockedMappedPipeIds:q.blockedMappedPipeIds,allRoomAllocationsKnown:request.drainageReceipt.allRoomAllocationsKnown,currency,knownCost:valid.length?budget.knownCost:null,totalCost:null,wholeNetworkQuantityComplete:false,engineeringApproved:false,readyForConstruction:false};
- const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',q.quantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
+ const binding={kind:'room-drainage',projectSHA256,sourceRevision:project.revision,drainageReceiptSHA256:q.association.drainageReceiptSHA256,quantityReceiptSHA256:await hashJSON(q),scope:'explicitly-mapped-straight-drainage-pipe-bodies-only',mappedCount:lines.length,unpricedCount:lines.filter(v=>v.amount===null).length,blockedMappedPipeIds:q.blockedMappedPipeIds,allRoomAllocationsKnown:request.drainageReceipt.allRoomAllocationsKnown,currency,knownCost:valid.length?budget.knownCost:null,totalCost:null,wholeNetworkQuantityComplete:false,engineeringApproved:false,readyForConstruction:false};
+ return {binding,budget,lines,profiles,pipeQuantityCSV:q.quantityCSV};
+}
+async function bindProductionTask(workspace,report,taskId,taskRequest,replay){
+ const t=workspace.tasks.find(t=>t.id===id(taskId)),r=report.tasks.find(t=>t.id===taskId),projectSHA256=replay.binding.projectSHA256;
+ const input={project:workspace.project,request:taskRequest},refs=mappedPipeObjectIds(input),spaces=mappedPipeSpaceIds(input);
+ need(t?.toolId===MAPPED_PIPE_TOOL&&r?.toolId===MAPPED_PIPE_TOOL&&t.enabled&&r.association==='current-reference'&&['calculated','requires-correction'].includes(r.status)&&r.result&&r.input,'missing current mapped pipe production task');
+ need(refs.length>0&&sameRefs(refs,t.objectIds)&&sameRefs(spaces,t.spaceIds),'wrong mapped pipe task objects or spaces');
+ need(await hashJSON(r.input.request)===await hashJSON(taskRequest)&&await hashJSON(r.input.project)===projectSHA256&&await hashJSON(r.result)===await hashJSON(productionResult(replay)),'mapped pipe task replay mismatch');
+ need(r.status===r.result.status&&await hashJSON({inputSHA256:r.inputSHA256,result:r.result})===r.resultSHA256,'mapped pipe task result mismatch');
+ return {taskId,inputSHA256:r.inputSHA256,resultSHA256:r.resultSHA256,objectIds:refs,...(taskRequest.kind==='room-drainage'?{spaceIds:spaces}:{}),professionalSignoff:false};
+}
+async function addRoomDrainageStage(workspace,report,request,add){
+ const {expectedWorkspaceSHA256,productionTaskId,...taskRequest}=request;
+ const replay=await replayRoomDrainage(workspace.project,taskRequest),{binding,budget,lines,profiles,pipeQuantityCSV}=replay;
+ const {projectSHA256,currency}=binding;
+ const {kind,sourceRevision,...rest}=binding;
+ const index={format:'tensorarchitect-mapped-pipe-stage/1',kind,projectSHA256,sourceRevision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),...rest};
+ if(productionTaskId!==undefined)index.productionTask=await bindProductionTask(workspace,report,productionTaskId,taskRequest,replay);
+ const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',pipeQuantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
  const keys=['objectId','objectSHA256','systemId','lengthM','quantityM','unitRate','amount','status','priceSource','priceDate'];add(prefix+'budget.csv',csv([[...keys,'currency','projectSHA256'],...lines.map(v=>[...keys.map(k=>safe(v[k])),currency,projectSHA256])]),'text/csv');
  add(prefix+'room-demand.csv',request.drainageReceipt.roomCSV,'text/csv');add(prefix+'node-demand.csv',request.drainageReceipt.nodeCSV,'text/csv');
  for(const f of profiles.files)add(prefix+'profiles/'+f.name,f.content,f.mime);
