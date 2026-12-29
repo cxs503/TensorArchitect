@@ -30,7 +30,16 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
     for(const s of [plan,section]){assert.equal(s.diagram.cut.constructionLayers.length,c.parts.length);assert.equal(s.diagram.lines.length,s.diagram.cut.solidIntervalsM.length*(4+c.parts.length-1));}
-    assert.equal(draw.files.length,14);
+    const schedule=draw.index.materialSchedule;
+    assert.equal(schedule.wallId,'W');assert.equal(schedule.typeId,'WT');assert.equal(schedule.levelId,'L');
+    assert.deepEqual(schedule.openingIds,['F','D']);assert.equal(schedule.quantityEligible,false);
+    near(schedule.grossAreaM2,c.L*c.H);near(schedule.deductedAreaM2,width*c.h+.8*2.1);near(schedule.netAreaM2,area);
+    assert.equal(schedule.table.rows.length,c.parts.length);
+    schedule.table.rows.forEach((r,j)=>{assert.equal(r.layer,j+1);assert.equal(r.materialId,'M'+j);near(r.thicknessMm,1000*c.parts[j]);near(r.grossVolumeM3,c.L*c.H*c.parts[j]);near(r.deductedVolumeM3,(width*c.h+.8*2.1)*c.parts[j]);near(r.netVolumeM3,area*c.parts[j]);near(r.grossVolumeM3-r.deductedVolumeM3,r.netVolumeM3);});
+    assert.equal(schedule.sheets.length,1);
+    assert.deepEqual([...new Set(schedule.sheets[0].sourceReferences.map(r=>r.rowIndex))],c.parts.map((_,j)=>j));
+    assert.equal(draw.files.filter(f=>f.name.includes('-material-')).length,2);
+    assert.equal(draw.files.length,16);
     if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
   }
   assert.equal(JSON.stringify(input),saved);
@@ -49,6 +58,10 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     assert.equal(sameRevision.revision,p1.revision);
     assert.notEqual(await hashJSON(sameRevision),result.after.projectSHA256);
     assert.throws(()=>createWindowFinishSheets(result,sameRevision,'after',digest),/stale host sheet geometry/);
+  }
+  for(const mutate of [h=>h.netHostAreaM2+=1,h=>h.layers[0].netVolumeM3+=.1,h=>h.layers[0].netVolumeM3=Infinity,h=>h.quantityEligible=true]){
+    const tampered=structuredClone(result);mutate(tampered.after.finish.hostConstruction);
+    assert.throws(()=>createWindowFinishSheets(tampered,p1,'after',digest),/stale host material quantities/);
   }
   const legacy=structuredClone(result);delete legacy.after.hostSheetSource;
   assert.throws(()=>createWindowFinishSheets(legacy,p1,'after',digest),/stale host sheet geometry/);
