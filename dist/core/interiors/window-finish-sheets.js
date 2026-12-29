@@ -33,6 +33,10 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   const L=dist([n0.x,n0.y],[n1.x,n1.y]),origin=[building.x+n0.x,building.y+n0.y,level.elevation],
     u=[(n1.x-n0.x)/L,(n1.y-n0.y)/L,0],normal=[-u[1],u[0],0],face=(f.side==='left'?1:-1)*w.thickness/2;
   need(L>0&&origin.every(Number.isFinite)&&['left','right'].includes(f.side)&&Number.isFinite(face)&&Number.isFinite(w.height),'invalid host frame');
+  // Reject a stale host before validating its derived patches.
+  const layers=w.constructionLayers;
+  need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
+  need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
   const projectPoint=p=>{
     need(Array.isArray(p)&&p.length===3&&p.every(Number.isFinite),'invalid world vertex');
     const d=p.map((v,i)=>v-origin[i]);return [d[0]*u[0]+d[1]*u[1],d[2],d[0]*normal[0]+d[1]*normal[1]];
@@ -76,9 +80,6 @@ export function createWindowFinishSheets(revision,project,side,inputSHA256){
   const zCut=opening.sill+opening.height/2,uCut=opening.offset+opening.width/2;
   const horizontal=solids(L,hosted.filter(o=>o.sill<=zCut&&zCut<o.sill+o.height).map(o=>[o.offset,o.offset+o.width]));
   const vertical=solids(H,hosted.filter(o=>o.offset<=uCut&&uCut<o.offset+o.width).map(o=>[o.sill,o.sill+o.height]));
-  const layers=w.constructionLayers;
-  need(canonicalJSON(layers)===canonicalJSON((f.hostConstruction?.layers??[]).map(({netVolumeM3,...l})=>l)),'stale host construction');
-  need(row.hostSheetSource&&canonicalJSON(row.hostSheetSource)===canonicalJSON(finishHostSheetSource(w,hosted,n0,n1,level,building)),'stale host sheet geometry');
   // Recompute gross, void and net volumes from the same bounded rough host.
   // The schedule is a geometric candidate, never a procurement or rate table.
   let materialSchedule=null;
