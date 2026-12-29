@@ -5,10 +5,14 @@ import {verifyZonedSharedHydronics} from '../energy/zoned-shared-hydronics.js';
 import {calculateConstructionBudget} from '../construction-cost.js';
 const need=(ok,message)=>{if(!ok)throw new RangeError('Mapped pipe stage: '+message);};
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
-export async function addMappedPipeStage(workspace,report,request,add){
- checkJSON(request);plain(request,['expectedWorkspaceSHA256','raw','thermalReceipt','coolingBasis','coolingReceipt','hydronicBasis','hydronicReceipt','currency','rates'],'mapped pipe request');
- need(workspace.project&&report.workspaceSHA256===request.expectedWorkspaceSHA256&&await hashJSON(workspace)===request.expectedWorkspaceSHA256,'stale workspace');
- const project=workspace.project,projectSHA256=await hashJSON(project);
+const requestKeys=['raw','thermalReceipt','coolingBasis','coolingReceipt','hydronicBasis','hydronicReceipt','currency','rates'];
+export const MAPPED_PIPE_TOOL='plumbing.mapped-hydronic-pipe-budget.bim';
+const limitations=['Explicitly mapped straight pipe bodies only; excludes installation, fittings, unmeasured networks and professional approval.'];
+export function listMappedPipeProductionTools(){return [{id:MAPPED_PIPE_TOOL,name:'同版冷冻水管段水力复算与量价复核',discipline:'plumbing',description:'复用专业水力回执重算和 BIM 管段量价，支持当前生产任务校审。',inputExample:{project:null,request:null},inputUnits:{length:'m'},limitations,sources:[]}];}
+export function mappedPipeObjectIds(input){return Array.isArray(input.request?.hydronicReceipt?.pipeQuantity?.objects)?input.request.hydronicReceipt.pipeQuantity.objects.map(v=>v?.objectId):[];}
+async function replayMappedPipe(project,request){
+ checkJSON(request);plain(request,requestKeys,'mapped pipe task request');
+ const projectSHA256=await hashJSON(project);
  need(await hashJSON(normalizeBuildingProject(request.raw.pressureInput.batchInput.project))===projectSHA256,'foreign or stale model');
  const result=await verifyZonedSharedHydronics(request.raw,request.thermalReceipt,request.coolingBasis,request.coolingReceipt,request.hydronicBasis,request.hydronicReceipt);
  const q=result.pipeQuantity;
@@ -23,8 +27,37 @@ export async function addMappedPipeStage(workspace,report,request,add){
  const currency=text(request.currency,'currency',3);
  const budget=calculateConstructionBudget(project,{currency,scope:'Selected replayed straight mapped pipe bodies, length only',scopeDeclaredComplete:false,measurementMode:'raw',items:q.objects.map((v,i)=>({id:'mapped-pipe-'+i,name:v.objectId,objectIds:[v.objectId],discipline:'plumbing',quantitySource:'length',unit:'m',unitRate:rates.get(v.objectId)?.unitRate??null,currency,kind:'material',factor:1,priceSource:rates.get(v.objectId)?.priceSource??'',priceDate:rates.get(v.objectId)?.priceDate??null,measurementBasis:'Replayed mapped pipe body length; excludes installation and fittings',scopeCode:'mapped-pipe-body'}))});
  const lines=budget.rows.map((r,i)=>{const v=q.objects[i];need(r.baseQuantity===null||Math.abs(r.baseQuantity-v.lengthM)<=1e-9*Math.max(1,v.lengthM),'BIM quantity mismatch '+v.objectId);return {...v,quantityM:r.baseQuantity,unitRate:r.unitRate,amount:r.cost,status:r.status,priceSource:r.priceSource,priceDate:r.priceDate};});
- const index={format:'tensorarchitect-mapped-pipe-stage/1',projectSHA256,sourceRevision:project.revision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),hydronicReceiptSHA256:await hashJSON(result),scope:q.scope,mappedCount:lines.length,unpricedCount:lines.filter(v=>v.amount===null).length,currency,knownCost:lines.length?budget.knownCost:null,totalCost:null,wholeNetworkQuantityComplete:false,engineeringApproved:false,readyForConstruction:false};
- const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',result.pipeQuantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
+ const binding={projectSHA256,sourceRevision:project.revision,hydronicReceiptSHA256:await hashJSON(result),scope:q.scope,mappedCount:lines.length,unpricedCount:lines.filter(v=>v.amount===null).length,currency,knownCost:lines.length?budget.knownCost:null,totalCost:null,wholeNetworkQuantityComplete:false,engineeringApproved:false,readyForConstruction:false};
+ return {binding,budget,lines,pipeQuantityCSV:result.pipeQuantityCSV};
+}
+function productionResult(replay){
+ const {binding,lines}=replay;
+ const columns=[{key:'objectId',label:'Object ID'},{key:'systemId',label:'System'},{key:'lengthM',label:'Replayed length',unit:'m'},{key:'quantityM',label:'BIM quantity',unit:'m'},{key:'unitRate',label:'Explicit rate'},{key:'amount',label:'Amount',unit:binding.currency},{key:'status',label:'Status'},{key:'priceSource',label:'Price source'},{key:'priceDate',label:'Price date'}];
+ return {toolId:MAPPED_PIPE_TOOL,discipline:'plumbing',version:'1.0.0',status:!lines.length||binding.unpricedCount?'requires-correction':'calculated',results:{binding,lines},tables:[{id:'mapped-pipe-budget',title:'Selected replayed pipe bodies / explicit prices',columns,rows:lines}],diagrams:[],issues:!lines.length||binding.unpricedCount?[{severity:'review',message:'Missing mapped bodies or explicit prices; no complete budget.'}]:[],limitations,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+}
+export async function runMappedPipeProductionTool(toolId,input){
+ need(toolId===MAPPED_PIPE_TOOL,'unknown tool');checkJSON(input);plain(input,['project','request'],'mapped pipe production input');
+ const project=normalizeBuildingProject(input.project),replay=await replayMappedPipe(project,input.request);
+ return productionResult(replay);
+}
+export async function addMappedPipeStage(workspace,report,request,add){
+ checkJSON(request);plain(request,['expectedWorkspaceSHA256','productionTaskId',...requestKeys],'mapped pipe request');
+ need(workspace.project&&report.workspaceSHA256===request.expectedWorkspaceSHA256&&await hashJSON(workspace)===request.expectedWorkspaceSHA256,'stale workspace');
+ const {expectedWorkspaceSHA256,productionTaskId,...taskRequest}=request,project=workspace.project;
+ const replay=await replayMappedPipe(project,taskRequest),{binding,budget,lines,pipeQuantityCSV}=replay;
+ const projectSHA256=binding.projectSHA256,currency=binding.currency;
+ const index={format:'tensorarchitect-mapped-pipe-stage/1',projectSHA256,sourceRevision:project.revision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),...binding};
+ if(productionTaskId!==undefined){
+  const taskId=id(productionTaskId),t=workspace.tasks.find(t=>t.id===taskId),r=report.tasks.find(t=>t.id===taskId);
+  const refs=lines.map(v=>v.objectId);
+  need(t?.toolId===MAPPED_PIPE_TOOL&&r?.toolId===MAPPED_PIPE_TOOL&&t.enabled&&r.association==='current-reference'&&['calculated','requires-correction'].includes(r.status)&&r.result&&r.input,'missing current mapped pipe production task');
+  need(t.objectIds.length===refs.length&&refs.length>0&&refs.every(x=>t.objectIds.includes(x))&&!t.spaceIds.length,'wrong mapped pipe task objects');
+  need(await hashJSON(r.input.request)===await hashJSON(taskRequest)&&await hashJSON(r.input.project)===projectSHA256&&await hashJSON(r.result)===await hashJSON(productionResult(replay)),'mapped pipe task replay mismatch');
+  need(r.status===r.result.status&&await hashJSON({inputSHA256:r.inputSHA256,result:r.result})===r.resultSHA256,'mapped pipe task result mismatch');
+  index.productionTask={taskId,inputSHA256:r.inputSHA256,resultSHA256:r.resultSHA256,objectIds:refs,professionalSignoff:false};
+ }
+
+ const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',pipeQuantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
  const keys=['objectId','objectSHA256','systemId','lengthM','quantityM','unitRate','amount','status','priceSource','priceDate'];add(prefix+'budget.csv',csv([[...keys,'currency','projectSHA256'],...lines.map(v=>[...keys.map(k=>safe(v[k])),currency,projectSHA256])]),'text/csv');
  return index;
 }
