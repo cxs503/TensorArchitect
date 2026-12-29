@@ -307,6 +307,31 @@ export async function readMappedPipeStageExportRequest(file,state){
  if(request?.expectedWorkspaceSHA256!==digest||state.report.workspaceSHA256!==digest||request?.raw?.pressureInput?.batchInput?.expectedProjectSHA256!==await hashJSON(workspace.project))throw new Error('管段复算条件与当前工作区或模型版本不一致；请重新获取专业回执，不自动重绑。');
  return request;
 }
+/** Adopt an explicitly supplied, replayed request into the existing task/review store. */
+export async function prepareMappedPipeProductionTask(file,controller,{taskId,confirmReplace=async()=>false,assertCurrent=()=>{}}){
+ const state=controller.state(),ticket=controller.beginReplacement();
+ const guard=()=>{assertCurrent();if(!controller.canReplace(ticket)||!controller.state().canExport)throw new Error('当前工程或任务已变化，未采纳旧输入。');};
+ const request=await readMappedPipeStageExportRequest(file,state);guard();if(!request)throw new Error('请先选择同版管段请求。');
+ const {expectedWorkspaceSHA256,productionTaskId,...taskRequest}=request;
+ const {MAPPED_PIPE_TOOL,runMappedPipeProductionTool,mappedPipeObjectIds}=await import('./core/project-delivery/mapped-pipe-stage.js');
+ const input={project:state.workspace.project,request:taskRequest},result=await runMappedPipeProductionTool(MAPPED_PIPE_TOOL,input);guard();
+ const refs=mappedPipeObjectIds(input);if(!refs.length||new Set(refs).size!==refs.length)throw new Error('必须有明确且唯一的映射管段。');
+ const next=clone(state.workspace),old=next.tasks.find(t=>t.id===taskId);
+ if(old){if(old.toolId!==MAPPED_PIPE_TOOL||old.bindings.length!==1||old.bindings[0].source.kind!=='project'||old.bindings[0].targetPath.join('.')!=='project')throw new Error('已有任务类型或输入绑定不符，不自动覆盖。');
+  if(await confirmReplace({taskId,objectIds:refs})!==true)return {discarded:true};guard();}
+ const task=old??engine.createProductionTask(MAPPED_PIPE_TOOL,{taskId,project:next.project});
+ task.projectKey=buildingProjectKey(next.project);task.objectIds=refs;task.spaceIds=[];task.enabled=true;task.input={project:null,request:taskRequest};task.basis={status:'provisional',source:'Explicit specialist request; replayed hydronic receipt and price sources retained; not professional approval.'};
+ if(!old)next.tasks.push(task);const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
+ return {taskId,objectCount:refs.length,knownCost:result.results.binding.knownCost,replaced:!!old};
+}
+/** Downloadable request is regenerated only from a currently executed, model-bound task. */
+export async function mappedPipeRequestFromTask(state,taskId){
+ const {MAPPED_PIPE_TOOL}=await import('./core/project-delivery/mapped-pipe-stage.js');
+ if(!state.canExport||!state.workspace.project||!state.report)throw new Error('请先运行当前生产任务。');
+ const workspace=engine.normalizeDesignProduction(state.workspace),digest=await hashJSON(workspace),r=state.report.tasks.find(t=>t.id===taskId);
+ if(digest!==state.report.workspaceSHA256||r?.toolId!==MAPPED_PIPE_TOOL||r.association!=='current-reference'||!['calculated','requires-correction'].includes(r.status)||!r.result||!r.input?.request||await hashJSON(r.input.project)!==await hashJSON(workspace.project))throw new Error('管段生产任务缺少当前成果。');
+ return {...clone(r.input.request),expectedWorkspaceSHA256:digest,productionTaskId:taskId};
+}
 /** Actual read-only replay, with the same producer as the final delivery. */
 export async function previewMappedPipeStage(file,state){
  const snapshot=clone(state),request=await readMappedPipeStageExportRequest(file,snapshot);
@@ -438,7 +463,7 @@ function launch(){
  let impactEpoch=0;const clearImpact=()=>{impactEpoch++;impactDetails.open=false;impactDetails.hidden=impactPanel.hidden=impactSummary.hidden=true;impactSummary.textContent='';impactPanel.replaceChildren();};
  const deliveryReview=mountDeliveryReview(document,download);
  const mappedPanel=document.createElement('details');mappedPanel.id='production-mapped-pipe-stage';
- mappedPanel.innerHTML='<summary>附入同版冷冻水管段计量与预算（可选）</summary><p>选择专业计算已生成的映射管段复算请求 JSON，包含实际专业输入、回执及明确报价。随当前项目交付复算；未报价或未映射范围不补零，不是全网预算或签审。</p><label>管段复算请求 JSON <input id="production-mapped-pipe-request" type="file" accept=".json,application/json"></label><button type="button" class="button secondary" id="production-mapped-pipe-preview">复算并核对映射管段与报价</button><pre id="production-mapped-pipe-preview-result" class="production-code" role="status"></pre>';
+ mappedPanel.innerHTML='<summary>附入同版冷冻水管段计量与预算（可选）</summary><p>选择专业计算已生成的映射管段复算请求 JSON，包含实际专业输入、回执及明确报价。随当前项目交付复算；未报价或未映射范围不补零，不是全网预算或签审。</p><label>管段复算请求 JSON <input id="production-mapped-pipe-request" type="file" accept=".json,application/json"></label><button type="button" class="button secondary" id="production-mapped-pipe-preview">复算并核对映射管段与报价</button><label>生产任务 ID <input id="production-mapped-pipe-task-id" value="mapped-pipe-review"></label><button type="button" class="button secondary" id="production-mapped-pipe-adopt">纳入当前生产任务</button><button type="button" class="button secondary" id="production-mapped-pipe-task-request">下载当前任务同版交付请求</button><pre id="production-mapped-pipe-preview-result" class="production-code" role="status"></pre>';
  $('production-files').before(mappedPanel);const mappedPipeFile=$('production-mapped-pipe-request');let mappedPipeEpoch=0,mappedPreviewTurn=0;
  const clearMappedPreview=()=>{mappedPreviewTurn++;$('production-mapped-pipe-preview-result').textContent='';};
  const invalidateMappedPipe=()=>{mappedPipeEpoch++;clearMappedPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();};
@@ -451,6 +476,15 @@ function launch(){
    const b=result.binding,lines=result.lines.map(r=>r.objectId+' / '+r.systemId+'：'+(r.quantityM??'待补')+' m；单价 '+(r.unitRate??'未报价')+'；金额 '+(r.amount??'未知')+' '+b.currency+'；'+r.status);
    $('production-mapped-pipe-preview-result').textContent=['本次实际复算（当前已执行工作区，非正式接收或签审）','已映射 '+b.mappedCount+' 段；未计价 '+b.unpricedCount+' 段；已知小计 '+(b.knownCost??'未知')+' '+b.currency+'；完整管网总价未知','请求 SHA-256：'+b.requestSHA256,...lines].join('\n');
   }catch(err){if(current())$('production-mapped-pipe-preview-result').textContent=err.message??String(err);}
+ };
+ $('production-mapped-pipe-adopt').onclick=async()=>{
+  const file=mappedPipeFile.files[0],taskId=$('production-mapped-pipe-task-id').value.trim(),selection=readPlatformProjectContext(),epoch=mappedPipeEpoch;
+  const assertCurrent=()=>{const now=readPlatformProjectContext();if(!selection.projectId||now.projectId!==selection.projectId||now.buildingDocumentId!==selection.buildingDocumentId||epoch!==mappedPipeEpoch||file!==mappedPipeFile.files[0])throw new Error('当前工程或文件已变化。');};
+  try{const result=await prepareMappedPipeProductionTask(file,controller,{taskId,assertCurrent,confirmReplace:async()=>globalThis.confirm('替换该管段任务条件并保留历史校审？')});if(!result.discarded){renderAll();notice('已纳入任务 '+result.taskId+'，请运行并重新送审。');}}catch(err){error(err.message??String(err));}
+ };
+ $('production-mapped-pipe-task-request').onclick=async()=>{
+  const state=controller.state(),taskId=$('production-mapped-pipe-task-id').value.trim(),selection=readPlatformProjectContext();
+  try{const request=await mappedPipeRequestFromTask(state,taskId),now=readPlatformProjectContext();if(!selection.projectId||selection.projectId!==now.projectId||selection.buildingDocumentId!==now.buildingDocumentId||controller.state().generation!==state.generation||!controller.state().canExport)throw new Error('当前工程或任务已变化。');download('TensorArchitect-mapped-pipe-task-request.json',json(request));notice('已下载当前任务绑定的同版交付请求；重新选择此文件进行复算和交付。');}catch(err){error(err.message??String(err));}
  };
  mappedPipeFile.addEventListener('change',invalidateMappedPipe);
  document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
@@ -548,6 +582,7 @@ function launch(){
   $('production-export').disabled=!s.canExport||projectExportPending||currentTaskPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
   renderSlabForm(s);
   $('production-mapped-pipe-preview').disabled=!s.canExport||projectExportPending||currentTaskPending;
+  $('production-mapped-pipe-adopt').disabled=$('production-mapped-pipe-task-request').disabled=$('production-mapped-pipe-preview').disabled;
   if(!s.report)clearMappedPreview();
   if(lastGeneration!==s.generation){clearImpact();clearRoomPreview();clearMappedPreview();deliveryReview.invalidateExport();$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}

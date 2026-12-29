@@ -124,6 +124,13 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
         mixedMaintenanceReceipt={...native.receipt,receiptSHA256:native.receiptSHA256,inputScope:'frozen-delivery-task',liveWorkspaceVerified:false};
       }
     }
+    if(task.toolId==='plumbing.mapped-hydronic-pipe-budget.bim'&&task.result!==null){
+      const {runMappedPipeProductionTool,mappedPipeObjectIds}=await import('./mapped-pipe-stage.js');
+      const refs=mappedPipeObjectIds(task.input);
+      requireMatch(request.enabled&&request.projectKey===report.projectKey&&request.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')&&refs.length>0&&new Set(refs).size===refs.length&&refs.length===request.objectIds.length&&refs.every(x=>request.objectIds.includes(x))&&!request.spaceIds.length,'Mapped pipe production object binding mismatch');
+      requireMatch(same(task.input.project,workspace.project),'Mapped pipe production model mismatch');
+      requireMatch(same(await runMappedPipeProductionTool(task.toolId,task.input),task.result)&&task.status===task.result.status,'Mapped pipe production replay mismatch');
+    }
     const drawingFiles = [];
     for (const drawing of item.drawings) {
       const sheet = remainingSheets.get(drawing.id);

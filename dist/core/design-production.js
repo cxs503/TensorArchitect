@@ -1,3 +1,4 @@
+import {MAPPED_PIPE_TOOL,mappedPipeObjectIds} from './project-delivery/mapped-pipe-stage.js';
 import {MIXED_MAINTENANCE_TOOL,mixedMaintenanceRefs} from './project-tasks/mixed-maintenance-production.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds,crossServiceModelspaceDelivery} from './project-tasks/cross-service-production.js';
 import {MULTI_SURFACE_BIM_TOOL,multiSurfaceBimRefs} from './project-tasks/multi-surface-bim-production.js';
@@ -148,7 +149,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL,CROSS_SERVICE_TOOL,RADIAL_LOAD_TOOL,'fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,MIXED_MAINTENANCE_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,MULTI_SURFACE_BIM_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>![MAPPED_PIPE_TOOL,'structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL,CROSS_SERVICE_TOOL,RADIAL_LOAD_TOOL,'fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,MIXED_MAINTENANCE_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,MULTI_SURFACE_BIM_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -179,6 +180,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   }catch(e){bindingError=e.message;}
   if(bindingError){fail('blocked',bindingError);continue;}
   if(['structure.plate.bim','structure.plate.bim-mesh'].includes(t.toolId)&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM板分析必须关联当前项目、项目绑定和明确对象ID');continue;}
+  if(t.toolId===MAPPED_PIPE_TOOL){const refs=mappedPipeObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','冷冻水管段量价须绑定当前模型及全部映射管段');continue;}}
   if(t.toolId==='plumbing.gravity-drainage.bim'&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM排水分析必须关联当前项目、项目绑定和明确对象ID');continue;}
   if(t.toolId==='interiors.finishes'&&Object.hasOwn(resolved,'horizontalFinish')){
    const selections=resolved.horizontalFinish?.selections;
