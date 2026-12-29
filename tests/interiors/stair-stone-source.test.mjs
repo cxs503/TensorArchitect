@@ -39,6 +39,20 @@ for(const c of cases)test(c.id+' production drawings and stone source consistenc
  ['wrong units',()=>({...m,units:'m'})],
  ['altered footprint',()=>{const q=structuredClone(m);q.objects.find(o=>o.id==='flight-1-tread-1').solid.profile[0][0]+=50;return q;}],
  ];
+ const alter=(id,fn)=>()=>{const q=structuredClone(m);fn(q.objects.find(o=>o.id===id));return q;};
+ const tread='flight-1-tread-1';
+ const move=(o,axis,delta)=>{for(const p of [...o.solid.profile,...o.vertices])p[axis]+=delta;};
+ variants.push(
+  ['equal-area translation',alter(tread,o=>move(o,0,20))],
+  ['equal-area wrong elevation',alter(tread,o=>move(o,2,20))],
+  ['equal-area landing translation',alter('landing-middle-stone',o=>move(o,1,20))],
+  ['wrong stone thickness',alter(tread,o=>{o.solid.vector[2]+=5;for(const p of o.vertices.slice(4))p[2]+=5;})],
+  ['mesh-only translation',alter(tread,o=>{for(const p of o.vertices)p[0]+=20;})],
+  ['swapped equal-area treads',()=>{const q=structuredClone(m),a=q.objects.find(o=>o.id===tread),b=q.objects.find(o=>o.id==='flight-2-tread-1');[a.solid,b.solid]=[b.solid,a.solid];[a.vertices,b.vertices]=[b.vertices,a.vertices];return q;}],
+ );
+ const reordered=structuredClone(m),o=reordered.objects.find(o=>o.id===tread);
+ o.solid.profile.push(o.solid.profile.shift());
+ near(receive(reordered).totalAreaM2,s.stoneTakeoff.totalAreaM2);
  const accepted=[];for(const [label,mutate] of variants){try{receive(mutate());accepted.push(label);}catch(e){assert.ok(e instanceof Error);}}
  assert.deepEqual(accepted,[],`incorrectly accepted: ${accepted.join(', ')}`);
  assert.equal(JSON.stringify(p),before);assert.equal(JSON.stringify(next),after);
