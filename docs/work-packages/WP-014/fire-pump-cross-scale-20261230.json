@@ -1,0 +1,98 @@
+{
+  "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+  "method": "Existing production JS dependency closures executed in V8; ESM imports bound to exact fetched modules, JSON clone and UTF8 compatibility for host; all existing and appended synchronous test bodies executed. Independent RK4 10000 steps per trajectory. Native node:test and full exact CI not run here.",
+  "sourceBlobs": [
+    [
+      "dist/core/building-stairs.js",
+      "16310d3c9f61904d7d732f952bba170b9f14f720"
+    ],
+    [
+      "dist/core/bim-engineering-schema.js",
+      "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    ],
+    [
+      "dist/core/bim-engineering-math.js",
+      "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    ],
+    [
+      "dist/core/bim-mep.js",
+      "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    ],
+    [
+      "dist/core/mep-system-design.js",
+      "8c3b808952164b9637cc3ade6d4f3b08b31a4016"
+    ],
+    [
+      "dist/core/fire/tank-pump-drawdown.js",
+      "0ae44c2f93f36835a48f522e47c04b4c9b138b62"
+    ],
+    [
+      "dist/core/fire/tank-pump-electric-duty.js",
+      "d0800eeb6566f4c1e35ab47ae7790d023f3309d7"
+    ],
+    [
+      "dist/core/electrical/fire-pump-power-handoff.js",
+      "f1f8bb6514bb1fe4540e37ccb515fdcbbf409ea5"
+    ],
+    [
+      "tests/electrical/fire-pump-power-handoff.test.mjs",
+      "0a5a0e8e043a9db11e75cbb8161ab5e9f8ffd22b"
+    ]
+  ],
+  "initialIndependentAssertions": 114,
+  "executedTestBodies": [
+    "four alternate floors: independent cubic peak, Simpson energy, balanced current and drop",
+    "changed running power and low source capacity only affect selected scene",
+    "late alarm command does not hide required running electrical load",
+    "missing load, duplicate existing load power and discounted coincidence block only their scenes",
+    "wrong scene identity, missing duty and uncommanded safe state never pass",
+    "CSV has four explicit scene rows and missing power is never zero",
+    "emergency source budget keeps whole-event simultaneous load and stated loss bounds separate",
+    "emergency budget does not certify mismatched sources, discounted loads or interrupted pump service",
+    "cross-scale alternate elevation scenes: independent RK4 mass and electrical energy, local revision and wrong source"
+  ],
+  "syntheticOnly": true,
+  "scenarios": [
+    {
+      "label": "residential-synthetic",
+      "alternateElevationScenes": 2,
+      "areaM2": 18,
+      "durationS": 300,
+      "backgroundW": 650,
+      "changedMotorEfficiency": [
+        0.9,
+        0.65
+      ],
+      "changedScene": "F2",
+      "beforeRunningWh": 734.502204800793,
+      "afterRunningWh": 1015.400488698534,
+      "beforePeakW": 9956.929603198801,
+      "afterPeakW": 13767.287142890647,
+      "afterStatus": "pass-given-inputs",
+      "wrongSource": "blocked"
+    },
+    {
+      "label": "office-synthetic",
+      "alternateElevationScenes": 4,
+      "areaM2": 42,
+      "durationS": 600,
+      "backgroundW": 1800,
+      "changedMotorEfficiency": [
+        0.9,
+        0.65
+      ],
+      "changedScene": "F4",
+      "beforeRunningWh": 1958.4476409563326,
+      "afterRunningWh": 2708.4916054267173,
+      "beforePeakW": 12095.886119843308,
+      "afterPeakW": 16728.919242859964,
+      "afterStatus": "fail",
+      "wrongSource": "fail"
+    }
+  ],
+  "limits": [
+    "Independent alternative scenarios, no cross-scene sum or whole building coverage.",
+    "Revision label is not a model digest; existing system drawing receipt pins input only.",
+    "No actual feedback/start/transfer/physical routes, protection coordination, design approval or receiving."
+  ]
+}
