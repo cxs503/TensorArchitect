@@ -1,0 +1,119 @@
+{
+  "scope": "Public synthetic WP-012 REQ-016/032; SCN-003/004 supporting only",
+  "previousHead": "418f9a290524ed1b4cd19b1e5494867f946b3a0f",
+  "currentMainAtClaim": "ec6eadf052bddb9b52b053aa8e626225fbe5f3c9",
+  "priorCI": {
+    "run": 52429976024,
+    "requiredJobsPassed": 5,
+    "publisher": "skipped",
+    "tests": 3437,
+    "passed": 3437,
+    "failed": 0,
+    "cancelledRun": 52429899022,
+    "validationArtifact": 18108196229,
+    "sha256": "799ffff29fd57003437f56c60f897214cd53742604b2b6df465ad19e0ce48ced",
+    "membersCRC": 756,
+    "nativeTests": [
+      1764,
+      1783
+    ]
+  },
+  "localExecution": {
+    "runtime": "Node 22.16.0",
+    "method": "Reconstructed the existing public two-level hosted-window fan fixture and executed exact production modules recovered from previous CI asset archive; no solver replacement. The full amended native test file is not yet executed.",
+    "assetArtifact": 18108445103,
+    "assetSHA256": "87c87d45910818b55b1c0908050d0bd7627251397538d91d3c105c4e70c34556",
+    "outerInnerCRC": "passed",
+    "manifestChecks": 10,
+    "sourceRevision": "a770db49b488efc7d7523d0355ee30492f10d8db",
+    "sourceBlobs": {
+      "dist/core/hvac/room-condition-fan-handoff.js": "f3b10d31cd8a0d20885caedf3dccdd845018c537",
+      "dist/core/hvac/room-opening-delivery.js": "e8f3ad7bf161c2d705f43611353fc9958b1b573a"
+    },
+    "replaysPassed": 3,
+    "staleOrTamperedRejected": 3,
+    "unrelatedRoomUnchanged": true,
+    "originalModelUnchanged": true
+  },
+  "units": "all flows m3/s at declared supply-volume basis; widths m; pressure Pa; fraction dimensionless",
+  "cases": [
+    {
+      "windowWidth": 2,
+      "fraction": 0.25,
+      "requiredSupply": [
+        0.10826617107894702,
+        0.10826617107894702
+      ],
+      "actualSupply": [
+        0.11935251542531275,
+        0.11932694810406716
+      ],
+      "minimumOutdoor": [
+        0.031488,
+        0.031488
+      ],
+      "outdoor": [
+        0.029838128856328187,
+        0.02983173702601679
+      ],
+      "network": "calculated",
+      "allRoomDemandMet": false
+    },
+    {
+      "windowWidth": 3,
+      "fraction": 0.25,
+      "requiredSupply": [
+        0.12533185567274716,
+        0.10826617107894702
+      ],
+      "actualSupply": [
+        0.11935251542531275,
+        0.11932694810406716
+      ],
+      "outdoor": [
+        0.029838128856328187,
+        0.02983173702601679
+      ],
+      "network": "requires-correction",
+      "allRoomDemandMet": false
+    },
+    {
+      "windowWidth": 3,
+      "fraction": 0.4,
+      "requiredSupply": [
+        0.12533185567274716,
+        0.10826617107894702
+      ],
+      "actualSupply": [
+        0.11935251542531275,
+        0.11932694810406716
+      ],
+      "outdoor": [
+        0.047741006170125104,
+        0.047730779241626865
+      ],
+      "network": "requires-correction",
+      "allRoomDemandMet": true,
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "outdoorAirDeliveryVerified": false
+    }
+  ],
+  "independentReference": {
+    "method": "Python SciPy brentq pressure balance p+5*(sqrt(p/7000)+sqrt(p/7003))^2=100",
+    "junctionPressurePa": 99.71516056844663,
+    "totalFlowM3S": 0.2386794635293799,
+    "roomFlowM3S": [
+      0.11935251542531275,
+      0.11932694810406715
+    ],
+    "totalFlowErrorVsPriorTAPM3S": -2.7755575615628914e-17,
+    "room0FlowErrorM3S": 0,
+    "fanBalanceResidualM3S": 0,
+    "minimumUniformFraction": 0.2638800413510849,
+    "postEditRoom0SupplyShortfallM3S": 0.005979340247434406
+  },
+  "nativeCommand": "node --test --test-name-pattern='hosted window to registered fan network' tests/hvac/room-condition-batch.test.mjs",
+  "newNativeCI": "required; pending",
+  "limitations": "Only declared homogeneous outdoor fraction and existing single-fan supply calculation. Changing fraction is not an actual mixing/coil/return-air control solution. No whole-building, real project, installed service, receiving, signoff or deployment claim. No shared registration edits."
+}

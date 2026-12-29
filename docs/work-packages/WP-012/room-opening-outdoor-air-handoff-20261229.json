@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-29",
+  "wp": "WP-012",
+  "baseHead": "b4659eef4dbf32a77173aa9e1e2c3fee951d7337",
+  "scope": "exact new pure production coverage function executed in V8; independent arithmetic on synthetic records only",
+  "cases": [
+    {
+      "rooms": 3,
+      "levels": 2,
+      "solvedTotalFlowM3S": 0.24,
+      "declaredFraction": 0.4,
+      "calculatedOutdoorM3S": 0.096,
+      "independentOutdoorM3S": 0.096,
+      "minimumDemandM3S": 0.07500000000000001,
+      "fanResidualM3S": 0,
+      "changedShortfallM3S": 0.010000000000000002,
+      "unchangedRooms": 2,
+      "unknownMixingRooms": 3,
+      "partialUnknownRooms": 1,
+      "negativeRejected": 5
+    },
+    {
+      "rooms": 12,
+      "levels": 3,
+      "solvedTotalFlowM3S": 1.92,
+      "declaredFraction": 0.4,
+      "calculatedOutdoorM3S": 0.7680000000000002,
+      "independentOutdoorM3S": 0.768,
+      "minimumDemandM3S": 0.6600000000000001,
+      "fanResidualM3S": -2.220446049250313e-16,
+      "changedShortfallM3S": 0.009999999999999995,
+      "unchangedRooms": 11,
+      "unknownMixingRooms": 12,
+      "partialUnknownRooms": 1,
+      "negativeRejected": 5
+    }
+  ],
+  "nativeTest": "node --test --test-name-pattern='hosted window to registered fan network|outdoor air supply coverage' tests/hvac/room-condition-batch.test.mjs",
+  "nativeStatus": "authored not executed; direct Git DNS failure; CI required",
+  "limitations": "Declared homogeneous mixing at same supply-volume demand basis only; no measurement, intake/return/coil or whole-building acceptance."
+}
