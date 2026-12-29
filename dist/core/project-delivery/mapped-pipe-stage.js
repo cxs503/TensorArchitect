@@ -8,7 +8,12 @@ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
 const requestKeys=['raw','thermalReceipt','coolingBasis','coolingReceipt','hydronicBasis','hydronicReceipt','currency','rates'];
 export const MAPPED_PIPE_TOOL='plumbing.mapped-hydronic-pipe-budget.bim';
 const limitations=['Explicitly mapped straight pipe bodies only; excludes installation, fittings, unmeasured networks and professional approval.'];
-export function listMappedPipeProductionTools(){return [{id:MAPPED_PIPE_TOOL,name:'同版冷冻水管段水力复算与量价复核',discipline:'plumbing',description:'复用专业水力回执重算和 BIM 管段量价，支持当前生产任务校审。',inputExample:{project:null,request:null},inputUnits:{length:'m'},limitations,sources:[]}];}
+const HYDRONIC_TITLE='同版冷冻水管段水力复算与量价复核', DRAINAGE_TITLE='同版排水管段水力复算与量价复核', MAPPED_PIPE_TITLE='同版冷冻水或排水管段水力复算与量价复核';
+/** Only replace known built-in titles during explicit task adoption; custom titles remain intact. */
+export function mappedPipeAdoptionTitle(title,kind){
+ return title==null||[HYDRONIC_TITLE,DRAINAGE_TITLE,MAPPED_PIPE_TITLE].includes(title)?(kind==='room-drainage'?DRAINAGE_TITLE:HYDRONIC_TITLE):title;
+}
+export function listMappedPipeProductionTools(){return [{id:MAPPED_PIPE_TOOL,name:MAPPED_PIPE_TITLE,discipline:'plumbing',description:'复用专业水力回执重算和 BIM 管段量价，支持当前生产任务校审。',inputExample:{project:null,request:null},inputUnits:{length:'m'},limitations,sources:[]}];}
 export function mappedPipeObjectIds(input){
  if(input.request?.kind==='room-drainage')return Array.isArray(input.request.raw?.topology?.pipes)?input.request.raw.topology.pipes.map(v=>v?.objectId):[];
  return Array.isArray(input.request?.hydronicReceipt?.pipeQuantity?.objects)?input.request.hydronicReceipt.pipeQuantity.objects.map(v=>v?.objectId):[];

@@ -313,13 +313,14 @@ export async function prepareMappedPipeProductionTask(file,controller,{taskId,co
  const guard=()=>{assertCurrent();if(!controller.canReplace(ticket)||!controller.state().canExport)throw new Error('当前工程或任务已变化，未采纳旧输入。');};
  const request=await readMappedPipeStageExportRequest(file,state);guard();if(!request)throw new Error('请先选择同版管段请求。');
  const {expectedWorkspaceSHA256,productionTaskId,...taskRequest}=request;
- const {MAPPED_PIPE_TOOL,runMappedPipeProductionTool,mappedPipeObjectIds,mappedPipeSpaceIds}=await import('./core/project-delivery/mapped-pipe-stage.js');
+ const {MAPPED_PIPE_TOOL,runMappedPipeProductionTool,mappedPipeObjectIds,mappedPipeSpaceIds,mappedPipeAdoptionTitle}=await import('./core/project-delivery/mapped-pipe-stage.js');
  const input={project:state.workspace.project,request:taskRequest},result=await runMappedPipeProductionTool(MAPPED_PIPE_TOOL,input);guard();
  const refs=mappedPipeObjectIds(input),spaces=mappedPipeSpaceIds(input);if(!refs.length||new Set(refs).size!==refs.length)throw new Error('必须有明确且唯一的映射管段。');
  const next=clone(state.workspace),old=next.tasks.find(t=>t.id===taskId);
  if(old){if(old.toolId!==MAPPED_PIPE_TOOL||old.bindings.length!==1||old.bindings[0].source.kind!=='project'||old.bindings[0].targetPath.join('.')!=='project')throw new Error('已有任务类型或输入绑定不符，不自动覆盖。');
   if(await confirmReplace({taskId,objectIds:refs})!==true)return {discarded:true};guard();}
  const task=old??engine.createProductionTask(MAPPED_PIPE_TOOL,{taskId,project:next.project});
+ task.title=mappedPipeAdoptionTitle(task.title,taskRequest.kind);
  task.projectKey=buildingProjectKey(next.project);task.objectIds=refs;task.spaceIds=spaces;task.enabled=true;task.input={project:null,request:taskRequest};task.basis={status:'provisional',source:taskRequest.kind==='room-drainage'?'Explicit specialist drainage request; room, hydraulic, quantity and price evidence retained; not professional approval.':'Explicit specialist request; replayed hydronic receipt and price sources retained; not professional approval.'};
  if(!old)next.tasks.push(task);const candidate=engine.normalizeDesignProduction(next);guard();controller.edit(w=>Object.assign(w,candidate),{clearEditors:['task:'+taskId+':input']});
  return {taskId,objectCount:refs.length,knownCost:result.results.binding.knownCost,replaced:!!old};
