@@ -1,0 +1,73 @@
+{
+  "scope": "Public synthetic explicit program-space branches only; not statutory room coverage, physical pipe routing, whole-building fire design, CAD application acceptance or professional approval.",
+  "workPackage": "WP-013",
+  "baseline": "b1ac4153bb075bef5d85664c6d993ba5e92cc40d",
+  "verifiedSourceBranch": "968ef9fc867a09dab20d60db0e755371139cf719",
+  "sourceDependencyCount": 19,
+  "sourceDependencyBlobsMatch": 19,
+  "sourceRecoveryArtifact": 18143705385,
+  "sourceRecoveryArchiveSHA256": "5385377d2cbff392c70de9e39e40391290d5ecf97172649ab782276ac29058f7",
+  "sourceRecoveryArchiveCRC": "1168 entries, no error; archive digest differs from earlier historical report, exact used blob verification is the basis",
+  "command": "node --test tests/fire/fire-water-multiscale-geometry-replay.test.mjs",
+  "nativeNode": "22.16.0",
+  "testBlob": "e1ab6a13cc50b9111926f7108ddd7081a892b2fc",
+  "testBytes": 6796,
+  "initialFailure": {
+    "dimensionsM": [
+      24,
+      16
+    ],
+    "floors": 2,
+    "reason": "layout-infeasible: original built-in program does not fit; no relaxation of solver or fire criteria",
+    "testsPassed": 1,
+    "testsFailed": 1,
+    "logSHA256": "9ecb71e3568bf3a4a4b28300d134617beae9f201be1239dd09889fce8e9a5ea0"
+  },
+  "finalRun": {
+    "passed": 2,
+    "failed": 0,
+    "logSHA256": "7fbbfe9328958322dbfa5bf7014f6282736888b128ee570a777a394ac0d82447",
+    "cases": [
+      {
+        "floors": 2,
+        "dimensionsM": [
+          28,
+          18
+        ],
+        "totalSpaces": 22,
+        "declaredProgramSpaces": 12,
+        "declaredLinks": 12,
+        "maximumFlowErrorM3S": 6.776263578034403e-21,
+        "totalFlowM3S": 0.0004279031699070579,
+        "massResidualM3S": -1.463672932855431e-18,
+        "headResidualM": 1.1102230246251565e-16,
+        "changedBranchBeforeM3S": 0.00003499146607936932,
+        "changedBranchAfterM3S": 0.00003477481660513936,
+        "receivedFiles": 12,
+        "receivedBytes": 43035,
+        "partialModelScenarioCount": 0
+      },
+      {
+        "floors": 4,
+        "dimensionsM": [
+          34,
+          22
+        ],
+        "totalSpaces": 52,
+        "declaredProgramSpaces": 24,
+        "declaredLinks": 24,
+        "maximumFlowErrorM3S": 6.776263578034403e-21,
+        "totalFlowM3S": 0.000823871677111289,
+        "massResidualM3S": 1.0842021724855044e-18,
+        "headResidualM": 1.1102230246251565e-16,
+        "changedBranchBeforeM3S": 0.00003228985121431709,
+        "changedBranchAfterM3S": 0.000032016654940378975,
+        "receivedFiles": 12,
+        "receivedBytes": 72912,
+        "partialModelScenarioCount": 0
+      }
+    ]
+  },
+  "method": "Explicit high-viscosity .02 Pa s synthetic fluid, independent Hagen-Poiseuille and emitter quadratic; one pipe outer diameter .030 to .026 m with .005 m wall; other branches unchanged. No real fire-water property claim. Old model/package rejected, absent route blocks complete hydraulic replay, declared input retained.",
+  "integration": "Existing test module imports new regression; full registered test and exact CI not locally run; no production algorithm/shared contract changes."
+}
