@@ -2,31 +2,54 @@ import {polygonArea} from '../geometry.js';
 
 /** Only the horizontal finish on the two modelled flights and middle landing is in scope. */
 export function stairStoneTakeoff(project, model, settings, drawingFingerprint) {
+  const need = (ok, message) => { if (!ok) throw new Error('石材计量来源不一致：' + message); };
+  need(project.units === 'mm' && model.units === 'mm', '单位');
+  need(project.review?.geometryFingerprint && model.review?.geometryFingerprint === project.review.geometryFingerprint &&
+    model.metrics?.geometryFingerprint === project.review.geometryFingerprint &&
+    model.review.parameterSnapshot === project.review.parameterSnapshot &&
+    model.review.evidenceSnapshot === project.review.evidenceSnapshot, '模型版本');
+  const values = Object.fromEntries(Object.entries(project.parameters).map(([key, p]) => [key, p.value]));
+  need(Object.keys(model.parameters ?? {}).length === Object.keys(values).length &&
+    Object.entries(values).every(([key, value]) => model.parameters[key]?.value === value), '参数');
+  for (const index of [1, 2]) {
+    const n = values['riserCount' + index];
+    need(Number.isSafeInteger(n) && n >= 2 && n <= 48 && model.metrics['treadCount' + index] === n - 1, '踏步数量');
+  }
   const totalArea = items => Number(items.reduce((sum,item) => sum + item.areaM2, 0).toFixed(12));
   const objectsById = new Map(model.objects.map(object => [object.id, object]));
+  need(objectsById.size === model.objects.length, '对象ID重复');
   const flights = [1, 2].map(index => ({
     group: 'flight-' + index,
     label: index === 1 ? '第一跑踏面' : '第二跑踏面',
     kind: 'stone-tread',
     parameters: ['riserCount' + index, 'flightWidth', 'treadDepth'],
-    ids: Array.from({length:model.metrics['treadCount' + index]}, (_, i) => 'flight-' + index + '-tread-' + (i+1)),
+    expectedAreaM2: values.flightWidth * values.treadDepth / 1_000_000,
+    ids: Array.from({length:values['riserCount' + index] - 1}, (_, i) => 'flight-' + index + '-tread-' + (i+1)),
   }));
   const zones = [...flights, {
     group:'middle-landing', label:'中间平台', kind:'stone-landing',
     parameters:['flightWidth', 'centralWallThickness', 'landingDepth'], ids:['landing-middle-stone'],
+    expectedAreaM2: (2 * values.flightWidth + values.centralWallThickness) * values.landingDepth / 1_000_000,
   }];
+  const scopedIds = new Set(zones.flatMap(zone => zone.ids));
+  const excludedLandings = new Set(['landing-lower-stone', 'landing-upper-stone']);
+  need(model.objects.every(o => o.kind !== 'stone-tread' && o.kind !== 'stone-landing' ||
+    scopedIds.has(o.id) || (o.kind === 'stone-landing' && excludedLandings.has(o.id))), '未识别的石材对象');
   const groups = zones.map(zone => {
     const objects = zone.ids.map(id => {
       const object = objectsById.get(id);
       const solid = object?.solid;
-      if (object?.kind !== zone.kind || solid?.type !== 'extrusion' || solid.vector[0] !== 0 ||
-          solid.vector[1] !== 0 || !(solid.vector[2] > 0) || solid.profile.length < 3 ||
-          !solid.profile.every(point => point[2] === solid.profile[0][2])) {
+      if (object?.kind !== zone.kind || solid?.type !== 'extrusion' || !Array.isArray(solid.vector) || solid.vector.length !== 3 ||
+          !solid.vector.every(Number.isFinite) || solid.vector[0] !== 0 ||
+          solid.vector[1] !== 0 || !(solid.vector[2] > 0) || !Array.isArray(solid.profile) || solid.profile.length < 3 ||
+          !solid.profile.every(point => Array.isArray(point) && point.length === 3 &&
+            point.every(Number.isFinite) && point[2] === solid.profile[0][2])) {
         throw new Error('石材水平面缺少可计量的模型轮廓：' + id);
       }
       // Profiles and OBJ geometry are in millimetres. Convert once after measuring the actual footprint.
       const areaM2 = polygonArea(solid.profile) / 1_000_000;
       if (!(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error('石材水平面轮廓面积无效：' + id);
+      need(Number.isFinite(zone.expectedAreaM2) && Math.abs(areaM2 - zone.expectedAreaM2) <= 1e-8, '轮廓面积与参数不符：' + id);
       return {id, areaM2};
     });
     const basis = Object.fromEntries(zone.parameters.map(key => [key, structuredClone(project.parameters[key])]));
