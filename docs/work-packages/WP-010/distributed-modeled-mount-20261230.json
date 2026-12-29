@@ -108,5 +108,81 @@
     "Static gravity loads unchanged intentionally: modal mass is explicit and no gravity is inferred. Static result digest preserved within each base/added mass comparison.",
     "Explicit mount candidate only; no physical attachment stiffness, actual support transfer, whole-building seismic mass, code compliance, construction approval or target client. Unbound distributed entries remain diagnostic only; legacy single mount behavior preserved.",
     "No real project data, no formal acceptance, no shared registration or deployment."
-  ]
+  ],
+  "rerouteReplay": {
+    "claim": 8195042242,
+    "base": "37a314d267eb0a097d80113976fce30ed439caf1",
+    "parent": "15d6077bbd0043a0ee55db80aff98170686bcc6e",
+    "testCommit": "6666242a0ca1ed5e2ac3107985f229717210f740",
+    "testBlob": "9cc26da7abb8b58d4191a402431849d3f65a55d6",
+    "testBytes": 95225,
+    "addedBytes": 4698,
+    "productionBlobUnchanged": "aebc54c276ed94d925bd8982fdd387cd4c2a8b6e",
+    "archive": {
+      "artifactId": 18143294376,
+      "sha256": "c37f4ae22fd045171a2899adff38b7a63ff8e520e7f43e26181ba511c76e1509",
+      "checksums": "10/10",
+      "assetCRC": "pass",
+      "scope": "prior archive; exact test and attachment source blobs reconstructed, not full current main"
+    },
+    "execution": {
+      "node": "22.16.0",
+      "command": "node --test --test-name-pattern='BIM distributed (modeled mount revision|mount successful reroute)' tests/structural/rc-bim-proportional-screen.test.mjs",
+      "result": "4/4 pass, 2 new positive reroute cases, 4 added negative checks",
+      "tapSHA256": "cd1b6d515ae6c2588faee3106bc4484dc51dc0c97b7a084dd9cfd7da86d414cf",
+      "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js, resolved by extracting original published vendor archive; no code or gate relaxation",
+      "initialFailureTAPSHA256": "dab691dd93b6157bb60d7cb6bbf44a27c556d32e4c4af7e778aed20d7acf8c7f",
+      "planning": "plan:check and plan:render -- --check passed on restored snapshot; exact CI pending"
+    },
+    "inputs": {
+      "massKg": 1000,
+      "mountKg": [
+        400,
+        600
+      ],
+      "geometry": "same object moved between opposite roof edges, 3/4 m respectively; explicit new support nodes and source, existing spectrum candidate only"
+    },
+    "observations": [
+      {
+        "bays": 1,
+        "members": 20,
+        "oldNodes": [
+          "N0-1-2",
+          "N1-1-2"
+        ],
+        "newNodes": [
+          "N0-0-2",
+          "N1-0-2"
+        ],
+        "reactionBeforeN": 23999.9999999991,
+        "reactionAfterN": 23999.9999999991,
+        "balance": 2.254648594024779e-14,
+        "frequencyBeforeHz": 3.75917184889292,
+        "frequencyAfterHz": 3.8051083768767797,
+        "driftBefore": 0.0007113213891549261,
+        "driftAfter": 0.000673185381924877
+      },
+      {
+        "bays": 2,
+        "members": 32,
+        "oldNodes": [
+          "N0-1-2",
+          "N2-1-2"
+        ],
+        "newNodes": [
+          "N0-0-2",
+          "N2-0-2"
+        ],
+        "reactionBeforeN": 80999.99999999987,
+        "reactionAfterN": 80999.99999999987,
+        "balance": 8.084397349092701e-16,
+        "frequencyBeforeHz": 5.956661044122799,
+        "frequencyAfterHz": 5.956715901295087,
+        "driftBefore": 0.00006405511311262523,
+        "driftAfter": 0.000050184633359566385
+      }
+    ],
+    "checks": "New version actual modal and spectrum replay; old mass revision and old nodes rejected, input unchanged, represented mass and all static frame nodes/member responses unchanged, current candidate report hash verified",
+    "limits": "No new solver; no automated physical mount generation, gravity/load transfer, actual project, window/opening replay, CAD/BIM client, complete seismic design or formal acceptance. Both fixtures are synthetic two-storey structural models, not formal residential/office reception."
+  }
 }
