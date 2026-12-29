@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-29",
+  "base": "eee9fa5ed48e3ed57ca51c52ed75f2e6202c7a9e",
+  "claim": 8186251125,
+  "method": "Reduced frozen contact tangent plus represented frame/wall geometric stiffness; tension positive; no mass input",
+  "units": {
+    "forces": "N",
+    "moments": "N m",
+    "translations": "m",
+    "rotations": "rad"
+  },
+  "execution": {
+    "environment": "V8 CPU tool isolate; reduced helper invoked directly; existing solvePositiveDefinite copied and verified text-identical ignoring whitespace against fixed-base source",
+    "observations": [
+      {
+        "name": "compression",
+        "expected": [
+          1,
+          1
+        ],
+        "actual": {
+          "displacement": [
+            1.0000000000000002,
+            1
+          ],
+          "maxRelativeResidual": 1.1102230246251565e-16
+        },
+        "error": 2.220446049250313e-16
+      },
+      {
+        "name": "tension",
+        "expected": [
+          1,
+          1
+        ],
+        "actual": {
+          "displacement": [
+            1.0000000000000002,
+            1
+          ],
+          "maxRelativeResidual": 1.480297366166875e-16
+        },
+        "error": 2.220446049250313e-16
+      },
+      {
+        "name": "zero",
+        "expected": [
+          1,
+          1
+        ],
+        "actual": {
+          "displacement": [
+            1.0000000000000002,
+            1.0000000000000002
+          ],
+          "maxRelativeResidual": 8.881784197001253e-17
+        },
+        "error": 2.220446049250313e-16
+      },
+      {
+        "name": "indefinite",
+        "rejected": true
+      },
+      {
+        "name": "asymmetric",
+        "rejected": true
+      },
+      {
+        "name": "zero-load",
+        "rejected": true
+      }
+    ],
+    "registeredMultilevelRegression": "Added; not executed in this environment, pending exact CI",
+    "nativeGit": "Could not resolve host: github.com",
+    "planning": "not run"
+  },
+  "limitations": [
+    "No full surface prestress, re-equilibration, contact-set evolution or real project admission.",
+    "No shared registration or CAD/BIM receiving."
+  ]
+}
