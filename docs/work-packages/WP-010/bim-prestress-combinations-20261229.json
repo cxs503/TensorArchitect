@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-29",
+  "claim": 8181680765,
+  "base": "8224d855cf392a3e9b9b5b36f74d159af5fc4801",
+  "scope": "Public synthetic BIM all explicit unilateral combinations; represented prestress only",
+  "previousMergedPR": 804,
+  "baselineCI": {
+    "run": 52488667914,
+    "artifact": 18131318703,
+    "sha256": "9e891b0e292a17b100177192aae7d7bec43cee2a6ca28574289098fcef679d21",
+    "tests": 3452,
+    "pass": 3448,
+    "fail": 4,
+    "structuralPrestressTests": "2/2 passed",
+    "failures": "Interiors window host/layer stale geometry diagnostics; integration PR #808 owns repair"
+  },
+  "local": {
+    "runtime": "Node 22.16.0",
+    "sourceArtifact": 18128256004,
+    "artifactSHA256": "cbb6f4939548c823e2aaa1f23314032b968e9dc8f1d606f422085ed507020f23",
+    "publishChecksums": "10/10",
+    "reconstructedBaseSourceBlobs": [
+      "105d12b4ec10e7b4d71095403872d80c83e171da",
+      "8d58dbcf36b3cbb02f3902b9498e87abbe10b816"
+    ],
+    "testedProductBlob": "fea8529429f16ede05e6f8846ce9464b0a6d8655",
+    "testSuffixSHA256": "303c39c9848293b74b0da8b19a32746874d549003cbce31f4e254c504a970365",
+    "logSHA256": "a9c529d8fd8fc8a8c50775ada31bb98b3ba98016a3ea619f3f45be926227c8b6",
+    "pass": 2,
+    "fail": 0,
+    "command": "node --test tests/structural/local-fixture.mjs (isolated existing fixture and appended test bodies, not full registered suite)",
+    "rows": [
+      {
+        "bays": 1,
+        "members": 20,
+        "cases": 3,
+        "beforeN": [
+          15999.999999999407,
+          27772.00000138488,
+          43771.99999999954
+        ],
+        "afterN": [
+          15999.999999999407,
+          28022.00002881265,
+          44021.999999999534
+        ],
+        "balance": 6.164259914453073e-10
+      },
+      {
+        "bays": 2,
+        "members": 32,
+        "cases": 3,
+        "beforeN": [
+          53999.99999999692,
+          103999.99999999753,
+          157999.99999999083
+        ],
+        "afterN": [
+          53999.99999999692,
+          104249.99999999149,
+          158249.99999999077
+        ],
+        "balance": 4.082911466952017e-14
+      }
+    ]
+  },
+  "checks": [
+    "All three explicit combinations per building",
+    "Selected single-case result equals batch review",
+    "Member axial results recomputed from static end forces",
+    "250 N load edit changes two affected combinations; unchanged first combination member results",
+    "Stale digest refused",
+    "Missing soil source blocks upstream; no axial table",
+    "Original input unchanged"
+  ],
+  "limitations": [
+    "No partial numerical blocker case exercised locally",
+    "No full tangent, geometric nonlinear equilibrium, stability, seismic, actual window/pipe replay, actual project or signature",
+    "Full exact CI and workbench registration pending"
+  ],
+  "reproduce": "node --test --test-name-pattern='BIM all explicit unilateral prestress combinations' tests/structural/rc-bim-proportional-screen.test.mjs"
+}
