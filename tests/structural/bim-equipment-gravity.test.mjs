@@ -59,3 +59,34 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  const wrong=structuredClone(raw);wrong.mass.entries[0].attachments[1].nodeId='N0-1-1';await assert.rejects(()=>replayBimEquipmentGravity(wrong),/mount coverage differs/);
  console.log('EQUIPMENT_GRAVITY',JSON.stringify({bays:cfg.bays,memberCount,massKg:cfg.mass,forceDeltaN:after.reactionForceN[2]-before.reactionForceN[2],expectedDeltaN:w*1.2,maxResidual:Math.max(after.relativeForceError,after.relativeMomentError),wrenchDelta:diffs,zeroFactorUnchanged:true}));
 });
+
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('explicit BIM equipment gravity successful reroute '+cfg.bays,async()=>{
+ const {raw,depth,memberCount}=await fixture(cfg),snapshot=structuredClone(raw),before=await replayBimEquipmentGravity(raw);
+ const next=structuredClone(raw),p=next.combinationInput.cases[0].input.project,pipe=p.bim.elements.find(o=>o.id==='PIPE');
+ p.revision++;pipe.geometry.start[1]=0;pipe.geometry.end[1]=0;
+ const mounts=JSON.parse(pipe.properties[0].value).map(m=>({...m,frameNodeId:m.frameNodeId.replace('-1-2','-0-2')}));
+ pipe.properties[0].value=JSON.stringify(mounts);
+ const revised=normalizeBuildingProject(p),sha=await hashJSON(revised);
+ next.combinationInput.expectedProjectSHA256=sha;
+ for(const c of next.combinationInput.cases){c.input.project=revised;c.input.expectedProjectSHA256=sha;}
+ const base=await runPreparedBimBuildingCombinations(next.combinationInput);
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/Stale baseline/);
+ next.expectedCombinationReportSHA256=base.reportSHA256;
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/source|revision|digest|stale/i);
+ next.mass.sourceModelSHA256=sha;next.mass.sourceRevision=revised.revision;
+ await assert.rejects(()=>replayBimEquipmentGravity(next),/mount coverage differs/);
+ next.mass.entries[0].attachments.forEach((a,i)=>{a.nodeId=mounts[i].frameNodeId;});
+ const after=await replayBimEquipmentGravity(next);
+ assert.equal(after.report.status,'candidate-gravity-replayed');assert.notEqual(before.reportSHA256,after.reportSHA256);
+ assert.equal(after.report.sourceRevision,revised.revision);assert.equal(after.report.projectSHA256,sha);
+ assert.deepEqual(raw,snapshot);assert.deepEqual(after.report.attachments.map(a=>a.frameNodeId),mounts.map(m=>m.frameNodeId));
+ const b=before.combinationReport.independentWrenchAudits[0],a=after.combinationReport.independentWrenchAudits[0];
+ const momentDelta=a.appliedMomentNm[0]-b.appliedMomentNm[0],expected=cfg.mass*9.81*depth*1.2;
+ assert.ok(Math.abs(momentDelta-expected)<1e-6);assert.ok(a.appliedForceN.every((v,i)=>Math.abs(v-b.appliedForceN[i])<1e-6));
+ assert.ok(Math.abs(a.appliedMomentNm[1]-b.appliedMomentNm[1])<1e-6);assert.ok(Math.abs(a.appliedMomentNm[2]-b.appliedMomentNm[2])<1e-6);
+ assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2])<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError)<1e-8);
+ const old=before.combinationReport.combinations.results,newer=after.combinationReport.combinations.results;
+ assert.equal(newer[0].result.frameMembers.length,memberCount);assert.notDeepEqual(old[0].result.frameMembers,newer[0].result.frameMembers);
+ assert.deepEqual(old[1].result.frameNodes,newer[1].result.frameNodes);assert.deepEqual(old[1].result.frameMembers,newer[1].result.frameMembers);
+ console.log('EQUIPMENT_GRAVITY_REROUTE',JSON.stringify({bays:cfg.bays,memberCount,massKg:cfg.mass,routeShiftM:depth,momentDeltaNm:momentDelta,expectedMomentDeltaNm:expected,forceDeltaN:a.reactionForceN[2]-b.reactionForceN[2],maxResidual:Math.max(a.relativeForceError,a.relativeMomentError),zeroFactorUnchanged:true,staleRejections:3}));
+});
