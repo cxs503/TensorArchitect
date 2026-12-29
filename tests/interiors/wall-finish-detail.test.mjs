@@ -46,3 +46,63 @@ for(const c of [{name:'office',dx:3,dy:4,L:5,levels:2,side:'left',W:1},{name:'st
 });
 import './polygon-wall-finish.test.mjs';
 import './window-host-cut.test.mjs';
+
+import {verifyWallRevealSource} from '../../dist/core/interiors/wall-finish-detail.js';
+
+function revealSourceRegression(measure,verify,assert){
+  const clone=x=>JSON.parse(JSON.stringify(x)),report=[];
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8);
+  for(const c of [{id:'residential',L:6,H:3,T:.26,w:1.4,h:1.1,depth:.045,side:'left'},{id:'office',L:9,H:4,T:.32,w:2.2,h:1.7,depth:.065,side:'right'}]){
+    const p={format:'tensorarchitect-building',schemaVersion:1,units:'m',id:c.id,revision:1,buildings:[{id:'B',x:12,y:30}],levels:[{id:'L',buildingId:'B',elevation:7}],walls:[{id:'W',levelId:'L',x1:2,y1:3,x2:2+c.L,y2:3,height:c.H,thickness:c.T}],openings:[{id:'F',wallId:'W',kind:'window',offset:2,width:c.w,sill:.8,height:c.h},{id:'D',wallId:'W',kind:'door',offset:.2,width:.8,sill:0,height:2.1}]};
+    const source='independent synthetic installation source',o={wallId:'W',side:c.side,expectedRevision:1,sourceProjectKey:'test-1',bottomM:.2,topM:c.H,skirtingHeightM:.05,measurementSource:source,currency:'CNY',rates:{wall:null,skirting:null,reveal:null},revealDetails:[{openingId:'F',source,depthM:{start:c.depth,end:c.depth,head:c.depth,sill:0}},{openingId:'D',source,depthM:{start:.02,end:.02,head:.02,sill:0}}]};
+    const original=JSON.stringify(p),r=measure(p,o);
+    const receipt=r.revealSourceReceipt;assert.ok(receipt&&receipt.edges.length===8&&receipt.candidateOnly&&!receipt.quantityEligible);
+    near(receipt.edges.find(e=>e.openingId==='F'&&e.edge==='head').areaM2,c.w*c.depth);
+    near(receipt.edges.find(e=>e.openingId==='D'&&e.edge==='start').edgeLengthM,1.9);
+    assert.ok(receipt.edges.find(e=>e.openingId==='F'&&e.edge==='sill').state==='explicit-zero');
+    near(receipt.edges.reduce((s,e)=>s+e.areaM2,0),r.quantities.find(q=>q.role==='reveal').areaM2);
+    const mutate=[rows=>{let q=rows.find(p=>p.openingId==='F'&&p.edge==='head');q.vertices[2][1]-=(c.side==='left'?1:-1)*.02;q.vertices[3][1]-=(c.side==='left'?1:-1)*.02;q.areaM2+=c.w*.02;},
+      rows=>{rows.find(p=>p.openingId==='F'&&p.edge==='head').source='unrelated nonempty';},
+      rows=>{rows.splice(rows.findIndex(p=>p.openingId==='F'&&p.edge==='head'),1);},
+      rows=>{rows.push(clone(rows.find(p=>p.openingId==='F'&&p.edge==='head')));},
+      rows=>{rows.find(p=>p.openingId==='D'&&p.edge==='start').vertices[0][2]+=.01;},
+      rows=>{rows.find(p=>p.openingId==='F'&&p.edge==='head').openingId='foreign';}];
+    for(const f of mutate){const rows=clone(r.patches);f(rows);assert.throws(()=>verify(p,o,rows));}
+    const missing=clone(o);delete missing.revealDetails[0].depthM.head;assert.throws(()=>verify(p,missing,r.patches));
+    const revised=clone(p);revised.revision=2;revised.openings[0].width+=.3;const nextOpts={...o,expectedRevision:2,sourceProjectKey:'test-2'},after=measure(revised,nextOpts);
+    assert.throws(()=>verify(revised,nextOpts,r.patches));
+    near(after.revealSourceReceipt.edges.find(e=>e.openingId==='F'&&e.edge==='head').areaM2-receipt.edges.find(e=>e.openingId==='F'&&e.edge==='head').areaM2,.3*c.depth);
+    assert.ok(JSON.stringify(after.revealSourceReceipt.edges.filter(e=>e.openingId==='D'))===JSON.stringify(receipt.edges.filter(e=>e.openingId==='D')));
+    assert.ok(JSON.stringify(p)===original);assert.ok(after.budget.total===null);
+    report.push({case:c.id,edgeRows:8,negative:8,beforeHeadM2:c.w*c.depth,afterHeadM2:(c.w+.3)*c.depth});
+  }
+  return report;
+}
+
+test('explicit reveal source replay across independent sizes and revisions',()=>{revealSourceRegression(measure,verifyWallRevealSource,assert);});
+
+
+function reverseClippedRevealRegression(measure,verify){
+  const clone=x=>JSON.parse(JSON.stringify(x)),check=(v,m)=>{if(!v)throw Error(m);};
+  const near=(a,b)=>check(Math.abs(a-b)<1e-8,`${a} != ${b}`),results=[];
+  for(const c of [{id:'residential',end:[2,2],start:[2,8],H:3,T:.26,side:'left',bottom:.4,top:2.6,w:1.4,sill:.2,h:1.4,head:.045,sd:0,rate:40},{id:'office',end:[3,4],start:[12,4],H:4,T:.32,side:'right',bottom:.7,top:3,w:2.2,sill:1.1,h:2.1,head:0,sd:.065,rate:65}]){
+    const p={format:'tensorarchitect-building',schemaVersion:1,units:'m',id:c.id,revision:1,buildings:[{id:'B',x:12,y:30}],levels:[{id:'L',buildingId:'B',elevation:7}],walls:[{id:'W',levelId:'L',x1:c.start[0],y1:c.start[1],x2:c.end[0],y2:c.end[1],height:c.H,thickness:c.T}],openings:[{id:'F',wallId:'W',kind:'window',offset:2,width:c.w,sill:c.sill,height:c.h},{id:'D',wallId:'W',kind:'door',offset:.3,width:.8,sill:0,height:2.1}]};
+    const o={wallId:'W',side:c.side,expectedRevision:1,sourceProjectKey:'synthetic-v1',bottomM:c.bottom,topM:c.top,skirtingHeightM:.05,revealDetails:[{openingId:'F',source:'synthetic F',depthM:{start:.03,end:.04,head:c.head,sill:c.sd}},{openingId:'D',source:'synthetic D',depthM:{start:.02,end:.02,head:.02,sill:0}}],measurementSource:'synthetic',currency:'CNY',rates:{wall:null,skirting:null,reveal:{value:c.rate,source:'synthetic unit rate',region:'test',date:'2026-12-29'}}};
+    const orig=JSON.stringify(p),before=measure(p,o),q=r=>r.quantities.find(x=>x.role==='reveal');
+    const span=Math.min(c.top,c.sill+c.h)-Math.max(c.bottom,c.sill),doorSpan=2.1-c.bottom,expected=span*.07+c.w*(c.head+c.sd)+doorSpan*.04+.8*.02;
+    near(q(before).areaM2,expected);near(q(before).amount,expected*c.rate);
+    const afterP=clone(p);afterP.revision=2;afterP.openings[0].width+=.25;
+    const next={...o,expectedRevision:2,sourceProjectKey:'synthetic-v2'},after=measure(afterP,next),delta=.25*(c.head+c.sd);
+    near(q(after).areaM2-q(before).areaM2,delta);near(q(after).amount-q(before).amount,delta*c.rate);
+    check(JSON.stringify(p)===orig,'original mutated');
+    check(before.budget.total===null&&after.budget.total===null,'unknown prices coerced');
+    check(JSON.stringify(before.revealSourceReceipt.edges.filter(e=>e.openingId==='D'))===JSON.stringify(after.revealSourceReceipt.edges.filter(e=>e.openingId==='D')),'door affected');
+    let rejected=0;
+    for(const attempt of [()=>verify(afterP,next,before.patches),()=>{const a=clone(after.patches);a.find(x=>x.openingId==='F'&&x.role==='reveal').areaM2+=.01;return verify(afterP,next,a);},()=>{const a=clone(next);delete a.revealDetails[0].depthM.start;return verify(afterP,a,after.patches);}]){try{attempt();}catch{rejected++;}}
+    check(rejected===3,'rejection failure');
+    results.push({case:c.id,beforeArea:q(before).areaM2,afterArea:q(after).areaM2,deltaAmount:delta*c.rate,rejected});
+  }
+  return results;
+}
+
+test('reversed hosts: clipped reveal quantities, explicit prices and isolated window change',()=>{reverseClippedRevealRegression(measure,verifyWallRevealSource);});
