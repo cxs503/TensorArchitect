@@ -78,3 +78,34 @@ test('emergency budget does not certify mismatched sources, discounted loads or 
  const y=fixture(),p=reference(y.scenes[0]);y.scenes[0].emergencySupply=emergency(y.scenes[0],1e5,p.Wh+30);
  const z=run(y);check(z.rows[0].emergencySupply.eventEnergy==='fail'&&z.rows[0].status==='fail');
 });
+
+
+test('cross-scale alternate elevation scenes: independent RK4 mass and electrical energy, local revision and wrong source',()=>{
+ const copy=v=>JSON.parse(JSON.stringify(v));
+ function independent(s){
+  const d=s.duty.drawdown,e=s.duty.electric,A=d.tank.areaM2,R=d.pump.coefficientMPerFlowSquared+d.line.suctionCoefficient+d.line.deliveryCoefficient+d.outlet.coefficientMPerFlowSquared,H=d.pump.shutoffHeadM,stall=d.outlet.elevationM+d.outlet.thresholdHeadM-H;
+  const fun=z=>{const q=Math.sqrt(Math.max(0,(z-stall)/R));return [-q/A,e.densityKgM3*e.gravityMS2*q*(H-d.pump.coefficientMPerFlowSquared*q*q)/(e.pumpEfficiency*e.motorEfficiency)+e.auxiliaryRunningW];};
+  let z=d.tank.initialLevelM,E=0,peak=0;const n=10000,h=d.durationS/n;
+  for(let j=0;j<n;j++){const a=fun(z),b=fun(z+h*a[0]/2),c=fun(z+h*b[0]/2),k=fun(z+h*c[0]);z+=h*(a[0]+2*b[0]+2*c[0]+k[0])/6;E+=h*(a[1]+2*b[1]+2*c[1]+k[1])/6;peak=Math.max(peak,a[1],b[1],c[1],k[1]);}
+  return {volume:A*(d.tank.initialLevelM-z),Wh:E/3600,peakW:peak};
+ }
+ const within=(a,b,t=1e-7)=>check(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b);
+ for(const [label,n,area,T,bg] of [['residential-synthetic',2,18,300,650],['office-synthetic',4,42,600,1800]]){
+  const x=fixture();x.revisionId=label+'-r1';x.scenes=x.scenes.slice(0,n);
+  for(const s of x.scenes){s.duty.drawdown.tank.areaM2=area;s.duty.drawdown.durationS=T;s.electrical.circuits[2].loads[0].installedRealPowerW=bg;s.emergencySupply={...emergency(s,1e5,1e6),additionalLossUpperBoundW:170};}
+  const original=JSON.stringify(x),a=run(x);check(JSON.stringify(x)===original);check(a.coverage.complete===n);
+  const k=n-1,y=copy(x);y.revisionId=label+'-r2';y.scenes[k].duty.electric.motorEfficiency=.65;const b=run(y);
+  for(let i=0;i<n;i++){
+   for(const [input,row] of [[x.scenes[i],a.rows[i]],[y.scenes[i],b.rows[i]]]){
+    const p=independent(input);within(row.duty.drawdown.deliveredM3,p.volume);within(row.runningEnergyWh,p.Wh);within(row.peakRunningW,p.peakW,1e-6);within(row.emergencySupply.lowerWh,p.Wh+bg*T/3600);within(row.emergencySupply.upperWh,p.Wh+(bg+170)*T/3600);within(row.duty.energy.residualWh,0);within(row.duty.drawdown.massResidualM3,0);check(row.command.commanded);
+   }
+   if(i!==k){within(a.rows[i].runningEnergyWh,b.rows[i].runningEnergyWh);within(a.rows[i].peakRunningW,b.rows[i].peakRunningW);}
+  }
+  const neg=copy(y);neg.scenes[k].emergencySupply.sourceId='wrong-source';const c=run(neg);check(c.rows[k].emergencySupply===null);check(c.rows[k].status==='blocked'||c.rows[k].status==='fail');
+  // A revision label is NOT a trusted model digest; keep this limitation explicit.
+  const same=copy(y);same.revisionId=x.revisionId;const d=run(same);check(d.modelDigestVerified===false);
+  check(!b.engineeringApproved&&!b.readyForConstruction&&!b.feedbackVerified);
+  check(b.rows[k].status===(n===4?'fail':'pass-given-inputs'));
+  check(b.rows[k].peakRunningW>a.rows[k].peakRunningW);
+ }
+});
