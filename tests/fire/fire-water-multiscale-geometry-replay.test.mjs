@@ -41,3 +41,5 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('native multi-level mapped fire-
  const partial=clone(y);partial.routes.links.pop();const p=await buildFireWaterBimRoutes(partial);assert.equal(p.geometryComplete,false);assert.equal(p.modelReview,null);assert.ok(p.unmappedObjectIds.includes(last.objectId));assert.equal(p.routeRows.filter(r=>r.status==='mapped-straight-pipe').length,f.roomIndex.length-1);
  console.log(JSON.stringify({floorCount:n,scope:'declared program spaces only, no statutory room coverage or routed installation',totalSpaces:f.spaceCount,declaredSpaceCount:f.roomIndex.length,declaredLinkCount:a.routeRows.length,maxErrorM3S:maxError,flowSumM3S:all.actualSupplyM3S,massResidualM3S:all.globalContinuityResidualM3S,headResidualM:all.energyResidualM,topBeforeM3S:outlet(a,last.outletId).flowM3S,topAfterM3S:outlet(b,last.outletId).flowM3S,receivedFiles:received.fileCount,receivedBytes:received.byteCount,partialModelScenarioCount:p.modelReview?.scenarioRows.length??0}));
 });
+
+import './fire-water-room-coverage.test.mjs';
