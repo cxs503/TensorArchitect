@@ -172,6 +172,26 @@ for(const floors of [2,4])test('room drainage stage revision '+floors+' floors',
    await assert.rejects(receiveStageDelivery(repacked),/校审清单与生产报告不符/);
    await assert.rejects(receiveStageDelivery(repacked,{expectedSHA256:issued.zipSHA256}),/SHA-256/);
   }
+  // Rehash the package and both indexes: the receiver must still bind quantities
+  // to the verified task result, independently of an external issued digest.
+  for(const variant of ['csv-value','table-index','task-index']){
+   const m=new Map(originalMembers),read=n=>readStageDeliveryJSON(m.get(n),n),
+     manifest=read('manifest.json'),index=read('delivery-index.json'),task=index.tasks.find(t=>t.id===dr.id),table=task.tables[0];
+   const update=async(n,content)=>{m.set(n,content);for(const list of [manifest.files,index.files]){const row=list.find(x=>x.name===n);if(row){row.bytes=content.length;row.sha256=await sha256(content);}}};
+   const encode=value=>utf8.encode(JSON.stringify(value,null,2)+'\n');
+   if(variant==='csv-value'){
+    const lines=new TextDecoder('utf-8',{ignoreBOM:true}).decode(m.get(table.name)).split('\r\n');
+    const amount=dr.result.tables[0].rows[0].amount,token='"'+String(amount)+'"';
+    assert.ok(Number.isFinite(amount)&&lines[1].includes(token));lines[1]=lines[1].replace(token,'"999999"');
+    const b=utf8.encode(lines.join('\r\n'));assert.notEqual(await sha256(b),table.sha256);await update(table.name,b);table.bytes=b.length;table.sha256=await sha256(b);
+   }else if(variant==='table-index'){
+    const arr=read(task.tablesManifest);arr[0].rowCount+=1;await update(task.tablesManifest,encode(arr));
+   }else table.rowCount+=1;
+   await update('delivery-index.json',encode(index));m.set('manifest.json',encode(manifest));
+   const altered=createDesignArchive([...m].map(([name,content])=>({name,content})));
+   await assert.rejects(receiveStageDelivery(altered),/任务量表/);
+   await assert.rejects(receiveStageDelivery(altered,{expectedSHA256:issued.zipSHA256}),/SHA-256/);
+  }
   previous={request,line:preview.lines.find(x=>x.objectId==='B1'),pump:report.tasks[0].resultSHA256,adoptedTask:structuredClone(final.workspace.tasks.find(t=>t.id===dr.id)),adoptedReviews:structuredClone(final.workspace.reviews)};console.log(JSON.stringify({floors,revision,knownCost:preview.binding.knownCost,files:received.mappedPipeStage.fileCount,stageSHA256:stage.zipSHA256}));
   if(process.env.TA_DRAINAGE_STAGE_DIR){mkdirSync(process.env.TA_DRAINAGE_STAGE_DIR,{recursive:true});writeFileSync(`${process.env.TA_DRAINAGE_STAGE_DIR}/${floors}-${revision}.zip`,stage.bytes);}
  }
