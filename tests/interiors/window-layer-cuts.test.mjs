@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {compareWindowFinishRevision} from '../../dist/core/interiors/window-finish-revision.js';
-import {createWindowFinishSheets,createPinnedWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
-import {writeFileSync,mkdirSync} from 'node:fs';
+import {createWindowFinishSheets,createPinnedWindowFinishSheets,receivePinnedWindowFinishSheets} from '../../dist/core/interiors/window-finish-sheets.js';
+import {writeFileSync,mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const source='independent synthetic layer source';
@@ -24,9 +25,34 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
   const saved=JSON.stringify(input),result=await compareWindowFinishRevision(input),digest=await hashJSON(input),T=c.parts.reduce((s,v)=>s+v,0);
   near(result.netFaceDeltaM2,-(c.newWidth-c.width)*c.h);assert.equal(result.budget.totalDelta,null);
   assert.deepEqual(result.before.finish.patches.filter(p=>p.openingId==='D'),result.after.finish.patches.filter(p=>p.openingId==='D'));
+  const receivedPackages=[];
   for(const [i,side] of ['before','after'].entries()){
     const width=i?c.newWidth:c.width,area=c.L*c.H-width*c.h-.8*2.1,draw=createWindowFinishSheets(result,projects[i],side,digest),[plan,section]=draw.index.sheets.slice(-2),host=draw.index.hostConstruction;
     const pinned=await createPinnedWindowFinishSheets(result,input,side,digest);
+    // Receive actual persisted sheets and reject independent index/file substitutions.
+    const receiveDir=mkdtempSync(join(tmpdir(),'ta-window-receive-'));
+    try{
+      writeFileSync(join(receiveDir,'index.json'),JSON.stringify(pinned.index));
+      for(const f of pinned.files)writeFileSync(join(receiveDir,f.name.split('/').at(-1)),f.content);
+      const received={index:JSON.parse(readFileSync(join(receiveDir,'index.json'),'utf8')),files:pinned.files.map(f=>({name:f.name,mime:f.mime,content:readFileSync(join(receiveDir,f.name.split('/').at(-1)))}))};
+      receivedPackages.push(received);
+      const receipt=await receivePinnedWindowFinishSheets(result,input,side,digest,received);
+      assert.equal(receipt.state,'producer-replayed-exact-bytes');assert.equal(receipt.files.length,pinned.files.length);
+      assert.equal(receipt.projectSHA256,result[side].projectSHA256);assert.equal(receipt.inputSHA256,digest);assert.equal(receipt.targetClientReceivingVerified,false);assert.equal(receipt.quantityEligible,false);
+      for(const f of receipt.files)assert.equal(f.sha256,await sha256(received.files.find(a=>a.name===f.name).content));
+      for(const mutate of [
+        r=>{r.index.projectRevision++;},r=>{r.index.materialSchedule.table.rows[0].netVolumeM3+=1;},
+        r=>{r.files[0].content[0]^=1;},r=>{r.files.find(f=>f.mime==='image/svg+xml').content[0]^=1;},
+        r=>{r.files.pop();},r=>{r.files.push(structuredClone(r.files[0]));},
+        r=>{r.files[0].mime='text/plain';},r=>{r.files[0].name='../foreign.dxf';},
+        r=>{r.files[0].name=r.files[0].name.replace(/\.dxf$/,'.other.dxf');}
+      ]){
+        const bad=structuredClone(received);mutate(bad);
+        await assert.rejects(receivePinnedWindowFinishSheets(result,input,side,digest,bad));
+      }
+      await assert.rejects(receivePinnedWindowFinishSheets(result,input,side,'0'.repeat(64),received),/pinned input digest mismatch/);
+      const unchanged=await receivePinnedWindowFinishSheets(result,input,side,digest,received);assert.deepEqual(unchanged,receipt);
+    }finally{rmSync(receiveDir,{recursive:true,force:true});}
     assert.deepEqual(pinned.files,draw.files);assert.equal(pinned.index.sourceReplay.state,'replayed-candidate');
     assert.equal(pinned.index.sourceReplay.inputSHA256,digest);assert.equal(pinned.index.sourceReplay.quantityEligible,false);
     assert.deepEqual(pinned.index.sourceReplay.revealSourceReceipt,result[side].finish.revealSourceReceipt);
@@ -56,6 +82,7 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     assert.equal(draw.files.length,16);
     if(process.env.TA_LAYER_DIR){const dir=join(process.env.TA_LAYER_DIR,c.id,side);mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'index.json'),JSON.stringify(draw.index));for(const f of draw.files)writeFileSync(join(dir,f.name.split('/').at(-1)),f.content);}
   }
+  await assert.rejects(receivePinnedWindowFinishSheets(result,input,'after',digest,receivedPackages[0]),/received sheet index differs/);
   assert.equal(JSON.stringify(input),saved);
   const badInput=structuredClone(input);badInput.finish.revealDetails[0].depthM.head+=.01;
   await assert.rejects(createPinnedWindowFinishSheets(result,badInput,'after',digest),/pinned input digest mismatch/);
