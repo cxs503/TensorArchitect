@@ -600,7 +600,6 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,extra:11772},{bays:2,width:3,
  console.log('BIM_PRESTRESS_COMBINATIONS',JSON.stringify({bays:cfg.bays,members:f.members.length,cases:3,before:before.reactions,after:after.reactions,balance:Math.max(before.balance,after.balance)}));
 });
 
-
 // Explicit instance mounts for a pipe with two independently mapped support nodes.
 for(const cfg of [{bays:1,width:2,depth:3,height:3,pressure:1000,nodal:500,footings:true},{bays:2,width:3,depth:4,height:3.2,pressure:1000,nodal:500,footings:false}])test('BIM distributed modeled mount revision '+cfg.bays+' bay',async()=>{
  const f=fixture(cfg),a='N0-1-2',b=`N${cfg.bays}-1-2`,massKg=1000;
