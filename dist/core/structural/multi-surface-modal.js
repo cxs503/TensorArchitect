@@ -164,3 +164,41 @@ export async function assembleMultiSurfaceUnilateralFramePrestressContribution(r
   unsupportedSurfacePrestressObjectIds:s.parts.map(v=>v.objectId),completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
   limitations:['Constant axial-force Euler-Bernoulli initial-stress contribution on undeformed frame axes only.','No wall/plate initial stress, re-equilibrated second-order displacement, contact-set evolution, buckling or spectrum admission.']};
 }
+
+/** In-plane CST initial-stress contribution only, evaluated at the same static preload.
+ * Wall bending and plate membrane stresses are not represented by this model.
+ */
+export async function assembleMultiSurfaceUnilateralWallPrestressContribution(raw){
+ const a=await assembleMultiSurfaceUnilateralTangentModalSystem(raw),{s,preload}=a;
+ const walls=s.parts.filter(v=>v.type==='wall'),byId=new Map(preload.surfaces.map(v=>[v.id,v]));
+ const ix=new Map(s.free.map((d,i)=>[d,i])),G=s.free.map(()=>s.free.map(()=>0)),components=[];
+ for(const v of walls){
+  const p=byId.get(v.id);
+  if(!p||p.type!=='wall'||p.objectId!==v.objectId||p.elements.length!==v.a.elements.length)fail('Wall prestress coverage mismatch');
+  const elements=new Map(p.elements.map(e=>[e.id,e])),out=[];
+  if(elements.size!==v.a.elements.length)fail('Duplicate wall prestress element');
+  for(const e of v.a.elements){
+   const q=elements.get(e.id),stress=q?.stress;
+   if(!q||q.nodeIds.length!==3||q.nodeIds.some((id,i)=>id!==e.nodeIds[i])||!Array.isArray(stress)||stress.length!==3||!stress.every(Number.isFinite))fail('Wall prestress mapping mismatch');
+   const [su,sv,tuv]=stress,vol=e.volumeM3;
+   if(!(vol>0)||!Number.isFinite(vol))fail('Invalid wall element volume');
+   const b=e.B[0].filter((_,i)=>i%2===0),c=e.B[1].filter((_,i)=>i%2===1);
+   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const g=vol*(su*b[i]*b[j]+sv*c[i]*c[j]+tuv*(b[i]*c[j]+c[i]*b[j]));
+    for(let d=0;d<2;d++){
+     const ii=ix.get(v.map[e.dof[2*i+d]]),jj=ix.get(v.map[e.dof[2*j+d]]);
+     if(ii!==undefined&&jj!==undefined)G[ii][jj]+=g;
+    }
+   }
+   out.push({id:e.id,nodeIds:e.nodeIds,volumeM3:vol,stressPa:stress});
+  }
+  components.push({id:v.id,objectId:v.objectId,axis:v.a.axis,elements:out});
+ }
+ if(G.some(r=>r.some(x=>!Number.isFinite(x))))fail('Nonfinite wall initial stress contribution');
+ return {format:'tensorarchitect-unilateral-wall-prestress-contribution',schemaVersion:1,status:'candidate-wall-in-plane-contribution-only',
+  sourceModelSHA256:s.p.expectedSourceModelSHA256,sourceRevision:s.p.expectedSourceRevision,modelSHA256:s.sha,inputSHA256:a.inputSHA256,
+  preloadSHA256:a.contactTangent.preloadSHA256,freeDofIndices:s.free,wallComponents:components,wallGeometricStiffness:G,
+  unsupportedPlatePrestressObjectIds:s.parts.filter(v=>v.type==='plate').map(v=>v.objectId),unsupportedWallBendingObjectIds:walls.map(v=>v.objectId),
+  completePrestressedTangent:false,engineeringApproved:false,readyForConstruction:false,
+  limitations:['CST in-plane initial stress only on original wall axes; tension positive, stress order uu,vv,uv.','No wall bending, plate membrane stress, finite displacement equilibrium, contact-set evolution, buckling or spectrum admission.']};
+}
