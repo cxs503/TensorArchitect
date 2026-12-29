@@ -67,6 +67,36 @@ export async function receivePinnedWindowFinishSheets(revision,input,side,expect
     projectRevision:index.projectRevision,side,wallId:index.wallId,openingId:index.openingId,files:receipts,
     candidateOnly:true,quantityEligible:false,engineeringApproved:false,readyForConstruction:false,targetClientReceivingVerified:false};
 }
+/** Consume the complete decoded archive inventory, not a projection of expected
+ * filenames. Use the shared bounded ZIP reader before calling this adapter.
+ * Other disciplines' members are outside this receipt. Both revisions must pass. */
+export async function receivePinnedWindowFinishArchive(revision,input,expectedInputSHA256,entries){
+  need(entries instanceof Map,'complete decoded archive Map required');
+  validateFileNames([...entries.keys()].map(name=>({name})));
+  const root='room-coordination/window-finish/', sides=['before','after'];
+  const packages=sides.map(side=>{
+    const stem=root+side+'-sheets', indexPath=stem+'.json', files=[];
+    let index;
+    for(const [name,content] of entries){
+      if(!name.toLowerCase().startsWith(stem))continue;
+      need(content instanceof Uint8Array,'invalid archive sheet bytes '+name);
+      if(name===indexPath){index=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(content));continue;}
+      need(name.startsWith(stem+'/'),'unexpected archive sheet path '+name);
+      const mime=name.endsWith('.dxf')?'application/dxf':name.endsWith('.svg')?'image/svg+xml':null;
+      need(mime,'unexpected archive sheet type '+name);
+      files.push({name,mime,content:new Uint8Array(content)});
+    }
+    need(index!==undefined,'missing archive sheet index '+indexPath);
+    return {index,files};
+  });
+  input=structuredClone(checkJSON(input));revision=structuredClone(checkJSON(revision));
+  const receipts=[];
+  for(const [i,side] of sides.entries())
+    receipts.push(await receivePinnedWindowFinishSheets(revision,input,side,expectedInputSHA256,packages[i]));
+  return {format:'tensorarchitect-window-finish-archive-receipt/1',state:'both-revisions-replayed-exact-bytes',
+    inputSHA256:expectedInputSHA256,receipts,candidateOnly:true,wholeBuildingVerified:false,
+    engineeringApproved:false,quantityEligible:false,readyForConstruction:false,targetClientReceivingVerified:false};
+}
 export function createWindowFinishSheets(revision,project,side,inputSHA256){
   return writeWindowFinishSheets(revision,project,side,inputSHA256);
 }
