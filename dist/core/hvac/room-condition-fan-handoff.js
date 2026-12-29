@@ -1,6 +1,7 @@
 /** WP-012: same-revision room demand to existing BIM fan network. No inferred inputs. */
 import {normalizeBuildingProject} from '../building-project.js';
 import {checkJSON,clone,plain,id,rows,hashJSON,text,finite,csv} from '../production-data.js';
+import {buildRoomOpeningDelivery} from './room-opening-delivery.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {buildRoomFanServiceDelivery} from './room-fan-service-delivery.js';
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
@@ -120,4 +121,75 @@ export async function buildRoomConditionAnnualFanSchedules(raw,receipt){
   hourlyCSV:csv([['projectSHA256','annualInputSHA256','fanObjectId','hourUTC','conditionId','status','reason','fanKWh'],...a.hourly.map(h=>[v.projectSHA256,v.annualInputSHA256,v.fanObjectId,h.startUTC,h.conditionId,h.status,h.reason,h.fanKWh])]),
   conditionCSV:csv([['projectSHA256','annualInputSHA256','conditionId','serviceInputSHA256','assignedHours','expectedRooms','readyRooms','status','reason','flowM3S','shaftPowerW','driveEfficiency','driveSource','electricPowerW'],...a.conditions.map(c=>[v.projectSHA256,v.annualInputSHA256,c.conditionId,c.serviceInputSHA256,c.assignedHours,c.coverage.expectedRooms,c.coverage.handoffReady,c.status,c.reason,c.flowM3S,c.shaftPowerW,c.drive?.efficiency,c.drive?.source,c.electricPowerW])]),
   engineeringApproved:false,readyForConstruction:false};
+}
+
+export function summarizeSolvedOutdoorAir(demandRows, flowRows, fraction, fanTotalM3S) {
+ const valid=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+ if(fraction!==null&&(!valid(fraction)||fraction>1))throw new RangeError('invalid outdoor air fraction');
+ const ids=new Map(),flows=new Map();
+ for(const d of demandRows){
+  if(typeof d.spaceId!=='string'||!d.spaceId||typeof d.levelId!=='string'||!d.levelId||ids.has(d.spaceId)||d.minimumOutdoorM3S!==null&&!valid(d.minimumOutdoorM3S))throw new RangeError('invalid outdoor air demand identity or value');
+  ids.set(d.spaceId,d.levelId);
+ }
+ for(const f of flowRows){
+  if(!ids.has(f.spaceId)||ids.get(f.spaceId)!==f.levelId||flows.has(f.spaceId)||f.actualFlowM3S!==null&&!valid(f.actualFlowM3S))throw new RangeError('foreign, duplicate, wrong-level or invalid solved flow');
+  flows.set(f.spaceId,f.actualFlowM3S);
+ }
+ const rows=demandRows.map(d=>{
+  const actualFlowM3S=flows.get(d.spaceId)??null;
+  const calculatedOutdoorM3S=actualFlowM3S===null||fraction===null?null:actualFlowM3S*fraction;
+  const demand=d.minimumOutdoorM3S;
+  const shortfallM3S=demand===null||calculatedOutdoorM3S===null?null:Math.max(0,demand-calculatedOutdoorM3S);
+  return {spaceId:d.spaceId,levelId:d.levelId,minimumOutdoorM3S:demand,actualFlowM3S,calculatedOutdoorM3S,shortfallM3S,status:shortfallM3S===null?'unknown':shortfallM3S>1e-10*Math.max(1,demand)?'shortfall':'candidate-met'};
+ });
+ const sum=(rs,key)=>{const known=rs.filter(x=>x[key]!==null);const value=known.length?known.reduce((a,x)=>a+x[key],0):null;if(value!==null&&!Number.isFinite(value))throw new RangeError('outdoor air subtotal overflow');return value;};
+ const summarize=rs=>({expectedRooms:rs.length,knownDemandRooms:rs.filter(x=>x.minimumOutdoorM3S!==null).length,knownSupplyRooms:rs.filter(x=>x.calculatedOutdoorM3S!==null).length,metRooms:rs.filter(x=>x.status==='candidate-met').length,shortfallRooms:rs.filter(x=>x.status==='shortfall').length,unknownRooms:rs.filter(x=>x.status==='unknown').length,knownDemandSubtotalM3S:sum(rs,'minimumOutdoorM3S'),knownOutdoorSupplySubtotalM3S:sum(rs,'calculatedOutdoorM3S'),totalDemandM3S:rs.length&&rs.every(x=>x.minimumOutdoorM3S!==null)?sum(rs,'minimumOutdoorM3S'):null,totalOutdoorSupplyM3S:rs.length&&rs.every(x=>x.calculatedOutdoorM3S!==null)?sum(rs,'calculatedOutdoorM3S'):null,allRoomDemandMet:rs.length>0&&rs.every(x=>x.status==='candidate-met')});
+ const complete=rows.length>0&&rows.every(x=>x.actualFlowM3S!==null)&&valid(fanTotalM3S);
+ const totalTerminalFlowM3S=complete?sum(rows,'actualFlowM3S'):null;
+ const residual=complete?totalTerminalFlowM3S-fanTotalM3S:null;
+ if(residual!==null&&Math.abs(residual)>1e-8*Math.max(1,fanTotalM3S))throw new RangeError('fan and terminal volume balance mismatch');
+ const summary=summarize(rows);
+ return {...summary,allRoomDemandMet:complete&&summary.allRoomDemandMet,roomRows:rows,levels:[...new Set(rows.map(x=>x.levelId))].map(levelId=>({levelId,...summarize(rows.filter(x=>x.levelId===levelId))})),fanBalance:{fanTotalM3S:valid(fanTotalM3S)?fanTotalM3S:null,totalTerminalFlowM3S,residualM3S:residual},outdoorAirDeliveryVerified:false,engineeringApproved:false,readyForConstruction:false};
+}
+
+/** WP-012: join current opening demand to a freshly replayed single supply fan.
+ * The source must explicitly assert homogeneous outdoor-air fraction and that
+ * both demand and outdoor volume use the supply-state volume convention.
+ * This is a calculated candidate only, not measurement or intake/coil proof. */
+export async function buildRoomOpeningOutdoorAirHandoff(raw){
+ checkJSON(raw);const input=clone(raw);
+ exact(input,['openingInput','fanInput','mixing'],'opening outdoor air handoff');
+ const opening=await buildRoomOpeningDelivery(input.openingInput),a=opening.association;
+ const fanInputSHA256=await hashJSON(input.fanInput);
+ const m=input.mixing;
+ let fraction=null,mixingStatus='missing';
+ if(m!==null){
+  exact(m,['confirmed','source','basis','openingInputSHA256','fanInputSHA256','outdoorFraction'],'outdoor air mixing');
+  if(m.openingInputSHA256!==a.inputSHA256||m.fanInputSHA256!==fanInputSHA256)throw new RangeError('stale outdoor air mixing evidence');
+  if(m.confirmed!==true)mixingStatus='unconfirmed';
+  else{
+   text(m.source,'mixing and volume convention source');
+   if(m.basis!=='homogeneous-outdoor-fraction-at-supply-volume-demand-basis')throw new RangeError('unsupported outdoor air volume convention');
+   fraction=finite(m.outdoorFraction,'outdoor fraction',0,1);mixingStatus='declared';
+  }
+ }
+ let handoff=null;
+ if(opening.batchFields&&opening.batchReceipt&&input.fanInput!==null){
+  handoff=await buildRoomConditionFanHandoff({batchInput:{project:input.openingInput.project,...opening.batchFields},batchReceipt:opening.batchReceipt,fanConditions:[{conditionId:a.conditionId,fanInput:input.fanInput}]});
+ }
+ const c=handoff?.conditions[0],d=c?.delivery?.results,analysis=d?.fan?.analysis;
+ const solved=['pass-given-inputs','service-failure'].includes(analysis?.status);
+ const flowRows=solved?(d.roomRows.map(r=>{
+  const t=analysis.network?.terminals.find(t=>t.id===r.terminalId);
+  return {spaceId:r.spaceId,levelId:r.levelId,actualFlowM3S:t?.withinCoefficientRange===true?r.actualFlowM3S:null};
+ })):[],fanTotalM3S=solved?analysis.fan?.operatingPoint?.flowM3S??null:null;
+ const coverage=summarizeSolvedOutdoorAir(opening.outdoorAirDemandCoverage.roomRows,flowRows,fraction,fanTotalM3S);
+ const association={...a,fanInputSHA256,serviceInputSHA256:c?.serviceInputSHA256??null,outdoorHandoffInputSHA256:await hashJSON(input)};
+ const roomCSV=csv([['projectSHA256','openingInputSHA256','outdoorHandoffInputSHA256','spaceId','levelId','minimumOutdoorM3S','solvedSupplyM3S','calculatedOutdoorM3S','shortfallM3S','status'],...coverage.roomRows.map(r=>[a.projectSHA256,a.inputSHA256,association.outdoorHandoffInputSHA256,r.spaceId,r.levelId,r.minimumOutdoorM3S,r.actualFlowM3S,r.calculatedOutdoorM3S,r.shortfallM3S,r.status])]);
+ return {schema:'tensorarchitect.room-opening-outdoor-air-handoff/1',association,mixingStatus,mixing:m,networkStatus:c?.status??'not-executed',coverage,roomCSV,opening,handoff,limitations:['Uniform declared fraction at explicitly matched supply-volume basis only; no natural ventilation credit, no inferred outdoor air, intake, leakage, mixing measurement, return or coil balance.','Calculated candidate room ventilation coverage is not code compliance, whole-building MEP or installed service.'],engineeringApproved:false,readyForConstruction:false};
+}
+export async function verifyRoomOpeningOutdoorAirHandoff(raw,receipt){
+ checkJSON(receipt);const expected=clone(receipt),current=await buildRoomOpeningOutdoorAirHandoff(raw);
+ if(await hashJSON(current)!==await hashJSON(expected))throw new RangeError('stale or altered opening outdoor air handoff');
+ return current;
 }

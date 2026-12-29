@@ -183,7 +183,7 @@ test('missing component, occupancy, supply, orientation and terminal placement b
 });
 
 import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
-import {buildRoomConditionFanHandoff as fanHandoff} from '../../dist/core/hvac/room-condition-fan-handoff.js';
+import {buildRoomConditionFanHandoff as fanHandoff,buildRoomOpeningOutdoorAirHandoff,summarizeSolvedOutdoorAir} from '../../dist/core/hvac/room-condition-fan-handoff.js';
 
 test('hosted window to registered fan network, independent operating point and insufficient delivered service after edit',async()=>{
  const x=await openingFixture(),p=x.project,[l0,l1]=p.levels,b=p.buildings[0];
@@ -211,8 +211,23 @@ test('hosted window to registered fan network, independent operating point and i
   const receipt=await openingDelivery({...x,project,expectedProjectSHA256});
   const fanInput={project,expectedProjectSHA256,systemId:'SYS',geometrySource:S,topologySource:S,fan,ducts:structuredClone(ducts),terminals};
   for(const e of await draftFanDuctLossEvidence(fanInput))fanInput.ducts.find(d=>d.id===e.id).lossEvidence={kind:'external-prescription',basisSHA256:e.basisSHA256,reviewRecord:S};
-  const {conditions:[result]}=await fanHandoff({batchInput:{project,...receipt.batchFields},batchReceipt:receipt.batchReceipt,fanConditions:[{conditionId:'summer',fanInput}]});
-  return result;
+  const input={openingInput:{...x,project,expectedProjectSHA256},fanInput,mixing:{confirmed:true,source:S,basis:'homogeneous-outdoor-fraction-at-supply-volume-demand-basis',openingInputSHA256:receipt.association.inputSHA256,fanInputSHA256:await hashJSON(fanInput),outdoorFraction:.25}};
+  const outdoor=await buildRoomOpeningOutdoorAirHandoff(input);
+  const {conditions:[result]}=outdoor.handoff;
+  assert.equal(outdoor.coverage.outdoorAirDeliveryVerified,false);
+  assert.equal(outdoor.coverage.expectedRooms,2);
+  near(outdoor.coverage.fanBalance.residualM3S,0);
+  for(const row of outdoor.coverage.roomRows){
+   near(row.calculatedOutdoorM3S,.25*result.delivery.results.roomRows.find(v=>v.spaceId===row.spaceId).actualFlowM3S);
+   near(row.minimumOutdoorM3S,.031488);
+  }
+  assert.equal(outdoor.coverage.shortfallRooms,2);
+  assert.ok(outdoor.roomCSV.includes(outdoor.association.outdoorHandoffInputSHA256));
+  const missing=await buildRoomOpeningOutdoorAirHandoff({...input,mixing:null});
+  assert.equal(missing.coverage.totalOutdoorSupplyM3S,null);
+  assert.equal(missing.coverage.unknownRooms,2);
+  await assert.rejects(buildRoomOpeningOutdoorAirHandoff({...input,mixing:{...input.mixing,openingInputSHA256:'stale'}}),/stale/);
+  return {...result,outdoorCoverage:outdoor.coverage};
  }
  const project=normalizeBuildingProject(p),base=await run(project);
  assert.equal(base.status,'calculated',base.reason);
@@ -702,5 +717,17 @@ test('outdoor-air demand coverage tracks active levels, missing inputs and curre
   const p=await openingDelivery(subset);assert.equal(p.outdoorAirDemandCoverage.totalMinimumOutdoorM3S,null);
   near(p.outdoorAirDemandCoverage.knownMinimumOutdoorSubtotalM3S,demand);
   assert.equal(p.outdoorAirDemandCoverage.roomRows[0].demandStatus,'unselected');
+ }
+});
+
+
+test('outdoor air supply coverage is non-compensating and preserves unknown room flows',()=>{
+ for(const [n,levels,q,d] of [[3,2,.08,.025],[12,3,.16,.055]]){
+ const demand=Array.from({length:n},(_,i)=>({spaceId:'R'+i,levelId:'L'+(i%levels),minimumOutdoorM3S:d})),flow=demand.map(x=>({spaceId:x.spaceId,levelId:x.levelId,actualFlowM3S:q}));
+ const a=summarizeSolvedOutdoorAir(demand,flow,.4,n*q);near(a.totalOutdoorSupplyM3S,n*q*.4);near(a.totalDemandM3S,n*d);assert.equal(a.allRoomDemandMet,true);
+ const b=summarizeSolvedOutdoorAir(demand.map((x,i)=>i?x:{...x,minimumOutdoorM3S:q*.4+.01}),flow,.4,n*q);near(b.roomRows[0].shortfallM3S,.01);assert.equal(b.shortfallRooms,1);assert.deepEqual(b.roomRows.slice(1),a.roomRows.slice(1));assert.equal(b.allRoomDemandMet,false);
+ const unknown=summarizeSolvedOutdoorAir(demand,flow,null,n*q);assert.equal(unknown.totalOutdoorSupplyM3S,null);assert.equal(unknown.unknownRooms,n);
+ const partial=summarizeSolvedOutdoorAir(demand.map((x,i)=>i?x:{...x,minimumOutdoorM3S:null}),flow.slice(1),.4,n*q);assert.equal(partial.totalDemandM3S,null);assert.equal(partial.totalOutdoorSupplyM3S,null);assert.equal(partial.allRoomDemandMet,false);
+ assert.throws(()=>summarizeSolvedOutdoorAir(demand,[...flow,flow[0]],.4,n*q),/duplicate/);assert.throws(()=>summarizeSolvedOutdoorAir(demand,flow,.4,n*q+.1),/balance/);assert.throws(()=>summarizeSolvedOutdoorAir(demand,flow,1.1,n*q),/fraction/);
  }
 });
