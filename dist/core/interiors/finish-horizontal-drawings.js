@@ -47,3 +47,29 @@ export function buildFinishHorizontalDrawings(result,schedule){
   const index={schema:'reviewed-finish-horizontal-drawings/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',plans,engineeringApproved:false,readyForConstruction:false,scope:'Measured selected horizontal substrates only; no tile pattern, material specification, ceiling terminal layout, construction details, print or whole-building coverage inferred.'};
   return {index,files:[...files,{name:'finish-horizontal-drawings.json',content:JSON.stringify(index,null,2)+'\n'}]};
 }
+
+/** Expected index is reconstructed from independently supplied reviewed inputs. */
+export function verifyFinishHorizontalFileSet(index,expectedFiles,issuedFiles){
+  need(index.schema==='reviewed-finish-horizontal-drawings/v1'&&Array.isArray(index.plans),'Horizontal drawing index required');
+  const names=new Set(['finish-horizontal-drawings.json','finish-schedule.json','finish-schedule.csv']);
+  for(const plan of index.plans){
+    need(typeof plan.name==='string'&&/^finish-(floor|ceiling)-[0-9]+\.dxf$/.test(plan.name)&&!names.has(plan.name),'Invalid or duplicate horizontal plan name');
+    names.add(plan.name);
+  }
+  const collect=files=>{
+    need(Array.isArray(files),'Horizontal drawing file array required');
+    const map=new Map();
+    for(const f of files){
+      need(f&&typeof f.name==='string'&&typeof f.content==='string'&&!map.has(f.name),'Invalid or duplicate horizontal drawing file');
+      map.set(f.name,f.content);
+    }
+    return map;
+  };
+  const expected=collect(expectedFiles.filter(f=>names.has(f.name))),received=collect(issuedFiles);
+  need(received.size===names.size,'Horizontal drawing file set mismatch');
+  for(const name of names){
+    need(expected.has(name)&&received.has(name),'Required horizontal drawing file missing: '+name);
+    need(expected.get(name)===received.get(name),'Horizontal drawing file replay mismatch: '+name);
+  }
+  return [...names].sort();
+}
