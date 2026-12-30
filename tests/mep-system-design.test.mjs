@@ -334,3 +334,6 @@ import './hvac/room-terminal-pipe-route.test.mjs';
 
 // Integration: execute the merged source-bound fan connector electrical handoff.
 import './electrical/fan-connector-power-handoff.test.mjs';
+
+// Integration: run declared room network coverage and stale receipt rejection in the MEP gate.
+import './intelligent/room-network-coverage.test.mjs';
