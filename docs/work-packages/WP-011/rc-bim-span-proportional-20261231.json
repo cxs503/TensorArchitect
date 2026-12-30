@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "claim": 8231582115,
+  "base": "c11c0aeb075ae1f5cfc967540c3cec0ab30f9898",
+  "priorPR": 856,
+  "priorCI": 52808133442,
+  "node": "22.16.0",
+  "nativeGit": "Could not resolve host: github.com",
+  "artifact": {
+    "id": 18266213634,
+    "sha256": "1f5cfc4a8f4eaf74b08fec8ee2f213eed3862e7412c4df5f26c501803fa1a0a6",
+    "outerAndInnerCRC": "passed"
+  },
+  "sourceFixtureArtifact": {
+    "id": 18267880516,
+    "sha256": "34eab7e0fbf16b61d96d59324007bd2d8ecc75f5cc0cd1bdc834c909cf684e1d",
+    "innerSourceCRC": "passed",
+    "fixtureBlob": "5e12df54c0e3130dfccf7b763dcf1d94946b7e01"
+  },
+  "matchedDependencies": {
+    "production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "rc-bim-span-reference.js": "dc2f74b3dd60543ec9fd2e90b51785e580e750be",
+    "rc-reviewed-coupled-biaxial.js": "0a5d1357bbbb14a1ef22d6d21270b92a0557a7e2",
+    "rc-bim-combination-reference.js": "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289",
+    "rc-biaxial-demand.js": "20c3b525420d3053b2996036b026ec2448455c70",
+    "rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183"
+  },
+  "coreBlob": "b4186e3dfd2675c4e8cb7167f92c51f3ecdc9fc4",
+  "scriptBlob": "744f68f8dfcd66b46a4788e4c4db76ddb23a8b32",
+  "commands": [
+    {
+      "command": "node scripts/structural/rc-bim-span-proportional.mjs --storeys=2",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/structural/rc-bim-span-proportional.mjs --storeys=3",
+      "exitCode": 0
+    }
+  ],
+  "fractions": [
+    0.25,
+    0.75
+  ],
+  "factors": [
+    1,
+    1.25
+  ],
+  "negative": [
+    "duplicate trial factors rejected in both initial revisions",
+    "old span hash rejected in both changed revisions"
+  ],
+  "result": [
+    {
+      "nz": 2,
+      "opened": false,
+      "wholeFrameMembers": 80,
+      "selected": 3,
+      "actions": 12,
+      "witnesses": 24,
+      "excluded": 0,
+      "unknown": 0,
+      "zero": 0,
+      "maxDiff": 2.3869795029440866e-15,
+      "maxResidual": 2.276317913779072e-10,
+      "spanSHA256": "8ac5787a0d23cf10775ffb3044422e6b21ae37113a0d9437a73a35175c72a4c3",
+      "reportSHA256": "5809cd3897578bf6dd37e292b30ef3efd54276930c4794178d6fbea0257e9d24"
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "wholeFrameMembers": 80,
+      "selected": 3,
+      "actions": 12,
+      "witnesses": 24,
+      "excluded": 0,
+      "unknown": 0,
+      "zero": 0,
+      "maxDiff": 4.746203430272544e-15,
+      "maxResidual": 8.87902826914328e-9,
+      "spanSHA256": "6adead342c6cc1ec906262b26ed4b0e54f101d6af59ae72e484c4486914946db",
+      "reportSHA256": "740f3eabd2aea9fa527afe664f9cd7fc7ec58641964d03bece5c562e53c34d0e"
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "wholeFrameMembers": 120,
+      "selected": 3,
+      "actions": 12,
+      "witnesses": 24,
+      "excluded": 0,
+      "unknown": 0,
+      "zero": 0,
+      "maxDiff": 3.4139358007223564e-15,
+      "maxResidual": 1.6248844954173174e-11,
+      "spanSHA256": "5804cb5749d93323e41a0cfe41098d35bbbdc4be2c6436ee336c6960138d04f1",
+      "reportSHA256": "7c6b888ed596ea921789e223bcb656c573d7625274169dc7a440bcc5d8f614ec"
+    },
+    {
+      "nz": 3,
+      "opened": true,
+      "wholeFrameMembers": 120,
+      "selected": 3,
+      "actions": 12,
+      "witnesses": 24,
+      "excluded": 0,
+      "unknown": 0,
+      "zero": 0,
+      "maxDiff": 6.813993813636898e-15,
+      "maxResidual": 3.208203706224637e-10,
+      "spanSHA256": "471243929b2f5b3766f18c11816aa498b2a1ea582dd6f44537858c9370c9bee8",
+      "reportSHA256": "8a1b8e111f196171cffdea2f0c648a385a8ae13a3dd9f161029d026da80b6f2f"
+    }
+  ],
+  "limitations": [
+    "Two sizes of same synthetic grid family, three explicit member mappings each, no full-building resistance coverage.",
+    "Discrete trials, no capacity or code/safety factor claim, no distributed member loading, no seismic or anchorage approval.",
+    "No exclusion observed in this run; zero demand and necessary-bound failure branch not covered by new full-grid replay.",
+    "Artifact runtime with six exact dependency blob matches; not full current source or transitive dependency verification. Full candidate CI, plan checks and integration registration pending.",
+    "No actual receiving/signoff, private data, merge or deployment."
+  ]
+}
