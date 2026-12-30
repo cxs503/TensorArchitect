@@ -34,6 +34,12 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('UPS normal AC handoff, independ
  const duplicate=structuredClone(x);duplicate.distributionInput.circuits[2].loads[0].id=ni.devices[0].id;await assert.rejects(()=>build(duplicate),/duplicate downstream/);
  const removed=structuredClone(x);removed.networkInput.project.bim.elements.find(e=>e.id==='UPS-AC').phase='demolished';removed.networkInput.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(removed.networkInput.project));removed.distributionProjectSHA256=removed.networkInput.expectedProjectSHA256;removed.networkReceipt=await net(removed.networkInput);await assert.rejects(()=>build(removed),/distinct live/);
  const low=structuredClone(x);low.distributionInput.source.capacityVA=10;assert.equal((await build(low)).status,'requires-correction');
+ for(const kind of ['storage','battery','missing+storage']){
+  const z=structuredClone(x);if(kind==='battery')z.networkInput.networkInput.ups.batteryNominalWh=1;else z.networkInput.networkInput.storage.usableCapacityTB=.001;if(kind==='missing+storage')z.networkInput.roomServices=z.networkInput.roomServices.slice(1);z.networkReceipt=await net(z.networkInput);const r=await build(z);
+  assert.equal(r.networkCapacityStatus,'requires-correction');assert.equal(r.conditionalChecksPassed,false);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+  if(kind==='missing+storage'){assert.equal(r.status,'blocked-network-coverage');assert.equal(r.duty,null);assert.equal(r.distribution,null);}else{assert.equal(r.status,'requires-correction');assert.equal(r.distributionCalculationScope,'declared-input-diagnostic-only');near(r.duty.inputW,ac);near(r.distribution.results.source.realPowerW,ac+1000);assert.match(r.files[0].content,/declared-input-diagnostic-only/);}
+  await assert.rejects(()=>verify(z,a),/stale or altered/);assert.deepEqual(await verify(z,r),r);
+ }
  const tampered=structuredClone(a);tampered.duty.inputW++;await assert.rejects(()=>verify(x,tampered),/stale or altered/);
  console.log(JSON.stringify({floors:n,rooms:x.networkReceipt.coverage.totalRooms,outputW:out,inputW:ac,afterInputW:b.duty.inputW,sourceW:a.distribution.results.source.realPowerW,currentA:a.distribution.results.circuits.find(c=>c.id==='A').currentA}));
 });
