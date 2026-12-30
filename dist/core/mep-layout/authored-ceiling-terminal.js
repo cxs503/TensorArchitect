@@ -9,6 +9,7 @@ import {rectangularZoneRelation,checkRectangularZoneClearances} from './rectangu
 import {horizontalCylinderZoneRelation} from './horizontal-pipe-zone.js';
 import {segmentBoxDistance} from './pipe-clearance.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
+import {buildCeilingMaintenanceViews} from './ceiling-maintenance-views.js';
 const EPS=1e-8,need=(ok,m)=>{if(!ok)throw new RangeError(m);},key=(s,o)=>JSON.stringify([s,o]);
 function buildCeilingReviewLocator(manifest){
  const levels=manifest.levels.map(level=>{
@@ -208,4 +209,14 @@ export async function reviewAuthoredCeilingMaintenance(raw){
  const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,checks:result.checks,selectedRectangularChecksClear:result.scopeClear,completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:(selected.some(s=>s.crossLevel===true)?'Selected same-building rectangular duct/tray including explicit cross-level objects':'Selected same-level rectangular duct/tray')+' versus explicitly reserved maintenance box. Bare contact, wrapping and conservative clearance are separate; no room assignment, actual access path, equipment attachment, other obstacles or whole-model approval.'};
  const content=json(report);
  return {report,files:[{name:'ceiling-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
+}
+
+/** Opt-in drawing handoff; original maintenance receipt stays byte-compatible. */
+export async function deliverAuthoredCeilingMaintenanceViews(raw){
+ const reviewed=await reviewAuthoredCeilingMaintenance(raw);
+ const views=buildCeilingMaintenanceViews(reviewed.report);
+ const files=await Promise.all(views.files.map(async f=>({...f,sha256:await sha256(f.content)})));
+ const index={...views.index,reviewReportSHA256:reviewed.files[0].sha256,files:files.map(({name,sha256})=>({name,sha256}))};
+ const content=json(index);
+ return {...reviewed,viewIndex:index,files:[...reviewed.files,...files,{name:'ceiling-maintenance-views.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
