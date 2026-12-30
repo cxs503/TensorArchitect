@@ -24,11 +24,15 @@ export async function reviewAuthoredCeilingMixedMaintenance(raw){
  const elements=rows(project.bim.elements,'model elements',3600);
  unique(elements.map(e=>id(e.id,'model object')),'model objects');
  const inventory=elements.filter(e=>e.levelId===location.levelId&&e.id!==location.objectId&&['new','existing'].includes(e.phase));
- const indexed=new Map(inventory.map(e=>[e.id,e])),selected=new Set(ids);
+ const indexed=new Map(elements.map(e=>[e.id,e])),selected=new Set(ids),crossLevelSelections=[];
  const segments=[],pipes=[],unreviewed=[];
  for(const s of specs){
-  plain(s,['objectId','geometrySource','wrappingM','wrappingSource'],'selected obstacle');
-  const e=indexed.get(s.objectId);need(e,'same-level live non-host obstacle required');
+  plain(s,['objectId','geometrySource','wrappingM','wrappingSource','crossLevel'],'selected obstacle');
+  const e=indexed.get(s.objectId);need(e&&e.id!==location.objectId&&['new','existing'].includes(e.phase),'live non-host obstacle required');
+  const obstacleLevel=project.levels.find(l=>l.id===e.levelId),cross=e.levelId!==location.levelId;
+  need(obstacleLevel?.buildingId===location.buildingId&&((!cross&&s.crossLevel===undefined)||(cross&&s.crossLevel===true)),'same-level obstacle or explicit same-building cross-level selection required');
+  if(cross)crossLevelSelections.push({objectId:e.id,levelId:e.levelId,buildingId:obstacleLevel.buildingId,elevationOffsetM:obstacleLevel.elevation-level.elevation});
+  const crossSpec=cross?{crossLevel:true}:{};
   const g=e.geometry;
   const rectangular=['duct','cabletray'].includes(e.category)&&g?.kind==='segment'&&g.section==='rectangle';
   const circular=e.category==='pipe'&&g?.kind==='segment'&&g.section==='circle';
@@ -40,8 +44,8 @@ export async function reviewAuthoredCeilingMixedMaintenance(raw){
   if(missing.length||(!rectangular&&!circular)){
    unreviewed.push({...supplied,reason:missing.length?'missing-explicit-obstacle-basis':'unsupported-obstacle-geometry',missing});continue;
   }
-  if(rectangular)segments.push({segmentId:e.id,geometrySource:s.geometrySource,wrappingM:s.wrappingM,wrappingSource:s.wrappingSource});
-  else pipes.push({objectId:e.id,geometrySource:s.geometrySource,insulationM:s.wrappingM,insulationSource:s.wrappingSource});
+  if(rectangular)segments.push({segmentId:e.id,geometrySource:s.geometrySource,wrappingM:s.wrappingM,wrappingSource:s.wrappingSource,...crossSpec});
+  else pipes.push({objectId:e.id,geometrySource:s.geometrySource,insulationM:s.wrappingM,insulationSource:s.wrappingSource,...crossSpec});
  }
  const checks=[],componentFiles=[];
  if(segments.length){
@@ -58,7 +62,7 @@ export async function reviewAuthoredCeilingMixedMaintenance(raw){
  const accounted=[...checks,...unreviewed].map(c=>c.objectId);unique(accounted,'accounted obstacles');
  need(accounted.length===ids.length&&accounted.every(x=>selected.has(x)),'incomplete native selected result');
  const unselectedModeledObjects=inventory.filter(e=>!selected.has(e.id)).map(e=>({objectId:e.id,category:e.category,geometryKind:e.geometry?.kind??null,reason:'not-selected-for-review'}));
- const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,zone,checks,unreviewed,unselectedModeledObjects,selectedCount:ids.length,reviewedCount:checks.length,modeledSameLevelCount:inventory.length,selectedScopeClear:unreviewed.length===0&&checks.length===ids.length&&checks.every(c=>c.status==='clear-for-declared-envelope'),modeledSameLevelInventoryReviewed:unselectedModeledObjects.length===0&&unreviewed.length===0,components:componentFiles.map(f=>({name:f.name,sha256:f.sha256})),completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:'Explicit selected same-level rectangular and circular service envelopes; unsupported/missing/unselected modeled objects retained. Same-level modeled inventory does not establish the physical obstacle inventory, access route, other levels, manufacturer requirement or approval.'};
+ const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,zone,checks,unreviewed,...(crossLevelSelections.length?{crossLevelSelections}:{}),unselectedModeledObjects,selectedCount:ids.length,reviewedCount:checks.length,modeledSameLevelCount:inventory.length,selectedScopeClear:unreviewed.length===0&&checks.length===ids.length&&checks.every(c=>c.status==='clear-for-declared-envelope'),modeledSameLevelInventoryReviewed:unselectedModeledObjects.length===0&&unreviewed.length===0,components:componentFiles.map(f=>({name:f.name,sha256:f.sha256})),completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:(crossLevelSelections.length?'Explicit selected same-building rectangular and circular service envelopes, including cross-level selections':'Explicit selected same-level rectangular and circular service envelopes')+'; unsupported/missing/unselected modeled objects retained. Same-level modeled inventory does not establish the physical obstacle inventory, access route, other levels, manufacturer requirement or approval.'};
  const content=json(report);return {report,files:[...componentFiles,{name:'ceiling-mixed-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
 

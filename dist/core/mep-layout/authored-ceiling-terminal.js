@@ -196,13 +196,16 @@ export async function reviewAuthoredCeilingMaintenance(raw){
  const selected=rows(segments,'selected rectangular obstacles',200);
  need(selected.length>0,'explicit obstacle selection required');
  const checks=selected.map(s=>{
-  plain(s,['segmentId','geometrySource','wrappingM','wrappingSource'],'maintenance obstacle');
+  plain(s,['segmentId','geometrySource','wrappingM','wrappingSource','crossLevel'],'maintenance obstacle');
+  const {crossLevel,...spec}=s;
   const es=project.bim.elements.filter(e=>e.id===s.segmentId);
-  need(es.length===1&&es[0].levelId===location.levelId,'same-level obstacle required');
-  return {...s,zone:{...zone,kind:'maintenance',hostId:location.objectId,levelId:location.levelId}};
+  need(es.length===1,'unique obstacle required');
+  const level=project.levels.find(l=>l.id===es[0].levelId);
+  need(level?.buildingId===location.buildingId&&((es[0].levelId===location.levelId&&crossLevel===undefined)||(es[0].levelId!==location.levelId&&crossLevel===true)),'same-level obstacle or explicit same-building cross-level selection required');
+  return {...spec,zone:{...zone,kind:'maintenance',hostId:location.objectId,levelId:location.levelId}};
  });
  const result=await checkRectangularZoneClearances({project,expectedProjectSHA256:expected.projectSHA256,checks});
- const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,checks:result.checks,selectedRectangularChecksClear:result.scopeClear,completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected same-level rectangular duct/tray versus explicitly reserved maintenance box. Bare contact, wrapping and conservative clearance are separate; no room assignment, actual access path, equipment attachment, other obstacles or whole-model approval.'};
+ const report={projectId:location.projectId,projectRevision:location.projectRevision,projectSHA256:location.projectSHA256,ceilingInputsSHA256:location.inputsSHA256,locatorSHA256:location.locatorSHA256,maintenanceInputsSHA256:await hashJSON(input),units:'m',location,checks:result.checks,selectedRectangularChecksClear:result.scopeClear,completeAccessVerified:false,coverageDenominator:null,engineeringApproved:false,readyForConstruction:false,scope:(selected.some(s=>s.crossLevel===true)?'Selected same-building rectangular duct/tray including explicit cross-level objects':'Selected same-level rectangular duct/tray')+' versus explicitly reserved maintenance box. Bare contact, wrapping and conservative clearance are separate; no room assignment, actual access path, equipment attachment, other obstacles or whole-model approval.'};
  const content=json(report);
  return {report,files:[{name:'ceiling-maintenance-review.json',mime:'application/json',content,sha256:await sha256(content)}]};
 }
