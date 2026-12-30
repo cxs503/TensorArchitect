@@ -172,7 +172,7 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       if(task.result===null){requireMatch(!received.length,'未执行检修任务包含原生校核文件：'+id);}
       else{
         const declared=task.result.results.reviewFiles;
-        requireMatch(Array.isArray(declared)&&declared.length===received.length&&received.length<=4,'检修任务文件覆盖不符：'+id);
+        requireMatch(Array.isArray(declared)&&declared.length===received.length&&received.length<=(task.input?.includeOrthographicViews===true?605:4),'检修任务文件覆盖不符：'+id);
         const actual=received.map(f=>({name:f.name.slice(prefix.length),mime:f.mime,content:decoder.decode(members.get(f.name)),sha256:f.sha256}));
         const byName=new Map(actual.map(f=>[f.name,f]));
         requireMatch(declared.every(f=>same(f,byName.get(f.name))),'检修任务原生文件与执行记录不符：'+id);
