@@ -2,7 +2,7 @@ import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {deliverReviewedFloorFinishes,deliverReviewedFloorFinishMaterials,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
@@ -259,6 +259,29 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
      }
     }
    }
+   // Opt-in explicit material assembly: bind to the reviewed source and actual substrate drawings.
+   const materialInput=x=>{
+    const row=x.schedule.rows.find(r=>r.wallId===host&&r.role==='wall');
+    return {schema:'reviewed-finish-material-input/v1',...Object.fromEntries(['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256'].map(k=>[k,x.schedule[k]])),
+     entries:[{scheduleRowIndex:row.index,status:'confirmed',source:'synthetic reviewed specification',layers:[{materialId:'MAT-A',description:'synthetic base layer',source,thicknessMm:12},{materialId:'MAT-B',description:'synthetic coating',source,thicknessMm:null}]}]};
+   };
+   const oldSpec=materialInput(old),spec=materialInput(out),runMaterial=s=>deliverReviewedFloorFinishMaterials(p,a,ah,inputs,options,s,map);
+   const oldMat=await deliverReviewedFloorFinishMaterials(before.project,before.admission,await sha256(before.admission),before.inputs,oldOptions,oldSpec),newMat=await runMaterial(spec);
+   for(const [m,x,s] of [[oldMat,old,oldSpec],[newMat,out,spec]]){
+    const index=m.materialSchedule,row=index.rows.find(r=>r.scheduleRowIndex===s.entries[0].scheduleRowIndex);
+    assert.equal(index.rows.length,x.schedule.rows.length);assert.equal(row.specificationStatus,'confirmed');
+    near(row.substrateAreaM2,x.schedule.rows[row.scheduleRowIndex].areaM2);
+    assert.deepEqual(row.layers,s.entries[0].layers);
+    assert.deepEqual(row.drawingFiles,x.wallElevations.faces.filter(f=>f.rows.some(q=>q.index===row.scheduleRowIndex&&q.drawn)).map(f=>f.name));
+    assert.equal(index.missingSpecificationRows.length,index.rows.length-1);assert.deepEqual(index.missingThicknessRows,[row.scheduleRowIndex]);
+    assert.equal(m.receipt.materialSpecificationSHA256,await hashJSON(s));assert.equal(m.receipt.engineeringApproved,false);
+    for(const f of m.receipt.files)assert.equal(await sha256(m.files.find(q=>q.name===f.name).content),f.sha256);
+    assert.equal(m.files.length,x.files.length+2);assert.deepEqual(m.result,x.result);
+   }
+   assert.deepEqual(newMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers,oldMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers);
+   await assert.rejects(runMaterial(oldSpec),/Material specification revision mismatch/);
+   const duplicate=structuredClone(spec);duplicate.entries.push(duplicate.entries[0]);await assert.rejects(runMaterial(duplicate),/Unknown or duplicate material row/);
+   const unknown=structuredClone(spec);unknown.entries[0].layers[0].thicknessMm=-1;await assert.rejects(runMaterial(unknown),/Invalid material layer/);
    const untouched=x=>x.revealDevelopments.patches.filter(q=>q.openingId===prefix+'WINDOW-B').map(q=>({area:q.areaM2,world:q.worldVerticesM,local:q.localVerticesM}));
    assert.deepEqual(untouched(old),untouched(out));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
