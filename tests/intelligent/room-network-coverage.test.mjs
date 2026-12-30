@@ -9,6 +9,10 @@ import {buildRoomNetworkCoverage as build,verifyRoomNetworkCoverage as verify} f
 const S='independent synthetic declarations only';
 const digest=p=>createHash('sha256').update(canonicalJSON(normalizeBuildingProject(p))).digest('hex');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+// Both the specialist guard and the shared kernel must reject an undeclared parent.
+const rejectsParent=(parent,index=0)=>e=>e?.message==='unknown parent switch'||
+ (e?.code==='invalid_input'&&((e.path===`input.switches.${index}.parentSwitchId`&&e.message===`input.switches.${index}.parentSwitchId：上游交换机不存在：${parent}`)||
+ (e.path==='input.switches'&&e.message===`input.switches：上游节点不存在：${parent}`)));
 function fixture(n,w,d){
  const project=createBuildingProject({floorCount:n,width:w,depth:d});project.schemaVersion=2;project.bim=emptyBimData();
  project.bim.systems.push({id:'NET',name:'synthetic network',discipline:'electrical'});
@@ -40,14 +44,14 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('declared room network capacity,
  const duplicate=structuredClone(x);duplicate.roomServices.find(r=>r.spaceId===req[1].spaceId).endpointIds=target.endpointIds;await assert.rejects(()=>build(duplicate),/unknown or duplicate endpoint/);
  const low=structuredClone(x);low.networkInput.switches[1].poeBudgetW=1;const f=await build(low);assert.equal(f.declaredCoverageComplete,true);assert.equal(f.conditionalChecksPassed,false);assert.equal(f.network.status,'requires-correction');
  // The kernel's virtual root (including its collision-avoidance suffix) is not a BIM switch.
- const orphan=structuredClone(x);orphan.networkInput.switches[0].parentSwitchId='SYSTEM-ROOT';await assert.rejects(()=>build(orphan),/unknown parent switch/);
- const ordinary=structuredClone(x);ordinary.networkInput.switches[0].parentSwitchId='ABSENT-UPSTREAM';await assert.rejects(()=>build(ordinary),/上游节点不存在|unknown parent switch/);
+ const orphan=structuredClone(x);orphan.networkInput.switches[0].parentSwitchId='SYSTEM-ROOT';await assert.rejects(()=>build(orphan),rejectsParent('SYSTEM-ROOT'));
+ const ordinary=structuredClone(x);ordinary.networkInput.switches[0].parentSwitchId='ABSENT-UPSTREAM';await assert.rejects(()=>build(ordinary),rejectsParent('ABSENT-UPSTREAM'));
  const suffixed=structuredClone(x),oldRoot=suffixed.networkInput.switches[0].id;
  suffixed.networkInput.switches[0].id='SYSTEM-ROOT';suffixed.networkInput.switches[0].parentSwitchId='SYSTEM-ROOT-0';
  for(const sw of suffixed.networkInput.switches.slice(1))if(sw.parentSwitchId===oldRoot)sw.parentSwitchId='SYSTEM-ROOT';
  for(const d of suffixed.networkInput.devices)if(d.switchId===oldRoot)d.switchId='SYSTEM-ROOT';
  suffixed.project.bim.elements.find(e=>e.id===oldRoot).id='SYSTEM-ROOT';suffixed.expectedProjectSHA256=digest(suffixed.project);
- await assert.rejects(()=>build(suffixed),/unknown parent switch/);
+ await assert.rejects(()=>build(suffixed),rejectsParent('SYSTEM-ROOT-0'));
  suffixed.networkInput.switches[0].parentSwitchId=null;assert.equal((await build(suffixed)).conditionalChecksPassed,true);
  const tamper=structuredClone(a);tamper.coverage.mappedRooms++;await assert.rejects(()=>verify(x,tamper),/stale or altered/);
  console.log(JSON.stringify({floors:n,rooms:a.coverage.totalRooms,mapped:a.coverage.mappedRooms,powerW:watts,afterPowerW:b.network.results.ups.loadPowerW,mbps,storageTB:storage,runtimeHours:a.network.results.ups.runtimeHours,afterRuntimeHours:b.network.results.ups.runtimeHours,blockedMissingSwitch:q.coverage.blockedRooms}));
