@@ -356,3 +356,6 @@ import './electrical/fan-connector-power-handoff.test.mjs';
 
 // Integration: run declared room network coverage and stale receipt rejection in the MEP gate.
 import './intelligent/room-network-coverage.test.mjs';
+
+// Integration: execute same-version room network UPS AC circuit handoff in the MEP gate.
+import './electrical/room-network-ups-circuit-handoff.test.mjs';
