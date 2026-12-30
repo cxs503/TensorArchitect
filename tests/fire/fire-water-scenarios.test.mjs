@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {listMepSystemDesignTools} from '../../dist/core/mep-system-design.js';
 import {runFireWaterScenarios} from '../../dist/core/fire/fire-water-scenarios.js';
 const s='PUBLIC SYNTHETIC: independent mathematical reference, not a code limit';
 const j=(id,demandM3S=0)=>({id,name:id,kind:'junction',elevationM:2,demandM3S,minimumPressurePa:0,maximumPressurePa:1e6,limitSource:s,emitter:null,source:s});
@@ -68,4 +69,79 @@ test('mixed deficient and surplus fire outlets cannot offset the conservative ca
   x.network.solver.maximumIterations=1;const n=runFireWaterScenarios(x).results[0];
   assert.equal(n.outletShortfallReserveM3S,null);assert.equal(n.requiredSupplyM3S,null);assert.equal(n.storageCheck,null);
   console.log('mixed outlet capacity',JSON.stringify({actual:r.actualSupplyM3S,minimum:r.minimumDemandM3S,reserve:r.outletShortfallReserveM3S,screen:r.requiredSupplyM3S,volume:r.requiredVolumeM3}));
+});
+
+const electricBinding=(linkId,wireToWaterEfficiency=.72,auxiliaryRunningW=20)=>({linkId,wireToWaterEfficiency,auxiliaryRunningW,source:s});
+const electricBudget=(bindings,availableContinuousW=10000,availableEnergyWh=100000)=>({basis:'fixed-head-steady-running-pumps-only',bindings,availableContinuousW,availableEnergyWh,source:s});
+test('one actual hydraulic pump: independent power, duration and scenario-selective energy failure',()=>{
+ const x=single();x.network.nodes[1].demandM3S=.001;x.network.links=[pump(.00705)];
+ x.scenarios=[event('short',['O1'],1800),event('long',['O1'],7200)];
+ const baseline=runFireWaterScenarios(x);x.pumpElectrical=electricBudget([electricBinding('P')]);
+ const original=JSON.stringify(x),r=runFireWaterScenarios(x);
+ let lo=.001,hi=.02;for(let i=0;i<100;i++){const q=(lo+hi)/2;if(1e6*(q-.001)**2+200000*q*q>46)hi=q;else lo=q;}const q=(lo+hi)/2;
+ const hydraulicW=9810*q*(10-200000*q*q),expectedW=hydraulicW/.72+20;
+ for(const [i,row] of r.results.entries()){
+  const d=row.pumpElectrical;assert.equal(row.hydraulicStatus,baseline.results[i].status);assert.equal(row.status,'pass-given-inputs');assert.deepEqual(row.hydraulic,baseline.results[i].hydraulic);
+  close(d.pumpRows[0].hydraulicW,hydraulicW,1e-6);close(d.runningPowerW,expectedW,1e-6);close(d.runningEnergyWh,expectedW*row.scenario.durationS/3600,1e-6);close(d.pumpRows[0].balanceResidualW,0,1e-9);massEnergy(row);
+ }
+ x.pumpElectrical.availableEnergyWh=expectedW;
+ const revised=runFireWaterScenarios(x);assert.equal(revised.results[0].status,'pass-given-inputs');assert.equal(revised.results[1].status,'fail');assert.equal(revised.results[1].pumpElectrical.eventEnergy,'fail');assert.deepEqual(revised.results[0].hydraulic,r.results[0].hydraulic);assert.equal(revised.results[0].pumpElectrical.runningPowerW,r.results[0].pumpElectrical.runningPowerW);assert.equal(revised.pumpElectricalCoverage.allHydraulicAndElectricalChecksPassed,false);
+ assert.equal(JSON.stringify({...x,pumpElectrical:{...x.pumpElectrical,availableEnergyWh:100000}}),original);
+ console.log('one actual pump electric',JSON.stringify({q,hydraulicW,expectedW,actualW:r.results[0].pumpElectrical.runningPowerW,shortWh:r.results[0].pumpElectrical.runningEnergyWh,longWh:r.results[1].pumpElectrical.runningEnergyWh,limitWh:expectedW,short:revised.results[0].status,long:revised.results[1].status}));
+});
+test('two parallel actual pump points: aggregate running boundary and missing/unsupported bindings',()=>{
+ const x=fixture();x.network.links=[{...pump(.00705),id:'P1',name:'P1'},{...pump(.00705),id:'P2',name:'P2',to:'B'}];x.scenarios=[event('both',['O1','O2'],1800)];
+ x.pumpElectrical=electricBudget([electricBinding('P1',.72,20),electricBinding('P2',.8,40)]);
+ const original=JSON.stringify(x),r=runFireWaterScenarios(x).results[0],q=Math.sqrt(46/1200000),h=9810*q*(10-200000*q*q),expected=h/.72+20+h/.8+40;
+ close(r.actualSupplyM3S,2*q,1e-9);close(r.pumpElectrical.runningPowerW,expected,1e-6);close(r.pumpElectrical.runningEnergyWh,expected/2,1e-6);assert.equal(r.status,'pass-given-inputs');massEnergy(r);
+ const missing=JSON.parse(original);missing.pumpElectrical.bindings.pop();const m=runFireWaterScenarios(missing).results[0];assert.equal(m.pumpElectrical.status,'blocked');assert.equal(m.status,'requires-review');assert.equal(m.pumpElectrical.runningPowerW,null);assert.equal(m.pumpElectrical.runningEnergyWh,null);close(m.pumpElectrical.knownRunningPowerW,h/.72+20,1e-6);assert.equal(m.pumpElectrical.pumpRows[1].issue,'missing electrical binding');assert.deepEqual(m.hydraulic,r.hydraulic);
+ const bad=JSON.parse(original);bad.network.links[1].maximumFlowM3S=.003;const b=runFireWaterScenarios(bad).results[0];assert.equal(b.status,'fail');assert.equal(b.pumpElectrical.runningPowerW,null);assert.equal(b.pumpElectrical.status,'blocked');
+ for(const change of [y=>y.pumpElectrical.bindings.push(electricBinding('unknown')),y=>y.pumpElectrical.bindings.push(electricBinding('P1')),y=>y.pumpElectrical.bindings[0].wireToWaterEfficiency=0,y=>y.pumpElectrical.source='']){const y=JSON.parse(original);change(y);assert.throws(()=>runFireWaterScenarios(y));}
+ assert.equal(JSON.stringify(x),original);assert.equal(r.pumpElectrical.installedSourceVerified,false);assert.equal(r.pumpElectrical.wholeBuildingElectricalVerified,false);
+ console.log('parallel actual pumps electric',JSON.stringify({q,hydraulicWPerPump:h,expectedW:expected,actualW:r.pumpElectrical.runningPowerW,actualWh:r.pumpElectrical.runningEnergyWh,missingKnownW:m.pumpElectrical.knownRunningPowerW,missingTotal:m.pumpElectrical.runningPowerW,unsupported:b.status}));
+});
+
+function distributionFixture(scenarioId,links){
+ const electrical=listMepSystemDesignTools().find(t=>t.id==='electrical.distribution-tree').inputExample;
+ const bindings=links.map((linkId,i)=>{
+  const c=electrical.circuits[i+1],l=c.loads[0];l.installedRealPowerW=0;l.coincidentFactor=1;l.powerFactor=.8;
+  return {linkId,circuitId:c.id,loadId:l.id,source:s};
+ });
+ return {scenarioId,electrical,bindings,source:s};
+}
+test('actual hydraulic duty feeds dedicated distribution slots, independently checked current and source balance',()=>{
+ for(const count of [1,2]){
+  const x=count===1?single():fixture();
+  x.network.links=count===1?[pump(.00705)]:[{...pump(.00705),id:'P1',name:'P1'},{...pump(.00705),id:'P2',name:'P2',to:'B'}];
+  const ids=x.network.links.map(p=>p.id);
+  x.scenarios=[event('short',x.outlets.map(o=>o.id),1800),event('long',x.outlets.map(o=>o.id),7200)];
+  x.pumpElectrical=electricBudget(ids.map(k=>electricBinding(k)));
+  x.pumpDistribution=x.scenarios.map(sc=>distributionFixture(sc.id,ids));
+  const original=JSON.stringify(x),a=runFireWaterScenarios(x);
+  const q=Math.sqrt(46/1200000),w=9810*q*(10-200000*q*q)/.72+20;
+  for(const row of a.results){
+   const d=row.pumpDistribution;assert.equal(d.status,'pass-given-inputs');assert.equal(row.status,'pass-given-inputs');
+   close(row.pumpElectrical.runningPowerW,count*w,1e-6);
+   close(d.sourceDemandW,d.backgroundDemandW+count*w,1e-6);close(d.sourceBalanceResidualW,0,1e-8);
+   for(const m of d.pumpLoads){
+    const c=d.distribution.results.circuits.find(c=>c.id===m.circuitId);
+    close(c.currentA,w/.8/(Math.sqrt(3)*400),1e-8);
+    const own=x.pumpDistribution[0].electrical.circuits.find(c=>c.id===m.circuitId);
+    const drop=(w*own.cable.resistanceOhmPerKm+w*.75*own.cable.reactanceOhmPerKm)*own.cable.lengthM/1000/400;
+    close(c.voltageDropV,drop,1e-8);
+   }
+   assert.equal(d.distribution.results.shortCircuitCalculated,false);massEnergy(row);
+  }
+  assert.equal(JSON.stringify(x),original);
+  const y=JSON.parse(original);y.pumpDistribution[1].electrical.source.capacityVA=1;
+  const b=runFireWaterScenarios(y);assert.equal(b.results[1].pumpDistribution.status,'fail');assert.equal(b.results[1].status,'fail');assert.deepEqual(b.results[0],a.results[0]);assert.deepEqual(b.results[1].hydraulic,a.results[1].hydraulic);
+  const z=JSON.parse(original);z.pumpDistribution[1].bindings[0].loadId='foreign';
+  const c=runFireWaterScenarios(z);assert.equal(c.results[1].pumpDistribution.status,'blocked');assert.equal(c.results[1].pumpDistribution.distribution,null);assert.equal(c.results[1].status,'requires-review');assert.deepEqual(c.results[0],a.results[0]);
+  const m=JSON.parse(original);m.pumpElectrical.bindings.pop();const missing=runFireWaterScenarios(m);assert.equal(missing.results[0].pumpDistribution.status,'blocked');assert.equal(missing.results[0].pumpDistribution.distribution,null);
+  const u=JSON.parse(original);u.pumpDistribution.pop();assert.equal(runFireWaterScenarios(u).results[1].pumpDistribution.status,'blocked');
+  for(const change of [v=>v.pumpDistribution[0].electrical.circuits[1].loads[0].installedRealPowerW=10,v=>v.pumpDistribution[0].electrical.circuits[1].loads[0].coincidentFactor=.5,v=>v.pumpDistribution[0].bindings.push(v.pumpDistribution[0].bindings[0])]){
+   const v=JSON.parse(original);change(v);assert.equal(runFireWaterScenarios(v).results[0].pumpDistribution.status,'blocked');
+  }
+  console.log('actual pump distribution',JSON.stringify({count,expectedPumpW:w,sourceDemandW:a.results[0].pumpDistribution.sourceDemandW,backgroundW:a.results[0].pumpDistribution.backgroundDemandW,currentA:a.results[0].pumpDistribution.distribution.results.circuits.find(c=>c.id==='A').currentA,failed:b.results[1].status,blocked:c.results[1].status}));
+ }
 });
