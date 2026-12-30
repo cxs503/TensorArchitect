@@ -1,0 +1,50 @@
+{
+  "scope": "Public synthetic only; no actual project or normative approval",
+  "baseMain": "159ea5ddee971e704e3ed94d766e8ab40cd12f38",
+  "executedSource": "16f68ff327c62fe0757acb231bbd05b24459cd41",
+  "testCommit": "90f899899fcaee52465d59ad8c39b4d6d99359d0",
+  "method": "Exact GitHub source, 17 modules including original regression; V8 module/import/test harness, UTF-8 encoder and JSON-only structuredClone adaptation. No substituted numerical engine. Native Node CI pending.",
+  "initialFailure": "structuredClone unavailable in harness; all four tests failed before solver. Corrected harness for JSON project fixtures, no source or acceptance threshold changes.",
+  "actualCases": [
+    {
+      "floors": 2,
+      "pipeLengthM": 8,
+      "actualFlowM3S": 0.004863418466784038,
+      "referenceFlowM3S": 0.004863418467285047,
+      "actualW": 969.1214807785999,
+      "referenceW": 969.1214807784992,
+      "changedFlowM3S": 0.004820620719684978,
+      "massResidualM3S": 2.7755575615628914e-16,
+      "crossBuildingSharedX": 40,
+      "crossBuildingRejected": true
+    },
+    {
+      "floors": 4,
+      "pipeLengthM": 16,
+      "actualFlowM3S": 0.004854593160904823,
+      "referenceFlowM3S": 0.004854593161105659,
+      "actualW": 968.7606453437634,
+      "referenceW": 968.7606453436935,
+      "changedFlowM3S": 0.004778902543325027,
+      "massResidualM3S": 3.5388358909926865e-16,
+      "crossBuildingSharedX": 40,
+      "crossBuildingRejected": true
+    }
+  ],
+  "passed": 4,
+  "failed": 0,
+  "expectedError": "cross-building pipe network unsupported",
+  "previousCI": {
+    "run": 52788844605,
+    "verify": "failure",
+    "tapPass": 3526,
+    "tapFail": 1,
+    "registrationRepair": "16f68ff327c62fe0757acb231bbd05b24459cd41",
+    "registrationRepairOwner": "integration owner"
+  },
+  "limitations": [
+    "No new solver algorithm",
+    "No actual building, fittings, installed connectivity, CAD/BIM receiving or approval",
+    "SCN-003/004 support only; SCN-006/011 unchanged"
+  ]
+}
