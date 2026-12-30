@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-30",
+  "scope": "Public synthetic only; candidate, no whole-building approval",
+  "base": "451c83b5bc26d08b350e6f6002ad9e9bfb8f2647",
+  "sourceArtifact": 18189434940,
+  "environment": "Node 22.16.0; recovered source and vendor archive, not full exact main",
+  "baselineFailure": {
+    "passed": 0,
+    "total": 1,
+    "original": "frame gap objectId null; node restraint source 文本无效; missing material and section not localized"
+  },
+  "candidate": {
+    "passed": 3,
+    "total": 3,
+    "localizedConditions": 3,
+    "densityAffectedMembers": 16,
+    "staleRevisionRejected": true,
+    "twoStorey": {
+      "mapped": 24,
+      "unmapped": 30,
+      "reactionN": 10999.999999999434,
+      "freeBackwardError": 1.0030394499243209e-14
+    },
+    "independentThreeStorey": {
+      "members": 120,
+      "nodes": 64,
+      "oldHeightM": 9,
+      "newHeightM": 10.5,
+      "reactionN": 912000.0000000107,
+      "freeBackwardError": 2.5528627149560176e-15
+    },
+    "existingTwoStoreyFrame": {
+      "members": 16,
+      "nodes": 12,
+      "reactionN": 10999.99999999999,
+      "freeBackwardError": 2.214957043408384e-14
+    }
+  },
+  "sourceBlobs": {
+    "frame": "f714e95af0df7034fa3cc5e01fa02414e463fbd6",
+    "building": "cd6527c510235a314dfab016de6810ea1b775837"
+  },
+  "localCommand": "node --test --test-name-pattern='BIM building preparation locates missing frame conditions|BIM frame preparation handles independent three-storey grid|BIM frame preparation derives all explicit axes' tests/structural/frame-conditions-local.test.mjs",
+  "registeredCommand": "node --test --test-name-pattern='BIM building preparation locates missing frame conditions|BIM frame preparation handles independent three-storey grid|BIM frame preparation derives all explicit axes' tests/structural/wall-plate-frame.test.mjs",
+  "localIsolation": "Removed unrelated test imports from local copy only; registered suite cannot load fake-indexeddb. No mock. Exact test body appended to registered suite; full CI required.",
+  "directDependencyBlobsMatched": 11,
+  "planning": "plan:check and plan:render -- --check passed on recovered snapshot only",
+  "limitations": "No additional geometry coverage, no source/section physical properties validation, real project, receiving CAD/BIM, signoff, merge or deployment."
+}
