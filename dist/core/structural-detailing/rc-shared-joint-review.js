@@ -483,14 +483,18 @@ export async function buildSharedJointReview({frame,pkg}){
  * Stations are mm along the actual bar, from its joint-side point toward farMm.
  * Section reference force is not presumed to act at the setback bar end.
  * Caller must retain the request and exact report for replay; no automatic approval. */
-export async function reviewExplicitStraightAnchorage({report,reviewSHA256,request}){
-  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+export async function reviewExplicitStraightAnchorage(args){
+  return reviewExplicitStraightAnchorageInternal(args,false);
+}
+// Only the receipt builder can use its already validated private report snapshot.
+async function reviewExplicitStraightAnchorageInternal({report,reviewSHA256,request},verified){
+  if(!verified&&report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
   if(request!=null){checkJSON(request);request=structuredClone(request);}
   const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
      !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
-     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+     report.sourceRevision==null||(!verified&&await hashJSON(report)!==reviewSHA256))
     fail('Stale straight anchorage joint report');
   if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
      request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
@@ -533,14 +537,18 @@ export async function reviewExplicitStraightAnchorage({report,reviewSHA256,reque
  * Common station origin is bar A's joint-side point, positive toward its far end.
  * Concrete interval and force at the splice are supplied reviewed conditions,
  * not inferred from end section forces, host projection or apparent overlap. */
-export async function reviewExplicitStraightLap({report,reviewSHA256,request}){
-  if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
+export async function reviewExplicitStraightLap(args){
+  return reviewExplicitStraightLapInternal(args,false);
+}
+// Only the receipt builder can use its already validated private report snapshot.
+async function reviewExplicitStraightLapInternal({report,reviewSHA256,request},verified){
+  if(!verified&&report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
   if(request!=null){checkJSON(request);request=structuredClone(request);}
   const digest=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   const source=v=>typeof v==='string'&&v.trim().length>0&&v.length<=4000;
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
      !digest(reviewSHA256)||!digest(report.projectSHA256)||!digest(report.combinationResultSHA256)||
-     report.sourceRevision==null||await hashJSON(report)!==reviewSHA256)
+     report.sourceRevision==null||(!verified&&await hashJSON(report)!==reviewSHA256))
     fail('Stale straight lap joint report');
   if(!request||request.reviewSHA256!==reviewSHA256||request.sourceRevision!==report.sourceRevision||
      request.combinationResultSHA256!==report.combinationResultSHA256||request.conditionsReviewed!==true||
@@ -629,8 +637,8 @@ export async function buildExplicitConnectionReceipt({report,reviewSHA256,reques
     const requestSHA256=await hashJSON(item.request);
     let result;
     try{
-      result=await (item.mode==='anchorage'?reviewExplicitStraightAnchorage:reviewExplicitStraightLap)
-        ({report,reviewSHA256,request:item.request});
+      result=structuredClone(await (item.mode==='anchorage'?reviewExplicitStraightAnchorageInternal:reviewExplicitStraightLapInternal)
+        ({report,reviewSHA256,request:item.request},true));
     }catch(error){
       if(!(error instanceof RangeError))throw error;
       entries.push({id:item.id,mode:item.mode,requestSHA256,status:'blocked',reason:error.message,result:null});
