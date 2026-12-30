@@ -1,0 +1,91 @@
+{
+  "schema": "tensorarchitect.wp013.authored-fire-room-coverage-evidence/1",
+  "date": "2026-12-31",
+  "claim": 8233081573,
+  "baseline": "fd6a30a0dbf3caa21088a837069b890b20890438",
+  "baseMain": "b538850f67f6d8b1820811186b2215826a21b063",
+  "scope": "Independent synthetic multi-level native polygon rooms; explicit outlet location and actual model-derived pipe hydraulic replay. Not full residential/office engineering designs.",
+  "runtime": "Node.js v22.16.0",
+  "artifact": {
+    "id": 18261324019,
+    "sha256": "d6e865cbe5fafe2c5926dfd3e00c2e8b9b2bdb0fc976800227c4388f6bdddd56",
+    "outerCRC": true,
+    "innerCRC": true,
+    "scope": "Restored dist artifact; not entire current tree. Original source and eight direct/solver dependency blobs matched exact baseline."
+  },
+  "files": [
+    {
+      "path": "dist/core/fire/fire-water-room-coverage.js",
+      "before": "12a8d5df92489b1c90d0335d3f3f464ca2690452",
+      "after": "2c18158ab24b81e40fa650617af3f500436cf230",
+      "bytes": 6603
+    },
+    {
+      "path": "tests/fire/fire-water-room-coverage-authored.test.mjs",
+      "after": "4657783ea0acde5ee8411d2fd059d21bcaeafd8e",
+      "bytes": 5668
+    }
+  ],
+  "command": "node --test tests/fire/fire-water-room-coverage-authored.test.mjs",
+  "firstAttempt": "0/2: residential createBuildingProject width=16 infeasible for its default office seed; office old source rejected authored room. Corrected synthetic seed creation to default width, keeping explicit distinct room profiles; no production limit changed.",
+  "baselineRun": {
+    "pass": 0,
+    "fail": 2,
+    "error": "invalid or duplicate room service declaration"
+  },
+  "patchedRun": {
+    "pass": 2,
+    "fail": 0,
+    "syntaxCheck": "pass",
+    "durationMs": 720.617875
+  },
+  "reference": "For each independent branch, H-z = 128*mu*L*q/(rho*g*pi*d^4)+(q/k)^2; solve positive quadratic root, pressure=rho*g*(q/k)^2; tolerances 1e-9 m3/s and 0.01 Pa. rho=1000 kg/m3, mu=.02 Pa s, g=9.81 m/s2, d=.02 m, k=.000005 m3/s/sqrt(m), H=38 m.",
+  "samples": [
+    {
+      "use": "residential",
+      "levels": 2,
+      "activeRooms": 2,
+      "flowsLps": [
+        0.029969576997064193,
+        0.028414942406241366
+      ],
+      "checkedBefore": 2,
+      "checkedAfterHoleEdit": 1,
+      "unaffectedRoomRows": 1
+    },
+    {
+      "use": "office",
+      "levels": 4,
+      "activeRooms": 4,
+      "flowsLps": [
+        0.029969576997064193,
+        0.028414942406241366,
+        0.026767150260204733,
+        0.025012443719429386
+      ],
+      "checkedBefore": 4,
+      "checkedAfterHoleEdit": 3,
+      "unaffectedRoomRows": 3
+    }
+  ],
+  "negativeCases": [
+    "Missing room declaration retains denominator and blocks only affected room",
+    "Moved hole encompasses outlet, flow remains calculated but room mapping blocked",
+    "Hole boundary contact rejected",
+    "Demolished room excluded and old declaration rejected",
+    "Old geometry receipt rejected",
+    "Caller mutation cannot repair tampered receipt during async verification"
+  ],
+  "limitations": [
+    "Explicit outlet point, not physical sprinkler footprint or verified installation.",
+    "No inferred requirements, fire compartment coverage, code compliance, pump/fitting mapping or formal approval.",
+    "New scoped test needs root registration by integration owner; no shared path edits.",
+    "No real project/CAD receiving/signature/deploy."
+  ],
+  "scenarios": {
+    "SCN-003": "supporting only",
+    "SCN-004": "supporting only",
+    "SCN-006": "not closed",
+    "SCN-011": "not closed"
+  }
+}
