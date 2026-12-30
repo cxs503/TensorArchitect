@@ -1,0 +1,85 @@
+{
+  "scope": "WP-011 REQ-014/015 SCN-003/004; synthetic candidate review only",
+  "base": "cb20847730dae171c2dffd951adaaf2648e050f7",
+  "runtime": "Node 22.16.0; artifact 18278861841 SHA256 3c383c46d57df7da97c43d506e549091cfb841c57306884c1ac8653fe5732e6a matched; outer and inner ZIP CRC checks passed; 12 direct dependency Git blobs matched exact main; complete transitive tree not checked; native git DNS failed",
+  "sourceBlob": "9789663aa81c79e521478c3fe2bb7b2ebe9dbe42",
+  "scriptBlob": "ef84518e597a2d402019a49a8e75911047c9b1e3",
+  "commands": [
+    {
+      "command": "node scripts/structural/rc-bim-connection-batch.mjs --storeys=2",
+      "status": "final JSON produced for both revisions, including final original-input equality assertion; individual exit code not captured because concurrent combined command timed out"
+    },
+    {
+      "command": "node scripts/structural/rc-bim-connection-batch.mjs --storeys=3",
+      "status": "initial revision record emitted twice identically; concurrent 200s and standalone 180s timeout before final revised record; NOT full pass"
+    }
+  ],
+  "records": [
+    {
+      "nz": 2,
+      "opened": false,
+      "frameMembers": 80,
+      "mapped": 12,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "507e66c7eadf0f76324c74b89b3c658a19ee84ea648cc269f366ef0ace7930ea"
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "frameMembers": 80,
+      "mapped": 12,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "7b3107078cb98265dcd69a91f78021c233e76bf6af2077b611f21884cbb05f38"
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "frameMembers": 120,
+      "mapped": 12,
+      "joints": 48,
+      "missingJoints": 48,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "ed5c0360312f7c1c6e5476fbc54e8ea68b81493b39a9cf3e2a81a1f34ffe0d76"
+    }
+  ],
+  "negativeTests": "Each recorded revision checked global duplicate ID rejection, short anchorage, missing anchorage limits, opposite physical bars with no overlap, and missing lap limits. Two-storey revised version also rejected previous source requests. Exact independent length formula and lateral spacing check passed; no valid lap is invented. All nominal mapped bar cases requested, not all building bars.",
+  "outputs": "Current report + expectedReviewSHA256 + explicit requests; units mm, N, MPa. JSON summary, coverage CSV and per-batch receipt JSON; no client receipt.",
+  "limitations": [
+    "Only 12 explicit beam mappings in each synthetic structure; every shared joint still missing geometry. Same structural family, not independent residential/office acceptance. Supplied synthetic physical forces and bond limits, not code-designed resistances. No positive lap geometry, seismic joint capacity, real project, CAD/BIM receiving or professional signoff. Three-storey after-opening timeout retained. Full exact baseline CI and root registration by integration."
+  ],
+  "engineeringApproved": false
+}
