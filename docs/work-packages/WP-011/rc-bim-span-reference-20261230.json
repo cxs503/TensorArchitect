@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-30",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "claim": 8225154474,
+  "base": "297d6282705f15d9277488df5d4190fe34702403",
+  "testedHead": "861aa395b64c3a225085d603d5ca708f8534d93a",
+  "coreBlob": "dc2f74b3dd60543ec9fd2e90b51785e580e750be",
+  "scriptBlob": "5e12df54c0e3130dfccf7b763dcf1d94946b7e01",
+  "environment": {
+    "node": "22.16.0",
+    "nativeGit": "Could not resolve host: github.com",
+    "artifactRun": 52765946135,
+    "artifactId": 18249196967,
+    "artifactSHA256": "5f64e017a78c2129e0e3eceb8329df14cf2aa06ad92098d8e79de5dba7827d77",
+    "outerAndInnerCRC": "passed",
+    "sourceRecovery": "Built assets restored, dist/core symlink and minimal type:module package; new module and replay script reconstructed byte-exact by Git blob",
+    "matchedPriorDependencyBlobs": {
+      "core/structural-detailing/rc-bim-combination-reference.js": "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289",
+      "core/structural-detailing/rc-biaxial-demand.js": "20c3b525420d3053b2996036b026ec2448455c70",
+      "core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "core/structural-detailing/rc-multi-surface-frame-replay.js": "5c89beb14a05ec4ab6a389b41696df178a0e4e12",
+      "core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "core/structural/bim-building-load-combinations.js": "f5ff59b0b51634d8cf4e2a276117ee2d49fd276d",
+      "core/structural/bim-building-model-input.js": "cd6527c510235a314dfab016de6810ea1b775837",
+      "core/structural/bim-building-calculation-report.js": "da6e60f9b4f4fa29eecf10eee21b5f90c9ad8750"
+    },
+    "limitations": "Not a complete source checkout or all-transitive-dependency identity verification; current exact CI separate."
+  },
+  "commands": [
+    {
+      "command": "node scripts/structural/rc-bim-span-reference.mjs --storeys=2",
+      "exit": 0
+    },
+    {
+      "command": "node scripts/structural/rc-bim-span-reference.mjs --storeys=3",
+      "exit": 0
+    }
+  ],
+  "fractions": [
+    0.25,
+    0.75
+  ],
+  "units": {
+    "length": "m",
+    "section": "mm",
+    "force": "N",
+    "moment": "N m",
+    "demand": "kN, kN m"
+  },
+  "cases": [
+    {
+      "nz": 2,
+      "opened": false,
+      "memberCount": 80,
+      "segments": 160,
+      "interiorWitnesses": 320,
+      "converged": 320,
+      "maxResidual": 8.361136358144724e-9,
+      "maxRelativeDifference": 1.8758328224066645e-12,
+      "sourceRevision": 1,
+      "reportSHA256": "613b7849a33b7890a421a5ae7d420bc13394b8d5df66f8f3368e3d99460f1759",
+      "combinationResultSHA256": "3432e0bd283208fb98c9d5b7f019d7c1dae731e7a9ba1dae87fdef7e1cb184c0",
+      "quantityRelease": false
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "memberCount": 80,
+      "segments": 160,
+      "interiorWitnesses": 320,
+      "converged": 320,
+      "maxResidual": 9.971123826529949e-9,
+      "maxRelativeDifference": 1.0511021657643048e-12,
+      "sourceRevision": 2,
+      "reportSHA256": "fd40eca3aaa2c9e1da4786578f5e74021bfc46cbf4fc525bc15c11593da7a59f",
+      "combinationResultSHA256": "79d777508c5bb1c77a2f6be557e232c0399988cc001a0575a8dd244b1b5836c7",
+      "quantityRelease": false
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "memberCount": 120,
+      "segments": 240,
+      "interiorWitnesses": 480,
+      "converged": 480,
+      "maxResidual": 9.34020850940076e-9,
+      "maxRelativeDifference": 9.03529325441109e-13,
+      "sourceRevision": 1,
+      "reportSHA256": "8c4b7179c1a84851c89d53693c55fb96b29bb140c0e86d70693972f9f84d5244",
+      "combinationResultSHA256": "260057f3dc383e93cbe0a0d8cd5fde422aa69f872175212b4b7592edf8db925c",
+      "quantityRelease": false
+    },
+    {
+      "nz": 3,
+      "opened": true,
+      "memberCount": 120,
+      "segments": 240,
+      "interiorWitnesses": 480,
+      "converged": 480,
+      "maxResidual": 7.995301954592264e-9,
+      "maxRelativeDifference": 1.0563456186634804e-12,
+      "sourceRevision": 2,
+      "reportSHA256": "24bedf446fb23ea8086890e7b78ccabcb8283ae7123c28a3ca9aa4a3678e83d4",
+      "combinationResultSHA256": "7de65a6ad59e674ddd1cfedf56c64651892e69a0ce11c9d61c8e0bacf72da742",
+      "quantityRelease": false
+    }
+  ],
+  "assertions": [
+    "Fresh real coupled static combinations, two combinations each revision",
+    "Six simultaneous local components independently interpolated from signed solver end forces",
+    "Source revision/digest and case identity; output JSON reread; all section witnesses converged at 1e-8",
+    "Five invalid fraction arrays rejected per grid; stale combination rejected after slab opening; input unchanged; release flags false"
+  ],
+  "limitations": [
+    "Two sizes of same synthetic grid family, not independent residential/office engineering projects",
+    "Nodal-only affine span model; interior witnesses are discrete not continuous capacity, distributed member loads unsupported",
+    "No normative resistance, anchorage, seismic, wall/slab/foundation design or quantity release",
+    "No actual CAD/BIM receiving or formal review. No private project, no shared registration, no merge or deploy."
+  ]
+}

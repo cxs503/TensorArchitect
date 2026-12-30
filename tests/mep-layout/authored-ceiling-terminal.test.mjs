@@ -289,7 +289,7 @@ test('level-only ceiling review resolves exact current native objects without as
 });
 
 test('selected unbound equipment maintenance review reuses current native rectangular clearance',async()=>{
- const {reviewAuthoredCeilingMaintenance:review}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
+ const {reviewAuthoredCeilingMaintenance:review,deliverAuthoredCeilingMaintenanceViews:deliverViews}=await import('../../dist/core/mep-layout/authored-ceiling-terminal.js');
  for(const i of [0,1]){
   const input=await build('clear'),equipment='TERMINAL-'+i,service='DUCT-'+i;
   input.terminals=input.terminals.filter(t=>t.equipmentId!==equipment);
@@ -301,6 +301,7 @@ test('selected unbound equipment maintenance review reuses current native rectan
   for(const [top,status] of [[z+.05,'bare-envelope-conflict'],[z-g.height/2,'bare-boundary-review'],[z-.3,'clear-for-declared-envelope']]){
    const raw={...base,zone:{id:'ACCESS-'+i,minLocalM:[x-.1,y-.1,top-.2],maxLocalM:[x+.1,y+.1,top],requiredClearanceM:.03,source:src}};
    const saved=JSON.stringify(raw),received=await review(raw),r=received.report;
+   const issued=await deliverViews(raw);assert.deepEqual(issued.report,r);assert.equal(issued.viewIndex.reviewReportSHA256,received.files[0].sha256);assert.equal(issued.viewIndex.views.length,3);assert.ok(issued.viewIndex.views.every(v=>v.status===status&&v.hostId===equipment));for(const file of issued.files)assert.equal(file.sha256,await sha256(file.content));
    assert.equal(r.checks[0].status,status);assert.equal(r.checks[0].zone.hostId,equipment);assert.equal(r.selectedRectangularChecksClear,status==='clear-for-declared-envelope');assert.equal(r.completeAccessVerified,false);assert.equal(r.location.spaceId,null);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
    assert.equal(received.files[0].sha256,await sha256(received.files[0].content));assert.equal(JSON.stringify(raw),saved);
    if(status==='clear-for-declared-envelope')assert.ok(Math.abs(r.checks[0].clearanceRelation.maxSignedProjectionGapM-.15)<1e-8);
