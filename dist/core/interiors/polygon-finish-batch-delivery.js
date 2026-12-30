@@ -1,8 +1,67 @@
 import {checkJSON,csv,hashJSON,json,sha256,validateFileNames} from '../production-data.js';
 import {createProductionSheets,productionSheetFiles} from '../production-drawings.js';
 import {runCoordinatedPolygonFinishProduction} from './polygon-shared-finish.js';
+import {buildFinishWallElevations,buildFinishRevealDevelopments} from './finish-wall-elevations.js';
+import {buildFinishHorizontalDrawings} from './finish-horizontal-drawings.js';
 import {createDesignArchive} from "../bim-exchange.js";
 import {readStageDeliveryMembers,readStageDeliveryJSON,STAGE_ARCHIVE_MAX_BYTES} from "../project-intake-archive.js";
+
+// Adapt existing authored-BIM measurements to the shared horizontal DXF exporter.
+// This is not a reviewed-CAD admission: the source binding is the actual current
+// room measurement receipt and explicit deductions, with the saved batch input hash.
+async function currentHorizontalPlans(batch,association){
+  const rows=[],results=[],bindings=[];
+  for(const {spaceId,result} of batch.rooms){
+    const r=result.results,room=r.rooms[0];
+    if(r.rooms.length!==1||room.spaceId!==spaceId||r.projectSHA256!==association.projectSHA256||r.projectRevision!==association.projectRevision)throw new RangeError('horizontal plan source mismatch');
+    const horizontal={...room},deductions={};
+    for(const role of ['floor','ceiling']){
+      const face=room[role],line=r.lines.find(l=>l.spaceId===spaceId&&l.surface===role);
+      if(!line)throw new RangeError('missing horizontal quantity');
+      // Namespace IDs so arbitrary user exclusion IDs cannot collide with model holes.
+      const holes=(face.modelHoles??[]).map((h,i)=>({...h,id:JSON.stringify(['model-hole',i])}));
+      const exclusions=face.exclusions.map(h=>({...h,id:JSON.stringify(['explicit-exclusion',h.id])}));
+      horizontal[role]={...face,exclusions:[...holes,...exclusions]};
+      deductions[role]=[...holes.map((h,i)=>({id:h.id,kind:'model-hole',ringIndex:i})),...exclusions.map((h,i)=>({id:h.id,kind:'explicit-exclusion',sourceId:face.exclusions[i].id,source:face.exclusions[i].source}))];
+      rows.push({...line,index:rows.length,role,buildingId:room.buildingId,finishSource:face.finishSource,priceStatus:line.rate===null?'unpriced':'quoted'});
+    }
+    bindings.push({spaceId,buildingId:room.buildingId,levelId:room.levelId,receipt:room.measurementReceipt,deductions});
+    results.push({levelId:room.levelId,measurements:[{rooms:[{horizontal}]}]});
+  }
+  const identity={projectId:batch.projectId,projectRevision:batch.projectRevision,projectSHA256:batch.projectSHA256,optionsSHA256:association.inputSHA256};
+  const sourceBindingsSHA256=await hashJSON(bindings);
+  const {index,files}=buildFinishHorizontalDrawings({...identity,results},{...identity,sourceBindingsSHA256,selectedRooms:batch.rooms.map(r=>r.spaceId),rows});
+  const plans=index.plans.map(p=>({...p,name:'modelspace/'+p.name,buildingId:bindings.find(b=>b.levelId===p.levelId).buildingId}));
+  const current={...index,schema:'current-finish-horizontal-drawings/v1',association,sourceBindings:bindings,quantityRows:rows,plans,scope:'Selected current authored-BIM substrates; world XY 1:1 mm. Not reviewed CAD admission, material installation, client acceptance or construction approval.'};
+  return {index:current,files:[...files.filter(f=>f.name.endsWith('.dxf')).map(f=>({name:'modelspace/'+f.name,mime:'application/dxf',content:f.content})),{name:'modelspace/finish-horizontal-drawings.json',mime:'application/json',content:json(current)}]};
+}
+
+// Reuse the specialist wall elevation exporter with current authored-room results.
+async function currentWallElevations(batch,association){
+  const rows=[],results=[],bindings=[];
+  for(const {spaceId,result} of batch.rooms){
+    const r=result.results,w=r.wallFinish,room=r.rooms[0];
+    if(!w||w.spaceId!==spaceId||w.levelId!==room.levelId||w.projectSHA256!==association.projectSHA256||w.projectRevision!==association.projectRevision)throw new RangeError('wall elevation source mismatch');
+    for(const d of w.edges){
+      if(d.spaceId!==spaceId||d.levelId!==w.levelId||d.projectSHA256!==association.projectSHA256||d.projectRevision!==association.projectRevision)throw new RangeError('wall edge source mismatch');
+      for(const q of d.quantities){
+        rows.push({...q,index:rows.length,spaceId,levelId:w.levelId,buildingId:room.buildingId,side:d.side,edge:d.edgeIndex,measurementSource:d.measurementSource,sourceObjectIds:[spaceId,d.wallId,...d.openings.map(o=>o.openingId)],priceStatus:q.rate===null?(q.areaM2===0?'zero-quantity-unquoted':'unpriced'):'quoted'});
+      }
+      bindings.push({spaceId,buildingId:room.buildingId,levelId:w.levelId,wallId:d.wallId,side:d.side,edge:d.edgeIndex,measurementSource:d.measurementSource,hostFromM:d.hostFromM,hostToM:d.hostToM,openingIds:d.openings.map(o=>o.openingId)});
+    }
+    results.push({levelId:w.levelId,measurements:[{rooms:[{wall:{...w,details:w.edges.map(d=>({...d,edge:d.edgeIndex}))}}]}]});
+  }
+  const identity={projectId:batch.projectId,projectRevision:batch.projectRevision,projectSHA256:batch.projectSHA256,optionsSHA256:association.inputSHA256};
+  const sourceBindingsSHA256=await hashJSON(bindings);
+  const measured={...identity,results},schedule={...identity,sourceBindingsSHA256,selectedRooms:batch.rooms.map(r=>r.spaceId),rows};
+  const {index,files}=buildFinishWallElevations(measured,schedule);
+  const reveal=buildFinishRevealDevelopments(measured,schedule);
+  const faces=index.faces.map(f=>({...f,name:'modelspace/'+f.name,buildingId:bindings.find(b=>b.levelId===f.levelId&&b.spaceId===f.spaceId).buildingId}));
+  const current={...index,schema:'current-finish-wall-elevations/v1',association,sourceBindings:bindings,quantityRows:rows,faces};
+  const patches=reveal.index.patches.map(p=>({...p,name:'modelspace/'+p.name,buildingId:bindings.find(b=>b.levelId===p.levelId&&b.spaceId===p.spaceId).buildingId}));
+  const currentReveal={...reveal.index,schema:'current-finish-reveal-developments/v1',association,sourceBindings:bindings,quantityRows:rows.filter(r=>r.role==='reveal'),patches};
+  return {index:current,revealIndex:currentReveal,files:[...files.filter(f=>f.name.endsWith('.dxf')).map(f=>({name:'modelspace/'+f.name,mime:'application/dxf',content:f.content})),{name:'modelspace/finish-wall-elevations.json',mime:'application/json',content:json(current)},...reveal.files.filter(f=>f.name.endsWith('.dxf')).map(f=>({name:'modelspace/'+f.name,mime:'application/dxf',content:f.content})),{name:'modelspace/finish-reveal-developments.json',mime:'application/json',content:json(currentReveal)}]};
+}
 
 /** Recalculate a selected-room batch before issuing version-bound draft files. */
 export async function deliverCoordinatedPolygonFinishes(input){
@@ -28,8 +87,11 @@ export async function deliverCoordinatedPolygonFinishes(input){
   add('level-budget.csv','text/csv',csv([columns,...batch.levels.map(l=>[l.buildingId,l.levelId,JSON.stringify(l.selectedRoomIds),JSON.stringify(l.unselectedRoomIds),l.knownSubtotal,l.selectedTotal,batch.currency])]));
   add('room-budget.csv','text/csv',csv([['buildingId','levelId','spaceId','knownSubtotal','total','currency'],...batch.budgets.map(b=>[levelByRoom.get(b.spaceId).buildingId,levelByRoom.get(b.spaceId).levelId,b.spaceId,b.knownSubtotal,b.total,batch.currency])]));
   add('production-result.json','application/json',json(batch));
+  const horizontal=await currentHorizontalPlans(batch,association);
+  const wall=await currentWallElevations(batch,association);
+  files.push(...horizontal.files,...wall.files);
   validateFileNames(files);
-  const manifest={association,scope:batch.scope,levels:batch.levels,knownSubtotal:batch.knownSubtotal,selectedTotal:batch.total,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,sheets,files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)})))};
+  const manifest={association,scope:batch.scope,levels:batch.levels,knownSubtotal:batch.knownSubtotal,selectedTotal:batch.total,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,sheets,modelspace:{index:'modelspace/finish-horizontal-drawings.json',plans:horizontal.index.plans.map(p=>({name:p.name,buildingId:p.buildingId,levelId:p.levelId,role:p.role,roomIds:p.rooms.map(r=>r.spaceId)}))},wallElevations:{index:'modelspace/finish-wall-elevations.json',faces:wall.index.faces.map(f=>({name:f.name,buildingId:f.buildingId,levelId:f.levelId,spaceId:f.spaceId,wallId:f.wallId,side:f.side,edge:f.edge}))},revealDevelopments:{index:'modelspace/finish-reveal-developments.json',patches:wall.revealIndex.patches.map(p=>({name:p.name,buildingId:p.buildingId,levelId:p.levelId,spaceId:p.spaceId,wallId:p.wallId,side:p.side,edge:p.edge,openingId:p.openingId,openingEdge:p.openingEdge,scheduleRowIndex:p.scheduleRowIndex}))},files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)})))};
   add('manifest.json','application/json',json(manifest));
   return {manifest,files:validateFileNames(files)};
 }
