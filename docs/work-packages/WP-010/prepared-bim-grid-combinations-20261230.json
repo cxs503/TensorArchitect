@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-30",
+  "base": "47656db5263f68146905d3577625bed59bb62af7",
+  "sourceCommit": "1a7f6bc3f8912c84480d40f2004040d8b71e9637",
+  "sourceBlob": "2431836d24776cf6609a6f267948f3ace10a6d8d",
+  "executedSliceBlob": "0c9b4eaf23b8b7bd87f809612d8cd96ae82cbd8a",
+  "artifactId": 18208061057,
+  "node": "22.16.0",
+  "command": "node scripts/structural/prepared-bim-grid-replay.mjs --combinations",
+  "execution": "Actual standalone combination branch extracted from shared fixture; reconstructed remote branch byte-identical. Default replay not rerun. Seven direct production dependency blobs matched exact main. Transitive dependency set and full integrated CI not independently matched.",
+  "initialFailure": "ERR_MODULE_NOT_FOUND for dist/vendor/earcut.js; recovered real vendor modules from the same artifact. Fixed test factor scope before successful execution.",
+  "loadUnits": "N, Pa, m; synthetic coefficients only, not code prescriptions",
+  "factors": [
+    [
+      1,
+      1
+    ],
+    [
+      1.2,
+      1.5
+    ]
+  ],
+  "thresholds": {
+    "forceN": 0.000001,
+    "wrench": 1e-8,
+    "actionSuperposition": 1e-7
+  },
+  "records": [
+    {
+      "nz": 2,
+      "dx": 2.5,
+      "dy": 3.5,
+      "opened": false,
+      "projectSHA256": "17e3c3cda0e8dd6856993fff182fefd14fb936d4e6037297a4baea7a667ae929",
+      "reportSHA256": "fb2f050dd95271b052e09230fb9d774de2ae7054ef6b4574a024450d18bf0726",
+      "mapped": 102,
+      "unmapped": 2,
+      "combinations": [
+        {
+          "id": "C0",
+          "expectedN": 809750,
+          "actualN": 809750.0000000064,
+          "forceError": 2.4440388651533115e-15,
+          "momentError": 4.379189349357874e-15,
+          "endActionComponents": 960,
+          "maxSuperpositionError": 4.70379005075454e-12
+        },
+        {
+          "id": "C1",
+          "expectedN": 1024125,
+          "actualN": 1024125.0000000092,
+          "forceError": 4.490081984292839e-15,
+          "momentError": 4.414715424645726e-15,
+          "endActionComponents": 960,
+          "maxSuperpositionError": 9.296732949277489e-12
+        }
+      ]
+    },
+    {
+      "nz": 2,
+      "dx": 2.5,
+      "dy": 3.5,
+      "opened": true,
+      "projectSHA256": "5d720856f1528565985f0568a4dcea61c4958621ded6619bc1e0ab355ef59b0b",
+      "reportSHA256": "c31d4c27ed3bb064420bddc68cdb6d12f8e217757dc7023b2327f918c2295385",
+      "mapped": 102,
+      "unmapped": 2,
+      "combinations": [
+        {
+          "id": "C0",
+          "expectedN": 787875,
+          "actualN": 787875.0000000013,
+          "forceError": 5.910344754024955e-16,
+          "momentError": 1.294063654360282e-15,
+          "endActionComponents": 960,
+          "maxSuperpositionError": 1.8095834390079174e-11
+        },
+        {
+          "id": "C1",
+          "expectedN": 996562.5,
+          "actualN": 996562.5000000023,
+          "forceError": 1.1681687985142395e-15,
+          "momentError": 1.4678958552322884e-15,
+          "endActionComponents": 960,
+          "maxSuperpositionError": 3.955478652251732e-12
+        }
+      ]
+    },
+    {
+      "nz": 3,
+      "dx": 3,
+      "dy": 3,
+      "opened": false,
+      "projectSHA256": "cf4fa520f470257defad8380fb2b0c9d3dba8f79c915d4abfd13e0ac5281f183",
+      "reportSHA256": "d34c8c3d51bd42a7ec26d669aa4ca850f26b5abc58aeb922b8207fef8bcd1c32",
+      "mapped": 145,
+      "unmapped": 3,
+      "combinations": [
+        {
+          "id": "C0",
+          "expectedN": 1231500,
+          "actualN": 1231499.9999999972,
+          "forceError": 1.1343758521504014e-15,
+          "momentError": 2.771710082433762e-15,
+          "endActionComponents": 1440,
+          "maxSuperpositionError": 9.929534478156442e-12
+        },
+        {
+          "id": "C1",
+          "expectedN": 1557450,
+          "actualN": 1557449.9999999965,
+          "forceError": 1.121210842983097e-15,
+          "momentError": 2.5901177490686874e-15,
+          "endActionComponents": 1440,
+          "maxSuperpositionError": 8.300957111282761e-12
+        }
+      ]
+    },
+    {
+      "nz": 3,
+      "dx": 3,
+      "dy": 3,
+      "opened": true,
+      "projectSHA256": "71b3481f27a1a837184facaf45baa404aac1ecbf4b47f9ca44e15e80358c2987",
+      "reportSHA256": "f89b064999202714e07dbf4b9b46eb437093c4c981371a08266ffb9b476e1630",
+      "mapped": 145,
+      "unmapped": 3,
+      "combinations": [
+        {
+          "id": "C0",
+          "expectedN": 1209000,
+          "actualN": 1208999.999999999,
+          "forceError": 6.688152467286967e-16,
+          "momentError": 2.5667303229307584e-15,
+          "endActionComponents": 1440,
+          "maxSuperpositionError": 1.0114843671022819e-11
+        },
+        {
+          "id": "C1",
+          "expectedN": 1529100,
+          "actualN": 1529099.9999999977,
+          "forceError": 7.91592283841506e-16,
+          "momentError": 3.044125815521735e-15,
+          "endActionComponents": 1440,
+          "maxSuperpositionError": 1.361533108479307e-11
+        }
+      ]
+    }
+  ],
+  "negative": [
+    "mixed revision rejected on both scales",
+    "missing factor rejected on both scales"
+  ],
+  "limits": "Synthetic same-family models, idealized linear full contact and explicit ties; no new production kernel, actual building, RC design, seismic or CAD/BIM receiver, signature or whole-building acceptance."
+}
