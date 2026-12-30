@@ -32,8 +32,15 @@ export async function operateCurrentFinishArchive(controller,{taskIds,readCurren
  const association={projectId:input.project.id,projectRevision:input.expectedRevision,projectSHA256:input.expectedProjectSHA256,inputSHA256:await hashJSON(input),currency:input.currency};
  if(receive){const issued=checkJSON(receive.issue);if(issued.archiveSHA256!==receive.sha256||await hashJSON(issued.baseline)!==await hashJSON(baseline)||await hashJSON(issued.taskIds)!==await hashJSON([...ids].sort())||await hashJSON(issued.association)!==await hashJSON(association))throw new Error('发布记录与当前工程、模型、任务或摘要不符。');unchanged();}
  const result=receive?await receiveCoordinatedPolygonFinishArchive(receive.bytes,{expectedArchiveSHA256:receive.sha256,expectedAssociation:association}):await archiveCoordinatedPolygonFinishes(input);
+ // The independently issued digest identifies the selected issued bytes,
+ // but cannot demonstrate their agreement with the current reviewed task inputs.
+ // This producer uses deterministic stored ZIPs; replay must match the original archive.
+ if(receive){
+  unchanged();const replay=await archiveCoordinatedPolygonFinishes(input);unchanged();
+  if(replay.archiveSHA256!==result.archiveSHA256)throw new Error('当前装修重算成果不一致，请重新生成并送审。');
+ }
  unchanged();await assertProductionBaselineCurrent(baseline,await read());unchanged();
- return {...result,association,baseline,taskIds:ids.sort()};
+ return {...result,...(receive?{replayedCurrentInput:true}:{}),association,baseline,taskIds:ids.sort()};
 }
 
 export function mountCurrentFinishArchive({document,controller,readCurrent,download,runExclusive}){
@@ -64,7 +71,7 @@ export function mountCurrentFinishArchive({document,controller,readCurrent,downl
    const {bytes,...record}=r;
    if(!receiving){download('selected-room-finishes.zip',bytes,'application/zip');hash.value=r.archiveSHA256;}
    download(receiving?'selected-room-finish-receipt.json':'selected-room-finish-issue.json',JSON.stringify(record));
-   status.textContent=(receiving?'已核对 '+r.verifiedFileCount+' 个文件':'已生成 '+r.manifest.sheets.length+' 张图')+'；所选范围总价 '+(r.manifest.selectedTotal??'待补价')+'；已知小计 '+r.manifest.knownSubtotal+' '+r.manifest.association.currency+'。非正式签审。';
+   status.textContent=(receiving?'已按当前输入重算核对 '+r.verifiedFileCount+' 个文件':'已生成 '+r.manifest.sheets.length+' 张图')+'；所选范围总价 '+(r.manifest.selectedTotal??'待补价')+'；已知小计 '+r.manifest.knownSubtotal+' '+r.manifest.association.currency+'。非正式签审。';
   });}catch(e){if(epoch===turn)status.textContent=e.message;}finally{busy=false;render(controller.state());}
  }
  q('issue').onclick=()=>perform(false);q('receive').onclick=()=>perform(true);render(controller.state());return {render};

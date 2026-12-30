@@ -8,6 +8,7 @@ import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
 import {currentFinishBatch,operateCurrentFinishArchive} from '../../dist/core/project-delivery/current-finish-archive.js';
 import {createDesignProduction,createProductionTask} from '../../dist/core/design-production.js';
 import {createProductionController,rebindCurrentProductionModel} from '../../dist/design-production-ui.js';
+import {createDesignArchive} from '../../dist/core/bim-exchange.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 async function archiveResult(archive){
   const members=await readStageDeliveryMembers(archive.bytes);
@@ -81,8 +82,31 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
     return {controller,records,readCurrent,taskIds,run:opts=>operateCurrentFinishArchive(controller,{taskIds,readCurrent,...opts})};
   }
   const f=await fixture(p),original=await hashJSON(f.controller.session()),a=await f.run();close(a.manifest.selectedTotal,expected(c.win));
-  const {bytes,...issue}=a,receipt=await f.run({receive:{bytes,sha256:a.archiveSHA256,issue}});assert.equal(receipt.verifiedFileCount,a.manifest.files.length+1);assert.equal(receipt.engineeringApproved,false);
+  const {bytes,...issue}=a,receipt=await f.run({receive:{bytes,sha256:a.archiveSHA256,issue}});assert.equal(receipt.verifiedFileCount,a.manifest.files.length+1);assert.equal(receipt.engineeringApproved,false);assert.equal(receipt.replayedCurrentInput,true);
   assert.equal(await hashJSON(f.controller.session()),original);
+  // A separately pinned digest establishes byte identity, not calculation correctness.
+  // Repack internally consistent but altered results to test the current-input replay gate.
+  const repack=async mutate=>{
+    const members=await readStageDeliveryMembers(bytes),manifest=readStageDeliveryJSON(members.get('manifest.json'),'manifest.json');
+    members.delete('manifest.json');await mutate(members,manifest);
+    manifest.files=manifest.files.filter(row=>members.has(row.name));
+    for(const row of manifest.files)row.sha256=await sha256(members.get(row.name));
+    const altered=createDesignArchive([...members].map(([name,content])=>({name,content})).concat({name:'manifest.json',content:JSON.stringify(manifest,null,2)+'\n'}));
+    const digest=await sha256(altered);
+    return {bytes:altered,sha256:digest,issue:{...issue,archiveSHA256:digest}};
+  };
+  for(const mutate of [
+    async (_m,manifest)=>{manifest.selectedTotal+=1;},
+    async (m,manifest)=>{const path=manifest.sheets[0].dxf,lines=new TextDecoder().decode(m.get(path)).split('\n');const i=lines.findIndex((v,j)=>j%2===0&&v==='10');assert.ok(i>=0&&Number.isFinite(Number(lines[i+1])));lines[i+1]=String(Number(lines[i+1])+10);m.set(path,utf8.encode(lines.join('\n')));},
+    async (m)=>{const value=readStageDeliveryJSON(m.get('production-result.json'),'production-result.json');value.knownSubtotal+=1;m.set('production-result.json',utf8.encode(JSON.stringify(value)));},
+    async (m,manifest)=>{m.delete(manifest.sheets[0].dxf);manifest.sheets.shift();}
+  ]){
+    const altered=await repack(mutate);assert.notEqual(altered.sha256,a.archiveSHA256);
+    await assert.rejects(f.run({receive:altered}),/重算成果不一致/);
+    await assert.rejects(f.run({receive:{...altered,sha256:a.archiveSHA256,issue}}),/digest mismatch/);
+  }
+  assert.equal(await hashJSON(f.controller.session()),original);
+
   const changed=applyAuthoringCommands(p,[{op:'update',collection:'openings',id:'F',changes:{width:c.win+.2}}],{expectedRevision:p.revision});
   const g=await fixture(changed),b=await g.run();close(b.manifest.selectedTotal-a.manifest.selectedTotal,-4);
   await assert.rejects(g.run({receive:{bytes,sha256:a.archiveSHA256,issue}}),/发布记录/);
@@ -137,7 +161,7 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
   await assert.rejects(replay({receive:{bytes,sha256:a.archiveSHA256,issue}}),/发布记录/);
   const {bytes:successorBytes,...successorIssue}=reissued;
   const successorReceipt=await replay({receive:{bytes:successorBytes,sha256:reissued.archiveSHA256,issue:successorIssue}});
-  assert.equal(successorReceipt.verifiedFileCount,reissued.manifest.files.length+1);assert.equal(successorReceipt.engineeringApproved,false);
+  assert.equal(successorReceipt.verifiedFileCount,reissued.manifest.files.length+1);assert.equal(successorReceipt.engineeringApproved,false);assert.equal(successorReceipt.replayedCurrentInput,true);
 
   console.log(JSON.stringify({case:c.name,before:a.manifest.selectedTotal,after:b.manifest.selectedTotal,missing:missing.manifest.knownSubtotal,verifiedFiles:receipt.verifiedFileCount,staleReviewRecords:2,newReviewRequests:2,unrelatedReviewCurrent:true}));
 });
