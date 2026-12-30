@@ -1,6 +1,6 @@
 /** Read a frozen delivery without executing any received file or changing a project. */
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
-import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames, csv, json} from '../production-data.js';
+import {canonicalJSON, hashJSON, sha256, taskInputSHA256, declaredPrerequisiteEvidence, unboundPrerequisiteIds, utf8, validateFileNames, csv, json, clone, readPath, writePath} from '../production-data.js';
 import {MIXED_MAINTENANCE_TOOL,receiveMixedMaintenanceProductionEvidence} from '../project-tasks/mixed-maintenance-production.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {verifyWholeBuildingAttachment} from './whole-building.js';
@@ -8,6 +8,7 @@ import {buildDrawingRegister} from './drawing-register.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
 import {missingAndReviewCSV} from './production-reviews.js';
 import {createProductionCadBatches} from '../production-cad-batches.js';
+import {convertProductionBinding,validateProductionConversion} from '../production-unit-conversion.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
 const digestPattern = /^[0-9a-f]{64}$/;
@@ -85,6 +86,36 @@ async function checkTaskTables(task, item, stem, files, read) {
   }
 }
 
+// Derive explicit binding evidence from the frozen request, not the received
+// execution rows. This is input lineage verification, not a solver replay.
+function verifyFrozenBindings(workspace, request, task, parameters, executed) {
+  const resolved=clone(request.input), used=[], upstream=[];
+  requireMatch(request.enabled, '已停用任务包含执行输入：'+request.id);
+  for(const b of request.bindings){
+    if(b.source.kind==='project'){
+      requireMatch(workspace.project!==null && request.projectKey && b.targetPath.join('.')==='project' && b.targetUnit==='project' && b.conversion===undefined, '模型绑定不符：'+request.id);
+      writePath(resolved,b.targetPath,workspace.project);
+    }else if(b.source.kind==='parameter'){
+      const p=parameters.get(b.source.id);
+      requireMatch(p && p.status!=='missing' && p.value!==null, '参数绑定缺失：'+request.id);
+      writePath(resolved,b.targetPath,convertProductionBinding(p.value,p.unit,b.targetUnit,b.conversion));
+      used.push({id:p.id,status:p.status,source:p.source,unit:p.unit,...(b.conversion?{targetUnit:b.targetUnit,conversion:clone(validateProductionConversion(p.unit,b.targetUnit,b.conversion))}:{})});
+    }else{
+      requireMatch(b.source.kind==='task', '未知任务绑定：'+request.id);
+      const up=executed.get(b.source.id), external=up?.status==='awaiting-external'&&request.toolId==='structure.external.import'&&b.source.path.join('.')==='results.task';
+      requireMatch(up && (['calculated','prepared','imported'].includes(up.status)||external) && digestPattern.test(up.resultSHA256??''), '上游绑定成果不可用：'+request.id);
+      const v=readPath(up.result,b.source.path);
+      requireMatch(v.found && v.value!==null, '上游绑定结果路径缺失：'+request.id);
+      writePath(resolved,b.targetPath,convertProductionBinding(v.value,b.source.unit,b.targetUnit,b.conversion));
+      upstream.push({taskId:up.id,resultSHA256:up.resultSHA256,path:b.source.path,unit:b.source.unit,unitCompatibility:b.conversion?'tool-result-path-verified-explicit-conversion':'tool-result-path-verified-no-conversion',...(b.conversion?{targetUnit:b.targetUnit,conversion:clone(validateProductionConversion(b.source.unit,b.targetUnit,b.conversion))}:{})});
+    }
+  }
+  requireMatch(same(task.usedParameters,used), '任务参数绑定证据与冻结登记不符：'+request.id);
+  requireMatch(same(task.upstream.filter(row=>row.dependencyKind!=='prerequisite'),upstream), '任务上游绑定证据与冻结成果不符：'+request.id);
+  requireMatch(same(task.input,resolved), '任务解析输入与冻结绑定不符：'+request.id);
+  return used.map(p=>parameters.get(p.id));
+}
+
 async function checkTasks(workspace, report, index, sheets, files, members, read) {
   const indexed = uniqueRows(index.tasks, 'id', '任务目录');
   const requested = uniqueRows(workspace.tasks, 'id', '生产任务');
@@ -115,10 +146,7 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       if(task.input!==null&&prerequisiteIds.length)prerequisiteEvidence='legacy-unbound';
     }
     if (task.input !== null) {
-      const records = task.usedParameters.map(p => {
-        requireMatch(parameters.has(p.id), '输入引用的参数缺失：' + p.id);
-        return parameters.get(p.id);
-      });
+      const records = verifyFrozenBindings(workspace, request, task, parameters, executed);
       const footprint = task.toolId === 'architecture.schedules' ? task.input.sourceFootprint : null;
       const history = task.toolId === 'interiors.finish-material-variation.bim' ? task.input.history : null;
       const historySource = history && workspace.sources.find(s => s.id === history.sourceId);
@@ -257,6 +285,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   requireMatch([index,manifest,report].every(r => r.engineeringApproved === false && r.readyForConstruction === false) &&
     index.regulatoryComplianceChecked === false && report.regulatoryComplianceChecked === false, '阶段资料中有不支持的签发声明。');
   requireMatch(report.dependencyEvidenceVersion===undefined||report.dependencyEvidenceVersion===1,'前置任务证据版本不支持。');
+  requireMatch(same(report.parameters,workspace.parameters)&&same(report.sources,workspace.sources),'报告参数或资料来源与冻结登记不符。');
   requireMatch(await sha256(utf8.encode(missingAndReviewCSV(report))) === files.get('missing-and-review.csv')?.sha256, '校审清单与生产报告不符。');
   const sheets = read('drawing-index.json');
   requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');

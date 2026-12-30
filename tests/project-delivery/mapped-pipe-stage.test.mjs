@@ -239,6 +239,7 @@ for(const floors of [2,4])test('joint window and drainage revision '+floors+' fl
  const raw={project:p,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(p)),sourceRevision:'synthetic-isolation',topology:{source:src,endpointToleranceM:.002,nodes,pipes},conditions:[makeCondition('normal',1),makeCondition('peak',2)]},original=await hashJSON(raw);
 
  const {rebindCurrentProductionModel}=await import('../../dist/design-production-ui.js');
+ const {reviewProductionDelivery,compareDeliveryReviews}=await import('../../dist/core/project/delivery-review.js');
  const asFile=x=>new File([JSON.stringify(x)],'request.json',{type:'application/json'});
  const request=async input=>{
   input=structuredClone(input);input.project=normalizeBuildingProject(input.project);input.expectedProjectSHA256=await hashJSON(input.project);
@@ -280,8 +281,8 @@ for(const floors of [2,4])test('joint window and drainage revision '+floors+' fl
  }
  const missingProfile=new Map(members);missingProfile.delete(profileName);
  assert.throws(()=>checkPipeProfileReceipt(model,deliveredRequest,missingProfile));
- return receipt;};
- const oldReceipt=await issue(controller,old,before);
+ return {receipt,review:await reviewProductionDelivery(delivery.bytes,{expectedSHA256:delivery.zipSHA256})};};
+ const oldIssued=await issue(controller,old,before),oldReceipt=oldIssued.receipt;
  const np=after.raw.project,serialized=JSON.stringify(np),record={id:'doc',project:np,revision:2,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length},args={readSelection:()=>({projectId:'synthetic-stage',buildingDocumentId:'doc'}),loadProjectModel:async()=>record};
  const preview=await rebindCurrentProductionModel(controller,{...args,previewOnly:true});assert.ok(preview.impact.changes.some(c=>c.id===win.id));assert.ok(preview.impact.changes.some(c=>c.id==='A2'));
  await rebindCurrentProductionModel(controller,{...args,taskIds:['window-schedule','drainage'],reviewedPreview:preview});const pending=(await controller.run({createdAt:time})).report;assert.equal(pending.reviews.find(x=>x.taskId==='window-schedule').status,'stale-record');assert.equal(pending.reviews.find(x=>x.taskId==='drainage').status,'stale-record');assert.equal(pending.reviews.find(x=>x.taskId==='pump').status,'current-record');assert.notEqual(find(pending,'drainage').status,'calculated');
@@ -290,5 +291,24 @@ for(const floors of [2,4])test('joint window and drainage revision '+floors+' fl
  await prepareMappedPipeProductionTask(asFile(fresh),controller,{taskId:'drainage',confirmReplace:async()=>true});const current=(await controller.run({createdAt:time})).report;
  const oo=find(old,'window-schedule').result.results.openings,no=find(current,'window-schedule').result.results.openings;near(no.find(x=>x.id===win.id).widthM,win.width+dw);near(no.find(x=>x.id===win.id).openingAreaM2-oo.find(x=>x.id===win.id).openingAreaM2,dw*win.height);assert.deepEqual(oo.filter(x=>x.id!==win.id),no.filter(x=>x.id!==win.id));assert.equal(find(current,'pump').resultSHA256,find(old,'pump').resultSHA256);assert.ok(find(current,'window-schedule').result.results.rooms.every(x=>x.occupants===null));
  controller.edit(w=>w.reviews.push(...['window-schedule','drainage'].map(id=>review(current,id,'new'))));const rr=(await controller.run({createdAt:time})).report;assert.equal(rr.reviews.filter(x=>x.status==='stale-record').length,2);assert.equal(rr.reviews.filter(x=>x.status==='current-record').length,3);assert.ok(rr.reviews.every(x=>!x.professionalSignoff&&!x.identityVerified));
- const restored=createProductionController();restored.restore(JSON.parse(JSON.stringify(controller.session())));const reopened=(await restored.run({createdAt:time})).report;assert.deepEqual(reopened.reviews,rr.reviews);const receipt=await issue(restored,reopened,after);near(oldReceipt.mappedPipeStage.knownCost,74*Math.hypot(10,.1));near(receipt.mappedPipeStage.knownCost,37*(Math.hypot(10,.1)+Math.hypot(10+dp,.1)));assert.equal(await hashJSON(raw),original);
+ const restored=createProductionController();restored.restore(JSON.parse(JSON.stringify(controller.session())));const reopened=(await restored.run({createdAt:time})).report;assert.deepEqual(reopened.reviews,rr.reviews);const issued=await issue(restored,reopened,after),receipt=issued.receipt;near(oldReceipt.mappedPipeStage.knownCost,74*Math.hypot(10,.1));near(receipt.mappedPipeStage.knownCost,37*(Math.hypot(10,.1)+Math.hypot(10+dp,.1)));assert.equal(await hashJSON(raw),original);
+ const diff=compareDeliveryReviews(oldIssued.review,issued.review).mappedPipeComparison;
+ assert.equal(diff.comparable,true);near(diff.knownSubtotalDelta,37*(Math.hypot(10+dp,.1)-Math.hypot(10,.1)));
+ assert.equal(diff.wholeProjectBudgetDelta,null);assert.equal(diff.engineeringApproved,false);
+ const row=id=>diff.rows.find(x=>x.objectId===id);
+ near(row('A2').quantityDeltaM,Math.hypot(10+dp,.1)-Math.hypot(10,.1));near(row('A2').amountDelta,37*row('A2').quantityDeltaM);
+ assert.equal(row('A1').amountDelta,0);assert.equal(row('B1').change,'unchanged');assert.equal(row('B1').amountDelta,null);assert.equal(row('B1').quantityDeltaM,0);
+ assert.ok(Object.isFrozen(issued.review.mappedPipeBudget.lines[0]));
+ const w=restored.state().workspace,baseline=await capture(w,reopened,w.revision);
+ for(const missing of [false,true]){
+  const alternate=structuredClone(after);
+  if(missing)alternate.rates=alternate.rates.filter(x=>x.objectId!=='A2');else alternate.rates.find(x=>x.objectId==='A2').unitRate+=1;
+  const d=await createProductionDelivery(w,{createdAt:time,projectBaseline:baseline,mappedPipeStage:{...alternate,expectedWorkspaceSHA256:reopened.workspaceSHA256}});
+  const v=await reviewProductionDelivery(d.bytes,{expectedSHA256:d.zipSHA256});
+  const bad=compareDeliveryReviews(oldIssued.review,v).mappedPipeComparison;
+  assert.equal(bad.comparable,false);assert.ok(bad.reasons.includes('different-price-basis'));assert.equal(bad.knownSubtotalDelta,null);assert.equal(bad.rows.find(x=>x.objectId==='A2').amountDelta,null);
+  if(missing)assert.ok(bad.reasons.includes('different-known-coverage'));
+ }
+
+ console.log(JSON.stringify({floors,pipeQuantityDeltaM:row('A2').quantityDeltaM,knownSubtotalDelta:diff.knownSubtotalDelta,unknownPricePreserved:row('B1').amountDelta===null}));
 });
