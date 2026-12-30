@@ -108,6 +108,25 @@ test('network rejects cycles, unknown switch references, duplicate IDs and incom
  for(const mutate of [x=>x.switches[0].parentSwitchId='SW-EDGE',x=>x.devices[0].switchId='UNKNOWN',x=>x.devices[0].id='SW-CORE',x=>x.devices[0].poweredPortCount=2,x=>x.devices[0].poweredPortCount=0,x=>x.switches[0].poePorts=9,x=>x.ups.inverterEfficiency=0]){const x=example(NET);mutate(x);invalid(NET,x);}
 });
 
+test('network parent references cannot alias the internal virtual root',()=>{
+ const small=example(NET),large=example(NET);
+ large.switches[0].id='SYSTEM-ROOT';large.switches[1].parentSwitchId='SYSTEM-ROOT';
+ large.ups.batteryNominalWh=400; // explicit larger synthetic UPS, same required runtime
+ large.switches.push({...large.switches[0],id:'SYSTEM-ROOT-0',name:'Declared second root',parentSwitchId:null},
+  {...large.switches[1],id:'SECOND-EDGE',name:'Declared second branch',parentSwitchId:'SYSTEM-ROOT-0'});
+ for(const [x,alias,expectedPower] of [[small,'SYSTEM-ROOT',100],[large,'SYSTEM-ROOT-0-0',150]]){
+  const original=structuredClone(x),r=run(NET,x),ids=new Set(r.diagrams[0].nodes.map(n=>n.id));
+  assert.equal(r.status,'calculated');near(r.results.ups.loadPowerW,expectedPower);
+  assert.ok(r.diagrams[0].edges.every(e=>ids.has(e.from)&&ids.has(e.to)));
+  assert.deepEqual(x,original);
+  for(const parent of [alias,'MISSING','CAM-1']){
+   const bad=structuredClone(x);bad.switches[0].parentSwitchId=parent;
+   assert.throws(()=>run(NET,bad),e=>e.code==='invalid_input'&&e.path==='input.switches.0.parentSwitchId');
+  }
+  const cycle=structuredClone(x);cycle.switches[0].parentSwitchId=cycle.switches[1].id;invalid(NET,cycle);
+ }
+});
+
 test('network idle zero power does not manufacture an infinite runtime or a passing runtime check',()=>{
  const x=example(NET);x.devices=[];x.switches.forEach(s=>s.baseInputPowerW=0);x.ups.idleInputPowerW=0;const r=run(NET,x);assert.equal(r.results.ups.runtimeHours,null);assert.ok(!r.results.checks.some(c=>c.id==='ups-runtime'));assert.ok(r.issues.some(i=>i.id==='zero-ups-demand'));
 });
