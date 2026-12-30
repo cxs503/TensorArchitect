@@ -2,7 +2,7 @@ import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
@@ -208,6 +208,20 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     near(scheduleRows.find(r=>r.role==='reveal').areaM2,.2*(2*1.1+w+.8));
     assert.equal(schedule.wholeProjectBudget,null);assert.equal(schedule.engineeringApproved,false);
    }
+   // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
+   for(const x of [old,out]){
+    const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);
+    assert.equal(links.drawingsIndexSHA256,await sha256(file.content));assert.equal(links.projectRevision,x.model.revision);assert.equal(links.rows.length,x.schedule.rows.length);
+    for(const [i,r] of links.rows.entries()){
+     assert.deepEqual(r.objects.map(o=>o.objectId),x.schedule.rows[i].sourceObjectIds);
+     for(const o of r.objects){const expected=idx.sheets.filter(s=>s.objectIds.includes(o.objectId)&&(!['plan','room-plan'].includes(s.view.kind)||s.view.levelId===r.levelId));assert.deepEqual(o.views.map(v=>v.sheetId),expected.map(s=>s.id));assert.equal(o.missingDirectView,expected.length===0);}
+    }
+   }
+   const issued=x=>x.files.filter(f=>['finish-schedule.json','finish-schedule.csv','finish-drawing-links.json'].includes(f.name));
+   const receive=files=>receiveReviewedFloorFinishDrawingLinks(p,a,ah,inputs,options,files,map);
+   assert.deepEqual((await receive(issued(out))).drawingLinks,out.drawingLinks);
+   await assert.rejects(receive(issued(old)),/Drawing link replay mismatch/);
+   const bad=structuredClone(issued(out));bad.find(f=>f.name==='finish-drawing-links.json').content+=' ';await assert.rejects(receive(bad),/Drawing link replay mismatch/);
    near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-5*(next-widths[level]));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
    assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);
    const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;assert.equal((await run(missing)).result.selectedScopeTotal,null);
