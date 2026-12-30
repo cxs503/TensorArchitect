@@ -8,7 +8,10 @@ import {buildBimRcCageReference} from '../../dist/core/structural-detailing/rc-b
 const source='Public synthetic RC trial only; not a code design';
 export async function runGridRcReference(input){
  const evidence=[],allMembers=process.argv.includes('--all-members');
- for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
+ const grids=[[2,2.5,3.5],[3,3,3]],selectors=process.argv.filter(v=>v.startsWith('--storeys'));
+ assert.ok(selectors.length<=1&&(!selectors.length||/^--storeys=[23]$/.test(selectors[0])),'Expected at most one --storeys=2 or --storeys=3');
+ const selected=selectors.length?grids.filter(g=>g[0]===Number(selectors[0].split('=')[1])):grids;
+ for(const [nz,dx,dy] of selected){
   const original=await input(nz,dx,dy),snapshot=structuredClone(original),records=[];let old;
   for(const opened of [false,true]){
    const g=structuredClone(original);
@@ -41,8 +44,9 @@ export async function runGridRcReference(input){
    const mass=accepted.reduce((sum,v)=>sum+v.nominalCageMassKg,0),r=25,L=2*(330+330-4*r)+2*Math.PI*r,expectedMass=members.reduce((sum,m)=>sum+4*400*(lengthUm.get(m.memberId)/1000-80)*7850/1e9,0)+rings*Math.PI*25*L*7850/1e9;assert.ok(Math.abs(mass-expectedMass)<1e-8);
    if(old){await assert.rejects(()=>buildBimCombinationRcReference({...request,combinationReport:old.report,expectedReportSHA256:old.reportSHA256}),/Stale/);assert.notEqual(old.reportSHA256,pack.reportSHA256);}
    old=pack;records.push({opened,projectSHA256:g.expectedProjectSHA256,combinationReportSHA256:pack.reportSHA256,rcSHA256:rc.reportSHA256,hoopSHA256:hoop.reportSHA256,actions,maxResidual,rings,cages:accepted.length,cageFiles:Object.keys(cage.files).length,cageMassKg:mass,cageManifestSHA256:cage.manifestSHA256,selectedMembers:members.length,beamMembers:members.filter(m=>g.project.bim.elements.find(o=>o.id===m.objectId).category==='beam').length,expectedRings,missingSectionMappings:g.frame.memberAssignments.length-members.length,quantityRelease:false});
+   console.error(JSON.stringify({event:'rc-revision-checked',nz,dx,dy,record:records.at(-1)}));
   }
-  assert.deepEqual(original,snapshot);evidence.push({nz,dx,dy,records});console.error('completed grid',nz);
+  assert.deepEqual(original,snapshot);evidence.push({nz,dx,dy,records});console.error(JSON.stringify({event:'rc-grid-complete',nz,dx,dy,records}));
  }
  console.log(JSON.stringify(evidence,null,2));
 }
