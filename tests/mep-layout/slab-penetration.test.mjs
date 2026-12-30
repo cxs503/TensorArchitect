@@ -49,3 +49,32 @@ test('reject partial, near-horizontal or boundary crossings, unsupported or inva
 
 // Equipment suspension geometry, same registered slab-specialist chain.
 import "./equipment-suspension-geometry.test.mjs";
+
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-opening-candidate.js';
+for(const [name,floors,w,d,diameter,thickness] of [['residential',2,4,3,.12,.2],['office',4,7,5,.18,.3]])test('opening revision retains unselected same-building service evidence '+name,async()=>{
+ const raw=createBuildingProject({name:'Synthetic '+name,floorCount:floors});raw.id=name+'-service-audit';raw.schemaVersion=2;raw.bim=emptyBimData();raw.brief.use=name;
+ const lower=raw.levels[0],upper=raw.levels[1],dz=upper.elevation-lower.elevation;
+ const common={levelId:lower.id,typeId:null,materialId:null,phase:'new',locked:false,description:src,classification:null,properties:[]};
+ for(const [id,discipline] of [['water','plumbing'],['air','mechanical'],['power','electrical']])raw.bim.systems.push({id,name:id,discipline,description:src});
+ const make=(id,category,systemId,geometry,levelId=lower.id,phase='new')=>({...common,id,name:id,category,systemId,geometry,levelId,phase});
+ const pipe=(x,y,z0,z1)=>({kind:'segment',section:'circle',start:[x,y,z0],end:[x,y,z1],diameter,wallThickness:.004});
+ const rectSegment=(x,y,z0,z1)=>({kind:'segment',section:'rectangle',start:[x,y,z0],end:[x,y,z1],width:.2,height:.15,wallThickness:.005});
+ const cx=1.5,cy=1.5,oldHalf=diameter/2+.005,newHalf=diameter/2+.08;
+ raw.bim.elements.push(make('HOST','slab',null,{kind:'extrusion',profile:ring(0,0,w,d),holes:[ring(cx-oldHalf,cy-oldHalf,cx+oldHalf,cy+oldHalf)],z:1,height:thickness},upper.id),make('SELECTED','pipe','water',pipe(cx,cy,0,dz+2)),make('UNSELECTED','pipe','water',pipe(2.5,1.5,0,dz+2)),make('DUCT','duct','air',rectSegment(2,2,0,dz+2)),make('TRAY','cabletray','power',rectSegment(2,2,2,2.5),upper.id),make('DEMOLISHED','pipe','water',pipe(cx,cy,0,dz+2),lower.id,'demolished'));
+ const project=normalizeBuildingProject(raw),snapshot=JSON.stringify(project),pin=await hashJSON(project),b=project.buildings.find(b=>b.id===upper.buildingId);
+ const req={project,expectedProjectSHA256:pin,crossings:[{pipeId:'SELECTED',slabId:'HOST',geometrySource:src,insulationM:.02,insulationSource:src,radialAllowanceM:.01,allowanceSource:src}],edit:{slabId:'HOST',pipeId:'SELECTED',holeIndex:0,minWorldM:[b.x+cx-newHalf,b.y+cy-newHalf],maxWorldM:[b.x+cx+newHalf,b.y+cy+newHalf],source:src}};
+ const result=await prepareSlabOpeningCandidate(req),audit=result.modeledServiceReview;
+ assert.equal(audit.projectSHA256,result.candidateSHA256);assert.equal(audit.hostSHA256,await hashJSON(result.candidate.bim.elements.find(e=>e.id==='HOST')));assert.equal(audit.projectRevision,project.revision+1);
+ const byId=new Map(audit.objects.map(o=>[o.objectId,o]));assert.equal(byId.size,4);assert.equal(byId.has('DEMOLISHED'),false);
+ assert.equal(byId.get('SELECTED').status,'selected-crossing-reviewed');assert.equal(byId.get('SELECTED').crossingStatus,'clear-for-declared-crossing');
+ for(const id of ['UNSELECTED','DUCT']){const a=byId.get(id);assert.equal(a.status,'bare-bounds-possible-host-overlap');assert.equal(a.levelId,lower.id);assert.equal(a.wrappingBasis,null);assert.equal(a.requiresReview,true);}
+ const tray=byId.get('TRAY');assert.equal(tray.status,'bare-bounds-separated');assert.equal(tray.requiresReview,true);assert.equal(audit.unselectedCount,3);assert.equal(audit.completeCrossingInventoryVerified,false);assert.equal(audit.engineeringApproved,false);
+ close(result.quantity.deltaNetVolume,-(4*newHalf**2-4*oldHalf**2)*thickness);
+ const dir=mkdtempSync(join(tmpdir(),'ta-opening-inventory-'));try{const path=join(dir,'candidate.json');writeFileSync(path,JSON.stringify(result));const reopened=JSON.parse(readFileSync(path,'utf8'));assert.deepEqual(reopened.modeledServiceReview,audit);for(const f of result.afterDrawing.files){const p=join(dir,f.name);writeFileSync(p,f.content);assert.equal(readFileSync(p,'utf8'),f.content);}}finally{rmSync(dir,{recursive:true,force:true});}
+ assert.equal(JSON.stringify(project),snapshot);await assert.rejects(prepareSlabOpeningCandidate({...req,project:result.candidate}),/pin/);
+ const revised=structuredClone(project);revised.revision++;revised.bim.elements.find(e=>e.id==='UNSELECTED').geometry.start[2]=0;revised.bim.elements.find(e=>e.id==='UNSELECTED').geometry.end[2]=.5;
+ const next=normalizeBuildingProject(revised),nextResult=await prepareSlabOpeningCandidate({...req,project:next,expectedProjectSHA256:await hashJSON(next)}),nextById=new Map(nextResult.modeledServiceReview.objects.map(o=>[o.objectId,o]));assert.equal(nextById.get('UNSELECTED').status,'bare-bounds-separated');assert.deepEqual(nextById.get('TRAY'),tray);assert.notEqual(nextById.get('UNSELECTED').objectSHA256,byId.get('UNSELECTED').objectSHA256);
+ console.log(JSON.stringify({name,floors,selected:1,unselected:audit.unselectedCount,deltaNetVolume:result.quantity.deltaNetVolume,afterFiles:result.afterDrawing.files.length,changedStatus:nextById.get('UNSELECTED').status,unrelatedUnchanged:true}));
+});

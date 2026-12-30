@@ -7,6 +7,33 @@ import {createSlabPenetrationDrawing} from './slab-penetration-drawing.js';
 const need=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const pair=p=>JSON.stringify([p.pipeId,p.slabId]);
 const xy=(p,label)=>{need(Array.isArray(p)&&p.length===2,label);return p.map(v=>finite(v,label,-10000,10000));};
+// Conservative broad-phase audit: an unselected modeled service is never
+// accepted as clear. Even separated bare bounds omit wrapping and allowances.
+async function modeledServiceReview(project,projectSHA256,slab,selectedCheck,checks){
+  const EPS=1e-8,level=project.levels.find(l=>l.id===slab.levelId),buildingId=level.buildingId;
+  const levels=new Map(project.levels.map(l=>[l.id,l])),buildings=new Map(project.buildings.map(b=>[b.id,b]));
+  const hostBoundsM={min:[...selectedCheck.outerSlabXY.min,selectedCheck.slabBottomM],max:[...selectedCheck.outerSlabXY.max,selectedCheck.slabTopM]};
+  const selected=new Map(checks.filter(c=>c.slabId===slab.id).map(c=>[c.pipeId,c]));
+  const objects=[];
+  for(const e of project.bim.elements){
+    const l=levels.get(e.levelId);
+    if(!['pipe','duct','cabletray'].includes(e.category)||!['new','existing'].includes(e.phase)||l?.buildingId!==buildingId)continue;
+    const common={objectId:e.id,objectSHA256:await hashJSON(e),category:e.category,levelId:e.levelId,systemId:e.systemId};
+    if(selected.has(e.id)){
+      objects.push({...common,status:'selected-crossing-reviewed',crossingStatus:selected.get(e.id).status,requiresReview:true});continue;
+    }
+    const g=e.geometry,b=buildings.get(l.buildingId);
+    let bounds=null;
+    if(g?.kind==='segment'&&((e.category==='pipe'&&g.section==='circle')||(['duct','cabletray'].includes(e.category)&&g.section==='rectangle'))){
+      const radius=g.section==='circle'?g.diameter/2:Math.hypot(g.width,g.height)/2;
+      const origin=[b.x,b.y,l.elevation];
+      bounds={min:origin.map((v,i)=>v+Math.min(g.start[i],g.end[i])-radius),max:origin.map((v,i)=>v+Math.max(g.start[i],g.end[i])+radius)};
+    }
+    const overlaps=bounds&&bounds.min.every((v,i)=>v<=hostBoundsM.max[i]+EPS&&bounds.max[i]>=hostBoundsM.min[i]-EPS);
+    objects.push({...common,status:!bounds?'unsupported-geometry':overlaps?'bare-bounds-possible-host-overlap':'bare-bounds-separated',bareConservativeBoundsM:bounds,wrappingBasis:null,requiresReview:true});
+  }
+  return {projectId:project.id,projectRevision:project.revision,projectSHA256,buildingId,hostId:slab.id,hostSHA256:await hashJSON(slab),units:'m',hostBoundsM,objects,unselectedCount:objects.filter(o=>o.status!=='selected-crossing-reviewed').length,completeCrossingInventoryVerified:false,engineeringApproved:false,scope:'Same-building live modeled pipes, ducts and cable trays only. Conservative bare bounds are an audit, not actual collision or clearance; wrapping, fittings, other services and physical inventory are unverified.'};
+}
 export async function prepareSlabOpeningCandidate(raw){
   checkJSON(raw);const input=clone(raw);plain(input,['project','expectedProjectSHA256','crossings','edit'],'opening candidate');
   const project=normalizeBuildingProject(input.project),baseSHA256=await hashJSON(project);
@@ -31,5 +58,6 @@ export async function prepareSlabOpeningCandidate(raw){
   const quantity={slabId:slab.id,unit:'m3',beforeNetVolume:previousVolume,afterNetVolume:currentVolume,deltaNetVolume:currentVolume-previousVolume,independentDelta:-(newArea-oldArea)*slab.geometry.height};
   need(Math.abs(quantity.deltaNetVolume-quantity.independentDelta)<=1e-8*Math.max(1,Math.abs(previousVolume)),'Geometry quantity mismatch');
   const affected=[];for(const c of after.checks){const prior=before.checks.find(p=>pair(p)===pair(c));affected.push({pipeId:c.pipeId,slabId:c.slabId,before:prior.status,after:c.status,requiresReview:c.slabId===slab.id,geometryChanged:await hashJSON(c)!==await hashJSON(prior)});}
-  return {candidate:revised,baseSHA256,candidateSHA256,edit:{...edit,source},quantity,affected,beforeDrawing:await createSlabPenetrationDrawing({project,expectedProjectSHA256:baseSHA256,crossings:input.crossings}),afterDrawing:await createSlabPenetrationDrawing(nextRequest),structuralApproval:false,readyForConstruction:false,scope:'Selected existing rectangular through hole enlargement only; not a cutting instruction. Selected crossings only; all host slab structural, firestop, finish and budget dependencies require review. No rate or approval inferred.'};
+  const audit=await modeledServiceReview(revised,candidateSHA256,revised.bim.elements.find(e=>e.id===slab.id),checked,after.checks);
+  return {candidate:revised,baseSHA256,candidateSHA256,modeledServiceReview:audit,edit:{...edit,source},quantity,affected,beforeDrawing:await createSlabPenetrationDrawing({project,expectedProjectSHA256:baseSHA256,crossings:input.crossings}),afterDrawing:await createSlabPenetrationDrawing(nextRequest),structuralApproval:false,readyForConstruction:false,scope:'Selected existing rectangular through hole enlargement only; not a cutting instruction. Selected crossings only; all host slab structural, firestop, finish and budget dependencies require review. No rate or approval inferred.'};
 }
