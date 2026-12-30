@@ -244,6 +244,23 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
    const faceOf=x=>x.wallElevations.faces.find(f=>f.wallId===host);
    near(faceOf(out).netFaceM2-faceOf(old).netFaceM2,-(next-widths[level])*1.1);
    assert.deepEqual(out.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches),old.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches));
+   // Actual allocated reveal strips, independent area and opening membership.
+   for(const [x,w] of [[old,widths[level]],[out,next]]){
+    const index=x.revealDevelopments,selected=index.patches.filter(q=>q.wallId===host);
+    assert.equal(index.projectRevision,x.model.revision);assert.equal(selected.length,8);
+    for(const [id,width] of [[windowId,w],[prefix+'WINDOW-B',.8]]){
+     const strips=selected.filter(q=>q.openingId===id);assert.equal(strips.length,4);
+     near(strips.reduce((n,q)=>n+q.areaM2,0),.2*(1.1+width));
+     for(const q of strips){
+      assert.ok(x.schedule.rows[q.scheduleRowIndex].sourceObjectIds.includes(id));
+      for(const [i,v] of q.localVerticesM.entries())q.worldVerticesM[i].forEach((value,j)=>near(value,q.originWorldM[j]+v[0]*q.axisAWorld[j]+v[1]*q.axisBWorld[j]));
+      const target=path.join(root,x.model.revision+'-'+q.name);fs.writeFileSync(target,x.files.find(f=>f.name===q.name).content);
+      const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(q.localVerticesM.length)],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
+     }
+    }
+   }
+   const untouched=x=>x.revealDevelopments.patches.filter(q=>q.openingId===prefix+'WINDOW-B').map(q=>({area:q.areaM2,world:q.worldVerticesM,local:q.localVerticesM}));
+   assert.deepEqual(untouched(old),untouched(out));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
    for(const x of [old,out]){
     const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);
