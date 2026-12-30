@@ -1,0 +1,456 @@
+{
+  "scope": "synthetic analytic 2D containment only; exact remote helper evaluated in V8, no mock; native complete project/capacity/UPS regressions authored not executed in this run",
+  "base": "a1c731028c5a582a6671f78d4862d1a1771e36cb",
+  "sourceBlob": "09d323f0090300180c47dfc18c62543c8f161567",
+  "testBlob": "7b772f8d1839c8d92cd5d253a882969ccc5d0908",
+  "units": "level-local m, rotation deg",
+  "method": "rotate normalized room rings to device box coordinates, reject any ring segment clipping expanded footprint, then ray test center inside exterior and outside holes; 1e-8 m numeric boundary margin only",
+  "cases": [
+    {
+      "name": "interior",
+      "geometry": {
+        "x": 1,
+        "y": 1,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "inside-hole",
+      "geometry": {
+        "x": 4.5,
+        "y": 4.5,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "encloses-hole",
+      "geometry": {
+        "x": 3,
+        "y": 3,
+        "width": 4,
+        "depth": 4,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "touch-hole",
+      "geometry": {
+        "x": 3,
+        "y": 4,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "cross-concavity",
+      "geometry": {
+        "x": 2,
+        "y": 2,
+        "width": 4,
+        "depth": 4,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "rotated-interior",
+      "geometry": {
+        "x": 2,
+        "y": 2,
+        "width": 1,
+        "depth": 1,
+        "rotation": 45
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "touch-outer",
+      "geometry": {
+        "x": 0,
+        "y": 1,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "outside",
+      "geometry": {
+        "x": 11,
+        "y": 1,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "name": "concave-wing",
+      "geometry": {
+        "x": 1,
+        "y": 5,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": [],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "name": "ring-reversed",
+      "geometry": {
+        "x": 1,
+        "y": 1,
+        "width": 1,
+        "depth": 1,
+        "rotation": 0
+      },
+      "profile": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4,
+            6
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "passed": 10,
+  "command": "node --test tests/intelligent/room-network-coverage.test.mjs",
+  "nativeTestStatus": "pending",
+  "nativeGitFailure": "Could not resolve host: github.com",
+  "physicalInstallationVerified": false,
+  "engineeringApproved": false
+}

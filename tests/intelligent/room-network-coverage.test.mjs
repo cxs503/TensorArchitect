@@ -5,7 +5,7 @@ import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/bu
 import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {canonicalJSON} from '../../dist/core/production-data.js';
 import {listMepSystemDesignTools} from '../../dist/core/mep-system-design.js';
-import {buildRoomNetworkCoverage as build,verifyRoomNetworkCoverage as verify} from '../../dist/core/intelligent/room-network-coverage.js';
+import {buildRoomNetworkCoverage as build,verifyRoomNetworkCoverage as verify,authoredNetworkEndpointInside} from '../../dist/core/intelligent/room-network-coverage.js';
 const S='independent synthetic declarations only';
 const digest=p=>createHash('sha256').update(canonicalJSON(normalizeBuildingProject(p))).digest('hex');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
@@ -55,4 +55,46 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('declared room network capacity,
  suffixed.networkInput.switches[0].parentSwitchId=null;assert.equal((await build(suffixed)).conditionalChecksPassed,true);
  const tamper=structuredClone(a);tamper.coverage.mappedRooms++;await assert.rejects(()=>verify(x,tamper),/stale or altered/);
  console.log(JSON.stringify({floors:n,rooms:a.coverage.totalRooms,mapped:a.coverage.mappedRooms,powerW:watts,afterPowerW:b.network.results.ups.loadPowerW,mbps,storageTB:storage,runtimeHours:a.network.results.ups.runtimeHours,afterRuntimeHours:b.network.results.ups.runtimeHours,blockedMissingSwitch:q.coverage.blockedRooms}));
+});
+
+test('authored endpoint footprint: independent analytic polygon cases',()=>{
+ const outer=[[0,0],[10,0],[10,10],[0,10]],hole=[[4,4],[6,4],[6,6],[4,6]],concave=[[0,0],[10,0],[10,3],[3,3],[3,10],[0,10]];
+ const box=(x,y,width=1,depth=1,rotation=0)=>({x,y,width,depth,rotation});
+ const cases=[
+  ['interior',box(1,1),outer,[hole],true],
+  ['inside hole',box(4.5,4.5),outer,[hole],false],
+  ['encloses hole',box(3,3,4,4),outer,[hole],false],
+  ['touch hole',box(3,4),outer,[hole],false],
+  ['cross concavity',box(2,2,4,4),concave,[],false],
+  ['rotated interior',box(2,2,1,1,45),outer,[hole],true],
+  ['touch outer',box(0,1),outer,[],false],
+  ['outside',box(11,1),outer,[],false],
+  ['concave wing',box(1,5),concave,[],true],
+  ['reversed ring',box(1,1),outer.slice().reverse(),[hole.slice().reverse()],true]
+ ];
+ for(const [name,g,profile,holes,want] of cases)assert.equal(authoredNetworkEndpointInside(g,{profile,holes}),want,name);
+});
+for(const [n,w,d] of [[2,28,18],[4,34,22]])test('authored room network geometry and stale receipt '+n+' floors',async()=>{
+ const x=fixture(n,w,d),p=x.project,target=x.roomServices.find(v=>v.applicability==='required'),room=p.spaces.find(v=>v.id===target.spaceId),endpoint=p.bim.elements.find(v=>v.id===target.endpointIds[0]),a=endpoint.geometry;
+ if(n===2){p.brief.use='residential';p.id='synthetic-network-residence';for(const s of [...p.spaces,...p.program])if(['office','meeting'].includes(s.kind)){s.kind='residential';s.name='Residential '+s.id;}}
+ const prior=await build({...x,expectedProjectSHA256:digest(p)});
+ const id='AUTHORED-NET-ROOM';
+ p.spaces=p.spaces.filter(v=>v.id!==room.id);
+ p.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[{id,name:'Independent authored room',levelId:room.levelId,kind:room.kind,profile:[[room.x,room.y],[room.x+room.width,room.y],[room.x+room.width,room.y+room.depth],[room.x,room.y+room.depth]],holes:[]}],slabs:[],constraints:[]};
+ target.spaceId=id;x.expectedProjectSHA256=digest(p);
+ const original=JSON.stringify(x),b=await build(x),bRow=b.roomRows.find(v=>v.spaceId===id);
+ assert.equal(bRow.spaceSource,'native-authoring');assert.equal(bRow.status,'mapped-given-inputs');
+ assert.equal(b.coverage.totalRooms,prior.coverage.totalRooms);assert.equal(b.coverage.mappedRooms,prior.coverage.mappedRooms);assert.equal(b.declaredCoverageComplete,true);
+ near(b.network.results.ups.loadPowerW,prior.network.results.ups.loadPowerW);
+ assert.equal(b.wholeBuildingNetworkVerified,false);assert.ok(b.files[0].content.includes('"spaceSource"'));
+ await verify(x,b);assert.equal(JSON.stringify(x),original);
+ await assert.rejects(()=>verify(x,prior),/stale or altered/);
+ const changed=structuredClone(x),ring=[[a.x+.05,a.y+.05],[a.x+.15,a.y+.05],[a.x+.15,a.y+.15],[a.x+.05,a.y+.15]];
+ changed.project.bim.authoring.rooms[0].holes=[ring];
+ await assert.rejects(()=>build(changed),/stale project/);changed.expectedProjectSHA256=digest(changed.project);
+ const c=await build(changed);assert.equal(c.coverage.blockedRooms,1);assert.equal(c.roomRows.find(v=>v.spaceId===id).status,'blocked');assert.equal(c.declaredCoverageComplete,false);assert.equal(c.networkCalculationScope,'declared-input-diagnostic-only');
+ assert.deepEqual(c.roomRows.filter(v=>v.spaceId!==id),b.roomRows.filter(v=>v.spaceId!==id));near(c.network.results.ups.loadPowerW,b.network.results.ups.loadPowerW);
+ await assert.rejects(()=>verify(changed,b),/stale or altered/);
+ const missing=structuredClone(x);missing.roomServices=missing.roomServices.filter(v=>v.spaceId!==id);assert.equal((await build(missing)).coverage.blockedRooms,1);
+ const wrongLevel=structuredClone(x);wrongLevel.project.bim.elements.find(v=>v.id===endpoint.id).levelId=p.levels.find(v=>v.id!==room.levelId).id;wrongLevel.expectedProjectSHA256=digest(wrongLevel.project);assert.equal((await build(wrongLevel)).coverage.blockedRooms,1);
 });
