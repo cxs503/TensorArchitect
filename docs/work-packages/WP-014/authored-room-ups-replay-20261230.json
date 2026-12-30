@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-30",
+  "claim": 8221782718,
+  "base": "ca4d62f04a3582a721888b391ecc3d25e7a8ef78",
+  "method": "Native Node v22.16.0; restored cloudflare publish archive artifact 18225265119; exact current source dependencies verified with git hash-object and remote file SHA. No mock.",
+  "command": "node --test tests/electrical/room-network-ups-circuit-handoff.test.mjs",
+  "testBlob": "0710476ede8d7c1c03bfba95b0ef78d04b1bac58",
+  "baselineTestBlob": "577ab45297fa7c51e248c6431843c19b9975be9f",
+  "baselinePass": 2,
+  "pass": 4,
+  "fail": 0,
+  "dependencies": {
+    "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/bim-federation-schema.js": "0cc4c9fb2d131e445442f49fa71f03bbc17daedc",
+    "dist/core/bim-geometry.js": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+    "dist/core/building-area-policy.js": "af2436b261aad6502dbd64503d1eff7f4850817f",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/building-spatial-solver.js": "14613920d3998b0391a0c1d621ed97f1f7d91eef",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/electrical/room-network-ups-circuit-handoff.js": "2b7e9a5e8adc752f7541f407b254bb692cc75f9c",
+    "dist/core/intelligent/room-network-coverage.js": "09d323f0090300180c47dfc18c62543c8f161567",
+    "dist/core/mep-system-design.js": "42c41617385dee16e29abc15f13a89ffb7f9450a",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d"
+  },
+  "results": [
+    {
+      "use": "residential",
+      "floors": 2,
+      "rooms": 22,
+      "blocked": 1,
+      "unchangedRooms": 21,
+      "outputW": 215,
+      "inputW": 330.8888888888889,
+      "blockedStatus": "blocked-network-coverage",
+      "repairedInputW": 337.8333333333333,
+      "currentA": 1.5984970477724103
+    },
+    {
+      "use": "office",
+      "floors": 4,
+      "rooms": 52,
+      "blocked": 1,
+      "unchangedRooms": 51,
+      "outputW": 395,
+      "inputW": 530.8888888888889,
+      "blockedStatus": "blocked-network-coverage",
+      "repairedInputW": 537.8333333333333,
+      "currentA": 0.8514134525271704
+    }
+  ],
+  "negativeControls": [
+    "stale project",
+    "hole intersects endpoint footprint; downstream duty/distribution null",
+    "mixed distribution version",
+    "stale network receipt",
+    "old UPS receipt",
+    "unchanged unrelated room rows",
+    "repaired geometry with +5 W allocated PoE; independent delta 5/0.8/0.9 W"
+  ],
+  "limits": [
+    "Residential-labelled variant of synthetic layout fixture, not independently designed residence; no actual project.",
+    "Normal AC declared-input checks only; no installed cabling, drawings or BIM client acceptance.",
+    "No production changes; complete planning/CI not run locally; native git DNS unavailable.",
+    "SCN-003/004 support only; SCN-006/011 no formal evidence."
+  ]
+}

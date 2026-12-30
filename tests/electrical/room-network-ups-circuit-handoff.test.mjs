@@ -43,3 +43,29 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('UPS normal AC handoff, independ
  const tampered=structuredClone(a);tampered.duty.inputW++;await assert.rejects(()=>verify(x,tampered),/stale or altered/);
  console.log(JSON.stringify({floors:n,rooms:x.networkReceipt.coverage.totalRooms,outputW:out,inputW:ac,afterInputW:b.duty.inputW,sourceW:a.distribution.results.source.realPowerW,currentA:a.distribution.results.circuits.find(c=>c.id==='A').currentA}));
 });
+
+for(const [n,w,d,use] of [[2,28,18,'residential'],[4,34,22,'office']])test('authored room geometry propagates through UPS AC handoff '+use,async()=>{
+ const x=await fixture(n,w,d),ni=x.networkInput,p=ni.project;
+ const target=ni.roomServices.find(r=>r.applicability==='required'),room=p.spaces.find(r=>r.id===target.spaceId),endpoint=p.bim.elements.find(e=>e.id===target.endpointIds[0]),g=endpoint.geometry;
+ const initial=await build(x),roomId='AUTHORED-UPS-ROOM';
+ if(use==='residential'){p.brief.use=use;p.id='synthetic-ups-residence';for(const s of [...p.spaces,...p.program])if(['office','meeting'].includes(s.kind)){s.kind='residential';s.name='Residential '+s.id;}}
+ p.spaces=p.spaces.filter(r=>r.id!==room.id);
+ p.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[{id:roomId,name:'Independent authored room',levelId:room.levelId,kind:use==='residential'?'residential':room.kind,profile:[[room.x,room.y],[room.x+room.width,room.y],[room.x+room.width,room.y+room.depth],[room.x,room.y+room.depth]],holes:[]}],slabs:[],constraints:[]};
+ target.spaceId=roomId;
+ const refresh=async z=>{z.networkInput.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(z.networkInput.project));z.distributionProjectSHA256=z.networkInput.expectedProjectSHA256;z.networkReceipt=await net(z.networkInput);};
+ await refresh(x);const original=JSON.stringify(x),a=await build(x),r=x.networkReceipt.roomRows.find(v=>v.spaceId===roomId);
+ assert.equal(r.spaceSource,'native-authoring');assert.equal(r.status,'mapped-given-inputs');assert.equal(a.conditionalChecksPassed,true);assert.equal(x.networkReceipt.coverage.totalRooms,n===2?22:52);
+ const out=ni.networkInput.switches.reduce((sum,s)=>sum+s.baseInputPowerW+ni.networkInput.devices.filter(d=>d.switchId===s.id).reduce((v,d)=>v+d.poweredPortCount*d.poeAllocationPerPortW,0)/s.poeSupplyEfficiency,0),ac=out/x.binding.incrementalAcEfficiency+x.binding.noLoadAcW+x.binding.chargingAcW;
+ near(a.duty.inputW,ac);near(a.duty.inputW,initial.duty.inputW);near(a.distribution.results.source.realPowerW,ac+1000);near(a.distribution.results.circuits.find(c=>c.id==='A').currentA,ac/.9/(n===2?230:400*Math.sqrt(3)));
+ assert.equal(JSON.stringify(x),original);await assert.rejects(()=>verify(x,initial),/stale or altered/);
+ const y=structuredClone(x);y.networkInput.project.bim.authoring.rooms[0].holes=[[[g.x+.05,g.y+.05],[g.x+.15,g.y+.05],[g.x+.15,g.y+.15],[g.x+.05,g.y+.15]]];
+ await assert.rejects(()=>build(y),/stale project/);await refresh(y);const b=await build(y);
+ assert.equal(y.networkReceipt.coverage.blockedRooms,1);assert.equal(b.status,'blocked-network-coverage');assert.equal(b.duty,null);assert.equal(b.distribution,null);assert.equal(b.conditionalChecksPassed,false);assert.equal(b.readyForConstruction,false);
+ assert.deepEqual(y.networkReceipt.roomRows.filter(v=>v.spaceId!==roomId),x.networkReceipt.roomRows.filter(v=>v.spaceId!==roomId));
+ await assert.rejects(()=>verify(y,a),/stale or altered/);
+ const mixed=structuredClone(y);mixed.distributionProjectSHA256=x.distributionProjectSHA256;await assert.rejects(()=>build(mixed),/mixed network/);
+ const stale=structuredClone(y);stale.networkReceipt=x.networkReceipt;await assert.rejects(()=>build(stale),/stale or altered/);
+ const repaired=structuredClone(y);repaired.networkInput.project.bim.authoring.rooms[0].holes=[];repaired.networkInput.networkInput.devices.find(d=>d.id===target.endpointIds[0]).poeAllocationPerPortW+=5;await refresh(repaired);
+ const c=await build(repaired);assert.equal(c.conditionalChecksPassed,true);near(c.duty.inputW-ac,5/.8/.9);near(c.distribution.results.circuits.find(c=>c.id==='B').realPowerW,a.distribution.results.circuits.find(c=>c.id==='B').realPowerW);await assert.rejects(()=>verify(repaired,b),/stale or altered/);assert.deepEqual(await verify(repaired,c),c);
+ console.log(JSON.stringify({use,floors:n,rooms:x.networkReceipt.coverage.totalRooms,blocked:y.networkReceipt.coverage.blockedRooms,unchangedRooms:x.networkReceipt.roomRows.length-1,outputW:out,inputW:ac,blockedStatus:b.status,repairedInputW:c.duty.inputW,currentA:a.distribution.results.circuits.find(c=>c.id==='A').currentA}));
+});
