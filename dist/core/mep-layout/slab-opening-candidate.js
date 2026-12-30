@@ -1,5 +1,5 @@
 /** Explicit enlargement of one authored slab hole, isolated review model only. */
-import {checkJSON,clone,plain,finite,text,hashJSON} from '../production-data.js';
+import {checkJSON,clone,plain,finite,text,hashJSON,sha256,csv} from '../production-data.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {elementGeometry} from '../bim-geometry.js';
 import {checkSlabPenetrations} from './slab-penetration.js';
@@ -34,6 +34,21 @@ async function modeledServiceReview(project,projectSHA256,slab,selectedCheck,che
   }
   return {projectId:project.id,projectRevision:project.revision,projectSHA256,buildingId,hostId:slab.id,hostSHA256:await hashJSON(slab),units:'m',hostBoundsM,objects,unselectedCount:objects.filter(o=>o.status!=='selected-crossing-reviewed').length,completeCrossingInventoryVerified:false,engineeringApproved:false,scope:'Same-building live modeled pipes, ducts and cable trays only. Conservative bare bounds are an audit, not actual collision or clearance; wrapping, fittings, other services and physical inventory are unverified.'};
 }
+// Portable per-object review schedules, bound to each actual model and host.
+// These are unresolved coordination records, not approvals or a complete survey.
+async function serviceReviewDelivery(before,after){
+  const files=[],versions=[];
+  for(const [stage,audit] of [['before',before],['after',after]]){
+    const columns=['projectId','projectRevision','projectSHA256','hostId','hostSHA256','objectId','objectSHA256','category','levelId','systemId','status','crossingStatus','requiresReview'];
+    const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
+    const content=csv([columns,...audit.objects.map(o=>columns.map(k=>safe(Object.hasOwn(o,k)?o[k]:audit[k])))]);
+    const name=`slab-service-review-${stage}.csv`,digest=await sha256(content);
+    files.push({name,mime:'text/csv',content,sha256:digest});
+    versions.push({stage,projectId:audit.projectId,projectRevision:audit.projectRevision,projectSHA256:audit.projectSHA256,hostId:audit.hostId,hostSHA256:audit.hostSHA256,auditSHA256:await hashJSON(audit),name,sha256:digest,objectCount:audit.objects.length,unselectedCount:audit.unselectedCount});
+  }
+  const manifest={units:'m',versions,completeCrossingInventoryVerified:false,engineeringApproved:false,scope:'Per-object modeled service review only; all rows require review, including selected declared crossings. Not a construction or approval record.'};
+  return {manifest,manifestSHA256:await hashJSON(manifest),files};
+}
 export async function prepareSlabOpeningCandidate(raw){
   checkJSON(raw);const input=clone(raw);plain(input,['project','expectedProjectSHA256','crossings','edit'],'opening candidate');
   const project=normalizeBuildingProject(input.project),baseSHA256=await hashJSON(project);
@@ -59,5 +74,14 @@ export async function prepareSlabOpeningCandidate(raw){
   need(Math.abs(quantity.deltaNetVolume-quantity.independentDelta)<=1e-8*Math.max(1,Math.abs(previousVolume)),'Geometry quantity mismatch');
   const affected=[];for(const c of after.checks){const prior=before.checks.find(p=>pair(p)===pair(c));affected.push({pipeId:c.pipeId,slabId:c.slabId,before:prior.status,after:c.status,requiresReview:c.slabId===slab.id,geometryChanged:await hashJSON(c)!==await hashJSON(prior)});}
   const audit=await modeledServiceReview(revised,candidateSHA256,revised.bim.elements.find(e=>e.id===slab.id),checked,after.checks);
-  return {candidate:revised,baseSHA256,candidateSHA256,modeledServiceReview:audit,edit:{...edit,source},quantity,affected,beforeDrawing:await createSlabPenetrationDrawing({project,expectedProjectSHA256:baseSHA256,crossings:input.crossings}),afterDrawing:await createSlabPenetrationDrawing(nextRequest),structuralApproval:false,readyForConstruction:false,scope:'Selected existing rectangular through hole enlargement only; not a cutting instruction. Selected crossings only; all host slab structural, firestop, finish and budget dependencies require review. No rate or approval inferred.'};
+  const beforeAudit=await modeledServiceReview(project,baseSHA256,slab,selected,before.checks);
+  const reviewDelivery=await serviceReviewDelivery(beforeAudit,audit);
+  return {candidate:revised,baseSHA256,candidateSHA256,modeledServiceReview:audit,modeledServiceReviewDelivery:reviewDelivery,edit:{...edit,source},quantity,affected,beforeDrawing:await createSlabPenetrationDrawing({project,expectedProjectSHA256:baseSHA256,crossings:input.crossings}),afterDrawing:await createSlabPenetrationDrawing(nextRequest),structuralApproval:false,readyForConstruction:false,scope:'Selected existing rectangular through hole enlargement only; not a cutting instruction. Selected crossings only; all host slab structural, firestop, finish and budget dependencies require review. No rate or approval inferred.'};
+}
+/** Replay the current pinned input, not a caller-supplied output digest. */
+export async function receiveSlabServiceReviewDelivery(raw,delivery){
+  checkJSON(delivery);
+  const expected=(await prepareSlabOpeningCandidate(raw)).modeledServiceReviewDelivery;
+  need(await hashJSON(delivery)===await hashJSON(expected),'Slab service review delivery differs from current model replay');
+  return {manifestSHA256:expected.manifestSHA256,versions:expected.manifest.versions,technicalReplayVerified:true,engineeringApproved:false,readyForConstruction:false};
 }
