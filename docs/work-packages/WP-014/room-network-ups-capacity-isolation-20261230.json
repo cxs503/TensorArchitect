@@ -1,0 +1,119 @@
+{
+  "schema": "tensorarchitect.wp014.capacity-isolation-evidence/1",
+  "date": "2026-12-30",
+  "mainAtInspection": "7edb38a6db2bc7f433663494c2cff37b3a4953a8",
+  "originalHead": "80c3e50fd4cfb14543707da253a6ac5bf387eabb",
+  "testedSourceBlob": "2b7e9a5e8adc752f7541f407b254bb692cc75f9c",
+  "testBlob": "577ab45297fa7c51e248c6431843c19b9975be9f",
+  "testCommand": "node --test tests/electrical/room-network-ups-circuit-handoff.test.mjs",
+  "execution": {
+    "method": "Actual original and changed production functions evaluated from fixed remote JS modules, with import/export adaptation and JSON-only structured clone, UTF-8 and SHA-256 compatibility implementation; empty and abc SHA-256 vectors matched. 17 fetched modules including test fixture. Not native Node test runner or full CI. No mock solver.",
+    "nativeNodeSuiteExecuted": false,
+    "initialFailure": "ES module re-export syntax unsupported by first local loader; adapted re-export handling before actual execution. Direct git ls-remote DNS failed."
+  },
+  "oracle": "P_AC = P_output / 0.9 + 12 W + 80 W; separate 1000 W background load. Storage capacity and battery nominal Wh do not alter the supplied normal AC operating condition; no inference for actual charger control.",
+  "samples": [
+    {
+      "floors": 2,
+      "spaces": 22,
+      "outputW": 215,
+      "inputW": 330.8888888888889,
+      "sourceW": 1330.888888888889,
+      "normalUnchanged": true,
+      "cases": [
+        {
+          "id": "storage-capacity",
+          "usableCapacityTB": 0.001,
+          "mappingComplete": true,
+          "beforeStatus": "blocked-network-coverage",
+          "beforeDuty": null,
+          "afterStatus": "requires-correction",
+          "afterDutyW": 330.8888888888889,
+          "sourceW": 1330.888888888889,
+          "scope": "declared-input-diagnostic-only",
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        },
+        {
+          "id": "ups-runtime",
+          "batteryNominalWh": 1,
+          "mappingComplete": true,
+          "beforeStatus": "blocked-network-coverage",
+          "beforeDuty": null,
+          "afterStatus": "requires-correction",
+          "afterDutyW": 330.8888888888889,
+          "sourceW": 1330.888888888889,
+          "scope": "declared-input-diagnostic-only",
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        },
+        {
+          "id": "missing-room-declaration-and-storage-capacity",
+          "usableCapacityTB": 0.001,
+          "mappingComplete": false,
+          "beforeStatus": "blocked-network-coverage",
+          "afterStatus": "blocked-network-coverage",
+          "afterDutyW": null,
+          "distribution": null,
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        }
+      ]
+    },
+    {
+      "floors": 4,
+      "spaces": 52,
+      "outputW": 395,
+      "inputW": 530.8888888888889,
+      "sourceW": 1530.888888888889,
+      "normalUnchanged": true,
+      "cases": [
+        {
+          "id": "storage-capacity",
+          "usableCapacityTB": 0.001,
+          "mappingComplete": true,
+          "beforeStatus": "blocked-network-coverage",
+          "beforeDuty": null,
+          "afterStatus": "requires-correction",
+          "afterDutyW": 530.8888888888889,
+          "sourceW": 1530.888888888889,
+          "scope": "declared-input-diagnostic-only",
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        },
+        {
+          "id": "ups-runtime",
+          "batteryNominalWh": 1,
+          "mappingComplete": true,
+          "beforeStatus": "blocked-network-coverage",
+          "beforeDuty": null,
+          "afterStatus": "requires-correction",
+          "afterDutyW": 530.8888888888889,
+          "sourceW": 1530.888888888889,
+          "scope": "declared-input-diagnostic-only",
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        },
+        {
+          "id": "missing-room-declaration-and-storage-capacity",
+          "usableCapacityTB": 0.001,
+          "mappingComplete": false,
+          "beforeStatus": "blocked-network-coverage",
+          "afterStatus": "blocked-network-coverage",
+          "afterDutyW": null,
+          "distribution": null,
+          "conditionalChecksPassed": false,
+          "staleRejected": true,
+          "replayEqual": true
+        }
+      ]
+    }
+  ],
+  "scope": "Two differently scaled synthetic office base layouts, not independent complete residential and office projects. The normal AC demand diagnostic is not a capacity pass, installed connection, electrical protection approval, actual CAD/BIM receiving-client or signature. Existing receipt fields retained; two explicit scope/status fields appended. Integration must gate on outer conditionalChecksPassed and not infer acceptance from nested distribution status.",
+  "formalScenarioClosure": []
+}
