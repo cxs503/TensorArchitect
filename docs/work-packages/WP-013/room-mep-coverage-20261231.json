@@ -1,0 +1,51 @@
+{
+  "scope": "Public synthetic 2- and 4-level variants of existing building generator; HVAC demand plus per-floor declared gravity drainage; not actual project or whole-building MEP design.",
+  "baseMain": "3171682189fd5ca588de8316fd5fb82cf945adb9",
+  "baseHead": "78da7181280e75b353ab9c780ca980346b94f818",
+  "node": "22.16.0",
+  "command": "node --test tests/plumbing/room-mep-coverage.test.mjs",
+  "passed": 2,
+  "failed": 0,
+  "artifact": 18261324019,
+  "verifiedDirectDependencies": 10,
+  "sourceBlob": "91e5a26ee1779b9a4becd1eace8fa696ad5bd54b",
+  "testBlob": "56b08207c4e712b6779c49d3e2ae970447b42b63",
+  "cases": [
+    {
+      "levels": 2,
+      "rooms": 22,
+      "hvacCandidates": 22,
+      "drainagePathsCalculated": 22,
+      "outletM3s": 0.0022000000000000006,
+      "capacityM3s": 0.016399220082825544,
+      "overloadCalculatedRooms": 11,
+      "missingHvacCandidates": 21,
+      "missingDrainageCalculatedRooms": 11
+    },
+    {
+      "levels": 4,
+      "rooms": 44,
+      "hvacCandidates": 44,
+      "drainagePathsCalculated": 44,
+      "outletM3s": 0.004400000000000001,
+      "capacityM3s": 0.016399220082825544,
+      "overloadCalculatedRooms": 33,
+      "missingHvacCandidates": 43,
+      "missingDrainageCalculatedRooms": 33
+    }
+  ],
+  "checks": [
+    "independent sensible heat 720+8*i W",
+    "half-full Manning capacity and diameter scaling D^(8/3)",
+    "demand continuity residual zero within 1e-9 m3/s",
+    "overload, missing values and unaffected floors",
+    "stale digest, modified receipt, absent service",
+    "native pipe diameter edit 0.22 to 0.12 m, inner diameter 0.20 to 0.10 m"
+  ],
+  "limitations": [
+    "Artifact is older than head; 10 direct dependency blobs matched, no full exact checkout or full CI.",
+    "Same generator different floor counts; not independent residential/office design.",
+    "HVAC demand candidate not terminal placement; drainage paths are declared independent floor branches, not actual fixture installation or complete riser network.",
+    "Fire, power, weak-current and energy explicitly not evaluated. No workbench, CAD receiving or approval."
+  ]
+}
