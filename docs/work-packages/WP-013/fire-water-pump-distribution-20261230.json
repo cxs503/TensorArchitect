@@ -1,0 +1,140 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003"
+  ],
+  "supportingScenarios": [
+    "SCN-004"
+  ],
+  "base": "03b19b3a9c82cc94528631c9f7a830b44480336b",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8225213446",
+  "runtime": "Exact remote production source V8 with static import/export translation, JSON clone and minimal assertion/test harness. Not native Node. No mocked numerical engine.",
+  "dependencyBlobs": [
+    {
+      "path": "dist/core/mep-system-design.js",
+      "sha": "42c41617385dee16e29abc15f13a89ffb7f9450a"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "sha": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "sha": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "sha": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "sha": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/building-stairs.js",
+      "sha": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    }
+  ],
+  "command": "node --test tests/fire/fire-water-scenarios.test.mjs",
+  "baselineTests": [
+    {
+      "name": "symmetric loop: independent analytic Q, pressure and storage; alternative events not added",
+      "status": "pass"
+    },
+    {
+      "name": "independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture",
+      "status": "pass"
+    },
+    {
+      "name": "insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure",
+      "status": "pass"
+    },
+    {
+      "name": "uncovered outlet, nonconverged and inadmissible pump never pass",
+      "status": "pass"
+    },
+    {
+      "name": "reject invalid or unsupported input rather than invent fire design parameters",
+      "status": "pass"
+    },
+    {
+      "name": "mixed deficient and surplus fire outlets cannot offset the conservative capacity reserve",
+      "status": "pass"
+    },
+    {
+      "name": "one actual hydraulic pump: independent power, duration and scenario-selective energy failure",
+      "status": "pass"
+    },
+    {
+      "name": "two parallel actual pump points: aggregate running boundary and missing/unsupported bindings",
+      "status": "pass"
+    }
+  ],
+  "patchedTests": [
+    {
+      "name": "symmetric loop: independent analytic Q, pressure and storage; alternative events not added",
+      "status": "pass"
+    },
+    {
+      "name": "independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture",
+      "status": "pass"
+    },
+    {
+      "name": "insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure",
+      "status": "pass"
+    },
+    {
+      "name": "uncovered outlet, nonconverged and inadmissible pump never pass",
+      "status": "pass"
+    },
+    {
+      "name": "reject invalid or unsupported input rather than invent fire design parameters",
+      "status": "pass"
+    },
+    {
+      "name": "mixed deficient and surplus fire outlets cannot offset the conservative capacity reserve",
+      "status": "pass"
+    },
+    {
+      "name": "one actual hydraulic pump: independent power, duration and scenario-selective energy failure",
+      "status": "pass"
+    },
+    {
+      "name": "two parallel actual pump points: aggregate running boundary and missing/unsupported bindings",
+      "status": "pass"
+    },
+    {
+      "name": "actual hydraulic duty feeds dedicated distribution slots, independently checked current and source balance",
+      "status": "pass"
+    }
+  ],
+  "logs": [
+    "loop {\"referenceQ\":0.010954451150103323,\"referenceP\":294300.00000000006,\"referenceVolume\":19.71801207018598,\"actualQ\":0.010954451149856537,\"actualP\":294300.00000265206,\"volume\":19.718012070274824,\"continuity\":1.480716591006903e-13,\"energy\":1.7763568394002505e-15,\"globalMass\":-2.961433182013806e-13}",
+    "alternative {\"flow\":0.005786780882041469,\"volume\":41.66482235323087,\"continuity\":4.380259176206547e-13,\"energy\":2.220446049250313e-16}",
+    "pump {\"referenceQ\":0.007013498739246386,\"referenceP\":354750.85912266443,\"referenceVolume\":25.24859546128699,\"actualQ\":0.007013498739246386,\"actualP\":354750.8591226643,\"volume\":25.24859546128699,\"continuity\":8.673617379884035e-19,\"energy\":1.7763568394002505e-15,\"globalMass\":8.673617379884035e-19}",
+    "retained pump failure {\"flow\":0.007013498739246386,\"maximum\":0.0065,\"status\":\"fail\"}",
+    "under-delivery {\"actualWithdrawal\":19.718012069741754,\"requiredVolume\":36,\"availableVolume\":25}",
+    "mixed outlet capacity {\"actual\":0.010954451149856537,\"minimum\":0.01,\"reserve\":0.00252277442492366,\"screen\":0.01347722557507634,\"volume\":24.25900603513741}",
+    "one actual pump electric {\"q\":0.007013498739246386,\"hydraulicW\":11.157488451124742,\"expectedW\":35.49651173767325,\"actualW\":35.49651173767325,\"shortWh\":17.748255868836626,\"longWh\":70.9930234753465,\"limitWh\":35.49651173767325,\"short\":\"pass-given-inputs\",\"long\":\"fail\"}",
+    "parallel actual pumps electric {\"q\":0.006191391873668904,\"hydraulicWPerPump\":141.72095998828112,\"expectedW\":433.98586663574184,\"actualW\":433.9858666357427,\"actualWh\":216.99293331787135,\"missingKnownW\":216.8346666503909,\"missingTotal\":null,\"unsupported\":\"fail\"}",
+    "actual pump distribution {\"count\":1,\"expectedPumpW\":216.83466665039046,\"sourceDemandW\":8216.834666650391,\"backgroundW\":8000,\"currentA\":0.39121735362576854,\"failed\":\"fail\",\"blocked\":\"requires-review\"}",
+    "actual pump distribution {\"count\":2,\"expectedPumpW\":216.83466665039046,\"sourceDemandW\":433.6693333007818,\"backgroundW\":0,\"currentA\":0.39121735362576854,\"failed\":\"fail\",\"blocked\":\"requires-review\"}"
+  ],
+  "retainedInitialFailures": [
+    "New fixture used undefined scenarioId; corrected fixture parameter name.",
+    "Synthetic maximum pump flow 0.01 m3/s extended into negative head; reduced declared bound to existing supported 0.00705 m3/s (still above analytic operating point). No production gate relaxed."
+  ],
+  "inputs": {
+    "pumpDistribution": "per-scene explicit electrical tree + unique pump linkId/circuitId/loadId/source; dedicated zero W load with unity coincidence; electrical tree provides voltage, PF, cable and protection parameters explicitly"
+  },
+  "limitations": [
+    "Public synthetic one/two-pump fixed-head networks, not whole building or actual residential/office delivery.",
+    "No actual installed power source or equipment connection, start/transfer, short circuit calculation, protection coordination, physical power-limited hydraulic re-solve, CAD receiving or sign-off.",
+    "Native git ls-remote failed DNS; full native Node/CI pending."
+  ]
+}
