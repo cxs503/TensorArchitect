@@ -14,6 +14,36 @@ async function archiveResult(archive){
   const members=await readStageDeliveryMembers(archive.bytes);
   return readStageDeliveryJSON(members.get('production-result.json'),'production-result.json');
 }
+async function checkModelspace(archive,w,h,building,excluded=false){
+  const members=await readStageDeliveryMembers(archive.bytes),index=readStageDeliveryJSON(members.get(archive.manifest.modelspace.index),'horizontal modelspace index');
+  assert.equal(index.schema,'current-finish-horizontal-drawings/v1');assert.deepEqual(index.association,archive.association);
+  assert.equal(await hashJSON(index.sourceBindings),index.sourceBindingsSHA256);
+  assert.equal(index.worldUnits,'m');assert.equal(index.drawingUnits,'mm');assert.equal(index.engineeringApproved,false);
+  assert.equal(index.plans.length,2);assert.equal(index.quantityRows.length,4);
+  for(const plan of index.plans){
+    const text=new TextDecoder().decode(members.get(plan.name)),pairs=text.trimEnd().split('\n'),entities=[];let e=null;
+    assert.ok(text.includes('$INSUNITS\n70\n4'));
+    for(let i=0;i<pairs.length;i+=2){const [k,v]=[pairs[i],pairs[i+1]];if(k==='0'){e=['LINE','TEXT'].includes(v)?{type:v}:null;if(e)entities.push(e);}else if(e)e[k]=v;}
+    assert.equal(entities.length,plan.entityCount);
+    for(const g of plan.groups){
+      const row=index.quantityRows[g.scheduleRowIndex];assert.equal(row.spaceId,g.spaceId);assert.equal(row.role,plan.role);assert.equal(row.levelId,plan.levelId);assert.equal(row.buildingId,plan.buildingId);
+      for(let j=0;j<g.verticesM.length;j++){
+        const e=entities[g.firstEntityOrdinal+j-1],a=g.verticesM[j],b=g.verticesM[(j+1)%g.verticesM.length];assert.equal(e.type,'LINE');assert.equal(e['8'],g.layer);
+        for(const [k,v] of [['10',a[0]],['20',a[1]],['11',b[0]],['21',b[1]]])close(Number(e[k]),v*1000);
+      }
+      if(g.kind==='room'){
+        const x=building.x+(g.spaceId==='R0'?2:2+w+.2),y=building.y+2;
+        const expected=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];g.verticesM.forEach((p,i)=>{close(p[0],expected[i][0]);close(p[1],expected[i][1]);});
+      }
+    }
+    for(const r of plan.rooms){
+      const deducted=excluded&&r.spaceId==='R0'&&plan.role==='floor'?1:0;
+      close(r.grossAreaM2,w*h);close(r.deductionM2,deducted);close(r.netAreaM2,w*h-deducted);
+      if(deducted){assert.equal(r.priceStatus,'unpriced');assert.equal(r.amount,null);const g=plan.groups.find(g=>g.spaceId==='R0'&&g.kind==='exclusion');assert.ok(g);assert.deepEqual(JSON.parse(g.exclusionId),['explicit-exclusion','hole-like-id']);}
+    }
+  }
+  return index;
+}
 function quantityRows(result,w,h,width,missing=false){
   const rows=new Map();
   for(const {spaceId,result:room} of result.rooms){
@@ -69,8 +99,9 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
   p=applyAuthoringCommands(normalizeBuildingProject(p),cmd);
   async function request(project){const common={expectedRevision:project.revision,expectedProjectSHA256:await hashJSON(project),currency:'CNY'};return {project,...common,rooms:selections.map((edges,i)=>({horizontalFinish:{...common,geometryMode:'authored-polygon',selections:[{spaceId:'R'+i,floor:face(.05,80),ceiling:face(2.8,100),requiredClearHeightM:2.5,clearHeightSource:source}]},wallFinish:{...common,spaceId:'R'+i,bottomM:.05,topM:2.8,edges}}))};}
   const expected=width=>2*(w*h*180+50*(2*(w+h)*2.65-width)+100*2*(w+h)*.1+200*.1*(2+2*width));
-  async function fixture(project,missing=false){
+  async function fixture(project,missing=false,exclusion=false){
     const req=await request(project);if(missing)req.rooms[0].wallFinish.edges[0].rates.wall=null;
+    if(exclusion){const floor=req.rooms[0].horizontalFinish.selections[0].floor;floor.exclusions=[{id:'hole-like-id',x:1,y:1,width:1,depth:1,source}];floor.rate=null;}
     const workspace=createDesignProduction({project});workspace.tasks=req.rooms.map((r,i)=>({...createProductionTask('interiors.finishes',{taskId:'finish-'+i,project}),spaceIds:[r.wallFinish.spaceId],input:{project:null,...r},basis:{status:'provisional',source}}));
     const controller=createProductionController();controller.load(workspace);
     const now='2026-12-28T00:00:00.000Z',platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'platform-'+c.name,name:c.name,stage:'design',revision:1,createdAt:now,updatedAt:now,aliases:[{kind:'building',id:'doc-'+c.name,scope:'local'}]};
@@ -82,6 +113,8 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
     return {controller,records,readCurrent,taskIds,run:opts=>operateCurrentFinishArchive(controller,{taskIds,readCurrent,...opts})};
   }
   const f=await fixture(p),original=await hashJSON(f.controller.session()),a=await f.run();close(a.manifest.selectedTotal,expected(c.win));
+  const oldPlans=await checkModelspace(a,w,h,p.buildings[0]);
+  const extra=await (await fixture(p,false,true)).run();await checkModelspace(extra,w,h,p.buildings[0],true);assert.equal(extra.manifest.selectedTotal,null);
   const {bytes,...issue}=a,receipt=await f.run({receive:{bytes,sha256:a.archiveSHA256,issue}});assert.equal(receipt.verifiedFileCount,a.manifest.files.length+1);assert.equal(receipt.engineeringApproved,false);assert.equal(receipt.replayedCurrentInput,true);
   assert.equal(await hashJSON(f.controller.session()),original);
   // A separately pinned digest establishes byte identity, not calculation correctness.
@@ -99,7 +132,8 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
     async (_m,manifest)=>{manifest.selectedTotal+=1;},
     async (m,manifest)=>{const path=manifest.sheets[0].dxf,lines=new TextDecoder().decode(m.get(path)).split('\n');const i=lines.findIndex((v,j)=>j%2===0&&v==='10');assert.ok(i>=0&&Number.isFinite(Number(lines[i+1])));lines[i+1]=String(Number(lines[i+1])+10);m.set(path,utf8.encode(lines.join('\n')));},
     async (m)=>{const value=readStageDeliveryJSON(m.get('production-result.json'),'production-result.json');value.knownSubtotal+=1;m.set('production-result.json',utf8.encode(JSON.stringify(value)));},
-    async (m,manifest)=>{m.delete(manifest.sheets[0].dxf);manifest.sheets.shift();}
+    async (m,manifest)=>{m.delete(manifest.sheets[0].dxf);manifest.sheets.shift();},
+    async (m,manifest)=>{const path=manifest.modelspace.plans[0].name,lines=new TextDecoder().decode(m.get(path)).split('\n');const i=lines.findIndex((v,j)=>j%2===0&&v==='10');assert.ok(i>=0);lines[i+1]=String(Number(lines[i+1])+10);m.set(path,utf8.encode(lines.join('\n')));}
   ]){
     const altered=await repack(mutate);assert.notEqual(altered.sha256,a.archiveSHA256);
     await assert.rejects(f.run({receive:altered}),/重算成果不一致/);
@@ -109,6 +143,7 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
 
   const changed=applyAuthoringCommands(p,[{op:'update',collection:'openings',id:'F',changes:{width:c.win+.2}}],{expectedRevision:p.revision});
   const g=await fixture(changed),b=await g.run();close(b.manifest.selectedTotal-a.manifest.selectedTotal,-4);
+  const newPlans=await checkModelspace(b,w,h,p.buildings[0]);assert.deepEqual(newPlans.plans.map(p=>p.groups),oldPlans.plans.map(p=>p.groups));
   await assert.rejects(g.run({receive:{bytes,sha256:a.archiveSHA256,issue}}),/发布记录/);
   const missing=await (await fixture(changed,true)).run();assert.equal(missing.manifest.selectedTotal,null);assert.ok(missing.manifest.knownSubtotal<b.manifest.selectedTotal);
   checkRevisionRows(await archiveResult(a),await archiveResult(b),await archiveResult(missing),w,h,c.win);
@@ -163,5 +198,5 @@ for(const c of [{name:'office',levels:3,w:5,h:6,win:.9},{name:'warehouse',levels
   const successorReceipt=await replay({receive:{bytes:successorBytes,sha256:reissued.archiveSHA256,issue:successorIssue}});
   assert.equal(successorReceipt.verifiedFileCount,reissued.manifest.files.length+1);assert.equal(successorReceipt.engineeringApproved,false);assert.equal(successorReceipt.replayedCurrentInput,true);
 
-  console.log(JSON.stringify({case:c.name,before:a.manifest.selectedTotal,after:b.manifest.selectedTotal,missing:missing.manifest.knownSubtotal,verifiedFiles:receipt.verifiedFileCount,staleReviewRecords:2,newReviewRequests:2,unrelatedReviewCurrent:true}));
+  console.log(JSON.stringify({case:c.name,before:a.manifest.selectedTotal,after:b.manifest.selectedTotal,missing:missing.manifest.knownSubtotal,verifiedFiles:receipt.verifiedFileCount,modelspacePlans:oldPlans.plans.length,modelspaceLineCount:oldPlans.plans.reduce((n,p)=>n+p.groups.reduce((k,g)=>k+g.verticesM.length,0),0),staleReviewRecords:2,newReviewRequests:2,unrelatedReviewCurrent:true}));
 });
