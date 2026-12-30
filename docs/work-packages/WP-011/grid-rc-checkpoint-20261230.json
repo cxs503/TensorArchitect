@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-30",
+  "scope": "Public synthetic 3-storey grid, nominal section/end-action and cage reference only",
+  "base": "297d6282705f15d9277488df5d4190fe34702403",
+  "priorPR": 853,
+  "priorRun": 52756643450,
+  "artifact": {
+    "id": 18245348866,
+    "sha256": "2bf0fc4af0bdeac75aeb4a01dcdabec78bf6da2793932dd43bdc68b146b1c215",
+    "outerAndInnerZipCRC": "passed"
+  },
+  "helperBlob": "865b62664886a2d8d6dc6fb4f99a57c7be70d364",
+  "helperBytes": 8198,
+  "directDependencyBlobMatches": 9,
+  "entrypoint": "Local reconstruction of exact RC branch and input-function prefix, normalized 4924 ASCII chars, FNV-1a ba1aea21 equal to fixed main; non-RC branches omitted locally. No claim of complete source tree or all transitive dependencies verified.",
+  "command": "node scripts/structural/prepared-bim-grid-replay.mjs --rc --all-members --storeys=3",
+  "node": "22.16.0",
+  "timeoutSeconds": 175,
+  "exitCode": 0,
+  "checkpoints": [
+    "rc-revision-checked (before)",
+    "rc-revision-checked (after)",
+    "rc-grid-complete"
+  ],
+  "negative": [
+    {
+      "args": "--rc --storeys=4",
+      "exit": 1
+    },
+    {
+      "args": "--rc --storeys=2 --storeys=3",
+      "exit": 1
+    }
+  ],
+  "priorFailure": "Previous full replay timed out at 200 seconds after two-storey assertions; retained in prior evidence. No fresh two-storey run in this round.",
+  "result": [
+    {
+      "nz": 3,
+      "dx": 3,
+      "dy": 3,
+      "records": [
+        {
+          "opened": false,
+          "projectSHA256": "cf4fa520f470257defad8380fb2b0c9d3dba8f79c915d4abfd13e0ac5281f183",
+          "combinationReportSHA256": "bebaf18ad016a52f8690f2377a25a6b0caccef28dbde469be6ced4ca7f625238",
+          "rcSHA256": "332d5eb49503af67d8a07702c7a1d37a56f4c79652ba2ef87deba1df1bd11d97",
+          "hoopSHA256": "1e0938df0a3f92334aa266663fa150928805c4915fef6f13523916188449e670",
+          "actions": 480,
+          "maxResidual": 9.652806433763837e-9,
+          "rings": 3600,
+          "cages": 120,
+          "cageFiles": 602,
+          "cageMassKg": 7235.547210401026,
+          "cageManifestSHA256": "29a23665a91825ed9d848d48cec9b884636d3cd31367016871c603da7b7afc8c",
+          "selectedMembers": 120,
+          "beamMembers": 72,
+          "expectedRings": 3600,
+          "missingSectionMappings": 0,
+          "quantityRelease": false
+        },
+        {
+          "opened": true,
+          "projectSHA256": "71b3481f27a1a837184facaf45baa404aac1ecbf4b47f9ca44e15e80358c2987",
+          "combinationReportSHA256": "8e4e6d91e9e0b2d208f4cb387acdf68b89267e7bd020e6ad8a363a397c94f12c",
+          "rcSHA256": "3a5a7e5b54b336a90686b4a793e3efe18b1967f9bc725da676d355b840f501c2",
+          "hoopSHA256": "e20fcf4122b35f058efcecc4e41d76fe1d60a16f0753f036e3e1bdb53897193a",
+          "actions": 480,
+          "maxResidual": 9.920700948333909e-9,
+          "rings": 3600,
+          "cages": 120,
+          "cageFiles": 602,
+          "cageMassKg": 7235.547210401026,
+          "cageManifestSHA256": "915b2db52a4930cd3d092d6a9d55f19e0347e2563d16005e4da62577dee171d4",
+          "selectedMembers": 120,
+          "beamMembers": 72,
+          "expectedRings": 3600,
+          "missingSectionMappings": 0,
+          "quantityRelease": false
+        }
+      ]
+    }
+  ],
+  "units": "Geometry m, trial sections mm, stations um, nominal mass kg",
+  "limits": [
+    "Synthetic trial sections and equivalent-area straight bars, nominal hoops; no full-span capacity, code compliance, anchorage, seismic or actual recipient acceptance.",
+    "Native git DNS failed; used exact CI artifact with matching direct dependency blobs. CI on new candidate not yet run.",
+    "No project data, quantity release, deployment or approval."
+  ]
+}
