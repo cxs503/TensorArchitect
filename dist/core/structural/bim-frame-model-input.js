@@ -44,10 +44,24 @@ export async function prepareBimFrameModel(raw){
  unique(conditions.map(v=>id(v.id)),'node condition IDs');
  const conditionIds=new Set(conditions.map(v=>v.id));
  const missing=[...positions.keys()].filter(k=>!conditionIds.has(k)),unexpected=conditions.filter(v=>!positions.has(v.id)).map(v=>v.id);
- if(missing.length||unexpected.length){
-  const error=new RangeError('Exact explicit node condition coverage required');
-  error.nodeConditionGaps=[...missing.flatMap(nodeId=>bindings.filter(b=>b.from===nodeId||b.to===nodeId).map(b=>({objectId:b.objectId,message:'Missing explicit node condition '+nodeId}))),...unexpected.map(nodeId=>({objectId:null,message:'Unexpected explicit node condition '+nodeId}))];
-  throw error;
+ // Collect independent missing member conditions and node sources before the solver.
+ const memberConditionGaps=[],nodeConditionGaps=[...missing.flatMap(nodeId=>bindings.filter(b=>b.from===nodeId||b.to===nodeId).map(b=>({objectId:b.objectId,message:'Missing explicit node condition '+nodeId}))),...unexpected.map(nodeId=>({objectId:null,message:'Unexpected explicit node condition '+nodeId}))];
+ const materials=new Map(rows(raw.materials,'frame materials',100).map(v=>[id(v.id),v])),sections=new Map(rows(raw.sections,'frame sections',400).map(v=>[id(v.id),v]));
+ for(const v of assignments){
+  const material=materials.get(id(v.materialId)),section=sections.get(id(v.sectionId));
+  if(!material)memberConditionGaps.push({objectId:v.objectId,message:'Missing explicit material '+v.materialId});
+  else if(material.density==null)memberConditionGaps.push({objectId:v.objectId,message:'Missing explicit material density '+v.materialId});
+  if(!section)memberConditionGaps.push({objectId:v.objectId,message:'Missing explicit section '+v.sectionId});
+ }
+ for(const v of conditions){
+  try{text(v.supportSource,'node restraint source',4000);}catch(e){
+   const incident=bindings.filter(b=>b.from===v.id||b.to===v.id);
+   for(const b of incident)nodeConditionGaps.push({objectId:b.objectId,message:'Invalid restraint source at node '+v.id});
+  }
+ }
+ if(nodeConditionGaps.length||memberConditionGaps.length){
+  const error=new RangeError('Exact explicit node condition and member material/section coverage required');
+  error.nodeConditionGaps=nodeConditionGaps;error.memberConditionGaps=memberConditionGaps;throw error;
  }
  const conditionSources=[],nodes=conditions.map(v=>{
   plain(v,['id','restraints','prescribed','supportSource'],'node condition');
