@@ -116,3 +116,37 @@ for(const [name,floors,w,d,diameter,thickness] of [['residential',2,4,3,.12,.2],
   assert.equal(JSON.stringify(project),snapshot);console.log(JSON.stringify({name,rows:8,files:2,forgedReceiptsRejected:3,staleSourceRejected:1,unchangedServices:3}));
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+for(const [name,floors,w,d,diameter,thickness] of [['residential',2,4,3,.12,.2],['office',4,7,5,.18,.3]])test('slab review transitions retain unresolved host dependencies '+name,async()=>{
+ const raw=createBuildingProject({name:'Synthetic '+name,floorCount:floors});raw.id=name+'-review-transitions';raw.schemaVersion=2;raw.bim=emptyBimData();raw.brief.use=name;
+ const lower=raw.levels[0],upper=raw.levels[1],dz=upper.elevation-lower.elevation;
+ const common={levelId:lower.id,typeId:null,materialId:null,phase:'new',locked:false,description:src,classification:null,properties:[]};
+ for(const [id,discipline] of [['water','plumbing'],['air','mechanical'],['power','electrical']])raw.bim.systems.push({id,name:id,discipline,description:src});
+ const make=(id,category,systemId,geometry,levelId=lower.id)=>({...common,id,name:id,category,systemId,geometry,levelId});
+ const pipe=(x,y,z0,z1)=>({kind:'segment',section:'circle',start:[x,y,z0],end:[x,y,z1],diameter,wallThickness:.004});
+ const rect=(x,y,z0,z1)=>({kind:'segment',section:'rectangle',start:[x,y,z0],end:[x,y,z1],width:.2,height:.15,wallThickness:.005});
+ const cx=1.5,cy=1.5,oldHalf=diameter/2+.005,newHalf=diameter/2+.08;
+ raw.bim.elements.push(make('HOST','slab',null,{kind:'extrusion',profile:ring(0,0,w,d),holes:[ring(cx-oldHalf,cy-oldHalf,cx+oldHalf,cy+oldHalf)],z:1,height:thickness},upper.id),make('SELECTED','pipe','water',pipe(cx,cy,0,dz+2)),make('UNSELECTED','pipe','water',pipe(2.5,1.5,0,dz+2)),make('DUCT','duct','air',rect(2,2,0,dz+2)),make('TRAY','cabletray','power',rect(2,2,2,2.5),upper.id));
+ const project=normalizeBuildingProject(raw),snapshot=JSON.stringify(project),pin=await hashJSON(project),b=project.buildings.find(b=>b.id===upper.buildingId);
+ const req={project,expectedProjectSHA256:pin,crossings:[{pipeId:'SELECTED',slabId:'HOST',geometrySource:src,insulationM:.02,insulationSource:src,radialAllowanceM:.01,allowanceSource:src}],edit:{slabId:'HOST',pipeId:'SELECTED',holeIndex:0,minWorldM:[b.x+cx-newHalf,b.y+cy-newHalf],maxWorldM:[b.x+cx+newHalf,b.y+cy+newHalf],source:src}};
+ const result=await prepareSlabOpeningCandidate(req),delivery=result.modeledServiceReviewDelivery,transitions=delivery.manifest.objectTransitions;
+ assert.ok(Array.isArray(transitions),'machine-readable transitions missing');assert.equal(transitions.length,4);
+ const byId=new Map(transitions.map(x=>[x.objectId,x]));
+ for(const id of ['SELECTED','UNSELECTED','DUCT','TRAY']){
+  const row=byId.get(id),original=project.bim.elements.find(e=>e.id===id),updated=result.candidate.bim.elements.find(e=>e.id===id);
+  assert.equal(row.before.objectSHA256,await hashJSON(original));assert.equal(row.after.objectSHA256,await hashJSON(updated));assert.equal(row.objectChanged,false);
+  assert.equal(row.hostChanged,true);assert.equal(row.requiresReview,true);assert.equal(row.priorReviewReusable,false);assert.equal(row.hostId,'HOST');assert.equal(row.projectId,project.id);assert.equal(row.levelId,original.levelId);
+  assert.equal(row.before.hostSHA256,await hashJSON(project.bim.elements.find(e=>e.id==='HOST')));assert.equal(row.after.hostSHA256,await hashJSON(result.candidate.bim.elements.find(e=>e.id==='HOST')));
+  assert.equal(row.before.projectSHA256,pin);assert.equal(row.after.projectSHA256,result.candidateSHA256);
+ }
+ assert.equal(byId.get('SELECTED').outcomeChanged,true);assert.equal(byId.get('SELECTED').after.crossingStatus,'clear-for-declared-crossing');
+ for(const id of ['UNSELECTED','DUCT','TRAY'])assert.equal(byId.get(id).outcomeChanged,false);
+ const dir=mkdtempSync(join(tmpdir(),'ta-review-transition-'));try{
+  const p=join(dir,'delivery.json');writeFileSync(p,JSON.stringify(delivery));const saved=JSON.parse(readFileSync(p,'utf8'));
+  const receipt=await receiveSlabServiceReviewDelivery(req,saved);assert.deepEqual(receipt.objectTransitions,transitions);assert.equal(receipt.engineeringApproved,false);
+  for(const alter of [x=>{x.manifest.objectTransitions[1].priorReviewReusable=true;},x=>{x.manifest.objectTransitions.pop();},x=>{x.manifest.objectTransitions[0].after.hostSHA256=x.manifest.objectTransitions[0].before.hostSHA256;}]){
+   const bad=structuredClone(saved);alter(bad);bad.manifestSHA256=await hashJSON(bad.manifest);await assert.rejects(receiveSlabServiceReviewDelivery(req,bad),/differs/);
+  }
+  assert.equal(JSON.stringify(project),snapshot);console.log(JSON.stringify({name,transitions:4,outcomeChanged:1,serviceObjectsUnchanged:4,reviewRequired:4,forgedTransitionsRejected:3}));
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
