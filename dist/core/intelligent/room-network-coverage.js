@@ -19,6 +19,8 @@ export async function buildRoomNetworkCoverage(raw){
  const network=runMepSystemDesignTool('intelligent.network-capacity',x.networkInput);
  const canonical=v=>{if(id(v)!==v)throw new RangeError('noncanonical network object ID');return v;};
  const switches=new Map(x.networkInput.switches.map(s=>{if(s.parentSwitchId!==null)canonical(s.parentSwitchId);return [canonical(s.id),s];})),devices=new Map(x.networkInput.devices.map(d=>{canonical(d.switchId);return [canonical(d.id),d];}));
+ // The kernel's internal virtual root must never be an explicit upstream equipment reference.
+ for(const s of switches.values())if(s.parentSwitchId!==null&&!switches.has(s.parentSwitchId))throw new RangeError('unknown parent switch');
  const missingSwitchIds=[...switches.keys()].filter(k=>!equipment.has(k));
  const badSwitches=new Set(missingSwitchIds),declared=new Map(),used=new Set();
  for(const d of rows(x.roomServices,'room service declarations',500)){
