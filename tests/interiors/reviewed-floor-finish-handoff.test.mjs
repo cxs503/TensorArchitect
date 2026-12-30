@@ -2,7 +2,7 @@ import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {deliverReviewedFloorFinishes,deliverReviewedFloorFinishMaterials,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
@@ -244,6 +244,58 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
    const faceOf=x=>x.wallElevations.faces.find(f=>f.wallId===host);
    near(faceOf(out).netFaceM2-faceOf(old).netFaceM2,-(next-widths[level])*1.1);
    assert.deepEqual(out.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches),old.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches));
+   // Actual allocated reveal strips, independent area and opening membership.
+   for(const [x,w] of [[old,widths[level]],[out,next]]){
+    const index=x.revealDevelopments,selected=index.patches.filter(q=>q.wallId===host);
+    assert.equal(index.projectRevision,x.model.revision);assert.equal(selected.length,8);
+    for(const [id,width] of [[windowId,w],[prefix+'WINDOW-B',.8]]){
+     const strips=selected.filter(q=>q.openingId===id);assert.equal(strips.length,4);
+     near(strips.reduce((n,q)=>n+q.areaM2,0),.2*(1.1+width));
+     for(const q of strips){
+      assert.ok(x.schedule.rows[q.scheduleRowIndex].sourceObjectIds.includes(id));
+      for(const [i,v] of q.localVerticesM.entries())q.worldVerticesM[i].forEach((value,j)=>near(value,q.originWorldM[j]+v[0]*q.axisAWorld[j]+v[1]*q.axisBWorld[j]));
+      const target=path.join(root,x.model.revision+'-'+q.name);fs.writeFileSync(target,x.files.find(f=>f.name===q.name).content);
+      const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(q.localVerticesM.length)],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
+     }
+    }
+   }
+   // Opt-in explicit material assembly: bind to the reviewed source and actual substrate drawings.
+   const materialInput=x=>{
+    const row=x.schedule.rows.find(r=>r.wallId===host&&r.role==='wall');
+    return {schema:'reviewed-finish-material-input/v1',...Object.fromEntries(['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256'].map(k=>[k,x.schedule[k]])),
+     entries:[{scheduleRowIndex:row.index,status:'confirmed',source:'synthetic reviewed specification',layers:[{materialId:'MAT-A',description:'synthetic base layer',source,thicknessMm:12},{materialId:'MAT-B',description:'synthetic coating',source,thicknessMm:null}]}]};
+   };
+   const oldSpec=materialInput(old),spec=materialInput(out),runMaterial=s=>deliverReviewedFloorFinishMaterials(p,a,ah,inputs,options,s,map);
+   const oldMat=await deliverReviewedFloorFinishMaterials(before.project,before.admission,await sha256(before.admission),before.inputs,oldOptions,oldSpec),newMat=await runMaterial(spec);
+   for(const [m,x,s] of [[oldMat,old,oldSpec],[newMat,out,spec]]){
+    const index=m.materialSchedule,row=index.rows.find(r=>r.scheduleRowIndex===s.entries[0].scheduleRowIndex);
+    assert.equal(index.rows.length,x.schedule.rows.length);assert.equal(row.specificationStatus,'confirmed');
+    near(row.substrateAreaM2,x.schedule.rows[row.scheduleRowIndex].areaM2);
+    assert.deepEqual(row.layers,s.entries[0].layers);
+    assert.deepEqual(row.drawingFiles,x.wallElevations.faces.filter(f=>f.rows.some(q=>q.index===row.scheduleRowIndex&&q.drawn)).map(f=>f.name));
+    assert.equal(index.missingSpecificationRows.length,index.rows.length-1);assert.deepEqual(index.missingThicknessRows,[row.scheduleRowIndex]);
+    assert.equal(m.receipt.materialSpecificationSHA256,await hashJSON(s));assert.equal(m.receipt.engineeringApproved,false);
+    for(const f of m.receipt.files)assert.equal(await sha256(m.files.find(q=>q.name===f.name).content),f.sha256);
+    assert.equal(m.files.length,x.files.length+3);assert.deepEqual(m.result,x.result);
+    assert.equal(m.revealMaterialSections.sections.length,0);assert.ok(m.revealMaterialSections.blocked.every(q=>q.reason==='material-not-confirmed'));
+   }
+   assert.deepEqual(newMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers,oldMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers);
+   await assert.rejects(runMaterial(oldSpec),/Material specification revision mismatch/);
+   const duplicate=structuredClone(spec);duplicate.entries.push(duplicate.entries[0]);await assert.rejects(runMaterial(duplicate),/Unknown or duplicate material row/);
+   const unknown=structuredClone(spec);unknown.entries[0].layers[0].thicknessMm=-1;await assert.rejects(runMaterial(unknown),/Invalid material layer/);
+   const revealSpec=structuredClone(spec),revealRow=out.schedule.rows.find(r=>r.wallId===host&&r.role==='reveal'&&r.areaM2>0);
+   revealSpec.entries.push({scheduleRowIndex:revealRow.index,status:'confirmed',source:'synthetic reviewed section',layers:[{materialId:'MAT-1',description:'synthetic layer one',source,thicknessMm:12},{materialId:'MAT-2',description:'synthetic layer two',source,thicknessMm:3.5}]});
+   const sectionDelivery=await runMaterial(revealSpec),sections=sectionDelivery.revealMaterialSections.sections;
+   assert.equal(sections.length,out.revealDevelopments.patches.filter(q=>q.scheduleRowIndex===revealRow.index).length);assert.ok(sections.length>0);
+   for(const q of sections){
+    near(q.depthMm,100);near(q.totalThicknessMm,15.5);assert.deepEqual(q.layers.map(l=>[l.fromMm,l.toMm]),[[0,12],[12,15.5]]);
+    const file=sectionDelivery.files.find(f=>f.name===q.name),target=path.join(root,q.name);fs.writeFileSync(target,file.content);
+    const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; ls=list(d.modelspace().query("LINE")); assert len(ls)==8; pts=[p for l in ls for p in (l.dxf.start,l.dxf.end)]; assert abs(max(p.x for p in pts)-100)<1e-6 and abs(max(p.y for p in pts)-15.5)<1e-6; d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
+   }
+   const incomplete=structuredClone(revealSpec);incomplete.entries[1].layers[1].thicknessMm=null;
+   const incompleteResult=(await runMaterial(incomplete)).revealMaterialSections;assert.equal(incompleteResult.sections.length,0);assert.ok(incompleteResult.blocked.some(q=>q.scheduleRowIndex===revealRow.index&&q.reason==='missing-layer-thickness'));
+   const untouched=x=>x.revealDevelopments.patches.filter(q=>q.openingId===prefix+'WINDOW-B').map(q=>({area:q.areaM2,world:q.worldVerticesM,local:q.localVerticesM}));
+   assert.deepEqual(untouched(old),untouched(out));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
    for(const x of [old,out]){
     const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);
