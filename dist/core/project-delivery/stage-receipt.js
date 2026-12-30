@@ -7,6 +7,7 @@ import {verifyWholeBuildingAttachment} from './whole-building.js';
 import {buildDrawingRegister} from './drawing-register.js';
 import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
 import {missingAndReviewCSV} from './production-reviews.js';
+import {createProductionCadBatches} from '../production-cad-batches.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
 const digestPattern = /^[0-9a-f]{64}$/;
@@ -178,6 +179,29 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
   return tasks;
 }
 
+// A self-consistent outer manifest alone cannot establish that a native-CAD
+// transport batch contains the same drawing revision as the received sheets.
+async function checkCadTransport(sheets, members, files, manifest, index, report, read) {
+  const sourceFiles = [...members].filter(([name]) => name === 'drawing-index.json' ||
+    (name.startsWith('drawings/') && /\.(dxf|svg)$/i.test(name))).map(([name,content]) => ({name,content}));
+  const rebuilt = await createProductionCadBatches({files:sourceFiles,drawingIndex:sheets,
+    workspaceSHA256:report.workspaceSHA256,projectKey:report.projectKey,createdAt:report.createdAt});
+  const expected = new Set(['cad-batches/index.json','cad-batches/issues.json',...rebuilt.files.map(f=>f.name)]);
+  requireMatch([...files.keys()].filter(name=>name.startsWith('cad-batches/')).length === expected.size &&
+    [...expected].every(name=>files.has(name)), 'CAD 分包文件覆盖与本版图纸不符。');
+  requireMatch(same(read('cad-batches/index.json'),rebuilt.index) && same(read('cad-batches/issues.json'),rebuilt.issues) &&
+    manifest.cadBatchCount === rebuilt.index.batchCount && manifest.unconvertibleDrawingCount === rebuilt.index.unconvertibleDrawingCount &&
+    index.cad.batchCount === rebuilt.index.batchCount && index.cad.conversionPerformed === false &&
+    index.cad.status === 'dxf-packaged-dwg-conversion-not-performed', 'CAD 分包目录或不可转换项与本版图纸不符。');
+  for(const file of rebuilt.files){
+    const actual=files.get(file.name);
+    requireMatch(actual.mime===file.mime && actual.bytes===file.content.length && actual.sha256===await sha256(file.content),
+      'CAD 分包字节与本版图纸不符：'+file.name);
+  }
+  return {reconstructed:true,batchCount:rebuilt.index.batchCount,packagedDrawingCount:rebuilt.index.packagedDrawingCount,
+    unconvertibleDrawingCount:rebuilt.index.unconvertibleDrawingCount,conversionPerformed:false,nativeInspectionPerformed:false};
+}
+
 // Replay the frozen supplement, not the original source intake or a live project.
 async function verifyRoomCoordination(workspace,report,files,read){
   const prefix='room-coordination/';
@@ -253,6 +277,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     requireMatch(same(index.drawingRegister,rebuilt), '全专业图纸清单与本版任务重建结果不一致。');
     drawingRegister={reconstructed:true,...rebuilt.summary};
   }
+  const cadTransport = await checkCadTransport(sheets, members, files, manifest, index, report, read);
   const wholeBuilding=await verifyWholeBuildingAttachment({workspace,baseline,manifest,index,files,read});
   const roomCoordination=await verifyRoomCoordination(workspace,report,files,read);
   let mappedPipeStage;
@@ -280,7 +305,7 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   return {format:'tensorarchitect-stage-technical-receipt', schemaVersion:1, checkedAt:new Date().toISOString(),
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
-    project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
+    project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles, cadTransport,
     ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),...(slabCrossingStage?{slabCrossingStage:{...slabCrossingStage,reconstructed:true,fileCount:slabFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
