@@ -1,0 +1,121 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8217178737",
+  "priorHead": "3cc89abee01ebb4c72fa5a982861459dfb3486d2",
+  "mainAtInspection": "196a7bcc112e477e10c9ac0ba13a12a83fd461c2",
+  "scope": "Room-to-alternative-fire-scene applicability association and same-version CSV, not physical sprinkler coverage or actual project acceptance. Explicit applicability and source; unsupported authored rooms are blocked and listed; no inferred statutory requirements. Source geometry is synthetic, rectangular base-room scope.",
+  "artifact": {
+    "id": 18228920625,
+    "run": 52717002702,
+    "outerSHA256": "a0c161c04b7ce0772bdb58f7c3b540fc9c6f9efd36a83e1b70ebc96a2011a22b",
+    "outerAndInnerCRC": "pass"
+  },
+  "execution": {
+    "runtime": "Node.js 22.16.0",
+    "priorNative": "4/4 passed",
+    "candidateNative": "6/6 passed",
+    "registeredParent": "17/17 passed; includes independent RK4 mass and energy tests",
+    "syntax": "pass",
+    "planCheck": "pass; local restored source, not exact PR scope CI",
+    "planRender": "pass",
+    "dependencyGitBlobMatches": "17/17 against prior PR head",
+    "commands": [
+      "node --test tests/electrical/fire-pump-model-native-replay.test.mjs",
+      "node --test tests/electrical/fire-pump-power-handoff.test.mjs",
+      "node --check dist/core/electrical/fire-pump-model-handoff.js",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ]
+  },
+  "dependencyBlobs": {
+    "dist/core/mep-system-design.js": "42c41617385dee16e29abc15f13a89ffb7f9450a",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/building-spatial-solver.js": "14613920d3998b0391a0c1d621ed97f1f7d91eef",
+    "dist/core/building-area-policy.js": "af2436b261aad6502dbd64503d1eff7f4850817f",
+    "dist/core/bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+    "dist/core/bim-geometry.js": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d",
+    "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+    "dist/core/bim-federation-schema.js": "0cc4c9fb2d131e445442f49fa71f03bbc17daedc",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "dist/core/electrical/fire-pump-power-handoff.js": "f1f8bb6514bb1fe4540e37ccb515fdcbbf409ea5",
+    "dist/core/fire/tank-pump-electric-duty.js": "d0800eeb6566f4c1e35ab47ae7790d023f3309d7",
+    "dist/core/fire/tank-pump-drawdown.js": "0ae44c2f93f36835a48f522e47c04b4c9b138b62"
+  },
+  "candidateBlobs": {
+    "dist/core/electrical/fire-pump-model-handoff.js": "98f2276893f8237c9aebdc6cbec2806364d7c037",
+    "tests/electrical/fire-pump-model-native-replay.test.mjs": "a52d8e82e7fcba939b6d3ea19aa9738852c12a60"
+  },
+  "inputFields": {
+    "roomServices": [
+      "spaceId (native ID)",
+      "applicability (required/not-applicable)",
+      "sceneIds (explicit alternative scene IDs)",
+      "source (text provenance)",
+      "confirmed (boolean)"
+    ],
+    "version": "expectedProjectSHA256 and inputSHA256; scene duty units unchanged (W, Wh, m3/s, m, s)"
+  },
+  "results": [
+    {
+      "floors": 2,
+      "use": "residential",
+      "footprintM": [
+        32,
+        20
+      ],
+      "totalRooms": 22,
+      "requiredRooms": 21,
+      "conditionalRooms": 21,
+      "notApplicableRooms": 1,
+      "withoutDeclarationsBlocked": 22,
+      "emergencyCapacityZeroAffected": 10,
+      "unchangedRooms": 12,
+      "revisedConditionalRooms": 11,
+      "revisedFailedRooms": 10,
+      "peakW": 7241.442754374462,
+      "energyWh": 202.31243555147114
+    },
+    {
+      "floors": 4,
+      "use": "office",
+      "totalRooms": 44,
+      "requiredRooms": 43,
+      "conditionalRooms": 43,
+      "notApplicableRooms": 1,
+      "withoutDeclarationsBlocked": 44,
+      "emergencyCapacityZeroAffected": 10,
+      "unchangedRooms": 34,
+      "revisedConditionalRooms": 33,
+      "revisedFailedRooms": 10,
+      "peakW": 7241.442754374462,
+      "energyWh": 202.31243555147114
+    }
+  ],
+  "negativeControls": [
+    "missing applicability",
+    "unconfirmed applicability",
+    "missing required scene",
+    "foreign scene",
+    "duplicate room",
+    "stale receipt after declaration and emergency capacity change"
+  ],
+  "remaining": [
+    "authored room and cross-building paths require independent native cases; no physical coverage proof",
+    "actual installed hydraulic network and workbench/task registration",
+    "exact new-head CI, professional CAD/BIM receiving, formal signoff"
+  ]
+}

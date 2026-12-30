@@ -85,3 +85,31 @@ for(const n of [2,4])test(`native emergency register isolates mapped and missing
  assert.deepEqual(c.sceneRows.slice(1),a.sceneRows.slice(1));
  await assert.rejects(()=>verifyFirePumpModelHandoff(z,a),/stale or altered/);
 });
+
+for(const n of [2,4])test(`room scene applicability and revision, ${n} synthetic floors`,async()=>{
+ const x=fixture(n);
+ if(n===2){const p=createBuildingProject({floorCount:n,width:32,depth:20,name:'Independent synthetic residence'});p.schemaVersion=2;p.bim=x.project.bim;p.brief.use='residential';p.id='synthetic-fire-residence';p.buildings[0].name='Synthetic residence';for(const s of [...p.spaces,...p.program])if(['office','meeting'].includes(s.kind)){s.kind='residential';s.name='Residential '+s.id;}x.project=p;}
+ const p=normalizeBuildingProject(x.project);x.expectedProjectSHA256=digest(p);
+ const a0=await buildFirePumpModelHandoff(x);assert.equal(a0.roomSceneCoverage.coverage.blockedRooms,p.spaces.length);assert.equal(a0.roomSceneCoverage.declaredRoomSceneChecksComplete,false);
+ x.roomServices=p.spaces.map(s=>({spaceId:s.id,applicability:'required',sceneIds:['F'+(p.levels.findIndex(l=>l.id===s.levelId)+1)],source:S,confirmed:true}));
+ const target=x.roomServices[0].spaceId,other=x.roomServices[1].spaceId;
+ x.roomServices[1]={spaceId:other,applicability:'not-applicable',sceneIds:[],source:S,confirmed:true};
+ const original=JSON.stringify(x),a=await buildFirePumpModelHandoff(x),c=a.roomSceneCoverage;
+ assert.equal(c.coverage.totalRooms,p.spaces.length);assert.equal(c.coverage.notApplicableRooms,1);assert.equal(c.coverage.requiredRooms,p.spaces.length-1);
+ for(const row of c.roomRows.filter(r=>r.applicability==='required')){const s=a.sceneRows.find(s=>s.sceneId===row.sceneIds[0]);assert.equal(row.status,s.status==='pass-given-inputs'?'linked-scene-conditional':s.status);}
+ assert.equal(c.physicalRoomFireCoverageVerified,false);assert.equal(a.wholeBuildingFireCoverageVerified,false);
+ assert.ok(a.roomSceneCSV.includes('"spaceId"')&&a.roomSceneCSV.includes('"'+target+'"'));
+ await verifyFirePumpModelHandoff(x,a);assert.equal(JSON.stringify(x),original);
+ const y=structuredClone(x);y.roomServices[0].confirmed=false;
+ const b=await buildFirePumpModelHandoff(y);assert.equal(b.roomSceneCoverage.roomRows[0].status,'blocked');assert.ok(b.roomSceneCoverage.roomRows[0].issues.includes('unconfirmed-applicability'));assert.deepEqual(b.roomSceneCoverage.roomRows.slice(1),c.roomRows.slice(1));
+ await assert.rejects(()=>verifyFirePumpModelHandoff(y,a),/stale or altered/);
+ const z=structuredClone(x);z.roomServices[0].sceneIds=['foreign-scene'];await assert.rejects(()=>buildFirePumpModelHandoff(z),/unknown or duplicate fire scene reference/);
+ z.roomServices[0].sceneIds=[];const d=await buildFirePumpModelHandoff(z);assert.ok(d.roomSceneCoverage.roomRows[0].issues.includes('missing-required-scene'));
+ z.roomServices.push(structuredClone(z.roomServices[0]));await assert.rejects(()=>buildFirePumpModelHandoff(z),/invalid or duplicate fire room declaration/);
+ const q=structuredClone(x),first=q.dutyInput.scenes[0];first.emergencySupply={basis:'full-event-constant-background-source-budget',sourceId:first.electrical.source.id,availableContinuousW:1e5,availableEnergyWh:0,additionalLossUpperBoundW:200,source:S,backgroundSource:S,lossSource:S};
+ const failed=await buildFirePumpModelHandoff(q);assert.equal(failed.sceneRows[0].status,'fail');
+ const affected=c.roomRows.filter(r=>r.sceneIds.includes(first.id));assert.ok(affected.length>0);
+ for(const old of c.roomRows){const current=failed.roomSceneCoverage.roomRows.find(r=>r.spaceId===old.spaceId);if(old.sceneIds.includes(first.id))assert.equal(current.status,'fail');else assert.deepEqual(current,old);}
+ await assert.rejects(()=>verifyFirePumpModelHandoff(q,a),/stale or altered/);
+ console.log(JSON.stringify({n,use:p.brief.use,coverage:c.coverage,missing:a0.roomSceneCoverage.coverage,affected:affected.length,unaffected:p.spaces.length-affected.length,revised:failed.roomSceneCoverage.coverage,peakW:a.sceneRows[0].peakRunningW,energyWh:a.sceneRows[0].runningEnergyWh}));
+});
