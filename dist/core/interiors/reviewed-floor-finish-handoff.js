@@ -5,6 +5,7 @@ import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.
 import {checkJSON,hashJSON,sha256,validateFileNames,csv} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
+import {buildFinishDrawingLinks} from './finish-drawing-links.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -94,11 +95,17 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   const cell=v=>typeof v==='string'&&/^[\s\uFEFF]*[=+@-]/u.test(v)?"'"+v:v;
   const headers=['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256','index','levelId','spaceId','wallId','side','edge','role','sourceObjectIds','unit','areaM2','measurementSource','finishSource','currency','rate','rateSource','rateRegion','rateDate','amount','priceStatus'];
   const scheduleCSV=csv([headers,...scheduleRows.map(r=>[model.id,model.revision,digest,result.optionsSHA256,schedule.sourceBindingsSHA256,r.index,r.levelId,r.spaceId,r.wallId,r.side,r.edge,r.role,JSON.stringify(r.sourceObjectIds),r.unit,r.areaM2,r.measurementSource,r.finishSource,result.currency,r.rate?.value,r.rate?.source,r.rate?.region,r.rate?.date,r.amount,r.priceStatus].map(cell))]);
-  const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)},
+  const drawingIndexFile=delivered.files.find(f=>f.name==='BIM-drawings-index.json');
+  need(typeof drawingIndexFile?.content==='string','Existing BIM drawing index required');
+  const drawingIndex=checkJSON(JSON.parse(drawingIndexFile.content));
+  const drawingLinks=buildFinishDrawingLinks(schedule,drawingIndex,await sha256(drawingIndexFile.content));
+  const existingNames=new Set(delivered.files.map(f=>f.name));
+  need(drawingIndex.sheets.every(s=>existingNames.has(s.svg)&&existingNames.has(s.dxf)),'Indexed drawing file missing');
+  const files=[...delivered.files,{name:'finish-drawing-links.json',content:json(drawingLinks)},{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)},
     {name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:scheduleCSV}];
   const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'finish-handoff.json',content:json(receipt)});validateFileNames(files);
-  return {model,result,links,receipt,files,schedule};
+  return {model,result,links,receipt,files,schedule,drawingLinks};
 }
 
 /** Reconstruct the schedule from independently supplied reviewed source bytes and options.
@@ -111,4 +118,15 @@ export async function receiveReviewedFloorFinishSchedule(projectText,admissionTe
     need(issuedFiles.find(f=>f.name===name)?.content===expected.files.find(f=>f.name===name).content,'Schedule replay mismatch: '+name);
   }
   return {schedule:expected.schedule,projectSHA256:expected.schedule.projectSHA256,optionsSHA256:expected.schedule.optionsSHA256,engineeringApproved:false};
+}
+
+/** Exact schedule plus drawing membership receipt; does not replace native CAD acceptance. */
+export async function receiveReviewedFloorFinishDrawingLinks(projectText,admissionText,admissionSHA256,inputs,options,issuedFiles,previousMapText=null){
+  need(Array.isArray(issuedFiles)&&issuedFiles.length===3&&issuedFiles.every(f=>typeof f?.content==='string'),'Exact schedule and drawing link text required');
+  issuedFiles=structuredClone(issuedFiles);validateFileNames(issuedFiles);
+  const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  for(const name of ['finish-schedule.json','finish-schedule.csv','finish-drawing-links.json']){
+    need(issuedFiles.find(f=>f.name===name)?.content===expected.files.find(f=>f.name===name).content,'Drawing link replay mismatch: '+name);
+  }
+  return {schedule:expected.schedule,drawingLinks:expected.drawingLinks,projectSHA256:expected.schedule.projectSHA256,engineeringApproved:false};
 }
