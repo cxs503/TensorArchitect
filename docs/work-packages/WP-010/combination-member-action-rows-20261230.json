@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-30",
+  "base": "3cd485e2d73964ca01cb2f8a1a3f9cf914e1f4cb",
+  "scope": "Standalone export helper only. No production solver executed this round; integration replay assertions pending exact CI.",
+  "method": "Actual V8 execution of the identical function serialized into the new helper; analytical stacked cantilever end action vectors in SI, not mocked tool outputs. No engineering approval.",
+  "positiveRows": 20,
+  "components": 240,
+  "rejected": 32,
+  "evidence": [
+    {
+      "storeys": 2,
+      "reports": [
+        {
+          "revised": false,
+          "storeyHeightM": 3,
+          "rows": 4,
+          "components": 48,
+          "rejected": 8,
+          "baseMomentsNm": [
+            -6000,
+            -54000
+          ]
+        },
+        {
+          "revised": true,
+          "storeyHeightM": 3.5,
+          "rows": 4,
+          "components": 48,
+          "rejected": 8,
+          "baseMomentsNm": [
+            -7000,
+            -63000
+          ]
+        }
+      ]
+    },
+    {
+      "storeys": 3,
+      "reports": [
+        {
+          "revised": false,
+          "storeyHeightM": 3.5,
+          "rows": 6,
+          "components": 72,
+          "rejected": 8,
+          "baseMomentsNm": [
+            -10500,
+            -94500
+          ]
+        },
+        {
+          "revised": true,
+          "storeyHeightM": 4,
+          "rows": 6,
+          "components": 72,
+          "rejected": 8,
+          "baseMomentsNm": [
+            -12000,
+            -108000
+          ]
+        }
+      ]
+    }
+  ],
+  "commands": [
+    "node --test tests/structural/combination-member-action-rows.test.mjs",
+    "node scripts/structural/prepared-bim-grid-replay.mjs --combinations"
+  ],
+  "limitations": [
+    "Local clone DNS resolution failed; full production replay and planning CI not executed in this run.",
+    "CSV is an export of freshly solved results, not validation of externally provided report authenticity.",
+    "No RC section calculation, actual CAD/BIM receiving or formal signoff."
+  ]
+}
