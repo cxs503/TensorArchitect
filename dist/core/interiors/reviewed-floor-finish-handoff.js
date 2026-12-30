@@ -8,6 +8,7 @@ const json=x=>JSON.stringify(x,null,2)+'\n';
 import {buildFinishDrawingLinks,verifyFinishDrawingFileSet} from './finish-drawing-links.js';
 import {buildFinishHorizontalDrawings,verifyFinishHorizontalFileSet} from './finish-horizontal-drawings.js';
 import {buildFinishWallElevations,buildFinishRevealDevelopments} from './finish-wall-elevations.js';
+import {buildFinishMaterialSchedule} from './finish-material-schedule.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -155,4 +156,17 @@ export async function receiveReviewedFloorFinishHorizontalFiles(projectText,admi
   const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
   const verifiedFiles=verifyFinishHorizontalFileSet(expected.horizontalDrawings,expected.files,issuedFiles);
   return {projectSHA256:expected.schedule.projectSHA256,projectRevision:expected.schedule.projectRevision,optionsSHA256:expected.schedule.optionsSHA256,sourceBindingsSHA256:expected.schedule.sourceBindingsSHA256,verifiedFiles,engineeringApproved:false,readyForConstruction:false};
+}
+
+/** Opt-in material design schedule; existing workbench archive bytes remain unchanged.
+ * Material selection must be explicitly supplied for the exact measured revision. */
+export async function deliverReviewedFloorFinishMaterials(projectText,admissionText,admissionSHA256,inputs,options,specification,previousMapText=null){
+  checkJSON(specification);specification=structuredClone(specification);
+  const delivery=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  const material=buildFinishMaterialSchedule(delivery,specification);
+  const specificationSHA256=await hashJSON(specification);
+  const receipt={...delivery.receipt,materialSpecificationSHA256:specificationSHA256,files:[...delivery.receipt.files,...await Promise.all(material.files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))]};
+  const files=[...delivery.files.filter(f=>f.name!=='finish-handoff.json'),...material.files,{name:'finish-handoff.json',content:json(receipt)}];
+  validateFileNames(files);
+  return {...delivery,files,receipt,materialSchedule:material.index};
 }
