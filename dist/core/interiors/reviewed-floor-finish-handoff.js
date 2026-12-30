@@ -6,7 +6,7 @@ import {checkJSON,hashJSON,sha256,validateFileNames,csv} from '../production-dat
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
 import {buildFinishDrawingLinks,verifyFinishDrawingFileSet} from './finish-drawing-links.js';
-import {buildFinishHorizontalDrawings} from './finish-horizontal-drawings.js';
+import {buildFinishHorizontalDrawings,verifyFinishHorizontalFileSet} from './finish-horizontal-drawings.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -142,4 +142,14 @@ export async function receiveReviewedFloorFinishDrawingFiles(projectText,admissi
   const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
   const verifiedFiles=verifyFinishDrawingFileSet(expected.drawingLinks,expected.files,issuedFiles);
   return {projectSHA256:expected.schedule.projectSHA256,projectRevision:expected.schedule.projectRevision,verifiedFiles,engineeringApproved:false,readyForConstruction:false};
+}
+
+/** Replay the original reviewed CAD; receive horizontal substrate DXF, index,
+ * and both measured schedules. The older coordination receipt is unchanged. */
+export async function receiveReviewedFloorFinishHorizontalFiles(projectText,admissionText,admissionSHA256,inputs,options,issuedFiles,previousMapText=null){
+  need(Array.isArray(issuedFiles)&&issuedFiles.every(f=>typeof f?.content==='string'),'Exact horizontal drawing delivery text required');
+  issuedFiles=structuredClone(issuedFiles);validateFileNames(issuedFiles);
+  const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  const verifiedFiles=verifyFinishHorizontalFileSet(expected.horizontalDrawings,expected.files,issuedFiles);
+  return {projectSHA256:expected.schedule.projectSHA256,projectRevision:expected.schedule.projectRevision,optionsSHA256:expected.schedule.optionsSHA256,sourceBindingsSHA256:expected.schedule.sourceBindingsSHA256,verifiedFiles,engineeringApproved:false,readyForConstruction:false};
 }
