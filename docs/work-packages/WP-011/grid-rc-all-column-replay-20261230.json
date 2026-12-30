@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-30",
+  "mainAtInspection": "196a7bcc112e477e10c9ac0ba13a12a83fd461c2",
+  "base": "51b6a668045a390c375959d929de9c9762dc4049",
+  "scriptCommit": "8e49ba51e3c4b105b3d35b1d6de246db5675054f",
+  "scriptBlob": "b5bf7844db152f93aa672ff59e8a2d443637e0de",
+  "previousExactCI": {
+    "run": 52717795347,
+    "requiredJobs": "5/5 success",
+    "publish": "skipped"
+  },
+  "artifact": {
+    "id": 18229126665,
+    "sha256": "e259edb98cee562176f4830a74379719c2b1bcdc5219b4aa618b68c40e10378d",
+    "outerAndInnerCRC": "pass"
+  },
+  "command": "node scripts/structural/prepared-bim-grid-replay.mjs --rc",
+  "actualExecution": "Node 22.16.0, restored artifact dist, locally copied fixture input prefix and exact modified helper; exit 0",
+  "records": [
+    {
+      "storeys": 2,
+      "opened": false,
+      "actions": 128,
+      "maxResidual": 8.848273003181362e-9,
+      "rings": 960,
+      "cages": 32,
+      "cageFiles": 162,
+      "massKg": 1929.4792561069348,
+      "missingSectionMappings": 48,
+      "manifest": "a73ddfedbfa28737fcaac17b69f108cd7cc75fb5e2c5d04dc863252e82cbdd3b"
+    },
+    {
+      "storeys": 2,
+      "opened": true,
+      "actions": 128,
+      "maxResidual": 8.594914113757568e-9,
+      "rings": 960,
+      "cages": 32,
+      "cageFiles": 162,
+      "massKg": 1929.4792561069348,
+      "missingSectionMappings": 48,
+      "manifest": "1cd98e862faaf068072a31f2489eba63dc65967a95b5feba2e1120de9c62b214"
+    },
+    {
+      "storeys": 3,
+      "opened": false,
+      "actions": 192,
+      "maxResidual": 9.652806433763837e-9,
+      "rings": 1440,
+      "cages": 48,
+      "cageFiles": 242,
+      "massKg": 2894.2188841604016,
+      "missingSectionMappings": 72,
+      "manifest": "b66ed664734333ee13bbf14a29251336f814be3138b53b072910b95be08092e3"
+    },
+    {
+      "storeys": 3,
+      "opened": true,
+      "actions": 192,
+      "maxResidual": 9.920700948333909e-9,
+      "rings": 1440,
+      "cages": 48,
+      "cageFiles": 242,
+      "massKg": 2894.2188841604016,
+      "missingSectionMappings": 72,
+      "manifest": "55a338221f5b3d0673bd261ff73783a5822333ff081522485fab4118b811eeb0"
+    }
+  ],
+  "checks": {
+    "signedComponents": 1920,
+    "staleReportRejections": 2,
+    "massToleranceKg": 1e-8,
+    "originalUnchanged": true,
+    "quantityRelease": false
+  },
+  "limitations": [
+    "All explicitly mapped columns in two existing synthetic grid scales, fixed trial section; not beam/slab/wall/foundation design, normative capacity or anchorage.",
+    "Prior CI artifact verified by hash and CRC; fixture prefix locally copied; full dependency blob closure and fresh exact CI not yet verified.",
+    "Native Git DNS failed. Candidate files generated in memory; no target CAD/BIM edit/save, real project, formal acceptance, merge or deployment."
+  ]
+}
