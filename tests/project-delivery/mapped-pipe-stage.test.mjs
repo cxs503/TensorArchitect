@@ -1,6 +1,7 @@
 import test from 'node:test';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {checkOpeningHostReceipt} from './opening-host-receipt-check.mjs';
 import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
@@ -251,7 +252,19 @@ for(const floors of [2,4])test('joint window and drainage revision '+floors+' fl
  await prepareMappedPipeProductionTask(asFile({...before,expectedWorkspaceSHA256:controller.state().report.workspaceSHA256}),controller,{taskId:'drainage'});await controller.run({createdAt:time});
  const find=(r,id)=>r.tasks.find(t=>t.id===id),review=(r,id,tag)=>({id:tag+'-'+id,taskId:id,role:'checker',reviewer:'Synthetic regression witness',date:time,decision:'changes-requested',resultSHA256:find(r,id).resultSHA256,note:'Test record only; not signoff'});
  let old=controller.state().report;controller.edit(w=>w.reviews.push(...['window-schedule','drainage','pump'].map(id=>review(old,id,'old'))));old=(await controller.run({createdAt:time})).report;assert.ok(old.reviews.every(x=>x.status==='current-record'&&!x.professionalSignoff));
- const issue=async(c,r,req)=>{const w=c.state().workspace,baseline=await capture(w,r,w.revision),delivery=await createProductionDelivery(w,{createdAt:time,projectBaseline:baseline,mappedPipeStage:{...req,expectedWorkspaceSHA256:r.workspaceSHA256,productionTaskId:'drainage'}}),receipt=await receiveStageDelivery(delivery.bytes,{expectedSHA256:delivery.zipSHA256});assert.equal(receipt.mappedPipeStage.reconstructed,true);assert.equal(receipt.mappedPipeStage.productionTask.professionalSignoff,false);assert.deepEqual(receipt.reviews,r.reviews);assert.equal(receipt.mappedPipeStage.totalCost,null);return receipt;};
+ const issue=async(c,r,req)=>{const w=c.state().workspace,baseline=await capture(w,r,w.revision),delivery=await createProductionDelivery(w,{createdAt:time,projectBaseline:baseline,mappedPipeStage:{...req,expectedWorkspaceSHA256:r.workspaceSHA256,productionTaskId:'drainage'}}),receipt=await receiveStageDelivery(delivery.bytes,{expectedSHA256:delivery.zipSHA256});assert.equal(receipt.mappedPipeStage.reconstructed,true);assert.equal(receipt.mappedPipeStage.productionTask.professionalSignoff,false);assert.deepEqual(receipt.reviews,r.reviews);assert.equal(receipt.mappedPipeStage.totalCost,null);
+ const members=await readStageDeliveryMembers(delivery.bytes),prefix='bim-and-coordination/model-and-coordination/';
+ const model=readStageDeliveryJSON(members.get(prefix+'project.tensorarchitect-building.json'),'native delivered model');
+ const quantities=readStageDeliveryJSON(members.get(prefix+'quantities.json'),'native delivered quantities');
+ assert.equal(model.id,w.project.id);assert.equal(model.revision,w.project.revision);
+ assert.deepEqual(model.openings,w.project.openings);
+ const counts=checkOpeningHostReceipt(model,quantities);assert.equal(counts.openings,w.project.openings.length);assert.ok(counts.hosts>0);
+ const badHost=structuredClone(quantities),badOpening=structuredClone(quantities);
+ badHost.rows.find(row=>row.id===model.openings[0].wallId).netVolume+=.01;
+ badOpening.rows.find(row=>row.id===model.openings[0].id).area+=.01;
+ assert.throws(()=>checkOpeningHostReceipt(model,badHost));
+ assert.throws(()=>checkOpeningHostReceipt(model,badOpening));
+ return receipt;};
  const oldReceipt=await issue(controller,old,before);
  const np=after.raw.project,serialized=JSON.stringify(np),record={id:'doc',project:np,revision:2,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length},args={readSelection:()=>({projectId:'synthetic-stage',buildingDocumentId:'doc'}),loadProjectModel:async()=>record};
  const preview=await rebindCurrentProductionModel(controller,{...args,previewOnly:true});assert.ok(preview.impact.changes.some(c=>c.id===win.id));assert.ok(preview.impact.changes.some(c=>c.id==='A2'));
