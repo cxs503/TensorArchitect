@@ -1,0 +1,104 @@
+{
+  "schema": "tensorarchitect.specialist-verification/1",
+  "date": "2026-12-31",
+  "scope": "WP-013 REQ-017/020/032; SCN-003/004 supporting only",
+  "base": "cb20847730dae171c2dffd951adaaf2648e050f7",
+  "sourceArtifact": 18261324019,
+  "sourceRecovery": "Asset archive restored; 26 matching dependency blobs plus updated fire room source and vendor earcut verified against base. Existing room matrix and test original blobs restored exactly.",
+  "runtime": "Node.js 22.16.0",
+  "command": "node --test tests/plumbing/room-mep-coverage.test.mjs",
+  "syntaxCommand": "node --check dist/core/plumbing/room-mep-coverage.js",
+  "baseline": {
+    "passed": 2,
+    "failed": 2,
+    "error": "room MEP coverage 包含未知字段 fireConditions"
+  },
+  "patched": {
+    "passed": 4,
+    "failed": 0
+  },
+  "files": [
+    {
+      "path": "dist/core/plumbing/room-mep-coverage.js",
+      "bytes": 8296,
+      "blob": "71bc97d6aad18a413f1958a64a3e42ff2e47de30"
+    },
+    {
+      "path": "tests/plumbing/room-mep-coverage.test.mjs",
+      "bytes": 10563,
+      "blob": "d9d786a25064c005f71abf26b1a9b3e5be54c95f"
+    }
+  ],
+  "inputs": {
+    "conditionId": "caller-declared comparison label, not simultaneous operation",
+    "conditionSource": "explicit source",
+    "routes": "existing fire-water BIM routes contract, positions and diameters in m, flow m3/s, pressure Pa",
+    "roomServices": "existing explicit space and outlet identities, applicability and source; no defaults",
+    "hydraulicReference": "fixed reservoir head 38 m, water density 1000 kg/m3, dynamic viscosity .02 Pa s (synthetic laminar case), g 9.81 m/s2, straight pipe inner diameter .02 m changing to .015 m, zero minor loss, emitter q=k*sqrt(head); independent quadratic solution q=2*(38-z)/(B+sqrt(B*B+4*(38-z)/k^2)), B=128*mu*L/(rho*g*pi*d^4), k=.000005"
+  },
+  "results": [
+    {
+      "levels": 2,
+      "rooms": 22,
+      "hvacCandidates": 22,
+      "drainagePaths": 22,
+      "fireChecked": 2,
+      "unresolved": 20,
+      "flowM3s": [
+        0.00002989156957384402,
+        0.000028346919313642382
+      ],
+      "referenceM3s": [
+        0.00002989156957384402,
+        0.000028346919313642385
+      ],
+      "changedFlowM3s": 0.000029658649112219975,
+      "unchanged": 21,
+      "missingChecked": 1
+    },
+    {
+      "levels": 4,
+      "rooms": 44,
+      "hvacCandidates": 44,
+      "drainagePaths": 44,
+      "fireChecked": 4,
+      "unresolved": 40,
+      "flowM3s": [
+        0.000029891577139979388,
+        0.000028346926532634005,
+        0.00002670983396054396,
+        0.00002496404632659629
+      ],
+      "referenceM3s": [
+        0.00002989157713997939,
+        0.000028346926532634005,
+        0.000026709833960543965,
+        0.00002496404632659629
+      ],
+      "changedFlowM3s": 0.000029658672837220522,
+      "unchanged": 43,
+      "missingChecked": 3
+    }
+  ],
+  "checks": [
+    "actual fire solver flow and pressure reference (<1e-9 m3/s and <0.01 Pa)",
+    "HVAC and drainage original regressions preserved",
+    "missing room declaration isolated",
+    "BIM pipe outside diameter .03 to .025 m with .005 m wall thickness; unrelated room rows identical",
+    "stale and altered receipt rejected",
+    "separate condition labels not mixed",
+    "duplicate condition rejected"
+  ],
+  "resultFiles": [
+    "room-mep-coverage.csv (extended with fire source, outlets, checks and issues when submitted)",
+    "full nested fire receipts"
+  ],
+  "limitations": [
+    "Both cases reuse generator, not independent residential and office projects",
+    "Only one mapped outlet per level, remaining rooms explicitly unresolved; not sprinkler sizing or coverage approval",
+    "No full riser, fittings, power/network/energy, workbench registration, CAD/BIM receiver, signatures, or deployment",
+    "Exact full CI and integration root registration pending"
+  ],
+  "engineeringApproved": false,
+  "wholeBuildingMEPVerified": false
+}
