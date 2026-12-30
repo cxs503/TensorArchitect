@@ -48,3 +48,40 @@ for(const n of [2,4])test(`native WebCrypto receipt, ${n} synthetic floors`,asyn
  const d=await buildFirePumpModelHandoff(z);assert.equal(d.sceneRows[0].status,'blocked');assert.ok(d.sceneRows[0].issues.includes('invalid-pumpObjectId'));assert.deepEqual(d.sceneRows.slice(1),a.sceneRows.slice(1));
  console.log(JSON.stringify({n,initialSHA:a.association.projectSHA256,changedSHA:b.association.projectSHA256,initialPeakW:a.sceneRows[0].peakRunningW,changedPeakW:b.sceneRows[0].peakRunningW,initialEnergyWh:a.sceneRows[0].runningEnergyWh,changedEnergyWh:b.sceneRows[0].runningEnergyWh,missingBinding:c.sceneRows[0].status,demolished:d.sceneRows[0].status}));
 });
+
+for(const n of [2,4])test(`native emergency register isolates mapped and missing source, ${n} synthetic floors`,async()=>{
+ const x=fixture(n);
+ const budget=s=>({basis:'full-event-constant-background-source-budget',sourceId:s.electrical.source.id,availableContinuousW:1e5,availableEnergyWh:1e6,additionalLossUpperBoundW:200,source:S,backgroundSource:S,lossSource:S});
+ x.dutyInput.scenes[0].emergencySupply=budget(x.dutyInput.scenes[0]);
+ x.dutyInput.scenes[1].emergencySupply={...budget(x.dutyInput.scenes[1]),sourceId:'wrong-source'};
+ if(n===4)x.dutyInput.scenes[2].emergencySupply={...budget(x.dutyInput.scenes[2]),availableEnergyWh:0};
+ x.expectedProjectSHA256=digest(normalizeBuildingProject(x.project));
+ const original=JSON.stringify(x),a=await buildFirePumpModelHandoff(x),p=a.sceneRows[0].emergencyBudget;
+ assert.equal(a.emergencyCoverage.requestedScenes,n===2?2:3);
+ assert.equal(a.emergencyCoverage.passedScenes,1);
+ assert.equal(a.emergencyCoverage.blockedScenes,1);
+ assert.equal(a.emergencyCoverage.failedScenes,n===4?1:0);
+ assert.equal(a.emergencyCoverage.notRequestedScenes,n===4?1:0);
+ assert.equal(p.status,'pass-given-inputs');
+ assert.ok(Math.abs(p.lowerW-(a.sceneRows[0].peakRunningW+1000))<1e-8);
+ assert.ok(Math.abs(p.upperW-p.lowerW-200)<1e-8);
+ assert.ok(Math.abs(p.lowerWh-a.sceneRows[0].runningEnergyWh-1000*120/3600)<1e-8);
+ assert.ok(Math.abs(p.upperWh-p.lowerWh-200*120/3600)<1e-8);
+ assert.equal(p.installedSourceVerified,false);
+ assert.equal(a.sceneRows[1].emergencyBudget.status,'blocked-calculation');
+ assert.equal(a.sceneRows[1].emergencyBudget.lowerWh,null);
+ if(n===4){assert.equal(a.sceneRows[2].emergencyBudget.status,'fail');assert.equal(a.sceneRows[3].emergencyBudget.status,'not-requested');}
+ assert.ok(a.sceneCSV.includes('"sourcePeakLowerW"')&&a.sceneCSV.includes('"blocked-calculation"'));
+ assert.equal(JSON.stringify(x),original);await verifyFirePumpModelHandoff(x,a);
+ const y=structuredClone(x);y.bindings.shift();const b=await buildFirePumpModelHandoff(y);
+ assert.equal(b.sceneRows[0].emergencyBudget.status,'blocked-model-binding');
+ assert.equal(b.sceneRows[0].emergencyBudget.calculationStatus,'pass-given-inputs');
+ assert.equal(b.sceneRows[0].emergencyBudget.lowerW,p.lowerW);
+ assert.deepEqual(b.sceneRows.slice(1),a.sceneRows.slice(1));
+ assert.equal(b.emergencyCoverage.passedScenes,0);
+ await assert.rejects(()=>verifyFirePumpModelHandoff(y,a),/stale or altered/);
+ const z=structuredClone(x);z.dutyInput.scenes[0].emergencySupply.availableEnergyWh=0;
+ const c=await buildFirePumpModelHandoff(z);assert.equal(c.sceneRows[0].emergencyBudget.status,'fail');
+ assert.deepEqual(c.sceneRows.slice(1),a.sceneRows.slice(1));
+ await assert.rejects(()=>verifyFirePumpModelHandoff(z,a),/stale or altered/);
+});

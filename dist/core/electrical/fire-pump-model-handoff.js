@@ -27,6 +27,19 @@ export function mapFirePumpSceneEquipment(project,scenes,bindings){
   return {sceneId:s.id,status:issues.length?'blocked':'declared-mapped',issues,objects,binding:b};
  });
 }
+/** Numeric source budget is diagnostic until the native scene equipment is mapped.
+ * Not requested is not a passed or complete emergency-source check. */
+export function firePumpEmergencySceneRegister(mapping,row){
+ const requested=Object.hasOwn(row.statuses,'emergencySource');
+ const calculationStatus=requested?row.statuses.emergencySource:'not-requested';
+ const b=row.emergencySupply??null;
+ const status=!requested?'not-requested':mapping.status==='blocked'?'blocked-model-binding':calculationStatus==='unknown'||calculationStatus==='blocked'?'blocked-calculation':calculationStatus;
+ return {requested,status,calculationStatus,sourceId:b?.sourceId??null,sourceObjectId:mapping.binding?.sourceObjectId??null,
+  lowerW:b?.lowerW??null,upperW:b?.upperW??null,lowerWh:b?.lowerWh??null,upperWh:b?.upperWh??null,
+  availableContinuousW:b?.availableContinuousW??null,availableEnergyWh:b?.availableEnergyWh??null,
+  continuousPower:b?.continuousPower??null,eventEnergy:b?.eventEnergy??null,
+  installedSourceVerified:false,startTransferChecked:false};
+}
 export async function buildFirePumpModelHandoff(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','sourceRevision','dutyInput','bindings'],'fire pump model handoff');
  raw=structuredClone(raw);
@@ -36,10 +49,11 @@ export async function buildFirePumpModelHandoff(raw){
  const result=runFirePumpPowerHandoff(raw.dutyInput);
  const mapping=mapFirePumpSceneEquipment(project,raw.dutyInput.scenes,raw.bindings);
  const association={projectId:project.id,projectSHA256,sourceRevision,inputSHA256:await hashJSON(raw)};
- const sceneRows=mapping.map((m,i)=>({...m,calculationStatus:result.rows[i].status,status:m.status==='blocked'?'blocked':result.rows[i].status,peakRunningW:result.rows[i].peakRunningW,runningEnergyWh:result.rows[i].runningEnergyWh}));
+ const sceneRows=mapping.map((m,i)=>({...m,calculationStatus:result.rows[i].status,status:m.status==='blocked'?'blocked':result.rows[i].status,peakRunningW:result.rows[i].peakRunningW,runningEnergyWh:result.rows[i].runningEnergyWh,emergencyBudget:firePumpEmergencySceneRegister(m,result.rows[i])}));
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]/.test(v)?"'"+v:v;
- const sceneCSV=csv([['projectSHA256','inputSHA256','sceneId','status','calculationStatus','pumpObjectId','controllerObjectId','sourceObjectId','peakRunningW','runningEnergyWh','issues'],...sceneRows.map(s=>[projectSHA256,association.inputSHA256,s.sceneId,s.status,s.calculationStatus,s.binding?.pumpObjectId??null,s.binding?.controllerObjectId??null,s.binding?.sourceObjectId??null,s.peakRunningW,s.runningEnergyWh,s.issues.join(';')].map(safe))]);
- return {schema:'tensorarchitect.fire-pump-model-handoff/1',association,sceneRows,sceneCSV,result,allDeclaredScenesMapped:mapping.every(m=>m.status==='declared-mapped'),wholeBuildingFireCoverageVerified:false,physicalConnectionsVerified:false,engineeringApproved:false,readyForConstruction:false};
+ const emergencyCoverage={declaredScenes:sceneRows.length,requestedScenes:sceneRows.filter(s=>s.emergencyBudget.requested).length,notRequestedScenes:sceneRows.filter(s=>!s.emergencyBudget.requested).length,passedScenes:sceneRows.filter(s=>s.emergencyBudget.status==='pass-given-inputs').length,failedScenes:sceneRows.filter(s=>s.emergencyBudget.status==='fail').length,reviewScenes:sceneRows.filter(s=>s.emergencyBudget.status==='requires-review').length,blockedScenes:sceneRows.filter(s=>s.emergencyBudget.status.startsWith('blocked-')).length};
+ const sceneCSV=csv([['projectSHA256','inputSHA256','sceneId','status','calculationStatus','pumpObjectId','controllerObjectId','sourceObjectId','peakRunningW','runningEnergyWh','issues','emergencyBudgetStatus','emergencyCalculationStatus','emergencySourceId','sourcePeakLowerW','sourcePeakUpperW','eventEnergyLowerWh','eventEnergyUpperWh','availableContinuousW','availableEnergyWh','continuousPowerStatus','eventEnergyStatus'],...sceneRows.map(s=>[projectSHA256,association.inputSHA256,s.sceneId,s.status,s.calculationStatus,s.binding?.pumpObjectId??null,s.binding?.controllerObjectId??null,s.binding?.sourceObjectId??null,s.peakRunningW,s.runningEnergyWh,s.issues.join(';'),s.emergencyBudget.status,s.emergencyBudget.calculationStatus,s.emergencyBudget.sourceId,s.emergencyBudget.lowerW,s.emergencyBudget.upperW,s.emergencyBudget.lowerWh,s.emergencyBudget.upperWh,s.emergencyBudget.availableContinuousW,s.emergencyBudget.availableEnergyWh,s.emergencyBudget.continuousPower,s.emergencyBudget.eventEnergy].map(safe))]);
+ return {schema:'tensorarchitect.fire-pump-model-handoff/1',association,sceneRows,sceneCSV,emergencyCoverage,result,allDeclaredScenesMapped:mapping.every(m=>m.status==='declared-mapped'),wholeBuildingFireCoverageVerified:false,physicalConnectionsVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
 export async function verifyFirePumpModelHandoff(raw,receipt){
  checkJSON(receipt);const current=await buildFirePumpModelHandoff(raw);
