@@ -4,6 +4,7 @@ import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {runPreparedBimBuilding} from '../../dist/core/structural/bim-building-model-input.js';
 import {runBimBuildingCalculationReport} from '../../dist/core/structural/bim-building-calculation-report.js';
+import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
 const src='Public synthetic explicit grid conditions; not design approval';
 async function input(nz,dx,dy){
  const p=createBimDemoProject({id:`SYNTHETIC-GRID-${nz}`}), template=p.bim.elements.find(o=>o.category==='foundation'),level=p.levels[0], E=30e9, h=3, t=.15;
@@ -27,6 +28,28 @@ async function input(nz,dx,dy){
  const project=normalizeBuildingProject(p);
  return {project,expectedProjectSHA256:await hashJSON(project),partialScopeSource:'Synthetic grid explicitly mapped; derived base slab objects remain unverified',frame:{modelId:'GRID',basis:{source:src},memberAssignments,nodeConditions,materials:[{id:'M',E,G:12.5e9,source:src,density:2500}],sections:[{id:'S',A:.16,Iy:.0021333333333333334,Iz:.0021333333333333334,J:.0036,source:src}],loadCases:[{id:'G',source:src,nodalLoads}]},plates,walls,footings};
 }
+if(process.argv.includes('--combinations')){
+const evidence=[];const factors=[[1,1],[1.2,1.5]];
+for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
+ const original=await input(nz,dx,dy),snapshot=structuredClone(original),records=[];
+ for(const opened of [false,true]){
+  const g=structuredClone(original);
+  if(opened){g.project.revision++;g.project.bim.elements.find(v=>v.id==='SLAB'+nz).geometry.holes=[[[dx,dy],[dx,2*dy],[2*dx,2*dy],[2*dx,dy]]];g.plates.at(-1).parameters.cellLoads=g.plates.at(-1).parameters.cellLoads.filter(v=>v.id!=='E1:1');g.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(g.project));}
+  const q=structuredClone(g);q.frame.loadCases[0].id='Q';for(const n of q.frame.loadCases[0].nodalLoads)n.forces[2]=-3000;
+  for(const p of q.plates)for(const e of p.parameters.cellLoads)e.pressurePa=500;
+  const cases=[{id:'G',source:src,input:g},{id:'Q',source:src,input:q}];
+  const req={expectedProjectSHA256:g.expectedProjectSHA256,cases,combinations:factors.map(([a,b],i)=>({id:`C${i}`,source:src,factors:[{caseId:'G',factor:a},{caseId:'Q',factor:b}]}))};
+  const raw=structuredClone(req),pack=await runPreparedBimBuildingCombinations(req),r=pack.report;assert.equal(r.status,'candidate-combinations-solved',JSON.stringify(r.gaps));assert.deepEqual(req,raw);assert.equal(r.engineeringApproved,false);assert.equal(r.wholeBuildingVerified,false);assert.equal(pack.reportSHA256,await hashJSON(JSON.parse(pack.files['combination-report.json'])));
+  const actualPrimitive=await Promise.all(cases.map(c=>runPreparedBimBuilding(c.input)));const area=(nz*9-Number(opened))*dx*dy,expectedG=nz*16*10000+area*2000,expectedQ=nz*16*3000+area*500;
+  const combinations=r.combinations.results.map((c,i)=>{const [a,b]=factors[i],expected=a*expectedG+b*expectedQ,actual=c.result.footings.reduce((sum,f)=>sum+f.centerReaction[0],0);assert.ok(Math.abs(actual-expected)<1e-6);const audit=r.independentWrenchAudits.find(v=>v.combinationId===c.id);assert.ok(Math.max(audit.relativeForceError,audit.relativeMomentError)<=1e-8);
+   const m0=new Map(actualPrimitive[0].result.result.frameMembers.map(v=>[v.id,v])),m1=new Map(actualPrimitive[1].result.result.frameMembers.map(v=>[v.id,v]));let max=0,count=0;for(const m of c.result.frameMembers){for(let j=0;j<12;j++){const ref=a*m0.get(m.id).localEndForces[j]+b*m1.get(m.id).localEndForces[j];const err=Math.abs(m.localEndForces[j]-ref)/Math.max(1,Math.abs(ref));max=Math.max(max,err);count++;}}assert.ok(max<=1e-7,`superposition residual ${max}`);return {id:c.id,expectedN:expected,actualN:actual,forceError:audit.relativeForceError,momentError:audit.relativeMomentError,endActionComponents:count,maxSuperpositionError:max};});
+  assert.ok(pack.files['frame-control-actions.csv'].includes(g.expectedProjectSHA256));records.push({opened,projectSHA256:g.expectedProjectSHA256,reportSHA256:pack.reportSHA256,combinations,coverage:r.primitiveCases[0].coverage.mapped.length,unmapped:r.primitiveCases[0].coverage.unmapped.length});
+  if(opened){const bad=structuredClone(req);bad.cases[1].input.expectedProjectSHA256=original.expectedProjectSHA256;await assert.rejects(()=>runPreparedBimBuildingCombinations(bad),/Mixed BIM/);const missing=structuredClone(req);missing.combinations[0].factors.pop();await assert.rejects(()=>runPreparedBimBuildingCombinations(missing),/factor coverage/);}
+ }
+ for(let i=0;i<2;i++){const [a,b]=factors[i];assert.ok(Math.abs(records[0].combinations[i].actualN-records[1].combinations[i].actualN-dx*dy*(2000*a+500*b))<1e-6);}assert.deepEqual(original,snapshot);evidence.push({nz,dx,dy,records,negative:['mixed revision','missing factor'],thresholds:{forceN:1e-6,wrench:1e-8,actionSuperposition:1e-7}});
+}
+console.log(JSON.stringify(evidence,null,2));
+}else{
 const evidence=[];
 for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
  const q=await input(nz,dx,dy),saved=structuredClone(q),a=await runPreparedBimBuilding(q);
@@ -46,3 +69,4 @@ for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
  assert.deepEqual(q,saved);evidence.push({storeys:nz,dx,dy,frameMembers:q.frame.memberAssignments.length,frameNodes:q.frame.nodeConditions.length,plates:q.plates.length,walls:q.walls.length,footings:q.footings.length,mapped:a.prepared.length,unmapped:a.unmapped,changedBaseColumns:changed,removedAreaM2:dx*dy,checks,reports,negative:['stale hash','wrong floor tie','missing plate load','unapproved partial scope']});
 }
 console.log(JSON.stringify(evidence,null,2));
+}
