@@ -28,7 +28,9 @@ async function input(nz,dx,dy){
  const project=normalizeBuildingProject(p);
  return {project,expectedProjectSHA256:await hashJSON(project),partialScopeSource:'Synthetic grid explicitly mapped; derived base slab objects remain unverified',frame:{modelId:'GRID',basis:{source:src},memberAssignments,nodeConditions,materials:[{id:'M',E,G:12.5e9,source:src,density:2500}],sections:[{id:'S',A:.16,Iy:.0021333333333333334,Iz:.0021333333333333334,J:.0036,source:src}],loadCases:[{id:'G',source:src,nodalLoads}]},plates,walls,footings};
 }
-if(process.argv.includes('--combinations')){
+if(process.argv.includes('--rc')){
+ const {runGridRcReference}=await import('./grid-rc-reference.mjs');await runGridRcReference(input);
+}else if(process.argv.includes('--combinations')){
 const evidence=[];const factors=[[1,1],[1.2,1.5]];
 for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
  const original=await input(nz,dx,dy),snapshot=structuredClone(original),records=[];
