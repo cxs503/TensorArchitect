@@ -208,6 +208,19 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     near(scheduleRows.find(r=>r.role==='reveal').areaM2,.2*(2*1.1+w+.8));
     assert.equal(schedule.wholeProjectBudget,null);assert.equal(schedule.engineeringApproved,false);
    }
+   // Measured horizontal finish geometry must become actual editable native DXF.
+   for(const x of [old,out]){
+    const index=JSON.parse(x.files.find(f=>f.name==='finish-horizontal-drawings.json').content);
+    assert.equal(index.projectRevision,x.model.revision);assert.equal(index.plans.length,2);
+    for(const plan of index.plans){
+     assert.equal(plan.rooms.length,2);assert.equal(plan.role==='floor'||plan.role==='ceiling',true);
+     for(const room of plan.rooms){near(room.netAreaM2,4*depths[level]);near(room.netAreaM2,x.schedule.rows[room.scheduleRowIndex].areaM2);}
+     const file=x.files.find(f=>f.name===plan.name),target=path.join(root,x.model.revision+'-'+file.name);
+     fs.writeFileSync(target,file.content);
+     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(plan.groups.reduce((n,g)=>n+g.verticesM.length,0))],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
+    }
+   }
+   assert.deepEqual(out.horizontalDrawings.plans.map(p=>p.groups),old.horizontalDrawings.plans.map(p=>p.groups));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
    for(const x of [old,out]){
     const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);

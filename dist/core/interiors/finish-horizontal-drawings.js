@@ -1,0 +1,49 @@
+/** Selected measured floor and ceiling substrates in world XY; no invented material or service detail. */
+import {exportProductionSheetDXF} from '../production-drawings.js';
+const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b));
+// Translate first to avoid cancellation at large world coordinates.
+function area(vertices){
+  need(Array.isArray(vertices)&&vertices.length>=3&&vertices.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)),'Invalid measured horizontal vertices');
+  const [x,y,z]=vertices[0];let s=0;
+  for(let i=0;i<vertices.length;i++){const a=vertices[i],b=vertices[(i+1)%vertices.length];need(Math.abs(a[2]-z)<=1e-7,'Nonhorizontal measured patch');s+=(a[0]-x)*(b[1]-y)-(b[0]-x)*(a[1]-y);}
+  return Math.abs(s)/2;
+}
+export function buildFinishHorizontalDrawings(result,schedule){
+  need(result.projectId===schedule.projectId&&result.projectRevision===schedule.projectRevision&&result.projectSHA256===schedule.projectSHA256&&result.optionsSHA256===schedule.optionsSHA256,'Horizontal drawing revision mismatch');
+  const levels=new Map(),seen=new Set(),files=[],plans=[];
+  for(const pair of result.results)for(const measurement of pair.measurements){
+    need(measurement.rooms.length===1,'Expected single measured room');
+    const h=measurement.rooms[0].horizontal;
+    need(h.levelId===pair.levelId&&!seen.has(h.spaceId),'Duplicate or wrong-level measured room');seen.add(h.spaceId);
+    const rooms=levels.get(h.levelId)??[];rooms.push(h);levels.set(h.levelId,rooms);
+  }
+  need(seen.size===schedule.selectedRooms.length&&schedule.selectedRooms.every(id=>seen.has(id)),'Measured room coverage mismatch');
+  for(const [levelId,rooms] of levels)for(const role of ['floor','ceiling']){
+    const primitives=[],groups=[],roomRows=[];
+    const outline=(vertices,layer,refs)=>{
+      const firstEntityOrdinal=primitives.length+1;
+      vertices.forEach((p,i)=>primitives.push({type:'line',layer,a:p.slice(0,2).map(v=>v*1000),b:vertices[(i+1)%vertices.length].slice(0,2).map(v=>v*1000)}));
+      groups.push({...refs,layer:'TA_'+layer,firstEntityOrdinal,verticesM:vertices.map(p=>p.slice())});
+    };
+    for(const h of rooms){
+      const surface=h[role],matches=schedule.rows.filter(r=>r.levelId===levelId&&r.spaceId===h.spaceId&&r.role===role);
+      need(matches.length===1&&matches[0].unit==='m2'&&near(matches[0].areaM2,surface.netAreaM2),'Measured schedule area mismatch');
+      const row=matches[0],refs={spaceId:h.spaceId,scheduleRowIndex:row.index};
+      const gross=area(surface.outerVertices),deduction=surface.exclusions.reduce((n,q)=>n+area(q.vertices),0),net=surface.patches.reduce((n,q)=>n+area(q.vertices),0),z=surface.outerVertices[0][2];
+      need(near(gross,surface.grossAreaM2)&&near(deduction,surface.deductionM2)&&near(net,surface.netAreaM2)&&near(gross-deduction,net),'Horizontal geometry area mismatch');
+      const add=(vertices,layer,kind,extra={})=>{need(vertices.every(p=>Math.abs(p[2]-z)<=1e-7),'Horizontal plane mismatch');outline(vertices,layer,{...refs,kind,...extra});};
+      add(surface.outerVertices,'GEOMETRY','room');
+      for(const q of surface.exclusions)add(q.vertices,'TABLE','exclusion',{exclusionId:q.id});
+      for(const [i,q] of surface.patches.entries())add(q.vertices,'FRAME','net-patch',{patchIndex:i});
+      roomRows.push({...refs,worldElevationM:z,grossAreaM2:gross,deductionM2:deduction,netAreaM2:net,finishSource:row.finishSource??null,priceStatus:row.priceStatus,amount:row.amount});
+    }
+    const xmax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[0]))),ymax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[1])));
+    const notes=[role.toUpperCase()+' SUBSTRATE - REVIEW ONLY','LEVEL '+levelId+' REV '+schedule.projectRevision,'WORLD XY 1:1 mm; elevations in index',...roomRows.map(q=>q.spaceId+' NET '+q.netAreaM2.toFixed(3)+' m2 Z '+q.worldElevationM.toFixed(3)+' m')];
+    notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[(xmax+.5)*1000,(ymax-i*.2)*1000],size:80}));
+    const name='finish-'+role+'-'+String(plans.length+1).padStart(3,'0')+'.dxf';
+    files.push({name,content:exportProductionSheetDXF({primitives})});plans.push({name,levelId,role,rooms:roomRows,groups,entityCount:primitives.length});
+  }
+  const index={schema:'reviewed-finish-horizontal-drawings/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',plans,engineeringApproved:false,readyForConstruction:false,scope:'Measured selected horizontal substrates only; no tile pattern, material specification, ceiling terminal layout, construction details, print or whole-building coverage inferred.'};
+  return {index,files:[...files,{name:'finish-horizontal-drawings.json',content:JSON.stringify(index,null,2)+'\n'}]};
+}
