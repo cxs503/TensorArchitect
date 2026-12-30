@@ -39,3 +39,36 @@ for(const n of [2,4])test(`${n} levels: actual demand, pipe capacity, version an
  const absent=structuredClone(x);delete absent.drainage;const a=(await run(absent)).conditions[0];assert.equal(a.coverage.expectedRooms,count);assert.ok(a.roomRows.every(v=>v.drainageStatus==='not-submitted'));
  console.log(JSON.stringify({levels:n,rooms:count,base:c.coverage,outlet:y.drainage.continuity.ledgers[0].totalOutletM3s,capacity:c.roomRows[0].drainagePath[0].capacityM3s,after:z.conditions[0].coverage,missing:m.coverage}));
 });
+
+// Explicit fire comparison conditions share identity, not assumed operating simultaneity.
+async function withFire(n){
+ const x=await fixture(n),p=x.project,b=p.buildings[0],nodes=[{id:'FR',name:'Supply',kind:'reservoir',elevationM:0,headM:38,source:S}],positions=[{nodeId:'FR',buildingId:b.id,positionM:[b.x,b.y,0],source:S}],links=[],bindings=[],outlets=[],outletLevels=[],roomServices=[];
+ p.bim.systems.push({id:'F',name:'Fire water',discipline:'plumbing',description:S});
+ for(const [i,l] of p.levels.entries()){
+  const r=p.spaces.find(v=>v.levelId===l.id),px=r.x+r.width/2,py=r.y+r.depth/2,z=l.elevation+2,nodeId='FN'+i,linkId='FL'+i,objectId='FP'+i,outletId='FO'+i;
+  nodes.push({id:nodeId,name:nodeId,kind:'junction',elevationM:z,demandM3S:0,minimumPressurePa:0,maximumPressurePa:1e6,limitSource:S,emitter:null,source:S});
+  positions.push({nodeId,buildingId:b.id,positionM:[b.x+px,b.y+py,z],source:S});
+  links.push({id:linkId,name:linkId,kind:'pipe',from:'FR',to:nodeId,lengthM:99,diameterM:.1,roughnessM:0,minorLossCoefficient:0,maxVelocityMS:3,source:S});
+  p.bim.elements.push({id:objectId,name:objectId,category:'pipe',levelId:l.id,systemId:'F',geometry:{kind:'segment',section:'circle',start:[0,0,-l.elevation],end:[px,py,2],diameter:.03,wallThickness:.005}});
+  bindings.push({linkId,objectId,direction:'start-to-end',source:S});outlets.push({id:outletId,nodeId,emitter:{coefficientM3SPerHeadPower:.000005,exponent:.5,thresholdHeadM:0,source:S},minimumFlowM3S:.00001,minimumPressurePa:100000,limitSource:S});outletLevels.push({outletId,levelId:l.id,source:S});
+  // Only a subset has a declared service. Others intentionally remain unresolved.
+  roomServices.push({spaceId:r.id,applicability:'required',source:S,outletIds:[outletId]});
+ }
+ x.project=normalizeBuildingProject(p);x.expectedProjectSHA256=await hashJSON(x.project);
+ x.fireConditions=[{conditionId:'base',conditionSource:S,routes:{systemId:'F',serviceSource:S,endpointToleranceM:1e-6,nodes:positions,links:bindings,reviewInput:{fireInput:{network:{basis:{source:S},fluid:{densityKgM3:1000,dynamicViscosityPaS:.02,gravityMS2:9.81,source:S},solver:{maximumIterations:150,flowToleranceM3S:1e-12,headToleranceM:1e-8},nodes,links},supply:{nodeId:'FR',availableUsableVolumeM3:200,maximumSupplyFlowM3S:.05,source:S},outlets,scenarios:[{id:'fire-all',activeOutletIds:outlets.map(o=>o.id),durationS:1800,source:S}]},outletLevels}},roomServices}];
+ return x;
+}
+for(const n of [2,4])test(`${n} levels: real fire hydraulic coverage joins HVAC and drainage without assumed simultaneity`,async()=>{
+ const x=await withFire(n),a=await run(x),c=a.conditions[0],count=x.project.spaces.length;
+ assert.equal(c.coverage.hvacCandidates,count);assert.equal(c.coverage.drainagePathsCalculated,count);assert.equal(c.coverage.fireCheckedRooms,n);assert.equal(c.coverage.fireUnresolvedSpaceIds.length,count-n);assert.equal(c.coverage.unresolvedSpaceIds.length,count-n);assert.equal(c.fireSystemStatus,'requires-review');assert.equal(a.wholeBuildingMEPVerified,false);
+ const selected=c.roomRows.filter(r=>r.fireStatus==='checked-given-inputs');
+ const expected=[];
+ for(const r of selected){const i=x.project.levels.findIndex(l=>l.id===r.levelId),l=x.project.levels[i],space=x.project.spaces.find(s=>s.id===r.spaceId),z=l.elevation+2,L=Math.hypot(space.x+space.width/2,space.y+space.depth/2,z),B=128*.02*L/(1000*9.81*Math.PI*.02**4),k=.000005,q=2*(38-z)/(B+Math.sqrt(B*B+4*(38-z)/k**2));near(r.fireChecks[0].scenarios[0].flowM3S,q);assert.ok(Math.abs(r.fireChecks[0].scenarios[0].pressurePa-(q/k)**2*9810)<.01);expected.push(q);}
+ await verify(x,a);
+ const missing=structuredClone(x);missing.fireConditions[0].roomServices.shift();const m=(await run(missing)).conditions[0];assert.equal(m.coverage.fireCheckedRooms,n-1);assert.equal(m.coverage.fireUnresolvedSpaceIds.length,count-n+1);assert.deepEqual(m.roomRows.slice(1),c.roomRows.slice(1));
+ const change=structuredClone(x);change.project.bim.elements.find(e=>e.id==='FP0').geometry.diameter=.025;change.project.revision++;change.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(change.project));const changed=(await run(change)).conditions[0];assert.ok(changed.roomRows[0].fireChecks[0].scenarios[0].flowM3S<selected[0].fireChecks[0].scenarios[0].flowM3S);assert.deepEqual(changed.roomRows.slice(1),c.roomRows.slice(1));await assert.rejects(verify(change,a),/stale/);
+ const separate=structuredClone(x);separate.fireConditions[0].conditionId='fire-only';const sep=await run(separate);assert.equal(sep.conditions.length,2);assert.equal(sep.conditions[0].roomRows[0].fireStatus,'not-submitted');assert.equal(sep.conditions[1].roomRows[0].hvacStatus,'not-submitted');
+ const duplicate=structuredClone(x);duplicate.fireConditions.push(duplicate.fireConditions[0]);await assert.rejects(run(duplicate),/duplicate fire condition/);
+ const forged=structuredClone(a);forged.conditions[0].roomRows[0].fireChecks[0].scenarios[0].flowM3S=0;await assert.rejects(verify(x,forged),/altered/);
+ console.log(JSON.stringify({levels:n,rooms:count,fireChecked:n,unresolved:count-n,flowM3s:selected.map(r=>r.fireChecks[0].scenarios[0].flowM3S),referenceM3s:expected,changedFlowM3s:changed.roomRows[0].fireChecks[0].scenarios[0].flowM3S,unchanged:count-1,missingChecked:m.coverage.fireCheckedRooms}));
+});
