@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-30",
+  "scope": "Public synthetic grid, explicit trial section; no engineering or code approval",
+  "base": "ca4d62f04a3582a721888b391ecc3d25e7a8ef78",
+  "sourceCommit": "c1322074bd6be2687d2892eb85d2e8a77f8dc630",
+  "scriptBlob": "7e6e809b18ffc966ac75b9323da8df7bbec1961d",
+  "command": "node scripts/structural/prepared-bim-grid-replay.mjs --rc --all-members",
+  "runtime": {
+    "node": "22.16.0",
+    "artifactRun": 52745148932,
+    "artifactId": 18242901179,
+    "artifactSHA256": "5939d6608cf130385a88eaae08fc2f74fe6d3d2d71e0cd72bff9a286ef1d7403",
+    "directDependencyBlobMatches": 10,
+    "fixturePrefixLength": 4788,
+    "fixturePrefixFNV32": 1852936377,
+    "fixtureMethod": "Recovered CI dist/core and dist/vendor; reproduced remote fixture prefix and invoked the exact new helper directly; not a full current-main checkout or full platform test."
+  },
+  "execution": {
+    "timeoutSeconds": 200,
+    "status": "partial-timeout",
+    "stderr": "completed grid 2\n",
+    "stdoutBytes": 0,
+    "completedGrid": {
+      "storeys": 2,
+      "spansM": [
+        2.5,
+        3.5
+      ],
+      "assertionsPassed": true,
+      "versions": 2,
+      "frameMembersPerVersion": 80,
+      "columns": 32,
+      "beams": 48,
+      "derivedFromPassedAssertions": {
+        "sectionEndActionCountAcrossVersions": 640,
+        "cagesAcrossVersions": 160,
+        "ringsAcrossVersions": 4800,
+        "missingSectionMappingsPerVersion": 0,
+        "maximumScaledResidualThreshold": 1e-8,
+        "nominalMassAbsoluteErrorThresholdKg": 1e-8
+      },
+      "note": "Counts are fixture- and assertion-derived; final JSON was not emitted. Exact residuals, masses and hashes were not retained."
+    },
+    "uncompletedGrid": {
+      "storeys": 3,
+      "reason": "Process timed out before completion marker; no pass claimed."
+    }
+  },
+  "negativeEvidence": [
+    "Old combination report rejected on revised BIM in completed two-storey grid."
+  ],
+  "limitations": [
+    "Same grid family, no real residential/office receiving.",
+    "Explicit equal-area trial bars and ideal rings; no full-span section resistance, anchorage, torsion closure, seismic design or approval.",
+    "No quantity release, actual IFC/DWG receiving or signature.",
+    "Full current-main dependency closure, default replay regression, planning gates and exact new CI pending."
+  ],
+  "quantityRelease": false,
+  "engineeringApproved": false
+}
