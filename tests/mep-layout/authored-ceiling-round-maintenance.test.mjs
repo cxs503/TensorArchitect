@@ -33,7 +33,7 @@ async function make(i,gap,extra=false,revision=1,variant=0,slope=0){
  for(const pair of input.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=input.project.revision;}
  const out=await coordinateAuthoredCeilingTerminals(input),m=out.manifest;
  const expected={projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,locatorSHA256:m.reviewLocator.sha256};
- return {raw:{expected,locator:out.files.find(f=>f.name===m.reviewLocator.name),project:input.project,selection:{levelId:e.levelId,issueId:'unbound-level-equipment',objectId:e.id},zone,pipes:specs},manifest:m};
+ return {raw:{expected,locator:out.files.find(f=>f.name===m.reviewLocator.name),project:input.project,selection:{levelId:e.levelId,issueId:'unbound-level-equipment',objectId:e.id},zone,pipes:specs},manifest:m,productionInput:input};
 }
 test('actual selected horizontal pipe review distinguishes outer envelope and conservative clearance at two levels',async()=>{
  for(const i of [0,1]){
@@ -198,6 +198,46 @@ test('native pipe clearance across independently generated building scales and a
    if(i===0){original=raw;control=check(out,'CONTROL');}else{assert.deepEqual(check(out,'CONTROL'),control);await assert.rejects(checkPipeClearances({...original,project:raw.project}),/stale or mismatched/);}
    const missing=structuredClone(raw);delete missing.pipes[0].insulationSource;await assert.rejects(checkPipeClearances(missing));
    console.log(JSON.stringify({name,floorCount,width,depth,axis,gap,targetMarginM:target.marginM,status:target.status,reverseStatus:check(reversed,'TARGET').status,unchangedControl:true}));
+  }
+ }
+});
+
+import {runMixedMaintenanceTool,receiveMixedMaintenanceProductionEvidence,MIXED_MAINTENANCE_TOOL} from '../../dist/core/project-tasks/mixed-maintenance-production.js';
+test('explicit cross-level maintenance uses the same building elevation datum in production and receipt replay',async()=>{
+ for(const i of [0,1]){
+  const build=async(gap,revision)=>{
+   const {raw,productionInput}=await make(i,gap,true,revision,i),p=productionInput.project;
+   const host=p.levels.find(l=>l.id===raw.selection.levelId),other=p.levels.find(l=>l.id!==host.id&&l.buildingId===host.buildingId),dz=other.elevation-host.elevation;
+   assert.notEqual(dz,0);
+   const pipe=p.bim.elements.find(e=>e.id==='MAINT-PIPE');pipe.levelId=other.id;
+   for(const k of ['start','end'])pipe.geometry[k][2]-=dz;
+   const duct=structuredClone(p.bim.elements.find(e=>e.id==='DUCT-'+i));duct.id='CROSS-DUCT';duct.name='Explicit cross-level duct';duct.levelId=other.id;
+   const {minLocalM:lo,maxLocalM:hi}=raw.zone,h=.2+.04*i,z=hi[2]+h/2+gap-dz,y=(lo[1]+hi[1])/2;
+   duct.geometry={...duct.geometry,start:[lo[0]-.2,y,z],end:[hi[0]+.2,y,z],height:h,width:.2};p.bim.elements.push(duct);
+   productionInput.project=normalizeBuildingProject(p);const digest=await hashJSON(productionInput.project);
+   productionInput.finishOptions.expectedProjectSHA256=digest;productionInput.finishOptions.expectedRevision=p.revision;
+   for(const pair of productionInput.finishOptions.pairs)for(const o of pair.rooms){o.expectedProjectSHA256=digest;o.expectedRevision=p.revision;}
+   const obstacles=raw.pipes.map(q=>({objectId:q.objectId,geometrySource:q.geometrySource,wrappingM:q.insulationM,wrappingSource:q.insulationSource,...(q.objectId==='MAINT-PIPE'?{crossLevel:true}:{})}));
+   obstacles.push({objectId:duct.id,geometrySource:src,wrappingM:.02,wrappingSource:src,crossLevel:true});
+   return {...productionInput,selection:raw.selection,zone:raw.zone,obstacles};
+  };
+  let prior,control;
+  for(const [revision,gap,status] of [[1,.12,'clear-for-declared-envelope'],[2,0,'bare-boundary-review'],[3,-.02,'bare-envelope-conflict']]){
+   const input=await build(gap,revision),snapshot=JSON.stringify(input),out=await runMixedMaintenanceTool(MIXED_MAINTENANCE_TOOL,input),{report,reviewFiles}=out.results;
+   const circular=report.checks.find(c=>c.objectId==='MAINT-PIPE'),rectangular=report.checks.find(c=>c.objectId==='CROSS-DUCT'),same=report.checks.find(c=>c.objectId==='DUCT-'+i);
+   assert.equal(report.crossLevelSelections.length,2);assert.ok(report.crossLevelSelections.every(c=>Math.sign(c.elevationOffsetM)===(i===0?1:-1)));
+   assert.equal(circular.status,status);assert.equal(rectangular.status,status);
+   assert.ok(Math.abs(circular.evidence.bareRelation.radialGapM-gap)<1e-8);assert.ok(Math.abs(circular.evidence.capsule.marginM-(gap-.07))<1e-8);
+   assert.ok(Math.abs(rectangular.evidence.bareRelation.maxSignedProjectionGapM-gap)<1e-8);
+   assert.equal(report.selectedScopeClear,revision===1);assert.equal(report.completeAccessVerified,false);assert.equal(report.engineeringApproved,false);assert.equal(out.results.upstream.knownSubtotal,7379.2);
+   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cross-level-maintenance-'));
+   try{for(const f of reviewFiles)fs.writeFileSync(path.join(dir,f.name),f.content);const readback=reviewFiles.map(f=>({...f,content:fs.readFileSync(path.join(dir,f.name),'utf8')}));const received=await receiveMixedMaintenanceProductionEvidence(input,readback);assert.equal(received.receipt.nativeReplayVerified,true);assert.deepEqual(received.productionResult,out);}finally{fs.rmSync(dir,{recursive:true,force:true});}
+   if(prior){await assert.rejects(receiveMixedMaintenanceProductionEvidence(input,prior));assert.deepEqual(same,control);}else control=same;
+   prior=reviewFiles;
+   const unmarked=structuredClone(input);delete unmarked.obstacles[0].crossLevel;await assert.rejects(runMixedMaintenanceTool(MIXED_MAINTENANCE_TOOL,unmarked),/cross-level selection required/);
+   const missing=structuredClone(input);delete missing.obstacles[0].wrappingSource;const partial=(await runMixedMaintenanceTool(MIXED_MAINTENANCE_TOOL,missing)).results.report;assert.equal(partial.selectedScopeClear,false);assert.ok(partial.unreviewed.some(c=>c.objectId==='MAINT-PIPE'&&c.reason==='missing-explicit-obstacle-basis'));assert.deepEqual(partial.checks.find(c=>c.objectId==='DUCT-'+i),same);
+   assert.equal(JSON.stringify(input),snapshot);
+   console.log(JSON.stringify({hostLevel:report.location.levelId,offsetM:report.crossLevelSelections[0].elevationOffsetM,gap,circular:circular.status,rectangular:rectangular.status,knownSubtotal:out.results.upstream.knownSubtotal,receivedFiles:reviewFiles.length}));
   }
  }
 });
