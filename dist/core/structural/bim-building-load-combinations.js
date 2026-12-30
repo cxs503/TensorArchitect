@@ -5,6 +5,7 @@ import {checkJSON,plain,rows,id,text,finite,unique,hashJSON,csv} from '../produc
 import {runPreparedBimBuilding,runPreparedBimBuildingUnilateral,prepareBimBuildingUnilateralPattern} from './bim-building-model-input.js';
 import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations} from './multi-surface-load-combinations.js';
 import {reviewGlobalWrench} from './global-wrench-review.js';
+import {combinationMemberActionRows} from './combination-member-action-rows.js';
 const fail=m=>{throw new RangeError(m);};
 export async function runPreparedBimBuildingCombinations(raw){return runPreparedCombinations(raw,false);}
 /** Separate explicit nonlinear candidate. Never accepted as the legacy linear design receipt. */
@@ -59,6 +60,7 @@ async function runPreparedCombinations(raw,unilateral){
  checkJSON(report);
  const prefix=[sha,sourceRevision],files={'combination-report.json':JSON.stringify(report,null,2)+'\n','combination-gaps.csv':csv([['projectSHA256','sourceRevision','caseId','category','objectId','message'],...gaps.map(g=>[...prefix,g.caseId,g.category,g.objectId,g.message])])};
  if(combined){
+  files['frame-combination-actions.csv']=csv(combinationMemberActionRows(combined,report.combinationResultSHA256));
   files['combination-balance.csv']=csv([['projectSHA256','sourceRevision','combinationId','modelSHA256','appliedFxN','appliedFyN','appliedFzN','appliedMxNm','appliedMyNm','appliedMzNm','reactionFxN','reactionFyN','reactionFzN','reactionMxNm','reactionMyNm','reactionMzNm','relativeForceError','relativeMomentError'],...audits.map(a=>[...prefix,a.combinationId,a.modelSHA256,...a.appliedForceN,...a.appliedMomentNm,...a.reactionForceN,...a.reactionMomentNm,a.relativeForceError,a.relativeMomentError])]);
   files['frame-control-actions.csv']=csv([['projectSHA256','sourceRevision','memberId','objectId','component','unit','minCombinationId','min','maxCombinationId','max'],...combined.frameMemberControls.flatMap(m=>m.localEndForces.map((v,i)=>[...prefix,m.id,m.objectId,['Fx','Fy','Fz','Mx','My','Mz'][i%6]+(i<6?'1':'2'),i%6<3?'N':'N m',v.min.caseId,v.min.value,v.max.caseId,v.max.value]))]);
  }
