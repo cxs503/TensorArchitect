@@ -40,3 +40,16 @@ for(const [n,L] of [[2,8],[4,16]])test(`native model geometry and actual flow, $
  assert.equal(JSON.stringify(x),original);
  console.log(JSON.stringify({n,L,referenceFlow:ref.q,actualFlow:a.scenarioRows[0].pipes[0].flowM3S,referenceW:ref.w,actualW:a.result.results[0].pumpElectrical.runningPowerW,changedFlow:b.scenarioRows[0].pipes[0].flowM3S,changedW:b.result.results[0].pumpElectrical.runningPowerW,massResidual:b.result.results[0].hydraulic.results.globalContinuityResidualM3S}));
 });
+
+
+for(const [n,L] of [[2,8],[4,16]])test('cross-building shared node '+n,()=>{
+ const x=fixture(n,L),p=x.project,b=p.buildings[0],l=p.levels[0];
+ p.site.width=100;
+ p.buildings.push({...b,id:'B02',name:'Synthetic second building',x:b.x+b.width,width:20});
+ p.levels.push({...l,id:'L-B02',buildingId:'B02'});
+ p.bim.elements[0].geometry.start=[b.width,0,0];p.bim.elements[0].geometry.end=[b.width-L,0,0];
+ p.bim.elements[1].levelId='L-B02';
+ pin(x);
+ assert.throws(()=>runFireWaterModelPipes(x),/cross-building pipe network unsupported/);
+ console.log(JSON.stringify({n,L,sharedEndpointWorldX:b.x+b.width,buildings:p.buildings.length,expected:'cross-building pipe network unsupported'}));
+});
