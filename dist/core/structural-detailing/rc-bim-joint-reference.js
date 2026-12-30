@@ -1,6 +1,6 @@
 /** WP-011: verified BIM cage -> existing joint geometry and signed bar-stress reference. */
 import {verifyBimRcCageReference} from './rc-bim-cage-reference.js';
-import {inspectSharedJoints,jointEndActionRows,jointBarStrainRows,jointBarStressRows} from './rc-shared-joint-review.js';
+import {inspectSharedJoints,jointEndActionRows,jointBarStrainRows,jointBarStressRows,drawJointReference} from './rc-shared-joint-review.js';
 import {hashJSON,csv,checkJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 export async function buildBimRcJointReference({cageRequest,cagePackage,expectedManifestSHA256}){
@@ -28,5 +28,6 @@ export async function buildBimRcJointReference({cageRequest,cagePackage,expected
  checkJSON(report,{maxBytes:32*1024*1024,maxItems:1000000});
  const reviewSHA256=await hashJSON(report);
  const files={'bim-joint-reference.json':JSON.stringify(report,null,2)+'\n','bim-joint-stress.csv':csv([['sourceRevision','reviewSHA256','nodeId','memberId','objectId','end','barId','caseId','status','exactAxialForceN'],...barStressReferences.map(v=>[r.sourceRevision,reviewSHA256,v.nodeId,v.memberId,v.objectId,v.end,v.barId,v.caseId,v.status,v.exactAxialForceN??null])])};
+ for(const j of joints)if(j.drawing)files[j.drawing]=drawJointReference(j,reviewSHA256);
  return {report,reviewSHA256,files};
 }
