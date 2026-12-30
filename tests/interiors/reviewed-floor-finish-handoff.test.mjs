@@ -2,7 +2,7 @@ import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-import {deliverReviewedFloorFinishes} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
@@ -96,7 +96,36 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
    for(const [x,w] of [[old,widths[level]],[out,next]]){const d=detail(x);near(d.openingDeductionM2,w*1.1);near(d.quantities.find(q=>q.role==='reveal').areaM2,.2*(1.1+w));assert.equal(d.openings[0].openingId,windowId);assert.equal(x.links.filter(l=>l.wallId===host&&l.openingId===windowId&&l.sourceObjectIds.includes(windowId)).length,3);}
    near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-5*(next-widths[level]));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
    assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);
-   const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;assert.equal((await run(missing)).result.selectedScopeTotal,null);
+   const scheduleFiles=x=>x.files.filter(f=>['finish-schedule.json','finish-schedule.csv'].includes(f.name));
+   const receive=files=>receiveReviewedFloorFinishSchedule(p,a,ah,inputs,options,files,map);
+   for(const [label,x] of [['before',old],['after',out]]){
+    const files=scheduleFiles(x);assert.equal(files.length,2);
+    const dir=path.join(root,label+'-schedule');fs.mkdirSync(dir);
+    for(const f of files)fs.writeFileSync(path.join(dir,f.name),f.content);
+    const saved=files.map(f=>({name:f.name,content:fs.readFileSync(path.join(dir,f.name),'utf8')}));
+    const schedule=JSON.parse(saved.find(f=>f.name.endsWith('.json')).content);
+    const parse=spawnSync('python',['-c',"import csv,json,sys; print(json.dumps(list(csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',newline='')))))",path.join(dir,'finish-schedule.csv')],{encoding:'utf8'});assert.equal(parse.status,0,parse.stderr);
+    const rows=JSON.parse(parse.stdout);assert.equal(rows.length,x.result.lines.length);assert.equal(schedule.rows.length,rows.length);
+    assert.equal(schedule.sourceBindingsSHA256,await hashJSON(JSON.parse(x.files.find(f=>f.name==='source-map.json').content).mapping));
+    for(const [i,row] of rows.entries()){
+     const l=x.result.lines[i],link=x.links[i];assert.equal(row.projectSHA256,x.result.projectSHA256);assert.equal(row.optionsSHA256,x.result.optionsSHA256);
+     assert.equal(row.spaceId,l.spaceId);assert.equal(row.wallId,l.wallId??'');assert.equal(row.unit,'m2');near(Number(row.areaM2),l.areaM2);near(Number(row.amount),l.amount);
+     assert.deepEqual(JSON.parse(row.sourceObjectIds),link.sourceObjectIds);assert.equal(row.finishSource,['floor','ceiling'].includes(l.role)?source:'');
+    }
+    near(rows.reduce((n,r)=>n+Number(r.amount),0),x.result.knownSubtotal);
+    for(const f of saved)assert.equal(await sha256(f.content),x.receipt.files.find(v=>v.name===f.name).sha256);
+    if(label==='after')assert.deepEqual((await receive(saved)).schedule,schedule);
+   }
+   assert.deepEqual(out.schedule.rows.filter(l=>l.wallId!==host),old.schedule.rows.filter(l=>l.wallId!==host));
+   const currentFiles=scheduleFiles(out);await assert.rejects(receive(scheduleFiles(old)),/Schedule replay mismatch/);
+   for(const name of ['finish-schedule.json','finish-schedule.csv']){
+    const tampered=structuredClone(currentFiles),file=tampered.find(f=>f.name===name);file.content+=' ';await assert.rejects(receive(tampered),/Schedule replay mismatch/);
+   }
+   const missing=structuredClone(options);missing.pairs[0].rooms[0].selections.find(s=>s.wallId===host).rates.reveal=null;
+   const partial=await run(missing);assert.equal(partial.result.selectedScopeTotal,null);assert.equal(partial.schedule.selectedScopeTotal,null);
+   const gap=partial.schedule.rows.find(r=>r.wallId===host&&r.role==='reveal');assert.equal(gap.amount,null);assert.equal(gap.priceStatus,'unpriced');
+   assert.ok(partial.files.find(f=>f.name==='finish-schedule.csv').content.includes('"unpriced"'));
+   console.log(JSON.stringify({scheduleRows:out.schedule.rows.length,filesReopened:4,replayRefusals:3,missingAmount:gap.amount,subtotal:out.schedule.knownSubtotal}));
    const absent=structuredClone(options);absent.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails=[];await assert.rejects(run(absent));
    const wrong=structuredClone(options);wrong.pairs[0].rooms[0].selections.find(s=>s.wallId===host).revealDetails[0].openingId=prefix+'SHARED-D';await assert.rejects(run(wrong),/Reveal lacks matching/);await assert.rejects(run(oldOptions),/Stale replayed model/);
    console.log(JSON.stringify({level,window:windowId,before:widths[level],after:next,oldTotal:old.result.selectedScopeTotal,newTotal:out.result.selectedScopeTotal,oldDeduction:detail(old).openingDeductionM2,newDeduction:detail(out).openingDeductionM2}));
@@ -172,6 +201,12 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     const links=x.links.filter(l=>l.wallId===host);assert.equal(links.length,3);
     for(const link of links){assert.equal(link.openingId,null);assert.deepEqual([...link.openingIds].sort(),ids);assert.ok(ids.every(id=>link.sourceObjectIds.includes(id)));}
     for(const file of x.receipt.files)assert.equal(await sha256(x.files.find(v=>v.name===file.name).content),file.sha256);
+    const schedule=JSON.parse(x.files.find(f=>f.name==='finish-schedule.json').content);
+    const scheduleRows=schedule.rows.filter(r=>r.wallId===host);assert.equal(scheduleRows.length,3);
+    for(const row of scheduleRows){assert.deepEqual([...row.openingIds].sort(),ids);assert.ok(ids.every(id=>row.sourceObjectIds.includes(id)));}
+    near(schedule.rows.reduce((sum,r)=>sum+(r.amount??0),0),x.result.knownSubtotal);
+    near(scheduleRows.find(r=>r.role==='reveal').areaM2,.2*(2*1.1+w+.8));
+    assert.equal(schedule.wholeProjectBudget,null);assert.equal(schedule.engineeringApproved,false);
    }
    near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-5*(next-widths[level]));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
    assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);

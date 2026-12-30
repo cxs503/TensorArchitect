@@ -2,7 +2,7 @@
  * Pure candidate delivery: no production storage, approval, or inferred coverage. */
 import {deliverReviewedFloors} from '../source-adapters/reviewed-floor-delivery.js';
 import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.js';
-import {checkJSON,hashJSON,sha256,validateFileNames} from '../production-data.js';
+import {checkJSON,hashJSON,sha256,validateFileNames,csv} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
@@ -75,8 +75,40 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
     const openingIds=openings.map(o=>o.objectId);
     return {index,spaceId:room.objectId,wallId:wall?.objectId??null,openingId:openingIds.length===1?openingIds[0]:null,...(openingIds.length>1?{openingIds}:{}),levelId:line.levelId,role:line.role,sourceObjectIds:[room,wall,...openings].filter(Boolean).map(m=>m.objectId)};
   });
-  const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)}];
+  // Export the already measured substrate rows, not another geometry engine.
+  // Wall-side pricing/measurement does not establish a material specification.
+  const optionsByRoom=new Map(options.pairs.flatMap(p=>p.rooms.map(r=>[r.spaceId,r])));
+  const scheduleRows=result.lines.map((line,index)=>{
+    const link=links[index],room=optionsByRoom.get(line.spaceId);
+    const finishSource=['floor','ceiling'].includes(line.role)?room[line.role].finishSource:null;
+    return {...link,side:line.side??null,edge:line.edge??null,unit:line.unit,areaM2:line.areaM2,
+      measurementSource:line.measurementSource,finishSource,rate:line.rate,amount:line.amount,
+      priceStatus:line.rate===null?(line.areaM2===0?'zero-quantity-unquoted':'unpriced'):'quoted'};
+  });
+  const schedule={schema:'reviewed-floor-finish-schedule/v1',projectId:model.id,projectRevision:model.revision,projectSHA256:digest,
+    optionsSHA256:result.optionsSHA256,admissionSHA256,sourceBindingsSHA256:await hashJSON(manifest.mapping),
+    currency:result.currency,selectedRooms:result.selectedRooms,rows:scheduleRows,knownSubtotal:result.knownSubtotal,
+    selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,
+    scope:'Selected substrate measurements only; missing material specification remains unknown. No installed finish or whole-building acceptance.'};
+  // Protect spreadsheet clients from formula interpretation of free-text sources.
+  const cell=v=>typeof v==='string'&&/^[\s\uFEFF]*[=+@-]/u.test(v)?"'"+v:v;
+  const headers=['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256','index','levelId','spaceId','wallId','side','edge','role','sourceObjectIds','unit','areaM2','measurementSource','finishSource','currency','rate','rateSource','rateRegion','rateDate','amount','priceStatus'];
+  const scheduleCSV=csv([headers,...scheduleRows.map(r=>[model.id,model.revision,digest,result.optionsSHA256,schedule.sourceBindingsSHA256,r.index,r.levelId,r.spaceId,r.wallId,r.side,r.edge,r.role,JSON.stringify(r.sourceObjectIds),r.unit,r.areaM2,r.measurementSource,r.finishSource,result.currency,r.rate?.value,r.rate?.source,r.rate?.region,r.rate?.date,r.amount,r.priceStatus].map(cell))]);
+  const files=[...delivered.files,{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)},
+    {name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:scheduleCSV}];
   const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'finish-handoff.json',content:json(receipt)});validateFileNames(files);
-  return {model,result,links,receipt,files};
+  return {model,result,links,receipt,files,schedule};
+}
+
+/** Reconstruct the schedule from independently supplied reviewed source bytes and options.
+ * This is a scoped file receipt, not a signature or acceptance of material selection. */
+export async function receiveReviewedFloorFinishSchedule(projectText,admissionText,admissionSHA256,inputs,options,issuedFiles,previousMapText=null){
+  need(Array.isArray(issuedFiles)&&issuedFiles.length===2&&issuedFiles.every(f=>typeof f?.content==='string'),'Exact JSON and CSV schedule text required');
+  issuedFiles=structuredClone(issuedFiles);validateFileNames(issuedFiles);
+  const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  for(const name of ['finish-schedule.json','finish-schedule.csv']){
+    need(issuedFiles.find(f=>f.name===name)?.content===expected.files.find(f=>f.name===name).content,'Schedule replay mismatch: '+name);
+  }
+  return {schedule:expected.schedule,projectSHA256:expected.schedule.projectSHA256,optionsSHA256:expected.schedule.optionsSHA256,engineeringApproved:false};
 }
