@@ -3290,3 +3290,48 @@ for(const scale of [1,1.5])test('reviewed opening revision adds and removes auth
  const missing=structuredClone(remove);missing.before.packet.conditions.cases[0].walls=missing.before.packet.conditions.cases[0].walls.filter(w=>w.objectId!=='WALL0');await assert.rejects(()=>replayReviewedOpeningRevision(missing),/coverage/);
  console.log('Authored opening add/remove',JSON.stringify({scale,closedArea:r.result.prepared.map(w=>w.areaM2),reopenedArea:reopenedReplay.result.prepared.map(w=>w.areaM2),coverage:reopenedReplay.after.report.coverage,cases:[r,reopenedReplay].flatMap(o=>[o.before,o.after].flatMap(v=>v.report.cases.map(c=>({reaction:c.reactionZN,force:c.relativeForceError,moment:c.relativeMomentError,vertical:c.relativeVerticalError}))))}));
 });
+
+for(const scale of [1,1.5])test('reviewed opening action receiving, scale '+scale,async()=>{
+ const q=await boundWallsFixture(),m=q.staticRequest.model,b=q.project.buildings[0],a=q.project.bim.authoring;
+ const local=p=>{p[0]*=scale;p[1]*=scale;};
+ for(const n of m.frame.nodes){n.position[0]=b.x+(n.position[0]-b.x)*scale;n.position[1]=b.y+(n.position[1]-b.y)*scale;}
+ for(const p of m.plates)for(const n of p.model.nodes){n.xM=b.x+(n.xM-b.x)*scale;n.yM=b.y+(n.yM-b.y)*scale;}
+ for(const f of m.footings){f.centerM[0]=b.x+(f.centerM[0]-b.x)*scale;f.centerM[1]=b.y+(f.centerM[1]-b.y)*scale;f.lengthM*=scale;f.widthM*=scale;}
+ const ids=new Set([...m.frame.members,...m.plates,...m.footings].map(v=>v.objectId));
+ for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
+ for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
+ for(const w of m.walls)w.model.lengthM*=scale;
+ // Explicit consistent gross section moments; do not infer concrete or steel.
+ for(const s of m.frame.sections){s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;}
+ q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
+ const revised=structuredClone(q);revised.project.revision++;revised.project.bim.authoring.openings[0].width=.5*scale;revised.project=normalizeBuildingProject(revised.project);await rebindPlateFixture(revised);
+ const side=async raw=>{const f=await reviewedBoundWallsFixture(raw);return {project:f.workspace.project,expectedProjectSHA256:f.review.auditInput.expectedProjectSHA256,packet:coupledBuildingPacket(f),frame:f.frame};};
+ const {frame:oldFrame,...before}=await side(q),{frame,...after}=await side(revised);
+ const input={before,after,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]};
+ const replay=await replayReviewedOpeningRevision(input);
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const members=frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const rcReview={expectedCombinationResultSHA256:replay.after.report.combinationResultSHA256,members:members.slice(0,1)};
+ const valid=await runOpeningRevisionRcReview(after.project,replay,rcReview);
+ assert.equal(valid.receipt.sourceRevision,after.project.revision);
+ assert.equal(valid.receipt.quantityRelease,false);
+ const d=JSON.parse(replay.files['opening-member-action-delta.json']);
+ const m0=d.cases[0].members.find(v=>v.delta!==null);
+ const oldForce=m0.delta[0];
+ assert.equal(oldForce,m0.after[0]-m0.before[0]);
+ m0.delta[0]+=123;
+ const bad=structuredClone(replay);
+ bad.files['opening-member-action-delta.json']=canonicalJSON(d)+'\n';
+ bad.result.memberActionDeltaSHA256=await hashJSON(d);
+ bad.resultSHA256=await hashJSON(bad.result);
+ bad.files['opening-reviewed-replay.json']=canonicalJSON(bad.result)+'\n';
+ await assert.rejects(()=>runOpeningRevisionRcReview(after.project,bad,rcReview),/opening action delta/i);
+ for(const side of ['before','after']){
+  const altered=structuredClone(replay),review=JSON.parse(altered[side].files['review.json']);
+  review.coupled.combinations.results[0].result.frameMembers[0].localEndForces[0]+=123;
+  altered[side].files['review.json']=canonicalJSON(review)+'\n';
+  await assert.rejects(()=>runOpeningRevisionRcReview(after.project,altered,rcReview),/opening review body/i);
+ }
+ assert.equal(replay.resultSHA256,await hashJSON(replay.result));
+ console.log('Opening action receiving',JSON.stringify({scale,cases:d.cases.length,members:d.cases.map(c=>c.members.length),originalDeltaN:oldForce,changedDeltaN:m0.delta[0],coverage:valid.current.report.coverage,maxBalance:Math.max(...replay.after.report.cases.flatMap(c=>[c.relativeVerticalError,c.relativeForceError,c.relativeMomentError]))}));
+});

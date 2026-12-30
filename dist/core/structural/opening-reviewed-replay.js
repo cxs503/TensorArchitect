@@ -7,7 +7,7 @@ import {checkJSON,plain,rows,unique,hashJSON,canonicalJSON} from '../production-
 
 // Compare only identical physical member ends, axes and combination definitions.
 // A matching ID alone does not justify comparing local signed components.
-function memberActionDelta(prior,current){
+export function memberActionDelta(prior,current){
   const oldReview=JSON.parse(prior.files['review.json']).coupled,nextReview=JSON.parse(current.files['review.json']).coupled;
   const old=oldReview.combinations.results,next=nextReview.combinations.results;
   const index=(list,key)=>new Map(list.map(v=>[v[key],v]));

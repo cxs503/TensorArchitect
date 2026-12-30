@@ -1,6 +1,7 @@
 /** WP-010/011: explicitly reviewed current RC sections after a wall-opening
  * replay. Never transfer old section approvals or component envelopes. */
 import {runWholeBuildingStatic} from './whole-building-static.js';
+import {memberActionDelta} from './opening-reviewed-replay.js';
 import {runReviewedFloorCoupledHoopsFromConditions} from './reviewed-floor-coupled.js';
 import {createDesignProduction} from '../design-production.js';
 import {checkJSON,plain,hashJSON,canonicalJSON} from '../production-data.js';
@@ -34,6 +35,15 @@ export async function runOpeningRevisionRcReview(project,replay,rcReview){
      delta.beforeReportSHA256!==before.reportSHA256||delta.afterReportSHA256!==after.reportSHA256||
      delta.beforeProjectSHA256!==old.projectSHA256||delta.afterProjectSHA256!==now.projectSHA256)
     throw new RangeError('Invalid opening replay provenance');
+  // Bind actual action tables to both report digests before using the delta.
+  // A rehashed delta is not evidence of the arithmetic or coverage.
+  for(const side of [before,after]){
+    const {reviewSHA256,...body}=JSON.parse(side.files?.['review.json']??'{}');
+    if(!reviewSHA256||reviewSHA256!==side.report.reviewSHA256||await hashJSON(body)!==reviewSHA256)
+      throw new RangeError('Invalid opening review body');
+  }
+  if(canonicalJSON(memberActionDelta(before,after))!==canonicalJSON(delta))
+    throw new RangeError('Invalid opening action delta');
   const packet=JSON.parse(after.files['packet.json']);
   if(Object.hasOwn(packet,'rcReview')||Object.hasOwn(packet,'cageReview')||
      await hashJSON(packet)!==after.report.packetSHA256)

@@ -1,0 +1,83 @@
+{
+  "scope": "WP-010/011 REQ-013/014/015 SCN-004/008; synthetic only",
+  "base": "0fd92c8542840c5272137d75edd83b5910537c72",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-8205449391",
+  "recoveredArtifact": {
+    "id": 18189434940,
+    "sha256": "d32157d3b98560d68d046661cb53a66239652cb0b0aa69dc4d66f68395eaad48",
+    "outerCRC": "pass",
+    "scope": "restored older source/vendor; overlaid #823/#828 relevant implementation; not complete current tree"
+  },
+  "originalBlobs": {
+    "dist/core/structural/opening-reviewed-replay.js": "e80d4fec002a5f52aad71d475f3bb34c5056e0e5",
+    "dist/core/structural/opening-rc-review.js": "718ccdd5166847f5df78d3be79382574d0e41e11",
+    "dist/core/structural/whole-building-static.js": "0d05abb9f102d56b064fcb762a27afe3540bd4dc",
+    "dist/core/structural/building-review.js": "bdfbd6134bbbd3efc56821dc42c58b2296b41b4f",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "candidateBlobs": {
+    "dist/core/structural/opening-reviewed-replay.js": "41b123c1686831466f2871f46ee02faf0d0e0d8c",
+    "dist/core/structural/opening-rc-review.js": "9f13ae3ced78fc59979ba0de40724d7ff4913ee6",
+    "tests/structural/wall-plate-frame.test.mjs": "299ce5c38785a7d78effb8c20080acb111c8d4d3"
+  },
+  "executedAppendedTestBlob": "1a87b22e15aa68e4455c936f074bc1844803c192",
+  "node": "22.16.0",
+  "commands": {
+    "registered": "node --test --test-name-pattern='reviewed opening action receiving' tests/structural/wall-plate-frame.test.mjs",
+    "isolated": "On recovered source: append the new test from the candidate, add canonicalJSON import, remove only imports of other test.mjs files in temporary .action-receiving-isolated.test.mjs; node --test --test-name-pattern='reviewed opening action receiving' tests/structural/.action-receiving-isolated.test.mjs"
+  },
+  "runs": {
+    "registered": {
+      "failure": "missing fake-indexeddb from unrelated project-delivery suite on recovered source (registered file prior to append)",
+      "logSHA256": "e260c504b5e6ca6fdcee14b9ac481b10a8062cad2e579b957c75dfcf838f1de6"
+    },
+    "before": {
+      "pass": 0,
+      "fail": 1,
+      "scale": 1,
+      "failure": "Missing expected rejection for rehashed altered force delta",
+      "logSHA256": "1c26ae9d9a43fb6703c210e7861aa4d16191ada60ca16b560d42da8e8c1ade95"
+    },
+    "after": {
+      "pass": 2,
+      "fail": 0,
+      "logSHA256": "131b2d8aa7769885f9ccfaed818b10539af1c7d67fabb51e4fe3b778e296cff1"
+    },
+    "plan": "check and render --check passed on restored prior snapshot only"
+  },
+  "cases": [
+    {
+      "scale": 1,
+      "combinationCount": 2,
+      "membersPerCombination": 16,
+      "originalDeltaN": -0.9007024697501151,
+      "tamperedDeltaN": 122.09929753024988,
+      "maxBalance": 4.87819885496365e-14
+    },
+    {
+      "scale": 1.5,
+      "combinationCount": 2,
+      "membersPerCombination": 16,
+      "originalDeltaN": -2.9936472911861074,
+      "tamperedDeltaN": 120.00635270881389,
+      "maxBalance": 2.578820420216917e-15
+    }
+  ],
+  "negatives": [
+    "123 N altered signed delta with recomputed delta and receipt hashes",
+    "before review force altered without matching report-bound review digest",
+    "after review force altered without matching report-bound review digest"
+  ],
+  "coverage": {
+    "analysisObjects": 24,
+    "liveStructuralObjects": 54,
+    "unrepresented": 30,
+    "rcMappedMembersPerCase": 1
+  },
+  "limits": [
+    "Both models are scales of same synthetic family. Actual two-revision static replay and current one-member RC trial; not a full structural design or new hoop/cage numerical validation.",
+    "Both review payloads bound to report digest; action delta rederived from both reports; prior project is not supplied to RC API, so no independent old-project solve at receiving and no authentication of fully forged historical packet.",
+    "Current fresh solve already exists; same shared RC guard inherited by hoop and cage path. No quantity release or approval.",
+    "No exact whole-tree run, CAD/BIM target client, real receiving, signature, deployment or private data."
+  ]
+}
