@@ -8,6 +8,7 @@ import {buildBimRcHoopReference} from '../../dist/core/structural-detailing/rc-b
 import {buildBimRcCageReference} from '../../dist/core/structural-detailing/rc-bim-cage-reference.js';
 import {buildBimRcJointReference} from '../../dist/core/structural-detailing/rc-bim-joint-reference.js';
 import {buildBimRcConnectionBatch} from '../../dist/core/structural-detailing/rc-bim-connection-batch.js';
+import {reviewExplicitStraightAnchorage,reviewExplicitStraightLap,buildExplicitConnectionReceipt} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
 const source='Public synthetic explicit conditions; no design approval';
 // Independent synthetic grids, adapted from the existing joint reference regression.
 async function input(nz,dx,dy){
@@ -35,10 +36,12 @@ const arg=process.argv[2];assert.match(arg,/^--storeys=[23]$/);const nz=Number(a
 const original=await input(nz,dx,dy),snapshot=structuredClone(original),evidence=[];let previous;
 const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];const identity=v=>Object.fromEntries(keys.map(k=>[k,v[k]]));
 for(const opened of [false,true]){
+ const start=performance.now();
  const g=structuredClone(original);if(opened){g.project.revision++;g.project.bim.elements.find(v=>v.id==='SLAB'+nz).geometry.holes=[[[dx,dy],[dx,2*dy],[2*dx,2*dy],[2*dx,dy]]];g.plates.at(-1).parameters.cellLoads=g.plates.at(-1).parameters.cellLoads.filter(v=>v.id!=='E1:1');g.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(g.project));}
  const q=structuredClone(g);q.frame.loadCases[0].id='Q';for(const n of q.frame.loadCases[0].nodalLoads)n.forces[2]=-3000;for(const p of q.plates)for(const e of p.parameters.cellLoads)e.pressurePa=500;
  const combinations=[[1,1],[1.2,1.5]].map(([a,b],i)=>({id:'C'+i,source,factors:[{caseId:'G',factor:a},{caseId:'Q',factor:b}]}));
  const pack=await runPreparedBimBuildingCombinations({expectedProjectSHA256:g.expectedProjectSHA256,cases:[{id:'G',source,input:g},{id:'Q',source,input:q}],combinations});assert.equal(pack.report.status,'candidate-combinations-solved');
+ const solvedAt=performance.now();
  const section={widthMm:400,depthMm:400,source,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source},patches:[-140,140].flatMap(x=>[-140,140].map(y=>({id:'P'+x+'_'+y,xMm:x,yMm:y,widthMm:20,depthMm:20,source})))};
  const members=g.frame.memberAssignments.filter(m=>/^[XY]N[123]_[0123]_1$/.test(m.id)).slice(0,12).map(m=>({memberId:m.id,objectId:m.objectId,materialId:m.materialId,sectionId:m.sectionId,sectionAxes:{x:'+y',y:'+z'},basis:source,section}));assert.equal(members.length,12);
  const referenceRequest={project:g.project,combinationReport:pack.report,expectedReportSHA256:pack.reportSHA256,members},reference=await buildBimCombinationRcReference(referenceRequest),sectionSHA256=await hashJSON(section);
@@ -48,6 +51,7 @@ for(const opened of [false,true]){
  const assignments=hoopMembers.map(h=>({memberId:h.memberId,objectId:h.objectId,sectionSHA256,bars:section.patches.map(p=>({id:p.id,xMm:p.xMm,yMm:p.yMm,diameterMm:Math.sqrt(1600/Math.PI)})),geometry:{sideCoverMm:30,startCoverMm:40,endCoverMm:40,minimumGapMm:20,densityKgM3:7850,sides:8,geometrySource:source,densitySource:source,clearanceSource:source},minimumLinkGapMm:2}));
  const cageRequest={hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments},cagePackage=await buildBimRcCageReference(cageRequest);
  const out=await buildBimRcJointReference({cageRequest,cagePackage,expectedManifestSHA256:cagePackage.manifestSHA256}),r=out.report;
+ const jointAt=performance.now();
  const stress=r.barStressReferences.filter(v=>v.status==='nominal-bar-stress-reference');assert.ok(stress.length>128);
  const common={reviewSHA256:out.reviewSHA256,sourceRevision:r.sourceRevision,combinationResultSHA256:r.combinationResultSHA256,conditionsReviewed:true,demandSource:'Synthetic independently prescribed physical station force',geometrySource:source};const limits={bondMPa:2,steelMPa:400,minimumLengthMm:100,source};
  const requests=stress.map((v,i)=>({id:'anchor-'+i,mode:'anchorage',request:{...identity(v),...common,limits:i===1?null:limits,demandSignedN:10000,loadedStationMm:0,direction:1,concreteRangeMm:[0,i===0?10:300]}}));
@@ -55,11 +59,21 @@ for(const opened of [false,true]){
  let pair;for(const a of stress){for(const b of stress){if(a.nodeId!==b.nodeId||a.caseId!==b.caseId||a.memberId===b.memberId)continue;const A=findBar(a),B=findBar(b);const dot=A.e.direction.reduce((s,v,i)=>s+v*B.e.direction[i],0);const delta=B.b.pointMm.map((v,i)=>v-A.b.pointMm[i]);const d=delta.reduce((s,v,i)=>s+v*A.e.direction[i],0);const spacing=Math.hypot(...delta.map((v,i)=>v-d*A.e.direction[i]))-(a.diameterMm+b.diameterMm)/2;if(dot<-.999999&&spacing>1){pair=[a,b,spacing];break;}}if(pair)break;}
  assert.ok(pair,'opposite straight bars required');const [a,b,spacing]=pair;
  const lap={...common,barA:identity(a),barB:identity(b),concreteSource:source,spacingSource:source,limitsA:limits,limitsB:limits,demandSignedN:10000,concreteRangeMm:[-1000,1000],minimumClearSpacingMm:0,maximumClearSpacingMm:1000};requests.push({id:'lap-no-overlap',mode:'lap',request:lap},{id:'lap-missing',mode:'lap',request:{...lap,limitsB:null}});
- const batchArgs={report:r,expectedReviewSHA256:out.reviewSHA256,requests},batch=await buildBimRcConnectionBatch(batchArgs),s=batch.summary;assert.equal(await hashJSON(s),batch.batchSHA256);assert.equal(s.counts.requested,requests.length);assert.equal(s.counts.screenFail,2);assert.equal(s.counts.blocked,2);assert.equal(s.counts.screenPass,stress.length-2);assert.ok(batch.receipts.length>1);assert.equal(s.members.length,g.frame.memberAssignments.length);assert.equal(s.joints.length,r.joints.length);assert.equal(s.bars.filter(v=>!v.requests.length).length,0);
+ const batchArgs={report:r,expectedReviewSHA256:out.reviewSHA256,requests},batchStart=performance.now(),batch=await buildBimRcConnectionBatch(batchArgs),batchMs=performance.now()-batchStart,s=batch.summary;assert.equal(await hashJSON(s),batch.batchSHA256);assert.equal(s.counts.requested,requests.length);assert.equal(s.counts.screenFail,2);assert.equal(s.counts.blocked,2);assert.equal(s.counts.screenPass,stress.length-2);assert.ok(batch.receipts.length>1);assert.equal(s.members.length,g.frame.memberAssignments.length);assert.equal(s.joints.length,r.joints.length);assert.equal(s.bars.filter(v=>!v.requests.length).length,0);
  const entries=batch.receipts.flatMap(v=>v.receipt.entries);let maxLengthErrorMm=0;for(const [i,v] of stress.entries()){if(i===1)continue;const c=entries[i].result.screen.checks[0];const required=Math.max(100,10000/(Math.PI*v.diameterMm*2));maxLengthErrorMm=Math.max(maxLengthErrorMm,Math.abs(required-c.requiredLengthMm));assert.ok(Math.abs(required-c.requiredLengthMm)<1e-9);assert.equal(c.availableLengthMm,i===0?10:300);}
+ // The public single-request path independently validates the entire report.
+ for(const i of [0,2,stress.length-1,requests.length-2]){
+  const item=requests[i],fn=item.mode==='anchorage'?reviewExplicitStraightAnchorage:reviewExplicitStraightLap;
+  assert.deepEqual(entries[i].result,await fn({report:r,reviewSHA256:out.reviewSHA256,request:item.request}));
+ }
+ const bad=structuredClone(r);bad.sourceRevision++;
+ await assert.rejects(()=>buildExplicitConnectionReceipt({report:bad,reviewSHA256:out.reviewSHA256,requests:[requests[0]]}),/Stale/);
+ await assert.rejects(()=>reviewExplicitStraightAnchorage({report:bad,reviewSHA256:out.reviewSHA256,request:requests[0],verified:true}),/Stale/);
+ const forgedHash=await hashJSON(bad);
+ await assert.rejects(()=>buildExplicitConnectionReceipt({report:bad,reviewSHA256:forgedHash,requests:[requests[0]]}),/Mixed/);
  const lapResult=entries.at(-2).result.screen;assert.equal(lapResult.pass,false);assert.equal(lapResult.effectiveRangeMm,null);assert.ok(Math.abs(lapResult.clearSpacingMm-spacing)<1e-9);
  await assert.rejects(()=>buildBimRcConnectionBatch({...batchArgs,requests:[...requests,requests[0]]}),/duplicate/);if(previous)await assert.rejects(()=>buildBimRcConnectionBatch({...batchArgs,requests:previous}),/Mixed/);previous=requests;
  for(const k of ['engineeringApproved','readyForConstruction','quantityRelease','anchorageVerified','continuityVerified','wholeBuildingVerified'])assert.equal(s[k],false);
- const record={nz,opened,frameMembers:s.members.length,mapped:members.length,joints:s.joints.length,missingJoints:s.joints.filter(j=>j.missingGeometry.length).length,stressRows:stress.length,receipts:batch.receipts.length,counts:s.counts,maxLengthErrorMm,lapClearSpacingMm:spacing,lapOverlapMm:0,batchSHA256:batch.batchSHA256};evidence.push(record);console.error(JSON.stringify(record));
+ const record={nz,opened,solveMs:Math.round(solvedAt-start),jointPipelineMs:Math.round(jointAt-solvedAt),batchMs:Math.round(batchMs),totalMs:Math.round(performance.now()-start),standaloneEqual:4,sourceNegative:3,frameMembers:s.members.length,mapped:members.length,joints:s.joints.length,missingJoints:s.joints.filter(j=>j.missingGeometry.length).length,stressRows:stress.length,receipts:batch.receipts.length,counts:s.counts,maxLengthErrorMm,lapClearSpacingMm:spacing,lapOverlapMm:0,batchSHA256:batch.batchSHA256};evidence.push(record);console.error(JSON.stringify(record));
 }
 assert.deepEqual(original,snapshot);console.log(JSON.stringify(evidence,null,2));
