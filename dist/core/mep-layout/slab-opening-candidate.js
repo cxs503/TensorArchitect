@@ -46,7 +46,18 @@ async function serviceReviewDelivery(before,after){
     files.push({name,mime:'text/csv',content,sha256:digest});
     versions.push({stage,projectId:audit.projectId,projectRevision:audit.projectRevision,projectSHA256:audit.projectSHA256,hostId:audit.hostId,hostSHA256:audit.hostSHA256,auditSHA256:await hashJSON(audit),name,sha256:digest,objectCount:audit.objects.length,unselectedCount:audit.unselectedCount});
   }
-  const manifest={units:'m',versions,completeCrossingInventoryVerified:false,engineeringApproved:false,scope:'Per-object modeled service review only; all rows require review, including selected declared crossings. Not a construction or approval record.'};
+  // A host revision invalidates reuse of its prior review, even when a service
+  // object and its conservative screening outcome are unchanged. This is a
+  // dependency handoff, not a claim that an actual prior approval exists.
+  const prior=new Map(before.objects.map(o=>[o.objectId,o]));
+  need(prior.size===before.objects.length&&prior.size===after.objects.length,'Service review inventory changed during host edit');
+  const snapshot=(audit,o)=>({projectRevision:audit.projectRevision,projectSHA256:audit.projectSHA256,hostSHA256:audit.hostSHA256,objectSHA256:o.objectSHA256,status:o.status,crossingStatus:o.crossingStatus??null});
+  const objectTransitions=after.objects.map(o=>{
+    const previous=prior.get(o.objectId);need(previous,'Service review object missing before host edit');prior.delete(o.objectId);
+    return {projectId:after.projectId,buildingId:after.buildingId,hostId:after.hostId,objectId:o.objectId,category:o.category,levelId:o.levelId,systemId:o.systemId,before:snapshot(before,previous),after:snapshot(after,o),objectChanged:previous.objectSHA256!==o.objectSHA256,hostChanged:before.hostSHA256!==after.hostSHA256,outcomeChanged:previous.status!==o.status||(previous.crossingStatus??null)!==(o.crossingStatus??null),requiresReview:true,priorReviewReusable:false};
+  });
+  need(prior.size===0,'Service review object missing after host edit');
+  const manifest={units:'m',versions,objectTransitions,completeCrossingInventoryVerified:false,engineeringApproved:false,scope:'Per-object modeled service review only; all rows require review, including selected declared crossings. Not a construction or approval record.'};
   return {manifest,manifestSHA256:await hashJSON(manifest),files};
 }
 export async function prepareSlabOpeningCandidate(raw){
@@ -83,5 +94,5 @@ export async function receiveSlabServiceReviewDelivery(raw,delivery){
   checkJSON(delivery);
   const expected=(await prepareSlabOpeningCandidate(raw)).modeledServiceReviewDelivery;
   need(await hashJSON(delivery)===await hashJSON(expected),'Slab service review delivery differs from current model replay');
-  return {manifestSHA256:expected.manifestSHA256,versions:expected.manifest.versions,technicalReplayVerified:true,engineeringApproved:false,readyForConstruction:false};
+  return {manifestSHA256:expected.manifestSHA256,versions:expected.manifest.versions,objectTransitions:expected.manifest.objectTransitions,technicalReplayVerified:true,engineeringApproved:false,readyForConstruction:false};
 }
