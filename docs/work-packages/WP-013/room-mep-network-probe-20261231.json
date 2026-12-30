@@ -1,0 +1,77 @@
+{
+  "schema": "tensorarchitect.synthetic-probe-evidence/1",
+  "date": "2026-12-31",
+  "base": "7e10fe1dbd43acaf8d75218d1dbb2456f5e99195",
+  "testedProductionBlob": "e50cc37c76b8dc3bfab20d40de9f9cde538b290d",
+  "executedProbeBlob": "fe96b083277969dc712f3fe78c5741da0f0310a7",
+  "runtime": "Node.js 22.16.0",
+  "command": "node --test docs/work-packages/WP-013/room-mep-network-probe-20261231.mjs",
+  "result": {
+    "pass": 2,
+    "fail": 0
+  },
+  "recoveredArtifactId": 18261324019,
+  "dependencyVerification": {
+    "matchedStaticFilesIncludingProduction": 29,
+    "nonmatchingInactiveModule": {
+      "path": "dist/core/fire/fire-water-room-coverage.js",
+      "local": "12a8d5df92489b1c90d0335d3f3f464ca2690452",
+      "remote": "2c18158ab24b81e40fa650617af3f500436cf230",
+      "called": false
+    }
+  },
+  "cases": [
+    {
+      "levels": 2,
+      "widthM": 28,
+      "depthM": 18,
+      "rooms": 22,
+      "mapped": 12,
+      "declaredNotApplicable": 10,
+      "outputW": 215,
+      "inputW": 330.8888888888889,
+      "changedInputW": 337.8333333333333,
+      "currentA": 1.5984970477724103,
+      "unchangedRooms": 21
+    },
+    {
+      "levels": 4,
+      "widthM": 34,
+      "depthM": 22,
+      "rooms": 52,
+      "mapped": 24,
+      "declaredNotApplicable": 28,
+      "outputW": 395,
+      "inputW": 530.8888888888889,
+      "changedInputW": 537.8333333333333,
+      "currentA": 0.8514134525271704,
+      "unchangedRooms": 51
+    }
+  ],
+  "independentReferences": [
+    "Sum switch base input and allocated PoE divided by switch efficiency",
+    "UPS normal AC input = output/0.9 + 12 + 80 W",
+    "Source real power = UPS input + 1000 W",
+    "Single phase I=P/(230*0.9); balanced 3-phase I=P/(sqrt(3)*400*0.9)"
+  ],
+  "negativeCases": [
+    "missing room declaration blocks system UPS duty with unrelated room rows preserved",
+    "low battery retains mapped diagnostic AC duty but conditional checks fail",
+    "duplicate condition rejected",
+    "changed or forged receipt rejected"
+  ],
+  "originalFailures": [
+    {
+      "run": 52858169422,
+      "stage": "platform-plan",
+      "reason": "PR scenario SCN-004 does not belong to declared work packages",
+      "action": "Corrected PR scenario metadata to SCN-003; change replay supports SCN-004 without asserting package ownership or modifying the gate"
+    }
+  ],
+  "limits": [
+    "Network-only invocation of new production matrix, not exact full four-service run; root suite candidate is separately committed, not yet executed in this probe",
+    "Same synthetic generator with different dimensions, not independent residential and office designs",
+    "No general room power coverage, complete fire coverage, equipment installation, CAD/BIM receiving, approval or deployment",
+    "Archive used because native Git DNS failed; the inactive older fire module did not participate in calculation"
+  ]
+}
