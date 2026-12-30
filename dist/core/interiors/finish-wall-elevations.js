@@ -54,3 +54,51 @@ export function buildFinishWallElevations(result,schedule){
   const index={schema:'reviewed-finish-wall-elevations/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',faces,engineeringApproved:false,readyForConstruction:false,scope:'Selected measured wall and skirting substrates only; opening deductions indexed, reveal development not drawn; no material specification, installed thickness, detail, print or whole-building coverage inferred.'};
   return {index,files:[...files,{name:'finish-wall-elevations.json',content:JSON.stringify(index,null,2)+'\n'}]};
 }
+
+/** Develop the already allocated reveal substrate patches, without inferring
+ * frame depth, finishes or construction details. One local sheet per patch. */
+export function buildFinishRevealDevelopments(result,schedule){
+  need(['projectId','projectRevision','projectSHA256','optionsSHA256'].every(k=>result[k]===schedule[k]),'Reveal development revision mismatch');
+  const files=[],patches=[],used=new Set(),seen=new Set();
+  const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+  for(const pair of result.results)for(const measurement of pair.measurements){
+    need(measurement.rooms.length===1,'Expected single measured room');
+    const w=measurement.rooms[0].wall;
+    need(w.levelId===pair.levelId&&!seen.has(w.spaceId),'Duplicate or wrong-level reveal room');seen.add(w.spaceId);
+    for(const d of w.details){
+      const refs={levelId:w.levelId,spaceId:w.spaceId,wallId:d.wallId,side:d.side,edge:d.edge};
+      const rows=schedule.rows.filter(r=>r.role==='reveal'&&Object.keys(refs).every(k=>r[k]===refs[k]));
+      need(rows.length===1&&rows[0].unit==='m2'&&!used.has(rows[0].index),'Missing or duplicate reveal schedule row');
+      const row=rows[0];used.add(row.index);
+      const ends=d.worldEndpoints;
+      need(Array.isArray(ends)&&ends.length===2&&ends.every(point),'Invalid reveal wall endpoints');
+      const dx=ends[1][0]-ends[0][0],dy=ends[1][1]-ends[0][1],length=Math.hypot(dx,dy);
+      need(length>0&&near(length,d.hostToM-d.hostFromM)&&Math.abs(ends[0][2]-ends[1][2])<=1e-7,'Invalid reveal wall interval');
+      const u=[dx/length,dy/length,0],n=[-u[1],u[0],0],z=[0,0,1];
+      let sum=0;
+      for(const p of d.patches.filter(p=>p.role==='reveal')){
+        const vertical=['start','end'].includes(p.edge);
+        need((vertical||['head','sill'].includes(p.edge))&&p.wallId===d.wallId&&typeof p.openingId==='string'&&d.openings.some(o=>o.openingId===p.openingId)&&row.sourceObjectIds.includes(p.openingId),'Unbound reveal opening or edge');
+        need(Array.isArray(p.vertices)&&p.vertices.length>=3&&p.vertices.every(point),'Invalid reveal patch vertices');
+        const origin=p.vertices[0].slice(),a=vertical?n:u,b=vertical?z:n,normal=vertical?u:z;
+        const local=p.vertices.map(v=>{
+          const q=v.map((x,i)=>x-origin[i]);
+          need(Math.abs(dot(q,normal))<=1e-7,'Non-planar reveal patch');
+          return [dot(q,a),dot(q,b)];
+        });
+        const area=Math.abs(local.reduce((s,v,i)=>{const next=local[(i+1)%local.length];return s+v[0]*next[1]-next[0]*v[1];},0))/2;
+        need(area>0&&near(area,p.areaM2),'Reveal patch area mismatch');sum+=area;
+        const primitives=local.map((v,i)=>({type:'line',layer:'GEOMETRY',a:v.map(x=>x*1000),b:local[(i+1)%local.length].map(x=>x*1000)}));
+        ['MEASURED REVEAL SUBSTRATE - REVIEW ONLY',refs.levelId+' / '+refs.spaceId+' / '+refs.wallId,p.openingId+' / '+p.edge,'LOCAL A,B 1:1 mm; world transform in index','AREA '+area.toFixed(3)+' m2; NO INSTALLED DETAIL'].forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[(Math.max(...local.map(v=>v[0]))+.2)*1000,-i*150],size:80}));
+        const name='finish-reveal-development-'+String(patches.length+1).padStart(3,'0')+'.dxf';
+        files.push({name,content:exportProductionSheetDXF({primitives})});
+        patches.push({...refs,name,openingId:p.openingId,openingEdge:p.edge,areaM2:area,scheduleRowIndex:row.index,sourceObjectIds:row.sourceObjectIds,priceStatus:row.priceStatus,source:p.source,originWorldM:origin,axisAWorld:a,axisBWorld:b,worldVerticesM:p.vertices.map(v=>v.slice()),localVerticesM:local});
+      }
+      need(near(sum,row.areaM2),'Reveal development schedule area mismatch');
+    }
+  }
+  need(seen.size===schedule.selectedRooms.length&&schedule.selectedRooms.every(id=>seen.has(id)),'Reveal development room coverage mismatch');
+  need(schedule.rows.filter(r=>r.role==='reveal').every(r=>used.has(r.index)),'Unmapped reveal schedule row');
+  const index={schema:'reviewed-finish-reveal-developments/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',patches,engineeringApproved:false,readyForConstruction:false,scope:'Explicitly allocated measured reveal substrate patches only; no frame, installed finish, detail, print or whole-building coverage inferred.'};
+  return {index,files:[...files,{name:'finish-reveal-developments.json',content:JSON.stringify(index,null,2)+'\n'}]};
+}
