@@ -79,3 +79,40 @@ for(const [n,L] of [[2,8],[4,16]])test('model pipe review package and receiving 
  assert.equal(a.engineeringApproved,false);assert.equal(a.physicalConnectionsVerified,false);assert.equal(JSON.stringify(raw),original);
  console.log(JSON.stringify({n,L,files:a.files.length,hashedFiles:a.fileIndex.length,actualW:Number(values[14]),actualWh:Number(values[15]),totalPipeLengthM:a.totalPipeLengthM,changedInputHash:b.association.inputSHA256!==a.association.inputSHA256,missing:m.missingLevelOutletIds,capacityStatus:d.status}));
 });
+
+import {listMepSystemDesignTools} from '../../dist/core/mep-system-design.js';
+function readDistributionCSV(handoff,name){
+ const file=handoff.files.find(f=>f.name===name);assert.ok(file,name);
+ const lines=file.content.trimEnd().split('\r\n').map(line=>Array.from(line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g),m=>m[1].replace(/""/g,'"')));
+ return lines.slice(1).map(row=>{assert.equal(row.length,lines[0].length);return Object.fromEntries(lines[0].map((k,i)=>[k,row[i]]));});
+}
+for(const [n,L] of [[2,8],[4,16]])test('model fire distribution review and independent replay '+n,async()=>{
+ const modelInput=fixture(n,L),levelId=modelInput.project.levels[0].id;
+ const raw={modelInput,outletLevels:['B','C'].map(outletId=>({outletId,levelId,source:S}))};
+ const without=await buildFireWaterModelPipeHandoff(raw);assert.equal(without.files.length,8);
+ const fire=modelInput.fireWaterInput;
+ fire.scenarios.push({...fire.scenarios[0],id:'second',durationS:3600});
+ const electrical=listMepSystemDesignTools().find(t=>t.id==='electrical.distribution-tree').inputExample;
+ const c=electrical.circuits[1],l=c.loads[0];l.installedRealPowerW=0;l.coincidentFactor=1;l.powerFactor=.8;
+ fire.pumpDistribution=fire.scenarios.map(s=>({scenarioId:s.id,electrical:structuredClone(electrical),bindings:[{linkId:'P',circuitId:c.id,loadId:l.id,source:S}],source:S}));
+ const original=JSON.stringify(raw),a=await buildFireWaterModelPipeHandoff(raw),ref=reference(L,.076);
+ assert.equal(a.files.length,12);assert.equal(a.fileIndex.length,11);
+ const read=(h,k)=>readDistributionCSV(h,'fire-model-distribution-'+k+'.csv');
+ const circuits=read(a,'circuits'),scenes=read(a,'scenes'),bindings=read(a,'bindings'),checks=read(a,'checks');
+ assert.equal(circuits.length,6);assert.equal(checks.length,32);assert.equal(bindings.length,2);assert.equal(scenes.length,2);
+ const first=circuits.find(r=>r.scenarioId==='both'&&r.circuitId===c.id),expectedCurrent=ref.w/(.8*Math.sqrt(3)*400),expectedDrop=(ref.w*c.cable.resistanceOhmPerKm+ref.w*.75*c.cable.reactanceOhmPerKm)*c.cable.lengthM/1000/400;
+ close(Number(first.currentA),expectedCurrent,1e-8);close(Number(first.voltageDropV),expectedDrop,1e-8);
+ close(Number(scenes[0].sourceDemandW),8000+ref.w,1e-6);close(Number(scenes[0].sourceBalanceResidualW),0,1e-8);close(Number(bindings[0].runningW),ref.w,1e-6);
+ for(const f of a.fileIndex){const content=a.files.find(v=>v.name===f.name).content;assert.equal(f.sha256,createHash('sha256').update(content).digest('hex'));}
+ assert.equal((await verifyFireWaterModelPipeHandoff(raw,a.files)).byteIdentityVerified,true);
+ const failed=structuredClone(raw);failed.modelInput.fireWaterInput.pumpDistribution[1].electrical.source.capacityVA=1;
+ const b=await buildFireWaterModelPipeHandoff(failed);assert.equal(b.status,'fail');assert.equal(read(b,'checks').find(r=>r.scenarioId==='second'&&r.checkId==='source-capacity').status,'fail');
+ assert.deepEqual(read(b,'circuits').filter(r=>r.scenarioId==='both'),circuits.filter(r=>r.scenarioId==='both'));
+ const blocked=structuredClone(raw);blocked.modelInput.fireWaterInput.pumpDistribution[1].bindings[0].loadId='foreign';
+ const d=await buildFireWaterModelPipeHandoff(blocked),ds=read(d,'scenes').find(r=>r.scenarioId==='second');assert.equal(d.status,'requires-review');assert.equal(ds.distributionStatus,'blocked');assert.match(ds.issue,/binding/);assert.equal(ds.sourceDemandW,'');assert.equal(ds.circuitCount,'');
+ for(const k of ['circuits','bindings','checks'])assert.equal(read(d,k).some(r=>r.scenarioId==='second'),false);
+ await assert.rejects(verifyFireWaterModelPipeHandoff(blocked,a.files),/file mismatch/);
+ const tampered=structuredClone(a.files);tampered.find(f=>f.name==='fire-model-distribution-circuits.csv').content+='tampered';await assert.rejects(verifyFireWaterModelPipeHandoff(raw,tampered),/file mismatch/);
+ assert.equal(JSON.stringify(raw),original);assert.equal(a.engineeringApproved,false);assert.equal(a.readyForConstruction,false);
+ console.log(JSON.stringify({n,L,files:a.files.length,checks:checks.length,circuits:circuits.length,pumpW:ref.w,sourceW:Number(scenes[0].sourceDemandW),currentA:Number(first.currentA),referenceCurrentA:expectedCurrent,dropV:Number(first.voltageDropV),referenceDropV:expectedDrop,failed:b.status,blocked:d.status}));
+});
