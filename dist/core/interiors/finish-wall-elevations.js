@@ -1,0 +1,56 @@
+/** Measured wall substrate elevations; one selected room-facing interval per DXF. */
+import {exportProductionSheetDXF} from '../production-drawings.js';
+const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
+const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b));
+const point=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+export function buildFinishWallElevations(result,schedule){
+  need(['projectId','projectRevision','projectSHA256','optionsSHA256'].every(k=>result[k]===schedule[k]),'Wall elevation revision mismatch');
+  const faces=[],files=[],used=new Set(),seen=new Set();
+  for(const pair of result.results)for(const measurement of pair.measurements){
+    need(measurement.rooms.length===1,'Expected single measured room');
+    const w=measurement.rooms[0].wall;
+    need(w.levelId===pair.levelId&&!seen.has(w.spaceId),'Duplicate or wrong-level wall room');seen.add(w.spaceId);
+    for(const d of w.details){
+      const ends=d.worldEndpoints;
+      need(Array.isArray(ends)&&ends.length===2&&ends.every(point),'Invalid wall endpoints');
+      const [origin,end]=ends,dx=end[0]-origin[0],dy=end[1]-origin[1],length=Math.hypot(dx,dy);
+      need(length>0&&Math.abs(end[2]-origin[2])<=1e-7&&near(length,d.hostToM-d.hostFromM),'Invalid wall face interval');
+      const u=[dx/length,dy/length],refs={levelId:w.levelId,spaceId:w.spaceId,wallId:d.wallId,side:d.side,edge:d.edge};
+      const roleRow=role=>{
+        const rows=schedule.rows.filter(r=>r.levelId===refs.levelId&&r.spaceId===refs.spaceId&&r.wallId===refs.wallId&&r.side===refs.side&&r.edge===refs.edge&&r.role===role);
+        need(rows.length===1&&rows[0].unit==='m2'&&!used.has(rows[0].index),'Missing or duplicate wall elevation schedule row');
+        used.add(rows[0].index);return rows[0];
+      };
+      const rows=['wall','skirting','reveal'].map(roleRow),primitives=[],patches=[],sums={wall:0,skirting:0};
+      for(const p of d.patches){
+        if(p.role==='reveal')continue;
+        need(Object.hasOwn(sums,p.role)&&p.wallId===d.wallId&&Array.isArray(p.vertices)&&p.vertices.length>=3&&p.vertices.every(point),'Invalid wall patch');
+        const local=p.vertices.map(v=>{
+          const x=v[0]-origin[0],y=v[1]-origin[1],s=x*u[0]+y*u[1];
+          need(Math.abs(-x*u[1]+y*u[0])<=1e-7&&s>=-1e-7&&s<=length+1e-7,'Patch outside measured face plane');
+          return [s,v[2]-origin[2]];
+        });
+        const [x,y]=local[0],area=Math.abs(local.reduce((n,a,i)=>{const b=local[(i+1)%local.length];return n+(a[0]-x)*(b[1]-y)-(b[0]-x)*(a[1]-y);},0))/2;
+        need(area>0&&near(area,p.areaM2),'Wall patch area mismatch');sums[p.role]+=area;
+        const firstEntityOrdinal=primitives.length+1,layer=p.role==='wall'?'GEOMETRY':'TABLE';
+        local.forEach((a,i)=>primitives.push({type:'line',layer,a:a.map(v=>v*1000),b:local[(i+1)%local.length].map(v=>v*1000)}));
+        patches.push({role:p.role,scheduleRowIndex:rows.find(r=>r.role===p.role).index,firstEntityOrdinal,layer:'TA_'+layer,areaM2:area,worldVerticesM:p.vertices.map(v=>v.slice()),localVerticesM:local,source:p.source});
+      }
+      const deduction=d.openings.reduce((n,o)=>n+o.areaM2,0);
+      need(near(deduction,d.openingDeductionM2)&&near(sums.wall+sums.skirting,d.netFaceM2)&&near(d.grossFaceM2-deduction,d.netFaceM2),'Wall elevation area mismatch');
+      for(const row of rows){
+        const measured=row.role==='reveal'?d.patches.filter(p=>p.role==='reveal').reduce((n,p)=>n+p.areaM2,0):sums[row.role];
+        need(near(row.areaM2,measured),'Wall elevation schedule area mismatch');
+      }
+      const notes=['MEASURED WALL SUBSTRATE - REVIEW ONLY',refs.levelId+' / '+refs.spaceId+' / '+refs.wallId+' / '+refs.side,'LOCAL S,Z 1:1 mm; world transform in index','NET '+d.netFaceM2.toFixed(3)+' m2 / OPENING '+deduction.toFixed(3)+' m2','REVEAL DEVELOPMENT NOT DRAWN'];
+      notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[(length+.2)*1000,-i*150],size:80}));
+      const name='finish-wall-elevation-'+String(faces.length+1).padStart(3,'0')+'.dxf';
+      files.push({name,content:exportProductionSheetDXF({primitives})});
+      faces.push({...refs,name,originWorldM:origin.slice(),axisWorldXY:u,lengthM:length,grossFaceM2:d.grossFaceM2,openingDeductionM2:deduction,netFaceM2:d.netFaceM2,openings:d.openings.map(o=>({...o})),rows:rows.map(r=>({index:r.index,role:r.role,areaM2:r.areaM2,sourceObjectIds:r.sourceObjectIds,measurementSource:r.measurementSource,priceStatus:r.priceStatus,amount:r.amount,drawn:r.role!=='reveal'})),patches,entityCount:primitives.length});
+    }
+  }
+  need(seen.size===schedule.selectedRooms.length&&schedule.selectedRooms.every(id=>seen.has(id)),'Wall elevation room coverage mismatch');
+  need(schedule.rows.filter(r=>['wall','skirting','reveal'].includes(r.role)).every(r=>used.has(r.index)),'Unmapped wall schedule row');
+  const index={schema:'reviewed-finish-wall-elevations/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',faces,engineeringApproved:false,readyForConstruction:false,scope:'Selected measured wall and skirting substrates only; opening deductions indexed, reveal development not drawn; no material specification, installed thickness, detail, print or whole-building coverage inferred.'};
+  return {index,files:[...files,{name:'finish-wall-elevations.json',content:JSON.stringify(index,null,2)+'\n'}]};
+}
