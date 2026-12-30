@@ -2,6 +2,8 @@
 import {normalizeBuildingProject} from '../building-project.js';
 import {engineeringGeometryFingerprint} from '../bim-engineering-math.js';
 import {runFireWaterScenarios} from './fire-water-scenarios.js';
+import {buildFireWaterReviewSchedule} from './fire-water-review-schedule.js';
+import {checkJSON,plain,hashJSON,sha256,utf8,csv,validateFileNames,canonicalJSON} from '../production-data.js';
 const check=(ok,message)=>{if(!ok)throw new RangeError(message);};
 export function runFireWaterModelPipes(raw){
  const p=normalizeBuildingProject(raw.project);
@@ -46,5 +48,36 @@ export function runFireWaterModelPipes(raw){
   const usable=s.hydraulic.results.converged&&s.hydraulic.results.hydraulicallyAdmissible;
   return {linkId:p.linkId,objectId:p.objectId,flowM3S:usable?h.flowM3S:null,headLossM:usable?h.computedHeadLossM:null,velocityMS:usable?h.velocityMS:null};
  })}));
- return {projectId:p.id,sourceRevision:p.revision,geometryHash,pipeRows,totalPipeLengthM:pipeRows.reduce((s,p)=>s+p.lengthM,0),scenarioRows,result,modelPipeGeometryLinked:true,physicalConnectionsVerified:false,wholeBuildingFireCoverageVerified:false,engineeringApproved:false,limitations:['One building, straight circular hollow pipes only; endpoints checked only between mapped pipes, not pump, fittings or outlet installation.','Geometry fingerprint detects changes; not a signed receipt. Roughness, local losses, supply, demand, pump and electrical conditions must be explicit.']};
+ return {projectId:p.id,sourceRevision:p.revision,geometryHash,resolvedFireWaterInput:input,pipeRows,totalPipeLengthM:pipeRows.reduce((s,p)=>s+p.lengthM,0),scenarioRows,result,modelPipeGeometryLinked:true,physicalConnectionsVerified:false,wholeBuildingFireCoverageVerified:false,engineeringApproved:false,limitations:['One building, straight circular hollow pipes only; endpoints checked only between mapped pipes, not pump, fittings or outlet installation.','Geometry fingerprint detects changes; not a signed receipt. Roughness, local losses, supply, demand, pump and electrical conditions must be explicit.']};
+}
+
+/** Replay model-derived geometry through the existing review schedule, not a second input geometry. */
+export async function buildFireWaterModelPipeHandoff(raw){
+ checkJSON(raw);plain(raw,['modelInput','outletLevels'],'model pipe handoff');
+ const input=structuredClone(raw),model=runFireWaterModelPipes(input.modelInput),project=normalizeBuildingProject(input.modelInput.project);
+ const levels=new Map(project.levels.map(l=>[l.id,l])),buildingId=model.pipeRows[0].buildingId;
+ check(Array.isArray(input.outletLevels)&&input.outletLevels.every(a=>levels.get(a?.levelId)?.buildingId===buildingId),'outlet level outside mapped building');
+ const review=buildFireWaterReviewSchedule({fireInput:model.resolvedFireWaterInput,outletLevels:input.outletLevels});
+ check(canonicalJSON(model.result)===canonicalJSON(review.result),'inconsistent model hydraulic replay');
+ const association={projectId:model.projectId,sourceRevision:model.sourceRevision,geometryHash:model.geometryHash,inputSHA256:await hashJSON(input)};
+ const safe=v=>typeof v==='string'&&(/^[\s]*[=+@-]|^[\t\r\n]/.test(v))?"'"+v:v;
+ const table=(name,keys,rows)=>({name,mime:'text/csv',content:csv([keys,...rows.map(r=>keys.map(k=>safe(r[k])))])});
+ const pipeRows=model.pipeRows.map(p=>({...p,startM:p.startM.join(';'),endM:p.endM.join(';')}));
+ const pumpRows=model.result.results.flatMap(s=>(s.pumpElectrical?.pumpRows??[]).map(p=>({...p,scenarioId:s.scenario.id,scenarioStatus:s.status,dutyStatus:s.pumpElectrical.status})));
+ const dutyRows=model.result.results.map(s=>({scenarioId:s.scenario.id,status:s.status,durationS:s.scenario.durationS,electricalStatus:s.pumpElectrical?.status??'not-requested',runningPowerW:s.pumpElectrical?.runningPowerW??null,runningEnergyWh:s.pumpElectrical?.runningEnergyWh??null,distributionStatus:s.pumpDistribution?.status??'not-requested',sourceId:s.pumpDistribution?.sourceId??null,sourceDemandW:s.pumpDistribution?.sourceDemandW??null,sourceBalanceResidualW:s.pumpDistribution?.sourceBalanceResidualW??null}));
+ const files=[...review.files,table('fire-model-pipes.csv',['objectId','linkId','levelId','buildingId','from','to','startM','endM','lengthM','innerDiameterM','outerDiameterM','wallThicknessM','source'],pipeRows),table('fire-model-pump-duty.csv',['scenarioId','scenarioStatus','dutyStatus','linkId','status','issue','source','flowM3S','headGainM','wireToWaterEfficiency','hydraulicW','wireInputW','lossW','auxiliaryW','runningW','runningWh','balanceResidualW'],pumpRows),table('fire-model-scene-power.csv',['scenarioId','status','durationS','electricalStatus','runningPowerW','runningEnergyWh','distributionStatus','sourceId','sourceDemandW','sourceBalanceResidualW'],dutyRows)];
+ validateFileNames(files);
+ const fileIndex=await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)})));
+ const manifest={schema:'tensorarchitect.fire-water-model-pipe-handoff/1',association,status:review.status,pipeCount:pipeRows.length,totalPipeLengthM:model.totalPipeLengthM,scenarioCount:dutyRows.length,missingLevelOutletIds:review.missingLevelOutletIds,untestedOutletIds:review.untestedOutletIds,fileIndex,physicalConnectionsVerified:false,wholeBuildingFireCoverageVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:[...model.limitations,...review.limitations,'CSV review and replay only; pump equipment/ports, actual installation and receiving CAD client remain unverified.']};
+ files.push({name:'fire-model-pipe-manifest.json',mime:'application/json',content:JSON.stringify(manifest,null,2)+'\n'});validateFileNames(files);
+ return {...manifest,files};
+}
+export async function verifyFireWaterModelPipeHandoff(raw,files){
+ checkJSON(files);check(Array.isArray(files),'handoff files required');
+ for(const f of files){plain(f,['name','mime','content'],'handoff file');check(typeof f.content==='string'&&typeof f.mime==='string','invalid handoff file');}
+ validateFileNames(files);
+ const expected=await buildFireWaterModelPipeHandoff(raw),actual=new Map(files.map(f=>[f.name,f]));
+ check(files.length===expected.files.length,'model pipe handoff file mismatch');
+ for(const f of expected.files){const got=actual.get(f.name);check(got?.mime===f.mime&&got.content===f.content,'model pipe handoff file mismatch: '+f.name);}
+ return {association:expected.association,status:expected.status,fileCount:expected.files.length,byteIdentityVerified:true,engineeringApproved:false,readyForConstruction:false};
 }

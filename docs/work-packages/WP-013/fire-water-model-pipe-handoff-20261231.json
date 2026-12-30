@@ -1,0 +1,71 @@
+{
+  "schema": "tensorarchitect.wp013.synthetic-test-evidence/1",
+  "claim": "8229898936",
+  "baselineHead": "8ba3f7df25e89d7f2f404e925d9d17f79777c860",
+  "mainAtClaim": "04f730b153daa5400963be319178d1d94162cfa0",
+  "sourceArtifact": {
+    "id": 18261324019,
+    "sha256": "d6e865cbe5fafe2c5926dfd3e00c2e8b9b2bdb0fc976800227c4388f6bdddd56",
+    "outerZipCRC": "pass",
+    "assetsZipCRC": "pass"
+  },
+  "runtime": "Node.js 22.16.0",
+  "command": "node --test tests/fire/fire-water-model-pipes.test.mjs",
+  "baseline": {
+    "pass": 4,
+    "fail": 0,
+    "sourceBlob": "b6a632aa77b25dc5b2a59464c82dfc62bdbd9dab",
+    "testBlob": "f54fdaa8cf706004dbea803cf03087c33a5222de"
+  },
+  "initialPatch": {
+    "pass": 4,
+    "fail": 2,
+    "reason": "Test split quoted CSV source containing comma using naive split, reading auxiliary 20 W instead of running W; corrected test parser to consume escaped quoted columns; no production gate change"
+  },
+  "patched": {
+    "pass": 6,
+    "fail": 0,
+    "sourceBlob": "a62643ed34f1fead4505e559212c6d581878c5bc",
+    "testBlob": "b9f41a2209e472aaddae5b021cd46a17b85e0421"
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "branchLengthM": 8,
+      "totalPipeLengthM": 16,
+      "files": 8,
+      "hashedFiles": 7,
+      "actualW": 969.1214807785999,
+      "referenceW": 969.1214807784992,
+      "actualWh": 484.5607403893,
+      "massResidualM3S": 2.7755575615628914e-16
+    },
+    {
+      "floors": 4,
+      "branchLengthM": 16,
+      "totalPipeLengthM": 32,
+      "files": 8,
+      "hashedFiles": 7,
+      "actualW": 968.7606453437634,
+      "referenceW": 968.7606453436935,
+      "actualWh": 484.3803226718817,
+      "massResidualM3S": 3.5388358909926865e-16
+    }
+  ],
+  "checks": [
+    "existing hydraulic schedule replay exactly equal",
+    "all indexed file byte counts and SHA256 independently checked",
+    "changed diameter invalidates old package; independent pipe geometry row unchanged",
+    "changed continuous W limit yields fail without changing geometry hash",
+    "missing outlet level requires review",
+    "unknown level rejected",
+    "altered CSV and stale file set rejected",
+    "inputs unchanged"
+  ],
+  "limitations": [
+    "Synthetic local two-branch examples, not whole-building service coverage",
+    "No pump equipment physical association, CAD/BIM client, actual project or approval",
+    "Distribution summary optional, no new distribution-specific handoff fixture",
+    "Exact full CI and integration registration required; no deployment"
+  ]
+}

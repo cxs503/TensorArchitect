@@ -53,3 +53,29 @@ for(const [n,L] of [[2,8],[4,16]])test('cross-building shared node '+n,()=>{
  assert.throws(()=>runFireWaterModelPipes(x),/cross-building pipe network unsupported/);
  console.log(JSON.stringify({n,L,sharedEndpointWorldX:b.x+b.width,buildings:p.buildings.length,expected:'cross-building pipe network unsupported'}));
 });
+
+import {buildFireWaterModelPipeHandoff,verifyFireWaterModelPipeHandoff} from '../../dist/core/fire/fire-water-model-pipes.js';
+import {createHash} from 'node:crypto';
+for(const [n,L] of [[2,8],[4,16]])test('model pipe review package and receiving replay '+n,async()=>{
+ const modelInput=fixture(n,L),levelId=modelInput.project.levels[0].id;
+ const raw={modelInput,outletLevels:['B','C'].map(outletId=>({outletId,levelId,source:S}))},original=JSON.stringify(raw);
+ const a=await buildFireWaterModelPipeHandoff(raw),files=new Map(a.files.map(f=>[f.name,f]));
+ assert.equal(a.files.length,8);assert.equal(a.totalPipeLengthM,2*L);assert.equal(a.pipeCount,2);
+ for(const f of a.fileIndex){const content=files.get(f.name).content;assert.equal(f.bytes,Buffer.byteLength(content));assert.equal(f.sha256,createHash('sha256').update(content).digest('hex'));}
+ const ref=reference(L,.076),duty=files.get('fire-model-pump-duty.csv').content.split('\r\n')[1].matchAll(/"((?:[^"]|"")*)"(?:,|$)/g);
+ const values=Array.from(duty,m=>m[1].replace(/""/g,'"'));
+ close(Number(values[14]),ref.w,1e-4);close(Number(values[15]),ref.w/2,1e-4);
+ assert.equal((await verifyFireWaterModelPipeHandoff(raw,a.files)).byteIdentityVerified,true);
+ const changed=structuredClone(raw);changed.modelInput.project.bim.elements[0].geometry.diameter=.06;changed.modelInput.project.revision++;pin(changed.modelInput);
+ const b=await buildFireWaterModelPipeHandoff(changed);assert.notEqual(b.association.inputSHA256,a.association.inputSHA256);
+ const pipeLines=f=>f.files.find(v=>v.name==='fire-model-pipes.csv').content.split('\r\n');
+ assert.notEqual(pipeLines(a)[1],pipeLines(b)[1]);assert.equal(pipeLines(a)[2],pipeLines(b)[2]);
+ await assert.rejects(verifyFireWaterModelPipeHandoff(changed,a.files),/file mismatch/);
+ const tampered=structuredClone(a.files);tampered.find(f=>f.name==='fire-model-pump-duty.csv').content+='tampered';await assert.rejects(verifyFireWaterModelPipeHandoff(raw,tampered),/file mismatch/);
+ const dutyChange=structuredClone(raw);dutyChange.modelInput.fireWaterInput.pumpElectrical.availableContinuousW=1;
+ const d=await buildFireWaterModelPipeHandoff(dutyChange);assert.equal(d.status,'fail');assert.equal(d.association.geometryHash,a.association.geometryHash);assert.notEqual(d.association.inputSHA256,a.association.inputSHA256);await assert.rejects(verifyFireWaterModelPipeHandoff(dutyChange,a.files),/file mismatch/);
+ const missing=structuredClone(raw);missing.outletLevels.pop();const m=await buildFireWaterModelPipeHandoff(missing);assert.deepEqual(m.missingLevelOutletIds,['C']);assert.equal(m.status,'requires-review');
+ const foreign=structuredClone(raw);foreign.outletLevels[0].levelId='unknown-level';await assert.rejects(buildFireWaterModelPipeHandoff(foreign),/outside mapped building/);
+ assert.equal(a.engineeringApproved,false);assert.equal(a.physicalConnectionsVerified,false);assert.equal(JSON.stringify(raw),original);
+ console.log(JSON.stringify({n,L,files:a.files.length,hashedFiles:a.fileIndex.length,actualW:Number(values[14]),actualWh:Number(values[15]),totalPipeLengthM:a.totalPipeLengthM,changedInputHash:b.association.inputSHA256!==a.association.inputSHA256,missing:m.missingLevelOutletIds,capacityStatus:d.status}));
+});
