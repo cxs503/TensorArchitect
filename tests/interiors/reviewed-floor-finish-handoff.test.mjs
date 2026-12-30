@@ -230,6 +230,20 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
    await assert.rejects(readHorizontal(horizontalFiles(old)),/Horizontal drawing file replay mismatch/);
    const editedHorizontal=structuredClone(validHorizontal);editedHorizontal.find(f=>f.name.endsWith('.dxf')).content+=' ';await assert.rejects(readHorizontal(editedHorizontal),/Horizontal drawing file replay mismatch/);
 
+   // Measured interior wall elevations use the actual replayed room faces.
+   for(const x of [old,out]){
+    const index=JSON.parse(x.files.find(f=>f.name==='finish-wall-elevations.json').content);
+    assert.equal(index.projectRevision,x.model.revision);
+    for(const face of index.faces){
+     near(face.patches.reduce((n,q)=>n+q.areaM2,0),face.netFaceM2);
+     for(const row of face.rows){near(row.areaM2,x.schedule.rows[row.index].areaM2);assert.equal(row.drawn,row.role!=='reveal');}
+     const target=path.join(root,x.model.revision+'-'+face.name);fs.writeFileSync(target,x.files.find(f=>f.name===face.name).content);
+     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(face.patches.reduce((n,q)=>n+q.localVerticesM.length,0))],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
+    }
+   }
+   const faceOf=x=>x.wallElevations.faces.find(f=>f.wallId===host);
+   near(faceOf(out).netFaceM2-faceOf(old).netFaceM2,-(next-widths[level])*1.1);
+   assert.deepEqual(out.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches),old.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
    for(const x of [old,out]){
     const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);
