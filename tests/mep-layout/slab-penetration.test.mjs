@@ -50,7 +50,6 @@ test('reject partial, near-horizontal or boundary crossings, unsupported or inva
 // Equipment suspension geometry, same registered slab-specialist chain.
 import "./equipment-suspension-geometry.test.mjs";
 
-
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {prepareSlabOpeningCandidate} from '../../dist/core/mep-layout/slab-opening-candidate.js';
