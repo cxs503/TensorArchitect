@@ -10,12 +10,30 @@ export async function runOpeningRevisionRcReview(project,replay,rcReview){
   replay=structuredClone(checkJSON(replay));
   rcReview=structuredClone(checkJSON(rcReview));
   plain(rcReview,['expectedCombinationResultSHA256','members'],'current opening RC review');
-  const {result,resultSHA256,after}=replay;
+  const {result,resultSHA256,before,after,files}=replay;
   if(result?.format!=='tensorarchitect-reviewed-opening-replay'||result.schemaVersion!==1||
      result.priorCoupledResultsReusable!==false||result.engineeringApproved!==false||
      await hashJSON(result)!==resultSHA256||result.afterReportSHA256!==after?.reportSHA256||
      await hashJSON(after.report)!==after.reportSHA256)
     throw new RangeError('Invalid opening replay receipt');
+  // Check both sides and the declared change files before accepting downstream
+  // design evidence. This is consistency validation, not an independent replay
+  // of the old project (which is not supplied to this API).
+  const impact=JSON.parse(files?.['opening-revision-impact.json']??'null');
+  const delta=JSON.parse(files?.['opening-member-action-delta.json']??'null');
+  const old=before?.report,now=after.report;
+  if(!old||!impact||!delta||await hashJSON(old)!==before.reportSHA256||
+     result.beforeReportSHA256!==before.reportSHA256||await hashJSON(impact)!==result.impactSHA256||
+     await hashJSON(delta)!==result.memberActionDeltaSHA256||
+     files['opening-reviewed-replay.json']!==canonicalJSON(result)+'\n'||
+     old.projectId!==now.projectId||!(old.sourceRevision<now.sourceRevision)||
+     impact.before?.id!==old.projectId||impact.after?.id!==now.projectId||
+     impact.before?.revision!==old.sourceRevision||impact.after?.revision!==now.sourceRevision||
+     impact.before?.sha256!==old.projectSHA256||impact.after?.sha256!==now.projectSHA256||
+     delta.projectId!==now.projectId||delta.beforeRevision!==old.sourceRevision||delta.afterRevision!==now.sourceRevision||
+     delta.beforeReportSHA256!==before.reportSHA256||delta.afterReportSHA256!==after.reportSHA256||
+     delta.beforeProjectSHA256!==old.projectSHA256||delta.afterProjectSHA256!==now.projectSHA256)
+    throw new RangeError('Invalid opening replay provenance');
   const packet=JSON.parse(after.files['packet.json']);
   if(Object.hasOwn(packet,'rcReview')||Object.hasOwn(packet,'cageReview')||
      await hashJSON(packet)!==after.report.packetSHA256)
