@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-31",
+  "base": "7e10fe1dbd43acaf8d75218d1dbb2456f5e99195",
+  "sourceBlob": "7f725f832f7c613621a88b9fe1b247ddb2c101b1",
+  "scriptBlob": "f75ca55c1b2f900a92cf3af27b9c057370da2a82",
+  "method": "Actual coupled synthetic grid solve and explicit straight bond checks. Private receipt-local verified report snapshot; standalone API still validates full source. No inferred geometry or resistance.",
+  "node": "22.16.0",
+  "commands": [
+    "node scripts/structural/rc-bim-connection-batch.mjs --storeys=2",
+    "node scripts/structural/rc-bim-connection-batch.mjs --storeys=3"
+  ],
+  "optimizedExitCodes": [
+    0,
+    0
+  ],
+  "optimized": [
+    {
+      "nz": 2,
+      "opened": false,
+      "solveMs": 2007,
+      "jointPipelineMs": 5269,
+      "batchMs": 168,
+      "totalMs": 7731,
+      "standaloneEqual": 4,
+      "sourceNegative": 3,
+      "frameMembers": 80,
+      "mapped": 12,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "507e66c7eadf0f76324c74b89b3c658a19ee84ea648cc269f366ef0ace7930ea"
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "solveMs": 938,
+      "jointPipelineMs": 4207,
+      "batchMs": 169,
+      "totalMs": 5504,
+      "standaloneEqual": 4,
+      "sourceNegative": 3,
+      "frameMembers": 80,
+      "mapped": 12,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "7b3107078cb98265dcd69a91f78021c233e76bf6af2077b611f21884cbb05f38"
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "solveMs": 2839,
+      "jointPipelineMs": 13096,
+      "batchMs": 408,
+      "totalMs": 16684,
+      "standaloneEqual": 4,
+      "sourceNegative": 3,
+      "frameMembers": 120,
+      "mapped": 12,
+      "joints": 48,
+      "missingJoints": 48,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "ed5c0360312f7c1c6e5476fbc54e8ea68b81493b39a9cf3e2a81a1f34ffe0d76"
+    },
+    {
+      "nz": 3,
+      "opened": true,
+      "solveMs": 2033,
+      "jointPipelineMs": 7070,
+      "batchMs": 157,
+      "totalMs": 9497,
+      "standaloneEqual": 4,
+      "sourceNegative": 3,
+      "frameMembers": 120,
+      "mapped": 12,
+      "joints": 48,
+      "missingJoints": 48,
+      "stressRows": 192,
+      "receipts": 2,
+      "counts": {
+        "requested": 194,
+        "screenPass": 190,
+        "screenFail": 2,
+        "blocked": 2
+      },
+      "maxLengthErrorMm": 0,
+      "lapClearSpacingMm": 257.4324166580898,
+      "lapOverlapMm": 0,
+      "batchSHA256": "d0e7094226b86d2d551c03066c2f7eabf83cb70fb4bc1c6c47b8913871da443e"
+    }
+  ],
+  "baseline": {
+    "sourceBlob": "3d42784debdc407d62d9e328c721af37e56a25d6",
+    "rows": [
+      {
+        "nz": 3,
+        "opened": false,
+        "solveMs": 1720,
+        "jointPipelineMs": 5708,
+        "batchMs": 8447,
+        "totalMs": 16303,
+        "standaloneEqual": 4,
+        "sourceNegative": 3,
+        "frameMembers": 120,
+        "mapped": 12,
+        "joints": 48,
+        "missingJoints": 48,
+        "stressRows": 192,
+        "receipts": 2,
+        "counts": {
+          "requested": 194,
+          "screenPass": 190,
+          "screenFail": 2,
+          "blocked": 2
+        },
+        "maxLengthErrorMm": 0,
+        "lapClearSpacingMm": 257.4324166580898,
+        "lapOverlapMm": 0,
+        "batchSHA256": "ed5c0360312f7c1c6e5476fbc54e8ea68b81493b39a9cf3e2a81a1f34ffe0d76"
+      },
+      {
+        "nz": 3,
+        "opened": true,
+        "solveMs": 2475,
+        "jointPipelineMs": 9377,
+        "batchMs": 9763,
+        "totalMs": 21885,
+        "standaloneEqual": 4,
+        "sourceNegative": 3,
+        "frameMembers": 120,
+        "mapped": 12,
+        "joints": 48,
+        "missingJoints": 48,
+        "stressRows": 192,
+        "receipts": 2,
+        "counts": {
+          "requested": 194,
+          "screenPass": 190,
+          "screenFail": 2,
+          "blocked": 2
+        },
+        "maxLengthErrorMm": 0,
+        "lapClearSpacingMm": 257.4324166580898,
+        "lapOverlapMm": 0,
+        "batchSHA256": "d0e7094226b86d2d551c03066c2f7eabf83cb70fb4bc1c6c47b8913871da443e"
+      }
+    ],
+    "exitCode": null,
+    "note": "Outer command timed out before capturing old process exit; complete two-version stdout JSON and both stderr records recovered, matching batch digests. Single-run timing; no controlled statistical speed claim."
+  },
+  "recovery": {
+    "nativeGit": "Could not resolve host: github.com",
+    "artifactId": 18278861841,
+    "artifactSHA256": "3c383c46d57df7da97c43d506e549091cfb841c57306884c1ac8653fe5732e6a",
+    "outerAndInnerCRC": "pass",
+    "directBaseBlobsMatched": 10,
+    "batchBlob": "9789663aa81c79e521478c3fe2bb7b2ebe9dbe42",
+    "originalScriptBlob": "ef84518e597a2d402019a49a8e75911047c9b1e3",
+    "fullTransitiveTreeVerified": false
+  },
+  "priorFailure": {
+    "run": 52850963130,
+    "reason": "scripts/structural/rc-bim-connection-batch.mjs outside WP-011-only scope; #866 already merged at inspection. New PR declares WP-010 plus WP-011, REQ-014/015 and SCN-003/004; no plan gate edit."
+  },
+  "limitations": [
+    "Same synthetic structural family, 12 mapped beams per model; all joints still missing geometry. Not whole-building connection design.",
+    "Four revisions each independently verify bond length and negative lap spacing/overlap. Full normative capacity, actual seismic/foundation acceptance, independent residential/office, receiving client and signoff absent.",
+    "No full repo or complete CI executed locally. No mock, private input, merge or deployment."
+  ]
+}
