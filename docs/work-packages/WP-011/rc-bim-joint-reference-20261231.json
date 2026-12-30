@@ -1,0 +1,138 @@
+{
+  "format": "tensorarchitect-wp011-bim-joint-reference-execution",
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "runtime": "Node v22.16.0",
+  "currentMain": "b538850f67f6d8b1820811186b2215826a21b063",
+  "pr": 859,
+  "sourceHead": "ed89cc086c13ab368c1ba2fbfb794854887eb3ae",
+  "artifact": {
+    "run": 52820526134,
+    "artifactId": 18270073354,
+    "sha256": "0a3ab2e7973bcb97c73d69c8064ce1fbfbe751b5d0096eb9eb9679761c58ece8",
+    "zipCrc": "pass",
+    "localRuntime": "core and vendor from actual CI workbench artifact",
+    "directDependencyBlobMatches": 9,
+    "fullTransitiveCheckoutVerified": false,
+    "initialFailure": "ERR_MODULE_NOT_FOUND vendor/earcut.js; resolved by extracting vendor from same verified artifact"
+  },
+  "sourceBlobs": {
+    "dist/core/structural-detailing/rc-bim-joint-reference.js": "189d7d2e902181cf0e0abd090a15cac06dbe38d8",
+    "scripts/structural/rc-bim-joint-reference.mjs": "8c097a7fd55ad3599456de822f5bccf6c0cb0cb2"
+  },
+  "commands": [
+    {
+      "command": "node scripts/structural/rc-bim-joint-reference.mjs --storeys=2",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/structural/rc-bim-joint-reference.mjs --storeys=3",
+      "exitCode": 0
+    }
+  ],
+  "records": [
+    {
+      "nz": 2,
+      "opened": false,
+      "frameMembers": 80,
+      "cageMembers": 3,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 40,
+      "referenceDrawings": 3,
+      "maxForceErrorN": 9.549694368615746e-12,
+      "receipt": {
+        "requested": 3,
+        "screenPass": 1,
+        "screenFail": 1,
+        "blocked": 1
+      },
+      "reviewSHA256": "88d89ba9e342f961442dca0d950602e93011328cb2968fe87427bc802a5dd33c"
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "frameMembers": 80,
+      "cageMembers": 3,
+      "joints": 32,
+      "missingJoints": 32,
+      "stressRows": 40,
+      "referenceDrawings": 3,
+      "maxForceErrorN": 1.1709744285326451e-11,
+      "receipt": {
+        "requested": 3,
+        "screenPass": 1,
+        "screenFail": 1,
+        "blocked": 1
+      },
+      "reviewSHA256": "45121de4e43fb6232f3a30f795534c915467f3f117bdb4ece454ba78f71aa86c"
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "frameMembers": 120,
+      "cageMembers": 3,
+      "joints": 48,
+      "missingJoints": 48,
+      "stressRows": 40,
+      "referenceDrawings": 3,
+      "maxForceErrorN": 1.1368683772161603e-11,
+      "receipt": {
+        "requested": 3,
+        "screenPass": 1,
+        "screenFail": 1,
+        "blocked": 1
+      },
+      "reviewSHA256": "ea71daa2f9c5b0f6f7c436f23b342b56694261b96cda3c7106d2ff1ad8506fa1"
+    },
+    {
+      "nz": 3,
+      "opened": true,
+      "frameMembers": 120,
+      "cageMembers": 3,
+      "joints": 48,
+      "missingJoints": 48,
+      "stressRows": 40,
+      "referenceDrawings": 3,
+      "maxForceErrorN": 1.1709744285326451e-11,
+      "receipt": {
+        "requested": 3,
+        "screenPass": 1,
+        "screenFail": 1,
+        "blocked": 1
+      },
+      "reviewSHA256": "cec23b159641ec35bc93229d1a012fbe9c3ab3164b828ad2e98e102aed722eb3"
+    }
+  ],
+  "independentReference": {
+    "method": "20000 midpoint strips over circular disk; explicit 10 kN station demand and uniform 2 MPa bond for synthetic anchorage; required length independently computed max(100 mm, F/(pi*d*tau))",
+    "forceToleranceN": 0.1,
+    "requiredLengthToleranceMm": 1e-9
+  },
+  "negativeCases": [
+    "stale cage manifest on each changed model",
+    "mixed old connection requests on each changed model",
+    "explicit insufficient anchorage length",
+    "missing explicit limits"
+  ],
+  "sourceUnchanged": true,
+  "dxfCheck": "reference only: drawing file exists, includes same review digest and EOF; no receiver edit/save/reopen",
+  "scope": "Two scales of same public synthetic grid family. Three selected members per revision, remaining joints have missing cage geometry. Explicit physical station demand is not inferred from nominal bar section force. No lap execution, seismic joint capacity, regulatory compliance, root suite or real engineering acceptance claimed.",
+  "sharedRegistration": "integration owner to register callable and replay script in root tests; no shared paths changed",
+  "wholeBuildingVerified": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}
