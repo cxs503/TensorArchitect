@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-30",
+  "base": "51b6a668045a390c375959d929de9c9762dc4049",
+  "artifact": {
+    "run": 52706871409,
+    "id": 18225020566,
+    "sha256": "7c46d5a555667babc9552560997815ed2e6f0b9d8683d2aedc2ef140f37a8a62",
+    "outerAndInnerCrc": "pass"
+  },
+  "command": "node scripts/structural/prepared-bim-grid-replay.mjs --rc",
+  "runtime": "Node 22.16.0",
+  "exitCode": 0,
+  "scriptBlob": "f203144bcc6f7bf192a79c4ac484b7ceeb8a6622",
+  "verifiedDirectRcBlobs": [
+    "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289",
+    "ea238e3cdeb08a0e463ebdafe7ac8e470d9def93",
+    "5c89beb14a05ec4ab6a389b41696df178a0e4e12",
+    "091b1547b819c72b6996e9654ee7f3eb770d4db9",
+    "f16de9cafe4ab2995c2391160f8d2db039b22829"
+  ],
+  "records": [
+    {
+      "storeys": 2,
+      "opened": false,
+      "actions": 8,
+      "maxResidual": 1.2367023720208999e-11,
+      "rings": 60,
+      "cages": 2,
+      "cageFiles": 12,
+      "massKg": 120.59245350668348,
+      "missingSectionMappings": 78,
+      "manifest": "aebc807b1bbe8bd864483cf12f9ad0057d2b7625b876a68fb4d2d5468678f9c8"
+    },
+    {
+      "storeys": 2,
+      "opened": true,
+      "actions": 8,
+      "maxResidual": 1.9355494073720584e-12,
+      "rings": 60,
+      "cages": 2,
+      "cageFiles": 12,
+      "massKg": 120.59245350668348,
+      "missingSectionMappings": 78,
+      "manifest": "693b77663e9c825d0bbc0031af51db247a88942909702b920d036ffbafd61bfe"
+    },
+    {
+      "storeys": 3,
+      "opened": false,
+      "actions": 12,
+      "maxResidual": 3.888313449160184e-9,
+      "rings": 90,
+      "cages": 3,
+      "cageFiles": 17,
+      "massKg": 180.88868026002524,
+      "missingSectionMappings": 117,
+      "manifest": "6c97464fd6708b7dda496c5daf75fe4c6d7897605ef1bf79b57be8cff9b639b8"
+    },
+    {
+      "storeys": 3,
+      "opened": true,
+      "actions": 12,
+      "maxResidual": 5.887456414898716e-9,
+      "rings": 90,
+      "cages": 3,
+      "cageFiles": 17,
+      "massKg": 180.88868026002524,
+      "missingSectionMappings": 117,
+      "manifest": "6396d2cca8483d513250ccd34f3c98ded8929d70fa7deb6bd334f77f6a8e7fc4"
+    }
+  ],
+  "checks": {
+    "simultaneousDemandComponents": 120,
+    "oldCombinationReportRejected": 2,
+    "nominalMassToleranceKg": 1e-8,
+    "originalInputUnchanged": true,
+    "quantityRelease": false
+  },
+  "limitations": [
+    "Same synthetic grid family, explicit selected column mappings only; no private input.",
+    "Actual whole-building solve and existing RC equilibrium/ideal hoop/cage reference APIs; not capacity, normative reinforcement design, anchorage, seismic or full member coverage.",
+    "DXF and geometry generated in memory; no receiver client edit/save, no formal review.",
+    "Local Git DNS failed; local fixture copied from exact remote entry prefix; new helper blob verified; only five direct RC module blobs verified against current main, not entire dependency closure; complete exact CI pending."
+  ]
+}
