@@ -1,0 +1,48 @@
+{
+  "base": "297d6282705f15d9277488df5d4190fe34702403",
+  "parent": "b9e1f1cf7cca0c29e074214f631d750c16781478",
+  "method": "Exact-source V8 execution attempted; ESM import/export transformed; JSON clone, UTF-8 encoder and assertion harness adapted; no mocked numeric solver, not native Node CI",
+  "dependencies": {
+    "tests/fire/fire-water-model-pipes.test.mjs": "173155ac5c204621db33dbbdbe1f83e66d3fb060",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/building-spatial-solver.js": "14613920d3998b0391a0c1d621ed97f1f7d91eef",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/building-area-policy.js": "af2436b261aad6502dbd64503d1eff7f4850817f",
+    "dist/core/bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e",
+    "dist/core/bim-geometry.js": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d",
+    "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+    "dist/core/bim-federation-schema.js": "0cc4c9fb2d131e445442f49fa71f03bbc17daedc",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/fire/fire-water-model-pipes.js": "b6a632aa77b25dc5b2a59464c82dfc62bdbd9dab",
+    "dist/core/fire/fire-water-scenarios.js": "c8484eef7a10631d4299a9505653c0d73d8e8a80",
+    "dist/core/mep-advanced-tools.js": "6533dbfb7eddb38b43e500826da02ec730410d99",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/mep-system-design.js": "42c41617385dee16e29abc15f13a89ffb7f9450a"
+  },
+  "outcomes": [
+    {
+      "test": "native model geometry and actual flow, 2 synthetic floors",
+      "status": "pass"
+    },
+    {
+      "test": "native model geometry and actual flow, 4 synthetic floors",
+      "status": "pass"
+    }
+  ],
+  "logs": [
+    "{\"n\":2,\"L\":8,\"referenceFlow\":0.004863418467285047,\"actualFlow\":0.004863418466784038,\"referenceW\":969.1214807784992,\"actualW\":969.1214807785999,\"changedFlow\":0.004820620719684978,\"changedW\":968.2671054965813,\"massResidual\":2.7755575615628914e-16}",
+    "{\"n\":4,\"L\":16,\"referenceFlow\":0.004854593161105659,\"actualFlow\":0.004854593160904823,\"referenceW\":968.7606453436935,\"actualW\":968.7606453437634,\"changedFlow\":0.004778902543325027,\"changedW\":967.1912934315103,\"massResidual\":3.5388358909926865e-16}"
+  ],
+  "initialFailures": [
+    "V8 harness initially could not parse vendor earcut default export",
+    "Second attempt could not parse building-project re-export"
+  ],
+  "limitations": [
+    "Synthetic models, two lengths, not full building system",
+    "No installed pipe/fitting or pump endpoint proof",
+    "Native Node and full CI pending",
+    "No real project, CAD/BIM recipient, signature or deployment"
+  ]
+}
