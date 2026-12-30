@@ -1,0 +1,74 @@
+{
+  "schema": "tensorarchitect.wp013.synthetic-test-evidence/1",
+  "claim": "8231543745",
+  "baselineHead": "12e0032dd3385d5c46d95267c110b6e6aa268940",
+  "mainAtClaim": "c11c0aeb075ae1f5cfc967540c3cec0ab30f9898",
+  "sourceArtifact": {
+    "id": 18261324019,
+    "sha256": "d6e865cbe5fafe2c5926dfd3e00c2e8b9b2bdb0fc976800227c4388f6bdddd56",
+    "scope": "Recovered scoped dist; exact baseline production and test files reconstructed and checked by Git blob; nine directly relevant dependency blobs verified against baseline head; not a whole repository checkout."
+  },
+  "runtime": "Node.js 22.16.0",
+  "command": "node --test tests/fire/fire-water-model-pipes.test.mjs",
+  "baselineNewTests": {
+    "pass": 0,
+    "fail": 2,
+    "reason": "Expected 12 files for requested distribution; existing handoff issued only 8."
+  },
+  "patchedFullFocusedTests": {
+    "pass": 8,
+    "fail": 0,
+    "sourceBlob": "ba8184146046725fce2bb4def807f99d1ea12301",
+    "testBlob": "0e5b24f5d9fa070029803af866af7bf4b2aa1dfb"
+  },
+  "cases": [
+    {
+      "floors": 2,
+      "branchLengthM": 8,
+      "files": 12,
+      "hashedFiles": 11,
+      "scenarios": 2,
+      "circuitRows": 6,
+      "checkRows": 32,
+      "pumpWReference": 969.1214807784992,
+      "sourceW": 8969.1214807786,
+      "currentA": 1.7485079618905415,
+      "referenceCurrentA": 1.7485079618903598,
+      "dropV": 0.04845607403892999,
+      "referenceDropV": 0.04845607403892496,
+      "failed": "fail",
+      "blocked": "requires-review"
+    },
+    {
+      "floors": 4,
+      "branchLengthM": 16,
+      "files": 12,
+      "hashedFiles": 11,
+      "scenarios": 2,
+      "circuitRows": 6,
+      "checkRows": 32,
+      "pumpWReference": 968.7606453436935,
+      "sourceW": 8968.760645343764,
+      "currentA": 1.7478569355298041,
+      "referenceCurrentA": 1.747856935529678,
+      "dropV": 0.04843803226718817,
+      "referenceDropV": 0.048438032267184676,
+      "failed": "fail",
+      "blocked": "requires-review"
+    }
+  ],
+  "checks": [
+    "No distribution retains eight-file contract",
+    "All 11 listed SHA256s checked with independent Node crypto",
+    "Circuit current and voltage drop independently checked",
+    "Failed source capacity remains a failed check and unrelated scene rows unchanged",
+    "Invalid load binding emits blocked reason and no circuit, binding or check rows for that scene; no false zero totals",
+    "Current input replay rejects stale and altered packages",
+    "Original inputs unchanged"
+  ],
+  "limitations": [
+    "Two synthetic local pipe networks, not complete independent residential or office projects.",
+    "No added physical pump port connection, actual CAD/BIM client, installed protection, short-circuit calculation, full building or signature evidence.",
+    "No shared registration edit, full current-baseline CI not executed locally, no deployment."
+  ]
+}
