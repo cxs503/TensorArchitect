@@ -2,7 +2,7 @@ import {coordinateAuthoredFinishDucts} from '../../dist/core/mep-layout/authored
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {deliverReviewedFloorFinishes,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
@@ -221,6 +221,15 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     }
    }
    assert.deepEqual(out.horizontalDrawings.plans.map(p=>p.groups),old.horizontalDrawings.plans.map(p=>p.groups));
+   const horizontalNames=x=>['finish-horizontal-drawings.json','finish-schedule.json','finish-schedule.csv',...JSON.parse(x.files.find(f=>f.name==='finish-horizontal-drawings.json').content).plans.map(q=>q.name)].sort();
+   const horizontalFiles=x=>x.files.filter(f=>horizontalNames(x).includes(f.name));
+   const readHorizontal=files=>receiveReviewedFloorFinishHorizontalFiles(p,a,ah,inputs,options,files,map);
+   const validHorizontal=horizontalFiles(out),horizontalReceipt=await readHorizontal([...validHorizontal].reverse());
+   assert.deepEqual(horizontalReceipt.verifiedFiles,horizontalNames(out));assert.equal(horizontalReceipt.projectSHA256,out.schedule.projectSHA256);
+   assert.equal(horizontalReceipt.projectRevision,out.model.revision);assert.equal(horizontalReceipt.engineeringApproved,false);
+   await assert.rejects(readHorizontal(horizontalFiles(old)),/Horizontal drawing file replay mismatch/);
+   const editedHorizontal=structuredClone(validHorizontal);editedHorizontal.find(f=>f.name.endsWith('.dxf')).content+=' ';await assert.rejects(readHorizontal(editedHorizontal),/Horizontal drawing file replay mismatch/);
+
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
    for(const x of [old,out]){
     const file=x.files.find(f=>f.name==='BIM-drawings-index.json'),idx=JSON.parse(file.content),links=JSON.parse(x.files.find(f=>f.name==='finish-drawing-links.json').content);
