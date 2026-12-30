@@ -276,12 +276,24 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     assert.equal(index.missingSpecificationRows.length,index.rows.length-1);assert.deepEqual(index.missingThicknessRows,[row.scheduleRowIndex]);
     assert.equal(m.receipt.materialSpecificationSHA256,await hashJSON(s));assert.equal(m.receipt.engineeringApproved,false);
     for(const f of m.receipt.files)assert.equal(await sha256(m.files.find(q=>q.name===f.name).content),f.sha256);
-    assert.equal(m.files.length,x.files.length+2);assert.deepEqual(m.result,x.result);
+    assert.equal(m.files.length,x.files.length+3);assert.deepEqual(m.result,x.result);
+    assert.equal(m.revealMaterialSections.sections.length,0);assert.ok(m.revealMaterialSections.blocked.every(q=>q.reason==='material-not-confirmed'));
    }
    assert.deepEqual(newMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers,oldMat.materialSchedule.rows.find(r=>r.specificationStatus==='confirmed').layers);
    await assert.rejects(runMaterial(oldSpec),/Material specification revision mismatch/);
    const duplicate=structuredClone(spec);duplicate.entries.push(duplicate.entries[0]);await assert.rejects(runMaterial(duplicate),/Unknown or duplicate material row/);
    const unknown=structuredClone(spec);unknown.entries[0].layers[0].thicknessMm=-1;await assert.rejects(runMaterial(unknown),/Invalid material layer/);
+   const revealSpec=structuredClone(spec),revealRow=out.schedule.rows.find(r=>r.wallId===host&&r.role==='reveal'&&r.areaM2>0);
+   revealSpec.entries.push({scheduleRowIndex:revealRow.index,status:'confirmed',source:'synthetic reviewed section',layers:[{materialId:'MAT-1',description:'synthetic layer one',source,thicknessMm:12},{materialId:'MAT-2',description:'synthetic layer two',source,thicknessMm:3.5}]});
+   const sectionDelivery=await runMaterial(revealSpec),sections=sectionDelivery.revealMaterialSections.sections;
+   assert.equal(sections.length,out.revealDevelopments.patches.filter(q=>q.scheduleRowIndex===revealRow.index).length);assert.ok(sections.length>0);
+   for(const q of sections){
+    near(q.depthMm,100);near(q.totalThicknessMm,15.5);assert.deepEqual(q.layers.map(l=>[l.fromMm,l.toMm]),[[0,12],[12,15.5]]);
+    const file=sectionDelivery.files.find(f=>f.name===q.name),target=path.join(root,q.name);fs.writeFileSync(target,file.content);
+    const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; ls=list(d.modelspace().query("LINE")); assert len(ls)==8; pts=[p for l in ls for p in (l.dxf.start,l.dxf.end)]; assert abs(max(p.x for p in pts)-100)<1e-6 and abs(max(p.y for p in pts)-15.5)<1e-6; d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
+   }
+   const incomplete=structuredClone(revealSpec);incomplete.entries[1].layers[1].thicknessMm=null;
+   const incompleteResult=(await runMaterial(incomplete)).revealMaterialSections;assert.equal(incompleteResult.sections.length,0);assert.ok(incompleteResult.blocked.some(q=>q.scheduleRowIndex===revealRow.index&&q.reason==='missing-layer-thickness'));
    const untouched=x=>x.revealDevelopments.patches.filter(q=>q.openingId===prefix+'WINDOW-B').map(q=>({area:q.areaM2,world:q.worldVerticesM,local:q.localVerticesM}));
    assert.deepEqual(untouched(old),untouched(out));
    // Independent lookup in the actual BIM drawing index emitted by native CAD replay.
