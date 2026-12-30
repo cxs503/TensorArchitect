@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-30",
+  "scope": "Public synthetic explicit grid conditions; candidate; same family different floor count and bay dimensions, not independent residential/office engineering acceptance.",
+  "mainObserved": "1f392a22eec04c019ee43392646897aa4ef7f6d1",
+  "testedProductionHead": "f1346fe9564d94cd4096a91c3c4008c51604d0ce",
+  "artifact": {
+    "id": 18208061057,
+    "sha256": "d0aca9dbad7a39bf7d8b9ada235f606be7b453ae040cfc05e035ec7598a4818d",
+    "outerAndInnerCRC": "pass"
+  },
+  "runtime": "Node 22.16.0",
+  "script": {
+    "path": "scripts/structural/prepared-bim-grid-replay.mjs",
+    "blob": "2491b3fb95b251d075152acfb357189658041b21",
+    "bytes": 8950,
+    "command": "node scripts/structural/prepared-bim-grid-replay.mjs"
+  },
+  "directSourceBlobs": {
+    "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "dist/core/structural/bim-building-model-input.js": "cd6527c510235a314dfab016de6810ea1b775837",
+    "dist/core/structural/bim-building-calculation-report.js": "da6e60f9b4f4fa29eecf10eee21b5f90c9ad8750"
+  },
+  "initialFailure": "Free wall height exceeds clear level height. Fixed synthetic level height to h+t for the existing idealized wall-to-slab-centerline connection; level elevations remain 3 m apart. No production check changed. Physical wall/slab offsets and actual story-height suitability remain unverified.",
+  "independentReference": "16 nodal loads of 10000 N per storey plus 9 slab cells of dx*dy*2000 N per storey; revised opening removes one center cell on top slab. No self-weight or live project loads inferred.",
+  "cases": [
+    {
+      "storeys": 2,
+      "dx": 2.5,
+      "dy": 3.5,
+      "frameMembers": 80,
+      "frameNodes": 48,
+      "plates": 2,
+      "walls": 4,
+      "footings": 16,
+      "mapped": 102,
+      "unmapped": [
+        {
+          "objectId": "slab-L0",
+          "category": "slab",
+          "levelId": "L0",
+          "source": "base"
+        },
+        {
+          "objectId": "slab-L1",
+          "category": "roof",
+          "levelId": "L1",
+          "source": "base"
+        }
+      ],
+      "changedBaseColumns": 16,
+      "removedAreaM2": 8.75,
+      "checks": [
+        {
+          "expectedN": 635000,
+          "reactionN": 635000.0000000056,
+          "maxResidual": 6.227887555964555e-15
+        },
+        {
+          "expectedN": 617500,
+          "reactionN": 617500.0000000012,
+          "maxResidual": 4.7207193324399516e-15
+        }
+      ],
+      "reports": [
+        {
+          "revision": 1,
+          "reportSHA256": "45e937e9b11dad35f296f9a1f42655c111873c17cb1ef67dff3565067f722940",
+          "modelSHA256": "31c2a82c393591009529a4e63e47538361327cbef71b6243f3dc2fd98e05ab60",
+          "files": [
+            "calculation-report.json",
+            "frame-members.csv",
+            "frame-nodes.csv",
+            "gaps.csv",
+            "vertical-balance.csv"
+          ]
+        },
+        {
+          "revision": 2,
+          "reportSHA256": "045bcdb6233e5e89fd437e74a816c3ebdb82aba3660814113ae17de4c9d94a8e",
+          "modelSHA256": "6e7cffc8d5ef5dcc12d9efe5caba25807bfb744f0328625aaedb02edf014cccf",
+          "files": [
+            "calculation-report.json",
+            "frame-members.csv",
+            "frame-nodes.csv",
+            "gaps.csv",
+            "vertical-balance.csv"
+          ]
+        }
+      ],
+      "negative": [
+        "stale hash",
+        "wrong floor tie",
+        "missing plate load",
+        "unapproved partial scope"
+      ]
+    },
+    {
+      "storeys": 3,
+      "dx": 3,
+      "dy": 3,
+      "frameMembers": 120,
+      "frameNodes": 64,
+      "plates": 3,
+      "walls": 6,
+      "footings": 16,
+      "mapped": 145,
+      "unmapped": [
+        {
+          "objectId": "slab-L0",
+          "category": "slab",
+          "levelId": "L0",
+          "source": "base"
+        },
+        {
+          "objectId": "slab-L1",
+          "category": "slab",
+          "levelId": "L1",
+          "source": "base"
+        },
+        {
+          "objectId": "slab-L2",
+          "category": "roof",
+          "levelId": "L2",
+          "source": "base"
+        }
+      ],
+      "changedBaseColumns": 16,
+      "removedAreaM2": 9,
+      "checks": [
+        {
+          "expectedN": 966000,
+          "reactionN": 965999.9999999983,
+          "maxResidual": 5.241201331301272e-15
+        },
+        {
+          "expectedN": 948000,
+          "reactionN": 947999.9999999987,
+          "maxResidual": 7.877638104362074e-15
+        }
+      ],
+      "reports": [
+        {
+          "revision": 1,
+          "reportSHA256": "ccc780b44914a4bb83972577da0976a8253c0f400eec2b2711797ca8be8929f5",
+          "modelSHA256": "2c1fedb44920b8b5b9727741e695c9d7c47bc6dc217b21ea8a6b81a2988fa362",
+          "files": [
+            "calculation-report.json",
+            "frame-members.csv",
+            "frame-nodes.csv",
+            "gaps.csv",
+            "vertical-balance.csv"
+          ]
+        },
+        {
+          "revision": 2,
+          "reportSHA256": "2be61d711baa411317c5bda0dab083f8402b4f034a56b35f339389b3130fb761",
+          "modelSHA256": "dd27ab8186ac5c5cb27f492c3a34894222d1c0a72b93240fe66e1bfed46bb159",
+          "files": [
+            "calculation-report.json",
+            "frame-members.csv",
+            "frame-nodes.csv",
+            "gaps.csv",
+            "vertical-balance.csv"
+          ]
+        }
+      ],
+      "negative": [
+        "stale hash",
+        "wrong floor tie",
+        "missing plate load",
+        "unapproved partial scope"
+      ]
+    }
+  ],
+  "limitations": [
+    "Prior 24/54 fixture unchanged; these are new candidate scopes, not a coverage improvement on that fixture.",
+    "Geometry mapping and idealized static equilibrium only. Derived base slab/roof objects remain explicitly unmapped.",
+    "No real project, actual structural code design, combinations or seismic/stability verification in this replay, rebar, installed pipe system, native CAD/BIM receiving client, formal signoff or deployment.",
+    "Standalone script executed using recovered production artifact; full current-head CI and root regression registration remain integration tasks. Report files are generated in memory; recorded hashes and file list, not issued engineering documents."
+  ]
+}
