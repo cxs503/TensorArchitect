@@ -74,7 +74,7 @@ import './coupled-frame-stability.test.mjs';
 import './coupled-prestress-response.test.mjs';
 
 import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,canonicalJSON} from '../../dist/core/production-data.js';
 function multiFixture(){
  const p=fixture(),q=structuredClone(p),f=p.frame,sha='a'.repeat(64);
  f.sourceModelHash=sha;f.sourceRevision=3;f.nodes.push(...q.frame.nodes.filter(n=>n.id.startsWith('T')).map(n=>({...n,id:n.id.replace('T','R'),position:[n.position[0],n.position[1],2*H]})));
@@ -3222,6 +3222,8 @@ for(const scale of [1,1.5])test('reviewed opening revision adds and removes auth
  for(const e of q.project.bim.elements.filter(v=>ids.has(v.id))){const g=e.geometry;if(g.kind==='segment'){local(g.start);local(g.end);}else if(g.kind==='extrusion'){g.profile.forEach(local);g.holes.forEach(h=>h.forEach(local));}else if(g.kind==='box'){g.x*=scale;g.y*=scale;g.width*=scale;g.depth*=scale;}}
  for(const n of a.nodes){n.x*=scale;n.y*=scale;}a.openings[0].offset*=scale;a.openings[0].width*=scale;
  for(const w of m.walls)w.model.lengthM*=scale;
+ // Explicit section properties matching the RC trial; not inferred from BIM.
+ for(const s of m.frame.sections){s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;}
  q.project=normalizeBuildingProject(q.project);await rebindPlateFixture(q);
  const side=async raw=>{const f=await reviewedBoundWallsFixture(raw);return {project:f.workspace.project,expectedProjectSHA256:f.review.auditInput.expectedProjectSHA256,packet:coupledBuildingPacket(f)};};
  const closed=structuredClone(q);closed.project.revision++;closed.project.bim.authoring.openings=[];
@@ -3248,6 +3250,40 @@ for(const scale of [1,1.5])test('reviewed opening revision adds and removes auth
    const c=x.report.cases[i];near(c.reactionZN,n,1e-8);assert.ok(Math.max(c.relativeVerticalError,c.relativeForceError,c.relativeMomentError)<1e-8);
   }
  }
+ // Review all mapped frame members on each actual revised solve. Do not carry old RC results forward.
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const reviews=[];
+ for(const [project,replay] of [[after.project,r],[next.project,reopenedReplay]]){
+  const current=JSON.parse(replay.after.files['review.json']).coupled;
+  const frame=current.combinations.results[0].request.model.frame;
+  const members=frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const rcReview={expectedCombinationResultSHA256:replay.after.report.combinationResultSHA256,members};
+  const original=structuredClone({project,replay,rcReview});
+  const rc=await runOpeningRevisionRcReview(project,replay,rcReview);
+  const reviewed=JSON.parse(rc.files['review.json']),book=reviewed.calculationBook.rcBook;
+  assert.equal(rc.receipt.openingReplaySHA256,replay.resultSHA256);assert.equal(rc.receipt.combinationResultSHA256,replay.after.report.combinationResultSHA256);
+  assert.equal(book.replay.members.length,members.length);assert.equal(book.replay.unproven.length,0);
+  let stations=0,maxResidual=0;
+  for(const member of book.replay.members)for(const action of member.actions){
+   const solved=current.combinations.results.find(c=>c.id===action.caseId).result.frameMembers.find(v=>v.id===member.memberId).localEndForces;
+   const expected=action.station==='end-i'?[-solved[0],solved[1],solved[2],-solved[3],-solved[4],-solved[5]]:[solved[6],-solved[7],-solved[8],solved[9],solved[10],solved[11]];
+   for(const [i,k] of ['N','Vy','Vz','T','My','Mz'].entries())assert.equal(action.frameActionsSI[k],expected[i]);
+   assert.ok(action.sectionalCheck.witness);maxResidual=Math.max(maxResidual,action.sectionalCheck.maxScaledResidual);stations++;
+  }
+  assert.equal(stations,members.length*current.combinations.results.length*2);assert.ok(maxResidual<=1e-8);
+  assert.equal(rc.receipt.engineeringApproved,false);assert.equal(rc.receipt.quantityRelease,false);
+  assert.ok(rc.files['rc-actions.csv']);assert.ok(rc.files['rc-coverage.csv']);assert.deepEqual({project,replay,rcReview},original);
+  reviews.push({rc,rcReview});
+  console.log('Opening add/remove RC',JSON.stringify({scale,revision:rc.receipt.sourceRevision,members:members.length,stations,maxResidual,coverage:rc.current.report.coverage}));
+ }
+ await assert.rejects(()=>runOpeningRevisionRcReview(next.project,reopenedReplay,reviews[0].rcReview),/Stale opening RC/);
+ // A current static result is not enough to authenticate a mismatched change receipt.
+ const mismatched=structuredClone(reopenedReplay);mismatched.result.beforeReportSHA256=r.result.beforeReportSHA256;mismatched.resultSHA256=await hashJSON(mismatched.result);mismatched.files['opening-reviewed-replay.json']=canonicalJSON(mismatched.result)+'\n';
+ await assert.rejects(()=>runOpeningRevisionRcReview(next.project,mismatched,reviews[1].rcReview),/opening replay (receipt|provenance)/i);
+ const badImpact=structuredClone(reopenedReplay);badImpact.result.impactSHA256='0'.repeat(64);badImpact.resultSHA256=await hashJSON(badImpact.result);badImpact.files['opening-reviewed-replay.json']=canonicalJSON(badImpact.result)+'\n';
+ await assert.rejects(()=>runOpeningRevisionRcReview(next.project,badImpact,reviews[1].rcReview),/opening replay (receipt|provenance)/i);
+ const badDelta=structuredClone(reopenedReplay),d=JSON.parse(badDelta.files['opening-member-action-delta.json']);d.afterRevision++;badDelta.files['opening-member-action-delta.json']=JSON.stringify(d);
+ await assert.rejects(()=>runOpeningRevisionRcReview(next.project,badDelta,reviews[1].rcReview),/opening replay (receipt|provenance)/i);
  await assert.rejects(()=>replayReviewedOpeningRevision({...remove,wallOpeningSources:[{objectId:'WALL0',openingSources:[{objectId:'AW-OPEN',source:src}]}]}),/opening source/);
  await assert.rejects(()=>replayReviewedOpeningRevision({...add,wallOpeningSources:[{objectId:'WALL0',openingSources:[]}]}),/opening source/);
  const stale=structuredClone(add);stale.after.expectedProjectSHA256=before.expectedProjectSHA256;await assert.rejects(()=>replayReviewedOpeningRevision(stale),/Current explicit/);
