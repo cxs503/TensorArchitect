@@ -317,3 +317,27 @@ test('same-byte document resave cancels an in-flight structural preview',async t
  await assert.rejects(review.prepare(),/复算期间/);
  assert.deepEqual(review.capture().options,{});
 });
+
+test('frozen CAD transport rejects rehashed mixed-version batches and altered batch registers',async t=>{
+ const f=await fixture(t,{withModel:false}),first=await f.export();
+ f.controller.edit(w=>{w.tasks[0].input.totalHeadM+=1;});await f.controller.run(options);
+ const second=await f.export(),actual=await receiveStageDelivery(second.bytes,{expectedSHA256:second.zipSHA256});
+ const original=await readBCFArchive(second.bytes),older=await readBCFArchive(first.bytes);
+ const read=(m,name)=>JSON.parse(decode.decode(m.get(name))),encode=x=>new TextEncoder().encode(JSON.stringify(x,null,2)+'\n');
+ const batchIndex=read(original,'cad-batches/index.json'),batch=batchIndex.batches[0].name;
+ assert.notEqual(sha(original.get(batch)),sha(older.get(batch)));
+ assert.deepEqual(actual.cadTransport,{reconstructed:true,batchCount:batchIndex.batchCount,packagedDrawingCount:batchIndex.packagedDrawingCount,unconvertibleDrawingCount:batchIndex.unconvertibleDrawingCount,conversionPerformed:false,nativeInspectionPerformed:false});
+ for(const variant of ['mixed-batch','index','issues']){
+  const mixed=new Map(original),index=read(mixed,'delivery-index.json'),manifest=read(mixed,'manifest.json');
+  const name=variant==='mixed-batch'?batch:variant==='index'?'cad-batches/index.json':'cad-batches/issues.json';
+  if(variant==='mixed-batch')mixed.set(name,older.get(name));
+  else if(variant==='index'){const wrong=structuredClone(batchIndex);wrong.batches[0].drawingIds[0]='unrelated-sheet';mixed.set(name,encode(wrong));}
+  else mixed.set(name,encode([{id:'fake-issue',severity:'error'}]));
+  const update=(rows,path)=>{const row=rows.find(f=>f.name===path);row.bytes=mixed.get(path).length;row.sha256=sha(mixed.get(path));};
+  update(index.files,name);mixed.set('delivery-index.json',encode(index));update(manifest.files,name);update(manifest.files,'delivery-index.json');mixed.set('manifest.json',encode(manifest));
+  const altered=createDesignArchive([...mixed].map(([name,content])=>({name,content})));
+  await assert.rejects(receiveStageDelivery(altered),/CAD 分包/);
+  await assert.rejects(receiveStageDelivery(altered,{expectedSHA256:second.zipSHA256}),/发布方/);
+ }
+ assert.equal((await receiveStageDelivery(first.bytes,{expectedSHA256:first.zipSHA256})).cadTransport.reconstructed,true);
+});

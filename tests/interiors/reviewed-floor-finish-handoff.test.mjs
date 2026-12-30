@@ -201,6 +201,12 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
     const links=x.links.filter(l=>l.wallId===host);assert.equal(links.length,3);
     for(const link of links){assert.equal(link.openingId,null);assert.deepEqual([...link.openingIds].sort(),ids);assert.ok(ids.every(id=>link.sourceObjectIds.includes(id)));}
     for(const file of x.receipt.files)assert.equal(await sha256(x.files.find(v=>v.name===file.name).content),file.sha256);
+    const schedule=JSON.parse(x.files.find(f=>f.name==='finish-schedule.json').content);
+    const scheduleRows=schedule.rows.filter(r=>r.wallId===host);assert.equal(scheduleRows.length,3);
+    for(const row of scheduleRows){assert.deepEqual([...row.openingIds].sort(),ids);assert.ok(ids.every(id=>row.sourceObjectIds.includes(id)));}
+    near(schedule.rows.reduce((sum,r)=>sum+(r.amount??0),0),x.result.knownSubtotal);
+    near(scheduleRows.find(r=>r.role==='reveal').areaM2,.2*(2*1.1+w+.8));
+    assert.equal(schedule.wholeProjectBudget,null);assert.equal(schedule.engineeringApproved,false);
    }
    near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,-5*(next-widths[level]));assert.deepEqual(out.result.lines.filter(l=>l.wallId!==host),old.result.lines.filter(l=>l.wallId!==host));
    assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);assert.deepEqual(await Promise.all(before.inputs.map(i=>sha256(i.sourceBytes))),originalHashes);
