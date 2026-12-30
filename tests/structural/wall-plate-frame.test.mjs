@@ -3335,3 +3335,22 @@ for(const scale of [1,1.5])test('reviewed opening action receiving, scale '+scal
  assert.equal(replay.resultSHA256,await hashJSON(replay.result));
  console.log('Opening action receiving',JSON.stringify({scale,cases:d.cases.length,members:d.cases.map(c=>c.members.length),originalDeltaN:oldForce,changedDeltaN:m0.delta[0],coverage:valid.current.report.coverage,maxBalance:Math.max(...replay.after.report.cases.flatMap(c=>[c.relativeVerticalError,c.relativeForceError,c.relativeMomentError]))}));
 });
+
+
+test('BIM building preparation locates missing frame conditions by object and replays corrected revisions',async()=>{
+ const {runPreparedBimBuilding,preparedBimBuildingGapCSV}=await import('../../dist/core/structural/bim-building-model-input.js');
+ const input=await preparedBuildingInput(await boundWallsFixture()),original=structuredClone(input);
+ const before=await runPreparedBimBuilding(input);assert.equal(before.status,'candidate-solved');
+ const next=structuredClone(input);next.project.revision++;next.project.bim.authoring.openings[0].width=.5;next.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(next.project));
+ const bad=structuredClone(next),assignments=bad.frame.memberAssignments,first=assignments[0],second=assignments[1],node=bad.frame.nodeConditions.find(n=>n.id===first.from);
+ first.materialId='MISSING-MATERIAL';second.sectionId='MISSING-SECTION';node.supportSource='';
+ const missing=await runPreparedBimBuilding(bad);assert.equal(missing.status,'blocked');assert.equal(missing.result,null);
+ const required=[['frame-member-condition',first.objectId,'material'],['frame-member-condition',second.objectId,'section'],...assignments.filter(a=>a.from===node.id||a.to===node.id).map(a=>['frame-node-condition',a.objectId,node.id])];
+ for(const [category,objectId,token] of required)assert.ok(missing.gaps.some(g=>g.category===category&&g.objectId===objectId&&g.message.includes(token)),JSON.stringify({required,gaps:missing.gaps}));
+ assert.ok(missing.prepared.some(v=>v.category==='wall'));assert.ok(preparedBimBuildingGapCSV(missing).includes(first.objectId));
+ const density=structuredClone(next);delete density.frame.materials[0].density;const densityBlocked=await runPreparedBimBuilding(density);assert.equal(densityBlocked.result,null);const densityIds=density.frame.memberAssignments.filter(a=>a.materialId===density.frame.materials[0].id).map(a=>a.objectId);for(const objectId of densityIds)assert.ok(densityBlocked.gaps.some(g=>g.category==='frame-member-condition'&&g.objectId===objectId&&g.message.includes('density')));
+ const stale=structuredClone(next);stale.expectedProjectSHA256=input.expectedProjectSHA256;await assert.rejects(()=>runPreparedBimBuilding(stale),/Stale/);
+ const repaired=await runPreparedBimBuilding(next);assert.equal(repaired.status,'candidate-solved',JSON.stringify(repaired.gaps));assert.equal(repaired.prepared.length,before.prepared.length);assert.notEqual(repaired.staticRequest.expectedModelSHA256,before.staticRequest.expectedModelSHA256);
+ for(const result of [before,repaired]){const s=result.result.result,e=s.execution;near(s.footings.reduce((sum,f)=>sum+f.centerReaction[0],0),11000,1e-8);assert.ok(Math.max(e.forceResidual,e.momentResidual,e.energyResidual,e.freeBackwardError)<=1e-8);}
+ assert.deepEqual(input,original);console.log('BIM condition gaps',JSON.stringify({required:required.length,densityAffected:densityIds.length,localized:missing.gaps.filter(g=>g.objectId!==null),mapped:repaired.prepared.length,unmapped:repaired.unmapped.length,reactionN:repaired.result.result.footings.reduce((sum,f)=>sum+f.centerReaction[0],0),residual:repaired.result.result.execution.freeBackwardError}));
+});
