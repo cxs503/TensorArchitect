@@ -10,11 +10,50 @@ const rows=(v,min,max,p)=>{if(!Array.isArray(v)||v.length<min||v.length>max)thro
 function unique(v,p){const m=new Map();for(const x of v){if(m.has(x.id))throw new TypeError(p+' duplicate '+x.id);m.set(x.id,x);}return m;}
 const sum=v=>v.reduce((a,b)=>a+b,0);
 const check=(actual,limit,operator,source)=>({actual,limit,operator,source,status:(operator==='gte'?actual>=limit:actual<=limit)?'pass':'fail'});
+
+/** Fixed-head steady-running pump electrical boundary only. The explicitly
+ * supplied wire-to-water efficiency is independent of the hydraulic tool's
+ * efficiency convention; no assumed motor, starter or standby behaviour. */
+function pumpElectricalInput(raw,links){
+  object(raw,['basis','bindings','availableContinuousW','availableEnergyWh','source'],'pumpElectrical');
+  if(raw.basis!=='fixed-head-steady-running-pumps-only')throw new TypeError('unsupported pump electrical basis');
+  const pumps=new Set(links.filter(l=>l.kind==='pump').map(l=>l.id));
+  if(!pumps.size)throw new TypeError('pump electrical calculation requires a declared pump');
+  const bindings=new Map();
+  for(const b of rows(raw.bindings,0,300,'pump electrical bindings')){
+    object(b,['linkId','wireToWaterEfficiency','auxiliaryRunningW','source'],'pump electrical binding');
+    const linkId=id(b.linkId,'pump link ID');
+    if(linkId!==b.linkId||!pumps.has(linkId)||bindings.has(linkId))throw new TypeError('unknown or duplicate pump electrical link');
+    bindings.set(linkId,{linkId,wireToWaterEfficiency:num(b.wireToWaterEfficiency,.001,1,'wire-to-water efficiency'),auxiliaryRunningW:num(b.auxiliaryRunningW,0,1e12,'auxiliary running W'),source:text(b.source,'pump efficiency and auxiliary source')});
+  }
+  return {bindings,pumps,availableContinuousW:num(raw.availableContinuousW,0,1e15,'dedicated running power'),availableEnergyWh:num(raw.availableEnergyWh,0,1e18,'dedicated running energy'),source:text(raw.source,'dedicated running supply source')};
+}
+function runningPumpElectrical(h,durationS,input){
+  const byId=new Map(h.links.map(l=>[l.id,l]));
+  const pumpRows=[...input.pumps].map(linkId=>{
+    const p=byId.get(linkId),b=input.bindings.get(linkId);
+    const common={linkId,flowM3S:p?.flowM3S??null,headGainM:p?.headGainM??null,source:b?.source??null};
+    if(!b)return {...common,status:'blocked',issue:'missing electrical binding',hydraulicW:null,wireInputW:null,lossW:null,auxiliaryW:null,runningW:null,runningWh:null,balanceResidualW:null};
+    if(!h.converged||!h.hydraulicallyAdmissible||!p?.pumpCurveAdmissible||!Number.isFinite(p.hydraulicPowerW)||p.hydraulicPowerW<=0||p.flowM3S<=0||p.headGainM<=0)
+      return {...common,status:'blocked',issue:'no supported positive steady pump point',hydraulicW:null,wireInputW:null,lossW:null,auxiliaryW:null,runningW:null,runningWh:null,balanceResidualW:null};
+    const hydraulicW=p.hydraulicPowerW,wireInputW=hydraulicW/b.wireToWaterEfficiency,lossW=wireInputW-hydraulicW,auxiliaryW=b.auxiliaryRunningW,runningW=wireInputW+auxiliaryW;
+    return {...common,status:'calculated-given-inputs',issue:null,wireToWaterEfficiency:b.wireToWaterEfficiency,hydraulicW,wireInputW,lossW,auxiliaryW,runningW,runningWh:runningW*durationS/3600,balanceResidualW:runningW-hydraulicW-lossW-auxiliaryW};
+  });
+  const valid=pumpRows.filter(p=>p.status==='calculated-given-inputs'),complete=valid.length===pumpRows.length;
+  const knownRunningPowerW=sum(valid.map(p=>p.runningW)),knownRunningEnergyWh=sum(valid.map(p=>p.runningWh));
+  const runningPowerW=complete?knownRunningPowerW:null,runningEnergyWh=complete?knownRunningEnergyWh:null;
+  const gate=(v,limit)=>v>limit?'fail':Math.abs(v-limit)<=64*Number.EPSILON*Math.max(1,Math.abs(v),Math.abs(limit))?'requires-review':'pass-given-inputs';
+  const continuousPower=complete?gate(runningPowerW,input.availableContinuousW):null,eventEnergy=complete?gate(runningEnergyWh,input.availableEnergyWh):null;
+  const status=!complete?'blocked':[continuousPower,eventEnergy].includes('fail')?'fail':[continuousPower,eventEnergy].includes('requires-review')?'requires-review':'pass-given-inputs';
+  return {basis:'fixed-head-steady-running-pumps-only',durationS,pumpRows,complete,knownRunningPowerW,knownRunningEnergyWh,runningPowerW,runningEnergyWh,availableContinuousW:input.availableContinuousW,availableEnergyWh:input.availableEnergyWh,source:input.source,continuousPower,eventEnergy,status,installedSourceVerified:false,startTransferChecked:false,wholeBuildingElectricalVerified:false};
+}
+
 export function runFireWaterScenarios(raw){
-  object(raw,['network','supply','outlets','scenarios'],'input');
+  object(raw,['network','supply','outlets','scenarios','pumpElectrical'],'input');
   const network=object(raw.network,['basis','fluid','solver','nodes','links'],'network');
   const nodes=rows(network.nodes,2,120,'network.nodes');
   const nodeById=unique(nodes,'network.nodes'),reservoirs=nodes.filter(n=>n.kind==='reservoir');
+  const electric=Object.hasOwn(raw,'pumpElectrical')?pumpElectricalInput(raw.pumpElectrical,rows(network.links,1,300,'network.links')):null;
   if(reservoirs.length!==1)throw new TypeError('exactly one fixed-head supply boundary is supported');
   for(const n of nodes)if(n.kind==='junction'&&n.emitter!==null)throw new TypeError('base network emitters must be explicitly null; activate only through scenario');
   const s=object(raw.supply,['nodeId','availableUsableVolumeM3','maximumSupplyFlowM3S','source'],'supply');
@@ -64,10 +103,12 @@ export function runFireWaterScenarios(raw){
     const minimumSupplyCheck=check(minimumDemandM3S,supply.maximumSupplyFlowM3S,'lte',supply.source);
     const minimumStorageCheck=check(minimumVolumeM3,supply.availableUsableVolumeM3,'lte',supply.source);
     const numericFailure=!h.converged||!h.hydraulicallyAdmissible||actualSupplyM3S<0||[minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,...outletChecks.flatMap(o=>[o.flowCheck,o.pressureCheck])].some(c=>c?.status==='fail');
-    const status=numericFailure?'fail':hydraulic.status==='calculated'?'pass-given-inputs':'requires-review';
-    return {scenario,status,minimumDemandM3S,minimumVolumeM3,actualSupplyM3S,actualWithdrawalM3,outletShortfallReserveM3S,requiredSupplyM3S,requiredVolumeM3,outletChecks,minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,hydraulic};
+    const hydraulicStatus=numericFailure?'fail':hydraulic.status==='calculated'?'pass-given-inputs':'requires-review';
+    const duty=electric?runningPumpElectrical(h,scenario.durationS,electric):null;
+    const status=!duty?hydraulicStatus:hydraulicStatus==='fail'||duty.status==='fail'?'fail':hydraulicStatus==='pass-given-inputs'&&duty.status==='pass-given-inputs'?'pass-given-inputs':'requires-review';
+    return {scenario,status,minimumDemandM3S,minimumVolumeM3,actualSupplyM3S,actualWithdrawalM3,outletShortfallReserveM3S,requiredSupplyM3S,requiredVolumeM3,outletChecks,minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,hydraulic,...(duty?{hydraulicStatus,pumpElectrical:duty}:{})};
   });
   function governing(key){if(results.some(r=>r[key]===null))return null;return results.reduce((a,b)=>b[key]>a[key]?b:a).scenario.id;}
   const governingFlowScenarioId=governing('requiredSupplyM3S'),governingVolumeScenarioId=governing('requiredVolumeM3');
-  return {model:'explicit-simultaneous-fire-water-fixed-head-budget',supply,outlets,results,untestedOutletIds,governingFlowScenarioId,governingVolumeScenarioId,maximumRequiredSupplyM3S:governingFlowScenarioId===null?null:Math.max(...results.map(r=>r.requiredSupplyM3S)),maximumRequiredVolumeM3:governingVolumeScenarioId===null?null:Math.max(...results.map(r=>r.requiredVolumeM3)),status:results.some(r=>r.status==='fail')?'fail':untestedOutletIds.length||results.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',sourceEvidenceVerified:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.','One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.','Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.','Required supply and volume are conservative capacity screens retaining current discharge plus individual outlet shortfalls; not a hydraulic solution after rebalancing or a normative sizing result.']};
+  return {model:'explicit-simultaneous-fire-water-fixed-head-budget',supply,outlets,results,untestedOutletIds,governingFlowScenarioId,governingVolumeScenarioId,maximumRequiredSupplyM3S:governingFlowScenarioId===null?null:Math.max(...results.map(r=>r.requiredSupplyM3S)),maximumRequiredVolumeM3:governingVolumeScenarioId===null?null:Math.max(...results.map(r=>r.requiredVolumeM3)),status:results.some(r=>r.status==='fail')?'fail':untestedOutletIds.length||results.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',...(electric?{pumpElectricalCoverage:{declaredScenarios:results.length,completeScenarios:results.filter(r=>r.pumpElectrical.complete).length,passedScenarios:results.filter(r=>r.pumpElectrical.status==='pass-given-inputs').length,allHydraulicAndElectricalChecksPassed:results.every(r=>r.status==='pass-given-inputs')&&!untestedOutletIds.length,wholeBuildingElectricalVerified:false}}:{}),sourceEvidenceVerified:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.','One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.','Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.','Required supply and volume are conservative capacity screens retaining current discharge plus individual outlet shortfalls; not a hydraulic solution after rebalancing or a normative sizing result.',...(electric?['Electrical duty uses only positive admissible steady hydraulic pump points and explicit wire-to-water efficiency/auxiliary data. Dedicated running limits exclude other building loads; no power-limited re-solve, start/transfer, standby or protective-device verification.']:[])]};
 }
