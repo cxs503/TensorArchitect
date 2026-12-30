@@ -113,3 +113,28 @@ for(const n of [2,4])test(`room scene applicability and revision, ${n} synthetic
  await assert.rejects(()=>verifyFirePumpModelHandoff(q,a),/stale or altered/);
  console.log(JSON.stringify({n,use:p.brief.use,coverage:c.coverage,missing:a0.roomSceneCoverage.coverage,affected:affected.length,unaffected:p.spaces.length-affected.length,revised:failed.roomSceneCoverage.coverage,peakW:a.sceneRows[0].peakRunningW,energyWh:a.sceneRows[0].runningEnergyWh}));
 });
+
+for(const n of [2,4])test(`native authored room association and cross-building refusal, ${n} synthetic floors`,async()=>{
+ const x=fixture(n),p=x.project,first=p.spaces[0],lastLevel=p.levels.at(-1);
+ const b=p.buildings[0],second={...b,id:'B02',name:'Synthetic independent building',x:b.x+b.width+6};
+ p.site.width=second.x+second.width+12;p.buildings.push(second);lastLevel.buildingId=second.id;
+ p.spaces=p.spaces.filter(s=>s.id!==first.id);
+ const aId='AUTHORED-ROOM';
+ p.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[{id:aId,name:'Synthetic authored room',levelId:first.levelId,kind:first.kind,profile:[[first.x,first.y],[first.x+first.width,first.y],[first.x+first.width,first.y+first.depth],[first.x,first.y+first.depth]],holes:[]}],slabs:[],constraints:[]};
+ const normalized=normalizeBuildingProject(p);x.expectedProjectSHA256=digest(normalized);
+ const all=[...normalized.spaces,...normalized.bim.authoring.rooms];
+ x.roomServices=all.map(s=>({spaceId:s.id,applicability:'required',sceneIds:['F'+(normalized.levels.findIndex(l=>l.id===s.levelId)+1)],source:S,confirmed:true}));
+ const a=await buildFirePumpModelHandoff(x),ar=a.roomSceneCoverage.roomRows.find(s=>s.spaceId===aId);
+ assert.equal(ar.spaceSource,'native-authoring');assert.equal(ar.status,'linked-scene-conditional');assert.equal(a.roomSceneCoverage.coverage.totalRooms,all.length);assert.equal(a.roomSceneCoverage.physicalRoomFireCoverageVerified,false);assert.ok(a.roomSceneCSV.includes('"spaceSource"'));
+ await verifyFirePumpModelHandoff(x,a);
+ const y=structuredClone(x);y.roomServices.find(s=>s.spaceId===aId).sceneIds=['F'+n];
+ const c=await buildFirePumpModelHandoff(y),cr=c.roomSceneCoverage.roomRows.find(s=>s.spaceId===aId);
+ assert.equal(cr.status,'blocked');assert.ok(cr.issues.includes('scene-building-or-binding-mismatch:F'+n));
+ assert.deepEqual(c.roomSceneCoverage.roomRows.filter(s=>s.spaceId!==aId),a.roomSceneCoverage.roomRows.filter(s=>s.spaceId!==aId));
+ await assert.rejects(()=>verifyFirePumpModelHandoff(y,a),/stale or altered/);
+ const z=structuredClone(x);z.roomServices=z.roomServices.filter(s=>s.spaceId!==aId);
+ const missing=await buildFirePumpModelHandoff(z);assert.equal(missing.roomSceneCoverage.roomRows.find(s=>s.spaceId===aId).status,'blocked');
+ const demolished=structuredClone(z);demolished.project.bim.assignments.push({objectId:aId,phase:'demolished'});
+ demolished.expectedProjectSHA256=digest(normalizeBuildingProject(demolished.project));
+ const d=await buildFirePumpModelHandoff(demolished);assert.ok(d.roomSceneCoverage.coverage.excludedDemolishedSpaceIds.includes(aId));assert.equal(d.roomSceneCoverage.coverage.totalRooms,all.length-1);
+});
