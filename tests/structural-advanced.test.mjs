@@ -164,3 +164,6 @@ import './structural/reviewed-coupled-member-demands.test.mjs';
 
 // Register merged opening revision dependency review in the normal structural gate.
 import './structural/opening-revision-impact.test.mjs';
+
+// Include the merged specialist suite in the normal root regression gate.
+import './structural/bim-equipment-gravity.test.mjs';

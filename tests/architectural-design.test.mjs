@@ -185,3 +185,6 @@ import './interiors/window-finish-revision.test.mjs';
 
 // Register merged selected polygon shared finish coordination in the normal architectural gate.
 import './interiors/polygon-shared-finish.test.mjs';
+
+// Include the merged specialist suite in the normal root regression gate.
+import './interiors/stair-stone-source.test.mjs';
