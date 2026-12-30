@@ -2,6 +2,7 @@ import test from 'node:test';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {checkOpeningHostReceipt} from './opening-host-receipt-check.mjs';
+import {checkPipeProfileReceipt} from './pipe-profile-receipt-check.mjs';
 import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
@@ -264,6 +265,21 @@ for(const floors of [2,4])test('joint window and drainage revision '+floors+' fl
  badOpening.rows.find(row=>row.id===model.openings[0].id).area+=.01;
  assert.throws(()=>checkOpeningHostReceipt(model,badHost));
  assert.throws(()=>checkOpeningHostReceipt(model,badOpening));
+ const deliveredRequest=readStageDeliveryJSON(members.get('mapped-pipe-stage/request.json'),'delivered pipe profile request');
+ const profileCounts=checkPipeProfileReceipt(model,deliveredRequest,members);
+ assert.equal(profileCounts.profiles,2*deliveredRequest.raw.conditions.length);
+ assert.equal(profileCounts.lines,deliveredRequest.raw.topology.pipes.length*deliveredRequest.raw.conditions.length);
+ const profileName=[...members.keys()].find(n=>n.startsWith('mapped-pipe-stage/profiles/')&&n.endsWith('.dxf'));
+ const profileText=new TextDecoder().decode(members.get(profileName));
+ const wrongStation=profileText.replace(/(\n0\nLINE\n8\nTA_SYSTEM\n10\n)([^\n]+)/,(_,prefix,value)=>prefix+(Number(value)+1));
+ const wrongUnits=profileText.replace(/(\n9\n\$INSUNITS\n70\n)4\n/,(_,prefix)=>prefix+'6\n');
+ assert.notEqual(wrongStation,profileText);assert.notEqual(wrongUnits,profileText);
+ for(const altered of [wrongStation,wrongUnits]){
+  const modified=new Map(members);modified.set(profileName,utf8.encode(altered));
+  assert.throws(()=>checkPipeProfileReceipt(model,deliveredRequest,modified));
+ }
+ const missingProfile=new Map(members);missingProfile.delete(profileName);
+ assert.throws(()=>checkPipeProfileReceipt(model,deliveredRequest,missingProfile));
  return receipt;};
  const oldReceipt=await issue(controller,old,before);
  const np=after.raw.project,serialized=JSON.stringify(np),record={id:'doc',project:np,revision:2,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length},args={readSelection:()=>({projectId:'synthetic-stage',buildingDocumentId:'doc'}),loadProjectModel:async()=>record};
