@@ -7,7 +7,8 @@ const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
 import {buildFinishDrawingLinks,verifyFinishDrawingFileSet} from './finish-drawing-links.js';
 import {buildFinishHorizontalDrawings,verifyFinishHorizontalFileSet} from './finish-horizontal-drawings.js';
-import {buildFinishWallElevations} from './finish-wall-elevations.js';
+import {buildFinishWallElevations,buildFinishRevealDevelopments} from './finish-wall-elevations.js';
+import {buildFinishMaterialSchedule,buildFinishRevealMaterialSections} from './finish-material-schedule.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -105,11 +106,12 @@ export async function deliverReviewedFloorFinishes(projectText,admissionText,adm
   need(drawingIndex.sheets.every(s=>existingNames.has(s.svg)&&existingNames.has(s.dxf)),'Indexed drawing file missing');
   const horizontalDrawings=buildFinishHorizontalDrawings(result,schedule);
   const wallElevations=buildFinishWallElevations(result,schedule);
-  const files=[...delivered.files,...horizontalDrawings.files,...wallElevations.files,{name:'finish-drawing-links.json',content:json(drawingLinks)},{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)},
+  const revealDevelopments=buildFinishRevealDevelopments(result,schedule);
+  const files=[...delivered.files,...horizontalDrawings.files,...wallElevations.files,...revealDevelopments.files,{name:'finish-drawing-links.json',content:json(drawingLinks)},{name:'finish-measurement.json',content:json(result)},{name:'finish-source-links.json',content:json(links)},
     {name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:scheduleCSV}];
   const receipt={projectId:model.id,projectRevision:model.revision,projectSHA256:digest,modelFileSHA256:manifest.modelSHA256,admissionSHA256,...(manifest.revisionOfSourceMapSHA256?{revisionOfSourceMapSHA256:manifest.revisionOfSourceMapSHA256}:{}),optionsSHA256:result.optionsSHA256,selectedLevels:result.selectedLevels,selectedRooms:result.selectedRooms,admittedObjects:manifest.mapping.length,linkedRows:links.length,coverageDenominator:null,knownSubtotal:result.knownSubtotal,selectedScopeTotal:result.selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,persisted:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'finish-handoff.json',content:json(receipt)});validateFileNames(files);
-  return {model,result,links,receipt,files,schedule,drawingLinks,horizontalDrawings:horizontalDrawings.index,wallElevations:wallElevations.index};
+  return {model,result,links,receipt,files,schedule,drawingLinks,horizontalDrawings:horizontalDrawings.index,wallElevations:wallElevations.index,revealDevelopments:revealDevelopments.index};
 }
 
 /** Reconstruct the schedule from independently supplied reviewed source bytes and options.
@@ -154,4 +156,19 @@ export async function receiveReviewedFloorFinishHorizontalFiles(projectText,admi
   const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
   const verifiedFiles=verifyFinishHorizontalFileSet(expected.horizontalDrawings,expected.files,issuedFiles);
   return {projectSHA256:expected.schedule.projectSHA256,projectRevision:expected.schedule.projectRevision,optionsSHA256:expected.schedule.optionsSHA256,sourceBindingsSHA256:expected.schedule.sourceBindingsSHA256,verifiedFiles,engineeringApproved:false,readyForConstruction:false};
+}
+
+/** Opt-in material design schedule; existing workbench archive bytes remain unchanged.
+ * Material selection must be explicitly supplied for the exact measured revision. */
+export async function deliverReviewedFloorFinishMaterials(projectText,admissionText,admissionSHA256,inputs,options,specification,previousMapText=null){
+  checkJSON(specification);specification=structuredClone(specification);
+  const delivery=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  const material=buildFinishMaterialSchedule(delivery,specification);
+  const sections=buildFinishRevealMaterialSections(delivery,material.index);
+  const materialFiles=[...material.files,...sections.files];
+  const specificationSHA256=await hashJSON(specification);
+  const receipt={...delivery.receipt,materialSpecificationSHA256:specificationSHA256,files:[...delivery.receipt.files,...await Promise.all(materialFiles.map(async f=>({name:f.name,sha256:await sha256(f.content)})))]};
+  const files=[...delivery.files.filter(f=>f.name!=='finish-handoff.json'),...materialFiles,{name:'finish-handoff.json',content:json(receipt)}];
+  validateFileNames(files);
+  return {...delivery,files,receipt,materialSchedule:material.index,revealMaterialSections:sections.index};
 }
