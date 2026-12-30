@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-30",
+  "workPackage": "WP-014",
+  "base": "e78879236376506047ae490a0511f5e35e209725",
+  "previousHead": "8c60893937866180e7de9023ca7e8cdbe5da8dc4",
+  "method": "Actual exact remote mapFirePumpRoomSceneCoverage and plain/text/id/rows extracted from production-data.js, executed in V8 on independent schema-shaped records; no solver or normalization invocation. Before/after and negative checks; native normalized full receipt tests authored, pending CI.",
+  "results": [
+    {
+      "floors": 2,
+      "baseRooms": 7,
+      "authoredRooms": 2,
+      "beforeRejectsAuthored": true,
+      "afterConditional": 9,
+      "missingBlocked": 2,
+      "crossBuildingBlocked": 1,
+      "sceneFailureAffected": 4,
+      "unaffected": 5,
+      "demolishedExcluded": true,
+      "physicalCoverageVerified": false
+    },
+    {
+      "floors": 4,
+      "baseRooms": 18,
+      "authoredRooms": 4,
+      "beforeRejectsAuthored": true,
+      "afterConditional": 22,
+      "missingBlocked": 4,
+      "crossBuildingBlocked": 1,
+      "sceneFailureAffected": 4,
+      "unaffected": 18,
+      "demolishedExcluded": true,
+      "physicalCoverageVerified": false
+    }
+  ],
+  "combinedScope": {
+    "nativeLayout": 500,
+    "nativeAuthoring": 500,
+    "conditional": 1000
+  },
+  "priorCI": {
+    "run": 52727293357,
+    "result": "platform-plan scope failure with stale PR event base, verify skipped",
+    "cancelledRun": 52727229576
+  },
+  "limits": [
+    "Not physical coverage or actual project",
+    "No native full replay this run",
+    "No approval or deployment"
+  ]
+}

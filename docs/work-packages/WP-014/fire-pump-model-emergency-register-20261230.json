@@ -1,0 +1,230 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "51b6a668045a390c375959d929de9c9762dc4049",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8215717361",
+  "priorSourceBlob": "7c4b36f9ddfb2c3d00dd8be6db93cc5cf7728023",
+  "priorTestBlob": "5a73bf5685f0d387a9299f77474845dfa7635e83",
+  "dependencyBlobs": {
+    "dist/core/electrical/fire-pump-power-handoff.js": "f1f8bb6514bb1fe4540e37ccb515fdcbbf409ea5",
+    "dist/core/fire/tank-pump-electric-duty.js": "d0800eeb6566f4c1e35ab47ae7790d023f3309d7",
+    "dist/core/fire/tank-pump-drawdown.js": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "dist/core/mep-system-design.js": "42c41617385dee16e29abc15f13a89ffb7f9450a",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "scope": "Source-bound model scene register projects actual existing emergency budget; explicit not requested, failed, review and blocked model binding; no physical or normative claim.",
+  "execution": "Actual fetched numerical solver modules and production mapping/register functions in V8, JSON clone and UTF8 compatibility only. Native model normalization, async receipt and CSV tests authored but not executed in this runtime.",
+  "evidence": [
+    {
+      "floors": 2,
+      "registered": [
+        {
+          "requested": true,
+          "status": "pass-given-inputs",
+          "calculationStatus": "pass-given-inputs",
+          "sourceId": "SUPPLY",
+          "sourceObjectId": "EF1",
+          "lowerW": 8241.442754374462,
+          "upperW": 8441.442754374462,
+          "lowerWh": 235.64576888480448,
+          "upperWh": 242.31243555147114,
+          "availableContinuousW": 100000,
+          "availableEnergyWh": 1000000,
+          "continuousPower": "pass-given-inputs",
+          "eventEnergy": "pass-given-inputs",
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        },
+        {
+          "requested": true,
+          "status": "blocked-calculation",
+          "calculationStatus": "unknown",
+          "sourceId": null,
+          "sourceObjectId": "EF2",
+          "lowerW": null,
+          "upperW": null,
+          "lowerWh": null,
+          "upperWh": null,
+          "availableContinuousW": null,
+          "availableEnergyWh": null,
+          "continuousPower": null,
+          "eventEnergy": null,
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        }
+      ],
+      "missingBinding": {
+        "requested": true,
+        "status": "blocked-model-binding",
+        "calculationStatus": "pass-given-inputs",
+        "sourceId": "SUPPLY",
+        "sourceObjectId": null,
+        "lowerW": 8241.442754374462,
+        "upperW": 8441.442754374462,
+        "lowerWh": 235.64576888480448,
+        "upperWh": 242.31243555147114,
+        "availableContinuousW": 100000,
+        "availableEnergyWh": 1000000,
+        "continuousPower": "pass-given-inputs",
+        "eventEnergy": "pass-given-inputs",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "energyRevision": {
+        "requested": true,
+        "status": "fail",
+        "calculationStatus": "fail",
+        "sourceId": "SUPPLY",
+        "sourceObjectId": "EF1",
+        "lowerW": 8241.442754374462,
+        "upperW": 8441.442754374462,
+        "lowerWh": 235.64576888480448,
+        "upperWh": 242.31243555147114,
+        "availableContinuousW": 100000,
+        "availableEnergyWh": 0,
+        "continuousPower": "pass-given-inputs",
+        "eventEnergy": "fail",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "independent": {
+        "peakPumpW": 7241.442754374462,
+        "pumpWh": 202.31243555147105
+      },
+      "checks": "all passed"
+    },
+    {
+      "floors": 4,
+      "registered": [
+        {
+          "requested": true,
+          "status": "pass-given-inputs",
+          "calculationStatus": "pass-given-inputs",
+          "sourceId": "SUPPLY",
+          "sourceObjectId": "EF1",
+          "lowerW": 8241.442754374462,
+          "upperW": 8441.442754374462,
+          "lowerWh": 235.64576888480448,
+          "upperWh": 242.31243555147114,
+          "availableContinuousW": 100000,
+          "availableEnergyWh": 1000000,
+          "continuousPower": "pass-given-inputs",
+          "eventEnergy": "pass-given-inputs",
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        },
+        {
+          "requested": true,
+          "status": "blocked-calculation",
+          "calculationStatus": "unknown",
+          "sourceId": null,
+          "sourceObjectId": "EF2",
+          "lowerW": null,
+          "upperW": null,
+          "lowerWh": null,
+          "upperWh": null,
+          "availableContinuousW": null,
+          "availableEnergyWh": null,
+          "continuousPower": null,
+          "eventEnergy": null,
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        },
+        {
+          "requested": true,
+          "status": "fail",
+          "calculationStatus": "fail",
+          "sourceId": "SUPPLY",
+          "sourceObjectId": "EF3",
+          "lowerW": 11981.91960445254,
+          "upperW": 12181.91960445254,
+          "lowerWh": 379.4089720397698,
+          "upperWh": 386.0756387064365,
+          "availableContinuousW": 100000,
+          "availableEnergyWh": 0,
+          "continuousPower": "pass-given-inputs",
+          "eventEnergy": "fail",
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        },
+        {
+          "requested": false,
+          "status": "not-requested",
+          "calculationStatus": "not-requested",
+          "sourceId": null,
+          "sourceObjectId": "EF4",
+          "lowerW": null,
+          "upperW": null,
+          "lowerWh": null,
+          "upperWh": null,
+          "availableContinuousW": null,
+          "availableEnergyWh": null,
+          "continuousPower": null,
+          "eventEnergy": null,
+          "installedSourceVerified": false,
+          "startTransferChecked": false
+        }
+      ],
+      "missingBinding": {
+        "requested": true,
+        "status": "blocked-model-binding",
+        "calculationStatus": "pass-given-inputs",
+        "sourceId": "SUPPLY",
+        "sourceObjectId": null,
+        "lowerW": 8241.442754374462,
+        "upperW": 8441.442754374462,
+        "lowerWh": 235.64576888480448,
+        "upperWh": 242.31243555147114,
+        "availableContinuousW": 100000,
+        "availableEnergyWh": 1000000,
+        "continuousPower": "pass-given-inputs",
+        "eventEnergy": "pass-given-inputs",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "energyRevision": {
+        "requested": true,
+        "status": "fail",
+        "calculationStatus": "fail",
+        "sourceId": "SUPPLY",
+        "sourceObjectId": "EF1",
+        "lowerW": 8241.442754374462,
+        "upperW": 8441.442754374462,
+        "lowerWh": 235.64576888480448,
+        "upperWh": 242.31243555147114,
+        "availableContinuousW": 100000,
+        "availableEnergyWh": 0,
+        "continuousPower": "pass-given-inputs",
+        "eventEnergy": "fail",
+        "installedSourceVerified": false,
+        "startTransferChecked": false
+      },
+      "independent": {
+        "peakPumpW": 7241.442754374462,
+        "pumpWh": 202.31243555147105
+      },
+      "checks": "all passed"
+    }
+  ],
+  "pending": [
+    "node --test tests/electrical/fire-pump-model-native-replay.test.mjs",
+    "exact full CI and integration adoption"
+  ],
+  "limitations": [
+    "Synthetic scene input and schema-level equipment mapping, not actual project or installed connection",
+    "Existing running-only tank/pump model, not a coupled physical BIM pipe network; no generator transfer or motor start",
+    "No complete building coverage or professional approval"
+  ]
+}
