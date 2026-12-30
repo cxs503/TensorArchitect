@@ -1,0 +1,90 @@
+{
+  "schema": "tensorarchitect.professional-execution-evidence/1",
+  "date": "2026-12-30",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenariosSupporting": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "baselineMain": "1f392a22eec04c019ee43392646897aa4ef7f6d1",
+  "testedParent": "b050eec88da91ff60bfb9ab1e480c5276199e527",
+  "sourceAndTestHead": "e24464588794f3304717028906d0a105c8c8d964",
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "command": "node --test tests/electrical/room-network-ups-circuit-handoff.test.mjs",
+    "passed": 2,
+    "failed": 0,
+    "dependencyCount": 15,
+    "dependencyBlobMatchCount": 15,
+    "recoveredArtifacts": [
+      18211633063,
+      18208307074
+    ],
+    "outerAndInnerCRC": "passed",
+    "syntaxChecks": "passed",
+    "sourceBlob": "dc2699a2e533e626e93e3e4c4ba280eff9fb11d7",
+    "sourceBytes": 5433,
+    "testBlob": "a743389e746f38615194e123f9d6fafb85f30bca",
+    "testBytes": 6436
+  },
+  "conditions": {
+    "basis": "synthetic two/four-floor base office layouts; not independently designed residential and office projects",
+    "incrementalAcEfficiency": 0.9,
+    "noLoadAcW": 12,
+    "chargingAcW": 80,
+    "inputPowerFactor": 0.9,
+    "backgroundW": 1000,
+    "endpointPoeAllocationChangeW": 5,
+    "edgeSupplyEfficiency": 0.8
+  },
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "sourcePhase": "single-phase",
+      "voltageV": 230,
+      "outputW": 215,
+      "inputW": 330.8888888888889,
+      "afterInputW": 337.8333333333333,
+      "distributionSourceW": 1330.888888888889,
+      "circuitCurrentA": 1.5984970477724103
+    },
+    {
+      "floors": 4,
+      "rooms": 52,
+      "sourcePhase": "three-phase-balanced",
+      "voltageV": 400,
+      "outputW": 395,
+      "inputW": 530.8888888888889,
+      "afterInputW": 537.8333333333333,
+      "distributionSourceW": 1530.888888888889,
+      "circuitCurrentA": 0.8514134525271704
+    }
+  ],
+  "controls": [
+    "independent output load and AC loss/charge calculation",
+    "independent VA and source real power and circuit current",
+    "input unchanged",
+    "receipt recomputation including CSV",
+    "modified endpoint PoE allocation invalidates old receipt; other branch own real power unchanged (shared upstream voltage can change)",
+    "missing room coverage blocks downstream calculation",
+    "mixed project SHA rejected",
+    "missing charging AC W rejected",
+    "nonzero load slot rejected",
+    "duplicate downstream load ID rejected",
+    "demolished UPS rejected",
+    "insufficient source VA requires correction",
+    "altered receipt rejected"
+  ],
+  "limitations": [
+    "No physical AC cable route or installed UPS connection verified",
+    "Declared incremental AC efficiency is not battery inverter efficiency or total efficiency",
+    "No transient charging, waveform harmonics, actual battery curve, fault calculation, regulatory or manufacturer approval",
+    "Root registration, planning gates, full current-head CI, real client and professional acceptance not performed in this execution",
+    "No private data, no merge or deployment"
+  ]
+}
