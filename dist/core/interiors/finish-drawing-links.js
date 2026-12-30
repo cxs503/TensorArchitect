@@ -24,3 +24,29 @@ export function buildFinishDrawingLinks(schedule,index,drawingsIndexSHA256){
   });
   return {schema:'reviewed-finish-drawing-links/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,drawingsIndexSHA256,rows,engineeringApproved:false,readyForConstruction:false,scope:'Object membership in existing coordination drawing index only; no finish-specific detail, print or professional approval inferred.'};
 }
+
+/** Exact scoped CAD exchange receipt: require every linked drawing, the source
+ * index and the measured schedule, but do not infer whole-building coverage. */
+export function requiredFinishDrawingFileNames(links){
+  const names=new Set(['finish-schedule.json','finish-schedule.csv','finish-drawing-links.json','BIM-drawings-index.json']);
+  for(const row of links.rows)for(const object of row.objects)for(const view of object.views){
+    names.add(view.svg);names.add(view.dxf);
+  }
+  return [...names].sort();
+}
+export function verifyFinishDrawingFileSet(links,expectedFiles,issuedFiles){
+  const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
+  const names=requiredFinishDrawingFileNames(links);
+  need(Array.isArray(issuedFiles)&&issuedFiles.length===names.length,'Drawing file set mismatch');
+  const received=new Map();
+  for(const file of issuedFiles){
+    need(file&&typeof file.name==='string'&&typeof file.content==='string'&&!received.has(file.name),'Invalid or duplicate drawing file');
+    received.set(file.name,file.content);
+  }
+  const expected=new Map(expectedFiles.map(f=>[f.name,f.content]));
+  for(const name of names){
+    need(typeof expected.get(name)==='string'&&received.has(name),'Required drawing file missing: '+name);
+    need(received.get(name)===expected.get(name),'Drawing file replay mismatch: '+name);
+  }
+  return names;
+}

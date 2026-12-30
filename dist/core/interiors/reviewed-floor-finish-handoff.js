@@ -5,7 +5,7 @@ import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.
 import {checkJSON,hashJSON,sha256,validateFileNames,csv} from '../production-data.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 const json=x=>JSON.stringify(x,null,2)+'\n';
-import {buildFinishDrawingLinks} from './finish-drawing-links.js';
+import {buildFinishDrawingLinks,verifyFinishDrawingFileSet} from './finish-drawing-links.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -129,4 +129,15 @@ export async function receiveReviewedFloorFinishDrawingLinks(projectText,admissi
     need(issuedFiles.find(f=>f.name===name)?.content===expected.files.find(f=>f.name===name).content,'Drawing link replay mismatch: '+name);
   }
   return {schedule:expected.schedule,drawingLinks:expected.drawingLinks,projectSHA256:expected.schedule.projectSHA256,engineeringApproved:false};
+}
+
+/** Scoped native drawing text receipt. Replay reviewed inputs, then compare the
+ * exact index, schedule, object links and every referenced SVG/DXF file.
+ * Not a substitute for edit/save/print in a target CAD client. */
+export async function receiveReviewedFloorFinishDrawingFiles(projectText,admissionText,admissionSHA256,inputs,options,issuedFiles,previousMapText=null){
+  need(Array.isArray(issuedFiles)&&issuedFiles.every(f=>typeof f?.content==='string'),'Exact drawing delivery text required');
+  issuedFiles=structuredClone(issuedFiles);validateFileNames(issuedFiles);
+  const expected=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
+  const verifiedFiles=verifyFinishDrawingFileSet(expected.drawingLinks,expected.files,issuedFiles);
+  return {projectSHA256:expected.schedule.projectSHA256,projectRevision:expected.schedule.projectRevision,verifiedFiles,engineeringApproved:false,readyForConstruction:false};
 }
