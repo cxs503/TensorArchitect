@@ -1,0 +1,103 @@
+{
+  "scope": "WP-010/011 REQ-013/014/015 SCN-004/008; synthetic only",
+  "base": "70db38d9efcb72e5d973799a8ecaea064cea04b8",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-8204244806",
+  "recoveredArtifact": {
+    "id": 18189434940,
+    "sha256": "d32157d3b98560d68d046661cb53a66239652cb0b0aa69dc4d66f68395eaad48",
+    "outerAndSourceVendorCRC": "pass",
+    "scope": "older source/vendor archive; overlaid exact merged opening replay and registered test blobs; not entire current main"
+  },
+  "originalBlobs": {
+    "dist/core/structural/opening-rc-review.js": "1558d58a24e63bfd1829c32ccb79d471cda5c654",
+    "tests/structural/wall-plate-frame.test.mjs": "9c4dc619294d8ac3e3a39ba53f071ffccef928e0",
+    "dist/core/structural/opening-reviewed-replay.js": "e80d4fec002a5f52aad71d475f3bb34c5056e0e5"
+  },
+  "executedCandidateBlobs": {
+    "dist/core/structural/opening-rc-review.js": "718ccdd5166847f5df78d3be79382574d0e41e11",
+    "tests/structural/wall-plate-frame.test.mjs": "69115aa3979db7dc2c24b8e066db306de90dc649"
+  },
+  "node": "22.16.0",
+  "commands": {
+    "registered": "node --test --test-name-pattern='reviewed opening revision adds and removes authored openings' tests/structural/wall-plate-frame.test.mjs",
+    "isolated": "sed '/^import .*test\\.mjs/d' tests/structural/wall-plate-frame.test.mjs > tests/structural/.opening-rc-isolated.test.mjs; node --test --test-name-pattern='reviewed opening revision adds and removes authored openings' tests/structural/.opening-rc-isolated.test.mjs"
+  },
+  "runs": {
+    "registered": {
+      "failure": "missing fake-indexeddb in unrelated project-delivery suite",
+      "logSHA256": "8e09a022cb587a1d0d34e98573bf9fa5bead2d8d80088e90ae45042ad649fe64"
+    },
+    "before": {
+      "pass": 0,
+      "fail": 2,
+      "failure": "Missing expected rejection for mismatched old report hash",
+      "logSHA256": "aae3cfe7c401d0b6fa82fc1c08c2b30732c5399520a264835832bf56dfe08ac5"
+    },
+    "initialAfter": {
+      "failure": "canonicalJSON missing in regression import; corrected",
+      "logSHA256": "59087ecc691e18b0d60dd3977af7b03964783958110debd838c2715277346a9c"
+    },
+    "combined": {
+      "status": "timeout; scale 1 existing RC/hoop/cage case passed, scale 1.5 hoop log only, not a completed regression",
+      "logSHA256": "4196e20afb2226b44497d910157e3d67077b6173dd7c8e28dbe9f6056ab55646"
+    },
+    "final": {
+      "pass": 2,
+      "fail": 0,
+      "logSHA256": "1f501f6797cf8e6c2c5a7b30da42858004af066116458f56fedf2b78600265f9"
+    },
+    "plan": "plan check/render check passed on recovered snapshot only"
+  },
+  "cases": [
+    {
+      "scale": 1,
+      "closedAreaM2": 6,
+      "reopenedAreaM2": 5,
+      "reactionN": [
+        11000,
+        11750
+      ],
+      "maxBalance": 9.491817433047477e-14,
+      "closedRcResidual": 9.286803819008593e-9,
+      "reopenedRcResidual": 9.290810204509725e-9
+    },
+    {
+      "scale": 1.5,
+      "closedAreaM2": 9,
+      "reopenedAreaM2": 7.5,
+      "reactionN": [
+        19750,
+        21437.5
+      ],
+      "maxBalance": 8.824485036444116e-15,
+      "closedRcResidual": 8.47697137484893e-9,
+      "reopenedRcResidual": 9.998904315633439e-9
+    }
+  ],
+  "reference": "Each of 4 actual revised solves: 16 mapped frame members, 2 combinations, 2 end stations, 64 signed simultaneous local force vector comparisons and discrete sectional equilibrium witnesses (256 total); threshold 1e-8; independent theoretical vertical reaction and force/moment balance; no mixed envelopes; input preserved.",
+  "negatives": [
+    "stale combination result",
+    "mismatched before report with rehashed receipt",
+    "mismatched impact digest with rehashed receipt",
+    "edited delta file",
+    "extra or missing opening source",
+    "stale project digest",
+    "missing old wall case coverage"
+  ],
+  "coverage": {
+    "analysisObjects": 24,
+    "liveStructuralObjects": 54,
+    "unrepresented": 30,
+    "frameMembersReviewed": 16,
+    "liveOpeningsClosed": 32,
+    "liveOpeningsReopened": 33,
+    "matchedOpeningsClosed": 0,
+    "matchedOpeningsReopened": 1
+  },
+  "limits": [
+    "Two scales of same synthetic family; not real independent residential/office projects.",
+    "Prior receipt checks consistency only: old project not independently re-solved in RC API; current solve actually re-executed.",
+    "Discrete sectional witness is not complete RC design or code compliance; no new anchorage/connection, full cage, or quantity release.",
+    "Exact main full regression and registered test load not validated locally; integration required. No CAD/BIM real receiving or formal signoff."
+  ]
+}
