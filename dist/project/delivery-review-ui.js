@@ -79,6 +79,16 @@ function render(doc, report, locate) {
     }
     fragment.append(el('p','仅核对所附冻结房间、门窗表、暖通与结构关联；未核验原始资料、实时模型、完整结构设计或正式签审。缺值不是零。不同条件的数值不直接相减。','review-warning'));
   }
+  if(current.mappedPipeBudget || previous?.mappedPipeBudget){
+    const value=(n,u)=>n===null||n===undefined?'未确认':String(n)+' '+u;
+    for(const [label,snapshot] of [['本版',current],['基准版',previous]]){
+      if(!snapshot)continue;
+      const b=snapshot.mappedPipeBudget;
+      if(!b){fragment.append(el('p',label+'：无管段量价复算凭据，不代表无管段或零预算。','review-warning'));continue;}
+      const details=group(label+'已复算管段量价',b.lines.map(v=>v.objectId+' / '+v.systemId+'；长度 '+value(v.quantityM,'m')+'；单价 '+value(v.unitRate,b.currency+'/m')+'；金额 '+value(v.amount,b.currency)+'；'+v.status+'；来源 '+(v.priceSource||'未确认')+' / '+(v.priceDate??'未确认')));
+      details.open=true;details.append(el('p','已知小计 '+value(b.knownSubtotal,b.currency)+'；仅所附直管段，全工程预算未确认。'));fragment.append(details);
+    }
+  }
   // Native replay proves only consistency with the frozen input; it is not live review or approval.
   for (const [label,snapshot] of [['本版',current],['基准版',previous]]) {
     if (!snapshot) continue;
@@ -164,6 +174,13 @@ function render(doc, report, locate) {
         (row.digestUnchanged?'；本任务摘要与状态虽未变，仍需核对依赖影响':'');
     })));
     changes.append(el('p','仅按已登记的前后版任务依赖追踪影响；摘要相同不代表未重算、无影响或可直接复用。'));
+    if(difference.mappedPipeComparison){
+      const b=difference.mappedPipeComparison,value=(n,u)=>n===null||n===undefined?'未确认':String(n)+' '+u;
+      const reason={'missing-pipe-receipt':'缺管段复算凭据','missing-model':'缺来源模型','different-model-document':'模型文档不同','different-model-identity':'模型身份不同','reversed-model-revision':'模型修订倒序','conflicting-model-revision':'同版模型内容冲突','different-pipe-scope':'专业或计量范围不同','different-currency':'币种不同','different-object-coverage':'对象覆盖不同','different-system':'系统不同','different-price-basis':'价格或来源日期不同','different-known-coverage':'已知量价覆盖不同'};
+      const items=b.rows.map(r=>r.objectId+' · '+({'unchanged':'凭据相同','changed':'凭据变化','receipt-only-before':'仅基准版凭据','receipt-only-after':'仅本版凭据'}[r.change])+'；长度差 '+value(r.quantityDeltaM,'m')+'；金额差 '+value(r.amountDelta,b.after?.currency??'')+(r.reasons.length?'；'+r.reasons.map(k=>reason[k]??k).join('、'):''));
+      const details=group('同版管段量价差异',items);details.open=true;
+      changes.append(details,el('p',b.comparable?'已知小计差 '+value(b.knownSubtotalDelta,b.after.currency)+'；缺价不计为零。':'不计算整体小计差：'+b.reasons.map(k=>reason[k]??k).join('、'),'review-warning'),el('p','仅比较已复算的所附直管段；全网预算、安装及配件、正式签审均未确认。','review-warning'));
+    }
     if(difference.finishCostChanges?.length){
       const money=(value,currency)=>value===null?'未确认':String(value.toLocaleString('zh-CN',{maximumFractionDigits:6}))+' '+currency;
       const summary=s=>s?money(s.knownSubtotal,s.currency)+'（协调选定范围总额 '+money(s.coordinatedTotal,s.currency)+'）':'无原生计价凭据';

@@ -231,6 +231,17 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
       return {levelId:x.levelId,spaceId:x.spaceId,issues:row.issues};
     });
   })() : null;
+  // These rows come only from a stage whose complete mapped-pipe supplement was replayed by the receiver.
+  const mappedPipeBudget = receipt.mappedPipeStage ? (() => {
+    const r=receipt.mappedPipeStage,b=read('mapped-pipe-stage/budget.json');
+    requireMatch(r.reconstructed===true && workspace.project && Array.isArray(b.lines) && b.lines.length===r.mappedCount &&
+      new Set(b.lines.map(v=>v.objectId)).size===b.lines.length && b.lines.filter(v=>v.amount===null).length===r.unpricedCount &&
+      r.totalCost===null && r.engineeringApproved===false, '管段量价与复算凭据不符。');
+    return {modelId:workspace.project.id,modelRevision:workspace.project.revision,modelSHA256:r.projectSHA256,
+      kind:r.kind??'hydronic',scope:r.scope,currency:r.currency,knownSubtotal:r.knownCost,wholeProjectBudget:null,
+      lines:b.lines.map(v=>Object.fromEntries(['objectId','objectSHA256','systemId','lengthM','quantityM','unitRate','amount','status','priceSource','priceDate'].map(k=>[k,v[k]??null]))),
+      engineeringApproved:false};
+  })() : null;
   const review = immutable({
     format:'tensorarchitect-delivery-review', schemaVersion:1,
     projectId:receipt.project.id, projectName:receipt.project.name, revision:receipt.production.revision,
@@ -241,6 +252,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
     wholeBuilding:receipt.wholeBuilding, drawingRegister:receipt.drawingRegister,
     ...(receipt.roomCoordination?{roomCoordination:receipt.roomCoordination,roomActionItems}:{}),
+    ...(mappedPipeBudget?{mappedPipeBudget}:{}),
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
     staleReviewCount:receipt.reviews.filter(r => r.status === 'stale-record').length,
     changeRequestCount:tasks.reduce((n,t) => n + t.changeRequestCount, 0),
@@ -298,6 +310,44 @@ function roomEvidenceComparison(previous,current) {
       changedFields:fields.sort(),before:x,after:y,beforeIssues,afterIssues};
   });
   return {comparable:true,reasons,rooms,engineeringApproved:false};
+}
+
+// Quantity is comparable only for the same mapped pipe scope and model ancestry;
+// pricing additionally requires identical explicit rate, source/date and known-price coverage.
+function mappedPipeComparison(previous,current) {
+  const a=previous.mappedPipeBudget,b=current.mappedPipeBudget;
+  if(!a&&!b)return null;
+  const reasons=[];
+  if(!a||!b)reasons.push('missing-pipe-receipt');
+  if(!previous.modelIncluded||!current.modelIncluded||!previous.modelDocumentId||!current.modelDocumentId)reasons.push('missing-model');
+  else if(previous.modelDocumentId!==current.modelDocumentId)reasons.push('different-model-document');
+  if(a&&b){
+    if(a.modelId!==b.modelId)reasons.push('different-model-identity');
+    if(a.modelRevision>b.modelRevision||previous.modelRevision>current.modelRevision)reasons.push('reversed-model-revision');
+    if((a.modelRevision===b.modelRevision&&a.modelSHA256!==b.modelSHA256)||(previous.modelRevision===current.modelRevision&&previous.modelSHA256!==current.modelSHA256))reasons.push('conflicting-model-revision');
+    if(a.kind!==b.kind||a.scope!==b.scope)reasons.push('different-pipe-scope');
+    if(a.currency!==b.currency)reasons.push('different-currency');
+  }
+  const out={before:a??null,after:b??null,comparable:false,reasons,rows:[],knownSubtotalDelta:null,wholeProjectBudgetDelta:null,engineeringApproved:false};
+  if(reasons.length)return out;
+  const old=new Map(a.lines.map(v=>[v.objectId,v])),next=new Map(b.lines.map(v=>[v.objectId,v]));
+  const finite=Number.isFinite,delta=(x,y)=>finite(x)&&finite(y)?y-x:null;
+  out.rows=[...new Set([...old.keys(),...next.keys()])].sort().map(objectId=>{
+    const x=old.get(objectId)??null,y=next.get(objectId)??null,why=[];
+    if(!x||!y)why.push('different-object-coverage');
+    else if(x.systemId!==y.systemId)why.push('different-system');
+    const quantityDeltaM=why.length?null:delta(x.quantityM,y.quantityM);
+    if(x&&y){
+      if(['unitRate','priceSource','priceDate'].some(k=>x[k]!==y[k]))why.push('different-price-basis');
+      if(x.status!==y.status||finite(x.amount)!==finite(y.amount)||finite(x.quantityM)!==finite(y.quantityM))why.push('different-known-coverage');
+    }
+    const amountDelta=why.length?null:delta(x.amount,y.amount);
+    return {objectId,before:x,after:y,change:!x?'receipt-only-after':!y?'receipt-only-before':equal(x,y)?'unchanged':'changed',reasons:why,quantityDeltaM,amountDelta};
+  });
+  reasons.push(...new Set(out.rows.flatMap(r=>r.reasons)));
+  out.comparable=reasons.length===0;
+  if(out.comparable)out.knownSubtotalDelta=delta(a.knownSubtotal,b.knownSubtotal);
+  return out;
 }
 
 /** A changed export timestamp alone is not a design change. Include request digests for blocked tasks with null results. */
@@ -359,9 +409,11 @@ export function compareDeliveryReviews(previous,current) {
   }
   const finishChanges=finishCostChanges(previous,current);
   const roomEvidence=roomEvidenceComparison(previous,current);
+  const pipeComparison=mappedPipeComparison(previous,current);
   return {
     ...(finishChanges.length?{finishCostChanges:finishChanges}:{}),
     ...(roomEvidence?{roomEvidenceComparison:roomEvidence}:{}),
+    ...(pipeComparison?{mappedPipeComparison:pipeComparison}:{}),
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
     ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:
