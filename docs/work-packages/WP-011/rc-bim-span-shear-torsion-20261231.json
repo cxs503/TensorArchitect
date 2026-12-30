@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "baseMain": "297d6282705f15d9277488df5d4190fe34702403",
+  "parent": "494ce9bd3bb8386e5759ad92f34dbd648dfe527b",
+  "claim": 8226753426,
+  "scope": "Synthetic nodal-only coupled static whole-building replay. Explicit asymmetric constant signed shear/torsion rule, not normative resistance. Two sizes of one grid family, not different building uses.",
+  "execution": {
+    "node": "22.16.0",
+    "commands": [
+      "node scripts/structural/rc-bim-span-shear-torsion.mjs --storeys=2",
+      "node scripts/structural/rc-bim-span-shear-torsion.mjs --storeys=3"
+    ],
+    "exitCodes": [
+      0,
+      0
+    ],
+    "artifactId": 18249196967,
+    "artifactSHA256": "5f64e017a78c2129e0e3eceb8329df14cf2aa06ad92098d8e79de5dba7827d77",
+    "outerAndInnerZipCRC": "pass",
+    "nativeGit": "Could not resolve host: github.com",
+    "dependencyBlobMatches": {
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/structural/bim-building-load-combinations.js": "f5ff59b0b51634d8cf4e2a276117ee2d49fd276d",
+      "dist/core/structural-detailing/rc-bim-combination-reference.js": "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289",
+      "dist/core/structural-detailing/rc-multi-surface-frame-replay.js": "5c89beb14a05ec4ab6a389b41696df178a0e4e12",
+      "dist/core/structural-detailing/rc-biaxial-demand.js": "20c3b525420d3053b2996036b026ec2448455c70",
+      "dist/core/structural-detailing/rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+      "dist/core/structural-detailing/rc-biaxial-circular-bars.js": "f0a5164ac8a5a86ae7ac897404914368efdef0d6"
+    },
+    "fullTransitiveCheckout": false,
+    "coreBlob": "05f6304ea123ab108c0e511710fe09ede00e3668",
+    "testBlob": "aae814ee3bd1db9550a9094babc352775a0da250"
+  },
+  "rows": [
+    {
+      "nz": 2,
+      "opened": false,
+      "memberCount": 80,
+      "checked": 79,
+      "missing": 1,
+      "failed": 1,
+      "actionCount": 316,
+      "nonzero": 9954,
+      "maxDiff": 1.4210854715202004e-14,
+      "maxUtil": 101.73588077134356,
+      "sourceRevision": 1,
+      "reportSHA256": "9e6a032ae0219e232d5b0e3a498947e0245ed317bef07ed85cfba88def640a2d"
+    },
+    {
+      "nz": 2,
+      "opened": true,
+      "memberCount": 80,
+      "checked": 79,
+      "missing": 1,
+      "failed": 1,
+      "actionCount": 316,
+      "nonzero": 9954,
+      "maxDiff": 1.4210854715202004e-14,
+      "maxUtil": 99.18929433293751,
+      "sourceRevision": 2,
+      "reportSHA256": "de3ee5279a2c6feaa6f134bab842ff3f4082602602cd422962997180b7da3c95"
+    },
+    {
+      "nz": 3,
+      "opened": false,
+      "memberCount": 120,
+      "checked": 119,
+      "missing": 1,
+      "failed": 1,
+      "actionCount": 476,
+      "nonzero": 14994,
+      "maxDiff": 2.842170943040401e-14,
+      "maxUtil": 147.29287399067772,
+      "sourceRevision": 1,
+      "reportSHA256": "502777a40b12ccedd8a3ec9bd30522460e62a6cd53d0b1aeea628a01139eabea"
+    },
+    {
+      "nz": 3,
+      "opened": true,
+      "memberCount": 120,
+      "checked": 119,
+      "missing": 1,
+      "failed": 1,
+      "actionCount": 476,
+      "nonzero": 14994,
+      "maxDiff": 2.842170943040401e-14,
+      "maxUtil": 144.42512687079082,
+      "sourceRevision": 2,
+      "reportSHA256": "ce4203e3097bd6129d20e10c6d3ba6cc614341251cc4dfdadceb2fe1af723a45"
+    }
+  ],
+  "independentReference": "21 stations per member per combination, linear interpolation of six signed end forces reduced to signed Vy,Vz,T rule; no componentwise mixed case envelope.",
+  "negativeCases": [
+    "Wrong host rejected in both sizes",
+    "Old revision combination rejected in both sizes",
+    "One missing explicit resistance mapping per revision blocked",
+    "One deliberately low trial resistance per revision requires correction"
+  ],
+  "originalUnchanged": true,
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "quantityRelease": false,
+  "sharedRegistration": false,
+  "actualCADReceiving": false,
+  "formalSignoff": false,
+  "notes": [
+    "All numerical comparisons are against synthetic caller-supplied resistance values, not concrete or reinforcement resistance verification.",
+    "No independent housing/office use validation, code check, anchorage, full structural approval or deployment."
+  ]
+}
