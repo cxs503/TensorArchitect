@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createBimDemoProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,csv} from '../../dist/core/production-data.js';
 import {runPreparedBimBuilding} from '../../dist/core/structural/bim-building-model-input.js';
 import {runBimBuildingCalculationReport} from '../../dist/core/structural/bim-building-calculation-report.js';
 import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
@@ -43,6 +43,10 @@ for(const [nz,dx,dy] of [[2,2.5,3.5],[3,3,3]]){
   const actualPrimitive=await Promise.all(cases.map(c=>runPreparedBimBuilding(c.input)));const area=(nz*9-Number(opened))*dx*dy,expectedG=nz*16*10000+area*2000,expectedQ=nz*16*3000+area*500;
   const combinations=r.combinations.results.map((c,i)=>{const [a,b]=factors[i],expected=a*expectedG+b*expectedQ,actual=c.result.footings.reduce((sum,f)=>sum+f.centerReaction[0],0);assert.ok(Math.abs(actual-expected)<1e-6);const audit=r.independentWrenchAudits.find(v=>v.combinationId===c.id);assert.ok(Math.max(audit.relativeForceError,audit.relativeMomentError)<=1e-8);
    const m0=new Map(actualPrimitive[0].result.result.frameMembers.map(v=>[v.id,v])),m1=new Map(actualPrimitive[1].result.result.frameMembers.map(v=>[v.id,v]));let max=0,count=0;for(const m of c.result.frameMembers){for(let j=0;j<12;j++){const ref=a*m0.get(m.id).localEndForces[j]+b*m1.get(m.id).localEndForces[j];const err=Math.abs(m.localEndForces[j]-ref)/Math.max(1,Math.abs(ref));max=Math.max(max,err);count++;}}assert.ok(max<=1e-7,`superposition residual ${max}`);return {id:c.id,expectedN:expected,actualN:actual,forceError:audit.relativeForceError,momentError:audit.relativeMomentError,endActionComponents:count,maxSuperpositionError:max};});
+  const expectedActionRows=[['projectSHA256','sourceRevision','combinationResultSHA256','combinationId','analysisModelSHA256','memberId','objectId','fromNodeId','toNodeId','localAxesJSON','Fx1N','Fy1N','Fz1N','Mx1Nm','My1Nm','Mz1Nm','Fx2N','Fy2N','Fz2N','Mx2Nm','My2Nm','Mz2Nm']];
+  for(const c of r.combinations.results)for(const m of c.result.frameMembers)expectedActionRows.push([r.projectSHA256,r.sourceRevision,r.combinationResultSHA256,c.id,c.result.modelSHA256,m.id,m.objectId,m.from,m.to,JSON.stringify(m.localAxes),...m.localEndForces]);
+  assert.equal(pack.files['frame-combination-actions.csv'],csv(expectedActionRows));
+  assert.equal(expectedActionRows.length-1,2*nz*40);
   assert.ok(pack.files['frame-control-actions.csv'].includes(g.expectedProjectSHA256));records.push({opened,projectSHA256:g.expectedProjectSHA256,reportSHA256:pack.reportSHA256,combinations,coverage:r.primitiveCases[0].coverage.mapped.length,unmapped:r.primitiveCases[0].coverage.unmapped.length});
   if(opened){const bad=structuredClone(req);bad.cases[1].input.expectedProjectSHA256=original.expectedProjectSHA256;await assert.rejects(()=>runPreparedBimBuildingCombinations(bad),/Mixed BIM/);const missing=structuredClone(req);missing.combinations[0].factors.pop();await assert.rejects(()=>runPreparedBimBuildingCombinations(missing),/factor coverage/);}
  }
