@@ -8,6 +8,7 @@ import {buildBimRcHoopReference} from '../../dist/core/structural-detailing/rc-b
 import {buildBimRcCageReference} from '../../dist/core/structural-detailing/rc-bim-cage-reference.js';
 import {buildBimRcJointReference} from '../../dist/core/structural-detailing/rc-bim-joint-reference.js';
 import {buildExplicitConnectionReceipt} from '../../dist/core/structural-detailing/rc-shared-joint-review.js';
+const reviewMarker=sha=>'BINDING SHA256 '+sha;
 const source='Public synthetic explicit conditions; no design approval';
 // Independent multi-storey grid; all boundary and load sources are explicit.
 async function input(nz,dx,dy){
@@ -47,6 +48,7 @@ for(const opened of [false,true]){
  const assignments=hoopMembers.map(h=>({memberId:h.memberId,objectId:h.objectId,sectionSHA256,bars:section.patches.map(p=>({id:p.id,xMm:p.xMm,yMm:p.yMm,diameterMm:Math.sqrt(1600/Math.PI)})),geometry:{sideCoverMm:30,startCoverMm:40,endCoverMm:40,minimumGapMm:20,densityKgM3:7850,sides:8,geometrySource:source,densitySource:source,clearanceSource:source},minimumLinkGapMm:2}));
  const cageRequest={hoopRequest,hoopReference,expectedHoopSHA256:hoopReference.reportSHA256,assignments},cagePackage=await buildBimRcCageReference(cageRequest),raw={cageRequest,cagePackage,expectedManifestSHA256:cagePackage.manifestSHA256};
  const out=await buildBimRcJointReference(raw),r=out.report;assert.equal(await hashJSON(r),out.reviewSHA256);assert.equal(r.coverage.length,g.frame.memberAssignments.length);assert.equal(r.coverage.filter(c=>c.status==='nominal-cage-reference').length,3);
+ const drawings=r.joints.filter(j=>j.drawing);assert.ok(drawings.length>0);for(const j of drawings){assert.ok(out.files[j.drawing].includes(reviewMarker(out.reviewSHA256)));assert.ok(out.files[j.drawing].includes('EOF'));}
  const stress=r.barStressReferences.filter(v=>v.status==='nominal-bar-stress-reference');assert.ok(stress.length>0);let maxForceErrorN=0;
  for(const v of stress){const a=r.barStrainReferences.find(s=>['nodeId','memberId','end','barId','caseId'].every(k=>s[k]===v[k]));assert.ok(a);const e=a.centroidStrain,amp=(a.maxStrain-a.minStrain)/2;let integral=0,w=0;for(let k=0;k<20000;k++){const x=-1+(k+.5)/10000,weight=Math.sqrt(1-x*x);integral+=weight*Math.max(-400,Math.min(400,200000*(e+x*amp)));w+=weight;}const expected=400*integral/w;maxForceErrorN=Math.max(maxForceErrorN,Math.abs(v.exactAxialForceN-expected));assert.ok(Math.abs(v.exactAxialForceN-expected)<.1);}
  const v=stress[0],keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
@@ -56,6 +58,6 @@ for(const opened of [false,true]){
  const result=receipt.receipt.entries[0].result;assert.ok(Math.abs(result.screen.checks[0].requiredLengthMm-Math.max(100,10000/(Math.PI*v.diameterMm*2)))<1e-9);
  if(previous){await assert.rejects(()=>buildBimRcJointReference({...raw,expectedManifestSHA256:previous.manifest}),/Stale/);await assert.rejects(()=>buildExplicitConnectionReceipt({report:r,reviewSHA256:out.reviewSHA256,requests:previous.requests}),/Mixed/);}
  previous={manifest:cagePackage.manifestSHA256,requests};for(const k of ['engineeringApproved','readyForConstruction','quantityRelease','anchorageVerified','continuityVerified','wholeBuildingVerified'])assert.equal(r[k],false);
- const record={nz,opened,frameMembers:g.frame.memberAssignments.length,cageMembers:3,joints:r.joints.length,missingJoints:r.joints.filter(j=>j.missing.length).length,stressRows:stress.length,maxForceErrorN,receipt:receipt.receipt.counts,reviewSHA256:out.reviewSHA256};evidence.push(record);console.error(JSON.stringify(record));
+ const record={nz,opened,frameMembers:g.frame.memberAssignments.length,cageMembers:3,joints:r.joints.length,missingJoints:r.joints.filter(j=>j.missing.length).length,stressRows:stress.length,referenceDrawings:drawings.length,maxForceErrorN,receipt:receipt.receipt.counts,reviewSHA256:out.reviewSHA256};evidence.push(record);console.error(JSON.stringify(record));
 }
 assert.deepEqual(original,snapshot);console.log(JSON.stringify(evidence,null,2));
