@@ -1,13 +1,31 @@
 /** WP-013: declared room service coverage, not sprinkler placement or code approval. */
 import {normalizeBuildingProject} from '../building-project.js';
+import {authoringClearHeight} from '../bim-authoring.js';
+import {pointInWalkableSpace} from '../bim-rules-spatial.js';
 import {checkJSON,plain,id,text,rows,hashJSON,csv,clone} from '../production-data.js';
 import {assessFireWaterBimRoutes} from './fire-water-bim-routes.js';
 
+// The shared walkable-space kernel accepts ring contact. For an explicitly
+// assigned outlet, boundary contact is unresolved, not a room service claim.
+function authoredOutletInside(s,point){
+ const eps=1e-7;
+ for(const ring of [s.profile,...s.holes])for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],n=dx*dx+dy*dy;
+  const t=n?Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dy)/n)):0;
+  if(Math.hypot(point[0]-a[0]-t*dx,point[1]-a[1]-t*dy)<=eps)return false;
+ }
+ return pointInWalkableSpace(point,s.profile,s.holes);
+}
 export async function buildFireWaterRoomCoverage(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','routes','roomServices'],'fire room coverage');
  const x=clone(raw),project=normalizeBuildingProject(x.project),projectSHA256=await hashJSON(project);
  if(projectSHA256!==x.expectedProjectSHA256)throw new RangeError('stale project');
- const route=assessFireWaterBimRoutes(project,x.routes),spaces=new Map(project.spaces.map(s=>[s.id,s])),levels=new Map(project.levels.map(l=>[l.id,l])),buildings=new Map(project.buildings.map(b=>[b.id,b]));
+ const assignments=new Map(project.bim.assignments.map(a=>[a.objectId,a]));
+ const active=s=>(assignments.get(s.id)?.phase??s.phase??'new')!=='demolished';
+ const authored=(project.bim.authoring?.rooms??[]).filter(active),authoredIds=new Set(authored.map(s=>s.id));
+ const inventory=[...project.spaces.filter(active),...authored],spaces=new Map(inventory.map(s=>[s.id,s]));
+ if(spaces.size!==inventory.length)throw new RangeError('duplicate active room identity');
+ const route=assessFireWaterBimRoutes(project,x.routes),levels=new Map(project.levels.map(l=>[l.id,l])),buildings=new Map(project.buildings.map(b=>[b.id,b]));
  const outlets=new Map(x.routes.reviewInput.fireInput.outlets.map(o=>[o.id,o])),positions=new Map(x.routes.nodes.map(n=>[n.nodeId,n])),outletLevels=new Map(x.routes.reviewInput.outletLevels.map(o=>[o.outletId,o.levelId]));
  const declarations=new Map(),assigned=new Set();
  for(const d of rows(x.roomServices,'room service declarations',500)){
@@ -18,14 +36,16 @@ export async function buildFireWaterRoomCoverage(raw){
   for(const o of ids){if(!outlets.has(o)||assigned.has(o))throw new RangeError('foreign or duplicate room outlet');assigned.add(o);}
   declarations.set(k,{...d,source,outletIds:ids});
  }
- const roomRows=project.spaces.map(s=>{
+ const roomRows=inventory.map(s=>{
   const d=declarations.get(s.id),l=levels.get(s.levelId),b=buildings.get(l.buildingId),issues=[],checks=[];
   if(!d)issues.push('missing-applicability');
   else if(d.applicability==='required'){
    if(!d.outletIds.length)issues.push('missing-room-outlet');
    for(const oid of d.outletIds){
     const o=outlets.get(oid),n=positions.get(o.nodeId),p=n?.positionM;
-    const inside=!!p&&n.buildingId===b.id&&outletLevels.get(oid)===s.levelId&&p[0]>=b.x+s.x&&p[0]<=b.x+s.x+s.width&&p[1]>=b.y+s.y&&p[1]<=b.y+s.y+s.depth&&p[2]>=l.elevation&&p[2]<=l.elevation+l.height;
+    const inside=!!p&&n.buildingId===b.id&&outletLevels.get(oid)===s.levelId&&p[2]>=l.elevation&&
+     (authoredIds.has(s.id)?p[2]<=l.elevation+authoringClearHeight(project,s.levelId)&&authoredOutletInside(s,[p[0]-b.x,p[1]-b.y]):
+      p[2]<=l.elevation+l.height&&p[0]>=b.x+s.x&&p[0]<=b.x+s.x+s.width&&p[1]>=b.y+s.y&&p[1]<=b.y+s.y+s.depth);
     const active=(route.modelReview?.outletRows??[]).filter(r=>r.outletId===oid&&r.selection==='active');
     const calculated=active.length>0&&active.every(r=>r.hydraulicState==='converged-admissible'&&Number.isFinite(r.flowM3S)&&Number.isFinite(r.pressurePa));
     const passed=calculated&&active.every(r=>r.flowStatus==='pass'&&r.pressureStatus==='pass');
@@ -46,6 +66,6 @@ export async function buildFireWaterRoomCoverage(raw){
  return {schema:'tensorarchitect.fire-water-room-coverage/1',association,coverage,roomRows,declaredCoverageComplete:complete,status:route.status==='fail'?'fail':complete&&route.status==='pass-given-inputs'?'checked-given-inputs':'requires-review',files:[...route.files,{name:'fire-room-service-register.csv',mime:'text/csv',content}],wholeBuildingFireCoverageVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
 export async function verifyFireWaterRoomCoverage(raw,receipt){
- checkJSON(receipt);const current=await buildFireWaterRoomCoverage(raw);
+ checkJSON(receipt);receipt=clone(receipt);const current=await buildFireWaterRoomCoverage(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered fire room receipt');return current;
 }
