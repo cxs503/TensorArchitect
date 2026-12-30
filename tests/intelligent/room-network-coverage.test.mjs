@@ -39,6 +39,16 @@ for(const [n,w,d] of [[2,28,18],[4,34,22]])test('declared room network capacity,
  const alias=structuredClone(x);alias.networkInput.devices[0].id+=' ';await assert.rejects(()=>build(alias),/noncanonical network object ID/);
  const duplicate=structuredClone(x);duplicate.roomServices.find(r=>r.spaceId===req[1].spaceId).endpointIds=target.endpointIds;await assert.rejects(()=>build(duplicate),/unknown or duplicate endpoint/);
  const low=structuredClone(x);low.networkInput.switches[1].poeBudgetW=1;const f=await build(low);assert.equal(f.declaredCoverageComplete,true);assert.equal(f.conditionalChecksPassed,false);assert.equal(f.network.status,'requires-correction');
+ // The kernel's virtual root (including its collision-avoidance suffix) is not a BIM switch.
+ const orphan=structuredClone(x);orphan.networkInput.switches[0].parentSwitchId='SYSTEM-ROOT';await assert.rejects(()=>build(orphan),/unknown parent switch/);
+ const ordinary=structuredClone(x);ordinary.networkInput.switches[0].parentSwitchId='ABSENT-UPSTREAM';await assert.rejects(()=>build(ordinary),/上游节点不存在|unknown parent switch/);
+ const suffixed=structuredClone(x),oldRoot=suffixed.networkInput.switches[0].id;
+ suffixed.networkInput.switches[0].id='SYSTEM-ROOT';suffixed.networkInput.switches[0].parentSwitchId='SYSTEM-ROOT-0';
+ for(const sw of suffixed.networkInput.switches.slice(1))if(sw.parentSwitchId===oldRoot)sw.parentSwitchId='SYSTEM-ROOT';
+ for(const d of suffixed.networkInput.devices)if(d.switchId===oldRoot)d.switchId='SYSTEM-ROOT';
+ suffixed.project.bim.elements.find(e=>e.id===oldRoot).id='SYSTEM-ROOT';suffixed.expectedProjectSHA256=digest(suffixed.project);
+ await assert.rejects(()=>build(suffixed),/unknown parent switch/);
+ suffixed.networkInput.switches[0].parentSwitchId=null;assert.equal((await build(suffixed)).conditionalChecksPassed,true);
  const tamper=structuredClone(a);tamper.coverage.mappedRooms++;await assert.rejects(()=>verify(x,tamper),/stale or altered/);
  console.log(JSON.stringify({floors:n,rooms:a.coverage.totalRooms,mapped:a.coverage.mappedRooms,powerW:watts,afterPowerW:b.network.results.ups.loadPowerW,mbps,storageTB:storage,runtimeHours:a.network.results.ups.runtimeHours,afterRuntimeHours:b.network.results.ups.runtimeHours,blockedMissingSwitch:q.coverage.blockedRooms}));
 });
