@@ -14,3 +14,5 @@ test('reject missing sources, invalid vectors, tables, noncoplanar samples, and 
 test('two emitting luminaires and exact uniform field on unequal weights',()=>{const x=sample();x.plane.points[0].areaWeightM2=.1;x.plane.points.push({id:'B',positionM:[0,0,0],areaWeightM2:.2},{id:'C',positionM:[0,0,0],areaWeightM2:.3});x.luminaires.push({...structuredClone(x.luminaires[0]),id:'L2',positionM:[0,0,4]});x.limits.minimumMeanLux=x.limits.minimumPointLux=250;const r=solve(x);assert.equal(r.meanLux,250);assert.equal(r.minimumLux,250);assert.equal(r.uniformity,1);assert.equal(r.status,'pass-given-inputs');});
 
 import './room-direct-lighting.test.mjs';
+
+import './room-lighting-circuit-handoff.test.mjs';
