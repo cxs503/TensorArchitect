@@ -1,4 +1,5 @@
 /** Integrate one replayed fan with the existing object-bound partition ledger, without filling missing duty. */
+import {deriveConnectorPumpHourlySharedDevices} from '../hvac/connector-chilled-water-pump.js';
 import {buildFanHourlySharedDevice} from '../electrical/fan-connector-power-handoff.js';
 import {accountObjectBoundDynamicPartitions,accountStreamedObjectBoundDynamicPartitions} from './room-dynamic-coil-energy-account.js';
 import {normalizeBuildingProject} from '../building-project.js';
@@ -7,8 +8,8 @@ import {checkJSON,plain,hashJSON,finite} from '../production-data.js';
 const exact=(v,keys,label)=>{plain(v,keys,label);if(keys.some(k=>!Object.hasOwn(v,k)))throw new TypeError(label+' missing fields');};
 const knownSum=values=>{const known=values.filter(v=>v!==null);return known.length?finite(known.reduce((a,b)=>a+b,0),'known direct energy',0):null;};
 const receiptLimits={maxBytes:64*1024*1024,maxItems:3000000};
-async function buildFanPartitionProductionCore(raw,loadPartition){
- checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','otherSharedDevices','fan'],'fan partition production input');
+async function buildFanPartitionProductionCore(raw,loadPartition,withPump=false){
+ checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','otherSharedDevices','fan',...(withPump?['pump']:[])],'fan partition production input');
  exact(x.fan,['raw','receipt','evidence','powerReport','energyInput','schedule','report'],'fan replay input');
  const p=x.partitionInput,fan=x.fan,a=normalizeOperationalEnergyInput(p.accounting);
  if(!Array.isArray(x.otherSharedDevices)||x.otherSharedDevices.some(d=>d.use==='fans'))throw new RangeError('exclusive fan slot; other shared devices must exclude fans');
@@ -23,14 +24,26 @@ async function buildFanPartitionProductionCore(raw,loadPartition){
  // Fan slot is explicitly excluded from this independent direct subtotal. Never expose its hypothetical grid/carbon result.
  const independent=await account({partitionInput:p,sharedDevices:x.otherSharedDevices});
  if(independent.equipmentCoverage.dedicatedEquipmentIds.includes(fanId))throw new RangeError('fan cannot be dedicated partition equipment');
+ let pumpBridge=null,pumpHours=new Map(),pumpDevices=[];
+ if(withPump){
+  const d=x.pump;exact(d,['raw','receipt','basis','pumpReceipt','electricBasis','electricReceipt','schedule'],'pump replay input');
+  if(x.otherSharedDevices.some(v=>v.use==='pumps')||a.steps.some(s=>s.electricLoadsKW.pumps!==0))throw new RangeError('exclusive zero pump slot required');
+  pumpBridge=await deriveConnectorPumpHourlySharedDevices(d.raw,d.receipt,d.basis,d.pumpReceipt,d.electricBasis,d.electricReceipt,p.accounting,d.schedule);
+  if(pumpBridge.association.projectSHA256!==p.expectedProjectSHA256)throw new RangeError('different pump partition project');
+  const excluded=new Set([fanId,...independent.equipmentCoverage.dedicatedEquipmentIds,...x.otherSharedDevices.map(v=>v.objectId)]);
+  pumpDevices=pumpBridge.sharedDevices;
+  if(pumpDevices.some(v=>excluded.has(v.objectId)))throw new RangeError('pump cannot overlap dedicated or shared equipment');
+  pumpHours=new Map(pumpBridge.hourly.map(h=>[h.hourUTC,h]));
+ }
  const known=new Map(bridge.knownHourly.map(h=>[h.hourUTC,h.powerKW]));
- const selected=a.steps.filter(s=>known.has(new Date(Date.parse(s.start)).toISOString())).map(s=>({...s,start:new Date(Date.parse(s.start)).toISOString(),end:new Date(Date.parse(s.end)).toISOString(),electricLoadsKW:{...s.electricLoadsKW,fans:known.get(new Date(Date.parse(s.start)).toISOString())}}));
+ const selected=a.steps.filter(s=>{const h=new Date(Date.parse(s.start)).toISOString();return known.has(h)&&(!withPump||pumpHours.get(h)?.complete);}).map(s=>{const h=new Date(Date.parse(s.start)).toISOString();return {...s,start:h,end:new Date(Date.parse(s.end)).toISOString(),electricLoadsKW:{...s.electricLoadsKW,fans:known.get(h),...(withPump?{pumps:pumpHours.get(h).knownPumpKW}:{})}};});
  const device={objectId:fanId,use:'fans',source:'replayed fan energy receipt '+bridge.association.fanEnergyReceiptSHA256,hourly:bridge.knownHourly};
- const coupled=selected.length?await account({partitionInput:{...p,accounting:{...a,period:{start:new Date(Date.parse(a.period.start)).toISOString(),end:new Date(Date.parse(a.period.end)).toISOString()},steps:selected}},sharedDevices:[device,...x.otherSharedDevices.map(d=>({...d,hourly:d.hourly.filter(h=>known.has(h.hourUTC))}))]}):null;
+ const selectedHours=new Set(selected.map(s=>s.start));
+ const coupled=selected.length?await account({partitionInput:{...p,accounting:{...a,period:{start:new Date(Date.parse(a.period.start)).toISOString(),end:new Date(Date.parse(a.period.end)).toISOString()},steps:selected}},sharedDevices:[device,...pumpDevices,...x.otherSharedDevices].map(d=>({...d,hourly:d.hourly.filter(h=>selectedHours.has(h.hourUTC))}))}):null;
  const coupledHours=new Map((coupled?.partition.hourly??[]).map(h=>[h.hourUTC,h]));
- const hourly=independent.partition.hourly.map(h=>{const fanKWh=known.get(h.hourUTC)??null,other= h.knownSharedElectricKWh,deviceKWh=h.knownDeviceElectricKWh,c=coupledHours.get(h.hourUTC);return {hourUTC:h.hourUTC,fanKWh,knownNonFanSharedKWh:other,knownDedicatedKWh:deviceKWh,knownDirectKWh:knownSum([fanKWh,other,deviceKWh]),completeDirectKWh:c?.completeDirectElectricKWh??null,gridImportKWh:c?.gridImportKWh??null,operationalKgCO2e:c?.operationalKgCO2e??null,accounted:c?.accounted===true,reason:fanKWh===null?(bridge.missingBaseHours.includes(h.hourUTC)?'missing-base-hour':'missing-fan-duty'):(c?.reason??null)};});
- const summary={knownFanKWh:knownSum(hourly.map(h=>h.fanKWh)),knownNonFanSharedKWh:knownSum(hourly.map(h=>h.knownNonFanSharedKWh)),knownDedicatedKWh:knownSum(hourly.map(h=>h.knownDedicatedKWh)),knownDirectKWh:knownSum(hourly.map(h=>h.knownDirectKWh)),completeDirectKWh:hourly.every(h=>h.accounted)?knownSum(hourly.map(h=>h.completeDirectKWh)):null,accountedHours:hourly.filter(h=>h.accounted).length,declaredHours:hourly.length};
- return {schema:streamed?'tensorarchitect.streamed-fan-partition-production/1':'tensorarchitect.fan-partition-production/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x),fanEnergyReceiptSHA256:bridge.association.fanEnergyReceiptSHA256},fanObjectId:fanId,missingDutyHours:bridge.missingDutyHours,missingBaseHours:bridge.missingBaseHours,summary,hourly,coupled,engineeringApproved:false,readyForConstruction:false,limitations:['One replayed fan with an exclusive fan slot. Independent nonfan shared and dedicated direct electricity remains visible; unknown fan hours are excluded from coupled grid and carbon. Declared independent thermal partitions only, not whole-building certification or annualization.']};
+ const hourly=independent.partition.hourly.map(h=>{const fanKWh=known.get(h.hourUTC)??null,pumpHour=pumpHours.get(h.hourUTC),pumpKWh=pumpHour?(pumpHour.missingDeviceIds.length===pumpDevices.length?null:pumpHour.knownPumpKW):null,other=h.knownSharedElectricKWh,deviceKWh=h.knownDeviceElectricKWh,c=coupledHours.get(h.hourUTC);return {hourUTC:h.hourUTC,fanKWh,knownNonFanSharedKWh:other,knownDedicatedKWh:deviceKWh,knownDirectKWh:knownSum([fanKWh,other,deviceKWh,pumpKWh]),...(withPump?{knownPumpKWh:pumpKWh,pumpComplete:pumpHour?.complete===true}:{}),completeDirectKWh:c?.completeDirectElectricKWh??null,gridImportKWh:c?.gridImportKWh??null,operationalKgCO2e:c?.operationalKgCO2e??null,accounted:c?.accounted===true,reason:fanKWh===null?(bridge.missingBaseHours.includes(h.hourUTC)?'missing-base-hour':'missing-fan-duty'):withPump&&!pumpHour?.complete?'missing-pump-duty':(c?.reason??null)};});
+ const summary={knownFanKWh:knownSum(hourly.map(h=>h.fanKWh)),knownNonFanSharedKWh:knownSum(hourly.map(h=>h.knownNonFanSharedKWh)),...(withPump?{knownPumpKWh:knownSum(hourly.map(h=>h.knownPumpKWh))}:{}),knownDedicatedKWh:knownSum(hourly.map(h=>h.knownDedicatedKWh)),knownDirectKWh:knownSum(hourly.map(h=>h.knownDirectKWh)),completeDirectKWh:hourly.every(h=>h.accounted)?knownSum(hourly.map(h=>h.completeDirectKWh)):null,accountedHours:hourly.filter(h=>h.accounted).length,declaredHours:hourly.length};
+ return {schema:withPump?'tensorarchitect.streamed-fan-pump-partition-production/1':streamed?'tensorarchitect.streamed-fan-partition-production/1':'tensorarchitect.fan-partition-production/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x),fanEnergyReceiptSHA256:bridge.association.fanEnergyReceiptSHA256},fanObjectId:fanId,...(withPump?{pumpBridge}:{}),missingDutyHours:bridge.missingDutyHours,missingBaseHours:bridge.missingBaseHours,summary,hourly,coupled,engineeringApproved:false,readyForConstruction:false,limitations:[...(withPump?['One consistent replayed chilled-water pump inventory, exclusive zero pump slot, incomplete pump hours excluded from grid and carbon. Known pump subtotal is separate from nonfan shared electricity. No plant/room thermal coupling or installation approval.']:[]),'One replayed fan with an exclusive fan slot. Independent nonfan shared and dedicated direct electricity remains visible; unknown fan hours are excluded from coupled grid and carbon. Declared independent thermal partitions only, not whole-building certification or annualization.']};
 }
 export async function buildFanPartitionProduction(raw){return buildFanPartitionProductionCore(raw);}
 /** The manifest binds ordered raw partitions; every loader invocation is digest-checked by the existing solver. */
@@ -42,3 +55,12 @@ export async function verifyStreamedFanPartitionProduction(raw,loadPartition,rec
  checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),current=await buildStreamedFanPartitionProduction(raw,loadPartition);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered streamed fan partition production receipt');return current;
 }
 export async function verifyFanPartitionProduction(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),current=await buildFanPartitionProduction(raw);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered fan partition production receipt');return current;}
+
+/** Replays both connector duties and only posts complete common hours into the existing streamed ledger. */
+export async function buildStreamedFanPumpPartitionProduction(raw,loadPartition){
+ if(typeof loadPartition!=='function')throw new TypeError('partition loader required');
+ const result=await buildFanPartitionProductionCore(raw,loadPartition,true);checkJSON(result,receiptLimits);return result;
+}
+export async function verifyStreamedFanPumpPartitionProduction(raw,loadPartition,receipt){
+ checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),current=await buildStreamedFanPumpPartitionProduction(raw,loadPartition);if(await hashJSON(saved)!==await hashJSON(current))throw new RangeError('stale or altered streamed fan pump partition production receipt');return current;
+}
