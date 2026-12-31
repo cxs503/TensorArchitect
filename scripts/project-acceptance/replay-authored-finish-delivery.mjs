@@ -67,6 +67,24 @@ for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office
  assert.ok(Math.abs(unpriced.schedule.knownSubtotal-after.schedule.knownSubtotal+expectedLost)<1e-7);
  assert.deepEqual(after.schedule.rows.filter(r=>r.spaceId.startsWith('L0')),unpriced.schedule.rows.filter(r=>r.spaceId.startsWith('L0')));
  assert.deepEqual(await receive(q,missing,unpriced.files),unpriced.receipt);
+ // A price-only revision must invalidate the issued budget and bound material input,
+ // without changing the underlying BIM, measured areas or construction geometry.
+ const priceOnly=structuredClone(o2),priceIncrement=7.25;
+ priceOnly.pairs[1].rooms[0].floor.rate=rate(40+priceIncrement);
+ await assert.rejects(deliver(q,priceOnly,m2),/Material specification revision mismatch/);
+ const repriced=await deliver(q,priceOnly),m3=matSpec(repriced),b3=await deliver(q,priceOnly,m3);
+ const expectedPriceDelta=c.w*c.d*priceIncrement;
+ assert.ok(Math.abs(b3.schedule.knownSubtotal-b2.schedule.knownSubtotal-expectedPriceDelta)<1e-7);
+ assert.equal(b3.receipt.projectSHA256,b2.receipt.projectSHA256);
+ assert.notEqual(b3.receipt.optionsSHA256,b2.receipt.optionsSHA256);
+ assert.notEqual(b3.receipt.materialInputSHA256,b2.receipt.materialInputSHA256);
+ assert.deepEqual(b3.schedule.rows.map(r=>[r.index,r.areaM2,r.sourceObjectIds]),b2.schedule.rows.map(r=>[r.index,r.areaM2,r.sourceObjectIds]));
+ const geometry=b2.files.filter(f=>/\.(dxf|svg)$/.test(f.name));
+ assert.ok(geometry.length>0);
+ for(const f of geometry)assert.equal(b3.files.find(x=>x.name===f.name)?.content,f.content,f.name);
+ await assert.rejects(receive(q,priceOnly,b2.files,m3),/mismatch/);
+ assert.deepEqual(await receive(q,priceOnly,b3.files,m3),b3.receipt);
+ console.log(JSON.stringify({use:c.use,priceOnlyDelta:b3.schedule.knownSubtotal-b2.schedule.knownSubtotal,expectedPriceDelta,unchangedGeometry:geometry.length,priceOnlyNegative:2}));
  assert.ok(b2.materialDelivery.schedule.missingSpecificationRows.length>0);
  console.log(JSON.stringify({materialBefore:b1.files.length,materialAfter:b2.files.length,revealSections:b2.materialDelivery.revealSections.sections.length,confirmed:b2.materialDelivery.schedule.rows.filter(r=>r.specificationStatus==='confirmed').length,missing:b2.materialDelivery.schedule.missingSpecificationRows.length,blocked:b2.materialDelivery.wallSections.blocked.length,unpriced:1,missingPriceLost:expectedLost,materialNegative:4}));
  assert.equal(JSON.stringify(p),original);
