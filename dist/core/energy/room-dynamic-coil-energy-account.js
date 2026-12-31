@@ -126,12 +126,16 @@ function partitionEnergyScheduleFromVerifiedReceipt(r){
 }
 
 /** Opt-in reconciliation of declared shared electricity against named current BIM objects. */
-async function accountObjectBoundDynamicPartitionsCore(raw,onPartition){
+async function accountObjectBoundDynamicPartitionsCore(raw,onPartition,loadPartition){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','sharedDevices'],'object-bound partition input');
- const p=x.partitionInput,r=await accountIndependentDynamicPartitionsCore(p,false,onPartition),uses=['fans','pumps','lighting','equipment'];
- const project=p.partitions[0].coilInput.moistureInput.jointInput.dynamicInput.project;
- const objects=new Map(project.bim.elements.map(e=>[e.id,e])),dedicated=new Set(),seen=new Set(),hours=new Map(p.accounting.steps.map(s=>[s.start,s]));
- for(const part of p.partitions){const m=part.coilInput.moistureInput,j=m.jointInput;for(const id of [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)])dedicated.add(id);}
+ const p=x.partitionInput,uses=['fans','pumps','lighting','equipment'],dedicated=new Set();let project;
+ const r=await accountIndependentDynamicPartitionsCore(p,false,(part,solved)=>{
+  const m=part.coilInput.moistureInput,j=m.jointInput;
+  project??=j.dynamicInput.project;
+  for(const id of [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)])dedicated.add(id);
+  if(onPartition)onPartition(part,solved);
+ },loadPartition);
+ const objects=new Map(project.bim.elements.map(e=>[e.id,e])),seen=new Set(),hours=new Map(p.accounting.steps.map(s=>[s.start,s]));
  if(!Array.isArray(x.sharedDevices))throw new TypeError('shared device inventory required');
  const sums=new Map([...hours.keys()].map(h=>[h,Object.fromEntries(uses.map(k=>[k,0]))]));
  for(const d of x.sharedDevices){exact(d,['objectId','use','source','hourly'],'shared device');text(d.source,'shared device source');
@@ -145,20 +149,36 @@ async function accountObjectBoundDynamicPartitionsCore(raw,onPartition){
  const activeEquipmentIds=[...objects.values()].filter(o=>o.category==='equipment'&&o.phase!=='demolished').map(o=>o.id).sort();
  const dedicatedEquipmentIds=activeEquipmentIds.filter(id=>dedicated.has(id)),sharedEquipmentIds=activeEquipmentIds.filter(id=>seen.has(id)),unboundActiveEquipmentIds=activeEquipmentIds.filter(id=>!dedicated.has(id)&&!seen.has(id));
  const equipmentCoverage={activeEquipmentCount:activeEquipmentIds.length,dedicatedEquipmentIds,sharedEquipmentIds,unboundActiveEquipmentIds,allActiveEquipmentBound:unboundActiveEquipmentIds.length===0,completeCalendarYear:r.summary.completeCalendarYear,scope:'active-authored-BIM-equipment-membership-only; unbound applicability and energy unknown'};
- return {schema:'tensorarchitect.object-bound-dynamic-partition-energy/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},sharedDevices:x.sharedDevices,sharedDeviceCount:seen.size,equipmentCoverage,reconciledSharedHours:hours.size,missingSharedHours:r.directElectricity.missingSharedHours,partition:r,limitations:['Declared active BIM equipment identities and hourly powers reconcile to the supplied shared ledger; device subtype, meter measurement, complete BIM equipment inventory, installed system and shared plant are not verified.'],engineeringApproved:false};
+ return {schema:loadPartition?'tensorarchitect.streamed-object-bound-dynamic-partition-energy/1':'tensorarchitect.object-bound-dynamic-partition-energy/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},sharedDevices:x.sharedDevices,sharedDeviceCount:seen.size,equipmentCoverage,reconciledSharedHours:hours.size,missingSharedHours:r.directElectricity.missingSharedHours,partition:r,limitations:['Declared active BIM equipment identities and hourly powers reconcile to the supplied shared ledger; device subtype, meter measurement, complete BIM equipment inventory, installed system and shared plant are not verified.'],engineeringApproved:false};
 }
 export async function accountObjectBoundDynamicPartitions(raw){return accountObjectBoundDynamicPartitionsCore(raw);}
-async function verifyObjectBoundDynamicPartitionsCore(raw,receipt,onPartition){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountObjectBoundDynamicPartitionsCore(raw,onPartition);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered object-bound partition receipt');return r;}
+async function verifyObjectBoundDynamicPartitionsCore(raw,receipt,onPartition,loadPartition){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountObjectBoundDynamicPartitionsCore(raw,onPartition,loadPartition);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered object-bound partition receipt');return r;}
 
 export async function verifyObjectBoundDynamicPartitions(raw,receipt){return verifyObjectBoundDynamicPartitionsCore(raw,receipt);}
 /** Replay-verified active equipment delivery; retain actual dedicated components during replay. */
-export async function buildObjectBoundDynamicPartitionEnergySchedule(raw,receipt){
+async function buildObjectBoundScheduleCore(raw,receipt,loadPartition){
  const dedicated=new Map();
- const r=await verifyObjectBoundDynamicPartitionsCore(raw,receipt,(p,solved)=>{for(const row of buildDedicatedDeviceEnergyRows(p,solved)){if(dedicated.has(row.objectId))throw new RangeError('duplicate dedicated delivery object');dedicated.set(row.objectId,row);}}),a=r.association;
+ const r=await verifyObjectBoundDynamicPartitionsCore(raw,receipt,(p,solved)=>{for(const row of buildDedicatedDeviceEnergyRows(p,solved)){if(dedicated.has(row.objectId))throw new RangeError('duplicate dedicated delivery object');dedicated.set(row.objectId,row);}},loadPartition),a=r.association;
  const expected=r.equipmentCoverage.dedicatedEquipmentIds;
  if(expected.length!==dedicated.size||expected.some(id=>!dedicated.has(id)))throw new RangeError('dedicated delivery inventory differs');
  const rows=buildSharedDeviceEnergyRows(r).map(row=>row.membership==='dedicated'?dedicated.get(row.objectId):row);
  const fields=['objectId','membership','use','source','expectedHours','knownHours','knownElectricKWh','completePeriodElectricKWh'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  return {association:a,equipmentCoverage:r.equipmentCoverage,partitionDelivery:partitionEnergyScheduleFromVerifiedReceipt(r.partition),rows,equipmentCSV:csv([['projectSHA256','inputSHA256',...fields],...rows.map(v=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>safe(v[k]))])]),engineeringApproved:false};
+}
+
+export async function buildObjectBoundDynamicPartitionEnergySchedule(raw,receipt){return buildObjectBoundScheduleCore(raw,receipt);}
+/** Reconcile shared equipment and deliver dedicated rows without loading all raw partitions at once. */
+export async function accountStreamedObjectBoundDynamicPartitions(raw,loadPartition){
+ if(typeof loadPartition!=='function')throw new TypeError('partition loader required');
+ const r=await accountObjectBoundDynamicPartitionsCore(raw,undefined,loadPartition);
+ checkJSON(r,receiptLimits);return r;
+}
+export async function verifyStreamedObjectBoundDynamicPartitions(raw,loadPartition,receipt){
+ if(typeof loadPartition!=='function')throw new TypeError('partition loader required');
+ return verifyObjectBoundDynamicPartitionsCore(raw,receipt,undefined,loadPartition);
+}
+export async function buildStreamedObjectBoundDynamicPartitionEnergySchedule(raw,loadPartition,receipt){
+ if(typeof loadPartition!=='function')throw new TypeError('partition loader required');
+ return buildObjectBoundScheduleCore(raw,receipt,loadPartition);
 }
