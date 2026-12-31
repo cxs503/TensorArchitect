@@ -41,5 +41,39 @@
     "Native helper-only test was executed using extracted synthetic records; full registered suite not executed locally.",
     "Git ls-remote failed DNS. No full model dependency tree or exact main plan gate executed locally.",
     "No annual dynamic building simulation, engineering acceptance, thermal coupling, or deployment. No change to receipt schema or shared registry."
-  ]
+  ],
+  "roleReconciliationFollowup": {
+    "priorHead": "7f268417d7d9b9a5e72876220ae1ea0d6433720a",
+    "priorHelperBlob": "f6b4cbe8c64f1c45200aec52da6d773689f0157b",
+    "testedHelperBlob": "ae13100e3673a9eb8d87ed442cb273095a08c269",
+    "node": "22.16.0",
+    "before": {
+      "passed": 4,
+      "failed": 3
+    },
+    "after": {
+      "passed": 7,
+      "failed": 0
+    },
+    "executedScope": "Extracted seven helper tests from registered inventory suite; import redirected to exact helper bytes; not full model suite.",
+    "negativeCases": [
+      "Heating +1 kWh and cooling -1 kWh: unchanged 7 kWh total must fail",
+      "Null versus measured zero in cooling subtotal",
+      "Unbound zero allowed without invented device; falsely unknown subtotal rejected"
+    ],
+    "referenceCasesPreserved": [
+      {
+        "hours": 8760,
+        "kWh": 6570
+      },
+      {
+        "hours": 8784,
+        "kWh": 18666
+      }
+    ],
+    "limitations": [
+      "Native git DNS lookup failed in this run; full dependency tree and plan commands not executed.",
+      "Exact combined CI, workbench receiving, real building and signature not verified."
+    ]
+  }
 }
