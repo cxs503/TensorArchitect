@@ -617,6 +617,7 @@ async function connectionReportSnapshot(report,reviewSHA256){
   return report;
 }
 export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});requests=structuredClone(requests);
   const snapshot=await connectionReportSnapshot(report,reviewSHA256);
   return connectionReceiptFromSnapshot(snapshot,reviewSHA256,requests);
 }
