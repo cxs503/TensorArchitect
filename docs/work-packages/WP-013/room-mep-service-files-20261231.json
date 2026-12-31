@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-31",
+  "priorBranchHead": "e47c7d9de5c397fa9bdd8a72fca11858cd9d8fcb",
+  "mainAtInspection": "6543dd8151d518eb3a558fcb9a1d34b4a3480492",
+  "priorCI": {
+    "runId": 52877124983,
+    "head": "e47c7d9de5c397fa9bdd8a72fca11858cd9d8fcb",
+    "tests": 3550,
+    "passed": 3544,
+    "failed": 6,
+    "specialistWindowTestsPassed": 2,
+    "sharedFailures": "six 60 vs 59 catalogue count assertions in ceiling-opening, footing-rc and radial-load; integration owner repair separate"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "artifactId": 18292171963,
+    "scope": "Recovered earlier main source with existing five-discipline matrix plus new helper and assertions; not exact combined #875 tree. Existing main matrix blob 2a307a5ccd0a502c73c98917233918e36aac0d06. Local helper exact blob cad91cfac4ac7bccad95bac8f6553220de8d597f; local patched matrix 0a88d11bf70e636219b917383dfdb1689183b88d; local modified test ac760e3e34207ae6432f5c555090fc9fcdae87eb before prior #875 opening-test import. New exact CI required.",
+    "command": "MEP_SERVICE_EXPORT_DIR=/tmp/mep/export node --test tests/plumbing/room-mep-coverage.test.mjs",
+    "passed": 8,
+    "total": 8,
+    "samples": [
+      {
+        "levels": 2,
+        "rooms": 22,
+        "drainageOnlyIndexedFiles": 6,
+        "allServiceIndexedFiles": 17,
+        "allDeliveryFiles": 19,
+        "profileDXF": 2,
+        "powerW": 2255
+      },
+      {
+        "levels": 4,
+        "rooms": 44,
+        "drainageOnlyIndexedFiles": 8,
+        "allServiceIndexedFiles": 19,
+        "allDeliveryFiles": 21,
+        "profileDXF": 4,
+        "powerW": 6930
+      }
+    ],
+    "independentDXF": {
+      "reader": "ezdxf 1.4.4",
+      "openedEditedReopened": 6,
+      "total": 6,
+      "eachLineStartStationMm": 10000,
+      "eachLineEndStationMm": 0,
+      "eachElevationDifferenceMm": 100,
+      "editMm": 1
+    },
+    "checks": [
+      "independent node crypto SHA256 of every indexed output",
+      "source and child digest binding",
+      "exact fire CSV preservation",
+      "network tables and UPS topology equality",
+      "power quantity and P equality",
+      "altered DXF and stale input rejection",
+      "missing/capacity and changed unaffected rows retain prior regressions"
+    ]
+  },
+  "limits": [
+    "Same layout generator different floor counts in new archive tests; not independent actual residential/office projects.",
+    "Centreline profiles, not invert, site installation, or formal target CAD/BIM receiving acceptance.",
+    "No complete full-building energy, sizing, signed approval, merge or deployment."
+  ]
+}
