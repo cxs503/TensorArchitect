@@ -1,0 +1,90 @@
+{
+  "date": "2027-01-01",
+  "scope": "Public synthetic two/four-storey existing coupled frame/plate/wall/footing reference; discrete RC end-station equilibrium only.",
+  "priorHead": "aedabe511a49b39610c8c16b0e005ad8eecb62d8",
+  "priorExactCi": 52996437525,
+  "priorTestCount": 3584,
+  "priorTestFailures": 0,
+  "restoredCiMerge": "12a42fb0b7afd7f0510869a1ce92b12e5fde9827",
+  "artifactId": 18344540681,
+  "artifactSHA256": "6a6c5bba6597972043137212c571d491f559e69f90d387c6184f160c9fdcfd3e",
+  "sourceSHA256": "8d721cc3fe115dd3628b65010e7314748d893c85fae1ebf7d32c0666b7b47942",
+  "vendorSHA256": "76e26a1959a77cddbb5bd8f52b5338f0738b34758a70c93af45756d77b62da48",
+  "runtime": "Node v22.16.0",
+  "command": "node --test --test-name-pattern='native combined preview retains explicit RC witnesses|native frame axis audit|fresh four-storey stability|revision invalidates old result' tests/structural-detailing/bim-footing-screened-reference.test.mjs tests/structural-detailing/multi-surface-design-reference.test.mjs",
+  "exitCode": 0,
+  "passed": 4,
+  "failed": 0,
+  "durationMs": 2878.801905,
+  "planCheckExit": 0,
+  "planRenderCheckExit": 0,
+  "rows": [
+    {
+      "storeys": 2,
+      "hosts": 10,
+      "stations": 40,
+      "unproven": 0,
+      "maxScaledResidual": 7.461689460412288e-10,
+      "blocked": 1,
+      "missing": 1,
+      "unchanged": 8,
+      "barsUnchanged": true
+    },
+    {
+      "storeys": 4,
+      "hosts": 20,
+      "stations": 80,
+      "unproven": 0,
+      "maxScaledResidual": 8.441726683794391e-9,
+      "blocked": 1,
+      "missing": 1,
+      "unchanged": 18,
+      "barsUnchanged": true
+    }
+  ],
+  "blobs": [
+    {
+      "path": "dist/core/structural-detailing/multi-surface-design-reference.js",
+      "before": "e160bfb0c6df42e32180f0242a3ebd8380d9697a",
+      "after": "04536b078b94f20cbba4a525ad0d479dc0b2acce",
+      "bytes": 14903
+    },
+    {
+      "path": "dist/core/structural-detailing/multi-surface-native-bars.js",
+      "before": "3cdb79cb928693396a6a15a859c05845a39c1937",
+      "after": "d1b98ea7841ad4a656b367d674f9e630f2a736eb",
+      "bytes": 12519
+    },
+    {
+      "path": "tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+      "before": "81e9e084ec0e6bed90c51517798de6ff2836e3d1",
+      "after": "a02abb7c0fba2c6b5813d9e727e82e023ae7dcb6",
+      "bytes": 41430
+    }
+  ],
+  "rawTap": {
+    "bytes": 6108,
+    "sha256": "c21add673227a219fc181723c28850146d125e91b8860398a8a3fd68a254b7de",
+    "encoding": "gzip+base64",
+    "data": "H4sIAAAAAAAC/+1X32/bNhB+719BaA99sQSRoiTSe3ITJ/CwxIWddgOKwqAlumajH55IJQ2K/O870lYiF/Habks7rPGDQd6RvOPdx+9OF6OX6Eo2WtUVwtGzn9DJdHoxOT9dvBj9Ojo/GqOPXia0nOTe0DvF3sBr5JWyq70hHnjyw0ZmRoISExaG4cATmWlF0c2DsPvZxU1TN+egCkLMkoiGScxZnKQ8kT4Obz9jm/yFbU72bbv5g7ZZkEYYU46jNCQhxhhMY2v6fHQxeT1enMxGZ+PF0WgOf9PX49no1HqhTd3IG+0NycBb19rACIM969ysvrZymGnwBnybG2FaEHml0lpV73zws1CZMv5ugV+KzQYUcB9V5XIj4a8yM7kpxI03NE0rb78qDeQ7poE8ahpGv0/mi9Gr48nFJzkohcnWzqTNQl20ZQUKNvCWUpTdkg+jD0qPrcEzb2jzs1Yr8HO6fA/+esOPXu1G7lrTF78c4UUIdytluZSNE+4khbyShRP8GtrIX0LWYLJqRCn97XKQ6i7tohLFjVbar4RRV9IX4IUPWHA+u+AJbUPnHcusEI3MkdthVCYKBFjY1KoyGuU1qmqD3C5k1hJtj0P2ODhF9O8WhHzvl9DbgddW2VpU72yU+MDb2JzJ65l875J1toOgg9s2ofJ6WhU3nQSuU8hudSfMW4tkYXoKG+ktzu9l+PYf0AhPPsFQsoehMLoHEQk4DiMWhRTQGwGSaIeiv8kjhNM949v5gceDE4rjiGBGEh5RhrvH82VEQu+IhOwRCf3PEMk3TgR53EQ8TCW0RyWkTyU4ueMS+sQlfS7B34NM5u3SSG2GneMuXs59JNpcGZQrbWBbq/RaagT+aXgJaHKsYWldoqxtGivoRWcJkYcdcEDW1Fqjsi2M8rfIQFldgl7YR6af1ZcII/+7mEbI9334z9vGSRalHiKMQxzEnBNMQWVuNnKIntvwPIdpEAQ/fA83O1r8Nrk4H8/nh1s3+8RsiLeM21abpr6SlXvb8NrnkCaZz6RWuXMmDWiCE8ZpElJMCGP2ssAQRZ1dOufvgOvGvediexLR6Ff3kq/n5f9ngXw4S/t18T5L7AuyxAJKcUqShEUppxEHi/yLkoQPZ+lT5tk+TyDaHQeiRhqhKo264oxmR+hamUpqDXQgqhwpXRdAcxqp6koUKke78o125dsxDLlnmEcx8TCTwLuFNKUpSQ8xyfF4Pjk9X8zGJ+PZ+B4pkJE3Hz1l8QIhawAPsrE8mAF2VjCrG28YAUcweDTADZzQmGNXUhsX/zcAqkzKXPs7kV+oUhnYDRdbq8o31/W+Sn9G1zVJ25jJ/G5FVgPbblH0tivJ1n0PiDuD0Epf/tGqQi0b1Zb+XVzhyKcFP9CCt7eDHaC1gYL9zqx7UMZxENOIUsYZTQjhcbyHZWiuoCcvHEn6q7rpsAcn/MuqJwQ/LTiM4Ld9VO7QfLL9EBHVSwEVEhOcBARqZMhIyOPE1dGthtE0IFCxechCEtG753CCDx+Q8EMH9PaTvf1hGAec8gTTEBNKevuTKIF+hcU8ScIYc3ubXsXfK8Yr6LLXaFW3Tdc2Q6ewhJiYmwHahcAVxr1KqaFSQeuONOzLpNNrZZtvUcm61cgVNluMIyjGj2niwWIckziAepymB7v62fj1ZD6Z7lfjusjPDme3ktedlsdQg4OYpJhAx445dFqw9+RwsYa9nRZc42GcUkZZEmPGErd31m8SK/s92PuYP5S6rrPsWhXXtsBhoNAQp5/RrpDftS6gKKH9ue9+bFB3X7S63dgPLjgAvmobtK39NoMUMvgNLD3cVYUJDaDl5pw9nEkcBBRCYkUa2ZFulfUthOFG6K1sJVThJJmoMllAo+tm+lJtNruxqcE5O+iZR4SlLGAhhnw9+xPqLJsA3BcAAA=="
+  },
+  "failures": [
+    {
+      "bytes": 1539,
+      "sha256": "5762db1b323c973bf02275a60e29ac8a4638e65d3287f2dd5f6dedc6e6085a5a",
+      "error": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored verified vendor archive",
+      "encoding": "gzip+base64",
+      "data": "H4sIAAAAAAAC/62U3U/bMBDA3/krLPFQkBa76VcavyEoEhMfUylP+6jc+FIMiV3ZToFN29++s1OJToKtbIuU6O589/P5cufZ0QeyBuuU0STt7+0TbSRwpT1YLSpWG9lU4Bi4mllwploD72VD9AuPv7XmgWh4IJPpdH5xdXJzPplfXs3mp1c3lycHG6/2+YLaxFpjyceXnD9zciy0Np6USkvS7ks6rNaeSeEF8yLvZmwG2hl7ZItb5aHAJeU8W4OWxjIQtmg8vXMdouqVsR4kKa2pyU6QwlhgC1UnSzA1ePuEoM0BRExKVOorTEMNGh+qdbBTpXiaHj5jWqdpu7wLYTzq8rS7RZBQiqbyb0Dk48GvSVxEp3MjJFi6O6+KATwbY0a9Ldyn/UIUtyBP3kzqDnhv+FpidmfOaJzx/vg1zhJ8q783i1Njz2Jn7EDtd4cvUZFC55XS979DtPL8zix42s/4ID8k3yKoCCGk89IAdN5Fj8ZW6FCqCjhjf9f9yPmO7yXuhSpZ93o0HdEumq6bhQfnOQlfx5y3TeEbK6pEghcKj7WMI1Aa41FOXGEBNMjEQgkWdAE0RNIaRyOMqrknKUn+B42QJEnwKzE+TNe8dpyMcjoc5/0h2v3TKhQu+HdQrUwR3fifb4h/T46nPA2blhjWWJg9p3KMJT5trcEBHlU0cZKi5tQS+4KTH2ElXHyboMgBGQK22mE2ucZGODo7v5lOwhKldC+lNMW/Fk9AguQaPJMj4VeuhGuFQIuLhcCkKyRHs7tXq9VG9kaaKGxVl2QZTQd53sv2fgKs8rTtAwYAAA=="
+    },
+    {
+      "bytes": 2260958,
+      "sha256": "17ecbcd8738b513f1ebcb566304853940b7d79c8944a656b4379e85d6fdff1bb",
+      "error": "Test compared complete bar objects although design provenance changes; corrected test to compare ID and geometry, assert changed design digest. Production gates unchanged.",
+      "rawRetainedInRepository": false
+    }
+  ],
+  "limits": [
+    "No full-length capacity or code compliance, no shear/torsion/anchorage, no frame bar geometry or quantity release. Explicit 400mm square section in synthetic fixture only; no inferred native physical section. Restored prior PR merge archive, not current main checkout.",
+    "Old geometry rejection verified, corrected window/pipe/opening reconstruction not tested. No shared registration or real project acceptance."
+  ]
+}

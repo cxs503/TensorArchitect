@@ -289,3 +289,36 @@ test('prepared circular RC section preserves trial limits, direct strain witness
   }
  }
 });
+
+// Actual multi-storey RC end-station witnesses must survive the native preview.
+test('native combined preview retains explicit RC witnesses and isolates invalid section mappings',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q),d=input.surfaceRequest.designRequest;
+  const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  d.members=q.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input),rc=a.surface.frameSectionReference;
+  assert.equal(await hashJSON(input),original);assert.equal(rc.combinationResultSHA256,a.combinationSHA256);
+  assert.equal(rc.members.length,5*args[0]);assert.equal(rc.members.flatMap(m=>m.actions).length,20*args[0]);
+  const cases=a.coverage.filter(r=>['beam','column'].includes(r.kind)).flatMap(r=>r.cases);
+  assert.equal(cases.length,10*args[0]);
+  let residual=0;
+  for(const row of cases){
+   const m=rc.members.find(v=>v.memberId===row.memberId),actions=m.actions.filter(v=>v.caseId===row.caseId);
+   assert.equal(row.sectionSHA256,await hashJSON(section));assert.equal(row.sectionActionCount,2);assert.equal(row.sectionStations.length,2);
+   assert.equal(row.sectionStatus,actions.every(v=>v.sectionalCheck.converged)?'discrete-equilibrium-witnesses':'section-equilibrium-not-demonstrated');
+   for(const v of actions){assert.equal(v.caseModelSHA256,row.caseModelSHA256);assert.ok(Math.abs(v.demand.axialKN-(v.station==='end-i'?row.localEndForces[0]:-row.localEndForces[6])/1000)<1e-10);const check=row.sectionStations.find(s=>s.station===v.station);assert.equal(check.converged,v.sectionalCheck.converged);assert.equal(check.maxScaledResidual,v.sectionalCheck.maxScaledResidual);if(check.converged)assert.ok(check.maxScaledResidual<=1e-8);residual=Math.max(residual,check.maxScaledResidual);}
+  }
+  const partial=structuredClone(input),pd=partial.surfaceRequest.designRequest,missing=pd.members.pop(),blocked=pd.members[0];blocked.section.widthMm=410;pd.invalidSectionPolicy='isolate-explicit-section';
+  const b=await prepareSurfaceFootingNativePreview(partial),br=b.surface.frameSectionReference,byId=id=>b.coverage.find(r=>r.objectId===id);
+  assert.equal(br.blockedMembers.length,1);assert.equal(br.blockedMembers[0].memberId,blocked.memberId);
+  assert.ok(byId(blocked.objectId).cases.every(c=>c.sectionStatus==='blocked-invalid-section-mapping'&&c.sectionActionCount===0&&c.sectionReason));
+  assert.ok(byId(missing.objectId).cases.every(c=>c.sectionStatus==='missing-explicit-section-mapping'&&c.sectionActionCount===0));
+  for(const m of br.members)assert.deepEqual(m,rc.members.find(v=>v.memberId===m.memberId));
+  // Design provenance must change even if independent wall/slab/footing geometry does not.
+  assert.deepEqual(b.elements.map(e=>[e.id,e.geometry]),a.elements.map(e=>[e.id,e.geometry]));assert.notEqual(b.surface.designSHA256,a.surface.designSHA256);assert.equal(b.combinationSHA256,a.combinationSHA256);
+  assert.equal(b.engineeringApproved,false);assert.equal(b.quantityRelease,false);assert.equal(br.fullLengthVerified,false);
+  const strict=structuredClone(partial);delete strict.surfaceRequest.designRequest.invalidSectionPolicy;await assert.rejects(()=>prepareSurfaceFootingNativePreview(strict),/gross rectangular geometry/);
+  const foreign=structuredClone(partial);foreign.surfaceRequest.designRequest.members[0].objectId='wrong';await assert.rejects(()=>prepareSurfaceFootingNativePreview(foreign),/identity mismatch/);
+  console.log('NATIVE_RC_WITNESS',JSON.stringify({storeys:args[0],hosts:rc.members.length,stations:rc.members.flatMap(m=>m.actions).length,unproven:rc.unproven.length,maxScaledResidual:residual,blocked:br.blockedMembers.length,missing:1,unchanged:br.members.length,barsUnchanged:true}));
+ }
+});
