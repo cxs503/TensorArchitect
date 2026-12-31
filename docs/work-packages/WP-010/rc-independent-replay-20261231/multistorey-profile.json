@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006",
+    "SCN-011"
+  ],
+  "sourceCommit": "af33b0bec9f91b69e8f4ea82f3d0b8a952d9dcd2",
+  "sourceRun": 52974060636,
+  "sourceArtifact": 18334976033,
+  "scope": "Synthetic-only regression replay. No production source changes.",
+  "node": "22.16.0",
+  "command": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "durationMs": 53889.258895,
+  "exitStatus": null,
+  "exitStatusNote": "Execution wrapper returned a tool timeout before command completion; subsequent read observed the complete TAP footer. Shell exit status was not captured. Confirmation invocation with streaming exec was unavailable.",
+  "firstAttempt": "Missing vendor/earcut.js in source ZIP; restored vendor from matching successful CI workbench artifact and reran.",
+  "testDurationsMs": [
+    3989.494008,
+    5515.210489,
+    18162.240441,
+    24521.298096,
+    834.966819,
+    352.776037
+  ],
+  "forceBalanceRecords": 40,
+  "maxResidualN": 3.4924596548080444e-10,
+  "coverage": [
+    {
+      "storeys": 2,
+      "hostCandidates": 8,
+      "activeHosts": 9,
+      "unmappedFrameMembers": 8,
+      "barsPerRevision": 364,
+      "ifcBytes": [
+        4405269,
+        4405292
+      ],
+      "missingMaterialBars": 16,
+      "unchangedFootings": 3,
+      "staleRejected": true,
+      "mixedCombinationRejected": true
+    },
+    {
+      "storeys": 4,
+      "hostCandidates": 12,
+      "activeHosts": 15,
+      "unmappedFrameMembers": 16,
+      "barsPerRevision": 760,
+      "ifcBytes": [
+        9222743,
+        9222766
+      ],
+      "missingMaterialBars": 16,
+      "unchangedFootings": 3,
+      "staleRejected": true,
+      "mixedCombinationRejected": true
+    }
+  ],
+  "profile": {
+    "command": "node --cpu-prof --test --test-name-pattern='combined native surface' tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "passed": 1,
+    "profileSampledMicroseconds": 28371997,
+    "rawProfileBytes": 921435,
+    "rawProfileSHA256": "cfbdfe90820034682076dff4b69e59045a2f13814e008e41451df3de8331945e",
+    "selfTimeMicroseconds": [
+      [
+        "garbage collector",
+        8694797
+      ],
+      [
+        "building-io.js:stepText",
+        1420789
+      ],
+      [
+        "bim-exchange.js:stepString",
+        1046935
+      ],
+      [
+        "bim-exchange.js:importBIMIFC",
+        840130
+      ],
+      [
+        "bim-geometry.js:triangularPrism",
+        748920
+      ],
+      [
+        "production-data.js:canonicalJSON",
+        662038
+      ],
+      [
+        "bim-geometry.js:add",
+        659082
+      ],
+      [
+        "building-io.js:appendBimIFC",
+        593376
+      ],
+      [
+        "encoding:encode",
+        568908
+      ],
+      [
+        "bim-geometry.js:mul",
+        551553
+      ],
+      [
+        "structuredClone",
+        529609
+      ]
+    ],
+    "interpretation": "GC ~30.65% of sampled self-time; shared IFC text conversion/geometry/import functions prominent. No claim of causal speedup from profiling. Shared optimization belongs to integration owner.",
+    "rawProfileUploaded": false
+  },
+  "verifiedBlobs": {
+    "dist/core/structural/coupled-frame-stability.js": "8f58572b4c57c402aead1053035da6fbfe9269a8",
+    "dist/core/structural-detailing/rc-biaxial-strain.js": "23c787c44e2e5095c3a1e86e7e5342ede1ada4e5",
+    "dist/core/building-io.js": "7d188d56c329496cb52ef4c3078cc4836892eb40",
+    "dist/core/bim-exchange.js": "c8fe8a8d0dc4f9582c498ed279ddaf9b70c4fb91",
+    "dist/core/bim-geometry.js": "091e04635af2aaa88055496ebb91ee1c0c42c74e",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "planCheck": "pass",
+  "planRenderCheck": "pass",
+  "rawTAP": {
+    "encoding": "gzip+base64",
+    "bytes": 37829,
+    "sha256": "9b66b09cc2070a660ac971cb9297f6f05e7df9bf95462dc9b940eca56f222067",
+    "data": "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",
+    "decode": "Buffer.from(data,'base64') then node:zlib gunzipSync; verify sha256 against raw TAP digest."
+  },
+  "limits": [
+    "Not a full root regression rerun.",
+    "No full transitive dependency blob audit.",
+    "Candidate steel only; no formal calculation approval, external receiving, or signatures.",
+    "Prior raw TAP/IFC packages not recovered; new replay is not historical byte recovery."
+  ]
+}
