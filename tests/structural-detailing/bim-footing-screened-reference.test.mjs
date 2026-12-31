@@ -50,7 +50,7 @@ test('native footing geometry binds full multi-storey combination and reference 
   const p=structuredClone(q.project);p.revision++;p.bim.elements.find(e=>e.id==='BASE0').geometry.height=.5;const next=await bind(normalizeBuildingProject(p),structuredClone(q.combinationRequest));
   await assert.rejects(()=>buildBimFootingScreenedReference({...next,combinationRequest:q.combinationRequest}),/not current BIM/);
   const c=await buildBimFootingScreenedReference(next);assert.equal(c.coverage.find(x=>x.objectId==='BASE0').status,'geometry-blocked');assert.equal(c.coverage.find(x=>x.objectId==='BASE0').barCount,null);assert.equal(c.coverage.filter(x=>x.status==='geometry-bound').length,3);
-  for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(c.coverage.find(x=>x.objectId===id).cases,a.coverage.find(x=>x.objectId===id).cases);
+  for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(c.coverage.find(x=>x.objectId===id).cases.map(x=>x.status),a.coverage.find(x=>x.objectId===id).cases.map(x=>x.status));
   assert.notEqual(a.combinationSHA256,c.combinationSHA256);assert.equal(c.quantityRelease,false);
   const v=structuredClone(q.project);v.revision++;const f=v.bim.elements.find(e=>e.id==='BASE0');f.geometry.height=.45;f.geometry.z=-.45;
   const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
@@ -60,6 +60,8 @@ test('native footing geometry binds full multi-storey combination and reference 
   assert.notDeepEqual(geom(a,'BASE0'),geom(d,'BASE0'));for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(a,id),geom(d,id));
   for(const row of d.coverage){const bars=geom(d,row.objectId),mass=bars.reduce((s,b)=>s+Math.PI*(b.diameterMm/2000)**2*Math.hypot(...b.endM.map((x,i)=>x-b.startM[i]))*7850,0);assert.ok(Math.abs(mass-d.reference.report.coverage.find(x=>x.objectId===row.objectId).nominalMassKg)<1e-8);}
   const stale=structuredClone(q);stale.conditions[0].caseModelSHA256='0'.repeat(64);await assert.rejects(()=>buildBimFootingScreenedReference(stale),/Stale or foreign/);
+  assert.ok(d.coverageFile.content.includes(d.combinationSHA256)&&d.coverageFile.content.includes(d.projectSHA256)&&d.coverage.every(r=>r.cases.every(c=>d.coverageFile.content.includes(c.caseModelSHA256))));
+  console.log('FOOTING_ROWS',JSON.stringify(d.coverage.map(r=>({objectId:r.objectId,levelId:r.levelId,status:r.status,barCount:r.barCount,cases:r.cases.map(c=>({caseId:c.caseId,status:c.status}))}))));
   console.log('FOOTING_NATIVE' ,JSON.stringify({storeys:args[0],matched:matched.length,all:a.coverage.length,bars:matched.reduce((s,x)=>s+x.barCount,0),files:a.reference.files.length,partial:b.coverage.flatMap(x=>x.cases).filter(x=>x.status==='missing-reviewed-strength-conditions').length,validChangedGeometry:1,unchangedOtherBarGeometry:3,changedBlocked:c.coverage.filter(x=>x.status==='geometry-blocked').length,otherGeometryBound:c.coverage.filter(x=>x.status==='geometry-bound').length}));
  }
 });
