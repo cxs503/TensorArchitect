@@ -165,6 +165,13 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       requireMatch(decoder.decode(members.get(item.calculationBook)).includes('<p>输入 SHA-256：' + task.inputSHA256 + '</p>'), '计算书标注的输入不符：' + id);
     }
     await checkTaskTables(task, item, stem, files, read);
+    if(task.toolId==='interiors.finishes'&&task.result!==null&&task.input?.horizontalFinish?.geometryMode==='authored-polygon'){
+      const {runProductionTool}=await import('../production-tools.js');
+      const selections=task.input.horizontalFinish.selections;
+      requireMatch(same(task.input.project,workspace.project)&&request.projectKey===report.projectKey&&request.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')&&request.spaceIds.length===1&&selections?.length===1&&selections[0]?.spaceId===request.spaceIds[0],'装修成果模型及房间绑定不符：'+id);
+      const replay=await runProductionTool(task.toolId,task.input);
+      requireMatch(same(replay,task.result)&&task.status===replay.status,'装修成果复算不符：'+id);
+    }
     if(task.toolId==='plumbing.room-mep-coverage.bim'){
       const prefix=stem+'/room-mep-service/',received=[...files.values()].filter(f=>f.name.startsWith(prefix));
       if(task.result===null){requireMatch(!received.length,'未执行房间机电任务包含专业文件：'+id);}
