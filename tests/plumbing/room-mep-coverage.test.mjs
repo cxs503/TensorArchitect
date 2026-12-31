@@ -145,3 +145,5 @@ for(const n of [2,4])test(n+' levels: explicit room power load and distribution 
  const forged=structuredClone(a);forged.conditions[0].roomRows[0].powerRealW++;await assert.rejects(verify(x,forged),/altered/);
  console.log(JSON.stringify({levels:n,rooms:count,expectedW:expected,actualW:a.power[0].receipt.distribution.results.source.realPowerW,actualA:a.power[0].receipt.distribution.results.source.currentA,changedW:b.power[0].receipt.distribution.results.source.realPowerW,unaffected:count-1}));
 });
+
+import './room-opening-mep-coverage.test.mjs';
