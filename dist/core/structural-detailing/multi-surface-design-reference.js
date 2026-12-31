@@ -56,7 +56,7 @@ function surfaceReferences(e){
  });
 }
 export async function buildMultiSurfaceDesignReference(raw){
- checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','stabilityRequest','expectedStabilitySHA256','bearing','members','wallDesigns','slabDesigns'],'multi-surface design reference');
+ checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','stabilityRequest','expectedStabilitySHA256','bearing','members','wallDesigns','slabDesigns','invalidSectionPolicy'],'multi-surface design reference');
  if(p.format!=='tensorarchitect-multi-surface-design-reference'||p.schemaVersion!==1)fail('Unsupported design reference');
  const stability=await solveMultiSurfaceCombinationStability(p.stabilityRequest),stabilitySHA256=await hashJSON(stability);
  if(stabilitySHA256!==p.expectedStabilitySHA256)fail('Stale stability result');
@@ -71,19 +71,22 @@ export async function buildMultiSurfaceDesignReference(raw){
   bearing=await buildFootingBearingReference(c,expected,b.assignments,b.ledgers,b.conditions);
  }
  const memberMappings=rows(p.members,'explicit RC mappings',256);
- const rc=memberMappings.length?await replayRcMultiSurfaceFrame({format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:p.stabilityRequest.combinationRequest,expectedCombinationInputSHA256:c.inputSHA256,expectedCombinationResultSHA256:combinationSHA256,members:memberMappings}):null;
+ if(Object.hasOwn(p,'invalidSectionPolicy')&&p.invalidSectionPolicy!=='isolate-explicit-section')fail('Unsupported invalid section policy');
+ const rc=memberMappings.length?await replayRcMultiSurfaceFrame({format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:p.stabilityRequest.combinationRequest,expectedCombinationInputSHA256:c.inputSHA256,expectedCombinationResultSHA256:combinationSHA256,members:memberMappings,...(Object.hasOwn(p,'invalidSectionPolicy')?{invalidSectionPolicy:p.invalidSectionPolicy}:{})}):null;
  const caseReviews=c.results.map(e=>{
   const s=stability.stabilityReviews.find(v=>v.id===e.id)?.stability;
   if(!s||s.modelSHA256!==e.result.modelSHA256)fail('Stability case binding');
   const bearingRows=feet.map(f=>({footingId:f.id,objectId:f.objectId,status:!bearing?'missing-explicit-bearing-scope':!selectedBearingCases.includes(e.id)?'not-selected-for-bearing':bearing.report.rows.find(v=>v.footingId===f.id&&v.caseId===e.id)?.status??'missing-bearing-row'}));
   const memberRows=frame.members.map(m=>{
+   const blocked=rc?.blockedMembers?.find(v=>v.memberId===m.id);
+   if(blocked)return {memberId:m.id,objectId:m.objectId,status:blocked.status,reason:blocked.reason,actionCount:0};
    const a=rc?.members.find(v=>v.memberId===m.id)?.actions.filter(v=>v.caseId===e.id)??[];
    if(a.some(v=>v.caseModelSHA256!==e.result.modelSHA256))fail('RC case binding');
    return {memberId:m.id,objectId:m.objectId,status:!a.length?'missing-explicit-section-mapping':a.length!==2||a.some(v=>!v.sectionalCheck.converged)?'section-equilibrium-not-demonstrated':'discrete-equilibrium-witnesses',actionCount:a.length};
   });
   const surfaceRows=surfaceReferences(e);
   return {caseId:e.id,caseModelSHA256:e.result.modelSHA256,stabilityStatus:s.status,criticalLoadFactorEstimate:s.criticalLoadFactorEstimate,
-   bearingRows,memberRows,surfaceRows,referenceOnly:true,incompleteInputs:surfaceRows.some(v=>v.status==='missing-explicit-surface-design')||bearingRows.some(v=>v.status.startsWith('missing-'))||memberRows.some(v=>v.status==='missing-explicit-section-mapping'),requiresCorrection:!s.stableAtReference||bearingRows.some(v=>v.status==='exceeds-bearing-limit')||memberRows.some(v=>v.status==='section-equilibrium-not-demonstrated')};
+   bearingRows,memberRows,surfaceRows,referenceOnly:true,incompleteInputs:surfaceRows.some(v=>v.status==='missing-explicit-surface-design')||bearingRows.some(v=>v.status.startsWith('missing-'))||memberRows.some(v=>['missing-explicit-section-mapping','blocked-invalid-section-mapping'].includes(v.status)),requiresCorrection:!s.stableAtReference||bearingRows.some(v=>v.status==='exceeds-bearing-limit')||memberRows.some(v=>['section-equilibrium-not-demonstrated','blocked-invalid-section-mapping'].includes(v.status))};
  });
  let slabCandidates;
  if(p.slabDesigns!==undefined){
