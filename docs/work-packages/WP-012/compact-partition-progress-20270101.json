@@ -1,0 +1,57 @@
+{
+  "schema": "synthetic-compact-partition-progress-replay/1",
+  "results": [
+    {
+      "levels": 2,
+      "rooms": 22,
+      "hours": 4,
+      "partitions": 2,
+      "fullBytes": 74904,
+      "compactBytes": 4554,
+      "fullSeconds": 0.3062945239999999,
+      "compactSeconds": 0.185087765,
+      "receiptSHA256": "c9025c34cedf7645536efb490a2622aa09607884a42217a271af78f8eeb8c294",
+      "knownDirectKWh": 157.80015078209757,
+      "balances": {
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      },
+      "checks": [
+        "all compact receipts independently replayed",
+        "full aggregate exact digest parity",
+        "old manifest rejected",
+        "coherently rehashed forged hourly result rejected",
+        "callback mutation isolated",
+        "storage failure aborts before next partition",
+        "wrong raw digest emits nothing"
+      ],
+      "engineeringApproved": false
+    },
+    {
+      "levels": 4,
+      "rooms": 44,
+      "hours": 4,
+      "partitions": 4,
+      "fullBytes": 149924,
+      "compactBytes": 9107,
+      "fullSeconds": 0.5355864080000001,
+      "compactSeconds": 0.519958386,
+      "receiptSHA256": "85fb911e6b0b024351b07852ad1357738b127dd8b055b695b6c3d0ec54fc0e6d",
+      "knownDirectKWh": 303.60030156419515,
+      "balances": {
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      },
+      "checks": [
+        "all compact receipts independently replayed",
+        "full aggregate exact digest parity",
+        "old manifest rejected",
+        "coherently rehashed forged hourly result rejected",
+        "callback mutation isolated",
+        "storage failure aborts before next partition",
+        "wrong raw digest emits nothing"
+      ],
+      "engineeringApproved": false
+    }
+  ]
+}
