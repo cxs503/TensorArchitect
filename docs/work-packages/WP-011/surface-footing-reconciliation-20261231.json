@@ -1,0 +1,121 @@
+{
+  "format": "tensorarchitect-structural-reconciliation-evidence",
+  "date": "2026-12-31",
+  "scope": "WP-011 / REQ-015 / SCN-003/004, synthetic specialist tests only",
+  "source": {
+    "main": "7b8828b7011d8a6f4a59a72095fe4263d14421bf",
+    "previousHead": "c67b1a8cb324ec1a748c75873b69ae9d2b07ec93",
+    "reconciledHead": "511025644479f62af670a9f46a46ef5059b6863c",
+    "testBlob": "b6f43648ea9ec65d3f2b8c1a3140d6d5c69bd5c5",
+    "productionBlob": "d2bd18236f0727c8f589216502f807732578b6c8",
+    "priorEvidenceBlob": "1cffe239c338073aaf5effe5030e11b149917f6c",
+    "commonTestBytes": 14309,
+    "mainAppendedBytes": 6734,
+    "specialistAppendedBytes": 5506,
+    "reconciledTestBytes": 26549
+  },
+  "previousCI": {
+    "run": 52944938789,
+    "conclusion": "success",
+    "validationArtifact": 18322931212,
+    "archiveBytes": 13356398,
+    "archiveSHA256": "e822a48551301f2f95cbdd34dac1cfe98506c065f2a429998e81eea8cc873e43",
+    "archiveCRC": "passed",
+    "tapPath": "docs/test-results.tap",
+    "tapBytes": 1308641,
+    "tapSHA256": "44210e7ea9706af7c85decdd4c2d22679ae21ec03369e36c1e3ff5e637260c93",
+    "tests": 3575,
+    "passed": 3575,
+    "failed": 0,
+    "combinedTestNumber": 2988,
+    "combinedTestDurationMs": 11792.224275,
+    "publishJob": "skipped"
+  },
+  "local": {
+    "node": "22.16.0",
+    "sourceArchiveArtifacts": [
+      {
+        "id": 18321046274,
+        "sha256": "a56409dc8f0fb6089a40f62acfe3e87889885e971bd6841df2f60057d2f628b2"
+      },
+      {
+        "id": 18321134707,
+        "sha256": "9762ac2adcec7b57ab9e0a58a34d86137b52af6223112d0b0dcaf9372b26284a"
+      }
+    ],
+    "vendorArtifact": 18319839074,
+    "planCheck": "passed",
+    "planRenderCheck": "passed",
+    "syntaxCheck": "passed",
+    "firstRun": {
+      "command": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+      "status": "interrupted at command timeout 200s; no complete TAP summary or exit code",
+      "observedPassingTests": 3,
+      "observedDurationsMs": [
+        5545.54055,
+        7211.803905,
+        19806.01721
+      ],
+      "tapBytes": 6817,
+      "tapSHA256": "df76f2fac44d77c4f659bb3a8a26018aabef2b2f5607efb8e6f4cd19e9332420",
+      "balanceRecords": 32,
+      "maximumAbsVerticalBalanceN": 3.4924596548080444e-10
+    },
+    "targetedReplay": {
+      "command": "node --test --test-name-pattern='combined native surface and footing preview' tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 33667.956048,
+      "tapBytes": 30108,
+      "tapSHA256": "9ec9371f8fa27e94eea480394e499c82659cb95697051dd40f6f11485f1f6e45",
+      "balanceRecords": 8,
+      "maximumAbsVerticalBalanceN": 3.4924596548080444e-10
+    }
+  },
+  "syntheticResults": [
+    {
+      "storeys": 2,
+      "stageFilesPerRevision": 82,
+      "stageCandidateBars": 64,
+      "stageChangedBars": 16,
+      "stageUnchangedBars": 48,
+      "stageMissingMaterialBars": 48,
+      "combinedHostCoverage": [
+        8,
+        9
+      ],
+      "combinedBarsPerRevision": 364,
+      "unmappedFrameMembers": 8,
+      "combinedIFCBytes": [
+        4405269,
+        4405292
+      ]
+    },
+    {
+      "storeys": 4,
+      "stageFilesPerRevision": 94,
+      "stageCandidateBars": 64,
+      "stageChangedBars": 16,
+      "stageUnchangedBars": 48,
+      "stageMissingMaterialBars": 48,
+      "combinedHostCoverage": [
+        12,
+        15
+      ],
+      "combinedBarsPerRevision": 760,
+      "unmappedFrameMembers": 16,
+      "combinedIFCBytes": [
+        9222743,
+        9222766
+      ]
+    }
+  ],
+  "limitations": [
+    "No new solver implementation, no claim of resolving timeout; four subtests passed across two runs, not one successful full suite.",
+    "CI artifact is remote raw evidence for previous head, not new head; local raw TAP hashes are recorded but full local logs are not embedded.",
+    "Recovered source archives and selected blobs checked; full transitive tree not independently verified locally.",
+    "No frame cage integration, real project, external recipient, formal approval, main merge or deployment. Exact current candidate CI still required."
+  ]
+}

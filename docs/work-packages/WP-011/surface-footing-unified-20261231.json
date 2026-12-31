@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-31",
+  "scope": "WP-011 REQ-015 SCN-003/004; synthetic combined wall/slab/footing candidate preview, not whole-building approval",
+  "base": "66e4cd2ffb397d7d1c73aed298c864b81ad3f793",
+  "baseRun": 52930971841,
+  "baseJobs": "6/6 success",
+  "runtime": {
+    "node": "22.16.0",
+    "sourceArtifact": 18317886384,
+    "sourceArtifactSHA256": "6e55328e93561d0ebe185b396ef90a614a4fb5b21f84b8cb7f55c56f3ada0734",
+    "vendorArtifact": 18316289552,
+    "vendorArtifactSHA256": "6802c5b82d5de36614cd17cd86411d6d88fac0638b74a1d8ea985a35ba47279a",
+    "publishChecksums": "10/10",
+    "nativeGit": "Could not resolve host: github.com",
+    "verifiedBaseBlobs": {
+      "surface": "1a75fdd67ed3d776952985e7f55c986a15a43ab5",
+      "footing": "ddd749442d01a343d9be2831688181aa584d17dd",
+      "design": "e160bfb0c6df42e32180f0242a3ebd8380d9697a",
+      "test": "fce343ff1b30459b55fe0d47a5f2ed98e582a1c0"
+    },
+    "scope": "Source/vendor recovered from successful exact baseline workflow artifacts; not all archived blobs independently checked against git tree."
+  },
+  "testedBlobs": {
+    "module": "d2bd18236f0727c8f589216502f807732578b6c8",
+    "test": "95411f13744d99e4b55fb9c677f4ff3545151c78"
+  },
+  "commands": [
+    "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "firstAttempt": {
+    "status": "failed",
+    "reason": "Negative fixture preserved shared references during structuredClone; modifying footing combination also modified surface combination, correctly triggering Stale stability result instead of Mixed combination input. Corrected test by cloning footing request separately; no production tolerance or check changed."
+  },
+  "result": {
+    "exitCode": 0,
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "durationMs": 28473.891352,
+    "focusedCombinedMs": 16959.435195,
+    "tapBytes": 34959,
+    "tapSHA256": "70469a8043302fb083b64b84f8f6cd9822842a5854878cb06a1ca9b68de608f9",
+    "planCheck": "pass",
+    "planRender": "pass",
+    "globalVerticalBalanceRecords": 28,
+    "maxErrorN": 3.4924596548080444e-10,
+    "roundtrips": 4,
+    "oldSourceRejected": true,
+    "mixedCombinationRejected": true,
+    "sourceUnchanged": true,
+    "missingMaterialRemovesBarsPerCase": 16,
+    "unaffectedSurfaceCandidatesOnMissingFootingMaterial": true,
+    "unchangedOtherFootingGeometriesPerProject": 3,
+    "physicalQuantityCount": 0
+  },
+  "cases": [
+    {
+      "storeys": 2,
+      "use": "office",
+      "activeNative": 9,
+      "prepared": 8,
+      "unmappedAnalysisMembers": 8,
+      "omitted": [
+        "slab-L01"
+      ],
+      "perHostBars": {
+        "SLAB1": 74,
+        "SLAB2": 74,
+        "BASE0": 16,
+        "BASE1": 16,
+        "BASE2": 16,
+        "BASE3": 16,
+        "WALL1": 76,
+        "WALL2": 76
+      },
+      "versions": [
+        {
+          "revision": 1,
+          "bars": 364,
+          "ifcBytes": 4405269,
+          "projectSHA256": "124c65e1ce4a3dd97ee428dd320a884e08bbf0d161d9673ed22c4805bb7cb283",
+          "combinationSHA256": "af385a21a6f6e27a3feb8960ed690fbda50a6da59ddb365fbed8c8a9a38207cd"
+        },
+        {
+          "revision": 2,
+          "bars": 364,
+          "ifcBytes": 4405292,
+          "projectSHA256": "bb4a182b518ee63c6a9bc1b64e009b3bfd197c13c8103d8f11e1f908263e463a",
+          "combinationSHA256": "537fb0471ec655f3bd947485da51673fd480b792553c48f8bd01d5dc736ccee4"
+        }
+      ]
+    },
+    {
+      "storeys": 4,
+      "use": "residential",
+      "activeNative": 15,
+      "prepared": 12,
+      "unmappedAnalysisMembers": 16,
+      "omitted": [
+        "slab-L01",
+        "slab-L02",
+        "slab-L03"
+      ],
+      "perHostBars": {
+        "SLAB1": 84,
+        "SLAB2": 84,
+        "SLAB3": 84,
+        "SLAB4": 84,
+        "BASE0": 16,
+        "BASE1": 16,
+        "BASE2": 16,
+        "BASE3": 16,
+        "WALL1": 90,
+        "WALL2": 90,
+        "WALL3": 90,
+        "WALL4": 90
+      },
+      "versions": [
+        {
+          "revision": 1,
+          "bars": 760,
+          "ifcBytes": 9222743,
+          "projectSHA256": "351100d0055f041c5451800bb31188506eb44c3cefd38697d6565f473c721572",
+          "combinationSHA256": "f5fb080dcd03dda7af71c3546e0246ed0987899e309e264bb2ad73649a7a5669"
+        },
+        {
+          "revision": 2,
+          "bars": 760,
+          "ifcBytes": 9222766,
+          "projectSHA256": "613130dfe924ddadad646586318f5b4c0dfbee615445e02a905da5606ceca3b2",
+          "combinationSHA256": "111821a28a94b18f811884c6101c1321e8df2442856507f00160354dbcc08777"
+        }
+      ]
+    }
+  ],
+  "caseStatuses": "Both combinations G1/G2: selected slabs and walls sampled-actions-recovered; selected foundations within-reference-limits; omitted slabs missing-analysis-object; same per-host counts both revisions.",
+  "limitations": "Retained summary, raw TAP/IFC bytes not in this commit. Fixture family has analysis columns but lacks native column objects, explicitly counted; no beam cage integration, normative seismic, full code checks, external recipient, real project, approval, shared workspace registration or deployment. Only foundation thickness and explicit load ledger change, not native window or MEP opening. Unaffected footing bar geometry, not global numerical invariance. Exact candidate CI pending."
+}
