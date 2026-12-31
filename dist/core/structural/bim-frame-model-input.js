@@ -16,6 +16,29 @@ function endpoints(o,project){
  }
  fail('Explicit segment or vertical box column required '+o.id);
 }
+/** Match the existing explicit analysis inventory to current native axes. This is
+ * a diagnostic only: matching coordinates do not certify connectivity, material,
+ * section properties, restraints, loads or structural design. No new ties inferred. */
+export async function auditNativeFrameAxes(input,frame){
+ const project=normalizeBuildingProject(input),projectSHA256=await hashJSON(project);
+ if(frame.sourceModelHash!==projectSHA256||frame.sourceRevision!==project.revision)fail('Stale native frame axis audit');
+ const hosts=new Map(project.bim.elements.map(o=>[o.id,o])),nodes=new Map(frame.nodes.map(n=>[n.id,n])),counts=new Map();
+ for(const m of frame.members)counts.set(m.objectId,(counts.get(m.objectId)??0)+1);
+ const result=frame.members.map(m=>{
+  const o=hosts.get(m.objectId),row={objectId:m.objectId,memberId:m.id,levelId:o?.levelId??null,kind:'frame-member',status:'missing-native-frame-object',reason:null};
+  if(!o||!['beam','column'].includes(o.category)||o.phase==='demolished'){row.reason='Live native beam or column required';return row;}
+  if(counts.get(m.objectId)!==1){row.status='duplicate-native-frame-binding';row.reason='Multiple analytical members for one native host require explicit segmentation';return row;}
+  let axis;
+  try{axis=endpoints(o,project);}catch(e){row.status='invalid-native-frame-axis';row.reason=String(e.message);return row;}
+  const a=nodes.get(m.from)?.position,b=nodes.get(m.to)?.position;
+  if(![a,b,...axis].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))||distance(a,b)<=EPS||distance(...axis)<=EPS){row.status='invalid-native-frame-axis';row.reason='Missing or degenerate analytical/native axis';return row;}
+  const forward=Math.max(distance(a,axis[0]),distance(b,axis[1])),reverse=Math.max(distance(a,axis[1]),distance(b,axis[0]));
+  row.axisErrorM=Math.min(forward,reverse);
+  if(row.axisErrorM>EPS){row.status='analysis-native-axis-mismatch';row.reason='Declared analytical endpoints do not match the native axis';return row;}
+  row.status='native-axis-matched';row.orientation=forward<=EPS?'forward':'reverse';return row;
+ });
+ return {projectSHA256,sourceRevision:project.revision,rows:result,physicalConnectionVerified:false,sectionPhysicalPropertiesVerified:false,engineeringApproved:false};
+}
 export async function prepareBimFrameModel(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','modelId','name','basis','memberAssignments','nodeConditions','materials','sections','loadCases','combinations','assumptions'],'BIM frame preparation');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
