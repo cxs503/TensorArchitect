@@ -20,10 +20,18 @@ export async function prepareSurfaceFootingNativePreview(raw){
  }
  const surface=await prepareMultiSurfaceNativeBars(s),footing=await prepareBimFootingNativeBars(f,p.footingMaterialSelections);
  if(surface.projectSHA256!==projectSHA256||footing.projectSHA256!==projectSHA256||surface.sourceRevision!==project.revision||footing.sourceRevision!==project.revision)fail('Mixed result source');
+ if(surface.combinationSHA256!==footing.combinationSHA256)fail('Mixed solved combination result');
+ const frameCases=(objectId,a)=>surface.frameCaseReviews.map(c=>{
+  if(a?.status!=='native-axis-matched')return {caseId:c.caseId,caseModelSHA256:c.caseModelSHA256,status:'missing-analysis-object',actionStatus:'missing-analysis-object'};
+  const matches=c.members.filter(m=>m.memberId===a.memberId&&m.objectId===objectId);
+  if(matches.length!==1)fail('Native frame action coverage mismatch');
+  const m=matches[0];
+  return {caseId:c.caseId,caseModelSHA256:c.caseModelSHA256,status:m.sectionStatus,...m};
+ });
  const elements=[...surface.elements,...footing.elements];unique(elements.map(e=>e.id),'combined candidate bar IDs');
  const objects=listBimObjects(project),active=objects.filter(o=>['beam','column','wall','slab','foundation'].includes(o.category)&&o.phase!=='demolished');
  const rows=[...surface.surfaceCoverage.map(r=>({...r,kind:r.kind})),...footing.coverage.map(r=>({...r,kind:'foundation',barCount:r.elementIds.length}))];unique(rows.map(r=>r.objectId),'combined coverage IDs');
- const coverage=active.map(o=>{const r=rows.find(v=>v.objectId===o.id),isFrame=['beam','column'].includes(o.category),a=isFrame?frameByObject.get(o.id):null;return {objectId:o.id,kind:o.category,levelId:o.levelId,status:r?.status??'not-covered-by-preview',reason:r?.reason??(r?.status==='native-review-candidates-prepared'?null:r?.status??(isFrame?(a?.status==='native-axis-matched'?'Native axis matched; requires separate current member detailing':a?.reason??'Missing explicit analytical member binding'):'Requires separate current member detailing or analysis mapping')),barCount:r?.barCount??0,cases:r?.cases??[]};});
+ const coverage=active.map(o=>{const r=rows.find(v=>v.objectId===o.id),isFrame=['beam','column'].includes(o.category),a=isFrame?frameByObject.get(o.id):null;return {objectId:o.id,kind:o.category,levelId:o.levelId,status:r?.status??'not-covered-by-preview',reason:r?.reason??(r?.status==='native-review-candidates-prepared'?null:r?.status??(isFrame?(a?.status==='native-axis-matched'?'Native axis matched; requires separate current member detailing':a?.reason??'Missing explicit analytical member binding'):'Requires separate current member detailing or analysis mapping')),barCount:r?.barCount??0,cases:isFrame?frameCases(o.id,a):r?.cases??[]};});
  const unmappedAnalysisObjects=rows.filter(r=>!active.some(o=>o.id===r.objectId)).map(r=>({objectId:r.objectId,kind:r.kind,status:r.status}));
  for(const m of frameAxisAudit.rows)if(m.status!=='native-axis-matched')unmappedAnalysisObjects.push({objectId:m.objectId,memberId:m.memberId,kind:'frame-member',status:m.status});
  if(coverage.reduce((n,r)=>n+r.barCount,0)!==elements.length)fail('Combined coverage and bar count mismatch');

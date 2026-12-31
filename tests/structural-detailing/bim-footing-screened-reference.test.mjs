@@ -206,6 +206,24 @@ test('native frame axis audit distinguishes present IDs from current analytical 
   assert.equal(a.physicalConnectionVerified,false);assert.equal(a.sectionPhysicalPropertiesVerified,false);assert.equal(a.engineeringApproved,false);
   const preview=await prepareSurfaceFootingNativePreview(await combinedPreviewRequest(q));
   assert.deepEqual(preview.frameAxisAudit,a);assert.equal(preview.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,0);
+  const direct=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
+  assert.equal(preview.combinationSHA256,await hashJSON(direct));
+  const native=preview.coverage.filter(r=>['beam','column'].includes(r.kind));
+  assert.equal(native.length,args[0]*5);
+  for(const row of native){
+   assert.equal(row.cases.length,direct.results.length);
+   for(const c of direct.results){
+    const got=row.cases.find(v=>v.caseId===c.id),expected=c.result.frameMembers.find(v=>v.objectId===row.objectId);
+    assert.ok(got&&expected);assert.equal(got.caseModelSHA256,c.result.modelSHA256);
+    assert.equal(got.memberId,expected.id);assert.equal(got.actionStatus,'static-end-actions-recovered');
+    assert.equal(got.status,'missing-explicit-section-mapping');assert.equal(got.sectionActionCount,0);
+    assert.deepEqual(got.localEndForces,expected.localEndForces);assert.deepEqual(got.localAxes,expected.localAxes);
+    assert.equal(got.from,expected.from);assert.equal(got.to,expected.to);
+    // Independent local axial equilibrium for the supported nodal-only element.
+    assert.ok(Math.abs(got.localEndForces[0]+got.localEndForces[6])<=1e-8*Math.max(1,Math.abs(got.localEndForces[0]),Math.abs(got.localEndForces[6])));
+   }
+  }
+  console.log('NATIVE_FRAME_CASE_COVERAGE',JSON.stringify({storeys:args[0],hosts:native.length,caseRows:native.reduce((n,r)=>n+r.cases.length,0),sectionStatus:'missing-explicit-section-mapping',independentReplay:true}));
   assert.equal(preview.coverage.filter(r=>['column','beam'].includes(r.kind)&&r.barCount===0&&r.reason.includes('separate current member detailing')).length,args[0]*5);
   assert.equal(preview.quantityRelease,false);assert.equal(preview.engineeringApproved,false);assert.equal(await hashJSON(q),initial);
   const p=structuredClone(q.project);p.revision++;p.bim.elements.find(e=>e.id==='OBJC1_0').geometry.x+=.1;
