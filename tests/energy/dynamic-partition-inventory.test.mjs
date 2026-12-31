@@ -52,3 +52,21 @@ test('streamed independent partition manifest preserves shared accounting and re
  const forged=structuredClone(r);forged.summary.accountedHours=0;await assert.rejects(streamedVerify(manifest,load,forged),/stale or altered/);
  const incomplete={...manifest,partitionSHA256s:manifest.partitionSHA256s.slice(0,1)};const partial=await streamedRun(incomplete,load);assert.equal(partial.summary.completeRoomInventory,false);assert.equal(partial.summary.accountedHours,0);assert.equal(partial.directElectricity.completeDirectKWh,null);assert.ok(partial.directElectricity.knownDeviceKWh>0);
 });
+
+import {accountStreamedObjectBoundDynamicPartitions as streamedObjectRun,verifyStreamedObjectBoundDynamicPartitions as streamedObjectVerify,buildStreamedObjectBoundDynamicPartitionEnergySchedule as streamedObjectSchedule} from '../../dist/core/energy/room-dynamic-coil-energy-account.js';
+for(const floors of [2,4])test('streamed object-bound energy delivery '+floors+' floors',async()=>{
+ const p=await fixture(floors),{partitions,...header}=p,project=partitions[0].coilInput.moistureInput.jointInput.dynamicInput.project;
+ const ids=project.bim.elements.filter(e=>e.category==='equipment'&&!e.id.startsWith('partition-')).map(e=>e.id);
+ const sharedDevices=[{objectId:ids[0],use:'fans',source:'synthetic',hourly:p.accounting.steps.map(s=>({hourUTC:s.start,powerKW:2}))},{objectId:ids[1],use:'lighting',source:'synthetic',hourly:p.accounting.steps.map(s=>({hourUTC:s.start,powerKW:1}))}];
+ const raw={partitionInput:p,sharedDevices},manifest={partitionInput:{...header,partitionSHA256s:await Promise.all(partitions.map(hashJSON))},sharedDevices};
+ const calls=[],load=async(i,h)=>{assert.equal(h,manifest.partitionInput.partitionSHA256s[i]);calls.push(i);return partitions[i];};
+ const old=await run(raw),oldDelivery=await schedule(raw,old),r=await streamedObjectRun(manifest,load);
+ assert.deepEqual(calls,partitions.map((_,i)=>i));assert.deepEqual(r.equipmentCoverage,old.equipmentCoverage);assert.deepEqual(r.partition.summary,old.partition.summary);assert.deepEqual(r.partition.hourly,old.partition.hourly);assert.deepEqual(r.partition.ledger,old.partition.ledger);assert.equal(r.association.inputSHA256,await hashJSON(manifest));
+ const delivered=await streamedObjectSchedule(manifest,load,r);assert.deepEqual(delivered.rows,oldDelivery.rows);assert.equal(delivered.partitionDelivery.directElectricity.knownSharedKWh,12);assert.equal(delivered.engineeringApproved,false);assert.ok(Math.abs(delivered.rows.filter(x=>x.membership==='dedicated').reduce((s,x)=>s+x.knownElectricKWh,0)-r.partition.directElectricity.knownDeviceKWh)<1e-7);
+ const changed=structuredClone(manifest);changed.sharedDevices[0].hourly[0].powerKW=3;changed.partitionInput.accounting.steps[0].electricLoadsKW.fans=3;
+ const after=await streamedObjectRun(changed,load);assert.equal(after.partition.directElectricity.knownSharedKWh,13);assert.equal(after.partition.directElectricity.knownDeviceKWh,r.partition.directElectricity.knownDeviceKWh);await assert.rejects(streamedObjectVerify(changed,load,r),/stale or altered/);
+ const bad=structuredClone(manifest);bad.sharedDevices[0].hourly.pop();await assert.rejects(streamedObjectRun(bad,load),/missing shared device hour/);
+ const wrong=structuredClone(partitions[0]);wrong.source+=' altered';await assert.rejects(streamedObjectRun(manifest,async i=>i===0?wrong:partitions[i]),/digest differs/);
+ const partial={...manifest,partitionInput:{...manifest.partitionInput,partitionSHA256s:manifest.partitionInput.partitionSHA256s.slice(0,1)}};const incomplete=await streamedObjectRun(partial,load);assert.equal(incomplete.partition.summary.completeRoomInventory,false);assert.equal(incomplete.partition.directElectricity.completeDirectKWh,null);assert.equal(incomplete.partition.summary.completeTotals,null);
+ console.log(JSON.stringify({floors,rooms:r.partition.summary.boundRooms,activeEquipment:r.equipmentCoverage.activeEquipmentCount,sharedKWh:r.partition.directElectricity.knownSharedKWh,changedSharedKWh:after.partition.directElectricity.knownSharedKWh,dedicatedKWh:r.partition.directElectricity.knownDeviceKWh,balance:r.partition.ledger.results.balances,unbound:r.equipmentCoverage.unboundActiveEquipmentIds.length}));
+});
