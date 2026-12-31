@@ -6,9 +6,12 @@ import {measureAuthoredIndependentRoomPairs} from './authored-multilevel-finish.
 import {buildFinishDrawingLinks} from './finish-drawing-links.js';
 import {buildFinishHorizontalDrawings} from './finish-horizontal-drawings.js';
 import {buildFinishWallElevations,buildFinishRevealDevelopments} from './finish-wall-elevations.js';
+import {buildFinishMaterialSchedule,buildFinishRevealMaterialSections,buildFinishWallMaterialSections} from './finish-material-schedule.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
-export async function deliverAuthoredFinishes(input,options){
+export async function deliverAuthoredFinishes(input,options,materialInput=null){
   checkJSON(input);checkJSON(options);input=structuredClone(input);options=structuredClone(options);
+  checkJSON(materialInput);materialInput=structuredClone(materialInput);
+  need(materialInput===null||(Object.keys(materialInput).sort().join(' ')==='specification wallSections'&&Array.isArray(materialInput.wallSections)),'Explicit material specification and wall section requests required');
   const result=await measureAuthoredIndependentRoomPairs(input,options),model=normalizeBuildingProject(input);
   const a=model.bim.authoring,sourceBindingsSHA256=await hashJSON(a);
   const roomInputs=new Map(options.pairs.flatMap(p=>p.rooms.map(r=>[r.spaceId,r])));
@@ -26,13 +29,22 @@ export async function deliverAuthoredFinishes(input,options){
   const cell=v=>typeof v==='string'&&/^[\s\uFEFF]*[=+@-]/u.test(v)?"'"+v:v;
   const fields=['index','levelId','spaceId','wallId','role','side','edge','unit','areaM2','measurementSource','finishSource','priceStatus','amount'];
   const files=[...drawings.files,...h.files,...w.files,...r.files,{name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:csv([['projectSHA256','currency',...fields],...rows.map(row=>[projectSHA256,currency,...fields.map(k=>row[k])].map(cell))])},{name:'finish-drawing-links.json',content:json(drawingLinks)}];
-  const receipt={schema:'authored-finish-delivery/v1',projectId,projectRevision,projectSHA256,optionsSHA256,sourceBindingsSHA256,selectedRooms,unselectedRoomIds,knownSubtotal,selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
+  let materialDelivery=null;
+  if(materialInput!==null){
+    const delivery={schedule,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,files};
+    const material=buildFinishMaterialSchedule(delivery,materialInput.specification);
+    const revealSections=buildFinishRevealMaterialSections(delivery,material.index);
+    const wallSections=buildFinishWallMaterialSections(delivery,material.index,materialInput.wallSections);
+    materialDelivery={materialInputSHA256:await hashJSON(materialInput),schedule:material.index,revealSections:revealSections.index,wallSections:wallSections.index};
+    files.push(...material.files,...revealSections.files,...wallSections.files);
+  }
+  const receipt={schema:'authored-finish-delivery/v1',projectId,projectRevision,projectSHA256,optionsSHA256,sourceBindingsSHA256,selectedRooms,unselectedRoomIds,knownSubtotal,selectedScopeTotal,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,...(materialDelivery?{materialInputSHA256:materialDelivery.materialInputSHA256}:{}),files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'authored-finish-delivery.json',content:json(receipt)});validateFileNames(files);
-  return {schedule,drawingLinks,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,receipt,files};
+  return {schedule,drawingLinks,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,receipt,files,...(materialDelivery?{materialDelivery}:{})};
 }
-export async function receiveAuthoredFinishes(input,options,issuedFiles){
+export async function receiveAuthoredFinishes(input,options,issuedFiles,materialInput=null){
   checkJSON(issuedFiles);validateFileNames(issuedFiles);issuedFiles=structuredClone(issuedFiles);
-  const expected=await deliverAuthoredFinishes(input,options);
+  const expected=await deliverAuthoredFinishes(input,options,materialInput);
   need(issuedFiles.length===expected.files.length,'Finish file set mismatch');
   const received=new Map(issuedFiles.map(f=>[f.name,f.content]));
   for(const f of expected.files)need(received.get(f.name)===f.content,'Finish replay mismatch: '+f.name);

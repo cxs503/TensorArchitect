@@ -39,6 +39,54 @@ for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office
  await assert.rejects(deliver(q,o),/stale/);await assert.rejects(receive(q,o2,before.files),/mismatch/);
  const bad=structuredClone(after.files);bad.find(f=>f.name.endsWith('.dxf')).content+='\n';await assert.rejects(receive(q,o2,bad),/replay mismatch/);
  const subset=await deliver(q,{...o2,pairs:[o2.pairs[0]]});assert.equal(subset.schedule.selectedRooms.length,2);assert.equal(subset.schedule.unselectedRoomIds.length,2);assert.equal(subset.schedule.wholeProjectBudget,null);
+ const matSpec=delivery=>{
+  const rows=delivery.schedule.rows.filter(r=>r.role==='wall'&&['L0-W0','L1-W0'].includes(r.wallId));
+  assert.equal(rows.length,2);
+  const layers=[{materialId:'SYNTHETIC-BASE',description:'Synthetic base',source,thicknessMm:12},{materialId:'SYNTHETIC-FINISH',description:'Synthetic finish',source,thicknessMm:3.5}];
+  return {specification:{schema:'reviewed-finish-material-input/v1',...Object.fromEntries(['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256'].map(k=>[k,delivery.schedule[k]])),entries:[...rows.map(r=>r.index),delivery.revealDevelopments.patches.find(p=>p.wallId==='L0-W0').scheduleRowIndex].map(scheduleRowIndex=>({scheduleRowIndex,status:'confirmed',source,layers}))},wallSections:rows.map(r=>({id:r.wallId,scheduleRowIndex:r.index,sM:2+c.delta/2,zFromM:1.1,zToM:1.6,source}))};
+ };
+ const m1=matSpec(before),m2=matSpec(after),b1=await deliver(p,o,m1),b2=await deliver(q,o2,m2);
+ assert.equal(b1.materialDelivery.wallSections.sections.length,2);
+ assert.equal(b2.materialDelivery.wallSections.sections.length,1);
+ assert.equal(b2.materialDelivery.wallSections.blocked[0].id,'L1-W0');
+ const s0=b1.materialDelivery.wallSections.sections.find(s=>s.id==='L0-W0');
+ assert.ok(b1.materialDelivery.revealSections.sections.length>0);
+ assert.deepEqual(b1.materialDelivery.revealSections.sections,b2.materialDelivery.revealSections.sections);
+ assert.ok(b2.materialDelivery.revealSections.sections.every(s=>Math.abs(s.depthMm-t*1000)<1e-7&&s.totalThicknessMm===15.5));
+ assert.equal(s0.totalThicknessMm,15.5);assert.ok(Math.abs(s0.lengthMm-500)<1e-8);
+ assert.deepEqual(s0,b2.materialDelivery.wallSections.sections[0]);
+ assert.equal(b1.files.find(f=>f.name===s0.name).content,b2.files.find(f=>f.name===s0.name).content);
+ assert.deepEqual(await receive(q,o2,b2.files,m2),b2.receipt);
+ await assert.rejects(deliver(q,o2,m1),/revision mismatch/);
+ await assert.rejects(receive(q,o2,b1.files,m2),/mismatch/);
+ await assert.rejects(receive(q,o2,b2.files),/mismatch/);
+ const corrupt=structuredClone(b2.files);corrupt.find(f=>f.name===s0.name).content+='\n';await assert.rejects(receive(q,o2,corrupt,m2),/replay mismatch/);
+ const missing=structuredClone(o2);missing.pairs[1].rooms[0].floor.rate=null;
+ const unpriced=await deliver(q,missing),expectedLost=after.schedule.rows.find(r=>r.spaceId==='L1-R0'&&r.role==='floor').amount;
+ assert.equal(unpriced.schedule.selectedScopeTotal,null);assert.equal(unpriced.schedule.rows.filter(r=>r.priceStatus==='unpriced').length,1);
+ assert.ok(Math.abs(unpriced.schedule.knownSubtotal-after.schedule.knownSubtotal+expectedLost)<1e-7);
+ assert.deepEqual(after.schedule.rows.filter(r=>r.spaceId.startsWith('L0')),unpriced.schedule.rows.filter(r=>r.spaceId.startsWith('L0')));
+ assert.deepEqual(await receive(q,missing,unpriced.files),unpriced.receipt);
+ // A price-only revision must invalidate the issued budget and bound material input,
+ // without changing the underlying BIM, measured areas or construction geometry.
+ const priceOnly=structuredClone(o2),priceIncrement=7.25;
+ priceOnly.pairs[1].rooms[0].floor.rate=rate(40+priceIncrement);
+ await assert.rejects(deliver(q,priceOnly,m2),/Material specification revision mismatch/);
+ const repriced=await deliver(q,priceOnly),m3=matSpec(repriced),b3=await deliver(q,priceOnly,m3);
+ const expectedPriceDelta=c.w*c.d*priceIncrement;
+ assert.ok(Math.abs(b3.schedule.knownSubtotal-b2.schedule.knownSubtotal-expectedPriceDelta)<1e-7);
+ assert.equal(b3.receipt.projectSHA256,b2.receipt.projectSHA256);
+ assert.notEqual(b3.receipt.optionsSHA256,b2.receipt.optionsSHA256);
+ assert.notEqual(b3.receipt.materialInputSHA256,b2.receipt.materialInputSHA256);
+ assert.deepEqual(b3.schedule.rows.map(r=>[r.index,r.areaM2,r.sourceObjectIds]),b2.schedule.rows.map(r=>[r.index,r.areaM2,r.sourceObjectIds]));
+ const geometry=b2.files.filter(f=>/\.(dxf|svg)$/.test(f.name));
+ assert.ok(geometry.length>0);
+ for(const f of geometry)assert.equal(b3.files.find(x=>x.name===f.name)?.content,f.content,f.name);
+ await assert.rejects(receive(q,priceOnly,b2.files,m3),/mismatch/);
+ assert.deepEqual(await receive(q,priceOnly,b3.files,m3),b3.receipt);
+ console.log(JSON.stringify({use:c.use,priceOnlyDelta:b3.schedule.knownSubtotal-b2.schedule.knownSubtotal,expectedPriceDelta,unchangedGeometry:geometry.length,priceOnlyNegative:2}));
+ assert.ok(b2.materialDelivery.schedule.missingSpecificationRows.length>0);
+ console.log(JSON.stringify({materialBefore:b1.files.length,materialAfter:b2.files.length,revealSections:b2.materialDelivery.revealSections.sections.length,confirmed:b2.materialDelivery.schedule.rows.filter(r=>r.specificationStatus==='confirmed').length,missing:b2.materialDelivery.schedule.missingSpecificationRows.length,blocked:b2.materialDelivery.wallSections.blocked.length,unpriced:1,missingPriceLost:expectedLost,materialNegative:4}));
  assert.equal(JSON.stringify(p),original);
  console.log(JSON.stringify({use:c.use,rooms:4,rows:before.schedule.rows.length,files:after.files.length,delta:after.schedule.knownSubtotal-before.schedule.knownSubtotal,unselected:subset.schedule.unselectedRoomIds.length,negative:3}));
 }
