@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {writeFile,mkdir} from 'node:fs/promises';
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {listMepSystemDesignTools} from '../../dist/core/mep-system-design.js';
@@ -24,11 +26,27 @@ async function fixture(n){
  return {project:p,expectedProjectSHA256:await hashJSON(p),hvacConditions:[{conditionId:'base',conditionSource:S,supply,rooms}],drainage:{topology:{source:S,endpointToleranceM:1e-6,nodes,pipes},conditions:[{conditionId:'base',conditionSource:S,rooms:drains,otherInflows:nodes.map(n=>({nodeId:n.nodeId,flowM3s:0,confirmed:true,source:S})),hydraulics}]}};
 }
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+const file=(r,name)=>{const f=r.files.find(f=>f.name===name);assert.ok(f,name);return f.content;};
+function checkServiceIndex(r){
+ const m=JSON.parse(file(r,'room-mep-service-index.json'));
+ assert.deepEqual(m.association,r.association);assert.equal(m.engineeringApproved,false);
+ assert.equal(new Set(m.files.map(f=>f.name)).size,m.files.length);
+ for(const f of m.files){assert.equal(f.projectSHA256,r.association.projectSHA256);assert.match(f.sourceInputSHA256,/^[a-f0-9]{64}$/);assert.equal(f.sha256,createHash('sha256').update(file(r,f.name)).digest('hex'));}
+ return m;
+}
+
 for(const n of [2,4])test(`${n} levels: actual demand, pipe capacity, version and local failure`,async()=>{
  const x=await fixture(n),y=await run(x),c=y.conditions[0],count=x.project.spaces.length;
  assert.equal(c.coverage.expectedRooms,count);assert.equal(c.coverage.hvacCandidates,count);assert.equal(c.coverage.drainagePathsCalculated,count);
  c.roomRows.forEach((r,i)=>{near(r.sensibleW,720+8*i);near(r.drainageFlowM3s,.0001);near(r.drainagePath[0].capacityM3s,Math.PI*.2**2/8*(.2/4)**(2/3)*Math.sqrt(.01)/.013);assert.equal(r.fireStatus,'not-evaluated');});
  near(c.drainageBalanceResidualM3s,0);near(y.drainage.continuity.ledgers[0].totalOutletM3s,count*.0001);await verify(x,y);
+ const mi=checkServiceIndex(y);assert.equal(file(y,'drainage-rooms.csv'),y.drainage.roomCSV);assert.equal(file(y,'drainage-nodes.csv'),y.drainage.nodeCSV);
+ assert.equal(mi.files.find(f=>f.name==='drainage-nodes.csv').sourceInputSHA256,y.drainage.continuity.association.inputSHA256);
+ const profiles=JSON.parse(file(y,'drainage-profile-index.json'));assert.equal(profiles.index.length,n);
+ for(const d of profiles.index){assert.equal(d.plottedObjectIds.length,1);assert.ok(file(y,d.name).includes('AC10'));}
+ const changedFile=structuredClone(y);changedFile.files.find(f=>f.name===profiles.index[0].name).content+='altered';await assert.rejects(verify(x,changedFile),/altered/);
+ if(process.env.MEP_SERVICE_EXPORT_DIR){const dir=process.env.MEP_SERVICE_EXPORT_DIR+'/'+n;await mkdir(dir,{recursive:true});for(const f of y.files)await writeFile(dir+'/'+f.name,f.content);}
+ console.log(JSON.stringify({levels:n,serviceFiles:mi.files.length,profiles:profiles.index.length}));
  const next=structuredClone(x);next.hvacConditions[0].rooms[0].internalSensibleW+=100;next.drainage.conditions[0].rooms[0].flowM3s=.1;
  const z=await run(next),r=z.conditions[0].roomRows;near(r[0].sensibleW-c.roomRows[0].sensibleW,100);assert.equal(r[0].drainageStatus,'path-capacity-exceeded');
  const unaffected=r.filter(v=>v.levelId!==r[0].levelId);assert.deepEqual(unaffected,c.roomRows.filter(v=>v.levelId!==r[0].levelId));await assert.rejects(verify(next,y),/stale/);
@@ -65,6 +83,7 @@ for(const n of [2,4])test(`${n} levels: real fire hydraulic coverage joins HVAC 
  const selected=c.roomRows.filter(r=>r.fireStatus==='checked-given-inputs');
  const expected=[];
  for(const r of selected){const i=x.project.levels.findIndex(l=>l.id===r.levelId),l=x.project.levels[i],space=x.project.spaces.find(s=>s.id===r.spaceId),z=l.elevation+2,L=Math.hypot(space.x+space.width/2,space.y+space.depth/2,z),B=128*.02*L/(1000*9.81*Math.PI*.02**4),k=.000005,q=2*(38-z)/(B+Math.sqrt(B*B+4*(38-z)/k**2));near(r.fireChecks[0].scenarios[0].flowM3S,q);assert.ok(Math.abs(r.fireChecks[0].scenarios[0].pressurePa-(q/k)**2*9810)<.01);expected.push(q);}
+ const mi=checkServiceIndex(a);for(const f of a.fire[0].receipt.files)assert.equal(file(a,'fire-1-'+f.name),f.content);assert.ok(mi.files.some(f=>f.scope==='fire-water'));
  await verify(x,a);
  const missing=structuredClone(x);missing.fireConditions[0].roomServices.shift();const m=(await run(missing)).conditions[0];assert.equal(m.coverage.fireCheckedRooms,n-1);assert.equal(m.coverage.fireUnresolvedSpaceIds.length,count-n+1);assert.deepEqual(m.roomRows.slice(1),c.roomRows.slice(1));
  const change=structuredClone(x);change.project.bim.elements.find(e=>e.id==='FP0').geometry.diameter=.025;change.project.revision++;change.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(change.project));const changed=(await run(change)).conditions[0];assert.ok(changed.roomRows[0].fireChecks[0].scenarios[0].flowM3S<selected[0].fireChecks[0].scenarios[0].flowM3S);assert.deepEqual(changed.roomRows.slice(1),c.roomRows.slice(1));await assert.rejects(verify(change,a),/stale/);
@@ -97,6 +116,8 @@ for(const n of [2,4])test(n+' levels: live network and normal UPS AC join the sa
  const out=ni.switches.reduce((sum,s)=>sum+s.baseInputPowerW+ni.devices.filter(d=>d.switchId===s.id).reduce((v,d)=>v+d.poweredPortCount*d.poeAllocationPerPortW,0)/s.poeSupplyEfficiency,0),ac=out/.9+92;
  near(c.upsDuty.outputW,out);near(c.upsDuty.inputW,ac);near(a.network[0].ups.distribution.results.source.realPowerW,ac+1000);near(a.network[0].ups.distribution.results.circuits.find(v=>v.id==='A').currentA,ac/.9/(n===2?230:400*Math.sqrt(3)));
  assert.ok(c.roomRows.every(r=>r.powerStatus==='not-evaluated'));assert.equal(a.wholeBuildingMEPVerified,false);await verify(x,a);
+ checkServiceIndex(a);const exportedNetwork=JSON.parse(file(a,'network-1-system.json')),exportedUps=JSON.parse(file(a,'network-1-ups-system.json'));
+ assert.deepEqual(exportedNetwork.tables,a.network[0].receipt.network.tables);assert.deepEqual(exportedUps.diagrams,a.network[0].ups.distribution.diagrams);near(exportedUps.results.source.realPowerW,ac+1000);
  const target=x.networkConditions[0].roomServices.find(r=>r.applicability==='required'),changed=structuredClone(x);changed.networkConditions[0].networkInput.devices.find(d=>d.id===target.endpointIds[0]).poeAllocationPerPortW+=5;const b=(await run(changed)).conditions[0];
  near(b.upsDuty.inputW-ac,5/.8/.9);assert.deepEqual(b.roomRows.filter(r=>r.spaceId!==target.spaceId),c.roomRows.filter(r=>r.spaceId!==target.spaceId));await assert.rejects(verify(changed,a),/stale/);
  const missing=structuredClone(x);missing.networkConditions[0].roomServices=missing.networkConditions[0].roomServices.filter(r=>r.spaceId!==target.spaceId);const m=(await run(missing)).conditions[0];assert.equal(m.coverage.networkUnresolvedSpaceIds.length,1);assert.equal(m.upsSystemStatus,'blocked-network-coverage');assert.equal(m.upsDuty,null);assert.deepEqual(m.roomRows.filter(r=>r.spaceId!==target.spaceId),c.roomRows.filter(r=>r.spaceId!==target.spaceId));
@@ -132,6 +153,8 @@ for(const n of [2,4])test(n+' levels: explicit room power load and distribution 
  near(a.power[0].receipt.distribution.results.source.apparentPowerVA,expected);
  near(a.power[0].receipt.distribution.results.source.currentA,expected/(n===2?230:400*Math.sqrt(3)));
  assert.equal(a.wholeBuildingMEPVerified,false);await verify(x,a);
+ const mi=checkServiceIndex(a),exportedPower=JSON.parse(file(a,'power-1-system.json'));assert.deepEqual(exportedPower.quantities,a.power[0].receipt.distribution.quantities);near(exportedPower.results.source.realPowerW,expected);
+ console.log(JSON.stringify({levels:n,allServiceFiles:mi.files.length,allDeliveryFiles:a.files.length,roomPowerW:exportedPower.results.source.realPowerW}));
  const changed=structuredClone(x);changed.powerConditions[0].distributionInput.circuits[1].loads[0].installedRealPowerW+=20;
  const b=await run(changed),br=b.conditions[0].roomRows;
  near(b.power[0].receipt.distribution.results.source.realPowerW,expected+10);near(br[0].powerRealW,c.roomRows[0].powerRealW+10);
@@ -145,3 +168,5 @@ for(const n of [2,4])test(n+' levels: explicit room power load and distribution 
  const forged=structuredClone(a);forged.conditions[0].roomRows[0].powerRealW++;await assert.rejects(verify(x,forged),/altered/);
  console.log(JSON.stringify({levels:n,rooms:count,expectedW:expected,actualW:a.power[0].receipt.distribution.results.source.realPowerW,actualA:a.power[0].receipt.distribution.results.source.currentA,changedW:b.power[0].receipt.distribution.results.source.realPowerW,unaffected:count-1}));
 });
+
+import './room-opening-mep-coverage.test.mjs';
