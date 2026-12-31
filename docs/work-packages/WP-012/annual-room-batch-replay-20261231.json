@@ -1,0 +1,217 @@
+{
+  "schema": "synthetic-annual-room-batch-evidence/1",
+  "executedOn": "2026-12-31",
+  "node": "22.16.0",
+  "fixedMain": "b5cd06678aa112d705ac63bd27a6f819eb6b4911",
+  "testedCandidate": "583496d8a37d75f111e6c6d2125c5335656bc4bd",
+  "replayBlob": "3bc0df7bfaca6eb26296ee3dc308b3b5c6f987c5",
+  "artifact": {
+    "id": 18322749621,
+    "sha256": "38ddeac290a526d39b3d03d19e863e3b7d46269f6a032e8b80fa914c7b685518"
+  },
+  "matchedBlobs": {
+    "dist/core/energy/room-dynamic-coil-energy-account.js": "4f8bfa9ee81d1656acf63b13e44531f715fe2348",
+    "tests/energy/dynamic-partition-fixture.mjs": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+    "dist/core/hvac/room-dynamic-moisture-service.js": "304edccceee623047ad05f29fbcec5cd6e17d353",
+    "dist/core/energy/room-dynamic-joint-service.js": "e4416ef17b54f28df026b703569356a87e05fe21",
+    "dist/core/hvac/room-dynamic-weather-handoff.js": "51bf6683e8456217613943a6d2aea278cf8a725a",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+    "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80"
+  },
+  "projectSHA256": "20e61699854f705480a0adbd1f3d43b09d2d86c1d02256ff48f797d945bd4786",
+  "commands": [
+    "node --max-old-space-size=1200 docs/work-packages/WP-012/annual-room-batch-replay-20261231.mjs 1 0 ROOM_INDEX 2027 /tmp/annual-room-results"
+  ],
+  "inputBytesRange": [
+    12144313,
+    12170630
+  ],
+  "expectedRooms": 11,
+  "matchedRoomInventory": true,
+  "executedRooms": 11,
+  "uniqueDedicatedDeviceIds": 33,
+  "roomHours": 96360,
+  "selectedAreaM2": 454.1199999992658,
+  "dedicatedElectricityKWh": {
+    "heating": 11719.338888888107,
+    "cooling": 9150.854166665466,
+    "latent": 75262.20192215635,
+    "total": 96132.3949777001
+  },
+  "maxAbsoluteReferenceErrorKWh": {
+    "heating": 7.09405867382884e-11,
+    "cooling": 1.09253051050473e-10
+  },
+  "maxElectricResidualKWh": 0,
+  "maxPVResidualKWh": 0,
+  "unmetSensibleRoomHours": 0,
+  "unmetHumidityRoomHours": 0,
+  "wallSecondsSummedPerSolve": 101.473695505,
+  "maximumSingleSolveSeconds": 12.601973883000001,
+  "rows": [
+    {
+      "room": 0,
+      "spaceId": "L01-CIRC",
+      "deviceIds": [
+        "partition-h-0",
+        "partition-c-0",
+        "partition-l-0"
+      ],
+      "inputSHA256": "bec247c5d7c6cf961ea5bdd2594592fac751bc8d312df3e7a89113ed719cef17",
+      "receiptSHA256": "d696d917070649531f6c4ba501074b77f8ab13fdbdec5d4b4ec26dd69f9aefc2",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 7.996178376
+    },
+    {
+      "room": 1,
+      "spaceId": "L01-STAIR-A",
+      "deviceIds": [
+        "partition-h-1",
+        "partition-c-1",
+        "partition-l-1"
+      ],
+      "inputSHA256": "ddc43382c414313b492e28076f5370e10a859a48a2ea9fff54a61ffea66702cf",
+      "receiptSHA256": "e069aac1ff79758f86aa245c79733ae056d6b66e7e922282fbe76766734e5e3b",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 10.748347332000002
+    },
+    {
+      "room": 2,
+      "spaceId": "L01-P-OFFICE-1",
+      "deviceIds": [
+        "partition-h-2",
+        "partition-c-2",
+        "partition-l-2"
+      ],
+      "inputSHA256": "87efcb16199f2ad82b2577154aecd7ba6b4e57eb0bee41424372c296ca3f6858",
+      "receiptSHA256": "62d6c0ee83e1a62b222eefb5e23704a2165132f3cbfd0e8e6c08863b0f307551",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 8.995001674000001
+    },
+    {
+      "room": 3,
+      "spaceId": "L01-P-OFFICE-3",
+      "deviceIds": [
+        "partition-h-3",
+        "partition-c-3",
+        "partition-l-3"
+      ],
+      "inputSHA256": "07472ba017db2c13a9f6d54f77c362ccd903ab3300b1b323cd2619cf382a4d44",
+      "receiptSHA256": "fe9ea3ca6421053c56d33745d26bd4e8a76edc46df7f4b8f534913126c488fc8",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 8.406911122
+    },
+    {
+      "room": 4,
+      "spaceId": "L01-P-SERVICE-1",
+      "deviceIds": [
+        "partition-h-4",
+        "partition-c-4",
+        "partition-l-4"
+      ],
+      "inputSHA256": "19a06212fb9b200801087a23dbffda4afbba8fdff2aafb74d5d0feca8726d3dc",
+      "receiptSHA256": "8694ee16227f7927f0e31921be748a7242dd9f3a6304243f87441444627b57db",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 11.348783389
+    },
+    {
+      "room": 5,
+      "spaceId": "L01-RESERVE-A",
+      "deviceIds": [
+        "partition-h-5",
+        "partition-c-5",
+        "partition-l-5"
+      ],
+      "inputSHA256": "43dd4d9bb432cbec4ac3f8cbdaaa71c38a3b02517471a6058c7d2c7a8ff716c7",
+      "receiptSHA256": "9a7741ca5bb9342c406d419b69717ba4850cc2d587d7d41d377175e3c92b3",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 10.814940057
+    },
+    {
+      "room": 6,
+      "spaceId": "L01-STAIR-B",
+      "deviceIds": [
+        "partition-h-6",
+        "partition-c-6",
+        "partition-l-6"
+      ],
+      "inputSHA256": "f6b39438dd360c0527216b3b8d9877bb41d081d77d1242b4a4f35d8c14150a26",
+      "receiptSHA256": "1b5ad7a1a095c6ed0d921a0710e6556a0157f2bfebcc140e770f3ef8cfca2575",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 12.601973883000001
+    },
+    {
+      "room": 7,
+      "spaceId": "L01-P-OFFICE-2",
+      "deviceIds": [
+        "partition-h-7",
+        "partition-c-7",
+        "partition-l-7"
+      ],
+      "inputSHA256": "cd6728c2c71df6bbdc713e91d8b63d931306f249485fcd5c5dff84f9cb2587ad",
+      "receiptSHA256": "acb8ca200cbb356855ebcd788a02ddfc618cc403132c4c331b27dd1095476cf6",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 7.8717082199999995
+    },
+    {
+      "room": 8,
+      "spaceId": "L01-P-MEETING-1",
+      "deviceIds": [
+        "partition-h-8",
+        "partition-c-8",
+        "partition-l-8"
+      ],
+      "inputSHA256": "0919702e6fb5fda3995c3016861e547983ac65f53afb4c78c5c73a840c2cce45",
+      "receiptSHA256": "de37795221d651bf0c6e0b984d2b708e0396786b1cbed96c2d01adcd08d41673",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 8.397814186
+    },
+    {
+      "room": 9,
+      "spaceId": "L01-P-MEETING-2",
+      "deviceIds": [
+        "partition-h-9",
+        "partition-c-9",
+        "partition-l-9"
+      ],
+      "inputSHA256": "04721d1517e639874284a7b69d5ec6afea70a4415a18b18d8466e2507b93b07b",
+      "receiptSHA256": "e81da24ebf13bc0e23b7c6ddd38943685edb2a5d99f611321a6616dd84199db9",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 7.145815665
+    },
+    {
+      "room": 10,
+      "spaceId": "L01-RESERVE-B",
+      "deviceIds": [
+        "partition-h-10",
+        "partition-c-10",
+        "partition-l-10"
+      ],
+      "inputSHA256": "14eb523035a32998f322b3c366d2702a4cb9c46eefeaa2825c576f81eb658f38",
+      "receiptSHA256": "e9ebd05b53aab28e2929a0b0050d4710dbf26e14954fc885d8d449a5b754ec4b",
+      "hours": 8760,
+      "dedicatedElectricKWh": 8739.308634336372,
+      "seconds": 7.146221601000001
+    }
+  ],
+  "limitations": [
+    "Synthetic generator, identical declared thermal/moisture conditions across independent rooms including circulation and stairs; not design applicability or independent residential/office verification.",
+    "Eleven separate full-year calls, individually persisted summary/digest, matched input inventory; no unified streamed ledger or shared plant, no complete building grid/carbon, no production checkpoint restore, no new negative-case test in this run.",
+    "Scoped recovered artifact, nine exact file blobs checked, not whole latest checkout or exact CI; native Git DNS failure remains.",
+    "Results are independently calculated engineering test evidence, not authenticated checkpoint state, client acceptance, or professional approval."
+  ],
+  "buildingEnergyVerified": false,
+  "engineeringApproved": false
+}
