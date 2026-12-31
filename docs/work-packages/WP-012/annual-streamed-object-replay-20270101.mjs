@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {fixture} from '../../../tests/energy/dynamic-partition-fixture.mjs';
+import {accountStreamedObjectBoundDynamicPartitions as run} from '../../../dist/core/energy/room-dynamic-coil-energy-account.js';
+import {checkJSON,hashJSON} from '../../../dist/core/production-data.js';
+const source='Synthetic independently declared hourly fan and PV; no shared thermal plant';
+const hours=Number(process.argv[2]??8760);assert.ok(Number.isInteger(hours)&&hours>0&&hours<=8760&&hours%24===0);const at=i=>new Date(Date.UTC(2027,0,1)+i*3600000).toISOString();
+const f=await fixture(1),template=f.partitions[0],project=template.coilInput.moistureInput.jointInput.dynamicInput.project;
+const shared=project.bim.elements.filter(e=>e.category==='equipment'&&!e.id.startsWith('partition-'));
+assert.equal(shared.length,1);
+const extendLedger=(a,active)=>{const b=a.steps[0];a.period={start:at(0),end:at(hours)};a.steps=Array.from({length:hours},(_,i)=>({...b,id:'h-'+i,start:at(i),end:at(i+1),source,performanceSource:source,carbonFactorSource:source,electricLoadsKW:{fans:active?2:0,pumps:0,lighting:0,equipment:0,other:0},pvGenerationKW:active?(i%24<12?1:0):0}));return a;};
+function part(room){const p=structuredClone(template),m=p.coilInput.moistureInput,j=m.jointInput,d=j.dynamicInput,t=d.thermalInput,ids=new Set([t.nodes[room].id]);
+ t.nodes=t.nodes.filter(v=>ids.has(v.id));t.conductances=t.conductances.filter(v=>ids.has(v.fromNodeId));t.airflows=t.airflows.filter(v=>ids.has(v.zoneId));d.roomBindings=d.roomBindings.filter(v=>ids.has(v.zoneId));j.heatingTerminals=j.heatingTerminals.filter(v=>ids.has(v.zoneId));j.coolingTerminals=j.coolingTerminals.filter(v=>ids.has(v.zoneId));m.rooms=m.rooms.filter(v=>ids.has(v.zoneId));p.coilInput.devices=p.coilInput.devices.filter(v=>m.rooms.some(r=>r.objectId===v.objectId));p.accounting.boundary.floorAreaM2=t.nodes[0].floorAreaM2;
+ const flows=new Set(t.airflows.map(v=>v.id)),s=t.steps[0];for(const h of j.heatingTerminals){h.equipment.ambientC=[10,30];h.equipment.fractions=[.001,1];}for(const c of j.coolingTerminals){c.equipment.partLoadFractions=[.001,1];c.equipment.temperatureRows=[10,30].map(ambientC=>({ambientC,availableCoolingKW:3,cop:[4,4]}));}
+ t.period={start:at(0),end:at(hours)};t.steps=Array.from({length:hours},(_,i)=>({...s,id:'h-'+i,start:at(i),end:at(i+1),source,nodeGains:s.nodeGains.filter(v=>ids.has(v.nodeId)).map(v=>({...v,source})),airflowConditions:s.airflowConditions.filter(v=>flows.has(v.airflowId)).map(v=>({...v,source})),zoneControls:t.nodes.map(v=>({zoneId:v.id,heating:{setpointC:20,capacityW:null},cooling:{setpointC:20,capacityW:null},source}))}));
+ d.weather.records=t.steps.map((v,i)=>({hourUTC:v.start,temperatureC:i%24<12?15:25}));m.weather=t.steps.map(v=>({hourUTC:v.start,pressurePa:101325,relativeHumidity:.6,source}));for(const r of m.rooms)r.schedule=t.steps.map(v=>({hourUTC:v.start,generationKgH:.1,maxRemovalKgH:1,maxRH:.6,source}));extendLedger(p.accounting,false);return p;
+}
+const count=template.coilInput.moistureInput.jointInput.dynamicInput.thermalInput.nodes.length,hashes=[],sizes=[];
+for(let i=0;i<count;i++){const p=part(i);checkJSON(p);hashes.push(await hashJSON(p));sizes.push(Buffer.byteLength(JSON.stringify(p)));}
+const {partitions,...manifest}=f;manifest.partitionSHA256s=hashes;extendLedger(manifest.accounting,true);
+const raw={partitionInput:manifest,sharedDevices:[{objectId:shared[0].id,use:'fans',source,hourly:manifest.accounting.steps.map(s=>({hourUTC:s.start,powerKW:2}))}]};checkJSON(raw);
+const started=performance.now();let loaded=0;
+const result=await run(raw,async(i,digest)=>{assert.equal(digest,hashes[i]);loaded++;console.error('load',i+1,'/',count);return part(i);});
+const r=result.partition;assert.equal(loaded,count);assert.equal(r.summary.boundRooms,count);assert.equal(r.summary.accountedHours,hours);assert.equal(r.summary.completeCalendarYear,hours===8760);assert.equal(result.equipmentCoverage.allActiveEquipmentBound,true);assert.equal(r.directElectricity.knownSharedKWh,2*hours);assert.equal(r.summary.buildingEnergyVerified,false);
+const q=(100+100*1006/3600)*5/1000,refH=hours/2*(q/3+.03),refC=hours/2*(q/4+.03);
+let maxError=0;for(const p of r.partitions){maxError=Math.max(maxError,Math.abs(p.summary.knownComponentElectricKWh.heatingElectricKWh-refH),Math.abs(p.summary.knownComponentElectricKWh.coolingElectricKWh-refC));}assert.ok(maxError<1e-5);
+let maxElectricalResidual=0;for(let i=0;i<hours;i++){const h=r.hourly[i],pv=i%24<12?1:0;maxElectricalResidual=Math.max(maxElectricalResidual,Math.abs(h.gridImportKWh-(h.completeDirectElectricKWh-pv)));}assert.ok(maxElectricalResidual<1e-7);
+console.log(JSON.stringify({schema:'synthetic-annual-streamed-object-replay/1',roomCount:count,roomHours:count*hours,activeEquipmentCount:result.equipmentCoverage.activeEquipmentCount,sharedDeviceCount:result.sharedDeviceCount,unbound:result.equipmentCoverage.unboundActiveEquipmentIds,manifestBytes:Buffer.byteLength(JSON.stringify(raw)),largestPartitionBytes:Math.max(...sizes),receiptBytes:Buffer.byteLength(JSON.stringify(result)),association:result.association,receiptSHA256:await hashJSON(result),summary:r.summary,directElectricity:r.directElectricity,balances:r.ledger.results.balances,maxErrorKWh:maxError,maxElectricalResidualKWh:maxElectricalResidual,seconds:(performance.now()-started)/1000,engineeringApproved:false},null,2));
