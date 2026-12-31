@@ -375,7 +375,7 @@ test('fresh footing screening and native bars equal standalone outputs and rejec
   await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination(stale,combination),/Stale combination input/);
   await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:'0'.repeat(64)},combination),/Stale combination result/);
   combination.results[0].result.frameMembers[0].localEndForces[0]+=1;
-  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:await hashJSON(combination)},combination),/was modified/);
+  await assert.rejects(async()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:await hashJSON(combination)},combination),/was modified/);
   console.log('FRESH_FOOTING_PARITY',JSON.stringify({storeys:args[0],coverage:actualBars.coverage.length,bars:actualBars.elements.length,digest:await hashJSON(actualBars)}));
  }
 });
