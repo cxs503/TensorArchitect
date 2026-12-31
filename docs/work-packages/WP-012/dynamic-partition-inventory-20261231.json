@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-31",
+  "base": "e55d233791e970e1472f17ae15ce130214b6c994",
+  "node": "22.16.0",
+  "command": "node --test tests/energy/dynamic-partition-inventory.test.mjs",
+  "sourceRecovery": {
+    "artifactId": 18292171963,
+    "originalProductionBlob": "1ada8b457b0ed9870d4c286746f96ea873a9ad41",
+    "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+    "candidateProductionBlob": "606fb791179e720db07fdbe27359d37346a477b9",
+    "candidateTestBlob": "1478d393f065bac5e2bb31f9b879f655bf964367"
+  },
+  "baseline": {
+    "pass": 0,
+    "fail": 2,
+    "reason": "equipmentCoverage absent"
+  },
+  "candidate": {
+    "pass": 2,
+    "fail": 0
+  },
+  "samples": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hours": 4,
+      "activeEquipmentBefore": 68,
+      "activeEquipmentAfter": 67,
+      "dedicatedEquipment": 66,
+      "sharedBefore": 2,
+      "sharedAfter": 1,
+      "unbound": [],
+      "dedicatedKWh": 145.80015078209757,
+      "sharedBeforeKWh": 12,
+      "sharedAfterKWh": 4,
+      "electricityResidualKWh": 0,
+      "photovoltaicResidualKWh": 0
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "hours": 4,
+      "activeEquipmentBefore": 136,
+      "activeEquipmentAfter": 135,
+      "dedicatedEquipment": 132,
+      "sharedBefore": 2,
+      "sharedAfter": 1,
+      "unbound": [
+        "BIM-L03-equipment-1",
+        "BIM-L04-equipment-1"
+      ],
+      "dedicatedKWh": 291.60030156419515,
+      "sharedBeforeKWh": 12,
+      "sharedAfterKWh": 4,
+      "electricityResidualKWh": 0,
+      "photovoltaicResidualKWh": 0
+    }
+  ],
+  "negativeTests": [
+    "demolished equipment cannot remain in shared ledger",
+    "former receipt rejected on revised input"
+  ],
+  "independentCheck": "2 kW fan x 4 h = 8 kWh; unchanged dedicated device electricity and unrelated unbound IDs; solver reports zero balances",
+  "limitations": [
+    "Two sizes of existing synthetic office generator, not independent residential and office layouts",
+    "Four-hour ledger, no annualization or installed device evidence",
+    "Equipment membership only, missing applicability and hourly energy unknown; no whole-building approval",
+    "First hypothesis about assignment phase rejected by actual BIM normalization, which disallows assignments to authored equipment; no phase-schema edit",
+    "Full dependency closure and current-tree CI not established locally; no real project, CAD/BIM client acceptance or signing"
+  ]
+}
