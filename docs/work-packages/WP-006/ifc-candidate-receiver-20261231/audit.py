@@ -75,10 +75,10 @@ def audit(q):
         if typ!='IFCREINFORCINGBAR':continue
         ident=string(a[7]);assert ident in bars and ident not in ids;ids.add(ident);guid=string(a[0]);assert guid not in guids;guids.add(guid);b=bars[ident];g=b['geometry'];l=levels[b['levelId']];building=buildings[l['buildingId']]
         # Compare independently composed absolute IFC placement to explicit level-local BIM segment.
-        offset=(building['x'],building['y'],l['elevation']); start=add(offset,g['start']); end=add(offset,g['end']); expected_len=norm(sub(end,start))
-        p,M=placement(a[5]); sh=get(a[6],'IFCPRODUCTDEFINITIONSHAPE'); sr=get(refs(sh[2])[0],'IFCSHAPEREPRESENTATION'); assert string(sr[2])=='SweptSolid'; solid=get(refs(sr[3])[0],'IFCEXTRUDEDAREASOLID');profile=get(solid[0],'IFCCIRCLEPROFILEDEF')
+        offset=(building['x'],building['y'],l['elevation']); start=add(offset,g['start']); end=add(offset,g['end']); expected_len=norm(sub(end,start)) 
+        p,M=placement(a[5]); sh=get(a[6],'IFCPRODUCTDEFINITIONSHAPE'); sr=get(refs(sh[2])[0],'IFCSHAPEREPRESENTATION'); assert string(sr[2])=='SweptSolid'; solid=get(refs(sr[3])[0],'IFCEXTRUDEDAREASOLID');profile=get(solid[0],'IFCCIRCLEPROFILEDEF') 
         local,zz,xx=get(solid[1],'IFCAXIS2PLACEMENT3D'); assert norm(point(local))==0 and axis(zz)==I[2] and axis(xx)==I[0]; assert axis(solid[2])==I[2]
-        depth=float(solid[3]); end2=add(p,mul(M[2],depth)); radius=float(profile[3])
+        depth=float(solid[3]); end2=add(p,mul(M[2],depth)); radius=float(profile[3]) 
         for key,val in [('start_m',norm(sub(start,p))),('end_m',norm(sub(end,end2))),('length_m',abs(expected_len-depth)),('diameter_m',abs(g['diameter']-2*radius)),('declared_diameter_m',abs(g['diameter']-float(a[9]))),('area_m2',abs(math.pi*radius**2-float(a[10]))),('declared_length_m',abs(expected_len-float(a[11])))]:
             maxerr[key]=max(maxerr[key],val); assert val<=1e-9,(ident,key,val)
         assert len(containment[i])==1 and e[containment[i][0]][0]=='IFCBUILDINGSTOREY' and string(e[containment[i][0]][1][2])==b['levelId']
