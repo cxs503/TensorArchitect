@@ -34,7 +34,15 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
     need(sm.has(modelIFC)&&cm.has('model.ifc')&&await sha256(sm.get(modelIFC))===await sha256(cm.get('model.ifc')),'Stage and budget IFC mismatch');
     const task=stage.report.tasks.find(t=>t.id===scheduleTaskId),request=v.workspace.tasks.find(t=>t.id===scheduleTaskId);
     need(task?.toolId==='architecture.schedules'&&task.status==='calculated'&&task.association==='current-reference'&&request.objectIds.length,'Current object-linked architecture schedule required');
-    const openings=task.result.results.openings,rows=read(cm,'budget.json').rows;
+    const openings=task.result.results.openings,budgetFile=read(cm,'budget.json'),rows=budgetFile.rows;
+    need(budgetFile.projectId===v.baseline.project.id&&budgetFile.projectRevision===v.baseline.project.revision&&budgetFile.currency===budget.comparison.currency,'Archived budget model or currency mismatch');
+    need(rows.length===budget.comparison.rows.length&&new Set(rows.map(r=>r.id)).size===rows.length,'Archived budget row coverage mismatch');
+    const geometryCostRows=rows.map(row=>{
+      const compared=budget.comparison.rows.find(r=>r.id===row.id);
+      need(compared&&['discipline','objectIds','quantitySource','unit','scopeCode'].every(k=>JSON.stringify(row[k])===JSON.stringify(compared[k]))&&row.calculatedQuantity===(i===0?compared.beforeQuantity:compared.afterQuantity)&&row.cost===(i===0?compared.beforeCost:compared.afterCost)&&row.status===(i===0?compared.beforeStatus:compared.afterStatus),'Archived geometry cost comparison mismatch '+row.id);
+      return {id:row.id,discipline:row.discipline,objectIds:row.objectIds,quantitySource:row.quantitySource,quantityMethod:row.quantityMethod,quantity:row.calculatedQuantity,unit:row.unit,scopeCode:row.scopeCode,measurementBasis:row.measurementBasis,unitRate:row.unitRate,currency:row.currency,priceSource:row.priceSource,priceDate:row.priceDate,cost:row.cost,status:row.status,reasonCodes:row.reasons.map(r=>r.code)};
+    });
+    const geometryCosts={budgetFileSHA256:await sha256(cm.get('budget.json')),rows:geometryCostRows,scope:'Selected native geometry budget only; no automatic aggregation with finish costs.',wholeProjectBudget:null};
     const windowLinks=[];
     for(const row of rows.filter(r=>r.quantitySource==='area'&&r.objectIds.every(id=>openings.some(o=>o.id===id&&o.kind==='window')))){
       const area=row.objectIds.reduce((s,id)=>s+openings.find(o=>o.id===id).openingAreaM2,0);
@@ -43,7 +51,7 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
     }
     need(windowLinks.length,'Selected window area budget link required');
     const finishCosts=await linkStageFinishCosts(v.workspace,stage.report);
-    pairs.push({stage,construction:pack,receipt,link:{finishCosts,modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
+    pairs.push({stage,construction:pack,receipt,link:{finishCosts,geometryCosts,modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
   }
   const link={projectId:a.baseline.project.id,before:pairs[0].link,after:pairs[1].link,comparison:budget.comparison,finishComparison:compareStageFinishCosts(pairs[0].link.finishCosts,pairs[1].link.finishCosts),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false};
   return {before:pairs[0],after:pairs[1],link,linkSHA256:await hashJSON(link)};
