@@ -1,0 +1,48 @@
+{
+  "base": "94e95bc1ff9dd5f1ebac9ba7ac2bfbabfdb648aa",
+  "scope": "Pure geometry kernel executed in JS; full project/IFC regression added but not executed in this runtime.",
+  "cases": [
+    {
+      "L": 1.5,
+      "B": 1.7,
+      "h": 0.4,
+      "origin": [
+        20,
+        -8,
+        0
+      ],
+      "diameterMm": 16,
+      "bars": 16,
+      "massKg": 37.37500001219195,
+      "independentMassKg": 37.37500001219196,
+      "absoluteErrorKg": 1.4210854715202004e-14
+    },
+    {
+      "L": 2.2,
+      "B": 1.8,
+      "h": 0.55,
+      "origin": [
+        -10,
+        25,
+        -3
+      ],
+      "diameterMm": 20,
+      "bars": 16,
+      "massKg": 74.18179901068507,
+      "independentMassKg": 74.18179901068507,
+      "absoluteErrorKg": 0
+    }
+  ],
+  "negativeCases": 64,
+  "integrationRegression": {
+    "command": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "status": "not-run-local",
+    "reason": "native git DNS resolution failed; no full source checkout",
+    "expected": "two existing multi-storey fixtures, revised source rejection, four internal IFC roundtrips, no physical quantity release"
+  },
+  "priorCI": {
+    "runId": 52899490981,
+    "status": "queued",
+    "merged": true
+  }
+}
