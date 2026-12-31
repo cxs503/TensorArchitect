@@ -97,6 +97,62 @@ test('native footing candidate bars follow actual combination revision and inter
  }
 });
 
+// Integration regression: actual shared stage exporter/receiver, using the same
+// independently specified specialist solver fixtures, not precomputed bars.
+test('native footing stage attachment shares the frozen architectural and power delivery',async()=>{
+ const {createDesignProduction,createProductionTask,createProductionDelivery,normalizeDesignProduction}=await import('../../dist/core/design-production.js');
+ const {captureProductionBaseline}=await import('../../dist/core/project-delivery/production-baseline.js');
+ const {receiveStageDelivery}=await import('../../dist/core/project-delivery/stage-receipt.js');
+ const {readStageDeliveryMembers}=await import('../../dist/core/project-intake-archive.js');
+ const {createDesignArchive}=await import('../../dist/core/bim-exchange.js');
+ const {sha256,utf8}=await import('../../dist/core/production-data.js');
+ const now='2026-12-31T00:00:00.000Z';
+ async function setup(q,missing=false){
+  const project=q.project,w=createDesignProduction({project});
+  w.tasks=[createProductionTask('architecture.schedules',{taskId:'independent-0',project,example:true}),createProductionTask('plumbing.pump-input-power',{taskId:'independent-1',example:true})];
+  const workspace=normalizeDesignProduction(w),model=workspace.project,revision=model.revision;
+  const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:project.id,name:project.name,stage:'design',revision,createdAt:now,updatedAt:now,aliases:[{kind:'building',id:'model',scope:'local'}]};
+  const raw=JSON.stringify(model),buildingRecord={id:'model',project:model,revision,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+  const snapshot={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:project.id,kind:'production',revision,createdAt:now,updatedAt:now,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}};
+  const serialized=JSON.stringify(snapshot),productionRecord={...snapshot,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
+  const {project:discard,...reference}=q,materialSelections=q.trials.map(t=>({objectId:t.objectId,materialId:'STEEL',source:src,expectedCombinationSHA256:q.expectedCombinationSHA256}));
+  if(missing)materialSelections.shift();
+  const footingStage={expectedWorkspaceSHA256:await hashJSON(workspace),reference,materialSelections};
+  const projectBaseline=await captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord});
+  return {workspace,footingStage,projectBaseline};
+ }
+ const opts=v=>({createdAt:now,projectBaseline:v.projectBaseline,footingStage:v.footingStage});
+ const read=(members,path)=>JSON.parse(new TextDecoder().decode(members.get(path)));
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),original=await hashJSON(q.project),a=await setup(q);
+  const before=await createProductionDelivery(a.workspace,opts(a)),receipt=await receiveStageDelivery(before.bytes,{expectedSHA256:before.zipSHA256});
+  assert.equal(receipt.footingStage.reconstructed,true);assert.equal(receipt.footingStage.barCount,64);assert.equal(receipt.footingStage.physicalCount,0);assert.equal(receipt.footingStage.modelAdopted,false);
+  assert.equal(receipt.footingStage.candidateHostCount,4);assert.equal(receipt.models.filter(m=>m.role==='unadopted-footing-candidate').length,2);assert.equal(receipt.professionalReceipt,false);
+  const members=await readStageDeliveryMembers(before.bytes),candidate=read(members,'footing-stage/candidate.tensorarchitect-building.json');
+  assert.equal(await hashJSON(candidate),receipt.footingStage.candidateModelSHA256);
+  const p=structuredClone(q.project);p.revision++;const f=p.bim.elements.find(e=>e.id==='BASE0');f.geometry.height=.45;f.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const next=await bind(normalizeBuildingProject(p),cr,.45),b=await setup(next);
+  await assert.rejects(()=>createProductionDelivery(b.workspace,{...opts(b),footingStage:a.footingStage}),/stale workspace/);
+  const after=await createProductionDelivery(b.workspace,opts(b)),fresh=await receiveStageDelivery(after.bytes,{expectedSHA256:after.zipSHA256});
+  assert.equal(fresh.footingStage.barCount,64);assert.notEqual(fresh.footingStage.candidateModelSHA256,receipt.footingStage.candidateModelSHA256);
+  const nextMembers=await readStageDeliveryMembers(after.bytes),newCandidate=read(nextMembers,'footing-stage/candidate.tensorarchitect-building.json');
+  const geometry=(v,host)=>v.bim.elements.filter(e=>e.category==='rebar'&&e.properties.some(x=>x.name==='HostId'&&x.value===host)).map(e=>e.geometry);
+  assert.notDeepEqual(geometry(candidate,'BASE0'),geometry(newCandidate,'BASE0'));
+  for(const host of ['BASE1','BASE2','BASE3'])assert.deepEqual(geometry(candidate,host),geometry(newCandidate,host));
+  const pump=r=>r.tasks.find(t=>t.id==='independent-1');assert.equal(pump(before.report).resultSHA256,pump(after.report).resultSHA256);assert.ok(pump(after.report).result);
+  await assert.rejects(()=>receiveStageDelivery(before.bytes,{expectedSHA256:after.zipSHA256}),/SHA-256/);
+  // A coherent hash rewrite cannot replace the new candidate with old bytes.
+  const path='footing-stage/candidate.ifc',index=read(nextMembers,'delivery-index.json'),manifest=read(nextMembers,'manifest.json');
+  nextMembers.set(path,members.get(path));
+  const rehash=async(rows,name)=>{const row=rows.find(x=>x.name===name);row.sha256=await sha256(nextMembers.get(name));row.bytes=nextMembers.get(name).length;};
+  await rehash(index.files,path);await rehash(index.models,path);nextMembers.set('delivery-index.json',utf8.encode(JSON.stringify(index)));await rehash(manifest.files,path);await rehash(manifest.files,'delivery-index.json');nextMembers.set('manifest.json',utf8.encode(JSON.stringify(manifest)));
+  await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...nextMembers].map(([name,content])=>({name,content})))),/Footing stage replay mismatch/);
+  const missing=await setup(next,true),partial=await createProductionDelivery(missing.workspace,opts(missing));assert.equal(partial.deliveryIndex.footingStage.barCount,48);assert.equal(pump(partial.report).resultSHA256,pump(after.report).resultSHA256);assert.equal(await hashJSON(q.project),original);
+  console.log('FOOTING_STAGE',JSON.stringify({storeys:args[0],beforeFiles:before.files.length,afterFiles:after.files.length,partialFiles:partial.files.length,barCount:64,changed:16,unchanged:48,partialBars:48,physicalCount:0,replayed:true}));
+ }
+});
+
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
