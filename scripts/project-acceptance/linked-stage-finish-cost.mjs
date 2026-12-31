@@ -32,12 +32,22 @@ export async function linkStageFinishCosts(workspace,report){
     if(a.spaceId===b.spaceId||sharedWallIds.length)conflicts.push({taskIds:[a.taskId,b.taskId],spaceIds:[a.spaceId,b.spaceId],sharedWallIds,reason:a.spaceId===b.spaceId?'duplicate-room':'shared-host-needs-coordination'});
   }
   const currencies=[...new Set(rows.map(r=>r.currency))],selectedRoomIds=[...new Set(rows.map(r=>r.spaceId))].sort();
-  const aggregateEligible=rows.length>0&&!conflicts.length&&!unavailable.length&&currencies.length===1;
+  const unrepresentedRoomIds=[...active.keys()].filter(id=>!selectedRoomIds.includes(id)).sort();
+  const aggregationBlockers=[];
+  if(!rows.length)aggregationBlockers.push('no-eligible-room-costs');
+  if(conflicts.some(c=>c.reason==='duplicate-room'))aggregationBlockers.push('duplicate-room');
+  if(conflicts.some(c=>c.reason==='shared-host-needs-coordination'))aggregationBlockers.push('shared-host-needs-coordination');
+  if(unavailable.length)aggregationBlockers.push('unavailable-requested-costs');
+  if(currencies.length>1)aggregationBlockers.push('mixed-currency');
+  const aggregateEligible=aggregationBlockers.length===0;
   const knownSubtotal=aggregateEligible?rows.reduce((s,r)=>s+r.knownSubtotal,0):null;
-  return {projectId:p.id,projectRevision:p.revision,projectSHA256,workspaceSHA256:report.workspaceSHA256,rows,unavailable,conflicts,selectedRoomIds,unrepresentedRoomIds:[...active.keys()].filter(id=>!selectedRoomIds.includes(id)).sort(),currency:currencies.length===1?currencies[0]:null,knownSubtotal,selectedTotal:aggregateEligible&&rows.every(r=>r.selectedTotal!==null)?knownSubtotal:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected independent authored room surface prices only; excludes material-price alternatives, unselected rooms, other trades, shared-host coordination and regulatory measurement. Never add to construction archive subtotal without independent scope reconciliation.'};
+  const selectedTotalBlockers=[...aggregationBlockers];
+  if(rows.some(r=>r.unpricedLines>0))selectedTotalBlockers.push('unpriced-lines');
+  const coverageStatus=!selectedRoomIds.length?'no-active-room-costs':unrepresentedRoomIds.length?'partial-active-room-selection':'complete-active-room-selection';
+  return {projectId:p.id,projectRevision:p.revision,projectSHA256,workspaceSHA256:report.workspaceSHA256,rows,unavailable,conflicts,selectedRoomIds,unrepresentedRoomIds,coverageStatus,aggregationBlockers,selectedTotalBlockers,currency:currencies.length===1?currencies[0]:null,knownSubtotal,selectedTotal:selectedTotalBlockers.length===0?knownSubtotal:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Selected independent authored room surface prices only; excludes material-price alternatives, unselected rooms, other trades, shared-host coordination and regulatory measurement. Never add to construction archive subtotal without independent scope reconciliation.'};
 }
 export function compareStageFinishCosts(a,b){
   need(a.projectId===b.projectId&&b.projectRevision>a.projectRevision,'Newer same-project finish costs required');
-  const sameScope=a.currency!==null&&a.currency===b.currency&&JSON.stringify(a.selectedRoomIds)===JSON.stringify(b.selectedRoomIds)&&a.rows.length===b.rows.length&&a.rows.every(r=>b.rows.some(q=>q.taskId===r.taskId&&q.spaceId===r.spaceId&&q.levelId===r.levelId&&q.currency===r.currency));
+  const sameScope=a.currency!==null&&a.currency===b.currency&&JSON.stringify(a.selectedRoomIds)===JSON.stringify(b.selectedRoomIds)&&a.rows.length===b.rows.length&&a.rows.every(r=>b.rows.some(q=>q.taskId===r.taskId&&q.spaceId===r.spaceId&&q.levelId===r.levelId&&q.currency===r.currency&&JSON.stringify(q.wallIds)===JSON.stringify(r.wallIds)));
   return {sameScope,knownSubtotalDelta:sameScope&&a.knownSubtotal!==null&&b.knownSubtotal!==null?b.knownSubtotal-a.knownSubtotal:null,selectedDelta:sameScope&&a.selectedTotal!==null&&b.selectedTotal!==null?b.selectedTotal-a.selectedTotal:null,wholeProjectBudget:null};
 }
