@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+import {buildBimFootingScreenedReference} from '../../dist/core/structural-detailing/bim-footing-screened-reference.js';
+const src='Independent synthetic native surface benchmark';
+async function footingFixture(storeys,L,B,H,axis,change=0){
+ const p=createBimProject({id:'SYN-'+storeys,name:'Synthetic structure',floorCount:storeys,width:28,depth:18});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.brief.use=axis==='+X'?'office':'residential';p.revision=1+change;
+ p.levels.forEach((l,i)=>{l.elevation=i*H;l.height=H+.25;l.slabThickness=.15;});
+ p.bim.materials=[{id:'STEEL',name:'Synthetic steel',density:7850,color:'#aaaaaa',unitCost:1000,carbonFactor:1,description:src}];p.bim.authoring=emptyAuthoringData();
+ const a=p.bim.authoring,b=p.buildings[0],x=2,y=2,xy=[[x,y],[x+L,y],[x+L,y+B],[x,y+B]].map(q=>[b.x+q[0],b.y+q[1]]),edge=axis==='+X'?1:3;
+ a.nodes.push({id:'WA',buildingId:b.id,x,y},{id:'WB',buildingId:b.id,x:x+(axis==='+X'?L:0),y:y+(axis==='+Y'?B:0)});
+ for(let j=1;j<=storeys;j++){
+  a.walls.push({id:'WALL'+j,levelId:p.levels[j-1].id,startNodeId:'WA',endNodeId:'WB',thickness:.2,heightMode:'fixed',height:H,kind:'internal'});
+  p.bim.elements.push({id:'SLAB'+j,name:'Slab '+j,category:'slab',levelId:p.levels[j-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'box',x,y,z:H-.075,width:L,depth:B,height:.15,rotation:0}});
+ }
+ for(let i=0;i<4;i++)p.bim.elements.push({id:'BASE'+i,name:'Foundation '+i,category:'foundation',levelId:p.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'box',x:xy[i][0]-b.x-.75,y:xy[i][1]-b.y-.75,z:-.4,width:1.5,depth:1.5,height:.4,rotation:0}});
+ const project=normalizeBuildingProject(p),sha=await hashJSON(project),rev=project.revision,nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[],E=30e9;
+ for(let j=0;j<=storeys;j++)for(let i=0;i<4;i++)nodes.push({id:'N'+j+'_'+i,position:[...xy[i],H*j],restraints:Array(6).fill(j===0)});
+ for(let j=1;j<=storeys;j++){
+  for(let i=0;i<4;i++){const id='C'+j+'_'+i;members.push({id,objectId:'OBJ'+id,from:'N'+(j-1)+'_'+i,to:'N'+j+'_'+i,materialId:'M',sectionId:'S',localY:[1,0,0]});const f=0;nodalLoads.push({nodeId:'N'+j+'_'+i,forces:[axis==='+X'?f:0,axis==='+Y'?f:0,-4000],moments:[0,0,0]});}
+  plates.push({id:'P'+j,objectId:'SLAB'+j,elevationM:H*j,elevationSource:src,model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.15,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:1000,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({surfaceNodeId:'P'+i,frameNodeId:'N'+j+'_'+i,source:src}))});
+  walls.push({id:'W'+j,objectId:'WALL'+j,model:{format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM:[...xy[0],H*(j-1)],lengthM:axis==='+X'?L:B,heightM:H,subdivisionsU:1,subdivisionsV:1,EPa:E,nu:0,thicknessM:.2,sources:{geometry:src,material:src,mesh:src},nodes:[0,1,2,3].map(i=>({id:'W'+(i%2)+':'+Math.floor(i/2),fixed:[j===1&&i<2,j===1&&i<2],force:[0,0],supportSource:src,loadSource:src}))},connections:[[0,0],[0,1],[1,0],[1,1]].map(([h,i])=>({surfaceNodeId:'W'+i+':'+h,frameNodeId:'N'+(j-1+h)+'_'+(i?edge:0),source:src}))});
+ }
+ for(let i=0;i<4;i++){footings.push({id:'F'+i,objectId:'BASE'+i,nodeId:'N0_'+i,centerM:[...xy[i],0],lengthM:1.5,widthM:1.5,subgradeModulusNPerM3:1e9,source:src});nodalLoads.push({nodeId:'N0_'+i,forces:[0,0,-18000],moments:[0,0,0]});}
+ const frame={id:'F',sourceModelHash:sha,sourceRevision:rev,units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:src},nodes,members,materials:[{id:'M',E,G:12.5e9,source:src}],sections:[{id:'S',A:.4*.4,Iy:.4**4/12,Iz:.4**4/12,J:.0036,source:src}],loadCases:[{id:'L',source:src,nodalLoads}]};
+ const model={frame,plates,walls,footings},request={format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:rev,expectedSourceModelSHA256:sha,expectedModelSHA256:await hashJSON(model)};
+ const combinationRequest={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:src,request}],combinations:[{id:'G1',source:src,factors:[{caseId:'G',factor:1}]},{id:'G2',source:src,factors:[{caseId:'G',factor:1.5}]}]};
+ return await bind(project,combinationRequest);
+}
+async function bind(project,combinationRequest,changedThickness=.4){
+ const sha=await hashJSON(project);for(const c of combinationRequest.cases){const r=c.request;r.expectedSourceRevision=r.model.frame.sourceRevision=project.revision;r.expectedSourceModelSHA256=r.model.frame.sourceModelHash=sha;r.expectedModelSHA256=await hashJSON(r.model);}
+ const combination=await solveMultiSurfaceLoadCombinations(combinationRequest),combinationSHA256=await hashJSON(combination),feet=combination.results[0].request.model.footings;
+ const assignments=feet.map((f,i)=>({footingId:f.id,objectId:f.objectId,supportMemberId:'C1_'+i,faceOffsetsM:[-.2,.2,-.2,.2],source:src,combinationSHA256}));
+ const trials=feet.map(f=>({footingId:f.id,objectId:f.objectId,combinationSHA256,source:src,topElevationM:0,thicknessMm:f.id==='F0'?changedThickness*1000:400,coverMm:40,interlayerGapMm:10,densityKgM3:7850,axes:{X:{count:8,diameterMm:16},Y:{count:8,diameterMm:16}},concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0033,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:src}}));
+ const ledgers=combination.results.flatMap(c=>feet.map(f=>({footingId:f.id,objectId:f.objectId,caseId:c.id,caseModelSHA256:c.result.modelSHA256,combinationSHA256,thicknessM:f.id==='F0'?changedThickness:.4,unitWeightNPerM3:20000,selfWeightFactor:c.id==='G1'?1:1.5,otherUniformDownPa:0,shearOffsetsM:[-.4,.4,-.4,.4],punchingBoundsM:[-1,1,-1,1].map(v=>v*(.2+(f.id==='F0'?changedThickness:.4)-.074)),source:src})));
+ for(const c of combination.results){const m=c.request.model,expected=-m.frame.loadCases[0].nodalLoads.reduce((sum,l)=>sum+l.forces[2],0)+m.plates.length*1000*(c.id==='G1'?1:1.5)*Math.abs((m.plates[0].model.nodes[1].xM-m.plates[0].model.nodes[0].xM)*(m.plates[0].model.nodes[3].yM-m.plates[0].model.nodes[0].yM));const actual=c.result.footings.reduce((sum,f)=>sum+f.centerReaction[0],0);assert.ok(Math.abs(expected-actual)<1e-7*Math.max(expected,1),JSON.stringify({expected,actual}));console.log('FOOTING_BALANCE',JSON.stringify({caseId:c.id,revision:project.revision,expected,actual,errorN:Math.abs(expected-actual)}));}
+ const conditions=ledgers.map(l=>({footingId:l.footingId,objectId:l.objectId,caseId:l.caseId,caseModelSHA256:l.caseModelSHA256,combinationSHA256,ftDesignPa:1.4e6,fyDesignPa:360e6,shearWidthXM:1.5,shearWidthYM:1.5,loadBasis:'reviewed-basic-combination',source:src}));
+ return {project,expectedProjectSHA256:sha,combinationRequest,expectedCombinationSHA256:combinationSHA256,assignments,ledgers,trials,conditions};
+}
+test('native footing geometry binds full multi-storey combination and reference files; changed and missing conditions stay explicit',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),before=await hashJSON(q),a=await buildBimFootingScreenedReference(q);
+  assert.equal(await hashJSON(q),before);assert.equal(a.quantityRelease,false);assert.equal(a.engineeringApproved,false);
+  const matched=a.coverage.filter(x=>x.status==='geometry-bound');assert.equal(matched.length,4);assert.ok(matched.every(x=>x.barCount===16&&x.cases.length===2&&x.cases.every(c=>c.status==='within-reference-limits')),JSON.stringify(matched));
+  const partial=structuredClone(q);partial.conditions.pop();const b=await buildBimFootingScreenedReference(partial);assert.equal(b.coverage.flatMap(r=>r.cases).filter(c=>c.status==='missing-reviewed-strength-conditions').length,1);
+  const p=structuredClone(q.project);p.revision++;p.bim.elements.find(e=>e.id==='BASE0').geometry.height=.5;const next=await bind(normalizeBuildingProject(p),structuredClone(q.combinationRequest));
+  await assert.rejects(()=>buildBimFootingScreenedReference({...next,combinationRequest:q.combinationRequest}),/not current BIM/);
+  const c=await buildBimFootingScreenedReference(next);assert.equal(c.coverage.find(x=>x.objectId==='BASE0').status,'geometry-blocked');assert.equal(c.coverage.find(x=>x.objectId==='BASE0').barCount,null);assert.equal(c.coverage.filter(x=>x.status==='geometry-bound').length,3);
+  for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(c.coverage.find(x=>x.objectId===id).cases.map(x=>x.status),a.coverage.find(x=>x.objectId===id).cases.map(x=>x.status));
+  assert.notEqual(a.combinationSHA256,c.combinationSHA256);assert.equal(c.quantityRelease,false);
+  const v=structuredClone(q.project);v.revision++;const f=v.bim.elements.find(e=>e.id==='BASE0');f.geometry.height=.45;f.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const valid=await bind(normalizeBuildingProject(v),cr,.45),d=await buildBimFootingScreenedReference(valid);
+  assert.ok(d.coverage.every(x=>x.status==='geometry-bound'&&x.barCount===16&&x.cases.every(c=>c.status==='within-reference-limits')));
+  const geom=(r,id)=>JSON.parse(r.reference.files.find(f=>f.name.endsWith('/geometry.json')&&JSON.parse(f.content)[0].objectId===id).content);
+  assert.notDeepEqual(geom(a,'BASE0'),geom(d,'BASE0'));for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(a,id),geom(d,id));
+  for(const row of d.coverage){const bars=geom(d,row.objectId),mass=bars.reduce((s,b)=>s+Math.PI*(b.diameterMm/2000)**2*Math.hypot(...b.endM.map((x,i)=>x-b.startM[i]))*7850,0);assert.ok(Math.abs(mass-d.reference.report.coverage.find(x=>x.objectId===row.objectId).nominalMassKg)<1e-8);}
+  const stale=structuredClone(q);stale.conditions[0].caseModelSHA256='0'.repeat(64);await assert.rejects(()=>buildBimFootingScreenedReference(stale),/Stale or foreign/);
+  assert.ok(d.coverageFile.content.includes(d.combinationSHA256)&&d.coverageFile.content.includes(d.projectSHA256)&&d.coverage.every(r=>r.cases.every(c=>d.coverageFile.content.includes(c.caseModelSHA256))));
+  console.log('FOOTING_ROWS',JSON.stringify(d.coverage.map(r=>({objectId:r.objectId,levelId:r.levelId,status:r.status,barCount:r.barCount,cases:r.cases.map(c=>({caseId:c.caseId,status:c.status}))}))));
+  console.log('FOOTING_NATIVE' ,JSON.stringify({storeys:args[0],matched:matched.length,all:a.coverage.length,bars:matched.reduce((s,x)=>s+x.barCount,0),files:a.reference.files.length,partial:b.coverage.flatMap(x=>x.cases).filter(x=>x.status==='missing-reviewed-strength-conditions').length,validChangedGeometry:1,unchangedOtherBarGeometry:3,changedBlocked:c.coverage.filter(x=>x.status==='geometry-blocked').length,otherGeometryBound:c.coverage.filter(x=>x.status==='geometry-bound').length}));
+ }
+});
