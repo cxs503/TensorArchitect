@@ -96,3 +96,43 @@ test('native footing candidate bars follow actual combination revision and inter
   const missing=await prepareBimFootingNativeBars(q,selections(q).slice(1));assert.equal(missing.elements.length,48);assert.equal(missing.coverage.find(c=>c.objectId==='BASE0').status,'missing-explicit-material-selection');
  }
 });
+
+import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
+import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
+import {listBimObjects} from '../../dist/core/bim-model.js';
+test('combined native surface and footing preview uses one actual combination basis and preserves omissions',async()=>{
+ async function request(f){
+  const stabilityRequest={format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,combinationRequest:f.combinationRequest};
+  const stability=await solveMultiSurfaceCombinationStability(stabilityRequest),model=f.combinationRequest.cases[0].request.model,candidates=[{id:'D8',diameterMm:8,maximumPitchMm:200,source:src}];
+  const slab={leverArmMm:60,effectiveSteelStressMPa:300,minimumAreaMm2PerM:200,coverMm:16,clearGapMm:5,maximumPitchMm:250,densityKgM3:7850,geometrySource:src,steelSource:src,ruleSource:src};
+  const wall={effectiveStressMPa:300,yieldMPa:400,minimumUAreaMm2PerM:200,minimumVAreaMm2PerM:200,coverMm:20,minimumGapMm:10,maximumPitchMm:250,densityKgM3:7850,steelSource:src,detailSource:src,modelSource:src,midplaneSource:src,densitySource:src};
+  const slabDesigns=model.plates.map(v=>({surfaceId:v.id,objectId:v.objectId,design:slab,candidates})),wallDesigns=model.walls.map(v=>({surfaceId:v.id,objectId:v.objectId,design:wall,candidates}));
+  const hostSelections=[...slabDesigns.map(v=>({objectId:v.objectId,kind:'slab'})),...wallDesigns.map(v=>({objectId:v.objectId,kind:'wall'}))].map(v=>({...v,materialId:'STEEL',source:src}));
+  return {surfaceRequest:{project:f.project,expectedProjectSHA256:f.expectedProjectSHA256,designRequest:{format:'tensorarchitect-multi-surface-design-reference',schemaVersion:1,stabilityRequest,expectedStabilitySHA256:await hashJSON(stability),bearing:null,members:[],slabDesigns,wallDesigns},hostSelections},footingRequest:f,footingMaterialSelections:f.trials.map(t=>({objectId:t.objectId,materialId:'STEEL',source:src,expectedCombinationSHA256:f.expectedCombinationSHA256}))};
+ }
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),input=await request(q),original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input);
+  assert.equal(await hashJSON(input),original);assert.equal(a.quantityRelease,false);
+  const active=listBimObjects(q.project).filter(o=>['beam','column','wall','slab','foundation'].includes(o.category)&&o.phase!=='demolished');
+  assert.deepEqual(a.coverage.map(r=>r.objectId).sort(),active.map(o=>o.id).sort());
+  assert.equal(a.coverage.filter(r=>r.status==='native-review-candidates-prepared').length,2*args[0]+4,JSON.stringify(a.coverage));
+  assert.equal(a.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,4*args[0]);
+  const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const next=await request(await bind(normalizeBuildingProject(p),cr,.45)),b=await prepareSurfaceFootingNativePreview(next);
+  await assert.rejects(()=>prepareSurfaceFootingNativePreview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
+  const mixed=structuredClone(input);mixed.footingRequest=structuredClone(mixed.footingRequest);mixed.footingRequest.combinationRequest.combinations[0].factors[0].factor=2;await assert.rejects(()=>prepareSurfaceFootingNativePreview(mixed),/Mixed combination input/);
+  const missing=structuredClone(input);missing.footingMaterialSelections.shift();const partial=await prepareSurfaceFootingNativePreview(missing);assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
+  const geom=(r,id)=>r.footing.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===id)).map(e=>e.geometry);
+  assert.notDeepEqual(geom(a,'BASE0'),geom(b,'BASE0'));for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(a,id),geom(b,id));
+  const records=[];
+  for(const [v,r] of [[input,a],[next,b]]){
+   let preview=v.footingRequest.project;for(let i=0;i<r.elements.length;i+=300)preview=applyBimCommands(preview,r.elements.slice(i,i+300).map(value=>({op:'add',collection:'elements',value})),{expectedRevision:preview.revision});
+   const qty=bimQuantities(preview,{objectIds:r.elements.map(e=>e.id)});assert.equal(qty.totals.physicalCount,0);assert.equal(qty.reviewOnlyTotals.count,r.elements.length);
+   const ifc=exportBIMIFC(preview,{createdAt:'2000-01-01T00:00:00.000Z'}),round=importBIMIFC(ifc);assert.equal(round.validation.status,'passed',JSON.stringify(round.diagnostics));
+   assert.deepEqual(round.project.bim.elements.filter(e=>r.elements.some(x=>x.id===e.id)),preview.bim.elements.filter(e=>r.elements.some(x=>x.id===e.id)));
+   records.push({sourceRevision:r.sourceRevision,projectSHA256:r.projectSHA256,combinationInputSHA256:r.combinationInputSHA256,combinationSHA256:r.combinationSHA256,coverage:r.coverage,unmappedAnalysisObjects:r.unmappedAnalysisObjects,bars:r.elements.length,ifcBytes:Buffer.byteLength(ifc),quantityRelease:r.quantityRelease});
+  }
+  console.log('COMBINED_PREVIEW',JSON.stringify({storeys:args[0],records,missingBars:16,unchangedFootings:3,staleRejected:true,mixedCombinationRejected:true}));
+ }
+});
