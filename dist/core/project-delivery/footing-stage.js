@@ -1,5 +1,5 @@
 /** Reuse native footing candidates in the frozen stage; never adopt or price review-only steel. */
-import {checkJSON,plain,hashJSON,json,csv} from '../production-data.js';
+import {checkJSON,plain,hashJSON,json,csv,sha256,utf8} from '../production-data.js';
 import {applyBimCommands,bimQuantities} from '../bim-model.js';
 import {exportBIMIFC,importBIMIFC} from '../bim-exchange.js';
 import {prepareBimFootingNativeBars} from '../structural-detailing/bim-footing-native-bars.js';
@@ -52,6 +52,14 @@ async function addCombinedStage(workspace,report,request,reference,projectSHA256
   need(native.validation.status==='passed'&&await hashJSON(native.project)===digest,'combined IFC readback mismatch');
   index.candidateModelSHA256=digest;index.status='reference-candidate-generated';
   add(prefix+'combined-candidate.tensorarchitect-building.json',json(candidate));add(prefix+'combined-candidate.ifc',ifc,'application/x-step');
+ }
+ if(result.frameActionFile){
+  const f=result.frameActionFile,rc=result.surface.frameSectionReference;
+  need(rc&&rc.sourceModelSHA256===projectSHA256&&rc.sourceRevision===project.revision&&rc.combinationResultSHA256===result.combinationSHA256&&rc.combinationInputSHA256===result.combinationInputSHA256,'frame section source mismatch');
+  need(f.name==='native-frame-actions.csv'&&f.bytes===utf8.encode(f.content).length&&f.sha256===await sha256(f.content),'frame action file mismatch');
+  const name=prefix+f.name;
+  index.frameActions={name,bytes:f.bytes,sha256:f.sha256,memberCount:rc.members.length,stationCount:rc.members.reduce((n,m)=>n+m.actions.length,0),blockedCount:rc.blockedMembers?.length??0,omittedCount:rc.omittedMemberIds.length,referenceOnly:true};
+  add(name,f.content,'text/csv');
  }
  need(await hashJSON(project)===projectSHA256,'source model modified by candidate');
  add(prefix+'request.json',json(request));add(prefix+'source-receipt.json',json(index));add(prefix+'candidate-result.json',json(result));
