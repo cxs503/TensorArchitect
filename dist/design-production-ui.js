@@ -489,6 +489,12 @@ function launch(){
  };
  mappedPipeFile.addEventListener('change',invalidateMappedPipe);
  document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
+ const footingPanel=document.createElement('details');footingPanel.id='production-footing-stage';
+ footingPanel.innerHTML='<summary>附入同版基础钢筋候选（可选）</summary><p>选择绑定当前工作区、明确分析组合及材料来源的基础复算请求 JSON。实际重算候选并输出单独 IFC，未采纳、未计价或签审。</p><label>基础复算请求 JSON <input id="production-footing-request" type="file" accept=".json,application/json"></label>';
+ $('production-files').before(footingPanel);const footingFileInput=$('production-footing-request');let footingEpoch=0;
+ const invalidateFooting=()=>{footingEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
+ footingFileInput.addEventListener('change',invalidateFooting);
+ document.addEventListener('tensorarchitect:project-context',()=>{footingFileInput.value='';invalidateFooting();});
  const slabPanel=document.createElement('details');slabPanel.id='production-slab-crossing-stage';
  slabPanel.innerHTML='<summary>附入同版穿板洞口协调图与楼板净量（可选）</summary><p>选择当前工程、工作区摘要绑定的穿板请求 JSON，含明确管段、宿主板、保温及净空来源、币种及可选报价。仅复算选定穿板对和宿主几何净量，不自动开洞、签审或代替全专业预算。</p><label>穿板复算请求 JSON <input id="production-slab-crossing-request" type="file" accept=".json,application/json"></label>';
  $('production-files').before(slabPanel);const slabFileInput=$('production-slab-crossing-request');let slabEpoch=0;
@@ -960,9 +966,13 @@ function launch(){
   const useSlabForm=$('slab-form-use').checked;
   if(useSlabForm&&(!projectId||slabFile||!preparedSlab))throw new Error('请先核对并绑定当前穿板表单，不能同时使用外部文件');
   const slabRequest=useSlabForm?clone(preparedSlab):slabFile?checkJSON(JSON.parse(await slabFile.text())):undefined;checkSlab();
-  const options={...attachment.options,...(slabRequest===undefined?{}:{slabCrossingStage:slabRequest}),...(roomRequest===undefined?{}:{roomCoordination:roomRequest}),...(mappedRequest===undefined?{}:{mappedPipeStage:mappedRequest})};
+  const footingFile=footingFileInput.files[0],footingTurn=footingEpoch;
+  const checkFooting=()=>{if(footingTurn!==footingEpoch||footingFile!==footingFileInput.files[0]||roomState.generation!==controller.state().generation||context.currentProjectId()!==projectId)throw new Error('基础条件、工程或任务已变化，旧成果未下载。');};
+  if(footingFile&&(!projectId||footingFile.size>16*1024*1024))throw new Error('基础复算附件须绑定当前工程且不超过16 MiB。');
+  const footingRequest=footingFile?checkJSON(JSON.parse(await footingFile.text())):undefined;checkFooting();
+  const options={...attachment.options,...(footingRequest===undefined?{}:{footingStage:footingRequest}),...(slabRequest===undefined?{}:{slabCrossingStage:slabRequest}),...(roomRequest===undefined?{}:{roomCoordination:roomRequest}),...(mappedRequest===undefined?{}:{mappedPipeStage:mappedRequest})};
   const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent,options}):await controller.delivery();
-  checkRoom();checkMapped();checkSlab();attachment.check(d.projectBaseline);
+  checkRoom();checkMapped();checkSlab();checkFooting();attachment.check(d.projectBaseline);
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   if(projectId)deliveryReview.setExport(d.bytes);
   const batches=d.cadBatches?.batches??[];
