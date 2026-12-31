@@ -1,3 +1,4 @@
+import './project-delivery/room-mep-opening-archive.test.mjs';
 import './project-delivery/task-binding-receipt.test.mjs';
 import '../scripts/project-acceptance/test-slab-penetration-drawing.mjs';
 import '../scripts/project-acceptance/test-slab-opening-candidate.mjs';
