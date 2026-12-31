@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-31",
+  "scope": "Explicit synthetic fixed-temperature RC annual sensible-service and energy accounting, not whole building BIM or dynamic humidity, no actual project or regulatory approval",
+  "mainInspected": "df5ccfd73a5bdec19795f14306fa2de757424be7",
+  "priorHead": "31968222338d7599e4dd611a823e004685ab0e73",
+  "scriptCommit": "5e94168b9b13c5d7de89ad73ce00957de91a03a1",
+  "scriptBlob": "2c5e42fd2e9d882a8086e6e7bb3738e39299c0a3",
+  "command": "node docs/work-packages/WP-012/annual-sensible-replay-20261231.mjs",
+  "runtime": "Node v22.16.0",
+  "exitCode": 0,
+  "recovery": {
+    "artifact": 18270523797,
+    "sourceRevision": "c11c0aeb075ae1f5cfc967540c3cec0ab30f9898",
+    "outerAndInnerCRC": "pass",
+    "manifestEntriesVerified": 10,
+    "manifestEntriesTotal": 10,
+    "exactMainAndScriptCommitBlobs": {
+      "dist/core/building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+      "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    "gitFailure": "Could not resolve host: github.com"
+  },
+  "priorCI": {
+    "run": 52920810928,
+    "head": "31968222338d7599e4dd611a823e004685ab0e73",
+    "artifact": 18314360701,
+    "artifactSha256": "46b8feb7d7ff75657a32d1dfd5b2dfa56e1b702177f5426f5e4bebba9e6f4e4f",
+    "passed": 3571,
+    "failed": 1,
+    "energyInventoryTestsPassed": 13,
+    "energyTAPRange": [
+      2132,
+      2144
+    ],
+    "failure": "Unregistered nested test suites: structural-detailing/bim-footing-screened-reference.test.mjs",
+    "registrationOwner": "integration only"
+  },
+  "units": {
+    "hours": "h",
+    "roomArea": "m2",
+    "conductance": "W/K",
+    "ventilation": "m3/s",
+    "solar": "W/m2",
+    "temperature": "C",
+    "energy": "kWh",
+    "carbon": "kgCO2e"
+  },
+  "results": [
+    {
+      "name": "residential",
+      "before": {
+        "hours": 8760,
+        "rooms": 2,
+        "heating": 7296.864162198621,
+        "cooling": 4889.65623319176,
+        "referenceHeating": 7296.864162198669,
+        "referenceCooling": 4889.656233191747,
+        "electric": 7917.902112364154,
+        "referenceElectric": 7917.902112363914,
+        "grid": 4886.978822221499,
+        "pv": 4380,
+        "carbon": 2443.4894111107496,
+        "thermalResidual": -1.049041748046875e-10,
+        "electricResidual": 4.547473508864641e-13,
+        "pvResidual": -2.842170943040401e-14,
+        "zoneRows": [
+          [
+            4429.32297605387,
+            2857.4938832412763
+          ],
+          [
+            2867.5411861447865,
+            2032.1623499504815
+          ]
+        ],
+        "inputHash": "fnv1a64:4510db9fdcc3d3d6"
+      },
+      "after": {
+        "hours": 8760,
+        "rooms": 2,
+        "heating": 7189.918736559191,
+        "cooling": 5092.6195391965175,
+        "referenceHeating": 7189.918736559212,
+        "referenceCooling": 5092.619539196523,
+        "electric": 7932.994463652192,
+        "referenceElectric": 7932.994463651956,
+        "grid": 4904.701672251414,
+        "pv": 4380,
+        "carbon": 2452.350836125707,
+        "thermalResidual": -5.086263020833333e-11,
+        "electricResidual": 0,
+        "pvResidual": 1.4210854715202004e-13,
+        "zoneRows": [
+          [
+            4322.377550414424,
+            3060.4571892460376
+          ],
+          [
+            2867.5411861447865,
+            2032.1623499504815
+          ]
+        ],
+        "inputHash": "fnv1a64:313860404461ff6d"
+      },
+      "unchangedRooms": 1,
+      "missingIntervalRejected": true
+    },
+    {
+      "name": "office",
+      "before": {
+        "hours": 8784,
+        "rooms": 3,
+        "heating": 13070.533984321137,
+        "cooling": 16355.120402893228,
+        "referenceHeating": 13070.533984321188,
+        "referenceCooling": 16355.120402893168,
+        "electric": 12720.504762163677,
+        "referenceElectric": 12720.504762163437,
+        "grid": 8797.138400488831,
+        "pv": 4392,
+        "carbon": 4398.569200244416,
+        "thermalResidual": 1.1020236545138889e-10,
+        "electricResidual": 4.547473508864641e-13,
+        "pvResidual": 9.947598300641403e-14,
+        "zoneRows": [
+          [
+            5634.967305311857,
+            6998.813145558967
+          ],
+          [
+            4091.183973607295,
+            5133.839268217864
+          ],
+          [
+            3344.38270540199,
+            4222.467989116385
+          ]
+        ],
+        "inputHash": "fnv1a64:c600dcedf007ced5"
+      },
+      "after": {
+        "hours": 8784,
+        "rooms": 3,
+        "heating": 12989.852793836204,
+        "cooling": 16611.54900907068,
+        "referenceHeating": 12989.852793836259,
+        "referenceCooling": 16611.549009070684,
+        "electric": 12757.718183546422,
+        "referenceElectric": 12757.718183546174,
+        "grid": 8834.394972564569,
+        "pv": 4392,
+        "carbon": 4417.197486282284,
+        "thermalResidual": 1.8437703450520833e-10,
+        "electricResidual": -9.094947017729282e-13,
+        "pvResidual": 2.842170943040401e-14,
+        "zoneRows": [
+          [
+            5554.286114826926,
+            7255.241751736494
+          ],
+          [
+            4091.183973607295,
+            5133.839268217864
+          ],
+          [
+            3344.38270540199,
+            4222.467989116385
+          ]
+        ],
+        "inputHash": "fnv1a64:5d80abfc90fa142e"
+      },
+      "unchangedRooms": 2,
+      "missingIntervalRejected": true
+    }
+  ],
+  "limitations": [
+    "Ideal unlimited fixed setpoint (20 C), no interzone exchange or separate thermal mass; explicit synthetic hourly profiles, fixed COP, artificial carbon factor; analytic comparator is valid for this restricted scope only.",
+    "Window change edits explicit RC aperture and UA parameters, not actual BIM or equipment sizing; FNV fingerprint changes but annual stale receipt rejection not executed.",
+    "Probe not a new production feature or registered root regression; no complete candidate-tree execution beyond prior CI. Integration and engineering acceptance still pending."
+  ]
+}

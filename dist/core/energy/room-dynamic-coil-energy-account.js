@@ -96,7 +96,11 @@ export async function accountDedicatedDynamicPartitions(raw){
 }
 export async function verifyIndependentDynamicPartitionEnergy(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountIndependentDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered partition energy receipt');return r;}
 export async function buildIndependentDynamicPartitionEnergySchedule(raw,receipt){
- const r=await verifyIndependentDynamicPartitionEnergy(raw,receipt),a=r.association,fields=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e','sharedElectricitySource','sharedElectricityKWh','knownSharedElectricKWh','knownDirectElectricKWh','completeDirectElectricKWh'];
+ return partitionEnergyScheduleFromVerifiedReceipt(await verifyIndependentDynamicPartitionEnergy(raw,receipt));
+}
+// Serialize one replay-verified partition receipt for both public delivery entry points.
+function partitionEnergyScheduleFromVerifiedReceipt(r){
+ const a=r.association,fields=['hourUTC','baseIntervalId','accounted','reason','deviceElectricKWh','knownDeviceElectricKWh','gridImportKWh','operationalKgCO2e','sharedElectricitySource','sharedElectricityKWh','knownSharedElectricKWh','knownDirectElectricKWh','completeDirectElectricKWh'];
  return {association:a,summary:r.summary,directElectricity:r.directElectricity,hourlyCSV:csv([['projectSHA256','inputSHA256',...fields],...r.hourly.map(h=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>k==='sharedElectricityKWh'?JSON.stringify(h[k]):k==='sharedElectricitySource'&&typeof h[k]==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(h[k])?"'"+h[k]:h[k])])]),partitionCSV:csv([['projectSHA256','inputSHA256','partitionInputSHA256','roomIds','hourUTC','deviceElectricKWh','knownDeviceElectricKWh'],...r.partitions.flatMap(p=>p.hourly.map(h=>[a.projectSHA256,a.inputSHA256,p.association.inputSHA256,p.roomIds.join(';'),h.hourUTC,h.deviceElectricKWh,h.knownDeviceElectricKWh]))]),engineeringApproved:false};
 }
 
@@ -135,5 +139,5 @@ export async function buildObjectBoundDynamicPartitionEnergySchedule(raw,receipt
  const rows=buildSharedDeviceEnergyRows(r).map(row=>row.membership==='dedicated'?dedicated.get(row.objectId):row);
  const fields=['objectId','membership','use','source','expectedHours','knownHours','knownElectricKWh','completePeriodElectricKWh'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
- return {association:a,equipmentCoverage:r.equipmentCoverage,rows,equipmentCSV:csv([['projectSHA256','inputSHA256',...fields],...rows.map(v=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>safe(v[k]))])]),engineeringApproved:false};
+ return {association:a,equipmentCoverage:r.equipmentCoverage,partitionDelivery:partitionEnergyScheduleFromVerifiedReceipt(r.partition),rows,equipmentCSV:csv([['projectSHA256','inputSHA256',...fields],...rows.map(v=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>safe(v[k]))])]),engineeringApproved:false};
 }
