@@ -65,3 +65,34 @@ test('native footing geometry binds full multi-storey combination and reference 
   console.log('FOOTING_NATIVE' ,JSON.stringify({storeys:args[0],matched:matched.length,all:a.coverage.length,bars:matched.reduce((s,x)=>s+x.barCount,0),files:a.reference.files.length,partial:b.coverage.flatMap(x=>x.cases).filter(x=>x.status==='missing-reviewed-strength-conditions').length,validChangedGeometry:1,unchangedOtherBarGeometry:3,changedBlocked:c.coverage.filter(x=>x.status==='geometry-blocked').length,otherGeometryBound:c.coverage.filter(x=>x.status==='geometry-bound').length}));
  }
 });
+
+import {prepareBimFootingNativeBars,checkedFootingBar} from '../../dist/core/structural-detailing/bim-footing-native-bars.js';
+import {applyBimCommands,bimQuantities} from '../../dist/core/bim-model.js';
+import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
+test('native footing candidate bars follow actual combination revision and internal IFC roundtrip',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args);
+  const selections=v=>v.trials.map(t=>({objectId:t.objectId,materialId:'STEEL',source:src,expectedCombinationSHA256:v.expectedCombinationSHA256}));
+  const before=await hashJSON(q);
+  const a=await prepareBimFootingNativeBars(q,selections(q));assert.equal(await hashJSON(q),before);
+  assert.equal(a.elements.length,64,JSON.stringify(a.coverage));assert.equal(a.quantityRelease,false);
+  const v=structuredClone(q.project);v.revision++;const f=v.bim.elements.find(e=>e.id==='BASE0');f.geometry.height=.45;f.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const next=await bind(normalizeBuildingProject(v),cr,.45);
+  await assert.rejects(()=>prepareBimFootingNativeBars(next,selections(q)),/Stale or foreign/);
+  const b=await prepareBimFootingNativeBars(next,selections(next));assert.equal(b.elements.length,64,JSON.stringify(b.coverage));
+  const geometry=(r,host)=>r.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===host)).map(e=>e.geometry);
+  assert.notDeepEqual(geometry(a,'BASE0'),geometry(b,'BASE0'));
+  for(const host of ['BASE1','BASE2','BASE3'])assert.deepEqual(geometry(a,host),geometry(b,host));
+  for(const [input,result] of [[q,a],[next,b]]){
+   const preview=applyBimCommands(input.project,result.elements.map(value=>({op:'add',collection:'elements',value})),{expectedRevision:input.project.revision});
+   const qty=bimQuantities(preview,{objectIds:result.elements.map(e=>e.id)});
+   assert.equal(qty.totals.physicalCount,0);assert.equal(qty.reviewOnlyTotals.count,64);
+   const ifc=exportBIMIFC(preview,{createdAt:'2000-01-01T00:00:00.000Z'}),round=importBIMIFC(ifc);
+   assert.equal(round.validation.status,'passed',JSON.stringify(round.diagnostics));
+   assert.equal((ifc.match(/=IFCREINFORCINGBAR\(/g)||[]).length,64);
+   assert.deepEqual(round.project.bim.elements.filter(e=>result.elements.some(x=>x.id===e.id)),preview.bim.elements.filter(e=>result.elements.some(x=>x.id===e.id)));
+  }
+  const missing=await prepareBimFootingNativeBars(q,selections(q).slice(1));assert.equal(missing.elements.length,48);assert.equal(missing.coverage.find(c=>c.objectId==='BASE0').status,'missing-explicit-material-selection');
+ }
+});
