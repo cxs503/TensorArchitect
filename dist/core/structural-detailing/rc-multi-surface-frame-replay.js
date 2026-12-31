@@ -1,5 +1,5 @@
 /** Fresh coupled combinations -> simultaneous discrete RC section demands. SI frame forces. */
-import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations} from '../structural/multi-surface-load-combinations.js';
+import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations,snapshotFreshMultiSurfaceCombination} from '../structural/multi-surface-load-combinations.js';
 import {solveRcBiaxialDemand} from './rc-biaxial-demand.js';
 import {evaluateRcBiaxialStrain} from './rc-biaxial-strain.js';
 import {checkJSON,plain,rows,unique,id,text,choice,finite,hashJSON,csv} from '../production-data.js';
@@ -20,13 +20,17 @@ function stations(e,L){
 }
 export async function replayRcMultiSurfaceFrame(raw){return replayFrame(raw,false);}
 export async function replayRcMultiSurfaceFrameUnilateral(raw){return replayFrame(raw,true);}
-async function replayFrame(raw,unilateral){
+/** For an already executed current linear combination only; persisted inputs use the original replay entry. */
+export async function replayRcMultiSurfaceFrameFromFreshCombination(raw,fresh){
+ return replayFrame(raw,false,await snapshotFreshMultiSurfaceCombination(fresh));
+}
+async function replayFrame(raw,unilateral,fresh){
  checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','combinationRequest','expectedCombinationInputSHA256','expectedCombinationResultSHA256','members','invalidSectionPolicy'],'multi-surface RC replay');
  const format=unilateral?'tensorarchitect-rc-multi-surface-frame-unilateral-replay':'tensorarchitect-rc-multi-surface-frame-replay';
  if(p.format!==format||p.schemaVersion!==1)fail('Unsupported replay format');
  const inputDigest=digest(p.expectedCombinationInputSHA256,'combination input'),resultDigest=digest(p.expectedCombinationResultSHA256,'combination result');
  if(await hashJSON(p.combinationRequest)!==inputDigest)fail('Stale combination input');
- const r=await (unilateral?solveMultiSurfaceUnilateralLoadCombinations:solveMultiSurfaceLoadCombinations)(p.combinationRequest);
+ const r=fresh??await (unilateral?solveMultiSurfaceUnilateralLoadCombinations:solveMultiSurfaceLoadCombinations)(p.combinationRequest);
  if(r.inputSHA256!==inputDigest||await hashJSON(r)!==resultDigest)fail('Stale combination result');
  const f=r.results[0].request.model.frame,members=rows(p.members,'selected members',256);
  if(!members.length)fail('Explicit section mappings required');unique(members.map(m=>id(m.memberId)),'member mapping IDs');

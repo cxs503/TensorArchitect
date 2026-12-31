@@ -19,7 +19,21 @@ function split(request){
  return {m,nodal,pressure,wall};
 }
 /** Every case is a full source-bound request; only the represented explicit loads may differ. */
-export async function solveMultiSurfaceLoadCombinations(raw){return solveCombinations(raw,false);}
+const freshLinearResults=new WeakMap();
+export async function solveMultiSurfaceLoadCombinations(raw){
+ const result=await solveCombinations(raw,false);
+ freshLinearResults.set(result,await hashJSON(result));
+ return result;
+}
+/** Same-process receipt only: never trust a deserialized or edited result as freshly solved.
+ * Return a private snapshot to prevent caller mutation during downstream async checks. */
+export async function snapshotFreshMultiSurfaceCombination(result){
+ const digest=freshLinearResults.get(result);
+ if(!digest)fail('Expected same-process fresh linear combination result');
+ const snapshot=structuredClone(result);
+ if(await hashJSON(snapshot)!==digest)fail('Fresh linear combination result was modified');
+ return snapshot;
+}
 /** Explicit nonlinear static candidate; never a linear/modal or signed design receipt. */
 export async function solveMultiSurfaceUnilateralLoadCombinations(raw){return solveCombinations(raw,true);}
 async function solveCombinations(raw,unilateral){
