@@ -1,0 +1,60 @@
+{
+  "schema": "synthetic-streamed-object-runtime-evidence/1",
+  "date": "2027-01-01",
+  "fixedMain": "851da3f5289c723109b77a7e35ed0c1106d99f22",
+  "testedCandidate": "8a6b4cae8b60bf1a30be4fc9cc58c12252be4f58",
+  "productionBlob": "055ccb64ba18a660517e43901b5321b06775a064",
+  "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+  "scriptBlob": "b52b975839bf4512c94d24e458bebff54d6aa8cd",
+  "artifact": {
+    "id": 18340471646,
+    "run": 52986429157,
+    "sha256": "9e91351162afcecbf1934962e3c0adc6e0aba7a1b406e750f4a966e961a57de2"
+  },
+  "runtime": "Node 22.16.0",
+  "annualAttempt": {
+    "command": "node docs/work-packages/WP-012/annual-streamed-object-replay-20270101.mjs",
+    "timeoutSeconds": 200,
+    "stderr": [
+      "load 1 / 11",
+      "load 2 / 11"
+    ],
+    "stdoutBytes": 0,
+    "status": "timeout; no annual receipt or accepted result; initial script defaulted to 8760, subsequent version adds CLI duration option"
+  },
+  "shortRun": {
+    "command": "node docs/work-packages/WP-012/annual-streamed-object-replay-20270101.mjs 24",
+    "status": "passed",
+    "roomCount": 11,
+    "roomHours": 264,
+    "activeEquipmentCount": 34,
+    "sharedDeviceCount": 1,
+    "unbound": [],
+    "manifestBytes": 18752,
+    "largestPartitionBytes": 92910,
+    "receiptBytes": 121038,
+    "projectSHA256": "20e61699854f705480a0adbd1f3d43b09d2d86c1d02256ff48f797d945bd4786",
+    "inputSHA256": "72482d88da274a56097ba988f6d9d2a72ce7d0fec7384e236a15bdd9a0657091",
+    "receiptSHA256": "6e8ec3f391231b28399953b0e625fa4cdd572b463c0ef6b57f7d724793c18a20",
+    "accountedHours": 24,
+    "dedicatedKWh": 263.37642746877987,
+    "sharedKWh": 48,
+    "demandKWh": 311.37642746877987,
+    "pvSelfUseKWh": 12,
+    "gridImportKWh": 299.37642746877987,
+    "operationalKgCO2e": 179.62585648126793,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0,
+    "maxIndependentSensibleErrorKWh": 3.1086244689504383e-15,
+    "maxHourlyElectricalResidualKWh": 0,
+    "solverSeconds": 1.5939732800000002,
+    "completeCalendarYear": false
+  },
+  "limitations": [
+    "One existing synthetic generator and uniform room conditions; fan power and PV are prescribed, not network or weather results.",
+    "Annual attempt timed out after loader entered partition 2; no annual aggregate or accepted partial receipt.",
+    "No full device CSV replay executed here, no independent residential/office sample, no workbench integration or professional acceptance.",
+    "No production source change; exact older PR artifact with production and fixture blobs verified; not full current-head local CI."
+  ],
+  "engineeringApproved": false
+}

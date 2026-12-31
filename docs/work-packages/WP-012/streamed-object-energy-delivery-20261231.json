@@ -1,0 +1,58 @@
+{
+  "schema": "synthetic-streamed-object-energy-validation/1",
+  "base": "af33b0bec9f91b69e8f4ea82f3d0b8a952d9dcd2",
+  "productionBlobBefore": "4f8bfa9ee81d1656acf63b13e44531f715fe2348",
+  "productionBlobAfter": "055ccb64ba18a660517e43901b5321b06775a064",
+  "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+  "runtime": "Node.js 22.16.0",
+  "artifact": {
+    "run": 52974060636,
+    "id": 18334876159,
+    "sha256": "0d5708e0f72bd455dc4b5a1cb1371e59c080b4a94efe8784a102de8b38043fc6"
+  },
+  "scope": "Two new tests executed separately using exact fixture and candidate production blob; not entire registered file or root suite. Four hours each; same synthetic generator at two scales, no actual client or project.",
+  "command": "node --test --test-name-pattern='streamed object-bound energy delivery' tests/energy/dynamic-partition-inventory.test.mjs",
+  "localActualCommand": "node --test tests/energy/streamed-object-check.mjs (temporary extracted new tests with existing imports)",
+  "passed": 2,
+  "failed": 0,
+  "durationMs": 7127.793697,
+  "cases": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "activeEquipment": 68,
+      "unbound": 0,
+      "dedicatedKWh": 145.80015078209757,
+      "sharedKWh": 12,
+      "changedSharedKWh": 13,
+      "electricityResidualKWh": 0,
+      "photovoltaicResidualKWh": 0
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "activeEquipment": 136,
+      "unbound": 2,
+      "dedicatedKWh": 291.60030156419515,
+      "sharedKWh": 12,
+      "changedSharedKWh": 13,
+      "electricityResidualKWh": 0,
+      "photovoltaicResidualKWh": 0
+    }
+  ],
+  "checks": [
+    "legacy inline vs streamed numerical and device row equality",
+    "one-hour fan power change +1 kWh; dedicated unaffected",
+    "stale receipt refusal",
+    "missing shared hour refusal",
+    "partition digest mismatch refusal",
+    "partial room inventory refuses complete total"
+  ],
+  "limitations": [
+    "Shared power declared, not calculated from network",
+    "No interzone coupling or shared thermal plant",
+    "No annual full integrated streamed object receipt test yet",
+    "No workbench registration, private project, formal acceptance or deployment"
+  ],
+  "engineeringApproved": false
+}
