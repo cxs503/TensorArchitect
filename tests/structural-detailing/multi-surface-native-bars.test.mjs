@@ -55,3 +55,37 @@ test('fresh multi-storey surface candidates become review-only editable native b
   console.log('NATIVE_RESULT',JSON.stringify({storeys:args[0],axis:args[4],bars:r.elements.length,quantities:r.reviews.map(x=>x.quantity),ifcBytes:Buffer.byteLength(ifc),ifcRoundtrip:round.validation.status,changedBars:replay.elements.length,quantityRelease:r.quantityRelease}));
  }
 });
+
+test('all active surface hosts are accounted for and mapped hosts selected on both model revisions',async()=>{
+ function allHosts(input){
+  const d=input.designRequest,model=d.stabilityRequest.combinationRequest.cases[0].request.model;
+  d.slabDesigns=model.plates.map(p=>({...d.slabDesigns[0],surfaceId:p.id,objectId:p.objectId}));
+  d.wallDesigns=model.walls.map(p=>({...d.wallDesigns[0],surfaceId:p.id,objectId:p.objectId}));
+  input.hostSelections=[...d.slabDesigns.map(p=>({objectId:p.objectId,kind:'slab'})),...d.wallDesigns.map(p=>({objectId:p.objectId,kind:'wall'}))].map(p=>({...p,materialId:'STEEL',source:src}));return input;
+ }
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const partial=await nativeSurfaceFixture(...args),old=await prepareMultiSurfaceNativeBars(partial);
+  const active=listBimObjects(partial.project).filter(o=>['wall','slab'].includes(o.category)&&o.phase!=='demolished');assert.deepEqual(old.surfaceCoverage.map(x=>x.objectId).sort(),active.map(x=>x.id).sort());assert.equal(old.surfaceCoverage.filter(x=>x.selectionStatus==='not-selected').length,active.length-3);
+  const input=allHosts(partial),original=await hashJSON(input.project),r=await prepareMultiSurfaceNativeBars(input);
+  const next=allHosts(await nativeSurfaceFixture(args[0],args[1]+.5,...args.slice(2),1));
+  await assert.rejects(()=>prepareMultiSurfaceNativeBars({...next,designRequest:input.designRequest}),/not current BIM/);
+  const replay=await prepareMultiSurfaceNativeBars(next);assert.notEqual(replay.elementsSHA256,r.elementsSHA256);
+  const records=[];
+  for(const [request,result] of [[input,r],[next,replay]]){
+   assert.equal(result.quantityRelease,false);assert.equal(result.engineeringApproved,false);
+   const cover=result.surfaceCoverage,selected=cover.filter(x=>x.selectionStatus==='selected'),omitted=cover.filter(x=>x.selectionStatus!=='selected');
+   assert.deepEqual(cover.map(x=>x.objectId).sort(),listBimObjects(request.project).filter(o=>['wall','slab'].includes(o.category)&&o.phase!=='demolished').map(o=>o.id).sort());
+   assert.equal(selected.length,2*args[0]);assert.ok(selected.every(x=>x.status==='native-review-candidates-prepared'&&x.cases.length===2&&x.cases.every(c=>c.status==='sampled-actions-recovered'&&c.elementCount>0)),JSON.stringify(cover));
+   assert.ok(omitted.length>0&&omitted.every(x=>x.status==='missing-explicit-host-selection'&&x.barCount===0&&x.cases.every(c=>c.status==='missing-analysis-object')),JSON.stringify(omitted));
+   assert.equal(cover.reduce((s,x)=>s+x.barCount,0),result.elements.length);
+   let preview=request.project;for(let i=0;i<result.elements.length;i+=300)preview=applyBimCommands(preview,result.elements.slice(i,i+300).map(value=>({op:'add',collection:'elements',value})),{expectedRevision:preview.revision});
+   const q=bimQuantities(preview,{objectIds:result.elements.map(e=>e.id)});assert.equal(q.totals.physicalCount,0);assert.equal(q.reviewOnlyTotals.count,result.elements.length);
+   let maxMassErrorKg=0;for(const row of result.reviews){const mass=result.elements.filter(e=>row.elementIds.includes(e.id)).reduce((s,e)=>s+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0);maxMassErrorKg=Math.max(maxMassErrorKg,Math.abs(mass-row.quantity.massKg));}assert.ok(maxMassErrorKg<1e-8);
+   const ifc=exportBIMIFC(preview,{createdAt:'2000-01-01T00:00:00.000Z'}),round=importBIMIFC(ifc);assert.equal(round.validation.status,'passed',JSON.stringify(round.diagnostics));assert.equal((ifc.match(/=IFCREINFORCINGBAR\(/g)||[]).length,result.elements.length);
+   assert.deepEqual(round.project.bim.elements.filter(e=>result.elements.some(b=>b.id===e.id)),preview.bim.elements.filter(e=>result.elements.some(b=>b.id===e.id)));
+   records.push({sourceRevision:result.sourceRevision,projectSHA256:result.projectSHA256,designSHA256:result.designSHA256,elementsSHA256:result.elementsSHA256,coverage:cover,barCount:result.elements.length,maxMassErrorKg,ifcBytes:Buffer.byteLength(ifc),ifcRoundtrip:round.validation.status,quantityRelease:result.quantityRelease});
+  }
+  assert.equal(await hashJSON(input.project),original);
+  console.log('FULL_SURFACE_COVERAGE',JSON.stringify({storeys:args[0],use:args[4]==='+X'?'office':'residential',partial:old.surfaceCoverage,records,staleRejected:true}));
+ }
+});
