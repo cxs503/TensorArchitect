@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-31",
+  "scope": "WP-011 synthetic footing reference/native review bars, actual new replay; historical evidence immutable",
+  "inspectedMain": "60dcf9f99f9f865ddb7fa7dab774ee1529966518",
+  "testedHead": "0c9d9c1d1fe66b891c3a5d51002aa4f910fd2e7a",
+  "runtime": {
+    "node": "22.16.0",
+    "sourceArtifactId": 18299272048,
+    "sourceArtifactSHA256": "b264152015383d2492251d87c4e76582a856d3a39a3b4b36c09b1537a7eacd20",
+    "publishChecksums": "10/10",
+    "archiveCRC": "passed",
+    "nativeGit": "Could not resolve host: github.com",
+    "sourceMode": "retained source/vendor archive, exact three specialist files overlaid, not complete current checkout",
+    "checkedHeadBlobs": {
+      "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/bim-exchange.js": "c8fe8a8d0dc4f9582c498ed279ddaf9b70c4fb91",
+      "dist/core/structural/multi-surface-load-combinations.js": "7de8492dfaa69aafdc53dd678341a18087ca1ad0",
+      "dist/core/structural/multi-surface-frame.js": "cb0d96d0277cb1cdeeab43905934f6fec91dab54",
+      "dist/core/structural-detailing/footing-strength-screen.js": "211a9763d18d588b4fb2972cb6bd078ade134f36",
+      "dist/core/structural-detailing/bim-footing-screened-reference.js": "bff88be84b572eb0423ca0489bab52192b9eb79a",
+      "dist/core/structural-detailing/bim-footing-native-bars.js": "ddd749442d01a343d9be2831688181aa584d17dd",
+      "tests/structural-detailing/bim-footing-screened-reference.test.mjs": "fce343ff1b30459b55fe0d47a5f2ed98e582a1c0"
+    },
+    "fullTransitiveDependencyAudit": false
+  },
+  "execution": {
+    "command": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "exitCode": 0,
+    "tests": 2,
+    "pass": 2,
+    "durationMs": 26818.21881,
+    "rawTAPBytes": 4972,
+    "rawTAPSHA256": "c5e9e64e44c8a60defe635af485880fc85d9aad86044839ee562500da3e49f23",
+    "rawTAP": "TAP version 13\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":1,\"expected\":128000,\"actual\":128000.00000000015,\"errorN\":1.4551915228366852e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":1,\"expected\":192000,\"actual\":192000.00000000012,\"errorN\":1.1641532182693481e-10}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":128000,\"actual\":128000.00000000015,\"errorN\":1.4551915228366852e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":192000,\"actual\":192000.00000000012,\"errorN\":1.1641532182693481e-10}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":130250,\"actual\":130250,\"errorN\":0}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":195375,\"actual\":195375,\"errorN\":0}\n# FOOTING_ROWS [{\"objectId\":\"BASE0\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE1\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE2\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE3\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]}]\n# FOOTING_NATIVE {\"storeys\":2,\"matched\":4,\"all\":4,\"bars\":64,\"files\":33,\"partial\":1,\"validChangedGeometry\":1,\"unchangedOtherBarGeometry\":3,\"changedBlocked\":1,\"otherGeometryBound\":3}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":1,\"expected\":196000,\"actual\":196000.00000000023,\"errorN\":2.3283064365386963e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":1,\"expected\":294000,\"actual\":293999.99999999994,\"errorN\":5.820766091346741e-11}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":196000,\"actual\":196000.00000000023,\"errorN\":2.3283064365386963e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":294000,\"actual\":293999.99999999994,\"errorN\":5.820766091346741e-11}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":198250,\"actual\":198249.9999999998,\"errorN\":2.0372681319713593e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":297375,\"actual\":297374.99999999965,\"errorN\":3.4924596548080444e-10}\n# FOOTING_ROWS [{\"objectId\":\"BASE0\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE1\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE2\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]},{\"objectId\":\"BASE3\",\"levelId\":\"L01\",\"status\":\"geometry-bound\",\"barCount\":16,\"cases\":[{\"caseId\":\"G1\",\"status\":\"within-reference-limits\"},{\"caseId\":\"G2\",\"status\":\"within-reference-limits\"}]}]\n# FOOTING_NATIVE {\"storeys\":4,\"matched\":4,\"all\":4,\"bars\":64,\"files\":33,\"partial\":1,\"validChangedGeometry\":1,\"unchangedOtherBarGeometry\":3,\"changedBlocked\":1,\"otherGeometryBound\":3}\n# Subtest: native footing geometry binds full multi-storey combination and reference files; changed and missing conditions stay explicit\nok 1 - native footing geometry binds full multi-storey combination and reference files; changed and missing conditions stay explicit\n  ---\n  duration_ms: 11925.91061\n  type: 'test'\n  ...\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":1,\"expected\":128000,\"actual\":128000.00000000015,\"errorN\":1.4551915228366852e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":1,\"expected\":192000,\"actual\":192000.00000000012,\"errorN\":1.1641532182693481e-10}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":130250,\"actual\":130250,\"errorN\":0}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":195375,\"actual\":195375,\"errorN\":0}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":1,\"expected\":196000,\"actual\":196000.00000000023,\"errorN\":2.3283064365386963e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":1,\"expected\":294000,\"actual\":293999.99999999994,\"errorN\":5.820766091346741e-11}\n# FOOTING_BALANCE {\"caseId\":\"G1\",\"revision\":2,\"expected\":198250,\"actual\":198249.9999999998,\"errorN\":2.0372681319713593e-10}\n# FOOTING_BALANCE {\"caseId\":\"G2\",\"revision\":2,\"expected\":297375,\"actual\":297374.99999999965,\"errorN\":3.4924596548080444e-10}\n# Subtest: native footing candidate bars follow actual combination revision and internal IFC roundtrip\nok 2 - native footing candidate bars follow actual combination revision and internal IFC roundtrip\n  ---\n  duration_ms: 14178.968628\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 26818.21881\n",
+    "syntheticStoreys": [
+      2,
+      4
+    ],
+    "footingsPerModel": 4,
+    "gravityCombinationsPerModel": 2,
+    "internalIFCRoundtrips": 4,
+    "nominalBarsAcrossValidRevisions": 256,
+    "maxIndependentVerticalBalanceErrorN": 3.4924596548080444e-10,
+    "unchangedOtherBarGeometriesPerModel": 3,
+    "notForceInvariance": true
+  },
+  "priorCI": {
+    "pr": 885,
+    "runId": 52899490981,
+    "verifyJobId": 163808103364,
+    "validationArtifactId": 18310843325,
+    "artifactSHA256": "a37f6c7c62180f362d7b66d900cdf64c2f8f820706895e23f1308f887f88d143",
+    "artifactCRC": "passed",
+    "tests": 3561,
+    "pass": 3560,
+    "fail": 1,
+    "failure": "Unregistered nested test suites: structural-detailing/bim-footing-screened-reference.test.mjs. Add explicit static imports to an existing root .test.mjs wrapper (or its registered suite chain).",
+    "owner": "integration only"
+  },
+  "currentCIAtInspection": {
+    "pr": 887,
+    "runId": 52905657790,
+    "independentEngineering": "success",
+    "platformPlan": "success",
+    "blenderBridge": "success",
+    "releaseStagingPolicy": "success",
+    "verify": "in_progress",
+    "merged": true
+  },
+  "limitations": [
+    "Prior 14:00 raw TAP not available in this runtime; this is a new replay, not recovery of that original byte stream.",
+    "No additional production algorithm, no complete whole-building BIM mapping, no seismic or geotechnical verification, no external receiver, no approval or quantity release.",
+    "Full current baseline CI and root test registration remain integration-owned."
+  ]
+}
