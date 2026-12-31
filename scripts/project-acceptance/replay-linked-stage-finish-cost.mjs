@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+const archiveDir=process.argv[2];
+if(archiveDir)await mkdir(archiveDir,{recursive:false});
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
@@ -64,5 +68,11 @@ for(const f of fixtures){
  const m=normalizeDesignProduction(missing),mr=await runDesignProduction(m,{createdAt}),M=await linkStageFinishCosts(m,mr);assert.equal(M.selectedTotal,null);assert.ok(M.knownSubtotal<B.knownSubtotal);assert.ok(M.rows.find(r=>r.spaceId==='R0-0').unpricedLines>0);
  for(const row of B.rows.filter(r=>r.spaceId!=='R0-0'))near(M.rows.find(r=>r.spaceId===row.spaceId).knownSubtotal,row.knownSubtotal);
  const dup=structuredClone(b),copy=structuredClone(dup.tasks.find(t=>t.id==='finish-R0-0'));copy.id='duplicate-room';dup.tasks.push(copy);const d=normalizeDesignProduction(dup),D=await linkStageFinishCosts(d,await runDesignProduction(d,{createdAt}));assert.equal(D.knownSubtotal,null);assert.equal(D.selectedTotal,null);assert.ok(D.conflicts.some(x=>x.reason==='duplicate-room'));
+ if(archiveDir){for(const [revision,pair] of [['before',out.before],['after',out.after]]){
+  assert.equal(pair.receipt.drawingRegister.reconstructed,true);
+  const file=join(archiveDir,f.kind+'-'+revision+'.zip');
+  await writeFile(file,pair.stage.bytes,{flag:'wx'});
+  console.log(JSON.stringify({kind:f.kind,revision,archive:file,drawingRegister:pair.receipt.drawingRegister}));
+ }}
  console.log(JSON.stringify({kind:f.kind,rooms:B.rows.length,quantityRows:B.rows.reduce((s,r)=>s+r.quantityRows,0),stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],finishDelta:out.link.finishComparison.selectedDelta,windowDelta:out.link.comparison.knownSubtotalDelta,missingPriceLines:M.rows.reduce((s,r)=>s+r.unpricedLines,0),duplicateConflicts:D.conflicts.length,geometryRows:H.rows.length,unchangedGeometryRows:H.rows.length-1,unpricedHVAC:f.floors}));
 }
