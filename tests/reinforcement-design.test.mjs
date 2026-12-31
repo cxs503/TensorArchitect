@@ -85,3 +85,5 @@ import './structural-detailing/rc-wall-membrane-bar-schedule.test.mjs';
 import './structural-detailing/rc-slab-bending-bar-schedule.test.mjs';
 import './structural-detailing/wall-strip-resistance.test.mjs';
 import './structural-detailing/rc-biaxial-production.test.mjs';
+
+import './structural-detailing/bim-footing-screened-reference.test.mjs';
