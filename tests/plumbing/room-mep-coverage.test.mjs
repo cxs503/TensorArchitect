@@ -138,7 +138,7 @@ for(const n of [2,4])test(n+' levels: explicit room power load and distribution 
  assert.deepEqual(br.slice(1),c.roomRows.slice(1));await assert.rejects(verify(changed,a),/stale/);
  const missing=structuredClone(x);missing.powerConditions[0].roomServices.shift();
  const m=(await run(missing)).conditions[0];assert.equal(m.roomRows[0].powerStatus,'blocked');assert.equal(m.roomRows[0].powerRealW,null);assert.equal(m.powerDeclaredCoverageComplete,false);assert.equal(m.powerCalculationScope,'declared-input-diagnostic-only');assert.deepEqual(m.roomRows.slice(1),c.roomRows.slice(1));
- const moved=structuredClone(x),e=moved.project.bim.elements.find(v=>v.id==='EQ-PWR-0');e.geometry.x+=10000;moved.project.revision++;moved.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(moved.project));
+ const moved=structuredClone(x),e=moved.project.bim.elements.find(v=>v.id==='EQ-PWR-0');e.geometry.x+=1000;moved.project.revision++;moved.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(moved.project));
  const z=(await run(moved)).conditions[0];assert.equal(z.roomRows[0].powerStatus,'blocked');assert.deepEqual(z.roomRows.slice(1),c.roomRows.slice(1));await assert.rejects(verify(moved,a),/stale/);
  const duplicate=structuredClone(x);duplicate.powerConditions[0].roomServices[1].bindings[0].loadId='LD-PWR-0';await assert.rejects(run(duplicate),/duplicate load/);
  const separated=structuredClone(x);separated.powerConditions[0].conditionId='room-power-only';const sep=await run(separated);assert.equal(sep.conditions[0].roomRows[0].powerStatus,'not-submitted');assert.equal(sep.conditions[1].roomRows[0].networkStatus,'not-submitted');
