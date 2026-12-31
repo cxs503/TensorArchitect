@@ -8,6 +8,7 @@ import {createDesignProduction,createProductionTask,runDesignProduction,createPr
 import {buildingProjectKey} from '../../dist/core/building-project.js';
 import {sha256,utf8,json} from '../../dist/core/production-data.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
+import {calculateConstructionBudget} from '../../dist/core/construction-cost.js';
 import {createDesignArchive} from '../../dist/core/bim-exchange.js';
 import {readStageDeliveryMembers} from '../../dist/core/project-intake-archive.js';
 const S='Independent synthetic design conditions, no project approval';
@@ -17,23 +18,25 @@ const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{te
 // Independently specified floor plans: residential rectangles, office concave and rectangular zones.
 const fixtures=[{kind:'residential',floors:1,width:16,depth:14,wallHeight:2.7,occupants:2,winWidth:1.2,winHeight:1.0,delta:.4,profiles:[[[1,1],[6,1],[6,5],[1,5]],[[8,1],[14,1],[14,6],[8,6]]]},
  {kind:'office',floors:2,width:28,depth:20,wallHeight:3.1,occupants:8,winWidth:2,winHeight:1.4,delta:.5,profiles:[[[1,1],[10,1],[10,4],[6,4],[6,9],[1,9]],[[13,2],[24,2],[24,8],[13,8]]]}];
-async function fixture(f){
+async function fixture(f,finish=false){
  const p=createBuildingProject({name:'Synthetic '+f.kind,floorCount:f.floors});
  p.buildings[0].width=f.width;p.buildings[0].depth=f.depth;p.id='synthetic-'+f.kind;p.brief.use=f.kind;p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.schemaVersion=2;p.bim=emptyBimData();p.bim.authoring=emptyAuthoringData();
  const a=p.bim.authoring,b=p.buildings[0],rooms=[];
  p.bim.systems.push({id:'HVAC',name:'Mechanical',discipline:'mechanical',description:S});
  for(const [li,l] of p.levels.entries())for(const [i,profile] of f.profiles.entries()){
-  const k='R'+li+'-'+i,nodes=profile.map(([x,y],j)=>({id:k+'N'+j,buildingId:b.id,x,y}));a.nodes.push(...nodes);
-  const walls=nodes.map((n,j)=>({id:k+'W'+j,levelId:l.id,startNodeId:n.id,endNodeId:nodes[(j+1)%nodes.length].id,kind:'external',heightMode:'fixed',height:f.wallHeight,thickness:.2}));a.walls.push(...walls);
+  const k='R'+li+'-'+i,nodes=profile.map(([x,y],j)=>({id:k+'N'+j,buildingId:b.id,x,y}));
+  let walls;
+  if(finish){walls=nodes.map((n,j)=>{const end=nodes[(j+1)%nodes.length],dx=end.x-n.x,dy=end.y-n.y,len=Math.hypot(dx,dy);const start={...n,id:k+'S'+j,x:n.x+.1*dy/len,y:n.y-.1*dx/len},stop={...end,id:k+'E'+j,x:end.x+.1*dy/len,y:end.y-.1*dx/len};a.nodes.push(start,stop);return {id:k+'W'+j,levelId:l.id,startNodeId:start.id,endNodeId:stop.id,kind:'external',heightMode:'fixed',height:f.wallHeight,thickness:.2};});}
+  else {a.nodes.push(...nodes);walls=nodes.map((n,j)=>({id:k+'W'+j,levelId:l.id,startNodeId:n.id,endNodeId:nodes[(j+1)%nodes.length].id,kind:'external',heightMode:'fixed',height:f.wallHeight,thickness:.2}));}a.walls.push(...walls);
   const win={id:k+'O',wallId:walls[0].id,kind:'window',offset:.5,width:f.winWidth,height:f.winHeight,sill:.8};a.openings.push(win);
-  a.rooms.push({id:k,kind:f.kind,levelId:l.id,boundary:walls.map(w=>({wallId:w.id,reverse:false}))});
+  a.rooms.push({id:k,kind:f.kind,levelId:l.id,...(finish?{profile,holes:[]}:{boundary:walls.map(w=>({wallId:w.id,reverse:false}))})});
   const [x,y]=profile[0];p.bim.elements.push({id:k+'T',name:k+'T',category:'equipment',levelId:l.id,systemId:'HVAC',geometry:{kind:'box',x:x+1,y:y+1,z:2,width:.5,depth:.5,height:.3}});
-  rooms.push({spaceId:k,geometry:confirmed({}),envelope:confirmed({components:[...walls.map(w=>({objectId:w.id,uWM2K:.5})),{objectId:win.id,uWM2K:2,azimuthDeg:180,shgc:.4,irradianceWM2:300}]}),design:confirmed({temperatureC:26,relativeHumidity:.55,minimumSupplyM3S:.04,outdoorM3SPerPerson:.01,outdoorM3SPerM2:.001}),use:confirmed({purpose:f.kind,occupants:f.occupants,sensibleWPerPerson:80,moistureKgSPerPerson:.00002,otherSensibleW:100,otherMoistureKgS:0}),terminal:confirmed({objectId:k+'T',maximumFlowM3S:1,coordination:confirmed({mountingLoadN:120,serviceClearanceM:.2,penetration:{wallId:walls[0].id,offsetM:.5+f.winWidth+.1,bottomM:1,widthM:.15,heightM:.15}})})});
+  rooms.push({spaceId:k,...(finish?{exteriorWallIds:walls.map(w=>w.id)}:{}),geometry:confirmed({}),envelope:confirmed({components:[...walls.map(w=>({objectId:w.id,uWM2K:.5,...(finish?{reverse:false}:{})})),{objectId:win.id,uWM2K:2,azimuthDeg:180,shgc:.4,irradianceWM2:300}]}),design:confirmed({temperatureC:26,relativeHumidity:.55,minimumSupplyM3S:.04,outdoorM3SPerPerson:.01,outdoorM3SPerM2:.001}),use:confirmed({purpose:f.kind,occupants:f.occupants,sensibleWPerPerson:80,moistureKgSPerPerson:.00002,otherSensibleW:100,otherMoistureKgS:0}),terminal:confirmed({objectId:k+'T',maximumFlowM3S:1,coordination:confirmed({mountingLoadN:120,serviceClearanceM:.2,penetration:{wallId:walls[0].id,offsetM:.5+f.winWidth+.1,bottomM:1,widthM:.15,heightM:.15}})})});
  }
  // A separate native room exercises supplementary explicit UA input without replacing authored rooms.
- const l=p.levels[0];p.spaces.push({id:'extra',name:'Independent service room',kind:'service',levelId:l.id,programId:null,x:1,y:f.depth-3,width:2,depth:2,locked:false});
+ const l=p.levels[0];if(!finish)p.spaces.push({id:'extra',name:'Independent service room',kind:'service',levelId:l.id,programId:null,x:1,y:f.depth-3,width:2,depth:2,locked:false});
  const project=normalizeBuildingProject(p);
- return {project,expectedProjectSHA256:await hashJSON(project),openingConditions:[{condition:confirmed({conditionId:'design',period:'summer',outdoorC:34,supply}),rooms}],hvacConditions:[{conditionId:'design',conditionSource:S,supply,rooms:[{spaceId:'extra',terminalId:'extra-terminal',temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'extra-ua',conductanceWK:20,temperatureC:34,source:S}],internalSensibleW:100,moistureKgS:.00002,loadSource:S,minimumSupplyM3S:.04,minimumSupplySource:S,mappingSource:S}]}]};
+ return {project,expectedProjectSHA256:await hashJSON(project),openingConditions:[{condition:confirmed({conditionId:'design',period:'summer',outdoorC:34,supply}),rooms}],hvacConditions:finish?null:[{conditionId:'design',conditionSource:S,supply,rooms:[{spaceId:'extra',terminalId:'extra-terminal',temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'extra-ua',conductanceWK:20,temperatureC:34,source:S}],internalSensibleW:100,moistureKgS:.00002,loadSource:S,minimumSupplyM3S:.04,minimumSupplySource:S,mappingSource:S}]}]};
 }
 
 const time={createdAt:'2026-12-31T00:00:00Z'};
@@ -70,4 +73,28 @@ for(const f of fixtures)test(f.kind+' native opening shared production archive a
  await replace(path,decode.decode(before.members.get(path)));await replace('delivery-index.json',json(index));members.set('manifest.json',utf8.encode(json(manifest)));
  await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...members].map(([name,content])=>({name,content})))),/房间机电专业文件复算不符/);
  console.log(JSON.stringify({kind:f.kind,rooms:c.coverage.expectedRooms,beforeW:r.sensibleW,afterW:q.sensibleW,unaffected:c.coverage.expectedRooms-1,beforeFiles:before.archive.files.length,afterFiles:after.archive.files.length}));
+});
+
+// One native window change drives two real production disciplines on the same model.
+for(const f of fixtures)test(f.kind+' same stage MEP and finish change',async()=>{
+ const x=await fixture(f,true),rate=value=>({value,source:S,region:'synthetic',date:'2026-12-31'}),face=(offsetM,value)=>({offsetM,elevationSource:S,measurementSource:S,finishSource:S,rate:rate(value),exclusions:[]});
+ function combined(v){const w=workspace(v),p=v.project,common={expectedRevision:p.revision,expectedProjectSHA256:v.expectedProjectSHA256,currency:'CNY'};
+ for(const room of p.bim.authoring.rooms){const edges=p.bim.authoring.walls.filter(a=>a.id.startsWith(room.id+'W')).map((a,i)=>({edgeIndex:i,wallId:a.id,side:'left',skirtingHeightM:.1,measurementSource:S,rates:{wall:rate(50),skirting:rate(20),reveal:rate(30)},revealDetails:p.bim.authoring.openings.filter(o=>o.wallId===a.id).map(o=>({openingId:o.id,depthM:{start:.1,end:.1,head:.1,sill:.1},source:S}))}));
+ const t=createProductionTask('interiors.finishes',{taskId:'finish-'+room.id,project:p});t.spaceIds=[room.id];t.input={project:null,horizontalFinish:{...common,geometryMode:'authored-polygon',selections:[{spaceId:room.id,floor:face(0,40),ceiling:face(f.wallHeight-.1,50),requiredClearHeightM:2.4,clearHeightSource:S}]},wallFinish:{...common,spaceId:room.id,bottomM:0,topM:f.wallHeight-.1,edges}};w.tasks.push(t);}
+ return w;}
+ const w=combined(x),a=await runDesignProduction(w,time),by=(r,id)=>r.tasks.find(t=>t.id===id),finishId='finish-R0-0';
+ for(const t of a.tasks.filter(t=>t.id.startsWith('finish-')))assert.equal(t.status,'calculated',JSON.stringify(t.error));
+ assert.equal(by(a,taskId).status,'requires-correction');
+ w.reviews=[{id:'finish-review',taskId:finishId,role:'checker',reviewer:'Synthetic witness',date:time.createdAt,decision:'accepted',resultSHA256:by(a,finishId).resultSHA256,note:S}];
+ const next=structuredClone(x);next.project.bim.authoring.openings[0].width+=f.delta;next.project.revision++;next.project=normalizeBuildingProject(next.project);next.expectedProjectSHA256=await hashJSON(next.project);const nw=combined(next);nw.reviews=structuredClone(w.reviews);
+ const b=await runDesignProduction(nw,time),r=by(a,taskId).result.results.conditions[0].roomRows,q=by(b,taskId).result.results.conditions[0].roomRows,old=r.find(v=>v.spaceId==='R0-0'),fresh=q.find(v=>v.spaceId==='R0-0');
+ near(fresh.sensibleW-old.sensibleW,f.delta*f.winHeight*((2-.5)*8+.4*300));assert.deepEqual(q.filter(v=>v.spaceId!==old.spaceId),r.filter(v=>v.spaceId!==old.spaceId));
+ const A=by(a,finishId).result.results,B=by(b,finishId).result.results;near(B.wallFinish.openingDeductionM2-A.wallFinish.openingDeductionM2,f.delta*f.winHeight);near(B.combinedFinishBudget.total-A.combinedFinishBudget.total,-50*f.delta*f.winHeight+30*.2*f.delta);assert.equal(B.combinedFinishBudget.wholeProjectBudget,null);
+ for(const t of a.tasks.filter(t=>t.id.startsWith('finish-')&&t.id!==finishId)){const u=by(b,t.id);assert.deepEqual(u.result.results.wallFinish.quantities,t.result.results.wallFinish.quantities);near(u.result.results.combinedFinishBudget.total,t.result.results.combinedFinishBudget.total);}
+ assert.equal(b.reviews[0].status,'stale-record');
+ const item=(id,objectId,unitRate)=>({id,name:id,objectIds:[objectId],discipline:'architecture',quantitySource:'area',unit:'m2',unitRate,currency:'CNY',kind:'material',factor:1,priceSource:S,priceDate:'2026-12-31',measurementBasis:S,scopeCode:id});
+ const budget={currency:'CNY',scope:'Selected windows only, excludes finish price',scopeDeclaredComplete:false,items:[item('changed','R0-0O',100),item('unchanged','R0-1O',100)]};const p=calculateConstructionBudget(x.project,budget),n=calculateConstructionBudget(next.project,budget);near(n.knownCost-p.knownCost,100*f.delta*f.winHeight);near(n.rows[1].cost,p.rows[1].cost);assert.equal(n.totalCost,null);
+ const before=await deliver(w),after=await deliver(nw);const table='tasks/'+finishId+'/tables/polygon-wall-quantities.csv';assert.ok(before.members.has(table)&&after.members.has(table));assert.notDeepEqual(before.members.get(table),after.members.get(table));await assert.rejects(()=>receiveStageDelivery(before.archive.bytes,{expectedSHA256:after.archive.zipSHA256}));
+ const missing=structuredClone(nw);missing.tasks.find(t=>t.id===finishId).input.wallFinish.edges[0].rates.wall=null;const m=await runDesignProduction(missing,time);assert.equal(by(m,finishId).result.results.combinedFinishBudget.total,null);near(by(m,taskId).result.results.conditions[0].roomRows.find(v=>v.spaceId==='R0-0').sensibleW,fresh.sensibleW);
+ console.log(JSON.stringify({kind:f.kind,rooms:r.length,loadDelta:fresh.sensibleW-old.sensibleW,finishDelta:B.combinedFinishBudget.total-A.combinedFinishBudget.total,windowCostDelta:n.knownCost-p.knownCost,beforeFiles:before.archive.files.length,afterFiles:after.archive.files.length}));
 });
