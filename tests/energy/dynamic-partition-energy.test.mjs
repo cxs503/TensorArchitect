@@ -60,3 +60,5 @@ for(const floors of [2,4])test('object-bound shared electricity '+floors+' floor
  const gap=structuredClone(x);gap.partitionInput.accounting.steps.splice(1,1);for(const d of gap.sharedDevices)d.hourly.splice(1,1);const g=await run(gap);assert.equal(g.missingSharedHours,1);assert.equal(g.partition.directElectricity.completeDirectKWh,null);near(g.partition.directElectricity.knownSharedKWh,9);
  console.log(JSON.stringify({objectBound:{floors,devices:r.sharedDeviceCount,complete:r.partition.directElectricity.completeDirectKWh,changed:c.partition.directElectricity.knownDirectKWh,missingShared:g.partition.directElectricity.knownSharedKWh}}));
 });
+
+import './dynamic-partition-inventory.test.mjs';
