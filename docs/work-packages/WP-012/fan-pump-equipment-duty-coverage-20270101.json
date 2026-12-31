@@ -1,0 +1,85 @@
+{
+  "date": "2027-01-01",
+  "scope": "Synthetic existing two/four-floor fixture, independent thermal partitions; no private project input or approval",
+  "base": "1982719bd9d01bffcf0b876ee527223ce94256b7",
+  "previousHead": "7fe3dd3bd999a69bdfc60f763bb8df1ae8d2c14a",
+  "previousCI": 53031795258,
+  "previousRequiredJobs": {
+    "success": 5,
+    "publish": "skipped"
+  },
+  "artifact": {
+    "id": 18357019210,
+    "sha256": "bd3fda2a676eb2d565a7758c62dd373246426f0920aba79c814af3e3cfa4f74b",
+    "outerAndInnerCRC": "pass",
+    "publishChecksums": 10,
+    "source": "restored previous CI build, not complete new main checkout"
+  },
+  "node": "v22.16.0",
+  "commands": [
+    "node --test --test-name-pattern='derived streamed fan pump ledger 2 floors' tests/hvac/connector-schedule.test.mjs",
+    "node --test --test-name-pattern='derived streamed fan pump ledger 4 floors' tests/hvac/connector-schedule.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hours": 4,
+      "activeEquipment": 119,
+      "aggregateOnly": 66,
+      "completeHourlyPower": 3,
+      "unboundApplicabilityUnknown": 50,
+      "noPumpDutyAccountedHours": 0,
+      "noPumpDutyCoverageRows": 119,
+      "partialPumpKnownHours": 2,
+      "pumpKWh": 3.711086538044233,
+      "fanKWh": 0.5877477937213043,
+      "completeKWh": 150.09898511386308,
+      "balanceKWh": 0,
+      "durationMs": 10877.267135
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "hours": 4,
+      "activeEquipment": 229,
+      "aggregateOnly": 132,
+      "completeHourlyPower": 3,
+      "unboundApplicabilityUnknown": 94,
+      "noPumpDutyAccountedHours": 0,
+      "noPumpDutyCoverageRows": 229,
+      "partialPumpKnownHours": 2,
+      "pumpKWh": 5.392988280809596,
+      "fanKWh": 1.2478269297252147,
+      "completeKWh": 298.2411167747299,
+      "balanceKWh": 0,
+      "durationMs": 22297.945702
+    }
+  ],
+  "planCheck": "pass",
+  "planRenderCheck": "pass",
+  "negatives": [
+    "all pump duty missing: no coupled ledger, no complete electricity total; retain fan/dedicated known subtotal and all equipment rows",
+    "partial pump duty: affected two hours blocked, fan row unchanged",
+    "forged equipment hours and stale prior receipt rejected by independent replay"
+  ],
+  "files": [
+    {
+      "path": "dist/core/energy/fan-partition-production.js",
+      "sha": "50454b023c4561eea97bedae8f0db2c38a918032",
+      "bytes": 11989
+    },
+    {
+      "path": "tests/hvac/connector-schedule.test.mjs",
+      "sha": "0fabe7bcdc2415e254b19c45865fa534684de345",
+      "bytes": 82026
+    }
+  ],
+  "failure": "Combined two-test command timed out after the first reported pass; each test then executed separately to successful exit. Native git DNS could not resolve github.com.",
+  "limitations": [
+    "Same fixture generator; only four hours, one fan/two pumps, no full-year joint run, no physical coupling, no user workbench integration, no external receiving or signoff.",
+    "Coverage is active BIM inventory only. Dedicated rows are bound to aggregate, individual knownHours/missingHours remain null. Unbound applicability unknown. Complete hourly power does not establish professional approval."
+  ]
+}

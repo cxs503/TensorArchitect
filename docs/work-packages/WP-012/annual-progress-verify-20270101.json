@@ -1,0 +1,89 @@
+{
+  "schema": "synthetic-annual-progress-execution/1",
+  "base": "1982719bd9d01bffcf0b876ee527223ce94256b7",
+  "testedHead": "8d74e5c61418d6fd2a65aa815e4f7ff1cdace8c6",
+  "testScriptGitBlob": "731c7631f23e4aab740754db1f364d7993918508",
+  "fixtureGitBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+  "productionGitBlob": "74c06ff3967fa3911d48521d131658d544e084f4",
+  "environment": "Node 22.16.0; native git remote DNS failed; reconstructed exact candidate publish artifact",
+  "ci": {
+    "run": 53038970814,
+    "cancelledPreviousRun": 53038927726,
+    "requiredPassed": 5,
+    "publish": "skipped",
+    "reportedSoftwareChecksPassed": 3589,
+    "reportedSoftwareChecksFailed": 0,
+    "artifactId": 18361596931,
+    "artifactSHA256": "6808e6160c09169c69bd0ca7854484caa14629358f45f2270b40de4376709648",
+    "outerZipCRC": "passed",
+    "innerZipCRC": "passed",
+    "publishChecksums": "10/10"
+  },
+  "commands": [
+    "node docs/work-packages/WP-012/annual-progress-verify-20270101.mjs 24 /tmp/annual-progress24",
+    "node docs/work-packages/WP-012/annual-progress-verify-20270101.mjs 8760 /tmp/annual-progress8760"
+  ],
+  "day": {
+    "status": "passed",
+    "rooms": 11,
+    "roomHours": 264,
+    "equipment": 34,
+    "accountedHours": 24,
+    "persistedPartitions": 11,
+    "persistedBytes": 825743,
+    "persistedReceiptDigestsMatched": 11,
+    "independentSolverReplayCount": 1,
+    "staleManifestRejected": true,
+    "completeDirectKWh": 311.37642746877987,
+    "dedicatedKWh": 263.37642746877987,
+    "sharedKWh": 48,
+    "gridImportKWh": 299.37642746877987,
+    "pvSelfUseKWh": 12,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0,
+    "maxSensibleAnalyticErrorKWh": 3.1086244689504383e-15,
+    "maxElectricalResidualKWh": 0,
+    "elapsedSolverAndReplaySeconds": 1.4376307459999997,
+    "finalReceiptSHA256": "6e8ec3f391231b28399953b0e625fa4cdd572b463c0ef6b57f7d724793c18a20",
+    "partitionReceiptSHA256": [
+      "87645055800c755da87f10abfb1af9fa8f875b1bfabde4623af976c358f96dab",
+      "db3540578c5f5fc6dfc1da9c2cd31ff890ef431f3d54ec0f9dcad40fb88b7901",
+      "ac1e8c4f436cd576f8432fdaa251abd55cdd5812374e6fac37881cd9106afef0",
+      "9503478b656df02e9de9d7a482f81466022966032db3f5531992f80a5914bee7",
+      "7e26b56ad629e305d9ee47549832de23dcd5306a1090f86341ec78a8a7ff6ece",
+      "ba121b77b0abb2dbc1c821b6de74f853687f75ef87d125f55a6eb25798a740f8",
+      "d8438a3d92e2a3ddb89d2e9c62e7d8b39bc701822e88fd1e249acb73a0c128a0",
+      "2cee743a5c385915eb05c98acda9fcb6de737087fe9842e3cffb2558bd44dafc",
+      "2ee5461e796cd7c07c44885b92a2e290d23c927ecdee3d2b2b3e6b133f6a08f2",
+      "401e79f929ac3b3ef9fb975c3d899a505c855838d46da3535a7bef643db85b28",
+      "30b7139b1088fc04730bcdebf1c5e61f4cf24eb120b82ffebcdd38a9f2b92c3f"
+    ]
+  },
+  "annual": {
+    "status": "execution timed out",
+    "requestedHours": 8760,
+    "expectedPartitions": 11,
+    "persistedPartitions": 1,
+    "persistedRoomHours": 8760,
+    "persistedBytes": 23997837,
+    "lastLog": [
+      "load 1 / 11",
+      "persist 1 / 11 23997837",
+      "load 2 / 11"
+    ],
+    "finalReceiptProduced": false,
+    "partialReceiptDigestMatched": true,
+    "partialReceiptIndependentlyReplayed": false,
+    "partialReceiptSHA256": "27573e34788afecc0e2d453e044eea56942dcda8de217d3afaddf7a6af82ab48",
+    "partialFileSHA256": "cd530b0b8443ff426049f8e21cd793b33a9244f0d06010db5f27c73ea15ef8d2",
+    "manifestSHA256": "5dfc3ec235962fb25cd979b037fc13be7bdb459db3e268748ecc6d657149780b",
+    "commandTimeoutMs": 240000
+  },
+  "limitations": [
+    "Existing synthetic generator, independent zones, declared fan and PV, not joined fan/pump replay, no actual building acceptance.",
+    "Persisted files in temporary execution environment; this evidence records hashes and reproduction, not cross-session recovery of full raw receipts.",
+    "24-hour replay checks one partition by solver, all 11 by receipt digest. Annual partial only digest-checked, not independent replay; no complete annual progress aggregate or runtime change."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

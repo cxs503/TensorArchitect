@@ -60,7 +60,7 @@ async function partitionFixture(project){const expectedProjectSHA256=await hashJ
 
 import {buildFanConnectorEnergyHandoff as energy,buildFanHourlySharedDevice as bridge,verifyFanHourlySharedDevice as verifyBridge} from '../../dist/core/electrical/fan-connector-power-handoff.js';
 import {accountObjectBoundDynamicPartitions as account,verifyObjectBoundDynamicPartitions as verifyAccount} from '../../dist/core/energy/room-dynamic-coil-energy-account.js';
-import {buildFanPartitionProduction as produce,verifyFanPartitionProduction as verifyProduction} from '../../dist/core/energy/fan-partition-production.js';
+import {buildFanPartitionProduction as produce,verifyFanPartitionProduction as verifyProduction,buildStreamedFanPartitionProduction as stream,verifyStreamedFanPartitionProduction as verifyStream} from '../../dist/core/energy/fan-partition-production.js';
 for(const floors of [2,4])test('one BIM, real fan and partition ledger '+floors+' floors',async()=>{
  const raw=await fixture(floors,false,p=>{
    const template=p.bim.elements.find(e=>e.id==='fan');
@@ -92,6 +92,18 @@ for(const floors of [2,4])test('one BIM, real fan and partition ledger '+floors+
  const duplicate=structuredClone(production);duplicate.otherSharedDevices.push(b.sharedDevice);await assert.rejects(()=>produce(duplicate),/exclude fans/);
  const forged=structuredClone(joined);forged.hourly[0].fanKWh=0;await assert.rejects(()=>verifyProduction(production,forged),/stale or altered/);
  assert.deepEqual(await verifyProduction(production,joined),joined);
+ // Compare the real streamed connector/thermal/electrical join to the existing inline join.
+ const {partitions,...manifest}=production.partitionInput;manifest.partitionSHA256s=await Promise.all(partitions.map(hashJSON));
+ const streamedInput={...production,partitionInput:manifest},load=async(i,digest)=>{assert.equal(digest,manifest.partitionSHA256s[i]);return partitions[i];};
+ const streamed=await stream(streamedInput,load);assert.deepEqual(streamed.summary,joined.summary);assert.deepEqual(streamed.hourly,joined.hourly);assert.deepEqual(streamed.coupled.equipmentCoverage,joined.coupled.equipmentCoverage);
+ assert.equal(streamed.coupled.partition.summary.boundRooms,project.spaces.length);near(streamed.coupled.partition.ledger.results.balances.electricityResidualKWh,0);
+ const streamedRevised={...streamedInput,fan:revised.fan},sr=await stream(streamedRevised,load);assert.deepEqual(sr.summary,j2.summary);assert.deepEqual(sr.hourly,j2.hourly);await assert.rejects(()=>verifyStream(streamedRevised,load,streamed),/stale or altered/);
+ const streamedMissing={...streamedInput,fan:missing.fan},sm=await stream(streamedMissing,load);assert.deepEqual(sm.summary,jm.summary);assert.deepEqual(sm.hourly,jm.hourly);assert.equal(sm.hourly[3].gridImportKWh,null);
+ const sa=await stream({...streamedInput,fan:{...production.fan,schedule:absent,report:ar}},load);assert.deepEqual(sa.summary,ja.summary);assert.equal(sa.coupled,null);
+ await assert.rejects(()=>stream(streamedInput,async(i,digest)=>{const p=structuredClone(await load(i,digest));p.source+=' changed';return p;}),/digest differs/);
+ const sf=structuredClone(streamed);sf.hourly[0].fanKWh=0;await assert.rejects(()=>verifyStream(streamedInput,load,sf),/stale or altered/);
+ assert.deepEqual(await verifyStream(streamedInput,load,streamed),streamed);
+ console.log(JSON.stringify({streamed:{floors,rooms:project.spaces.length,activeEquipment:streamed.coupled.equipmentCoverage.activeEquipmentCount,unbound:streamed.coupled.equipmentCoverage.unboundActiveEquipmentIds.length,fanW:Pin,fanKWh:streamed.summary.knownFanKWh,completeKWh:streamed.summary.completeDirectKWh,revisedKWh:sr.summary.completeDirectKWh,missingHours:sm.summary.declaredHours-sm.summary.accountedHours,residual:streamed.coupled.partition.ledger.results.balances.electricityResidualKWh,shaftW:power.rows[0].shaftPowerW}}));
  console.log(JSON.stringify({production:{floors,knownFanKWh:joined.summary.knownFanKWh,missing:jm.summary,allFanMissing:ja.summary,revised:j2.summary}}));
  console.log(JSON.stringify({floors,rooms:project.spaces.length,fanW:Pin,fanKWh:b.knownFanKWh,revisedFanKWh:b2.knownFanKWh,lightingKWh:d.knownSharedByUseKWh.lighting,dedicatedKWh:d.knownDeviceKWh,totalKWh:d.completeDirectKWh,revisedTotalKWh:result2.partition.directElectricity.completeDirectKWh,missingDutyHours:ib.missingDutyHours,residual:result.partition.ledger.results.balances.electricityResidualKWh}));
 });

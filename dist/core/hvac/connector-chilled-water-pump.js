@@ -165,7 +165,7 @@ export async function verifyConnectorPumpDistribution(raw,receipt,basis,pumpRece
 
 /** WP-012: replay a single declared pump inventory into the existing hourly shared-device ledger. */
 import {normalizeOperationalEnergyInput} from '../operational-energy.js';
-export async function buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule){
+async function connectorPumpHourlySharedDevicesCore(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule,derive=false){
  for(const x of [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule])checkJSON(x);
  [raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule]=[raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule].map(x=>structuredClone(x));
  const y=await verifyConnectorChilledWaterPumpElectric(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt),electricReceiptSHA256=await hashJSON(y),accountingSHA256=await hashJSON(accounting);
@@ -199,12 +199,19 @@ export async function buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pu
    const powerKW=p.electricW/1000;knownPumpKW+=powerKW;d.hourly.push({hourUTC,powerKW});
   }
   const declaredPumpKW=s.electricLoadsKW.pumps,delta=knownPumpKW-declaredPumpKW,tol=1e-9*Math.max(1,knownPumpKW,declaredPumpKW),complete=!missingDeviceIds.length;
-  if(delta>tol||(complete&&Math.abs(delta)>tol))throw new RangeError('replayed pump electricity does not reconcile with declared aggregate');
+  if(derive?s.electricLoadsKW.pumps!==0:delta>tol||(complete&&Math.abs(delta)>tol))throw new RangeError(derive?'target pump slot must be zero before posting':'replayed pump electricity does not reconcile with declared aggregate');
   hourly.push({hourUTC,conditionId:binding?.conditionId??null,source:binding?.source??null,pumpDutyStatus:c?.status??null,knownPumpKW,declaredPumpKW,missingDeviceIds,complete});
  }
  const missingBaseHours=Array.from({length:n},(_,i)=>start+i*hour).filter(t=>!supplied.has(t)).map(at),missingDutyHours=hourly.filter(h=>!h.complete).map(h=>h.hourUTC),knownPumpKWh=finite(hourly.reduce((v,h)=>v+h.knownPumpKW,0),'known pump kWh',0),completePeriod=!missingBaseHours.length&&!missingDutyHours.length;
  const association={...y.association,electricReceiptSHA256,accountingSHA256,scheduleSHA256:await hashJSON(schedule),waterSystemId};
- return {schema:'tensorarchitect.connector-pump-hourly-shared-devices/1',association,sharedDevices,hourly,missingBaseHours,missingDutyHours,knownPumpKWh,completePumpKWh:completePeriod?knownPumpKWh:null,completePeriod,engineeringApproved:false,readyForConstruction:false,limitations:['One consistent modeled pump inventory and explicit hourly selection of steady duty; no inferred off power, no annual extrapolation or simultaneous alternative conditions. Target pump aggregate is declared independently and never used to fill missing pump duty. Shared devices use the existing object-bound hourly interface; receiving ledger must reject other duplicate devices and double counting with plant COP. Electrical duty does not prove room service, installation or whole-building acceptance.']};
+ return {schema:derive?'tensorarchitect.derived-connector-pump-hourly-shared-devices/1':'tensorarchitect.connector-pump-hourly-shared-devices/1',association,sharedDevices,hourly,missingBaseHours,missingDutyHours,knownPumpKWh,completePumpKWh:completePeriod?knownPumpKWh:null,completePeriod,engineeringApproved:false,readyForConstruction:false,limitations:['One consistent modeled pump inventory and explicit hourly selection of steady duty; no inferred off power, no annual extrapolation or simultaneous alternative conditions. '+(derive?'Zero target pump placeholder; post only independently replayed power, never infer missing duty.':'Target pump aggregate is declared independently and never used to fill missing pump duty.')+' Shared devices use the existing object-bound hourly interface; receiving ledger must reject other duplicate devices and double counting with plant COP. Electrical duty does not prove room service, installation or whole-building acceptance.']};
+}
+export async function buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule){
+ return connectorPumpHourlySharedDevicesCore(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule);
+}
+/** Exclusive zero-placeholder target: calculate pump power from replay, not a declared aggregate. */
+export async function deriveConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule){
+ return connectorPumpHourlySharedDevicesCore(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule,true);
 }
 export async function verifyConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule,result){
  checkJSON(result);result=structuredClone(result);const current=await buildConnectorPumpHourlySharedDevices(raw,receipt,basis,pumpReceipt,electricBasis,electricReceipt,accounting,schedule);

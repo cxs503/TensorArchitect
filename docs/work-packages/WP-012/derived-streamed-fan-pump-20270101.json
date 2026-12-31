@@ -1,0 +1,57 @@
+{
+  "scope": "Public synthetic independent partitions, one fan and two pumps; four hours only",
+  "claim": 8264366611,
+  "baseline": "611c363d40a3a1ac65eba31f250f1a2df67efbd4",
+  "priorHead": "77eb656f5d96fc0b51987a2f53091a6ace7d5155",
+  "priorCI": 53021340835,
+  "artifact": {
+    "id": 18354735651,
+    "sha256": "1a387b68e757cf62a805f1b819c95038170bbfac7546511e430348a034d07abe",
+    "outerAndInnerCRC": "pass",
+    "publishChecksums": "10/10"
+  },
+  "runtime": "Node 22.16.0",
+  "commands": [
+    "node --test --test-name-pattern='derived streamed fan pump ledger 2 floors' tests/hvac/connector-schedule.test.mjs",
+    "node --test --test-name-pattern='derived streamed fan pump ledger 4 floors' tests/hvac/connector-schedule.test.mjs"
+  ],
+  "results": [
+    {
+      "floors": 2,
+      "rooms": 22,
+      "activeEquipment": 119,
+      "unbound": 50,
+      "hydraulicW": 601.8477563407055,
+      "pumpKWh": 3.711086538044233,
+      "fanKWh": 0.5877477937213043,
+      "completeKWh": 150.09898511386308,
+      "revisedKWh": 150.2996010326433,
+      "gapPumpKWh": 2.878622862923293,
+      "gapAccountedHours": 2,
+      "balanceKWh": 0,
+      "durationS": 7.741386347
+    },
+    {
+      "floors": 4,
+      "rooms": 44,
+      "activeEquipment": 229,
+      "unbound": 94,
+      "hydraulicW": 882.164713468266,
+      "pumpKWh": 5.392988280809596,
+      "fanKWh": 1.2478269297252147,
+      "completeKWh": 298.2411167747299,
+      "revisedKWh": 298.53517167921933,
+      "gapPumpKWh": 4.186768662851908,
+      "gapAccountedHours": 2,
+      "balanceKWh": 0,
+      "durationS": 17.262039697
+    }
+  ],
+  "verification": "2/2; independent quadratic pump curve and wire-to-water power oracle; missing pump suppresses grid/carbon, retains independent fan and dedicated energy; efficiency revision changes affected hours only; old and mismatched target receipts rejected; input unchanged. Scoped prior exact artifact plan:check and plan:render -- --check passed.",
+  "sourceBlobs": {
+    "dist/core/hvac/connector-chilled-water-pump.js": "6da65b7f513f0b59e97e86be154407ba8f0dd97f",
+    "dist/core/energy/fan-partition-production.js": "af67aa61e805983dee0ed9611a034a7e0df50f99",
+    "tests/hvac/connector-schedule.test.mjs": "706774b1e3877b79efaffc38e14426d5d5a2e7c0"
+  },
+  "limitations": "No annual joined execution, room thermal coupling with shared plant, actual pipe routes, independently different occupancy fixture, full building coverage, actual client/approval/signature. No release. Exact new candidate CI and integration owner review required. Prior missing archives not recovered."
+}
