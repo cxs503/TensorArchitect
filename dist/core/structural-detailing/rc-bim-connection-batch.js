@@ -2,7 +2,7 @@
  * Caller must supply the trusted current review hash from buildBimRcJointReference.
  * Counts are review-request coverage, never inferred splices or engineering release. */
 import {checkJSON,hashJSON,csv} from '../production-data.js';
-import {buildExplicitConnectionReceipt} from './rc-shared-joint-review.js';
+import {buildExplicitConnectionReceiptBatch} from './rc-shared-joint-review.js';
 const fail=m=>{throw new RangeError(m);};
 const keys=['nodeId','memberId','objectId','end','barId','caseId','caseModelSHA256','bindingSHA256','actionSHA256'];
 const identity=v=>JSON.stringify(keys.map(k=>v[k]));
@@ -18,8 +18,7 @@ export async function buildBimRcConnectionBatch({report,expectedReviewSHA256,req
   ids.add(item.id);
   if(!item.request||item.request.reviewSHA256!==expectedReviewSHA256||item.request.sourceRevision!==report.sourceRevision||item.request.combinationResultSHA256!==report.combinationResultSHA256)fail('Mixed or missing batch source');
  }
- const receipts=[];
- for(let i=0;i<requests.length;i+=128)receipts.push(await buildExplicitConnectionReceipt({report,reviewSHA256:expectedReviewSHA256,requests:requests.slice(i,i+128)}));
+ const receipts=await buildExplicitConnectionReceiptBatch({report,reviewSHA256:expectedReviewSHA256,requests});
  const entries=receipts.flatMap(r=>r.receipt.entries),admissible=report.barStressReferences.filter(v=>v.status==='nominal-bar-stress-reference');
  const coverage=new Map(admissible.map(v=>[identity(v),{nodeId:v.nodeId,memberId:v.memberId,objectId:v.objectId,end:v.end,barId:v.barId,caseId:v.caseId,requests:[]}]));
  if(coverage.size!==admissible.length)fail('Ambiguous nominal bar reference');

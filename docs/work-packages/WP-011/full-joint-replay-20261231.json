@@ -1,0 +1,939 @@
+{
+  "scope": "Public synthetic three-storey closed replay, not design approval; recovered from actual complete stdout after outer tool timeout, final shell exit code unavailable",
+  "date": "2026-12-31",
+  "testedSourceHead": "e1692e044731c5262e5ddf3ce4c0464b8b83436f",
+  "artifact": {
+    "id": 18286599630,
+    "sha256": "3a69a2c92561ec5520e9a3ffb85b912ee34b8f3744eb7aad7c969d9422d03c2b",
+    "internalChecksums": "10/10",
+    "directSourceAndScriptBlobs": [
+      {
+        "path": "dist/core/bim-model.js",
+        "local": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+        "remote": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd"
+      },
+      {
+        "path": "dist/core/building-project.js",
+        "local": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+        "remote": "edbffbbba8bce6331c88f47537e9c2d96595d794"
+      },
+      {
+        "path": "dist/core/production-data.js",
+        "local": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+        "remote": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+      },
+      {
+        "path": "dist/core/structural/bim-building-load-combinations.js",
+        "local": "f5ff59b0b51634d8cf4e2a276117ee2d49fd276d",
+        "remote": "f5ff59b0b51634d8cf4e2a276117ee2d49fd276d"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-bim-combination-reference.js",
+        "local": "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289",
+        "remote": "cfd59fdfbd55f8eeb1ba3a4c74a570751ddb1289"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-bim-hoop-reference.js",
+        "local": "ea238e3cdeb08a0e463ebdafe7ac8e470d9def93",
+        "remote": "ea238e3cdeb08a0e463ebdafe7ac8e470d9def93"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-bim-cage-reference.js",
+        "local": "f16de9cafe4ab2995c2391160f8d2db039b22829",
+        "remote": "f16de9cafe4ab2995c2391160f8d2db039b22829"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-bim-connection-batch.js",
+        "local": "5df636c1fa3486b264a3b6988ed6ae2efd4cbae8",
+        "remote": "5df636c1fa3486b264a3b6988ed6ae2efd4cbae8"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-bim-joint-reference.js",
+        "local": "f64bf3eaa286ca830f2d2391e3350941892eb573",
+        "remote": "f64bf3eaa286ca830f2d2391e3350941892eb573"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-shared-joint-review.js",
+        "local": "cb472791190173931c5918ae9e588bbcf57d9af5",
+        "remote": "cb472791190173931c5918ae9e588bbcf57d9af5"
+      },
+      {
+        "path": "scripts/structural/full-joint-replay.mjs",
+        "local": "bb884db80cf2434c20c2f849f5d30531d3f6aaf4",
+        "remote": "bb884db80cf2434c20c2f849f5d30531d3f6aaf4"
+      }
+    ],
+    "allDirectMatched": true,
+    "fullTransitiveVerification": false
+  },
+  "node": "22.16.0",
+  "command": "timeout 100 node scripts/structural/full-joint-replay.mjs 3 closed",
+  "outerToolTimeout": true,
+  "finalExitCode": null,
+  "stageLog": [
+    "solved 3143",
+    "rc 2742",
+    "hoops 10381",
+    "cage 23664",
+    "joint 44734 d072e0a5baf0ebe72c2c6f114361a5473420f565a97aff9388dea5144e11214b"
+  ],
+  "rawStdoutBytes": 29906,
+  "rawStdoutSHA256": "c0b9e4a046caf1ed8dba647c80aec45f8c2fe39f6c1661d909bcfb36867358bb",
+  "summary": {
+    "nz": 3,
+    "opened": false,
+    "balance": [
+      {
+        "combinationId": "C0",
+        "relativeForceError": 1.1343758521504014e-15,
+        "relativeMomentError": 2.771710082433762e-15
+      },
+      {
+        "combinationId": "C1",
+        "relativeForceError": 1.121210842983097e-15,
+        "relativeMomentError": 2.5901177490686874e-15
+      }
+    ],
+    "batchCounts": {
+      "requested": 1792,
+      "screenPass": 1790,
+      "screenFail": 1,
+      "blocked": 1
+    },
+    "batchSHA256": "5042735e4bed3913724ec405abeee21f405a66c0903534ab834a70a8ffac345f",
+    "maxLengthErrorMm": 0,
+    "missingBarCases": 0,
+    "staleRejected": true,
+    "frameMembers": 120,
+    "jointCount": 48,
+    "missingJoints": 0,
+    "stressRows": 1792,
+    "nominalStressRows": 1792,
+    "reviewSHA256": "d072e0a5baf0ebe72c2c6f114361a5473420f565a97aff9388dea5144e11214b",
+    "totalMs": 47133
+  },
+  "memberCoverage": [
+    {
+      "memberId": "CN0_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_0_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_1_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_2_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_3_1",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_0_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_1_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_2_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_3_2",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_0_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_1_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_2_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN0_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN0_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN1_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN1_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN1_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN2_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN2_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN2_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "CN3_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "XN3_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    },
+    {
+      "memberId": "YN3_3_3",
+      "rcStatus": "discrete-equilibrium-witnesses",
+      "actionCount": 4,
+      "cageStatus": "nominal-cage-reference"
+    }
+  ],
+  "limitations": [
+    "Coverage list reconstructed from actual stdout member IDs and uniform status counts; not raw stdout byte-for-byte.",
+    "Wall/slab/foundation analysis inputs present but reinforcement and design not covered by this replay.",
+    "Two gravity load combinations only; no seismic or stability proof.",
+    "No fresh opened case comparison in this record; no valid lap, actual CAD/BIM receiving, signature or workbench integration."
+  ],
+  "sameEnvironmentThreeStoreyReplay": {
+    "claimComment": 8241349587,
+    "testedHead": "f87ca7f4dcc28233b5ff0ef4ab6313f40c627bed",
+    "base": "6543dd8151d518eb3a558fcb9a1d34b4a3480492",
+    "node": "22.16.0",
+    "artifactId": 18286599630,
+    "artifactSHA256": "3a69a2c92561ec5520e9a3ffb85b912ee34b8f3744eb7aad7c969d9422d03c2b",
+    "directSourceAndScriptBlobsMatched": 11,
+    "fullTransitiveVerification": false,
+    "initialRecoveryFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; extracted existing artifact vendor files; no substitution",
+    "commands": [
+      "timeout 130 node scripts/structural/full-joint-replay.mjs 3 closed",
+      "timeout 130 node scripts/structural/full-joint-replay.mjs 3 opened"
+    ],
+    "closed": {
+      "totalMs": 32282,
+      "exitCode": 0,
+      "stageLog": [
+        "solved 2413",
+        "rc 1845",
+        "hoops 7285",
+        "cage 15811",
+        "joint 30467"
+      ],
+      "stdoutBytes": 29906,
+      "stdoutSHA256": "3f8e00072ce01aae86a8dbc24f784b980e4d6f616ff16624cef282a6f91edf16",
+      "reviewSHA256": "d072e0a5baf0ebe72c2c6f114361a5473420f565a97aff9388dea5144e11214b",
+      "batchSHA256": "5042735e4bed3913724ec405abeee21f405a66c0903534ab834a70a8ffac345f",
+      "balance": [
+        {
+          "combinationId": "C0",
+          "relativeForceError": 1.1343758521504014e-15,
+          "relativeMomentError": 2.771710082433762e-15
+        },
+        {
+          "combinationId": "C1",
+          "relativeForceError": 1.121210842983097e-15,
+          "relativeMomentError": 2.5901177490686874e-15
+        }
+      ]
+    },
+    "opened": {
+      "totalMs": 35561,
+      "exitCode": null,
+      "outerToolTimeout": true,
+      "stageLog": [
+        "solved 2009",
+        "rc 1933",
+        "hoops 7111",
+        "cage 16427",
+        "joint 33749"
+      ],
+      "stdoutBytes": 29903,
+      "stdoutSHA256": "6f2c722a7e31cf3ba90bdb0afcf7b470ac9f6217f9b341ca68990a22ed0922ee",
+      "reviewSHA256": "10ae07cae169aaf624ade6228010b6e46a4bc99f7507a3a43fd671bc3de06f99",
+      "batchSHA256": "b36993834b041102a9fcfabcaef8ae6e21b6c18744583c4a0dcfbf227e3685ef",
+      "balance": [
+        {
+          "combinationId": "C0",
+          "relativeForceError": 6.688152467286967e-16,
+          "relativeMomentError": 2.5667303229307584e-15
+        },
+        {
+          "combinationId": "C1",
+          "relativeForceError": 7.91592283841506e-16,
+          "relativeMomentError": 3.044125815521735e-15
+        }
+      ]
+    },
+    "both": {
+      "frameMembers": 120,
+      "beams": 72,
+      "columns": 48,
+      "jointCount": 48,
+      "missingJoints": 0,
+      "rcWitnesses": 480,
+      "batchCounts": {
+        "requested": 1792,
+        "screenPass": 1790,
+        "screenFail": 1,
+        "blocked": 1
+      },
+      "maxLengthErrorMm": 0,
+      "missingBarCases": 0,
+      "staleRejected": true,
+      "memberCoverageArraysEqual": true,
+      "rcCoverageArraysEqual": true,
+      "uniqueMemberIds": 120
+    },
+    "limitations": [
+      "Coverage equality is not proof of unchanged numerical results for unaffected objects; both versions have different hashes.",
+      "Full opened stdout was recovered but the outer tool timed out before exit code capture.",
+      "Same synthetic structural family; no independent residential/office case, actual station bond demand, wall/slab/foundation reinforcement, seismic, receiver or signoff. No new production algorithm.",
+      "Raw stdout retained in execution environment; only summary synchronized. No approval or quantity release."
+    ]
+  }
+}

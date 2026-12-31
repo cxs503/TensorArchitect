@@ -10,13 +10,14 @@ export async function buildBimRcJointReference({cageRequest,cagePackage,expected
  const frame=rr.combinationReport.combinations?.results?.[0]?.request?.model?.frame;
  if(!frame||!rc.replay||rc.projectSHA256!==r.projectSHA256||rc.sourceRevision!==r.sourceRevision)fail('Current solved frame and RC replay required for BIM joints');
  const geometry=new Map(),calculations=new Map();
+ const replaySHA256=await hashJSON(rc.replay);
  for(const c of r.coverage){
   if(c.status!=='nominal-cage-reference')continue;
   const path=c.files.find(n=>n.endsWith('/geometry.json'));
   const record=JSON.parse(pkg.files[path]),stored=JSON.parse(pkg.files[path.replace('geometry.json','binding.json')]);
   const m=rc.replay.members.find(v=>v.memberId===c.memberId),s=rr.members.find(v=>v.memberId===c.memberId),b=stored.binding;
   if(!m||!s||m.objectId!==c.objectId||s.objectId!==c.objectId||b.memberId!==c.memberId||b.objectId!==c.objectId||b.sectionSHA256!==await hashJSON(s.section)||b.geometrySHA256!==await hashJSON(record)||stored.bindingSHA256!==c.bindingSHA256||await hashJSON(b)!==c.bindingSHA256)fail('BIM joint cage/action mapping mismatch');
-  const actionContext={replaySHA256:await hashJSON(rc.replay),sectionAxes:m.sectionAxes};
+  const actionContext={replaySHA256,sectionAxes:m.sectionAxes};
   const actionSHA256=await hashJSON({replaySHA256:actionContext.replaySHA256,memberId:m.memberId,actions:m.actions,sectionAxes:m.sectionAxes});
   const binding={...b,hoopActionSHA256:b.actionSHA256,actionSHA256,cageBindingSHA256:c.bindingSHA256};
   geometry.set(c.memberId,record.longitudinal);
