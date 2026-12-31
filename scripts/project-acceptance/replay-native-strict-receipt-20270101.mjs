@@ -1,0 +1,31 @@
+// WP-016: actual unmodified production WASM replay; not client approval.
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {createBimDrawingSet} from '../../dist/core/bim-drawings.js';
+import {nativeDwgSHA256} from '../../dist/core/native-dwg.js';
+const [output,kind,revision]=process.argv.slice(2);
+assert.ok(output&&['residential','office'].includes(kind)&&['before','after'].includes(revision));
+await mkdir(output);
+const p=createBuildingProject({name:'Synthetic '+kind,floorCount:kind==='residential'?1:2,width:kind==='residential'?28:36,depth:kind==='residential'?18:24});
+if(kind==='residential'){p.brief.use=kind;for(const room of p.spaces)if(room.kind==='office'){room.kind=kind;room.name='居住空间 '+room.id;}for(const item of p.program)if(item.kind==='office'){item.kind=kind;item.name='居住空间';}}
+const original=normalizeBuildingProject(p),originalText=JSON.stringify(original),q=structuredClone(original);
+const opening=q.openings.find(o=>o.kind==='window');assert.ok(opening);const beforeWidth=opening.width;opening.width*=.8;q.revision++;
+const project=revision==='before'?original:normalizeBuildingProject(q);
+const drawing=createBimDrawingSet(project,{allowEmptyViews:true});
+const sheet=drawing.sheets.find(s=>s.view.kind==='plan'&&s.view.levelId===project.levels[0].id);assert.ok(sheet);
+const bytes=new TextEncoder().encode(drawing.files.find(f=>f.name===sheet.dxf).content);
+const vendor=new URL('../../dist/vendor/native-dwg/',import.meta.url);
+const allow=new Set(['PROVENANCE.json','native-dwg-engine.wasm'].map(n=>new URL(n,vendor).href));
+globalThis.fetch=async url=>{const u=new URL(url);assert.ok(allow.has(u.href));return new Response(await readFile(u));};
+let response;globalThis.self={postMessage:value=>{assert.equal(response,undefined);response=value;},close(){}};
+await writeFile(join(output,'source.dxf'),bytes,{flag:'wx'});
+await import('../../dist/native-dwg-worker.js');
+await self.onmessage({data:{id:'replay',method:'convert',name:sheet.dxf,bytes}});
+assert.ok(response);assert.equal(JSON.stringify(original),originalText);
+const receipt={kind,revision,projectRevision:project.revision,openingId:opening.id,beforeWidthM:beforeWidth,afterWidthM:opening.width,sourceSHA256:await nativeDwgSHA256(bytes),sheetId:sheet.id,objectIds:sheet.objectIds,ok:response.ok,targetClientVerified:false,engineeringApproved:false};
+if(response.ok){assert.equal(response.report.comparison.passed,true);for(const [name,data] of [['output.dwg',response.dwg],['prepared.dxf',response.prepared],['readback.dxf',response.readback]])await writeFile(join(output,name),data,{flag:'wx'});receipt.report=response.report;}else receipt.error=response.error;
+await writeFile(join(output,'receipt.json'),JSON.stringify(receipt,null,2),{flag:'wx'});
+console.log(JSON.stringify({kind,revision,ok:response.ok,entities:response.report?.entityCount,error:response.error}));
+if(!response.ok)process.exitCode=1;
