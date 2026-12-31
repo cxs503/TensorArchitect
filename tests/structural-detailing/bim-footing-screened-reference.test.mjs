@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createBimProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
 import {buildBimFootingScreenedReference} from '../../dist/core/structural-detailing/bim-footing-screened-reference.js';
 const src='Independent synthetic native surface benchmark';
@@ -159,6 +159,7 @@ test('native footing stage attachment shares the frozen architectural and power 
 });
 
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
+import {rcMultiSurfaceActionsCSV} from '../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
 async function combinedPreviewRequest(f){
@@ -206,6 +207,25 @@ test('native frame axis audit distinguishes present IDs from current analytical 
   assert.equal(a.physicalConnectionVerified,false);assert.equal(a.sectionPhysicalPropertiesVerified,false);assert.equal(a.engineeringApproved,false);
   const preview=await prepareSurfaceFootingNativePreview(await combinedPreviewRequest(q));
   assert.deepEqual(preview.frameAxisAudit,a);assert.equal(preview.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,0);
+  assert.equal(Object.hasOwn(preview,'frameActionFile'),false);
+  const direct=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
+  assert.equal(preview.combinationSHA256,await hashJSON(direct));
+  const native=preview.coverage.filter(r=>['beam','column'].includes(r.kind));
+  assert.equal(native.length,args[0]*5);
+  for(const row of native){
+   assert.equal(row.cases.length,direct.results.length);
+   for(const c of direct.results){
+    const got=row.cases.find(v=>v.caseId===c.id),expected=c.result.frameMembers.find(v=>v.objectId===row.objectId);
+    assert.ok(got&&expected);assert.equal(got.caseModelSHA256,c.result.modelSHA256);
+    assert.equal(got.memberId,expected.id);assert.equal(got.actionStatus,'static-end-actions-recovered');
+    assert.equal(got.status,'missing-explicit-section-mapping');assert.equal(got.sectionActionCount,0);
+    assert.deepEqual(got.localEndForces,expected.localEndForces);assert.deepEqual(got.localAxes,expected.localAxes);
+    assert.equal(got.from,expected.from);assert.equal(got.to,expected.to);
+    // Independent local axial equilibrium for the supported nodal-only element.
+    assert.ok(Math.abs(got.localEndForces[0]+got.localEndForces[6])<=1e-8*Math.max(1,Math.abs(got.localEndForces[0]),Math.abs(got.localEndForces[6])));
+   }
+  }
+  console.log('NATIVE_FRAME_CASE_COVERAGE',JSON.stringify({storeys:args[0],hosts:native.length,caseRows:native.reduce((n,r)=>n+r.cases.length,0),sectionStatus:'missing-explicit-section-mapping',independentReplay:true}));
   assert.equal(preview.coverage.filter(r=>['column','beam'].includes(r.kind)&&r.barCount===0&&r.reason.includes('separate current member detailing')).length,args[0]*5);
   assert.equal(preview.quantityRelease,false);assert.equal(preview.engineeringApproved,false);assert.equal(await hashJSON(q),initial);
   const p=structuredClone(q.project);p.revision++;p.bim.elements.find(e=>e.id==='OBJC1_0').geometry.x+=.1;
@@ -269,5 +289,48 @@ test('prepared circular RC section preserves trial limits, direct strain witness
   for(const bad of [circularBars.map((x,i)=>i===1?{...x,xMm:circularBars[0].xMm,depthMm:circularBars[0].depthMm}:x),circularBars.map((x,i)=>i===0?{...x,xMm:widthMm/2}:x),circularBars.map((x,i)=>i===0?{...x,diameterMm:30}:x)]){
    assert.throws(()=>prepareRcBiaxialCircularEvaluator(section,bad));await assert.rejects(()=>solveRcBiaxialDemand({...demands[0],circularBars:bad}));
   }
+ }
+});
+
+// Actual multi-storey RC end-station witnesses must survive the native preview.
+test('native combined preview retains explicit RC witnesses and isolates invalid section mappings',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q),d=input.surfaceRequest.designRequest;
+  const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  d.members=q.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input),rc=a.surface.frameSectionReference;
+  assert.equal(await hashJSON(input),original);assert.equal(rc.combinationResultSHA256,a.combinationSHA256);
+  assert.equal(rc.members.length,5*args[0]);assert.equal(rc.members.flatMap(m=>m.actions).length,20*args[0]);
+  const checkLedger=async(result,replay,expectedRows)=>{
+   const file=result.frameActionFile;assert.equal(file.name,'native-frame-actions.csv');
+   assert.equal(file.content,rcMultiSurfaceActionsCSV(replay));assert.equal(file.bytes,Buffer.byteLength(file.content));assert.equal(file.sha256,await sha256(file.content));
+   const lines=file.content.replace(/^\ufeff/,'').trimEnd().split('\r\n');assert.equal(lines.length,expectedRows+1);
+   assert.ok(lines[0].includes('N_N')&&lines[0].includes('RcN_kN')&&lines[0].includes('maxScaledResidual'));
+   for(const member of replay.members)for(const action of member.actions){const prefix=[replay.sourceRevision,replay.sourceModelSHA256,replay.combinationResultSHA256,member.memberId,member.objectId,member.sectionId,member.materialId,member.sectionSHA256,action.caseId,action.caseModelSHA256,action.station].map(v=>'"'+String(v)+'"').join(',');assert.equal(lines.filter(line=>line.startsWith(prefix+',')).length,1);}
+  };
+  await checkLedger(a,rc,20*args[0]);
+  const cases=a.coverage.filter(r=>['beam','column'].includes(r.kind)).flatMap(r=>r.cases);
+  assert.equal(cases.length,10*args[0]);
+  let residual=0;
+  for(const row of cases){
+   const m=rc.members.find(v=>v.memberId===row.memberId),actions=m.actions.filter(v=>v.caseId===row.caseId);
+   assert.equal(row.sectionSHA256,await hashJSON(section));assert.equal(row.sectionActionCount,2);assert.equal(row.sectionStations.length,2);
+   assert.equal(row.sectionStatus,actions.every(v=>v.sectionalCheck.converged)?'discrete-equilibrium-witnesses':'section-equilibrium-not-demonstrated');
+   for(const v of actions){assert.equal(v.caseModelSHA256,row.caseModelSHA256);assert.ok(Math.abs(v.demand.axialKN-(v.station==='end-i'?row.localEndForces[0]:-row.localEndForces[6])/1000)<1e-10);const check=row.sectionStations.find(s=>s.station===v.station);assert.equal(check.converged,v.sectionalCheck.converged);assert.equal(check.maxScaledResidual,v.sectionalCheck.maxScaledResidual);if(check.converged)assert.ok(check.maxScaledResidual<=1e-8);residual=Math.max(residual,check.maxScaledResidual);}
+  }
+  const partial=structuredClone(input),pd=partial.surfaceRequest.designRequest,missing=pd.members.pop(),blocked=pd.members[0];blocked.section.widthMm=410;pd.invalidSectionPolicy='isolate-explicit-section';
+  const b=await prepareSurfaceFootingNativePreview(partial),br=b.surface.frameSectionReference,byId=id=>b.coverage.find(r=>r.objectId===id);
+  assert.equal(br.blockedMembers.length,1);assert.equal(br.blockedMembers[0].memberId,blocked.memberId);
+  await checkLedger(b,br,20*args[0]-8);assert.notEqual(b.frameActionFile.sha256,a.frameActionFile.sha256);
+  assert.ok(b.coverageFile.content.includes('blocked-invalid-section-mapping')&&b.coverageFile.content.includes('missing-explicit-section-mapping'));
+  assert.ok(byId(blocked.objectId).cases.every(c=>c.sectionStatus==='blocked-invalid-section-mapping'&&c.sectionActionCount===0&&c.sectionReason));
+  assert.ok(byId(missing.objectId).cases.every(c=>c.sectionStatus==='missing-explicit-section-mapping'&&c.sectionActionCount===0));
+  for(const m of br.members)assert.deepEqual(m,rc.members.find(v=>v.memberId===m.memberId));
+  // Design provenance must change even if independent wall/slab/footing geometry does not.
+  assert.deepEqual(b.elements.map(e=>[e.id,e.geometry]),a.elements.map(e=>[e.id,e.geometry]));assert.notEqual(b.surface.designSHA256,a.surface.designSHA256);assert.equal(b.combinationSHA256,a.combinationSHA256);
+  assert.equal(b.engineeringApproved,false);assert.equal(b.quantityRelease,false);assert.equal(br.fullLengthVerified,false);
+  const strict=structuredClone(partial);delete strict.surfaceRequest.designRequest.invalidSectionPolicy;await assert.rejects(()=>prepareSurfaceFootingNativePreview(strict),/gross rectangular geometry/);
+  const foreign=structuredClone(partial);foreign.surfaceRequest.designRequest.members[0].objectId='wrong';await assert.rejects(()=>prepareSurfaceFootingNativePreview(foreign),/identity mismatch/);
+  console.log('NATIVE_RC_WITNESS',JSON.stringify({storeys:args[0],hosts:rc.members.length,stations:rc.members.flatMap(m=>m.actions).length,unproven:rc.unproven.length,maxScaledResidual:residual,blocked:br.blockedMembers.length,missing:1,unchanged:br.members.length,barsUnchanged:true}));
  }
 });

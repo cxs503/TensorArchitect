@@ -13,7 +13,7 @@ def sha(data):
 
 
 def strict(data):
-    return ezdxf.read(io.StringIO(data.decode('utf-8-sig')))
+    return ezdxf.read(io.StringIO(data.decode('utf-8-sig'), newline=None))
 
 
 def derive(raw, expected):

@@ -82,5 +82,20 @@ export async function prepareMultiSurfaceNativeBars(raw){
   const cases=design.caseReviews.map(c=>{const matches=c.surfaceRows.filter(r=>r.objectId===o.id&&r.type===type);return {caseId:c.caseId,caseModelSHA256:c.caseModelSHA256,surfaceId:matches.length===1?matches[0].surfaceId:null,elementCount:matches.length===1?matches[0].elementCount:null,status:matches.length===1?matches[0].actionStatus:matches.length?'ambiguous-analysis-object':'missing-analysis-object'};});
   return {objectId:o.id,kind,levelId:o.levelId,selectionStatus:!review?'not-selected':review.kind===kind?'selected':'wrong-kind',status:!review?'missing-explicit-host-selection':review.kind!==kind?'requires-correction':review.status,reason:!review?'No explicit host selection':review.kind!==kind?'Host selection kind mismatch':review.reason??(review.status==='native-review-candidates-prepared'?null:review.status),barCount:review?.kind===kind?review.elementIds.length:0,cases};
  });
- const out={format:'tensorarchitect-multi-surface-native-bars',schemaVersion:1,projectKey,projectSHA256,sourceRevision:project.revision,designSHA256,reviews,surfaceCoverage,elements,elementsSHA256:await hashJSON(elements),quantityRelease:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,physicalBIMWriteback:false,wholeBuildingBIMVerified:false,crossBarCollisionChecked:false,limitations:['Only selected, explicit solid rectangular slab and authored wall geometry is checked; supplied analysis model is not authenticated for other objects. Nominal straight sampled bars, not full resistance, cover/anchorage, collision or fabrication design. Returned review-only objects require independent adoption, never automatic writeback.']};checkJSON(out);return out;
+ // Retain actual simultaneous frame end actions from the same solved reference;
+ // no extra solve and no promotion of section-equilibrium witnesses to design.
+ const frameCaseReviews=design.stability.combinationResult.results.map(c=>{
+  const review=design.caseReviews.find(v=>v.caseId===c.id);
+  if(!review||review.caseModelSHA256!==c.result.modelSHA256)fail('Frame action case binding mismatch');
+  const members=c.result.frameMembers.map(m=>{
+   const matches=review.memberRows.filter(v=>v.memberId===m.id&&v.objectId===m.objectId);
+   if(matches.length!==1||!Array.isArray(m.localEndForces)||m.localEndForces.length!==12||!m.localEndForces.every(Number.isFinite))fail('Frame action member binding mismatch');
+   const member=design.rc?.members.find(v=>v.memberId===m.id),actions=member?.actions.filter(v=>v.caseId===c.id)??[];
+   if(actions.length!==matches[0].actionCount||actions.some(v=>v.caseModelSHA256!==c.result.modelSHA256)||member&&member.objectId!==m.objectId)fail('Frame section witness binding mismatch');
+   const sectionEvidence=member?{sectionSHA256:member.sectionSHA256,sectionStations:actions.map(v=>({station:v.station,xM:v.xM,converged:v.sectionalCheck.converged,maxScaledResidual:v.sectionalCheck.maxScaledResidual}))}:matches[0].reason?{sectionReason:matches[0].reason}:{};
+   return {memberId:m.id,objectId:m.objectId,from:m.from,to:m.to,localAxes:m.localAxes,localEndForces:m.localEndForces,actionStatus:'static-end-actions-recovered',sectionStatus:matches[0].status,sectionActionCount:matches[0].actionCount,...sectionEvidence};
+  });
+  return {caseId:c.id,caseModelSHA256:c.result.modelSHA256,members};
+ });
+ const out={format:'tensorarchitect-multi-surface-native-bars',schemaVersion:1,projectKey,projectSHA256,sourceRevision:project.revision,designSHA256,combinationSHA256:design.combinationSHA256,reviews,surfaceCoverage,frameCaseReviews,...(design.rc?{frameSectionReference:design.rc}:{}),elements,elementsSHA256:await hashJSON(elements),quantityRelease:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,physicalBIMWriteback:false,wholeBuildingBIMVerified:false,crossBarCollisionChecked:false,limitations:['Only selected, explicit solid rectangular slab and authored wall geometry is checked; supplied analysis model is not authenticated for other objects. Nominal straight sampled bars, not full resistance, cover/anchorage, collision or fabrication design. Returned review-only objects require independent adoption, never automatic writeback.']};checkJSON(out);return out;
 }
