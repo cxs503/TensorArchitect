@@ -353,6 +353,15 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     requireMatch(same(footingStage,index.footingStage)&&same(footingStage,manifest.footingStage)&&footingFiles.length===expected.size,'Footing stage index or coverage mismatch');
     for(const [name,{content,mime}] of expected){const row=files.get(name);requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Footing stage replay mismatch '+name);}
   }
+  let finishCostStage;
+  const finishFiles=[...files.keys()].filter(n=>n.startsWith('finish-cost-stage/'));
+  if(finishFiles.length||index.finishCostStage||manifest.finishCostStage){
+    const {addStageFinishCost}=await import('./finish-cost-stage.js'),expected=new Map();
+    requireMatch(baseline.model?.included&&workspace.tasks.some(t=>t.enabled&&t.toolId==='interiors.finishes'&&t.input?.horizontalFinish?.geometryMode==='authored-polygon'),'Finish cost stage requires current authored room tasks');
+    finishCostStage=await addStageFinishCost(workspace,report,(name,content,mime='application/json')=>expected.set(name,{content:utf8.encode(content),mime}));
+    requireMatch(same(finishCostStage,index.finishCostStage)&&same(finishCostStage,manifest.finishCostStage)&&finishFiles.length===expected.size,'Finish cost stage index or coverage mismatch');
+    for(const [name,{content,mime}] of expected){const row=files.get(name);requireMatch(row&&row.mime===mime&&row.bytes===content.length&&row.sha256===await sha256(content),'Finish cost stage replay mismatch '+name);}
+  }
   const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
   const expectedReviews = workspace.reviews.map(review => ({...review,
     status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
@@ -363,6 +372,6 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
     archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
     verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
     project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles, cadTransport,
-    ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),...(slabCrossingStage?{slabCrossingStage:{...slabCrossingStage,reconstructed:true,fileCount:slabFiles.length}}:{}),...(footingStage?{footingStage:{...footingStage,reconstructed:true,fileCount:footingFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    ...(roomCoordination?{roomCoordination}:{}),...(mappedPipeStage?{mappedPipeStage:{...mappedPipeStage,reconstructed:true,fileCount:mappedFiles.length}}:{}),...(slabCrossingStage?{slabCrossingStage:{...slabCrossingStage,reconstructed:true,fileCount:slabFiles.length}}:{}),...(footingStage?{footingStage:{...footingStage,reconstructed:true,fileCount:footingFiles.length}}:{}),...(finishCostStage?{finishCostStage:{...finishCostStage,reconstructed:true,fileCount:finishFiles.length}}:{}),drawingRegister,wholeBuilding,drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
     engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
 }
