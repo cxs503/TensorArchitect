@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createBimProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
 import {buildBimFootingScreenedReference} from '../../dist/core/structural-detailing/bim-footing-screened-reference.js';
 const src='Independent synthetic native surface benchmark';
