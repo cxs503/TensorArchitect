@@ -1,0 +1,118 @@
+{
+  "baseSHA": "66e4cd2ffb397d7d1c73aed298c864b81ad3f793",
+  "runtime": "Node.js 22.16.0",
+  "command": "node docs/work-packages/WP-012/annual-active-coil-replay-20261231.mjs",
+  "scriptBlob": "587eab1650a9fe23610e91cb63c8f57d69afaa95",
+  "recoveredArtifactId": 18299272048,
+  "recoveredArtifactSHA256": "b264152015383d2492251d87c4e76582a856d3a39a3b4b36c09b1537a7eacd20",
+  "verifiedCurrentBlobs": {
+    "dist/core/hvac/room-dynamic-moisture-service.js": "304edccceee623047ad05f29fbcec5cd6e17d353",
+    "dist/core/hvac/room-dynamic-weather-handoff.js": "51bf6683e8456217613943a6d2aea278cf8a725a",
+    "dist/core/energy/room-dynamic-joint-service.js": "e4416ef17b54f28df026b703569356a87e05fe21",
+    "dist/core/building-thermal-tools.js": "bc38df07f566088d75ccfa155aaab4c8ab3d4e80",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "cases": [
+    {
+      "case": {
+        "floors": 1,
+        "roomIndex": 0,
+        "year": 2027,
+        "capacity": 2,
+        "ua": 80,
+        "humidity": 0.6,
+        "generation": 0.1
+      },
+      "short": {
+        "hours": 4,
+        "roomId": "L01-CIRC",
+        "buildingRooms": 11,
+        "heating": 2.1588888888888884,
+        "cooling": 0,
+        "condensate": 0,
+        "maxWaterResidual": 0,
+        "maxElectricResidual": 0,
+        "electric": 0.8796296296296295,
+        "unmetHumidity": 0
+      },
+      "annual": {
+        "hours": 8760,
+        "roomId": "L01-CIRC",
+        "buildingRooms": 11,
+        "heating": 2363.983333333428,
+        "cooling": 2363.983333333428,
+        "condensate": 1789.331912201598,
+        "maxWaterResidual": 1.1102230246251565e-16,
+        "maxElectricResidual": 1.734723475976807e-17,
+        "electric": 8483.808634337556,
+        "unmetHumidity": 0
+      },
+      "activeSegmentRejected": true,
+      "staleCheckpointRejected": true,
+      "missingMoistureKnownHours": 1,
+      "conductanceChangeHeatingDeltaKWh": 0.2
+    },
+    {
+      "case": {
+        "floors": 2,
+        "roomIndex": 1,
+        "year": 2028,
+        "capacity": 2.5,
+        "ua": 120,
+        "humidity": 0.65,
+        "generation": 0.15
+      },
+      "short": {
+        "hours": 4,
+        "roomId": "L01-STAIR-A",
+        "buildingRooms": 22,
+        "heating": 2.958888888888891,
+        "cooling": 0,
+        "condensate": 0,
+        "maxWaterResidual": 1.3877787807814457e-16,
+        "maxElectricResidual": 0,
+        "electric": 1.146296296296297,
+        "unmetHumidity": 0
+      },
+      "annual": {
+        "hours": 8784,
+        "roomId": "L01-STAIR-A",
+        "buildingRooms": 22,
+        "heating": 3248.859999999933,
+        "cooling": 3248.8599999999324,
+        "condensate": 2479.150668163546,
+        "maxWaterResidual": 1.3877787807814457e-16,
+        "maxElectricResidual": 1.734723475976807e-17,
+        "electric": 9667.764156147932,
+        "unmetHumidity": 0
+      },
+      "activeSegmentRejected": true,
+      "staleCheckpointRejected": true,
+      "missingMoistureKnownHours": 1,
+      "conductanceChangeHeatingDeltaKWh": 0.2
+    }
+  ],
+  "units": {
+    "capacity": "kW",
+    "ua": "W/K",
+    "humidity": "fraction",
+    "generation": "kg/h",
+    "heating": "kWh thermal",
+    "cooling": "kWh thermal",
+    "condensate": "kg",
+    "electric": "kWh electricity"
+  },
+  "failures": [
+    "Native git DNS resolution failed",
+    "Source ZIP initially lacked dist/vendor/earcut.js; restored vendor directory from same artifact",
+    "Active thermostat segmentation explicitly rejected by existing solver; no bypass",
+    "Previous #892 PR run 52929436919 platform-plan rejected out-of-scope tests/reinforcement-design.test.mjs"
+  ],
+  "limitations": [
+    "Two selected rooms of 11/22 total, same public building generator; no independent residential/office project acceptance.",
+    "Finite explicit capacity curves; simple alternating synthetic outdoor conditions; no real weather, native window edit, whole-building shared plant, actual installation, full grid/PV/carbon, CAD/BIM reception or signatures.",
+    "Independent analytic sensible duty plus recomputed moisture and coil electrical component residuals; not independent complete psychrometric solver.",
+    "Only five production blobs verified against fixed current main; remaining dependency tree recovered from older artifact, full exact CI not established.",
+    "No production code change or engineering approval."
+  ]
+}
