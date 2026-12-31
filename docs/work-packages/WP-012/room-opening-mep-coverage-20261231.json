@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-31",
+  "base": "6543dd8151d518eb3a558fcb9a1d34b4a3480492",
+  "artifact": {
+    "run": 52867663839,
+    "id": 18292171963,
+    "scope": "exact relevant source blobs recovered from successful prior PR"
+  },
+  "node": "22.16.0",
+  "command": "node --test tests/plumbing/room-opening-mep-coverage.test.mjs",
+  "baseline": {
+    "passed": 0,
+    "failed": 2,
+    "reason": "unknown openingConditions"
+  },
+  "initialCandidate": {
+    "passed": 0,
+    "failed": 2,
+    "reason": "residential generator layout infeasible before independent model replacement; shared supply reference mutation did not create a different condition"
+  },
+  "candidate": {
+    "passed": 2,
+    "failed": 0,
+    "productionBlob": "d7ed446dcaf60485380b266a36f0e92b6319b871",
+    "testBlob": "0b4e0bfe0aed435875282dd5e98873c75536d6ab"
+  },
+  "cases": [
+    {
+      "kind": "residential",
+      "active": 3,
+      "authored": 2,
+      "baseW": 612.8,
+      "afterW": 665.6,
+      "deltaW": 52.80000000000007,
+      "independentDeltaW": 52.800000000000004,
+      "windowAreaM2": 1.2,
+      "changedAreaM2": 1.6,
+      "unrelated": 2,
+      "files": 7
+    },
+    {
+      "kind": "office",
+      "active": 5,
+      "authored": 4,
+      "baseW": 1531.2,
+      "afterW": 1623.6,
+      "deltaW": 92.39999999999986,
+      "independentDeltaW": 92.39999999999999,
+      "windowAreaM2": 2.8,
+      "changedAreaM2": 3.5,
+      "unrelated": 4,
+      "files": 11
+    }
+  ],
+  "independentReference": "delta area*((2-0.5)*8+0.4*300) W; explicit steady wall conduction and window solar at supplied design conditions",
+  "negativeTests": [
+    "window expansion invalidates declared overlapping wall reservation, retains separate thermal demand",
+    "missing window U isolates room",
+    "insufficient terminal flow blocks handoff",
+    "duplicate room ownership",
+    "different supply state",
+    "old revision and altered file rejected"
+  ],
+  "limitations": [
+    "Two independent synthetic geometries, not complete actual residential or office designs",
+    "No network or annual energy verification in this test; no new actual equipment selection, approved penetration, native CAD/BIM reception or signature",
+    "Root/full CI not yet executed locally; workbench adapter requires integration owner",
+    "Native git DNS failed; recovered source artifact; only explicitly checked blobs established as exact"
+  ]
+}
