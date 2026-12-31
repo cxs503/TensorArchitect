@@ -608,13 +608,29 @@ async function reviewExplicitStraightLapInternal({report,reviewSHA256,request},v
  * A pass is only a screen under supplied conditions, never a release.
  * Missing/invalid local conditions are isolated; mixed revisions are rejected.
  * The caller supplies the trusted current report hash and persists the receipt. */
-export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+async function connectionReportSnapshot(report,reviewSHA256){
   if(report!=null){checkJSON(report,{maxBytes:32*1024*1024});report=structuredClone(report);}
-  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});requests=structuredClone(requests);
   if(report?.format!=='tensorarchitect-shared-joint-reference'||report.schemaVersion!==1||
      !/^[a-f0-9]{64}$/.test(reviewSHA256??'')||!(/^[a-f0-9]{64}$/.test(report.projectSHA256??''))||
      !(/^[a-f0-9]{64}$/.test(report.combinationResultSHA256??''))||report.sourceRevision==null||
      await hashJSON(report)!==reviewSHA256)fail('Stale connection receipt source');
+  return report;
+}
+export async function buildExplicitConnectionReceipt({report,reviewSHA256,requests}){
+  const snapshot=await connectionReportSnapshot(report,reviewSHA256);
+  return connectionReceiptFromSnapshot(snapshot,reviewSHA256,requests);
+}
+/** Batch without trusting a caller-provided verification flag; each receipt keeps its original limit. */
+export async function buildExplicitConnectionReceiptBatch({report,reviewSHA256,requests}){
+  checkJSON(requests,{maxBytes:16*1024*1024,maxItems:400000});requests=structuredClone(requests);
+  if(!Array.isArray(requests)||!requests.length||requests.length>4096)fail('Connection batch request count');
+  if(new Set(requests.map(v=>v?.id)).size!==requests.length)fail('Duplicate connection batch request');
+  const snapshot=await connectionReportSnapshot(report,reviewSHA256), receipts=[];
+  for(let i=0;i<requests.length;i+=128)receipts.push(await connectionReceiptFromSnapshot(snapshot,reviewSHA256,requests.slice(i,i+128)));
+  return receipts;
+}
+async function connectionReceiptFromSnapshot(report,reviewSHA256,requests){
+  checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});requests=structuredClone(requests);
   checkJSON(requests,{maxBytes:2*1024*1024,maxItems:50000});
   if(!Array.isArray(requests)||!requests.length||requests.length>128)fail('Connection request count');
   const entries=[],ids=new Set();
