@@ -49,6 +49,9 @@ export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
 }
 
 /** Bounded composition only: independently sourced partitions, one shared electricity/PV ledger. */
+function partitionEnergyProjection(p,r){
+ return {association:r.association,roomIds:p.coilInput.moistureInput.jointInput.dynamicInput.roomBindings.map(b=>b.spaceId),summary:r.summary,hourly:r.hourly.map(h=>({hourUTC:h.hourUTC,deviceElectricKWh:h.deviceElectricKWh,knownDeviceElectricKWh:h.knownDeviceElectricKWh}))};
+}
 async function accountIndependentDynamicPartitionsCore(raw,excludeShared,onPartition,loadPartition){
  checkJSON(raw);const x=structuredClone(raw),streamed=loadPartition!==undefined;exact(x,['basis','source','expectedProjectSHA256',streamed?'partitionSHA256s':'partitions','accounting'],'independent dynamic partitions');
  if(x.basis!=='declared-independent-thermal-partitions-disjoint-devices-one-shared-ledger')throw new RangeError('explicit independent partition boundary required');text(x.source,'partition independence source');
@@ -73,7 +76,7 @@ async function accountIndependentDynamicPartitionsCore(raw,excludeShared,onParti
   const r=await accountRoomDynamicCoilEnergy(p);
   if(r.period.start!==a.period.start||r.period.end!==a.period.end)throw new RangeError('partition period differs');
   if(expected!==null&&expected!==r.summary.expectedBuildingRooms)throw new RangeError('partition inventory differs');expected=r.summary.expectedBuildingRooms;area+=r.summary.selectedAreaM2;
-  parts.push({association:r.association,roomIds:d.roomBindings.map(b=>b.spaceId),summary:r.summary,hourly:r.hourly.map(h=>({hourUTC:h.hourUTC,deviceElectricKWh:h.deviceElectricKWh,knownDeviceElectricKWh:h.knownDeviceElectricKWh}))});
+  parts.push(partitionEnergyProjection(p,r));
   if(onPartition)await onPartition(p,r,index);
  }
  const allRooms=ids.size===expected;if(allRooms&&!close(a.boundary.floorAreaM2,area))throw new RangeError('whole inventory area differs');
@@ -208,4 +211,29 @@ export async function verifyStreamedObjectBoundPartitionProgress(raw,index,parti
  if(saved.manifestInputSHA256!==await hashJSON(x)||saved.partitionInputSHA256!==inventory[index]||await hashJSON(p)!==inventory[index]||p.expectedProjectSHA256!==manifest.expectedProjectSHA256||p.accounting.period.start!==manifest.accounting.period.start||p.accounting.period.end!==manifest.accounting.period.end)throw new RangeError('stale partition progress or manifest');
  if(saved.partitionReceiptSHA256!==await hashJSON(saved.partitionReceipt))throw new RangeError('altered partition progress receipt');
  return verifyRoomDynamicCoilEnergy(p,saved.partitionReceipt);
+}
+
+/** Compact aggregate-only progress: independently replayable, not a detailed room receipt or a trusted resume token. */
+export async function accountStreamedObjectBoundDynamicPartitionsWithCompactProgress(raw,loadPartition,onProgress){
+ if(typeof loadPartition!=='function'||typeof onProgress!=='function')throw new TypeError('partition loader and progress consumer required');
+ checkJSON(raw);const snapshot=structuredClone(raw),manifestInputSHA256=await hashJSON(snapshot);
+ const r=await accountObjectBoundDynamicPartitionsCore(snapshot,async(part,solved,index)=>{
+  const projection=partitionEnergyProjection(part,solved);checkJSON(projection,receiptLimits);
+  await onProgress({schema:'tensorarchitect.streamed-object-bound-compact-partition-progress/1',manifestInputSHA256,index,partitionInputSHA256:solved.association.inputSHA256,projectionSHA256:await hashJSON(projection),projection:structuredClone(projection),engineeringApproved:false});
+ },loadPartition);
+ checkJSON(r,receiptLimits);return r;
+}
+/** Recompute the actual solver result, then compare only the declared compact projection. */
+export async function verifyStreamedObjectBoundCompactPartitionProgress(raw,index,partition,progress){
+ checkJSON(raw);checkJSON(partition);checkJSON(progress,receiptLimits);
+ const x=structuredClone(raw),p=structuredClone(partition),saved=structuredClone(progress);
+ exact(x,['partitionInput','sharedDevices'],'object-bound partition input');
+ const manifest=x.partitionInput,inventory=manifest.partitionSHA256s;
+ exact(saved,['schema','manifestInputSHA256','index','partitionInputSHA256','projectionSHA256','projection','engineeringApproved'],'compact partition progress');
+ if(!Array.isArray(inventory)||!inventory.length||inventory.length>64||new Set(inventory).size!==inventory.length||inventory.some(h=>typeof h!=='string'||!(/^[a-f0-9]{64}$/).test(h))||!Number.isInteger(index)||index<0||index>=inventory.length||saved.index!==index||saved.schema!=='tensorarchitect.streamed-object-bound-compact-partition-progress/1'||saved.engineeringApproved!==false)throw new RangeError('invalid compact partition progress identity');
+ if(saved.manifestInputSHA256!==await hashJSON(x)||saved.partitionInputSHA256!==inventory[index]||await hashJSON(p)!==inventory[index]||p.expectedProjectSHA256!==manifest.expectedProjectSHA256||p.accounting.period.start!==manifest.accounting.period.start||p.accounting.period.end!==manifest.accounting.period.end)throw new RangeError('stale compact partition progress or manifest');
+ if(saved.projectionSHA256!==await hashJSON(saved.projection))throw new RangeError('altered compact partition projection');
+ const actual=partitionEnergyProjection(p,await accountRoomDynamicCoilEnergy(p));
+ if(saved.projectionSHA256!==await hashJSON(actual))throw new RangeError('stale or altered compact partition projection');
+ return actual;
 }
