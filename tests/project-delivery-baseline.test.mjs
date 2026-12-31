@@ -1,3 +1,4 @@
+import './project-delivery/surface-footing-stage.test.mjs';
 import './project-delivery/room-mep-opening-archive.test.mjs';
 import './project-delivery/task-binding-receipt.test.mjs';
 import '../scripts/project-acceptance/test-slab-penetration-drawing.mjs';
