@@ -5,6 +5,7 @@ import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-recei
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 import {sha256,hashJSON} from '../../dist/core/production-data.js';
 import {buildLinkedGeometryBudget} from './linked-geometry-budget.mjs';
+import {linkStageFinishCosts,compareStageFinishCosts} from './linked-stage-finish-cost.mjs';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const read=(m,n)=>readStageDeliveryJSON(m.get(n),n);
 export async function createLinkedStageBudgetRevision(before,after,{context,createdAt,scheduleTaskId}={}){
@@ -41,8 +42,9 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
       windowLinks.push({rowId:row.id,objectIds:row.objectIds,areaM2:area});
     }
     need(windowLinks.length,'Selected window area budget link required');
-    pairs.push({stage,construction:pack,receipt,link:{modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
+    const finishCosts=await linkStageFinishCosts(v.workspace,stage.report);
+    pairs.push({stage,construction:pack,receipt,link:{finishCosts,modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
   }
-  const link={projectId:a.baseline.project.id,before:pairs[0].link,after:pairs[1].link,comparison:budget.comparison,engineeringApproved:false,readyForConstruction:false};
+  const link={projectId:a.baseline.project.id,before:pairs[0].link,after:pairs[1].link,comparison:budget.comparison,finishComparison:compareStageFinishCosts(pairs[0].link.finishCosts,pairs[1].link.finishCosts),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false};
   return {before:pairs[0],after:pairs[1],link,linkSHA256:await hashJSON(link)};
 }

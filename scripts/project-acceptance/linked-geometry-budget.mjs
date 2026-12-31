@@ -21,6 +21,23 @@ export async function buildLinkedGeometryBudget(before,after,{beforeSHA256,after
   }
   const initial=await createConstructionPackage(a,basis,{createdAt}),revised=await createConstructionPackage(b,basis,{createdAt});
   const old=initial.report.budget,newer=revised.report.budget;
-  const rows=old.rows.map((x,i)=>{const y=newer.rows[i];need(x.id===y.id,'Budget row identity mismatch');return {id:x.id,objectIds:x.objectIds,unit:x.unit,beforeQuantity:x.calculatedQuantity,afterQuantity:y.calculatedQuantity,beforeCost:x.cost,afterCost:y.cost,delta:x.status==='priced'&&y.status==='priced'?y.cost-x.cost:null,beforeStatus:x.status,afterStatus:y.status};});
-  return {initial,revised,comparison:{projectId:a.id,beforeSHA256,afterSHA256,beforeArchiveSHA256:initial.zipSHA256,afterArchiveSHA256:revised.zipSHA256,currency:old.currency,rows,knownSubtotalDelta:newer.knownCost-old.knownCost,comparableSelectedDelta:rows.every(r=>r.delta!==null)?rows.reduce((s,r)=>s+r.delta,0):null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
+  const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const near=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=1e-8+1e-10*Math.max(Math.abs(x),Math.abs(y));
+  const sum=values=>values.reduce((n,v)=>n+(v??0),0);
+  need(old.currency===newer.currency&&old.rows.length===newer.rows.length,'Budget currency or row coverage mismatch');
+  const rows=old.rows.map((x,i)=>{
+    const y=newer.rows[i];
+    need(['id','discipline','objectIds','quantitySource','unit','currency','scopeCode','measurementBasis','unitRate','factor','priceSource','priceDate'].every(k=>equal(x[k],y[k])),'Budget row identity or basis mismatch: '+x.id);
+    return {id:x.id,objectIds:x.objectIds,discipline:x.discipline,quantitySource:x.quantitySource,scopeCode:x.scopeCode,unit:x.unit,beforeQuantity:x.calculatedQuantity,afterQuantity:y.calculatedQuantity,beforeCost:x.cost,afterCost:y.cost,delta:x.status==='priced'&&y.status==='priced'?y.cost-x.cost:null,beforeStatus:x.status,afterStatus:y.status,beforeReasons:x.reasons.map(r=>r.code),afterReasons:y.reasons.map(r=>r.code)};
+  });
+  // Preserve explicit cost-item disciplines; a native category is not a pricing rule.
+  // Empty scope means not configured, not a zero-cost discipline.
+  const byDiscipline=old.byDiscipline.map(x=>{
+    const y=newer.byDiscipline.find(d=>d.id===x.id),selected=rows.filter(r=>r.discipline===x.id);
+    need(y&&x.rowCount===selected.length&&y.rowCount===selected.length&&x.currency===old.currency&&y.currency===old.currency,'Discipline coverage mismatch: '+x.id);
+    need(near(sum(selected.map(r=>r.beforeCost)),x.knownCost)&&near(sum(selected.map(r=>r.afterCost)),y.knownCost),'Discipline cost reconciliation mismatch: '+x.id);
+    return {discipline:x.id,required:x.required||y.required,currency:old.currency,rowIds:selected.map(r=>r.id),objectIds:[...new Set(selected.flatMap(r=>r.objectIds))].sort(),coverageStatus:selected.length?'selected-scope':'not-configured',beforeKnownSubtotal:selected.length?x.knownCost:null,afterKnownSubtotal:selected.length?y.knownCost:null,knownSubtotalDelta:selected.length?y.knownCost-x.knownCost:null,comparableSelectedDelta:selected.length&&selected.every(r=>r.delta!==null)?sum(selected.map(r=>r.delta)):null,incompleteRowIds:selected.filter(r=>r.delta===null).map(r=>r.id),wholeDisciplineBudget:null};
+  });
+  need(near(sum(byDiscipline.map(d=>d.beforeKnownSubtotal)),old.knownCost)&&near(sum(byDiscipline.map(d=>d.afterKnownSubtotal)),newer.knownCost),'Discipline totals do not reconcile with selected budget');
+  return {initial,revised,comparison:{projectId:a.id,beforeSHA256,afterSHA256,beforeArchiveSHA256:initial.zipSHA256,afterArchiveSHA256:revised.zipSHA256,currency:old.currency,rows,byDiscipline,knownSubtotalDelta:newer.knownCost-old.knownCost,comparableSelectedDelta:rows.every(r=>r.delta!==null)?rows.reduce((s,r)=>s+r.delta,0):null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
 }
