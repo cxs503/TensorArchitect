@@ -1,0 +1,143 @@
+{
+  "schema": "tensorarchitect.wp012.annual-capacity-probe/1",
+  "date": "2026-12-31",
+  "baseSHA": "66e4cd2ffb397d7d1c73aed298c864b81ad3f793",
+  "runtime": "Node.js v22.16.0",
+  "script": {
+    "path": "docs/work-packages/WP-012/annual-object-bound-capacity-probe-20261231.mjs",
+    "bytes": 6903,
+    "gitBlob": "3a773ed72eac4e0050acab6bf15a7e455e406888",
+    "command": "node docs/work-packages/WP-012/annual-object-bound-capacity-probe-20261231.mjs"
+  },
+  "sourceRecovery": {
+    "workflowRun": 52930971841,
+    "artifact": 18316289552,
+    "artifactSHA256": "6802c5b82d5de36614cd17cd86411d6d88fac0638b74a1d8ea985a35ba47279a",
+    "publishChecksumsVerified": 10,
+    "matchingBlobs": {
+      "dist/core/energy/room-dynamic-coil-energy-account.js": "a1d5a4b4e45868a7ebfe7caf221bb47e5dfe2642",
+      "dist/core/hvac/room-dynamic-moisture-service.js": "304edccceee623047ad05f29fbcec5cd6e17d353",
+      "dist/core/energy/room-dynamic-joint-service.js": "e4416ef17b54f28df026b703569356a87e05fe21",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "tests/energy/dynamic-partition-fixture.mjs": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+      "dist/core/operational-energy.js": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765",
+      "dist/core/energy/dedicated-device-energy-rows.js": "ae13100e3673a9eb8d87ed442cb273095a08c269"
+    }
+  },
+  "cases": [
+    {
+      "floors": 1,
+      "rooms": 11,
+      "hours": 24,
+      "inputBytes": 246717,
+      "status": "computed",
+      "accountedHours": 24,
+      "activeEquipment": 34,
+      "dedicatedEquipment": 33,
+      "sharedEquipment": 1,
+      "unboundEquipment": 0,
+      "knownDedicatedKWh": 263.37642746877987,
+      "knownSharedKWh": 72,
+      "completeDirectKWh": 335.37642746877987,
+      "referenceHeatingKWh": 32.10777777777778,
+      "actualHeatingKWh": 32.1077777777779,
+      "referenceCoolingKWh": 25.070833333333333,
+      "actualCoolingKWh": 25.070833333333287,
+      "deliveryReplayed": true
+    },
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hours": 24,
+      "inputBytes": 541873,
+      "status": "computed",
+      "accountedHours": 24,
+      "activeEquipment": 68,
+      "dedicatedEquipment": 66,
+      "sharedEquipment": 2,
+      "unboundEquipment": 0,
+      "knownDedicatedKWh": 526.7528549375597,
+      "knownSharedKWh": 72,
+      "completeDirectKWh": 598.7528549375597,
+      "referenceHeatingKWh": 64.21555555555555,
+      "actualHeatingKWh": 64.2155555555558,
+      "referenceCoolingKWh": 50.141666666666666,
+      "actualCoolingKWh": 50.14166666666657,
+      "deliveryReplayed": true
+    },
+    {
+      "floors": 1,
+      "rooms": 11,
+      "hours": 8760,
+      "inputBytes": 61081065,
+      "status": "raw-guard-refused",
+      "guard": "输入数量或嵌套层级超限"
+    },
+    {
+      "floors": 2,
+      "rooms": 22,
+      "hours": 8784,
+      "inputBytes": 118349853,
+      "status": "raw-guard-refused",
+      "guard": "输入数量或嵌套层级超限"
+    },
+    {
+      "floors": 1,
+      "rooms": 1,
+      "expectedBuildingRooms": 11,
+      "hours": 8760,
+      "inputBytes": 16787701,
+      "status": "raw-guard-refused",
+      "guard": "输入超过允许字节数"
+    },
+    {
+      "floors": 1,
+      "rooms": 1,
+      "expectedBuildingRooms": 11,
+      "hours": 8760,
+      "inputBytes": 12144313,
+      "status": "direct-partition-computed",
+      "accountedHours": 8760,
+      "knownDeviceRoomHours": 8760,
+      "heatingElectricKWh": 1065.3944444443734,
+      "coolingElectricKWh": 831.895833333224,
+      "latentElectricKWh": 6842.018356559671,
+      "completeDeviceElectricKWh": 8739.308634336372,
+      "gridImportKWh": 8739.308634336414,
+      "operationalKgCO2e": 5243.585180601847,
+      "electricityResidualKWh": 0,
+      "photovoltaicResidualKWh": 0,
+      "unknownSensibleRoomHours": 0,
+      "unknownHumidityRoomHours": 0,
+      "unmetSensibleRoomHours": 0,
+      "unmetHumidityRoomHours": 0
+    }
+  ],
+  "reference": {
+    "uaWPerK": 100,
+    "ventilationDryAirKgH": 100,
+    "cpJPerKgK": 1006,
+    "insideC": 20,
+    "alternatingOutdoorC": [
+      15,
+      25
+    ],
+    "heatingCOP": 3,
+    "coolingCOP": 4,
+    "offKW": 0.01,
+    "runningAuxiliaryKW": 0.02,
+    "latentGenerationKgH": 0.1,
+    "humidityTargetRH": 0.6,
+    "sharedPowerKW": 3,
+    "formula": "q=(100+100*1006/3600)*5/1000; equal heating and cooling hours; respective component electricity = rooms*hours/2*(q/COP+.03)."
+  },
+  "retainedInitialFailure": "Initial synthetic single-floor probe assigned a second shared equipment ID that did not exist, causing checkJSON rejection of undefined; corrected fixture to one real synthetic equipment ID and adjusted its declared fan power to 3 kW. Final script exercised both complete short cases and genuine annual raw guards.",
+  "limits": [
+    "Same public demo generator at different scales; not independent residential and office projects.",
+    "Full inventory results only 24 h. Annual whole-building and one-room object-bound wrapper refused by original raw JSON guard; no relaxation or bypass.",
+    "Direct selected-partition annual run is existing public API with its original guard, not continuation and not whole-building acceptance.",
+    "No new production code, no new user action, no actual BIM window edit, no new missing-condition/revision rejection validation in this probe, no coupled plant or installed system, no real project or professional acceptance. Seven critical source blobs matched; not a full latest checkout. No deployment."
+  ],
+  "engineeringApproved": false,
+  "buildingEnergyVerified": false
+}
