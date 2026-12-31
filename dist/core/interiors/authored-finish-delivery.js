@@ -28,7 +28,7 @@ export async function deliverAuthoredFinishes(input,options,materialInput=null){
   const h=buildFinishHorizontalDrawings(result,schedule),w=buildFinishWallElevations(result,schedule),r=buildFinishRevealDevelopments(result,schedule);
   const cell=v=>typeof v==='string'&&/^[\s\uFEFF]*[=+@-]/u.test(v)?"'"+v:v;
   const fields=['index','levelId','spaceId','wallId','role','side','edge','unit','areaM2','measurementSource','finishSource','priceStatus','amount'];
-  const files=[...drawings.files,...h.files,...w.files,...r.files,{name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:csv([['projectSHA256','currency',...fields],...rows.map(row=>[projectSHA256,currency,...fields.map(k=>row[k])].map(cell))])},{name:'finish-drawing-links.json',content:json(drawingLinks)}];
+  const files=[...drawings.files,...h.files,...w.files,...r.files,{name:'finish-schedule.json',content:json(schedule)},{name:'finish-schedule.csv',content:csv([['projectSHA256','currency',...fields,'unitRate','rateSource','rateRegion','rateDate','sourceObjectIds','projectRevision','optionsSHA256','sourceBindingsSHA256'],...rows.map(row=>[projectSHA256,currency,...fields.map(k=>row[k]),row.rate?.value??null,row.rate?.source??null,row.rate?.region??null,row.rate?.date??null,JSON.stringify(row.sourceObjectIds),projectRevision,optionsSHA256,sourceBindingsSHA256].map(cell))])},{name:'finish-drawing-links.json',content:json(drawingLinks)}];
   let materialDelivery=null;
   if(materialInput!==null){
     const delivery={schedule,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,files};
