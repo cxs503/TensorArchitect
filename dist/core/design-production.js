@@ -314,6 +314,7 @@ export async function createProductionDelivery(input,options={}){
    add(stem+'/cross-service-modelspace/manifest.json',json(plan.manifest));
    for(const f of plan.files)add(stem+'/cross-service-modelspace/'+f.name,f.content,f.mime);
   }
+  if(task.toolId===ROOM_MEP_TOOL){for(const f of task.result.results.serviceFiles){if(await sha256(f.content)!==f.sha256)throw new RangeError('机电专业成果摘要不符');if(f.name.endsWith('.dxf'))modelspaceCount++;add(stem+'/room-mep-service/'+f.name,f.content,f.mime);}}
   if(task.toolId===MIXED_MAINTENANCE_TOOL){for(const f of task.result.results.reviewFiles){if(await sha256(f.content)!==f.sha256)throw new RangeError('检修校核文件摘要不符');add(stem+'/maintenance-review/'+f.name,f.content,f.mime);}}
   if(task.toolId===CEILING_OPENING_TOOL){
    const plan=await ceilingModelspaceDelivery(task);
@@ -344,7 +345,7 @@ export async function createProductionDelivery(input,options={}){
  const cad=await createProductionCadBatches({files,drawingIndex:sheetIndex,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,createdAt:r.createdAt});
  for(const file of cad.files)add(file.name,file.content,file.mime);
  add('cad-batches/index.json',json(cad.index));add('cad-batches/issues.json',json(cad.issues));
- add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n专业模型空间参考图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/ 或 tasks/*/cross-service-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n专业模型空间参考图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/、tasks/*/cross-service-modelspace/ 或 tasks/*/room-mep-service/，包含待审来源清单及明确坐标/单位的专业参考图。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
  let deliveryIndex=null;
  if(baseline){
   add('project-baseline.json',json(baseline));
