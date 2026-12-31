@@ -249,6 +249,8 @@ export async function createProductionDelivery(input,options={}){
  const roomRequest=options.roomCoordination===undefined?undefined:structuredClone(checkJSON(options.roomCoordination));
  const mappedPipeRequest=options.mappedPipeStage===undefined?undefined:structuredClone(checkJSON(options.mappedPipeStage));
  if(mappedPipeRequest!==undefined&&!options.projectBaseline)throw new Error('Mapped pipe stage requires frozen project baseline');
+ const footingRequest=options.footingStage===undefined?undefined:structuredClone(checkJSON(options.footingStage));
+ if(footingRequest!==undefined&&!options.projectBaseline)throw new Error('Footing stage requires frozen project baseline');
  const slabRequest=options.slabCrossingStage===undefined?undefined:structuredClone(checkJSON(options.slabCrossingStage));
  if(slabRequest!==undefined&&!options.projectBaseline)throw new Error('Slab crossing stage requires frozen project baseline');
  const w=normalizeDesignProduction(input);
@@ -264,6 +266,8 @@ export async function createProductionDelivery(input,options={}){
  if(mappedPipeRequest!==undefined){const {addMappedPipeStage}=await import('./project-delivery/mapped-pipe-stage.js');mappedPipeStage=await addMappedPipeStage(w,r,mappedPipeRequest,add);}
  let slabCrossingStage;
  if(slabRequest!==undefined){const {addSlabCrossingStage}=await import('./project-delivery/slab-crossing-stage.js');slabCrossingStage=await addSlabCrossingStage(w,r,slabRequest,add);}
+ let footingStage;
+ if(footingRequest!==undefined){const {addFootingStage}=await import('./project-delivery/footing-stage.js');footingStage=await addFootingStage(w,r,footingRequest,add);}
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
  for(const record of w.engineeringImports??[]){
   const stem='legacy-engineering/'+buildingDrawingFileId(record.id),source=readEngineeringSource(record.sourceText);
@@ -355,12 +359,14 @@ export async function createProductionDelivery(input,options={}){
   if(structure)deliveryIndex.wholeBuilding=structure.entry;
   if(mappedPipeStage)deliveryIndex.mappedPipeStage=mappedPipeStage;
   if(slabCrossingStage)deliveryIndex.slabCrossingStage=slabCrossingStage;
+  if(footingStage)deliveryIndex.footingStage=footingStage;
   add('delivery-index.json',deliveryJSON(deliveryIndex));add('delivery-index.html',renderProductionDeliveryIndex(deliveryIndex),'text/html');
  }
  validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,...(modelspaceCount?{modelspacePlanCount:modelspaceCount}:{}),cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
  if(baseline)manifest.drawingRegisterVersion=1;
  if(mappedPipeStage)manifest.mappedPipeStage=mappedPipeStage;
  if(slabCrossingStage)manifest.slabCrossingStage=slabCrossingStage;
+ if(footingStage)manifest.footingStage=footingStage;
  if(deliveryIndex?.wholeBuilding)manifest.wholeBuilding={schemaVersion:deliveryIndex.wholeBuilding.schemaVersion,reportSHA256:deliveryIndex.wholeBuilding.reportSHA256};
  for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,...(roomCoordination?{roomCoordination}:{}),sheets:sheetIndex,cadBatches:cad.index,cadBatchIssues:cad.issues,zipSHA256:await sha256(bytes),...(baseline?{projectBaseline:baseline,deliveryIndex}:{})};
 }
