@@ -1,0 +1,84 @@
+{
+  "schema": "synthetic-partition-progress-and-annual-replay/1",
+  "baseline": "c712f7624004159c5838e67159aa6e01072af105",
+  "environment": {
+    "node": "22.16.0",
+    "artifactId": 18343458484,
+    "artifactSHA256": "d20cb4f8a4f869d4903f33ca969300aca82cae2f78fd947ac7a80d3a575587fa",
+    "baselineProductionBlob": "055ccb64ba18a660517e43901b5321b06775a064",
+    "candidateProductionBlob": "74c06ff3967fa3911d48521d131658d544e084f4",
+    "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+    "annualScriptBlob": "b52b975839bf4512c94d24e458bebff54d6aa8cd",
+    "candidateScriptBlob": "666d352dafb5d56092fafc2dceabf2f127a5f2f2"
+  },
+  "annualBaseline": {
+    "command": "node docs/work-packages/WP-012/annual-streamed-object-replay-20270101.mjs 8760",
+    "exitCode": 0,
+    "rooms": 11,
+    "roomHours": 96360,
+    "activeEquipmentCount": 34,
+    "sharedDeviceCount": 1,
+    "unbound": [],
+    "manifestBytes": 5958180,
+    "largestPartitionBytes": 16112630,
+    "receiptBytes": 35171122,
+    "receiptSHA256": "1fd09592ad27bacafbf7dbb37aa181c83e3930704cbc640d0f0b7987c47ab0ee",
+    "accountedHours": 8760,
+    "completeCalendarYear": true,
+    "knownDeviceKWh": 96132.39497769604,
+    "knownSharedKWh": 17520,
+    "ledgerElectricDemandKWh": 113652.39497770055,
+    "pvSelfUseKWh": 4380,
+    "gridImportKWh": 109272.39497770055,
+    "operationalKgCO2e": 65563.43698662032,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0,
+    "maxErrorKWh": 1.09253051050473e-10,
+    "maxElectricalResidualKWh": 0,
+    "solveSeconds": 155.68784892999997,
+    "totalWallSeconds": 171.13,
+    "maxRSSKiB": 1151356
+  },
+  "candidate": {
+    "command": "node docs/work-packages/WP-012/partition-progress-replay-20270101.mjs",
+    "exitCode": 0,
+    "results": [
+      {
+        "levels": 2,
+        "rooms": 22,
+        "hours": 4,
+        "partitions": 2,
+        "receiptSHA256": "c9025c34cedf7645536efb490a2622aa09607884a42217a271af78f8eeb8c294",
+        "knownDirectKWh": 157.80015078209757,
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      },
+      {
+        "levels": 4,
+        "rooms": 44,
+        "hours": 4,
+        "partitions": 4,
+        "receiptSHA256": "85fb911e6b0b024351b07852ad1357738b127dd8b055b695b6c3d0ec54fc0e6d",
+        "knownDirectKWh": 303.60030156419515,
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      }
+    ],
+    "checks": [
+      "persisted receipt readback replay",
+      "old manifest rejected",
+      "coherently rehashed forged result rejected",
+      "callback mutation isolated",
+      "storage failure aborts before next partition",
+      "wrong raw digest emits nothing"
+    ],
+    "baselineAndCandidate24hReceiptSHA256": "6e8ec3f391231b28399953b0e625fa4cdd572b463c0ef6b57f7d724793c18a20"
+  },
+  "limitations": [
+    "Annual replay uses prechange merged production, not candidate progress API; no claim of annual candidate runtime.",
+    "Two/four-floor progress fixtures use the same public synthetic generator; not independent occupancy validation.",
+    "Declared fan/PV duty, independent zones; no shared thermal coupling, complete MEP, installed system, workbench, or professional acceptance.",
+    "Progress artifacts require replay; no cross-process trusted skip or final building acceptance. Full exact candidate CI and registration remain integration-owner responsibility."
+  ],
+  "engineeringApproved": false
+}

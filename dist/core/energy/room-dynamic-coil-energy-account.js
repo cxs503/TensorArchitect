@@ -16,8 +16,8 @@ const completeSum=vs=>vs.every(known)?sum(vs):null;
 export async function accountRoomDynamicCoilEnergy(raw){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['basis','source','expectedProjectSHA256','coilInput','accounting'],'dynamic coil energy input');
  if(x.basis!==basis)throw new RangeError('explicit exclusive device electricity boundary required');text(x.source,'electricity boundary source');
- const {joint,coil}=await buildDynamicRoomCoilFeedbackWithJoint(x.coilInput);
- if(joint.association.projectSHA256!==x.expectedProjectSHA256||coil.association.projectSHA256!==x.expectedProjectSHA256||coil.association.jointSHA256!==await hashJSON(joint))throw new RangeError('different project or sensible state history');
+ const {joint,coil}=await buildDynamicRoomCoilFeedbackWithJoint(x.coilInput),jointSHA256=await hashJSON(joint);
+ if(joint.association.projectSHA256!==x.expectedProjectSHA256||coil.association.projectSHA256!==x.expectedProjectSHA256||coil.association.jointSHA256!==jointSHA256)throw new RangeError('different project or sensible state history');
  const a=normalizeOperationalEnergyInput(x.accounting),rooms=joint.rooms.filter(r=>r.zoneId!==null),area=sum(rooms.map(r=>r.areaM2)),n=joint.thermalCoverage.expectedHours;
  if(!close(a.boundary.floorAreaM2,area))throw new RangeError('ledger area must match selected current rooms');
  if(a.period.start!==joint.period.start||a.period.end!==joint.period.end||a.systems.heating.carrier!=='none'||a.systems.cooling.carrier!=='none')throw new RangeError('exact UTC period and direct-electric ledger without thermal reconversion required');
@@ -40,7 +40,7 @@ export async function accountRoomDynamicCoilEnergy(raw){
  for(const r of hourly){if(!r.accounted)continue;const s=byId.get(r.baseIntervalId);if(!close(s.otherElectricityKWh,r.deviceElectricKWh))throw new RangeError('direct device electricity and ledger disagree');r.gridImportKWh=s.gridImportKWh;r.operationalKgCO2e=s.operationalKgCO2e;}
  const full=hourly.every(h=>h.accounted),completeDevices=roomRows.every(r=>r.deviceElectricKWh!==null),allSensible=roomRows.every(r=>r.sensibleServiceMet===true),allHumidity=roomRows.every(r=>r.humidityEndpointMet===true);
  const summary={expectedBuildingRooms:joint.thermalCoverage.expectedRooms,selectedRooms:rooms.length,selectedAreaM2:area,expectedRoomHours:rooms.length*n,knownDeviceRoomHours:roomRows.filter(r=>r.deviceElectricKWh!==null).length,accountedHours:steps.length,expectedHours:n,knownComponentElectricKWh:Object.fromEntries(components.map(k=>[k,nullableSum(roomRows.map(r=>r[k]).filter(known))])),completeSelectedDeviceElectricKWh:completeDevices?sum(roomRows.map(r=>r.deviceElectricKWh)):null,knownGridImportKWh:ledger?.results.totals.gridImportKWh??null,completeSelectedGridImportKWh:full?ledger.results.totals.gridImportKWh:null,knownOperationalKgCO2e:ledger?.results.totals.operationalKgCO2e??null,completeSelectedOperationalKgCO2e:full?ledger.results.totals.operationalKgCO2e:null,allSelectedSensibleServiceMet:allSensible,allSelectedHumidityEndpointsMet:allHumidity,knownUnmetSensibleRoomHours:roomRows.filter(r=>r.sensibleServiceMet===false).length,knownUnmetHumidityRoomHours:roomRows.filter(r=>r.humidityEndpointMet===false).length,unknownSensibleRoomHours:roomRows.filter(r=>r.sensibleServiceMet===null).length,unknownHumidityRoomHours:roomRows.filter(r=>r.humidityEndpointMet===null).length,completeCalendarYear:full&&ledger.coverage.periodStatus==='annual',buildingEnergyVerified:false,engineeringApproved:false};
- return {schema:'tensorarchitect.dynamic-room-coil-energy-account/1',association:{projectSHA256:x.expectedProjectSHA256,inputSHA256:await hashJSON(x),jointSHA256:await hashJSON(joint),coilSHA256:await hashJSON(coil)},period:joint.period,summary,hourly,roomRows,ledger,limitations:['Actual modelled device electricity is posted once in reserved other electricity; room-level end uses are separate. No thermal energy is converted again. Base fan/pump/light/equipment loads require explicit non-overlap and independent source; no equipment-level proof of their disjointness.','Selected room area, no whole-building acceptance. Missing device electricity or base hour excludes that interval from grid/carbon accounting; known independent components remain visible. No annualization.','Humidity endpoint and sensible service coverage are not complete comfort certification or equal-service savings. No shared plant, cycling, installed system or regulatory approval.'],engineeringApproved:false};
+ return {schema:'tensorarchitect.dynamic-room-coil-energy-account/1',association:{projectSHA256:x.expectedProjectSHA256,inputSHA256:await hashJSON(x),jointSHA256,coilSHA256:await hashJSON(coil)},period:joint.period,summary,hourly,roomRows,ledger,limitations:['Actual modelled device electricity is posted once in reserved other electricity; room-level end uses are separate. No thermal energy is converted again. Base fan/pump/light/equipment loads require explicit non-overlap and independent source; no equipment-level proof of their disjointness.','Selected room area, no whole-building acceptance. Missing device electricity or base hour excludes that interval from grid/carbon accounting; known independent components remain visible. No annualization.','Humidity endpoint and sensible service coverage are not complete comfort certification or equal-service savings. No shared plant, cycling, installed system or regulatory approval.'],engineeringApproved:false};
 }
 export async function verifyRoomDynamicCoilEnergy(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountRoomDynamicCoilEnergy(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered dynamic coil energy receipt');return r;}
 export async function buildRoomDynamicCoilEnergySchedule(raw,receipt){
@@ -71,10 +71,10 @@ async function accountIndependentDynamicPartitionsCore(raw,excludeShared,onParti
   if(p.expectedProjectSHA256!==x.expectedProjectSHA256)throw new RangeError('partition project revision differs');
   if(p.accounting.steps.some(s=>s.pvGenerationKW!==0||Object.values(s.electricLoadsKW).some(v=>v!==0)))throw new RangeError('partition ledger cannot own shared loads or PV');
   const r=await accountRoomDynamicCoilEnergy(p);
-  if(onPartition)onPartition(p,r);
   if(r.period.start!==a.period.start||r.period.end!==a.period.end)throw new RangeError('partition period differs');
   if(expected!==null&&expected!==r.summary.expectedBuildingRooms)throw new RangeError('partition inventory differs');expected=r.summary.expectedBuildingRooms;area+=r.summary.selectedAreaM2;
   parts.push({association:r.association,roomIds:d.roomBindings.map(b=>b.spaceId),summary:r.summary,hourly:r.hourly.map(h=>({hourUTC:h.hourUTC,deviceElectricKWh:h.deviceElectricKWh,knownDeviceElectricKWh:h.knownDeviceElectricKWh}))});
+  if(onPartition)await onPartition(p,r,index);
  }
  const allRooms=ids.size===expected;if(allRooms&&!close(a.boundary.floorAreaM2,area))throw new RangeError('whole inventory area differs');
  const steps=[],hourly=Array.from({length:n},(_,i)=>{const s=base.get(i),v=parts.map(p=>p.hourly[i]);if(v.some(h=>h.hourUTC!==stamp(i)))throw new RangeError('partition hour differs');const deviceElectricKWh=allRooms?completeSum(v.map(h=>h.deviceElectricKWh)):null,accounted=!!s&&deviceElectricKWh!==null;if(accounted)steps.push({...s,electricLoadsKW:{...s.electricLoadsKW,other:deviceElectricKWh}});return {hourUTC:stamp(i),baseIntervalId:s?.id??null,accounted,reason:!allRooms?'incomplete-room-inventory':!s?'missing-base-hour':deviceElectricKWh===null?'unknown-device-electricity':null,deviceElectricKWh,knownDeviceElectricKWh:nullableSum(v.map(h=>h.knownDeviceElectricKWh).filter(known)),gridImportKWh:null,operationalKgCO2e:null};});
@@ -129,11 +129,11 @@ function partitionEnergyScheduleFromVerifiedReceipt(r){
 async function accountObjectBoundDynamicPartitionsCore(raw,onPartition,loadPartition){
  checkJSON(raw);const x=structuredClone(raw);exact(x,['partitionInput','sharedDevices'],'object-bound partition input');
  const p=x.partitionInput,uses=['fans','pumps','lighting','equipment'],dedicated=new Set();let project;
- const r=await accountIndependentDynamicPartitionsCore(p,false,(part,solved)=>{
+ const r=await accountIndependentDynamicPartitionsCore(p,false,(part,solved,index)=>{
   const m=part.coilInput.moistureInput,j=m.jointInput;
   project??=j.dynamicInput.project;
   for(const id of [...j.heatingTerminals.map(v=>v.objectId),...j.coolingTerminals.map(v=>v.equipment.id),...m.rooms.map(v=>v.objectId)])dedicated.add(id);
-  if(onPartition)onPartition(part,solved);
+  if(onPartition)return onPartition(part,solved,index);
  },loadPartition);
  const objects=new Map(project.bim.elements.map(e=>[e.id,e])),seen=new Set(),hours=new Map(p.accounting.steps.map(s=>[s.start,s]));
  if(!Array.isArray(x.sharedDevices))throw new TypeError('shared device inventory required');
@@ -181,4 +181,31 @@ export async function verifyStreamedObjectBoundDynamicPartitions(raw,loadPartiti
 export async function buildStreamedObjectBoundDynamicPartitionEnergySchedule(raw,loadPartition,receipt){
  if(typeof loadPartition!=='function')throw new TypeError('partition loader required');
  return buildObjectBoundScheduleCore(raw,receipt,loadPartition);
+}
+
+/** Emit isolated candidate partition receipts to an awaited storage consumer.
+ * Progress is bound to the exact joint manifest, not a final building receipt.
+ * A stored partition must still be replay-verified; hashes alone do not authorize reuse.
+ * Callback failure aborts the run; only the returned final receipt is aggregated. */
+export async function accountStreamedObjectBoundDynamicPartitionsWithProgress(raw,loadPartition,onProgress){
+ if(typeof loadPartition!=='function'||typeof onProgress!=='function')throw new TypeError('partition loader and progress consumer required');
+ checkJSON(raw);const snapshot=structuredClone(raw),manifestInputSHA256=await hashJSON(snapshot);
+ const r=await accountObjectBoundDynamicPartitionsCore(snapshot,async (part,solved,index)=>{
+  checkJSON(solved,receiptLimits);
+  await onProgress({schema:'tensorarchitect.streamed-object-bound-partition-progress/1',manifestInputSHA256,index,partitionInputSHA256:solved.association.inputSHA256,partitionReceiptSHA256:await hashJSON(solved),partitionReceipt:structuredClone(solved),engineeringApproved:false});
+ },loadPartition);
+ checkJSON(r,receiptLimits);return r;
+}
+/** Replay a single stored candidate against the exact current manifest and raw partition.
+ * This does not attest the remaining partitions, aggregate inventory, or shared duty. */
+export async function verifyStreamedObjectBoundPartitionProgress(raw,index,partition,progress){
+ checkJSON(raw);checkJSON(partition);checkJSON(progress,receiptLimits);
+ const x=structuredClone(raw),p=structuredClone(partition),saved=structuredClone(progress);
+ exact(x,['partitionInput','sharedDevices'],'object-bound partition input');
+ const manifest=x.partitionInput,inventory=manifest.partitionSHA256s;
+ exact(saved,['schema','manifestInputSHA256','index','partitionInputSHA256','partitionReceiptSHA256','partitionReceipt','engineeringApproved'],'partition progress');
+ if(!Array.isArray(inventory)||!inventory.length||inventory.length>64||new Set(inventory).size!==inventory.length||inventory.some(h=>typeof h!=='string'||!(/^[a-f0-9]{64}$/).test(h))||!Number.isInteger(index)||index<0||index>=inventory.length||saved.index!==index||saved.schema!=='tensorarchitect.streamed-object-bound-partition-progress/1'||saved.engineeringApproved!==false)throw new RangeError('invalid partition progress identity');
+ if(saved.manifestInputSHA256!==await hashJSON(x)||saved.partitionInputSHA256!==inventory[index]||await hashJSON(p)!==inventory[index]||p.expectedProjectSHA256!==manifest.expectedProjectSHA256||p.accounting.period.start!==manifest.accounting.period.start||p.accounting.period.end!==manifest.accounting.period.end)throw new RangeError('stale partition progress or manifest');
+ if(saved.partitionReceiptSHA256!==await hashJSON(saved.partitionReceipt))throw new RangeError('altered partition progress receipt');
+ return verifyRoomDynamicCoilEnergy(p,saved.partitionReceipt);
 }
