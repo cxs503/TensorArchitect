@@ -1,0 +1,45 @@
+{
+  "baseline": "94e95bc1ff9dd5f1ebac9ba7ac2bfbabfdb648aa",
+  "method": "Aggregate actual room heating/cooling/latent kWh by declared space/object bindings during existing receipt replay. Independently check known component sum; distinguish zero and unknown.",
+  "local": {
+    "node": "22.16.0",
+    "helperBlob": "f6b4cbe8c64f1c45200aec52da6d773689f0157b",
+    "testsPassed": 4,
+    "testsTotal": 4,
+    "referenceCases": [
+      {
+        "label": "one-space residential-like synthetic ledger",
+        "hours": 8760,
+        "devices": 3,
+        "referenceKWh": 6570,
+        "actualKWh": 6570
+      },
+      {
+        "label": "two-space office-like synthetic ledger",
+        "hours": 8784,
+        "devices": 6,
+        "referenceKWh": 18666,
+        "actualKWh": 18666
+      },
+      {
+        "label": "partial latent",
+        "knownHours": 3,
+        "knownKWh": 1.5,
+        "completeKWh": null,
+        "unrelatedRowsUnchanged": true,
+        "knownZeroPreserved": true
+      }
+    ],
+    "negatives": [
+      "wrong object",
+      "duplicate device-hour",
+      "component total mismatch"
+    ]
+  },
+  "command": "node --test tests/energy/dynamic-partition-inventory.test.mjs",
+  "limitations": [
+    "Native helper-only test was executed using extracted synthetic records; full registered suite not executed locally.",
+    "Git ls-remote failed DNS. No full model dependency tree or exact main plan gate executed locally.",
+    "No annual dynamic building simulation, engineering acceptance, thermal coupling, or deployment. No change to receipt schema or shared registry."
+  ]
+}
