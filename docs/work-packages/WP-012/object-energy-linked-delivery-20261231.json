@@ -1,0 +1,57 @@
+{
+  "base": "60dcf9f99f9f865ddb7fa7dab774ee1529966518",
+  "testedCodeHead": "b5095cd6adbf086c4392c7c4ae0efa4c81349697",
+  "scope": "WP-012/SCN-003 synthetic independent partitions, same-replay device and hourly/partition CSV; no real project",
+  "node": "22.16.0",
+  "command": "node --test tests/energy/linked-delivery-probe.test.mjs",
+  "reproduction": "First two cases of tests/energy/dynamic-partition-inventory.test.mjs, copied to a local probe; execute the registered whole file for full professional regression.",
+  "sourceRecovery": {
+    "artifactId": 18299272048,
+    "artifactSha256": "b264152015383d2492251d87c4e76582a856d3a39a3b4b36c09b1537a7eacd20",
+    "originalSource": "e55d233791e970e1472f17ae15ce130214b6c994",
+    "exactLocalBlobs": {
+      "dist/core/energy/room-dynamic-coil-energy-account.js": "a1d5a4b4e45868a7ebfe7caf221bb47e5dfe2642",
+      "dist/core/energy/shared-device-energy-rows.js": "a1b00014588888888e898c83b3e83f911a76ad26",
+      "dist/core/energy/dedicated-device-energy-rows.js": "ae13100e3673a9eb8d87ed442cb273095a08c269",
+      "tests/energy/dynamic-partition-fixture.mjs": "13dd693fdae1efede6ff57dac0bef72c239e366a"
+    },
+    "limits": "Not a complete checkout; other dependencies not individually checked. Initial missing dist/vendor/earcut.js recovered from the same artifact; first attempt failed before assertions."
+  },
+  "result": {
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 6211.415977,
+    "cases": [
+      {
+        "floors": 2,
+        "rooms": 22,
+        "activeBefore": 68,
+        "activeAfter": 67,
+        "unboundCount": 0,
+        "dedicatedKWh": 145.80015078209757,
+        "sharedBeforeKWh": 12,
+        "sharedAfterKWh": 4,
+        "hourlyDataRows": 4,
+        "partitionDataRows": 8,
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      },
+      {
+        "floors": 4,
+        "rooms": 44,
+        "activeBefore": 136,
+        "activeAfter": 135,
+        "unboundCount": 2,
+        "dedicatedKWh": 291.60030156419515,
+        "sharedBeforeKWh": 12,
+        "sharedAfterKWh": 4,
+        "hourlyDataRows": 4,
+        "partitionDataRows": 16,
+        "electricityResidualKWh": 0,
+        "photovoltaicResidualKWh": 0
+      }
+    ]
+  },
+  "negative": "Removed equipment still declared rejected; old receipt replay and export rejected; unaffected dedicated rows unchanged; both CSVs carry the partition digest and same project digest as equipment delivery.",
+  "limitations": "Four-hour dynamic tests using same generator at different scales, no annual dynamic simulation, no independent residence/office geometry, no client receipt, approval, shared integration, merge or deployment."
+}
