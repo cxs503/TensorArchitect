@@ -159,6 +159,7 @@ test('native footing stage attachment shares the frozen architectural and power 
 });
 
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
+import {rcMultiSurfaceActionsCSV} from '../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
 async function combinedPreviewRequest(f){
@@ -206,6 +207,7 @@ test('native frame axis audit distinguishes present IDs from current analytical 
   assert.equal(a.physicalConnectionVerified,false);assert.equal(a.sectionPhysicalPropertiesVerified,false);assert.equal(a.engineeringApproved,false);
   const preview=await prepareSurfaceFootingNativePreview(await combinedPreviewRequest(q));
   assert.deepEqual(preview.frameAxisAudit,a);assert.equal(preview.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,0);
+  assert.equal(Object.hasOwn(preview,'frameActionFile'),false);
   const direct=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
   assert.equal(preview.combinationSHA256,await hashJSON(direct));
   const native=preview.coverage.filter(r=>['beam','column'].includes(r.kind));
@@ -299,6 +301,14 @@ test('native combined preview retains explicit RC witnesses and isolates invalid
   const original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input),rc=a.surface.frameSectionReference;
   assert.equal(await hashJSON(input),original);assert.equal(rc.combinationResultSHA256,a.combinationSHA256);
   assert.equal(rc.members.length,5*args[0]);assert.equal(rc.members.flatMap(m=>m.actions).length,20*args[0]);
+  const checkLedger=async(result,replay,expectedRows)=>{
+   const file=result.frameActionFile;assert.equal(file.name,'native-frame-actions.csv');
+   assert.equal(file.content,rcMultiSurfaceActionsCSV(replay));assert.equal(file.bytes,Buffer.byteLength(file.content));assert.equal(file.sha256,await sha256(file.content));
+   const lines=file.content.replace(/^\ufeff/,'').trimEnd().split('\r\n');assert.equal(lines.length,expectedRows+1);
+   assert.ok(lines[0].includes('N_N')&&lines[0].includes('RcN_kN')&&lines[0].includes('maxScaledResidual'));
+   for(const member of replay.members)for(const action of member.actions){const prefix=[replay.sourceRevision,replay.sourceModelSHA256,replay.combinationResultSHA256,member.memberId,member.objectId,member.sectionId,member.materialId,member.sectionSHA256,action.caseId,action.caseModelSHA256,action.station].map(v=>'"'+String(v)+'"').join(',');assert.equal(lines.filter(line=>line.startsWith(prefix+',')).length,1);}
+  };
+  await checkLedger(a,rc,20*args[0]);
   const cases=a.coverage.filter(r=>['beam','column'].includes(r.kind)).flatMap(r=>r.cases);
   assert.equal(cases.length,10*args[0]);
   let residual=0;
@@ -311,6 +321,8 @@ test('native combined preview retains explicit RC witnesses and isolates invalid
   const partial=structuredClone(input),pd=partial.surfaceRequest.designRequest,missing=pd.members.pop(),blocked=pd.members[0];blocked.section.widthMm=410;pd.invalidSectionPolicy='isolate-explicit-section';
   const b=await prepareSurfaceFootingNativePreview(partial),br=b.surface.frameSectionReference,byId=id=>b.coverage.find(r=>r.objectId===id);
   assert.equal(br.blockedMembers.length,1);assert.equal(br.blockedMembers[0].memberId,blocked.memberId);
+  await checkLedger(b,br,20*args[0]-8);assert.notEqual(b.frameActionFile.sha256,a.frameActionFile.sha256);
+  assert.ok(b.coverageFile.content.includes('blocked-invalid-section-mapping')&&b.coverageFile.content.includes('missing-explicit-section-mapping'));
   assert.ok(byId(blocked.objectId).cases.every(c=>c.sectionStatus==='blocked-invalid-section-mapping'&&c.sectionActionCount===0&&c.sectionReason));
   assert.ok(byId(missing.objectId).cases.every(c=>c.sectionStatus==='missing-explicit-section-mapping'&&c.sectionActionCount===0));
   for(const m of br.members)assert.deepEqual(m,rc.members.find(v=>v.memberId===m.memberId));
