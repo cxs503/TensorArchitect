@@ -7,7 +7,7 @@ import {hashJSON} from '../../dist/core/production-data.js';
 import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
 import {buildBimFootingScreenedReference} from '../../dist/core/structural-detailing/bim-footing-screened-reference.js';
 const src='Independent synthetic native surface benchmark';
-async function footingFixture(storeys,L,B,H,axis,change=0){
+async function footingFixture(storeys,L,B,H,axis,change=0,nativeFrame=false){
  const p=createBimProject({id:'SYN-'+storeys,name:'Synthetic structure',floorCount:storeys,width:28,depth:18});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.brief.use=axis==='+X'?'office':'residential';p.revision=1+change;
  p.levels.forEach((l,i)=>{l.elevation=i*H;l.height=H+.25;l.slabThickness=.15;});
  p.bim.materials=[{id:'STEEL',name:'Synthetic steel',density:7850,color:'#aaaaaa',unitCost:1000,carbonFactor:1,description:src}];p.bim.authoring=emptyAuthoringData();
@@ -17,11 +17,16 @@ async function footingFixture(storeys,L,B,H,axis,change=0){
   a.walls.push({id:'WALL'+j,levelId:p.levels[j-1].id,startNodeId:'WA',endNodeId:'WB',thickness:.2,heightMode:'fixed',height:H,kind:'internal'});
   p.bim.elements.push({id:'SLAB'+j,name:'Slab '+j,category:'slab',levelId:p.levels[j-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'box',x,y,z:H-.075,width:L,depth:B,height:.15,rotation:0}});
  }
+ if(nativeFrame)for(let j=1;j<=storeys;j++){
+  for(let i=0;i<4;i++)p.bim.elements.push({id:'OBJC'+j+'_'+i,name:'Column '+j+' '+i,category:'column',levelId:p.levels[j-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'box',x:xy[i][0]-b.x-.2,y:xy[i][1]-b.y-.2,z:0,width:.4,depth:.4,height:H,rotation:0}});
+  p.bim.elements.push({id:'OBJB'+j,name:'Beam '+j,category:'beam',levelId:p.levels[j-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'segment',start:[x,y,H],end:[x+L,y,H],section:'rectangle',width:.4,height:.4,wallThickness:0}});
+ }
  for(let i=0;i<4;i++)p.bim.elements.push({id:'BASE'+i,name:'Foundation '+i,category:'foundation',levelId:p.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:src,classification:null,properties:[],geometry:{kind:'box',x:xy[i][0]-b.x-.75,y:xy[i][1]-b.y-.75,z:-.4,width:1.5,depth:1.5,height:.4,rotation:0}});
  const project=normalizeBuildingProject(p),sha=await hashJSON(project),rev=project.revision,nodes=[],members=[],plates=[],walls=[],footings=[],nodalLoads=[],E=30e9;
  for(let j=0;j<=storeys;j++)for(let i=0;i<4;i++)nodes.push({id:'N'+j+'_'+i,position:[...xy[i],H*j],restraints:Array(6).fill(j===0)});
  for(let j=1;j<=storeys;j++){
   for(let i=0;i<4;i++){const id='C'+j+'_'+i;members.push({id,objectId:'OBJ'+id,from:'N'+(j-1)+'_'+i,to:'N'+j+'_'+i,materialId:'M',sectionId:'S',localY:[1,0,0]});const f=0;nodalLoads.push({nodeId:'N'+j+'_'+i,forces:[axis==='+X'?f:0,axis==='+Y'?f:0,-4000],moments:[0,0,0]});}
+  if(nativeFrame)members.push({id:'B'+j,objectId:'OBJB'+j,from:'N'+j+'_0',to:'N'+j+'_1',materialId:'M',sectionId:'S',localY:[0,0,1]});
   plates.push({id:'P'+j,objectId:'SLAB'+j,elevationM:H*j,elevationSource:src,model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.15,EPa:E,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:xy.map(([xM,yM],i)=>({id:'P'+i,xM,yM,fixed:[false,false,false],supportSource:src})),elements:[{id:'Q',nodeIds:['P0','P1','P2','P3'],pressurePa:1000,source:src}],sources:{geometry:src,material:src,foundation:src,shearCorrection:src}},connections:xy.map((_,i)=>({surfaceNodeId:'P'+i,frameNodeId:'N'+j+'_'+i,source:src}))});
   walls.push({id:'W'+j,objectId:'WALL'+j,model:{format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM:[...xy[0],H*(j-1)],lengthM:axis==='+X'?L:B,heightM:H,subdivisionsU:1,subdivisionsV:1,EPa:E,nu:0,thicknessM:.2,sources:{geometry:src,material:src,mesh:src},nodes:[0,1,2,3].map(i=>({id:'W'+(i%2)+':'+Math.floor(i/2),fixed:[j===1&&i<2,j===1&&i<2],force:[0,0],supportSource:src,loadSource:src}))},connections:[[0,0],[0,1],[1,0],[1,1]].map(([h,i])=>({surfaceNodeId:'W'+i+':'+h,frameNodeId:'N'+(j-1+h)+'_'+(i?edge:0),source:src}))});
  }
@@ -156,8 +161,7 @@ test('native footing stage attachment shares the frozen architectural and power 
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
-test('combined native surface and footing preview uses one actual combination basis and preserves omissions',async()=>{
- async function request(f){
+async function combinedPreviewRequest(f){
   const stabilityRequest={format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,combinationRequest:f.combinationRequest};
   const stability=await solveMultiSurfaceCombinationStability(stabilityRequest),model=f.combinationRequest.cases[0].request.model,candidates=[{id:'D8',diameterMm:8,maximumPitchMm:200,source:src}];
   const slab={leverArmMm:60,effectiveSteelStressMPa:300,minimumAreaMm2PerM:200,coverMm:16,clearGapMm:5,maximumPitchMm:250,densityKgM3:7850,geometrySource:src,steelSource:src,ruleSource:src};
@@ -165,9 +169,10 @@ test('combined native surface and footing preview uses one actual combination ba
   const slabDesigns=model.plates.map(v=>({surfaceId:v.id,objectId:v.objectId,design:slab,candidates})),wallDesigns=model.walls.map(v=>({surfaceId:v.id,objectId:v.objectId,design:wall,candidates}));
   const hostSelections=[...slabDesigns.map(v=>({objectId:v.objectId,kind:'slab'})),...wallDesigns.map(v=>({objectId:v.objectId,kind:'wall'}))].map(v=>({...v,materialId:'STEEL',source:src}));
   return {surfaceRequest:{project:f.project,expectedProjectSHA256:f.expectedProjectSHA256,designRequest:{format:'tensorarchitect-multi-surface-design-reference',schemaVersion:1,stabilityRequest,expectedStabilitySHA256:await hashJSON(stability),bearing:null,members:[],slabDesigns,wallDesigns},hostSelections},footingRequest:f,footingMaterialSelections:f.trials.map(t=>({objectId:t.objectId,materialId:'STEEL',source:src,expectedCombinationSHA256:f.expectedCombinationSHA256}))};
- }
+}
+test('combined native surface and footing preview uses one actual combination basis and preserves omissions',async()=>{
  for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
-  const q=await footingFixture(...args),input=await request(q),original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input);
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input);
   assert.equal(await hashJSON(input),original);assert.equal(a.quantityRelease,false);
   const active=listBimObjects(q.project).filter(o=>['beam','column','wall','slab','foundation'].includes(o.category)&&o.phase!=='demolished');
   assert.deepEqual(a.coverage.map(r=>r.objectId).sort(),active.map(o=>o.id).sort());
@@ -175,7 +180,7 @@ test('combined native surface and footing preview uses one actual combination ba
   assert.equal(a.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,4*args[0]);
   const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
   const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
-  const next=await request(await bind(normalizeBuildingProject(p),cr,.45)),b=await prepareSurfaceFootingNativePreview(next);
+  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45)),b=await prepareSurfaceFootingNativePreview(next);
   await assert.rejects(()=>prepareSurfaceFootingNativePreview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
   const mixed=structuredClone(input);mixed.footingRequest=structuredClone(mixed.footingRequest);mixed.footingRequest.combinationRequest.combinations[0].factors[0].factor=2;await assert.rejects(()=>prepareSurfaceFootingNativePreview(mixed),/Mixed combination input/);
   const missing=structuredClone(input);missing.footingMaterialSelections.shift();const partial=await prepareSurfaceFootingNativePreview(missing);assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
@@ -190,6 +195,31 @@ test('combined native surface and footing preview uses one actual combination ba
    records.push({sourceRevision:r.sourceRevision,projectSHA256:r.projectSHA256,combinationInputSHA256:r.combinationInputSHA256,combinationSHA256:r.combinationSHA256,coverage:r.coverage,unmappedAnalysisObjects:r.unmappedAnalysisObjects,bars:r.elements.length,ifcBytes:Buffer.byteLength(ifc),quantityRelease:r.quantityRelease});
   }
   console.log('COMBINED_PREVIEW',JSON.stringify({storeys:args[0],records,missingBars:16,unchangedFootings:3,staleRejected:true,mixedCombinationRejected:true}));
+ }
+});
+
+import {auditNativeFrameAxes} from '../../dist/core/structural/bim-frame-model-input.js';
+test('native frame axis audit distinguishes present IDs from current analytical bindings across multi-storey combinations',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),f=q.combinationRequest.cases[0].request.model.frame,initial=await hashJSON(q);
+  const a=await auditNativeFrameAxes(q.project,f);assert.equal(a.rows.length,args[0]*5);assert.ok(a.rows.every(r=>r.status==='native-axis-matched'&&r.axisErrorM<=1e-8),JSON.stringify(a.rows));
+  assert.equal(a.physicalConnectionVerified,false);assert.equal(a.sectionPhysicalPropertiesVerified,false);assert.equal(a.engineeringApproved,false);
+  const preview=await prepareSurfaceFootingNativePreview(await combinedPreviewRequest(q));
+  assert.deepEqual(preview.frameAxisAudit,a);assert.equal(preview.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,0);
+  assert.equal(preview.coverage.filter(r=>['column','beam'].includes(r.kind)&&r.barCount===0&&r.reason.includes('separate current member detailing')).length,args[0]*5);
+  assert.equal(preview.quantityRelease,false);assert.equal(preview.engineeringApproved,false);assert.equal(await hashJSON(q),initial);
+  const p=structuredClone(q.project);p.revision++;p.bim.elements.find(e=>e.id==='OBJC1_0').geometry.x+=.1;
+  const cr=structuredClone(q.combinationRequest),next=await bind(normalizeBuildingProject(p),cr),nf=next.combinationRequest.cases[0].request.model.frame;
+  await assert.rejects(()=>auditNativeFrameAxes(next.project,f),/Stale native frame axis audit/);
+  const b=await auditNativeFrameAxes(next.project,nf),bad=b.rows.filter(r=>r.status!=='native-axis-matched');
+  assert.equal(bad.length,1);assert.equal(bad[0].objectId,'OBJC1_0');assert.equal(bad[0].status,'analysis-native-axis-mismatch');assert.ok(Math.abs(bad[0].axisErrorM-.1)<1e-10);
+  assert.deepEqual(b.rows.filter(r=>r.objectId!=='OBJC1_0'),a.rows.filter(r=>r.objectId!=='OBJC1_0'));
+  const staleInput=await combinedPreviewRequest(next);
+  await assert.rejects(()=>prepareSurfaceFootingNativePreview(staleInput),e=>e.message.includes('blocked dependent coupled preview')&&e.frameAxisAudit.rows.filter(r=>r.status!=='native-axis-matched').length===1&&e.frameAxisAudit.rows.find(r=>r.objectId==='OBJC1_0').status==='analysis-native-axis-mismatch');
+  const reverse=structuredClone(f);[reverse.members[0].from,reverse.members[0].to]=[reverse.members[0].to,reverse.members[0].from];assert.equal((await auditNativeFrameAxes(q.project,reverse)).rows[0].orientation,'reverse');
+  const dup=structuredClone(f);dup.members.push({...dup.members[0],id:'duplicate'});assert.equal((await auditNativeFrameAxes(q.project,dup)).rows.filter(r=>r.status==='duplicate-native-frame-binding').length,2);
+  const missing=structuredClone(f);missing.members[0].objectId='nonexistent';assert.equal((await auditNativeFrameAxes(q.project,missing)).rows[0].status,'missing-native-frame-object');
+  console.log('NATIVE_FRAME_AXIS_AUDIT',JSON.stringify({storeys:args[0],matched:a.rows.length,columns:args[0]*4,beams:args[0],maxAxisErrorM:Math.max(...a.rows.map(r=>r.axisErrorM)),shiftedObject:bad[0],unchanged:b.rows.length-1,previewRejectedMapping:true,reviewOnly:true,staleRejected:true,duplicateRejected:2,missingRejected:1}));
  }
 });
 

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public synthetic native frame axis binding and dependent coupled preview only; no engineering approval",
+  "base": "f640a514389e8ad1bbfd12eb0bba26bb0aec9aee",
+  "localRecoveredBase": "af33b0bec9f91b69e8f4ea82f3d0b8a952d9dcd2",
+  "artifact": {
+    "runId": 52974060636,
+    "artifactId": 18334976033,
+    "sha256": "6e62c7ff4e43265b35abd3d6f310bfbdbaa0bc925d96463dc8b2b890b51880cd",
+    "verifiedAgainstRemoteDigest": true
+  },
+  "sourceCommit": "d8c16f1c0a3d6d4c9a494c4f316ab350c1d5c1a1",
+  "sourceBlobs": {
+    "dist/core/structural/bim-frame-model-input.js": "9212163210b583ab85d06d9699644522794aa9dd",
+    "dist/core/structural-detailing/surface-footing-native-preview.js": "17767848a013ea1622a4157b7e340964298009dc",
+    "tests/structural-detailing/bim-footing-screened-reference.test.mjs": "957df1f84975c99749a9548fa9654ae11eab8693"
+  },
+  "node": "22.16.0",
+  "command": "node --test --test-name-pattern='native frame axis audit|combined native surface and footing' tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+  "exitCode": 0,
+  "tests": 2,
+  "passed": 2,
+  "failed": 0,
+  "durationMs": 21985.219157,
+  "planCheck": "passed (recovered baseline, not PR changed-file gate)",
+  "planRenderCheck": "passed",
+  "independentVerticalBalance": {
+    "count": 16,
+    "maxErrorN": 3.4924596548080444e-10
+  },
+  "samples": [
+    {
+      "storeys": 2,
+      "columns": 8,
+      "beams": 2,
+      "axisMatched": 10,
+      "axisErrorM": 0,
+      "changedObject": "OBJC1_0",
+      "changedAxisErrorM": 0.09999999999999964,
+      "unchangedRows": 9,
+      "staleRejected": true,
+      "duplicateRowsRejected": 2,
+      "missingRowsReported": 1,
+      "dependentPreviewBlocked": true
+    },
+    {
+      "storeys": 4,
+      "columns": 16,
+      "beams": 4,
+      "axisMatched": 20,
+      "axisErrorM": 0,
+      "changedObject": "OBJC1_0",
+      "changedAxisErrorM": 0.09999999999999964,
+      "unchangedRows": 19,
+      "staleRejected": true,
+      "duplicateRowsRejected": 2,
+      "missingRowsReported": 1,
+      "dependentPreviewBlocked": true
+    }
+  ],
+  "units": {
+    "position": "m",
+    "axisToleranceM": 1e-8,
+    "force": "N"
+  },
+  "rawTAP": {
+    "bytes": 32320,
+    "sha256": "0d035b9825a68bd8bf2591502da2ac8bb683cf5482fdc3c4f9510db7c7c16c5f",
+    "encoding": "gzip+base64",
+    "decode": "node -e \"const e=require('./docs/work-packages/WP-011/native-frame-axis-audit-20261231.json');process.stdout.write(require('node:zlib').gunzipSync(Buffer.from(e.rawTAP.data,'base64')))\"",
+    "data": "H4sIAAAAAAAAA+2dWW/bSBKA3+dXENqHeYmE7qo+/eYknlkvcgyS7MwCiyDoc6wdHV6RyiRY5L9vkbJjyXI8sU3asiQFcESy2VXdXx/V1UXq3eEvxcc0K4fTScHxh78VP71+/e741c8fnh6+OHz17Kj4Xy+4Mh3H3kHvZ9570pulj8M6de+AP+mlT6cpVIkucjCMsSc9F6q5G50fD9j5h0tKPZtNZ6/o2kBIyS2XAAaVMhJSn7MvfyEcrhFuYVV4c7wkHJaFcyW4ROAGlEVh+PcIXy05rAhHBnJZ+NnxucAbFmw1bytRy+WCLY5X8n72+uXT41dHzz/88ubo1+Oj3yjzsprO0ueyyW2WwnQW6fu/6fx0PgvpzXItns6m/yFpb/9+CFKROhxEUDLxkITDGK1OSYCJEYE5Y0RixvvMIlc8WqUxRYAgDJPe6+CJJxUmTMd+OHEViTienM4v8vbChJCl4qgEIoJWkXuVeJY2O20yaOtk5FmhBZOcZMoJah0CeQ5G4qW8v2brMhrpgDuVVQLtMCdvrGIpKsuyj5SRU/TXxuhRyexTNME469AA0yE22VIncL+nppamvq6RBk45cr7/gtX4/xhOzs/Q0Sh9TKMmyeJqWblqTpXcGw/Lcjj5vU8QR8MwrPon07Lql2lEWdZ1XgNxZV35vVfT4jxVUacqllN5N3s2nU8qgvykaSwLgqtNsj56OY1p9LUuovEGtUdQwmuXXKba0M5mw1AZHrMLOgBnQuYkBKOLTLMowGWtmCEedVHmM0rWSJnMRyNqbaM0TpPqTJ3FubXyuokbfS6HZX9Re70vTy638XVleeLeCh94xkj/URNQ6JXRiTmnpFYYbDTGBRZMlNqbCOiDl+hySJrgtafs+1rdJe5vXxw+vQH0ukF+TP26F6c/+8FN4jC6KpX901k6dbMUl7AvVLrAq8XD8e39UktZrTK+VK7SjU9HKfZd0yrLfj2WUEeh8tw/3jvoehVduJYubAddeER0b63rZbpPD98esQu6mTKL7mxU7aQHc3XfjM+1/nNYnQwnpHWmqpiE1B8Nx8OqvDd+f6nHVWz4ns3GsoE9m41lg3s2G8nmt8MXL5bGtD/daNSZrXjvVJZm6N/W7S/YVGvi9rpeRReupduerfigdNftr82le2td3395/6Q3n4zd6WmKh2erwNcN7fLy2v/103884x9qS3Kcxj7NmpNnZ87H4Zkbp/7i8lVOgLPWsEi2tDBek8LXpPAOpMCaFOhACq5JwdalwBoX6IALrHGBDrjAGhfogAuscYE7c3nfjF6UDBUtc4c5PP1c1aMXjTcSlH3S++/cTaph9fkNdVYaFHoH2Y3KVGt32RMJ655I74XjBrzkJiUaIpSzNIJ4JRJj1qPPkVsdOAbDGUaTOY0y2TIDCpNQ6K7zRKJiigshjIFgIKUstDGIMmQtmeOZA/McFEeICRXaZGX2GpGGWw/R8W94IiXq7JnQPAUlZUYfrdDCyOgkVxpzFIZ5bUFKDMJk4yPjUcagUYWQktgmTyQQJxq6HXgNND/pGHl0GBjIEAkTGJqsQoxRCyfQJ+kkYzIxlS1YG0S+V0+kiD7SXGkF5KyJteHOcG4DV0hfo+BATYUUZHUjoCmVJl6ZrJFeG2qG0KKyj8YT2S7fbj2R7eLdBU9k23S79ES2TXdXPJFtMG5j1d4Gv23zRO48mw32RO48mw32RO40m431RLZsTXTqiWzZmtgBT2TbdLv0RLZNd++J3Hsi957IzfZEWvimJ5LuO8v3aXN7bWzMJ+HETX5P8afptKIrda6NHqP0Jv3nLDKzms1Tfe+nFJ9dOAJXr98sqPRSRKu6FNGqViJaAS+CQGGAYJApgUqiUVbhHcNpwYoV4WDRWjuwXz/iQrgc1DGUSjHLUSgt6mhafpdoWmtWo2npWCzJNsvlZqhBGY7cao7S3qLcsFpuvRJt2xyLC9lqKfIWB8KCkHROGGaYEOJc+HXhuOLG4bgoOWcs0oQpMxM8SCG5odnJI+f1RKWSFyJgSDnW7HVUUsksNAYNXGq41gmuHd1e+8uVYTp60DxYmphJDBcqcMk0V3TKICQqpoPgrQzcU8Yyy+S/4QTPMnuqkhgiwxiddpnyRSlUYkB/IrNGG2sTMpvqzUsPLmrqt5aSSqXsVjnBMzfJJM2zS1agsEH7nDCqOmCZTA7FUMacsQ5Y1sqkRO1ImJi9idTWfbhXJ7gkG0c6roGaBQtgAlgaUFBlZqS2TqRI4BXht9QmsxEess5gQ6K2IKjNdecEP+N+A0/pnvsWccdrueOe+7Zxv8dNL3OzbZFW+Xa76dUu3se56fWwdLvc9GqbbmubXjXdGwzYj5cuPiK6t9b1KrriWrpiO+iKR0T31ro+tg3rFhi3sbnTBr+t27DedTabvGG962w2ecN6l9nc44a1fcB1fLcb1i1bE49yw/ph6Xa5Yd023TtsWK/TxWvptrbOe1i662unzaV7a12voiuupdvaOu9h6a6vnTaX7q113Qeb7INN9sEmbQWbrEvBNS7YARdc44IdcME1LtgBF1zjgh1wEWtcRAdcxBoX0QEXscZFdMBFrHER7QVnacWWg7MsAGiBd3xMVHHkyGJOFkSMjv4poaRRyGny9SLQJZ+S4lIImRg4y+rHMRVTIQWH/toIGWEQuZbC2ww+Bxk8p+9RCO9kap6+V2RmyKgNQIxBIlfRBFr2Zh18EmE174vH4Tk3wB0YZ4UnNU0dyyOC4owHjsAT2SsgBBipJNOZMV5bNSL6EJjRWve2KELGYeJkCGnnuQUH4LlCywTT3EtGZp5mIuVIxh4qZpMEoSGQpRcsj8FH5VZtpK4fE8Xa1EzgFUTBiZdI3gIGQ+1Nema89p5L5kBSa+TZmsSEQyuizHQ6Y3vKPvoImT333YyQ2XPf7giZdvl2/Fh4q3h3IUKmbbqdPhbeMt3tj5Bpm26XETJt093+CJm26XYZIdM23V2JkGmDcSuPP7fAb9siZHaezQZHyOw8mw2OkNlpNhsbIdOyNdHtKx3atSZ2IEKmbbqdvtKhZbrbHyHTNt0uI2Taprv9ETJt0+0yQqZtuvsImX2ETG8fIbOPkNlHyOwjZLYkQkaph3t90du5J0Wqg2IRxpJisdC/OJt1C7JjirwQVJwujJtiTpZKMZ3QxeZFOsVSCEzhHc2rzV2Uukyzj3XSpgw0If8w/aPgRf+ehBVFv9+nv3E+a5J/GJcHBbdSs4GUAoyla9Xn03RQ/FjXwY90OBgMOvyJ1OUfKWXcKBRMSWuk0lZ1/QupF7LNQCPnwnLUDBjnd36j0/0WG9ou9qvDd8e/Hn346c3hy6MPh/86fvvh8J/Pj99d+pXVsavCSSOyttWno/l4QhcM9evkxudJPh1+GpZHtcCXTdREeTLMpOfCzOwdfLeRedn98xdDz9dggrOxx5EWfeoGjc5Ly47e8xRG9VKkaO6ohoH6U5rE0+lwUpVFnBaTaVU0dxXVSTrvnXV2lItbLtuA2ZWPEl+WRiYa2Oo4vqYDn485L8nypn59PjQtLr6ejD6fn7lyBIvzOjyF1lEXF+DrmHhx7obt90avYmMrr2KznKFBJqj1ItYrre/oPDd6FZv4dudp+4eN77ng0HrBv6PriqWuC8tdt55Kz/qu2Pfd5b7LH6LzfjVEzhRv6qtRv3DzOKyKOCxru2A+LE9olm/m+0lVHD8vKel0XIT5bFafWKodMhNibR+R5TCblmUxno+qYX/RMpbNiMYsATJLHkL0lUYKcGEGUqG14mobhQ8GQJVWnyqL+ls5H9JBwejrqSsX57IbjpozwU1CGo2o7dRH5R/D2gfSfK+m1HDqL0viSTpNzoP6oSWpf/g/HR9H8kB+AAA="
+  },
+  "limitations": [
+    "Recovered source/vendor archive, three original changed-file blobs matched current base, not full current main checkout; exact CI required.",
+    "Exploratory run allowed a mismatched frame to remain a reported gap; final production change blocks dependent coupled preview instead. Final tests were rerun, not an acceptance of the exploratory behavior.",
+    "Native axis alignment does not certify material or sectional properties, restraints, topology, connections, reinforcement, stability or seismic code compliance. Native missing hosts remain partial-scope review gaps as before.",
+    "Shifted geometry negative deliberately retains previous axis and rebinding proves rejection, not corrected structural equilibrium for moved column.",
+    "Same structural system family; no external BIM edit/receiving or formal approval."
+  ]
+}

@@ -268,6 +268,8 @@ export async function createProductionDelivery(input,options={}){
  if(slabRequest!==undefined){const {addSlabCrossingStage}=await import('./project-delivery/slab-crossing-stage.js');slabCrossingStage=await addSlabCrossingStage(w,r,slabRequest,add);}
  let footingStage;
  if(footingRequest!==undefined){const {addFootingStage}=await import('./project-delivery/footing-stage.js');footingStage=await addFootingStage(w,r,footingRequest,add);}
+ let finishCostStage;
+ if(baseline&&w.project&&w.tasks.some(t=>t.enabled&&t.toolId==='interiors.finishes'&&t.input?.horizontalFinish?.geometryMode==='authored-polygon')){const {addStageFinishCost}=await import('./project-delivery/finish-cost-stage.js');finishCostStage=await addStageFinishCost(w,r,add);}
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
  for(const record of w.engineeringImports??[]){
   const stem='legacy-engineering/'+buildingDrawingFileId(record.id),source=readEngineeringSource(record.sourceText);
@@ -360,6 +362,7 @@ export async function createProductionDelivery(input,options={}){
   if(mappedPipeStage)deliveryIndex.mappedPipeStage=mappedPipeStage;
   if(slabCrossingStage)deliveryIndex.slabCrossingStage=slabCrossingStage;
   if(footingStage)deliveryIndex.footingStage=footingStage;
+  if(finishCostStage)deliveryIndex.finishCostStage=finishCostStage;
   add('delivery-index.json',deliveryJSON(deliveryIndex));add('delivery-index.html',renderProductionDeliveryIndex(deliveryIndex),'text/html');
  }
  validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,...(modelspaceCount?{modelspacePlanCount:modelspaceCount}:{}),cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
@@ -367,6 +370,7 @@ export async function createProductionDelivery(input,options={}){
  if(mappedPipeStage)manifest.mappedPipeStage=mappedPipeStage;
  if(slabCrossingStage)manifest.slabCrossingStage=slabCrossingStage;
  if(footingStage)manifest.footingStage=footingStage;
+ if(finishCostStage)manifest.finishCostStage=finishCostStage;
  if(deliveryIndex?.wholeBuilding)manifest.wholeBuilding={schemaVersion:deliveryIndex.wholeBuilding.schemaVersion,reportSHA256:deliveryIndex.wholeBuilding.reportSHA256};
  for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,...(roomCoordination?{roomCoordination}:{}),sheets:sheetIndex,cadBatches:cad.index,cadBatchIssues:cad.issues,zipSHA256:await sha256(bytes),...(baseline?{projectBaseline:baseline,deliveryIndex}:{})};
 }
