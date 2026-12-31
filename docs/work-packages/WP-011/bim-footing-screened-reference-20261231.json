@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-31",
+  "baseSHA": "b77cedc1aa975fed892e6f5c632ebe572b20ceeb",
+  "scope": "WP-011 native footing screened reference; public synthetic models only",
+  "runtime": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "exitCode": 0,
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 2743.096541
+  },
+  "testedBlobs": {
+    "dist/core/structural-detailing/bim-footing-screened-reference.js": "bff88be84b572eb0423ca0489bab52192b9eb79a",
+    "tests/structural-detailing/bim-footing-screened-reference.test.mjs": "15759427ce63b76f6bee73aa63682da7afa93d2d"
+  },
+  "environment": {
+    "workbenchArtifactId": 18299396848,
+    "workbenchSHA256": "c383265e5ee3b430ae4ef0e9b4bb2779f9237a900d2d7dca1dd47862aeeb7639",
+    "publishArtifactId": 18299272048,
+    "publishSHA256": "b264152015383d2492251d87c4e76582a856d3a39a3b4b36c09b1537a7eacd20",
+    "verifiedDirectAndRelevantBlobs": [
+      "211a9763d18d588b4fb2972cb6bd078ade134f36",
+      "37942fef232500ba6f6918a0e2a40f6e21403025",
+      "8ad3592e8ad2e950b2c35e30bb0355c88a9c79da",
+      "ad811da5e82b0eb4059920c5534c482735c6a333",
+      "7de8492dfaa69aafdc53dd678341a18087ca1ad0",
+      "f672a524e3fbb84c2b981d01855810de9ddb7b93",
+      "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "c8fe8a8d0dc4f9582c498ed279ddaf9b70c4fb91"
+    ],
+    "completeCurrentTreeVerified": false
+  },
+  "plan": {
+    "manifestBlob": "1540754b8413cdeb307e7f588a5502f1779c4c28",
+    "checkExit": 0,
+    "renderCheckExit": 0,
+    "prEventChecked": false
+  },
+  "results": [
+    {
+      "storeys": 2,
+      "use": "office",
+      "verticalBalanceN": [
+        [
+          128000,
+          128000.00000000015
+        ],
+        [
+          192000,
+          192000.00000000012
+        ],
+        [
+          128000,
+          128000.00000000015
+        ],
+        [
+          192000,
+          192000.00000000012
+        ],
+        [
+          130250,
+          130250
+        ],
+        [
+          195375,
+          195375
+        ]
+      ],
+      "verticalBalanceSequence": "baseline G1,G2; invalid geometry revision G1,G2; valid thickness revision G1,G2; expected,actual",
+      "baselineMatched": 4,
+      "baselineTotal": 4,
+      "baselineReferenceFiles": 33,
+      "baselineBars": 64,
+      "baselineCases": 8,
+      "changedThicknessMm": [
+        400,
+        450
+      ],
+      "changedGravityN": [
+        18000,
+        20250
+      ],
+      "validRevisionRows": [
+        {
+          "objectId": "BASE0",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE1",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE2",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE3",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        }
+      ],
+      "missingStrengthRowsDetected": 1,
+      "invalidGeometryBlocked": 1,
+      "unaffectedGeometryBound": 3,
+      "validChangedBarGeometry": 1,
+      "unchangedOtherBarGeometry": 3,
+      "oldModelRejected": true,
+      "foreignCaseRejected": true,
+      "independentMassToleranceKg": 1e-8,
+      "quantityRelease": false
+    },
+    {
+      "storeys": 4,
+      "use": "residential",
+      "verticalBalanceN": [
+        [
+          196000,
+          196000.00000000023
+        ],
+        [
+          294000,
+          293999.99999999994
+        ],
+        [
+          196000,
+          196000.00000000023
+        ],
+        [
+          294000,
+          293999.99999999994
+        ],
+        [
+          198250,
+          198249.9999999998
+        ],
+        [
+          297375,
+          297374.99999999965
+        ]
+      ],
+      "verticalBalanceSequence": "baseline G1,G2; invalid geometry revision G1,G2; valid thickness revision G1,G2; expected,actual",
+      "baselineMatched": 4,
+      "baselineTotal": 4,
+      "baselineReferenceFiles": 33,
+      "baselineBars": 64,
+      "baselineCases": 8,
+      "changedThicknessMm": [
+        400,
+        450
+      ],
+      "changedGravityN": [
+        18000,
+        20250
+      ],
+      "validRevisionRows": [
+        {
+          "objectId": "BASE0",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE1",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE2",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        },
+        {
+          "objectId": "BASE3",
+          "levelId": "L01",
+          "geometryStatus": "geometry-bound",
+          "barCount": 16,
+          "cases": [
+            {
+              "caseId": "G1",
+              "status": "within-reference-limits"
+            },
+            {
+              "caseId": "G2",
+              "status": "within-reference-limits"
+            }
+          ]
+        }
+      ],
+      "missingStrengthRowsDetected": 1,
+      "invalidGeometryBlocked": 1,
+      "unaffectedGeometryBound": 3,
+      "validChangedBarGeometry": 1,
+      "unchangedOtherBarGeometry": 3,
+      "oldModelRejected": true,
+      "foreignCaseRejected": true,
+      "independentMassToleranceKg": 1e-8,
+      "quantityRelease": false
+    }
+  ],
+  "maxVerticalBalanceErrorN": 3.4924596548080444e-10,
+  "failuresRetained": [
+    "Native git DNS could not resolve github.com.",
+    "Initial artifact subset missed dist/vendor/earcut.js: ERR_MODULE_NOT_FOUND, exit 1. Recovered exact runtime vendor from verified publish archive; successful test exit 0.",
+    "Initial plan check in partial extraction failed because route files were absent; full retained source extraction produced exit 0.",
+    "Prior #881 PR run 52892411809 platform-plan failure: PR scenario SCN-006 does not belong to declared work packages; verify skipped. PR remotely merged before this round; not counted as passed."
+  ],
+  "limitations": [
+    "Same synthetic frame/wall/plate/footing family in two configurations; not private engineering or independent external software.",
+    "Native footing plan/top/thickness bound only; no physical soil-plane or other structural host BIM verification. No seismic, stability, exact full normative resistance, steel IFC adoption, real receiving or signature. Unmapped foundation branch not exercised.",
+    "Coverage CSV and reference files generated in memory; only synthetic summary and code committed. Unchanged steel geometry, not numerical force invariance, verified. Full transitive tree and exact PR CI pending."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}
