@@ -104,11 +104,17 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
  const {createLinkedArchitectureSchedule}=await import('../../scripts/project-acceptance/linked-architecture-schedule.mjs');
  const {createLinkedStageBudgetRevision}=await import('../../scripts/project-acceptance/linked-stage-budget-revision.mjs');
  const {captureProductionBaseline}=await import('../../dist/core/project-delivery/production-baseline.js');
- const x=await fixture(f,true),next=structuredClone(x);next.project.bim.authoring.openings[0].width+=f.delta;next.project.revision++;next.project=normalizeBuildingProject(next.project);next.expectedProjectSHA256=await hashJSON(next.project);
+ const x=await fixture(f,true);
+ const pipes=x.project.bim.authoring.rooms.map((room,i)=>({id:'drain-'+room.id,levelId:room.levelId,run:3+i*.25,drop:.06+i*.005}));
+ x.project.bim.systems.push({id:'DRAIN',name:'Synthetic drainage',discipline:'plumbing',description:S});
+ for(const [i,v] of pipes.entries())x.project.bim.elements.push({id:v.id,name:v.id,category:'pipe',levelId:v.levelId,systemId:'DRAIN',geometry:{kind:'segment',start:[1,1+i,2.3],end:[1+v.run,1+i,2.3-v.drop],section:'circle',diameter:.22,wallThickness:.01}});
+ x.project=normalizeBuildingProject(x.project);x.expectedProjectSHA256=await hashJSON(x.project);
+ const next=structuredClone(x);next.project.bim.authoring.openings[0].width+=f.delta;next.project.bim.elements.find(e=>e.id===pipes[0].id).geometry.end[0]+=f.delta;next.project.revision++;next.project=normalizeBuildingProject(next.project);next.expectedProjectSHA256=await hashJSON(next.project);
  const rate=value=>({value,source:S,region:'synthetic',date:'2026-12-31'}),face=(offsetM,value)=>({offsetM,elevationSource:S,measurementSource:S,finishSource:S,rate:rate(value),exclusions:[]});
  async function save(v,reviews=[],mutate=()=>{}){
    const w=workspace(v),p=v.project,common={expectedRevision:p.revision,expectedProjectSHA256:v.expectedProjectSHA256,currency:'CNY'};
    w.tasks.push(await createLinkedArchitectureSchedule(p,{expectedModelSHA256:await sha256(JSON.stringify(p)),taskId:'schedule',basis:{status:'provisional',source:S}}));
+   for(const v of pipes){const t=createProductionTask('plumbing.gravity-drainage.bim',{taskId:v.id,project:p});t.objectIds=[v.id];Object.assign(t.input,{objectId:v.id,systemId:'DRAIN',expectedProjectSHA256:common.expectedProjectSHA256,direction:'start-to-end',geometrySource:S,serviceSource:S,demandM3s:.005,demandSource:S,manningN:.013,roughnessSource:S,maxFillRatio:.5,fillLimitSource:S});w.tasks.push(t);}
    for(const room of p.bim.authoring.rooms){const edges=p.bim.authoring.walls.filter(a=>a.id.startsWith(room.id+'W')).map((a,i)=>({edgeIndex:i,wallId:a.id,side:'left',skirtingHeightM:.1,measurementSource:S,rates:{wall:rate(50),skirting:rate(20),reveal:rate(30)},revealDetails:p.bim.authoring.openings.filter(o=>o.wallId===a.id).map(o=>({openingId:o.id,depthM:{start:.1,end:.1,head:.1,sill:.1},source:S}))}));
      const t=createProductionTask('interiors.finishes',{taskId:'finish-'+room.id,project:p});t.spaceIds=[room.id];t.input={project:null,horizontalFinish:{...common,geometryMode:'authored-polygon',selections:[{spaceId:room.id,floor:face(0,40),ceiling:face(f.wallHeight-.1,50),requiredClearHeightM:2.4,clearHeightSource:S}]},wallFinish:{...common,spaceId:room.id,bottomM:0,topM:f.wallHeight-.1,edges}};w.tasks.push(t);}
    w.reviews=reviews;mutate(w);const workspaceRecord=normalizeDesignProduction(w),model=workspaceRecord.project,revision=model.revision,now=time.createdAt;
@@ -117,11 +123,13 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
    return {workspace:workspaceRecord,baseline:await captureProductionBaseline({workspace:workspaceRecord,platformProject,buildingRecord,productionRecord})};
  }
  const a=await save(x),ar=await runDesignProduction(a.workspace,time),review={id:'schedule-review',taskId:'schedule',role:'checker',reviewer:'Synthetic witness',date:time.createdAt,decision:'accepted',resultSHA256:ar.tasks.find(t=>t.id==='schedule').resultSHA256,note:S};
- const b=await save(next,[review]);
+ const pipeReview={...review,id:'drain-review',taskId:pipes[0].id,resultSHA256:ar.tasks.find(t=>t.id===pipes[0].id).resultSHA256};
+ const b=await save(next,[review,pipeReview]);
  const item=(id,objectId,quantitySource,unit,unitRate)=>({id,name:id,objectIds:[objectId],discipline:'architecture',quantitySource,unit,unitRate,currency:'CNY',kind:'material',factor:1,priceSource:unitRate===null?'':S,priceDate:unitRate===null?null:'2026-12-31',measurementBasis:S,scopeCode:id});
- const context={budget:{currency:'CNY',scope:'Selected windows only; excludes finish prices',scopeDeclaredComplete:false,measurementMode:'raw',items:[item('changed','R0-0O','area','m2',100),item('unchanged','R0-1O','area','m2',100),item('unpriced-wall','R0-1W0','netVolume','m3',null)]}};
+ const context={budget:{currency:'CNY',scope:'Selected windows only; excludes finish prices',scopeDeclaredComplete:false,measurementMode:'raw',items:[item('changed','R0-0O','area','m2',100),item('unchanged','R0-1O','area','m2',100),item('unpriced-wall','R0-1W0','netVolume','m3',null),...pipes.map(v=>({...item(v.id,v.id,'length','m',80),discipline:'plumbing'}))]}};
  const opts={context,createdAt:time.createdAt,scheduleTaskId:'schedule'},out=await createLinkedStageBudgetRevision(a,b,opts),before=out.before.stage.report,after=out.after.stage.report,by=(r,id)=>r.tasks.find(t=>t.id===id);
- const changed=out.link.comparison.rows.find(r=>r.id==='changed'),unchanged=out.link.comparison.rows.find(r=>r.id==='unchanged');near(changed.delta,100*f.delta*f.winHeight);near(unchanged.delta,0);near(out.link.comparison.knownSubtotalDelta,changed.delta);assert.equal(out.link.comparison.comparableSelectedDelta,null);assert.equal(out.link.comparison.wholeProjectBudget,null);
+ const changed=out.link.comparison.rows.find(r=>r.id==='changed'),unchanged=out.link.comparison.rows.find(r=>r.id==='unchanged');near(changed.delta,100*f.delta*f.winHeight);near(unchanged.delta,0);const pipeDelta=80*(Math.hypot(pipes[0].run+f.delta,pipes[0].drop)-Math.hypot(pipes[0].run,pipes[0].drop));
+ near(out.link.comparison.rows.find(r=>r.id===pipes[0].id).delta,pipeDelta);near(out.link.comparison.knownSubtotalDelta,changed.delta+pipeDelta);assert.equal(out.link.comparison.comparableSelectedDelta,null);assert.equal(out.link.comparison.wholeProjectBudget,null);
  const {compareStageFinishCosts}=await import('../../dist/core/project-delivery/finish-cost-stage.js');
  const aMembers=await readStageDeliveryMembers(out.before.stage.bytes),bMembers=await readStageDeliveryMembers(out.after.stage.bytes);
  const costPath='finish-cost-stage/summary.json',readCost=(m)=>JSON.parse(new TextDecoder().decode(m.get(costPath)));
@@ -137,6 +145,14 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
   await rehash(index.files,costPath);bMembers.set('delivery-index.json',utf8.encode(JSON.stringify(index)));await rehash(manifest.files,costPath);await rehash(manifest.files,'delivery-index.json');bMembers.set('manifest.json',utf8.encode(JSON.stringify(manifest)));
   await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...bMembers].map(([name,content])=>({name,content})))),/Finish cost stage replay mismatch/);
  }
+ for(const [i,v] of pipes.entries()){
+  const oldTask=by(before,v.id),newTask=by(after,v.id);assert.equal(oldTask.status,'calculated',JSON.stringify(oldTask.error));assert.equal(newTask.status,'calculated',JSON.stringify(newTask.error));
+  const a=oldTask.result.results,b=newTask.result.results,run=v.run+(i===0?f.delta:0),capacity=L=>Math.PI*.2**2/8*(.2/4)**(2/3)*Math.sqrt(v.drop/L)/.013;
+  near(a.analysis.capacity.flowM3s,capacity(v.run));near(b.analysis.capacity.flowM3s,capacity(run));near(b.association.runM,run);near(b.association.dropM,v.drop);
+  if(i>0){assert.deepEqual(a.analysis.capacity,b.analysis.capacity);assert.deepEqual(a.analysis.operating,b.analysis.operating);assert.equal(a.association.projectSHA256,x.expectedProjectSHA256);assert.equal(b.association.projectSHA256,next.expectedProjectSHA256);near(out.link.comparison.rows.find(r=>r.id===v.id).delta,0);}
+  assert.ok(bMembers.has('tasks/'+v.id+'/tables/gravity-drainage-summary.csv'));
+ }
+ assert.equal(out.link.after.reviewRecords.find(r=>r.id==='drain-review').status,'stale-record');
  const old=by(before,taskId).result.results.conditions[0].roomRows,fresh=by(after,taskId).result.results.conditions[0].roomRows;near(fresh.find(r=>r.spaceId==='R0-0').sensibleW-old.find(r=>r.spaceId==='R0-0').sensibleW,f.delta*f.winHeight*((2-.5)*8+.4*300));assert.deepEqual(fresh.filter(r=>r.spaceId!=='R0-0'),old.filter(r=>r.spaceId!=='R0-0'));
  near(by(after,'finish-R0-0').result.results.combinedFinishBudget.total-by(before,'finish-R0-0').result.results.combinedFinishBudget.total,-50*f.delta*f.winHeight+30*.2*f.delta);
  for(const t of before.tasks.filter(t=>t.id.startsWith('finish-')&&t.id!=='finish-R0-0'))near(by(after,t.id).result.results.combinedFinishBudget.total,t.result.results.combinedFinishBudget.total);
@@ -145,16 +161,17 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
  await assert.rejects(()=>receiveStageDelivery(out.before.stage.bytes,{expectedSHA256:out.after.stage.zipSHA256}));
  let missingStage=null;
  if(f.kind==='residential'){
-  const m=await save(next,[],w=>{w.tasks.find(t=>t.id==='finish-R0-0').input.wallFinish.edges[0].rates.wall=null;});
+  const m=await save(next,[],w=>{w.tasks.find(t=>t.id==='finish-R0-0').input.wallFinish.edges[0].rates.wall=null;w.tasks.find(t=>t.id===pipes[0].id).input.manningN=null;});
   missingStage=await createProductionDelivery(m.workspace,{...time,projectBaseline:m.baseline});
   const receipt=await receiveStageDelivery(missingStage.bytes,{expectedSHA256:missingStage.zipSHA256});
   assert.equal(receipt.finishCostStage.selectedTotal,null);assert.ok(receipt.finishCostStage.selectedTotalBlockers.includes('unpriced-lines'));assert.equal(receipt.finishCostStage.wholeProjectBudget,null);
   assert.equal(by(missingStage.report,taskId).resultSHA256,by(after,taskId).resultSHA256);
+  assert.equal(by(missingStage.report,pipes[0].id).status,'blocked');for(const v of pipes.slice(1))assert.equal(by(missingStage.report,v.id).resultSHA256,by(after,v.id).resultSHA256);
  }
  if(process.env.TA_FINISH_COST_STAGE_EVIDENCE_DIR){
   const {mkdir,writeFile}=await import('node:fs/promises'),{join}=await import('node:path'),dir=process.env.TA_FINISH_COST_STAGE_EVIDENCE_DIR;
   await mkdir(dir,{recursive:true});
   for(const [label,stage] of [['before',out.before.stage],['after',out.after.stage],...(missingStage?[['missing-price',missingStage]]:[])])await writeFile(join(dir,f.kind+'-'+label+'.zip'),stage.bytes);
  }
- console.log(JSON.stringify({kind:f.kind,stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],windowCostDelta:changed.delta,finishCostDelta:compareStageFinishCosts(costA,costB).selectedDelta,unpriced:out.link.comparison.rows.find(r=>r.id==='unpriced-wall').afterStatus,review:out.link.after.reviewRecords[0].status,finishRooms:costB.rows.length,missingPriceStage:missingStage!==null}));
+ console.log(JSON.stringify({kind:f.kind,stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],windowCostDelta:changed.delta,pipeCostDelta:pipeDelta,pipeCount:pipes.length,pipeBeforeCapacity:by(before,pipes[0].id).result.results.analysis.capacity.flowM3s,pipeAfterCapacity:by(after,pipes[0].id).result.results.analysis.capacity.flowM3s,finishCostDelta:compareStageFinishCosts(costA,costB).selectedDelta,unpriced:out.link.comparison.rows.find(r=>r.id==='unpriced-wall').afterStatus,review:out.link.after.reviewRecords[0].status,finishRooms:costB.rows.length,missingPriceStage:missingStage!==null}));
 });
