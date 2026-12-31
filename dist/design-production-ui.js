@@ -490,7 +490,7 @@ function launch(){
  mappedPipeFile.addEventListener('change',invalidateMappedPipe);
  document.addEventListener('tensorarchitect:project-context',()=>{mappedPipeFile.value='';invalidateMappedPipe();});
  const footingPanel=document.createElement('details');footingPanel.id='production-footing-stage';
- footingPanel.innerHTML='<summary>附入同版基础钢筋候选（可选）</summary><p>选择绑定当前工作区、明确分析组合及材料来源的基础复算请求 JSON。实际重算候选并输出单独 IFC，未采纳、未计价或签审。</p><label>基础复算请求 JSON <input id="production-footing-request" type="file" accept=".json,application/json"></label>';
+ footingPanel.innerHTML='<summary>附入同版墙板及基础钢筋候选（可选）</summary><p>选择绑定当前工作区、明确分析组合及材料来源的基础复算请求 JSON。可选 surfaceReference 绑定同一模型和组合，联合墙板及基础候选；按现有 300 项命令分批生成单独 IFC，未采纳、未计价或签审。</p><label>结构候选复算请求 JSON <input id="production-footing-request" type="file" accept=".json,application/json"></label>';
  $('production-files').before(footingPanel);const footingFileInput=$('production-footing-request');let footingEpoch=0;
  const invalidateFooting=()=>{footingEpoch++;deliveryReview.invalidateExport();$('production-files').replaceChildren();};
  footingFileInput.addEventListener('change',invalidateFooting);
