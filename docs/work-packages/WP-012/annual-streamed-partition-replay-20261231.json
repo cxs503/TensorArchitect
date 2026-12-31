@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-31",
+  "scope": "Public synthetic independent partitions; no inter-zone thermal coupling, shared plant, BIM object-bound shared duty verification, workbench integration or engineering approval.",
+  "baselineMain": "7b8828b7011d8a6f4a59a72095fe4263d14421bf",
+  "priorPRHead": "a7749d80f2c79db6a8e52bbe345d4a0f82a4f2ce",
+  "priorCIRun": 52944927047,
+  "priorRequiredJobs": "5/5 success; publish skipped",
+  "recoveredArtifact": {
+    "id": 18322749621,
+    "sha256": "38ddeac290a526d39b3d03d19e863e3b7d46269f6a032e8b80fa914c7b685518",
+    "limitation": "Recovered source/vendor archive, verified original three relevant source/test blobs against current main; not full current checkout. Native git DNS failed."
+  },
+  "testedBlobs": {
+    "dist/core/energy/room-dynamic-coil-energy-account.js": "4f8bfa9ee81d1656acf63b13e44531f715fe2348",
+    "tests/energy/dynamic-partition-inventory.test.mjs": "9cbb0515c2a6a46623163d40c58bca2a81101ffe",
+    "tests/energy/dynamic-partition-fixture.mjs": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+    "docs/work-packages/WP-012/annual-streamed-partition-replay-20261231.mjs": "eaca5a63e3e2f279486ec225f97b661fe2a9805b"
+  },
+  "runtime": "Node.js 22.16.0",
+  "commands": [
+    {
+      "cmd": "node --test tests/energy/dynamic-partition-inventory.test.mjs",
+      "pass": 14,
+      "fail": 0,
+      "durationMs": 12138.458425
+    },
+    {
+      "cmd": "npm run plan:check",
+      "status": "pass (local recovered tree; no PR check)"
+    },
+    {
+      "cmd": "npm run plan:render -- --check",
+      "status": "pass"
+    },
+    {
+      "cmd": "node --max-old-space-size=4096 docs/work-packages/WP-012/annual-streamed-partition-replay-20261231.mjs 2",
+      "status": "pass",
+      "result": {
+        "count": 2,
+        "hours": 8760,
+        "sizes": [
+          12144313,
+          12144319
+        ],
+        "manifestBytes": 4196634,
+        "seconds": 28.637837522,
+        "summary": {
+          "expectedRooms": 11,
+          "boundRooms": 2,
+          "selectedAreaM2": 84.63276836146,
+          "expectedHours": 8760,
+          "accountedHours": 0,
+          "completeRoomInventory": false,
+          "completePeriod": false,
+          "completeCalendarYear": false,
+          "completeTotals": null,
+          "knownTotals": null,
+          "thermalCouplingVerified": false,
+          "buildingEnergyVerified": false,
+          "engineeringApproved": false
+        },
+        "directElectricity": {
+          "scope": "declared-shared-uses-and-known-dedicated-devices",
+          "declaredHours": 8760,
+          "sharedSuppliedHours": 8760,
+          "missingSharedHours": 0,
+          "deviceCompleteHours": 0,
+          "completeDirectHours": 0,
+          "knownSharedByUseKWh": {
+            "fans": 26280,
+            "pumps": 0,
+            "lighting": 0,
+            "equipment": 0
+          },
+          "knownSharedKWh": 26280,
+          "knownDeviceKWh": 17478.617268672744,
+          "knownDirectKWh": 43758.61726867766,
+          "completeDirectKWh": null
+        },
+        "reference": {
+          "refH": 2130.788888888889,
+          "refC": 1663.7916666666665,
+          "actualH": 2130.788888888747,
+          "actualC": 1663.791666666448
+        },
+        "balances": null
+      }
+    }
+  ],
+  "negatives": [
+    "altered partition digest",
+    "duplicate manifest digest",
+    "altered receipt",
+    "missing partition: known partial components retained but complete demand and grid/carbon absent"
+  ],
+  "next": "Full 11/11 annual replay, independent different-use buildings, object-bound shared equipment and receiving workbench registration; retain guard and approval boundaries."
+}

@@ -36,3 +36,19 @@ test('dedicated bad identity, duplicated hour, inconsistent sum',()=>{const [p,s
 test('dedicated role subtotals reject offsetting errors even when total is unchanged',()=>{const [p,s]=dedicatedFixture(4,[['A',1,.5,.25]]);const v=s.summary.knownComponentElectricKWh;v.heatingElectricKWh+=1;v.coolingElectricKWh-=1;assert.equal(Object.values(v).reduce((a,b)=>a+b,0),7);assert.throws(()=>dedicatedRows(p,s),/do not reconcile/);});
 test('dedicated role subtotal preserves unknown versus known zero',()=>{const [p,s]=dedicatedFixture(2,[['A',1,0,.5]]);const v=s.summary.knownComponentElectricKWh;v.coolingElectricKWh=null;assert.throws(()=>dedicatedRows(p,s),/do not reconcile/);for(const r of s.roomRows){r.coolingElectricKWh=null;r.coolingObjectId=null;}assert.equal(dedicatedRows(p,s).find(r=>r.use==='cooling').knownElectricKWh,null);v.coolingElectricKWh=0;assert.throws(()=>dedicatedRows(p,s),/do not reconcile/);});
 test('dedicated unbound zero contribution is known but never assigned an invented device',()=>{const [p,s]=dedicatedFixture(2,[['A',1,0,.5]]);p.coilInput.moistureInput.jointInput.coolingTerminals=[];for(const r of s.roomRows)r.coolingObjectId=null;assert.equal(dedicatedRows(p,s).length,2);s.summary.knownComponentElectricKWh.coolingElectricKWh=null;assert.throws(()=>dedicatedRows(p,s),/do not reconcile/);});
+
+import {accountIndependentDynamicPartitions as legacyPartitionRun,accountStreamedIndependentDynamicPartitions as streamedRun,verifyStreamedIndependentDynamicPartitions as streamedVerify,buildStreamedIndependentDynamicPartitionEnergySchedule as streamedSchedule} from '../../dist/core/energy/room-dynamic-coil-energy-account.js';
+
+test('streamed independent partition manifest preserves shared accounting and rejects mismatched inputs',async()=>{
+ const raw=await fixture(2),{partitions,...header}=raw;
+ const manifest={...header,partitionSHA256s:await Promise.all(partitions.map(hashJSON))};
+ const calls=[],load=async(i,h)=>{assert.equal(h,manifest.partitionSHA256s[i]);calls.push(i);return partitions[i];};
+ const old=await legacyPartitionRun(raw),r=await streamedRun(manifest,load);
+ assert.deepEqual(calls,[0,1]);assert.deepEqual(r.summary,old.summary);assert.deepEqual(r.hourly,old.hourly);assert.deepEqual(r.directElectricity,old.directElectricity);assert.deepEqual(r.ledger,old.ledger);assert.deepEqual(r.partitions,old.partitions);
+ assert.equal(r.association.inputSHA256,await hashJSON(manifest));assert.equal(r.summary.engineeringApproved,false);
+ const out=await streamedSchedule(manifest,load,r);assert.equal(out.association.inputSHA256,r.association.inputSHA256);assert.equal(out.hourlyCSV.trimEnd().split('\n').length,5);
+ const altered=structuredClone(partitions[0]);altered.source+=' altered';await assert.rejects(streamedRun(manifest,async(i)=>i===0?altered:partitions[i]),/digest differs/);
+ await assert.rejects(streamedRun({...manifest,partitionSHA256s:[manifest.partitionSHA256s[0],manifest.partitionSHA256s[0]]},load),/unique ordered/);
+ const forged=structuredClone(r);forged.summary.accountedHours=0;await assert.rejects(streamedVerify(manifest,load,forged),/stale or altered/);
+ const incomplete={...manifest,partitionSHA256s:manifest.partitionSHA256s.slice(0,1)};const partial=await streamedRun(incomplete,load);assert.equal(partial.summary.completeRoomInventory,false);assert.equal(partial.summary.accountedHours,0);assert.equal(partial.directElectricity.completeDirectKWh,null);assert.ok(partial.directElectricity.knownDeviceKWh>0);
+});
