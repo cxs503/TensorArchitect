@@ -91,3 +91,47 @@ export function buildFinishRevealMaterialSections(delivery,material){
   const result={schema:'reviewed-finish-reveal-material-sections/v1',...Object.fromEntries(binding.map(k=>[k,material[k]])),drawingUnits:'mm',sections,blocked,engineeringApproved:false,readyForConstruction:false,scope:'Actual-size ordered layer rectangles across rectangular measured reveal strips only. No inferred installation direction, host or frame section, fixing, waterproofing or approved construction detail.'};
   return {index:result,files:[...files,{name:'finish-reveal-material-sections.json',content:JSON.stringify(result,null,2)+'\n'}]};
 }
+
+/** Explicit vertical cuts within a measured rectangular wall-finish patch.
+ * Local S/Z is in metres; drawing X is cut length, Y is diagrammatic layer thickness (mm). */
+export function buildFinishWallMaterialSections(delivery,material,requests){
+  const binding=['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256'],index=delivery.wallElevations;
+  need(material?.schema==='reviewed-finish-material-schedule/v1'&&index?.schema==='reviewed-finish-wall-elevations/v1'&&binding.every(k=>material[k]===delivery.schedule[k]&&index[k]===material[k]),'Wall material section revision mismatch');
+  need(Array.isArray(requests)&&Array.isArray(material.rows),'Explicit wall section requests required');
+  const rows=new Map(material.rows.map(r=>[r.scheduleRowIndex,r])),ids=new Set(),sections=[],blocked=[],files=[],tol=1e-7;
+  need(rows.size===material.rows.length,'Duplicate material section row');
+  for(const q of requests){
+    need(q&&typeof q.id==='string'&&q.id.trim()&&!ids.has(q.id)&&typeof q.source==='string'&&q.source.trim()&&[q.sM,q.zFromM,q.zToM].every(Number.isFinite)&&q.zToM-q.zFromM>tol,'Invalid or duplicate wall section request');ids.add(q.id);
+    const row=rows.get(q.scheduleRowIndex);
+    need(row?.role==='wall','Wall material section requires measured wall row');
+    const faces=index.faces.filter(f=>f.rows.some(r=>r.index===q.scheduleRowIndex&&r.role==='wall'));
+    need(faces.length===1,'Missing or duplicate wall material face');const f=faces[0];
+    need(['levelId','spaceId','wallId','side','edge'].every(k=>row[k]===f[k])&&row.drawingFiles.includes(f.name),'Wall section identity mismatch');
+    const refs={id:q.id,scheduleRowIndex:q.scheduleRowIndex,levelId:f.levelId,spaceId:f.spaceId,wallId:f.wallId,side:f.side,edge:f.edge,sourceDrawing:f.name,sourceObjectIds:row.sourceObjectIds,requestSource:q.source,sM:q.sM,zFromM:q.zFromM,zToM:q.zToM};
+    const stop=reason=>blocked.push({...refs,reason});
+    if(row.specificationStatus!=='confirmed'){stop('material-not-confirmed');continue;}
+    if(!row.layers.length||row.layers.some(l=>l.thicknessMm===null)){stop('missing-layer-thickness');continue;}
+    need(row.layers.every(l=>Number.isFinite(l.thicknessMm)&&l.thicknessMm>0),'Invalid wall section layer thickness');
+    const candidates=f.patches.filter(p=>p.role==='wall'&&p.scheduleRowIndex===q.scheduleRowIndex).filter(p=>{
+      const v=p.localVerticesM;
+      need(Array.isArray(v)&&v.length>=3&&v.every(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)),'Invalid wall section patch');
+      const lo=[Math.min(...v.map(a=>a[0])),Math.min(...v.map(a=>a[1]))],hi=[Math.max(...v.map(a=>a[0])),Math.max(...v.map(a=>a[1]))];
+      const area=Math.abs(v.reduce((s,a,i)=>{const b=v[(i+1)%v.length];return s+(a[0]-lo[0])*(b[1]-lo[1])-(b[0]-lo[0])*(a[1]-lo[1]);},0))/2;
+      need(area>0&&Math.abs(area-p.areaM2)<=tol*Math.max(1,area),'Wall section patch area mismatch');
+      const corners=new Set(v.map(a=>a.map((x,i)=>Math.abs(x-lo[i])<=tol?0:Math.abs(x-hi[i])<=tol?1:2).join('')));
+      return v.length===4&&corners.size===4&&![...corners].some(k=>k.includes('2'))&&Math.abs((hi[0]-lo[0])*(hi[1]-lo[1])-area)<=tol*Math.max(1,area)&&q.sM>lo[0]+tol&&q.sM<hi[0]-tol&&q.zFromM>lo[1]+tol&&q.zToM<hi[1]-tol;
+    });
+    need(candidates.length<=1,'Ambiguous wall section patch');
+    if(!candidates.length){stop('cut-not-inside-single-measured-rectangular-patch');continue;}
+    need(f.originWorldM?.length===3&&f.originWorldM.every(Number.isFinite)&&f.axisWorldXY?.length===2&&f.axisWorldXY.every(Number.isFinite)&&Math.abs(Math.hypot(...f.axisWorldXY)-1)<=tol,'Invalid wall section world transform');
+    const patch=candidates[0],lengthMm=(q.zToM-q.zFromM)*1000,primitives=[],line=(a,b)=>primitives.push({type:'line',layer:'GEOMETRY',a,b});let totalMm=0;
+    const layers=row.layers.map((l,i)=>{const fromMm=totalMm,toMm=fromMm+l.thicknessMm;need(Number.isFinite(toMm)&&toMm>fromMm,'Invalid accumulated wall section thickness');totalMm=toMm;line([0,fromMm],[lengthMm,fromMm]);line([lengthMm,fromMm],[lengthMm,toMm]);line([lengthMm,toMm],[0,toMm]);line([0,toMm],[0,fromMm]);return {...l,ordinal:i+1,fromMm,toMm};});
+    const notes=['REVIEW ONLY - WALL FINISH LAYERS 1:1 mm',q.id+' / '+f.wallId,'CUT '+lengthMm.toFixed(3)+' mm; LAYERS '+totalMm.toFixed(3)+' mm','DIAGRAMMATIC THICKNESS; NO HOST, FIXINGS OR INSTALLATION DIRECTION',...layers.map(l=>l.ordinal+' '+l.materialId+' '+l.thicknessMm+' mm')];
+    notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[lengthMm+20,totalMm+20-i*8],size:4}));
+    const name='finish-wall-material-section-'+String(ids.size).padStart(3,'0')+'.dxf';
+    const world=z=>[f.originWorldM[0]+q.sM*f.axisWorldXY[0],f.originWorldM[1]+q.sM*f.axisWorldXY[1],f.originWorldM[2]+z];
+    files.push({name,content:exportProductionSheetDXF({primitives})});sections.push({...refs,name,worldEndpointsM:[world(q.zFromM),world(q.zToM)],patchFirstEntityOrdinal:patch.firstEntityOrdinal,substratePatchAreaM2:patch.areaM2,lengthMm,totalThicknessMm:totalMm,layers,specificationSource:row.specificationSource});
+  }
+  const result={schema:'reviewed-finish-wall-material-sections/v1',...Object.fromEntries(binding.map(k=>[k,material[k]])),drawingUnits:'mm',worldUnits:'m',sections,blocked,engineeringApproved:false,readyForConstruction:false,scope:'Explicit vertical cuts within single rectangular measured wall patches, diagrammatic layer thickness only. No host or installation detail, fixing, waterproofing, print or construction approval.'};
+  return {index:result,files:[...files,{name:'finish-wall-material-sections.json',content:JSON.stringify(result,null,2)+'\n'}]};
+}

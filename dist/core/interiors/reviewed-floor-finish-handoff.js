@@ -8,7 +8,7 @@ const json=x=>JSON.stringify(x,null,2)+'\n';
 import {buildFinishDrawingLinks,verifyFinishDrawingFileSet} from './finish-drawing-links.js';
 import {buildFinishHorizontalDrawings,verifyFinishHorizontalFileSet} from './finish-horizontal-drawings.js';
 import {buildFinishWallElevations,buildFinishRevealDevelopments} from './finish-wall-elevations.js';
-import {buildFinishMaterialSchedule,buildFinishRevealMaterialSections} from './finish-material-schedule.js';
+import {buildFinishMaterialSchedule,buildFinishRevealMaterialSections,buildFinishWallMaterialSections} from './finish-material-schedule.js';
 export async function deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText=null){
   checkJSON(options); options=structuredClone(options);
   need(Array.isArray(inputs)&&inputs.every(i=>i?.sourceBytes instanceof Uint8Array&&typeof i.reportText==='string'),'Exact source bytes and report text required');
@@ -165,10 +165,11 @@ export async function deliverReviewedFloorFinishMaterials(projectText,admissionT
   const delivery=await deliverReviewedFloorFinishes(projectText,admissionText,admissionSHA256,inputs,options,previousMapText);
   const material=buildFinishMaterialSchedule(delivery,specification);
   const sections=buildFinishRevealMaterialSections(delivery,material.index);
-  const materialFiles=[...material.files,...sections.files];
+  const wallSections=Object.hasOwn(specification,'wallSections')?buildFinishWallMaterialSections(delivery,material.index,specification.wallSections):null;
+  const materialFiles=[...material.files,...sections.files,...(wallSections?.files??[])];
   const specificationSHA256=await hashJSON(specification);
   const receipt={...delivery.receipt,materialSpecificationSHA256:specificationSHA256,files:[...delivery.receipt.files,...await Promise.all(materialFiles.map(async f=>({name:f.name,sha256:await sha256(f.content)})))]};
   const files=[...delivery.files.filter(f=>f.name!=='finish-handoff.json'),...materialFiles,{name:'finish-handoff.json',content:json(receipt)}];
   validateFileNames(files);
-  return {...delivery,files,receipt,materialSchedule:material.index,revealMaterialSections:sections.index};
+  return {...delivery,files,receipt,materialSchedule:material.index,revealMaterialSections:sections.index,...(wallSections?{wallMaterialSections:wallSections.index}:{})};
 }
