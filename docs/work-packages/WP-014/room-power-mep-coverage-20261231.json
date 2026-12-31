@@ -1,0 +1,78 @@
+{
+  "scope": "Public synthetic room power mapping and distribution; no project acceptance",
+  "baseSHA": "3a0af10fe37af0b5f9f41eb5dabc88d34069f6c7",
+  "testedSourceHead": "6f706ae83f9e864ba73a56371a29cd220a20f612",
+  "baseWorkflowRun": 52860634059,
+  "recoveredWorkbenchArtifact": 18287692181,
+  "method": "Native Node 22.16.0; source ZIP and earcut from successful baseline workbench artifact, three changed files reconstructed and matched exact Git blobs. Not a complete checkout or full CI.",
+  "command": "node --test tests/plumbing/room-mep-coverage.test.mjs",
+  "blobs": {
+    "dist/core/electrical/room-power-coverage.js": "fb45c74895368b6fbe6fe23414b3456a209b3ea5",
+    "dist/core/plumbing/room-mep-coverage.js": "2a307a5ccd0a502c73c98917233918e36aac0d06",
+    "tests/plumbing/room-mep-coverage.test.mjs": "08673c34e55f68ed2852aa87f3ed12eabb52d166"
+  },
+  "regression": [
+    {
+      "stage": "baseline with original tests",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "stage": "baseline with new tests",
+      "passed": 6,
+      "failed": 2,
+      "reason": "unknown field powerConditions"
+    },
+    {
+      "stage": "initial candidate",
+      "passed": 6,
+      "failed": 2,
+      "reason": "negative moved equipment fixture exceeded BIM coordinate bounds; x+10000 invalid"
+    },
+    {
+      "stage": "corrected fixture candidate",
+      "passed": 8,
+      "failed": 0,
+      "reason": "x+1000 remains legal BIM geometry and outside the target room"
+    }
+  ],
+  "reference": "Sum of 0.5*(100+10*i) W; unity power factor; I=P/V single phase and I=P/(sqrt(3)*V) balanced three phase. No inferred diversity or combined UPS/fire demand.",
+  "cases": [
+    {
+      "levels": 2,
+      "rooms": 22,
+      "mapped": 22,
+      "expectedW": 2255,
+      "actualW": 2255,
+      "actualA": 9.804347826086957,
+      "changedW": 2265,
+      "unaffectedRoomRows": 21
+    },
+    {
+      "levels": 4,
+      "rooms": 44,
+      "mapped": 44,
+      "expectedW": 6930,
+      "actualW": 6930,
+      "actualA": 10.002593413710267,
+      "changedW": 6940,
+      "unaffectedRoomRows": 43
+    }
+  ],
+  "negativeChecks": [
+    "missing room service blocks room and labels system diagnostic only",
+    "equipment moved out of room blocks mapping",
+    "duplicate load binding rejected",
+    "separate condition labels do not imply simultaneous operation",
+    "old/altered receipt rejected"
+  ],
+  "resultArtifacts": [
+    "room-mep-coverage.csv (generated in memory)",
+    "distribution.results, tables, diagrams and quantities (nested receipt)"
+  ],
+  "limitations": [
+    "Same synthetic building generator at different scales; not independent residential and office projects.",
+    "Archived baseline dependencies were used; three changed blobs matched exact candidate; all unchanged dependencies not individually fetched from remote.",
+    "No actual cable routes, fault calculation, protection coordination, equipment selection, client receiving, professional signature, real project or workbench registration. Exact full CI pending."
+  ]
+}

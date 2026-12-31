@@ -106,3 +106,42 @@ for(const n of [2,4])test(n+' levels: live network and normal UPS AC join the sa
  const forged=structuredClone(a);forged.conditions[0].upsDuty.inputW++;await assert.rejects(verify(x,forged),/altered/);
  console.log(JSON.stringify({levels:n,rooms:count,mapped:required,notApplicable:count-required,outputW:out,inputW:ac,changedInputW:b.upsDuty.inputW,missing:m.coverage.networkUnresolvedSpaceIds,unchanged:count-1}));
 });
+
+async function withPower(n){
+ const x=await withNetwork(n),p=x.project;
+ p.bim.systems.push({id:'ROOM-PWR',name:'Room electrical scenario',discipline:'electrical',description:S});
+ const distributionInput=example('electrical.distribution-tree');
+ distributionInput.source.phase=n===2?'single-phase':'three-phase-balanced';distributionInput.source.voltageV=n===2?230:400;
+ for(const c of distributionInput.circuits)c.loads=[];
+ const roomServices=p.spaces.map((s,i)=>{
+  const equipmentId='EQ-PWR-'+i,loadId='LD-PWR-'+i;
+  p.bim.elements.push({id:equipmentId,name:equipmentId,category:'equipment',systemId:'ROOM-PWR',levelId:s.levelId,phase:'new',geometry:{kind:'box',x:s.x+s.width/2-.1,y:s.y+s.depth/2-.1,z:.2,width:.2,depth:.2,height:.1,rotation:0}});
+  distributionInput.circuits[1+i%2].loads.push({id:loadId,name:loadId,installedRealPowerW:100+10*i,coincidentFactor:.5,powerFactor:1,reactiveMode:'lagging',source:S});
+  return {spaceId:s.id,applicability:'required',source:S,bindings:[{equipmentId,loadId,source:S}]};
+ });
+ x.project=normalizeBuildingProject(p);x.expectedProjectSHA256=await hashJSON(x.project);
+ x.powerConditions=[{conditionId:'base',conditionSource:S,systemId:'ROOM-PWR',systemSource:S,roomServices,distributionInput,backgroundLoads:[]}];
+ return x;
+}
+for(const n of [2,4])test(n+' levels: explicit room power load and distribution association joins existing matrix',async()=>{
+ const x=await withPower(n),a=await run(x),c=a.conditions[0],count=x.project.spaces.length;
+ const expected=50*count+2.5*count*(count-1);
+ assert.equal(c.coverage.powerMappedRooms,count);assert.equal(c.coverage.powerUnresolvedSpaceIds.length,0);assert.equal(c.powerDeclaredCoverageComplete,true);
+ near(c.roomRows.reduce((sum,r)=>sum+r.powerRealW,0),expected);
+ near(a.power[0].receipt.distribution.results.source.realPowerW,expected);
+ near(a.power[0].receipt.distribution.results.source.apparentPowerVA,expected);
+ near(a.power[0].receipt.distribution.results.source.currentA,expected/(n===2?230:400*Math.sqrt(3)));
+ assert.equal(a.wholeBuildingMEPVerified,false);await verify(x,a);
+ const changed=structuredClone(x);changed.powerConditions[0].distributionInput.circuits[1].loads[0].installedRealPowerW+=20;
+ const b=await run(changed),br=b.conditions[0].roomRows;
+ near(b.power[0].receipt.distribution.results.source.realPowerW,expected+10);near(br[0].powerRealW,c.roomRows[0].powerRealW+10);
+ assert.deepEqual(br.slice(1),c.roomRows.slice(1));await assert.rejects(verify(changed,a),/stale/);
+ const missing=structuredClone(x);missing.powerConditions[0].roomServices.shift();
+ const m=(await run(missing)).conditions[0];assert.equal(m.roomRows[0].powerStatus,'blocked');assert.equal(m.roomRows[0].powerRealW,null);assert.equal(m.powerDeclaredCoverageComplete,false);assert.equal(m.powerCalculationScope,'declared-input-diagnostic-only');assert.deepEqual(m.roomRows.slice(1),c.roomRows.slice(1));
+ const moved=structuredClone(x),e=moved.project.bim.elements.find(v=>v.id==='EQ-PWR-0');e.geometry.x+=1000;moved.project.revision++;moved.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(moved.project));
+ const z=(await run(moved)).conditions[0];assert.equal(z.roomRows[0].powerStatus,'blocked');assert.deepEqual(z.roomRows.slice(1),c.roomRows.slice(1));await assert.rejects(verify(moved,a),/stale/);
+ const duplicate=structuredClone(x);duplicate.powerConditions[0].roomServices[1].bindings[0].loadId='LD-PWR-0';await assert.rejects(run(duplicate),/duplicate load/);
+ const separated=structuredClone(x);separated.powerConditions[0].conditionId='room-power-only';const sep=await run(separated);assert.equal(sep.conditions[0].roomRows[0].powerStatus,'not-submitted');assert.equal(sep.conditions[1].roomRows[0].networkStatus,'not-submitted');
+ const forged=structuredClone(a);forged.conditions[0].roomRows[0].powerRealW++;await assert.rejects(verify(x,forged),/altered/);
+ console.log(JSON.stringify({levels:n,rooms:count,expectedW:expected,actualW:a.power[0].receipt.distribution.results.source.realPowerW,actualA:a.power[0].receipt.distribution.results.source.currentA,changedW:b.power[0].receipt.distribution.results.source.realPowerW,unaffected:count-1}));
+});
