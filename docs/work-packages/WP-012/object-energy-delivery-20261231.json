@@ -1,0 +1,46 @@
+{
+  "scope": "Shared device electricity table aggregation only; not full annual thermal simulation or engineering acceptance",
+  "base": "bda314fe12ec3ddc05bb724ac337414f1b1c9764",
+  "runtime": "Node.js 22.16.0",
+  "localCommand": "node --test shared.test.mjs (isolated helper, equivalent four assertions in registered inventory test)",
+  "helperBlob": "a1b00014588888888e898c83b3e83f911a76ad26",
+  "executed": {
+    "passed": 4,
+    "failed": 0,
+    "rows": [
+      "shared",
+      "dedicated",
+      "unbound"
+    ],
+    "cases": [
+      {
+        "expectedHours": 8760,
+        "knownHours": 8760,
+        "referenceKWh": 8760,
+        "actualKWh": 8760,
+        "completePeriodKWh": 8760
+      },
+      {
+        "expectedHours": 8760,
+        "knownHours": 8759,
+        "referenceKWh": 8759.5,
+        "actualKWh": 8759.5,
+        "completePeriodKWh": null
+      },
+      {
+        "expectedHours": 8760,
+        "knownHours": 0,
+        "actualKWh": null,
+        "completePeriodKWh": null
+      },
+      {
+        "case": "mismatch and overflow",
+        "rejected": true
+      }
+    ]
+  },
+  "reference": "8 h/day at 2 kW plus 16 h/day at 0.5 kW = 24 kWh/day; 365 days = 8760 kWh. Last hour 0.5 kWh omitted in partial case.",
+  "integrationCommand": "node --test tests/energy/dynamic-partition-inventory.test.mjs",
+  "integrationExecution": "pending exact CI; native Git DNS failed and dependency closure not materialized locally. Existing four-hour model tests extended to check receipt replay export and stale rejection; not executed locally.",
+  "engineeringApproved": false
+}

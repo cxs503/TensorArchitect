@@ -2,6 +2,7 @@
 import {buildDynamicRoomCoilFeedbackWithJoint} from '../hvac/room-dynamic-moisture-service.js';
 import {normalizeOperationalEnergyInput,calculateOperationalEnergy} from '../operational-energy.js';
 import {checkJSON,plain,text,hashJSON,csv} from '../production-data.js';
+import {buildSharedDeviceEnergyRows} from './shared-device-energy-rows.js';
 const basis='selected-room-electricity-base-excludes-joined-devices-other-slot-reserved';
 const exact=(x,keys,label)=>{plain(x,keys,label);if(keys.some(k=>!Object.hasOwn(x,k)))throw new TypeError(label+' missing fields');};
 const close=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
@@ -120,3 +121,11 @@ export async function accountObjectBoundDynamicPartitions(raw){
  return {schema:'tensorarchitect.object-bound-dynamic-partition-energy/1',association:{projectSHA256:p.expectedProjectSHA256,inputSHA256:await hashJSON(x)},sharedDevices:x.sharedDevices,sharedDeviceCount:seen.size,equipmentCoverage,reconciledSharedHours:hours.size,missingSharedHours:r.directElectricity.missingSharedHours,partition:r,limitations:['Declared active BIM equipment identities and hourly powers reconcile to the supplied shared ledger; device subtype, meter measurement, complete BIM equipment inventory, installed system and shared plant are not verified.'],engineeringApproved:false};
 }
 export async function verifyObjectBoundDynamicPartitions(raw,receipt){checkJSON(receipt,receiptLimits);const saved=structuredClone(receipt),r=await accountObjectBoundDynamicPartitions(raw);if(await hashJSON(saved)!==await hashJSON(r))throw new RangeError('stale or altered object-bound partition receipt');return r;}
+
+/** Replay-verified active equipment delivery; dedicated per-object electricity is not exposed by the partition summary. */
+export async function buildObjectBoundDynamicPartitionEnergySchedule(raw,receipt){
+ const r=await verifyObjectBoundDynamicPartitions(raw,receipt),a=r.association,rows=buildSharedDeviceEnergyRows(r);
+ const fields=['objectId','membership','use','source','expectedHours','knownHours','knownElectricKWh','completePeriodElectricKWh'];
+ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
+ return {association:a,equipmentCoverage:r.equipmentCoverage,rows,equipmentCSV:csv([['projectSHA256','inputSHA256',...fields],...rows.map(v=>[a.projectSHA256,a.inputSHA256,...fields.map(k=>safe(v[k]))])]),engineeringApproved:false};
+}
