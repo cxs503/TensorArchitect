@@ -355,3 +355,27 @@ test('fresh multi-storey RC replay matches standalone solver and rejects untrust
   console.log('FRESH_RC_REPLAY_PARITY',JSON.stringify({storeys:args[0],members:reused.members.length,stations:reused.members.flatMap(m=>m.actions).length,digest:await hashJSON(reused)}));
  }
 });
+
+test('fresh footing screening and native bars equal standalone outputs and reject untrusted receipts',async()=>{
+ const {buildBimFootingScreenedReferenceFromFreshCombination}=await import('../../dist/core/structural-detailing/bim-footing-screened-reference.js');
+ const {prepareBimFootingNativeBarsFromFreshCombination}=await import('../../dist/core/structural-detailing/bim-footing-native-bars.js');
+ const {prepareMultiSurfaceNativeBarsWithFreshCombination}=await import('../../dist/core/structural-detailing/multi-surface-native-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),before=await hashJSON(input);
+  const {preview,combination}=await prepareMultiSurfaceNativeBarsWithFreshCombination(input.surfaceRequest);
+  const f=input.footingRequest,materials=input.footingMaterialSelections,digest=await hashJSON(combination);
+  assert.equal(preview.combinationSHA256,digest);
+  const baseline=await buildBimFootingScreenedReference(f),reused=await buildBimFootingScreenedReferenceFromFreshCombination(f,combination);
+  assert.deepEqual(reused,baseline);
+  const expectedBars=await prepareBimFootingNativeBars(f,materials),actualBars=await prepareBimFootingNativeBarsFromFreshCombination(f,materials,combination);
+  assert.deepEqual(actualBars,expectedBars);assert.equal(actualBars.coverage.length,4);
+  assert.equal(await hashJSON(input),before);assert.equal(await hashJSON(combination),digest);
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination(f,structuredClone(combination)),/same-process fresh/);
+  const stale=structuredClone(f);stale.combinationRequest.combinations[0].factors[0].factor+=1;
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination(stale,combination),/Stale combination input/);
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:'0'.repeat(64)},combination),/Stale combination result/);
+  combination.results[0].result.frameMembers[0].localEndForces[0]+=1;
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:await hashJSON(combination)},combination),/was modified/);
+  console.log('FRESH_FOOTING_PARITY',JSON.stringify({storeys:args[0],coverage:actualBars.coverage.length,bars:actualBars.elements.length,digest:await hashJSON(actualBars)}));
+ }
+});

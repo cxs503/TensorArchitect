@@ -2,9 +2,9 @@
 import {normalizeBuildingProject} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {checkJSON,plain,hashJSON,unique,csv,sha256,utf8} from '../production-data.js';
-import {prepareMultiSurfaceNativeBars} from './multi-surface-native-bars.js';
+import {prepareMultiSurfaceNativeBarsWithFreshCombination} from './multi-surface-native-bars.js';
 import {auditNativeFrameAxes} from '../structural/bim-frame-model-input.js';
-import {prepareBimFootingNativeBars} from './bim-footing-native-bars.js';
+import {prepareBimFootingNativeBarsFromFreshCombination} from './bim-footing-native-bars.js';
 import {rcMultiSurfaceActionsCSV} from './rc-multi-surface-frame-replay.js';
 const fail=m=>{throw new RangeError(m);};
 export async function prepareSurfaceFootingNativePreview(raw){
@@ -19,7 +19,8 @@ export async function prepareSurfaceFootingNativePreview(raw){
  if(frameAxisAudit.rows.some(r=>!['native-axis-matched','missing-native-frame-object'].includes(r.status))){
   const error=new RangeError('Native frame axis audit blocked dependent coupled preview');error.frameAxisAudit=frameAxisAudit;throw error;
  }
- const surface=await prepareMultiSurfaceNativeBars(s),footing=await prepareBimFootingNativeBars(f,p.footingMaterialSelections);
+ const {preview:surface,combination}=await prepareMultiSurfaceNativeBarsWithFreshCombination(s);
+ const footing=await prepareBimFootingNativeBarsFromFreshCombination(f,p.footingMaterialSelections,combination);
  if(surface.projectSHA256!==projectSHA256||footing.projectSHA256!==projectSHA256||surface.sourceRevision!==project.revision||footing.sourceRevision!==project.revision)fail('Mixed result source');
  if(surface.combinationSHA256!==footing.combinationSHA256)fail('Mixed solved combination result');
  // Expose the existing exact simultaneous RC station ledger, without another solve.
