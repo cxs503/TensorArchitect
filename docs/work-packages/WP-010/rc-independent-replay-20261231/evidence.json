@@ -1,0 +1,85 @@
+{
+  "format": "tensorarchitect-independent-rc-preparation-replay",
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-014",
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "claim": 8255506645,
+  "base": "af33b0bec9f91b69e8f4ea82f3d0b8a952d9dcd2",
+  "previousPR": 899,
+  "previousHead": "763ddcf2135f5c83eeb822e1e2db462cf94eca7b",
+  "runtime": {
+    "node": "22.16.0",
+    "archiveId": 18329690968,
+    "archiveSHA256": "5656737dffb960e2da4d9e535c7f68e8e243df366735352ceeab1dd1a71e5b46",
+    "archiveCRC": "passed",
+    "oldBase": "1d828aceb7c4c8c3d9226b2238d7281f17c2ea4e",
+    "oldStrainBlob": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+    "oldDemandBlob": "20c3b525420d3053b2996036b026ec2448455c70",
+    "currentStrainBlob": "23c787c44e2e5095c3a1e86e7e5342ede1ada4e5",
+    "currentDemandBlob": "1d5e00fc9418d420ac87aedc4e6d767cc0e6c387",
+    "method": "Extract core from nested cloudflare-assets.zip. Copy original strain and demand to -old.js; rewrite only old demand import to old strain. Overlay exact candidate production patch; verified both blobs against current main. Not a complete main checkout."
+  },
+  "reproduction": [
+    "In a scratch directory extract core from verified archive 18329690968 nested cloudflare-assets.zip.",
+    "Copy core/structural-detailing/rc-biaxial-strain.js and rc-biaxial-demand.js to rc-biaxial-strain-old.js and rc-biaxial-demand-old.js respectively.",
+    "In old demand copy only, replace './rc-biaxial-strain.js' with './rc-biaxial-strain-old.js'.",
+    "Overlay current versions of the two original modules from the fixed base using git show or exact verified blob readback. Copy independent-rc-replay.mjs to scratch root.",
+    "Run node --test independent-rc-replay.mjs."
+  ],
+  "observations": {
+    "sections": 3,
+    "fields": 12,
+    "demands": 12,
+    "converged": 12,
+    "oldNewDeepEqual": true,
+    "negativeChecks": 9,
+    "mutationIsolation": true,
+    "maxUniformAnalyticalAxialForceErrorKN": 9.094947017729282e-13,
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "totalMs": 461.329251
+  },
+  "files": [
+    {
+      "path": "independent-rc-replay.mjs",
+      "bytes": 3128,
+      "gitBlob": "fdd5b657f20772b4c1750590e90a670ab6ab7586",
+      "sha256": "bc348af4c598880a89ec6688c32c870cd98576f640490b1ecf33a29abc253094"
+    },
+    {
+      "path": "independent-rc-replay.tap",
+      "bytes": 940,
+      "gitBlob": "e08ac733bf231dfb94920f83f1556a92348f358c",
+      "sha256": "8ab6feed8c4bb4232387ac0709487ae1f1e75d09e1fa8e36d209f0524c146717"
+    }
+  ],
+  "ci": {
+    "olderRun": 52961755194,
+    "olderPassedJobs": 5,
+    "olderSkippedPublish": true,
+    "latestCandidateRun": 52973266028,
+    "latestCandidateFailure": "PR scope gate included main-owned tests/project-delivery/task-binding-receipt.test.mjs; verify skipped.",
+    "mergedExternally": true,
+    "currentMainRun": 52974060636,
+    "currentMainStatus": "verify in progress at inspection",
+    "noClaimOfFullGate": true
+  },
+  "limitations": [
+    "Only independent section-level numerical verification of existing optimization; not an added structural scope or a whole-building replay.",
+    "Independent analytical reference covers uniform axial compression and symmetry; other demands compare old and new software.",
+    "No IFC receiving, construction approval, signoff, full timeout resolution or production integration claimed. No private input."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
