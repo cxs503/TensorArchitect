@@ -165,6 +165,19 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
       requireMatch(decoder.decode(members.get(item.calculationBook)).includes('<p>输入 SHA-256：' + task.inputSHA256 + '</p>'), '计算书标注的输入不符：' + id);
     }
     await checkTaskTables(task, item, stem, files, read);
+    if(task.toolId==='plumbing.room-mep-coverage.bim'){
+      const prefix=stem+'/room-mep-service/',received=[...files.values()].filter(f=>f.name.startsWith(prefix));
+      if(task.result===null){requireMatch(!received.length,'未执行房间机电任务包含专业文件：'+id);}
+      else{
+        const {runRoomMepProductionTool,roomMepRefs}=await import('../project-tasks/room-mep-production.js');
+        const refs=roomMepRefs(task.input),sameIds=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
+        requireMatch(same(task.input.project,workspace.project)&&sameIds(refs.spaceIds,request.spaceIds)&&sameIds(refs.objectIds,request.objectIds),'房间机电模型绑定不符：'+id);
+        const replay=await runRoomMepProductionTool(task.toolId,task.input),expected=replay.results.serviceFiles;
+        requireMatch(same(replay,task.result)&&task.status===replay.status,'房间机电成果复算不符，旧版须重新出具：'+id);
+        requireMatch(received.length===expected.length,'房间机电专业文件覆盖不符：'+id);
+        for(const f of expected){const row=files.get(prefix+f.name);requireMatch(row?.mime===f.mime&&row.sha256===f.sha256&&row.bytes===utf8.encode(f.content).length,'房间机电专业文件复算不符：'+f.name);}
+      }
+    }
     let mixedMaintenanceReceipt=null;
     if(task.toolId===MIXED_MAINTENANCE_TOOL){
       const prefix=stem+'/maintenance-review/';

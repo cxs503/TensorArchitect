@@ -263,3 +263,47 @@ for(const [n,width,depth] of [[2,28,18],[4,34,21]])test(`room MEP workbench ${n}
  const missing=structuredClone(w);delete missing.tasks[0].input.hvacConditions[0].rooms[0].boundaries;const m=await runDesignProduction(missing,time);assert.equal(m.tasks[0].result.results.conditions[0].roomRows[0].sensibleW,null);assert.deepEqual(m.tasks[0].result.results.conditions[0].roomRows.slice(1),c.roomRows.slice(1));
  console.log(JSON.stringify({n,count,base:c.coverage,unchanged:count-1}));
 });
+
+for(const [n,width,depth] of [[2,28,18],[1,34,21]])test(`room MEP service archive ${n} floors: power and native files`,async()=>{
+ const {listMepSystemDesignTools}=await import('../dist/core/mep-system-design.js');
+ const {buildingProjectKey}=await import('../dist/core/building-project.js');
+ const {receiveStageDelivery}=await import('../dist/core/project-delivery/stage-receipt.js');
+ const {buildRoomMepCoverage}=await import('../dist/core/plumbing/room-mep-coverage.js');
+ const {readStageDeliveryMembers}=await import('../dist/core/project-intake-archive.js');
+ const {createDesignArchive}=await import('../dist/core/bim-exchange.js');
+ const {sha256,json}=await import('../dist/core/production-data.js');
+ const x=await roomMepFixture(n,width,depth),p=x.project;
+ p.bim.systems.push({id:'ROOM-PWR',name:'Room electrical scenario',discipline:'electrical',description:S});
+ const distributionInput=structuredClone(listMepSystemDesignTools().find(t=>t.id==='electrical.distribution-tree').inputExample);
+ distributionInput.source.phase=n===2?'single-phase':'three-phase-balanced';distributionInput.source.voltageV=n===2?230:400;
+ for(const c of distributionInput.circuits)c.loads=[];
+ const roomServices=p.spaces.map((r,i)=>{const equipmentId='EQ-PWR-'+i,loadId='LD-PWR-'+i;
+  p.bim.elements.push({id:equipmentId,name:equipmentId,category:'equipment',systemId:'ROOM-PWR',levelId:r.levelId,phase:'new',geometry:{kind:'box',x:r.x+r.width/2-.1,y:r.y+r.depth/2-.1,z:.2,width:.2,depth:.2,height:.1,rotation:0}});
+  distributionInput.circuits[1+i%2].loads.push({id:loadId,name:loadId,installedRealPowerW:100+10*i,coincidentFactor:.5,powerFactor:1,reactiveMode:'lagging',source:S});
+  return {spaceId:r.id,applicability:'required',source:S,bindings:[{equipmentId,loadId,source:S}]};});
+ x.project=normalizeBuildingProject(p);x.expectedProjectSHA256=await hashJSON(x.project);
+ x.powerConditions=[{conditionId:'base',conditionSource:S,systemId:'ROOM-PWR',systemSource:S,roomServices,distributionInput,backgroundLoads:[]}];
+ const w=createDesignProduction({project:x.project}),t=createProductionTask('plumbing.room-mep-coverage.bim',{taskId:'room-mep',project:w.project});
+ assert.ok(Object.hasOwn(t.input,'powerConditions')&&Object.hasOwn(t.input,'openingConditions'));
+ t.input={...x,project:null};w.tasks=[t];const a=await runDesignProduction(w,time),r=a.tasks[0];assert.equal(r.status,'requires-correction',r.error?.message);
+ const c=r.result.results.conditions[0],count=p.spaces.length,expected=50*count+2.5*count*(count-1);
+ assert.equal(c.coverage.powerMappedRooms,count);near(c.roomRows.reduce((v,r)=>v+r.powerRealW,0),expected);
+ const native=await buildRoomMepCoverage(x),actual=r.result.results.serviceFiles;assert.equal(actual.length,native.files.length);
+ for(const f of native.files)assert.deepEqual(actual.find(v=>v.name===f.name),{...f,sha256:await sha256(f.content)});
+ const sys=JSON.parse(actual.find(f=>f.name==='power-1-system.json').content);near(sys.results.source.realPowerW,expected);near(sys.results.source.currentA,expected/(n===2?230:400*Math.sqrt(3)));
+ assert.equal(r.result.tables[0].rows[0].powerRealW,50);
+ const next=structuredClone(w);next.tasks[0].input.powerConditions[0].distributionInput.circuits[1].loads[0].installedRealPowerW+=20;
+ w.reviews=[{id:'mep-review',taskId:t.id,role:'checker',reviewer:'Synthetic record',date:time.createdAt,decision:'accepted',resultSHA256:r.resultSHA256,note:'Not formal approval'}];next.reviews=structuredClone(w.reviews);
+ const z=await runDesignProduction(next,time);assert.equal(z.reviews[0].status,'stale-record');assert.deepEqual(z.tasks[0].result.results.conditions[0].roomRows.slice(1),c.roomRows.slice(1));near(z.tasks[0].result.results.conditions[0].roomRows[0].powerRealW,60);
+ const missing=structuredClone(w);missing.tasks[0].input.powerConditions[0].roomServices.shift();const m=(await runDesignProduction(missing,time)).tasks[0].result.results.conditions[0];assert.equal(m.roomRows[0].powerRealW,null);assert.deepEqual(m.roomRows.slice(1),c.roomRows.slice(1));
+ const normalized=normalizeDesignProduction(w),model=normalized.project,baseline={format:'tensorarchitect-project-production-baseline',schemaVersion:1,scope:'project-stage-delivery',project:{id:'SYNTHETIC-PLATFORM',name:'Synthetic MEP archive',revision:1,sha256:await hashJSON({synthetic:true})},model:{documentId:'SYNTHETIC-DOCUMENT',revision:1,sha256:await sha256(JSON.stringify(model)),modelId:model.id,modelRevision:model.revision,projectKey:buildingProjectKey(model),included:true},production:{revision:1,sha256:await hashJSON({synthetic:true,normalized}),workspaceSHA256:await hashJSON(normalized)},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+ const delivery=await createProductionDelivery(w,{...time,projectBaseline:baseline}),members=await readStageDeliveryMembers(delivery.bytes),stem='tasks/room-mep/room-mep-service/';
+ for(const f of actual)assert.deepEqual(members.get(stem+f.name),encode.encode(f.content));
+ const received=await receiveStageDelivery(delivery.bytes,{expectedSHA256:delivery.zipSHA256});assert.equal(received.engineeringApproved,false);
+ // Coherently rehash an altered native file; reject despite a self-consistent outer directory.
+ const manifest=JSON.parse(decode.decode(members.get('manifest.json'))),index=JSON.parse(decode.decode(members.get('delivery-index.json'))),target=stem+'power-1-system.json';
+ const replace=async(name,value)=>{const bytes=encode.encode(value);members.set(name,bytes);for(const rows of [manifest.files,index.files]){const row=rows.find(f=>f.name===name);if(row){row.bytes=bytes.length;row.sha256=await sha256(bytes);}}};
+ await replace(target,decode.decode(members.get(target))+' ');await replace('delivery-index.json',json(index));members.set('manifest.json',encode.encode(json(manifest)));
+ await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...members].map(([name,content])=>({name,content})))),/房间机电专业文件复算不符/);
+ console.log(JSON.stringify({n,count,powerW:expected,files:actual.length,dxf:actual.filter(f=>f.name.endsWith('.dxf')).length,archiveFiles:delivery.files.length,unchanged:count-1}));
+});
