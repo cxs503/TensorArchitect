@@ -34,6 +34,11 @@ function hostGeometry(project,host,kind,c){
  return {level,building,geometry};
 }
 export async function prepareMultiSurfaceNativeBars(raw){
+ return (await prepareMultiSurfaceNativeBarsWithFreshCombination(raw)).preview;
+}
+// The combined preview may forward this same-process solver receipt to another reviewer.
+// The serialized preview contract remains unchanged.
+export async function prepareMultiSurfaceNativeBarsWithFreshCombination(raw){
  checkJSON(raw);raw=plain(structuredClone(raw),['project','expectedProjectSHA256','designRequest','hostSelections'],'multi-surface native bars');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project),projectKey=buildingProjectKey(project);
  if(project.schemaVersion!==2||projectSHA256!==raw.expectedProjectSHA256)fail('Stale current project');
@@ -97,5 +102,5 @@ export async function prepareMultiSurfaceNativeBars(raw){
   });
   return {caseId:c.id,caseModelSHA256:c.result.modelSHA256,members};
  });
- const out={format:'tensorarchitect-multi-surface-native-bars',schemaVersion:1,projectKey,projectSHA256,sourceRevision:project.revision,designSHA256,combinationSHA256:design.combinationSHA256,reviews,surfaceCoverage,frameCaseReviews,...(design.rc?{frameSectionReference:design.rc}:{}),elements,elementsSHA256:await hashJSON(elements),quantityRelease:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,physicalBIMWriteback:false,wholeBuildingBIMVerified:false,crossBarCollisionChecked:false,limitations:['Only selected, explicit solid rectangular slab and authored wall geometry is checked; supplied analysis model is not authenticated for other objects. Nominal straight sampled bars, not full resistance, cover/anchorage, collision or fabrication design. Returned review-only objects require independent adoption, never automatic writeback.']};checkJSON(out);return out;
+ const out={format:'tensorarchitect-multi-surface-native-bars',schemaVersion:1,projectKey,projectSHA256,sourceRevision:project.revision,designSHA256,combinationSHA256:design.combinationSHA256,reviews,surfaceCoverage,frameCaseReviews,...(design.rc?{frameSectionReference:design.rc}:{}),elements,elementsSHA256:await hashJSON(elements),quantityRelease:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,physicalBIMWriteback:false,wholeBuildingBIMVerified:false,crossBarCollisionChecked:false,limitations:['Only selected, explicit solid rectangular slab and authored wall geometry is checked; supplied analysis model is not authenticated for other objects. Nominal straight sampled bars, not full resistance, cover/anchorage, collision or fabrication design. Returned review-only objects require independent adoption, never automatic writeback.']};checkJSON(out);return {preview:out,combination:design.stability.combinationResult};
 }

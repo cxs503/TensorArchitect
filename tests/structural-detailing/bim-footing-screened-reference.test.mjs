@@ -334,3 +334,48 @@ test('native combined preview retains explicit RC witnesses and isolates invalid
   console.log('NATIVE_RC_WITNESS',JSON.stringify({storeys:args[0],hosts:rc.members.length,stations:rc.members.flatMap(m=>m.actions).length,unproven:rc.unproven.length,maxScaledResidual:residual,blocked:br.blockedMembers.length,missing:1,unchanged:br.members.length,barsUnchanged:true}));
  }
 });
+
+
+// The exact same freshly solved combination may be consumed in-process, but not a copied or edited receipt.
+test('fresh multi-storey RC replay matches standalone solver and rejects untrusted receipts',async()=>{
+ const {replayRcMultiSurfaceFrame,replayRcMultiSurfaceFrameFromFreshCombination}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),fresh=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
+  const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const request={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:await hashJSON(fresh),members};
+  const before=await hashJSON(request),baseline=await replayRcMultiSurfaceFrame(request),reused=await replayRcMultiSurfaceFrameFromFreshCombination(request,fresh);
+  assert.deepEqual(reused,baseline);assert.equal(await hashJSON(request),before);assert.equal(await hashJSON(fresh),request.expectedCombinationResultSHA256);
+  assert.equal(reused.members.length,5*args[0]);assert.equal(reused.members.flatMap(m=>m.actions).length,20*args[0]);
+  await assert.rejects(()=>replayRcMultiSurfaceFrameFromFreshCombination(request,structuredClone(fresh)),/same-process fresh/);
+  await assert.rejects(()=>replayRcMultiSurfaceFrameFromFreshCombination({...request,expectedCombinationResultSHA256:'0'.repeat(64)},fresh),/Stale combination result/);
+  fresh.results[0].result.frameMembers[0].localEndForces[0]+=1;
+  const edited={...request,expectedCombinationResultSHA256:await hashJSON(fresh)};
+  await assert.rejects(()=>replayRcMultiSurfaceFrameFromFreshCombination(edited,fresh),/was modified/);
+  console.log('FRESH_RC_REPLAY_PARITY',JSON.stringify({storeys:args[0],members:reused.members.length,stations:reused.members.flatMap(m=>m.actions).length,digest:await hashJSON(reused)}));
+ }
+});
+
+test('fresh footing screening and native bars equal standalone outputs and reject untrusted receipts',async()=>{
+ const {buildBimFootingScreenedReferenceFromFreshCombination}=await import('../../dist/core/structural-detailing/bim-footing-screened-reference.js');
+ const {prepareBimFootingNativeBarsFromFreshCombination}=await import('../../dist/core/structural-detailing/bim-footing-native-bars.js');
+ const {prepareMultiSurfaceNativeBarsWithFreshCombination}=await import('../../dist/core/structural-detailing/multi-surface-native-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),before=await hashJSON(input);
+  const {preview,combination}=await prepareMultiSurfaceNativeBarsWithFreshCombination(input.surfaceRequest);
+  const f=input.footingRequest,materials=input.footingMaterialSelections,digest=await hashJSON(combination);
+  assert.equal(preview.combinationSHA256,digest);
+  const baseline=await buildBimFootingScreenedReference(f),reused=await buildBimFootingScreenedReferenceFromFreshCombination(f,combination);
+  assert.deepEqual(reused,baseline);
+  const expectedBars=await prepareBimFootingNativeBars(f,materials),actualBars=await prepareBimFootingNativeBarsFromFreshCombination(f,materials,combination);
+  assert.deepEqual(actualBars,expectedBars);assert.equal(actualBars.coverage.length,4);
+  assert.equal(await hashJSON(input),before);assert.equal(await hashJSON(combination),digest);
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination(f,structuredClone(combination)),/same-process fresh/);
+  const stale=structuredClone(f);stale.combinationRequest.combinations[0].factors[0].factor+=1;
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination(stale,combination),/Stale combination input/);
+  await assert.rejects(()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:'0'.repeat(64)},combination),/Stale combination result/);
+  combination.results[0].result.frameMembers[0].localEndForces[0]+=1;
+  await assert.rejects(async()=>buildBimFootingScreenedReferenceFromFreshCombination({...f,expectedCombinationSHA256:await hashJSON(combination)},combination),/was modified/);
+  console.log('FRESH_FOOTING_PARITY',JSON.stringify({storeys:args[0],coverage:actualBars.coverage.length,bars:actualBars.elements.length,digest:await hashJSON(actualBars)}));
+ }
+});

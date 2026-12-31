@@ -3,16 +3,24 @@
 import {normalizeBuildingProject} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {checkJSON,plain,rows,unique,id,hashJSON,csv,sha256,utf8} from '../production-data.js';
-import {solveMultiSurfaceLoadCombinations} from '../structural/multi-surface-load-combinations.js';
+import {solveMultiSurfaceLoadCombinations,snapshotFreshMultiSurfaceCombination} from '../structural/multi-surface-load-combinations.js';
 import {buildFootingScreenedReference} from './footing-strength-screen.js';
 const fail=m=>{throw new RangeError(m);};
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8;
 export async function buildBimFootingScreenedReference(raw){
+ return buildReference(raw);
+}
+export async function buildBimFootingScreenedReferenceFromFreshCombination(raw,fresh){
+ if(fresh===undefined)fail('Expected same-process fresh linear combination result');
+ return buildReference(raw,fresh);
+}
+async function buildReference(raw,fresh){
  const p=plain(structuredClone(checkJSON(raw)),['project','expectedProjectSHA256','combinationRequest','expectedCombinationSHA256','assignments','ledgers','trials','conditions'],'BIM footing reference');
  const project=normalizeBuildingProject(p.project),projectSHA256=await hashJSON(project);
  if(project.schemaVersion!==2||projectSHA256!==p.expectedProjectSHA256)fail('Stale current BIM');
  if(!p.combinationRequest.cases?.length||p.combinationRequest.cases.some(c=>c.request.expectedSourceRevision!==project.revision||c.request.expectedSourceModelSHA256!==projectSHA256))fail('Combination source is not current BIM');
- const combination=await solveMultiSurfaceLoadCombinations(p.combinationRequest),combinationSHA256=await hashJSON(combination);
+ const combination=await (fresh===undefined?solveMultiSurfaceLoadCombinations(p.combinationRequest):snapshotFreshMultiSurfaceCombination(fresh)),combinationSHA256=await hashJSON(combination);
+ if(combination.inputSHA256!==await hashJSON(p.combinationRequest))fail('Stale combination input');
  if(combinationSHA256!==p.expectedCombinationSHA256||combination.sourceRevision!==project.revision||combination.sourceModelSHA256!==projectSHA256)fail('Stale combination result');
  const expected={sourceRevision:project.revision,sourceModelSHA256:projectSHA256,combinationSHA256};
  const feet=combination.results[0].request.model.footings,byId=new Map(feet.map(f=>[f.id,f])),cases=new Map(combination.results.map(c=>[c.id,c]));

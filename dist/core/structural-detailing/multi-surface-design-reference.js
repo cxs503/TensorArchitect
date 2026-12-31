@@ -6,7 +6,7 @@ import {assembleRectangularWallMembrane} from '../structural/rectangular-wall-me
 import {screenRcMultiSurfaceSlabSamples} from './rc-slab-bending-bar-schedule.js';
 import {screenRcMultiSurfaceWallSamples} from './rc-wall-membrane-bar-schedule.js';
 import {buildFootingBearingReference} from './footing-net-cut.js';
-import {replayRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
+import {replayRcMultiSurfaceFrameFromFreshCombination} from './rc-multi-surface-frame-replay.js';
 import {checkJSON,plain,rows,id,unique,hashJSON} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -72,7 +72,7 @@ export async function buildMultiSurfaceDesignReference(raw){
  }
  const memberMappings=rows(p.members,'explicit RC mappings',256);
  if(Object.hasOwn(p,'invalidSectionPolicy')&&p.invalidSectionPolicy!=='isolate-explicit-section')fail('Unsupported invalid section policy');
- const rc=memberMappings.length?await replayRcMultiSurfaceFrame({format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:p.stabilityRequest.combinationRequest,expectedCombinationInputSHA256:c.inputSHA256,expectedCombinationResultSHA256:combinationSHA256,members:memberMappings,...(Object.hasOwn(p,'invalidSectionPolicy')?{invalidSectionPolicy:p.invalidSectionPolicy}:{})}):null;
+ const rc=memberMappings.length?await replayRcMultiSurfaceFrameFromFreshCombination({format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:p.stabilityRequest.combinationRequest,expectedCombinationInputSHA256:c.inputSHA256,expectedCombinationResultSHA256:combinationSHA256,members:memberMappings,...(Object.hasOwn(p,'invalidSectionPolicy')?{invalidSectionPolicy:p.invalidSectionPolicy}:{})},c):null;
  const caseReviews=c.results.map(e=>{
   const s=stability.stabilityReviews.find(v=>v.id===e.id)?.stability;
   if(!s||s.modelSHA256!==e.result.modelSHA256)fail('Stability case binding');

@@ -2,7 +2,7 @@
 import {normalizeBuildingProject} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {checkJSON,plain,rows,id,text,unique,hashJSON,sha256,utf8} from '../production-data.js';
-import {buildBimFootingScreenedReference} from './bim-footing-screened-reference.js';
+import {buildBimFootingScreenedReference,buildBimFootingScreenedReferenceFromFreshCombination} from './bim-footing-screened-reference.js';
 
 export function checkedFootingBar(bar,bounds,origin,rho){
  const reject=()=>{throw new RangeError('Invalid footing bar geometry or nominal mass');};
@@ -20,9 +20,16 @@ export function checkedFootingBar(bar,bounds,origin,rho){
 
 const prop=(name,value,type='text',unit='')=>({set:'TA_Reinforcement',name,value,type,unit});
 export async function prepareBimFootingNativeBars(raw,materialSelections){
+ return prepareBars(raw,materialSelections);
+}
+export async function prepareBimFootingNativeBarsFromFreshCombination(raw,materialSelections,fresh){
+ if(fresh===undefined)throw new RangeError('Expected same-process fresh linear combination result');
+ return prepareBars(raw,materialSelections,fresh);
+}
+async function prepareBars(raw,materialSelections,fresh){
  checkJSON(raw);checkJSON(materialSelections);
  raw=structuredClone(raw);materialSelections=structuredClone(materialSelections);
- const project=normalizeBuildingProject(raw.project),source=await buildBimFootingScreenedReference(raw);
+ const project=normalizeBuildingProject(raw.project),source=await (fresh===undefined?buildBimFootingScreenedReference(raw):buildBimFootingScreenedReferenceFromFreshCombination(raw,fresh));
  const selections=rows(materialSelections,'footing material selections',1600);
  unique(selections.map(s=>id(s.objectId)),'selected footing identities');
  const objects=listBimObjects(project),used=new Set(objects.map(o=>o.id)),elements=[],coverage=[];
