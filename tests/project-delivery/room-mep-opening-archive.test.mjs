@@ -106,12 +106,12 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
  const {captureProductionBaseline}=await import('../../dist/core/project-delivery/production-baseline.js');
  const x=await fixture(f,true),next=structuredClone(x);next.project.bim.authoring.openings[0].width+=f.delta;next.project.revision++;next.project=normalizeBuildingProject(next.project);next.expectedProjectSHA256=await hashJSON(next.project);
  const rate=value=>({value,source:S,region:'synthetic',date:'2026-12-31'}),face=(offsetM,value)=>({offsetM,elevationSource:S,measurementSource:S,finishSource:S,rate:rate(value),exclusions:[]});
- async function save(v,reviews=[]){
+ async function save(v,reviews=[],mutate=()=>{}){
    const w=workspace(v),p=v.project,common={expectedRevision:p.revision,expectedProjectSHA256:v.expectedProjectSHA256,currency:'CNY'};
    w.tasks.push(await createLinkedArchitectureSchedule(p,{expectedModelSHA256:await sha256(JSON.stringify(p)),taskId:'schedule',basis:{status:'provisional',source:S}}));
    for(const room of p.bim.authoring.rooms){const edges=p.bim.authoring.walls.filter(a=>a.id.startsWith(room.id+'W')).map((a,i)=>({edgeIndex:i,wallId:a.id,side:'left',skirtingHeightM:.1,measurementSource:S,rates:{wall:rate(50),skirting:rate(20),reveal:rate(30)},revealDetails:p.bim.authoring.openings.filter(o=>o.wallId===a.id).map(o=>({openingId:o.id,depthM:{start:.1,end:.1,head:.1,sill:.1},source:S}))}));
      const t=createProductionTask('interiors.finishes',{taskId:'finish-'+room.id,project:p});t.spaceIds=[room.id];t.input={project:null,horizontalFinish:{...common,geometryMode:'authored-polygon',selections:[{spaceId:room.id,floor:face(0,40),ceiling:face(f.wallHeight-.1,50),requiredClearHeightM:2.4,clearHeightSource:S}]},wallFinish:{...common,spaceId:room.id,bottomM:0,topM:f.wallHeight-.1,edges}};w.tasks.push(t);}
-   w.reviews=reviews;const workspaceRecord=normalizeDesignProduction(w),model=workspaceRecord.project,revision=model.revision,now=time.createdAt;
+   w.reviews=reviews;mutate(w);const workspaceRecord=normalizeDesignProduction(w),model=workspaceRecord.project,revision=model.revision,now=time.createdAt;
    const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:p.id,name:p.name,stage:'design',revision,createdAt:now,updatedAt:now,aliases:[{kind:'building',id:'model',scope:'local'}]},modelText=JSON.stringify(model),buildingRecord={id:'model',project:model,revision,sha256:await sha256(modelText),bytes:utf8.encode(modelText).length};
    const record={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:p.id,kind:'production',revision,createdAt:now,updatedAt:now,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace:workspaceRecord,editTexts:{},synthetic:true}},serialized=JSON.stringify(record),productionRecord={...record,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
    return {workspace:workspaceRecord,baseline:await captureProductionBaseline({workspace:workspaceRecord,platformProject,buildingRecord,productionRecord})};
@@ -122,11 +122,39 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
  const context={budget:{currency:'CNY',scope:'Selected windows only; excludes finish prices',scopeDeclaredComplete:false,measurementMode:'raw',items:[item('changed','R0-0O','area','m2',100),item('unchanged','R0-1O','area','m2',100),item('unpriced-wall','R0-1W0','netVolume','m3',null)]}};
  const opts={context,createdAt:time.createdAt,scheduleTaskId:'schedule'},out=await createLinkedStageBudgetRevision(a,b,opts),before=out.before.stage.report,after=out.after.stage.report,by=(r,id)=>r.tasks.find(t=>t.id===id);
  const changed=out.link.comparison.rows.find(r=>r.id==='changed'),unchanged=out.link.comparison.rows.find(r=>r.id==='unchanged');near(changed.delta,100*f.delta*f.winHeight);near(unchanged.delta,0);near(out.link.comparison.knownSubtotalDelta,changed.delta);assert.equal(out.link.comparison.comparableSelectedDelta,null);assert.equal(out.link.comparison.wholeProjectBudget,null);
+ const {compareStageFinishCosts}=await import('../../dist/core/project-delivery/finish-cost-stage.js');
+ const aMembers=await readStageDeliveryMembers(out.before.stage.bytes),bMembers=await readStageDeliveryMembers(out.after.stage.bytes);
+ const costPath='finish-cost-stage/summary.json',readCost=(m)=>JSON.parse(new TextDecoder().decode(m.get(costPath)));
+ const costA=readCost(aMembers),costB=readCost(bMembers);
+ assert.deepEqual(costA,out.link.before.finishCosts);assert.deepEqual(costB,out.link.after.finishCosts);
+ assert.equal(out.after.receipt.finishCostStage.reconstructed,true);assert.equal(out.after.receipt.finishCostStage.fileCount,2);
+ near(compareStageFinishCosts(costA,costB).selectedDelta,-50*f.delta*f.winHeight+30*.2*f.delta);
+ assert.equal(costB.wholeProjectBudget,null);assert.ok(bMembers.has('finish-cost-stage/rooms.csv'));
+ if(f.kind==='residential'){
+  const manifest=JSON.parse(new TextDecoder().decode(bMembers.get('manifest.json'))),index=JSON.parse(new TextDecoder().decode(bMembers.get('delivery-index.json')));
+  bMembers.set(costPath,aMembers.get(costPath));
+  const rehash=async(rows,name)=>{const row=rows.find(x=>x.name===name);row.sha256=await sha256(bMembers.get(name));row.bytes=bMembers.get(name).length;};
+  await rehash(index.files,costPath);bMembers.set('delivery-index.json',utf8.encode(JSON.stringify(index)));await rehash(manifest.files,costPath);await rehash(manifest.files,'delivery-index.json');bMembers.set('manifest.json',utf8.encode(JSON.stringify(manifest)));
+  await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...bMembers].map(([name,content])=>({name,content})))),/Finish cost stage replay mismatch/);
+ }
  const old=by(before,taskId).result.results.conditions[0].roomRows,fresh=by(after,taskId).result.results.conditions[0].roomRows;near(fresh.find(r=>r.spaceId==='R0-0').sensibleW-old.find(r=>r.spaceId==='R0-0').sensibleW,f.delta*f.winHeight*((2-.5)*8+.4*300));assert.deepEqual(fresh.filter(r=>r.spaceId!=='R0-0'),old.filter(r=>r.spaceId!=='R0-0'));
  near(by(after,'finish-R0-0').result.results.combinedFinishBudget.total-by(before,'finish-R0-0').result.results.combinedFinishBudget.total,-50*f.delta*f.winHeight+30*.2*f.delta);
  for(const t of before.tasks.filter(t=>t.id.startsWith('finish-')&&t.id!=='finish-R0-0'))near(by(after,t.id).result.results.combinedFinishBudget.total,t.result.results.combinedFinishBudget.total);
  assert.equal(out.link.after.reviewRecords[0].status,'stale-record');assert.equal(out.after.receipt.engineeringApproved,false);assert.notEqual(out.link.before.ifcSHA256,out.link.after.ifcSHA256);assert.equal(await hashJSON(x.project),x.expectedProjectSHA256);assert.equal(out.linkSHA256,await hashJSON(out.link));
  await assert.rejects(()=>createLinkedStageBudgetRevision(a,{...b,baseline:a.baseline},opts));
  await assert.rejects(()=>receiveStageDelivery(out.before.stage.bytes,{expectedSHA256:out.after.stage.zipSHA256}));
- console.log(JSON.stringify({kind:f.kind,stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],windowCostDelta:changed.delta,unpriced:out.link.comparison.rows.find(r=>r.id==='unpriced-wall').afterStatus,review:out.link.after.reviewRecords[0].status}));
+ let missingStage=null;
+ if(f.kind==='residential'){
+  const m=await save(next,[],w=>{w.tasks.find(t=>t.id==='finish-R0-0').input.wallFinish.edges[0].rates.wall=null;});
+  missingStage=await createProductionDelivery(m.workspace,{...time,projectBaseline:m.baseline});
+  const receipt=await receiveStageDelivery(missingStage.bytes,{expectedSHA256:missingStage.zipSHA256});
+  assert.equal(receipt.finishCostStage.selectedTotal,null);assert.ok(receipt.finishCostStage.selectedTotalBlockers.includes('unpriced-lines'));assert.equal(receipt.finishCostStage.wholeProjectBudget,null);
+  assert.equal(by(missingStage.report,taskId).resultSHA256,by(after,taskId).resultSHA256);
+ }
+ if(process.env.TA_FINISH_COST_STAGE_EVIDENCE_DIR){
+  const {mkdir,writeFile}=await import('node:fs/promises'),{join}=await import('node:path'),dir=process.env.TA_FINISH_COST_STAGE_EVIDENCE_DIR;
+  await mkdir(dir,{recursive:true});
+  for(const [label,stage] of [['before',out.before.stage],['after',out.after.stage],...(missingStage?[['missing-price',missingStage]]:[])])await writeFile(join(dir,f.kind+'-'+label+'.zip'),stage.bytes);
+ }
+ console.log(JSON.stringify({kind:f.kind,stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],windowCostDelta:changed.delta,finishCostDelta:compareStageFinishCosts(costA,costB).selectedDelta,unpriced:out.link.comparison.rows.find(r=>r.id==='unpriced-wall').afterStatus,review:out.link.after.reviewRecords[0].status,finishRooms:costB.rows.length,missingPriceStage:missingStage!==null}));
 });
