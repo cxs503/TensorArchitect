@@ -1,0 +1,780 @@
+{
+  "date": "2026-12-31",
+  "scope": "Independent public synthetic office/residential structural fixtures, mapped native wall/slab host coverage only; no professional approval",
+  "base": "e55d233791e970e1472f17ae15ce130214b6c994",
+  "claimComments": [
+    8242561205,
+    8242644671
+  ],
+  "testedBlobs": {
+    "dist/core/structural-detailing/multi-surface-native-bars.js": "1a75fdd67ed3d776952985e7f55c986a15a43ab5",
+    "tests/structural-detailing/multi-surface-native-bars.test.mjs": "7e3fd43de68ffd5ba802add0cdb019232247154e"
+  },
+  "recoveredArtifact": {
+    "id": 18291739720,
+    "sha256": "27a57283db39da00dc858ebeefacda434eb3266b1fc2c42eb2aa062b8c54f79f",
+    "crc": "passed",
+    "directBaseBlobsMatched": 10,
+    "fullTransitiveVerification": false
+  },
+  "previousCI": {
+    "pr": 873,
+    "head": "4f97fdc50d90aa0d0475db4e9936c71954918f3e",
+    "run": 52883526457,
+    "passed": 3542,
+    "failed": 6,
+    "failure": "Existing shared catalogue count expected 59 but actual 60 in ceiling/footing/radial production tests; integration owner handling.",
+    "validationArtifact": 18298807065,
+    "sha256": "2b8edfadbd075815dd23ab395ca51e6346711d7b4843f969ce868a34a784435c",
+    "crc": "passed"
+  },
+  "node": "22.16.0",
+  "command": "node --test tests/structural-detailing/multi-surface-native-bars.test.mjs",
+  "exitCode": 0,
+  "testsPassed": 2,
+  "testsFailed": 0,
+  "totalMs": 20849.146193,
+  "newTestMs": 14879.771071,
+  "rawTap": {
+    "bytes": 29355,
+    "sha256": "79d36890757f4a203b89dabaab2427744c94557b76b08798b2eb508e5398c775",
+    "storage": "execution-local; summarized evidence below, no claim of raw remote retention"
+  },
+  "initialFailures": [
+    {
+      "error": "5 !== 4: auto-generated slab-L01 omitted from assumed host count",
+      "sha256": "284c344118cb1b25a8fd01f89374f73fd182ce689a6762cb45e7bdfd1ea2e0d0",
+      "resolution": "Enumerate actual active native hosts and explicitly report unmapped ones."
+    },
+    {
+      "error": "BIM commands must be array of 1–300 items",
+      "sha256": "eff3807fb8e62ffd838fae85c9e5831f8dd1a38fcb217045321f0441d658dd41",
+      "resolution": "Use existing revision-checked batches of at most 300 in an isolated review copy; no change to production write gate."
+    }
+  ],
+  "records": [
+    {
+      "storeys": 2,
+      "use": "office",
+      "sourceRevision": 1,
+      "projectSHA256": "b760066bed9e9346bfd95cd31985337415f4a23e0c0662d23bb9fad6388cd7d7",
+      "designSHA256": "b31092a3069cfbbf294bab2c21572ac5e1839194dbb0e88687ac8820ccd80c68",
+      "elementsSHA256": "960bb1fb7489991030b15bdc6f5043b5f5788951cc9c1d50ff1d837c9aca5188",
+      "barCount": 300,
+      "slabBars": 74,
+      "wallBars": 76,
+      "maxMassErrorKg": 1.2789769243681803e-13,
+      "ifcBytes": 3624395,
+      "coverage": [
+        {
+          "objectId": "slab-L01",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB1",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 74,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB2",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 74,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "WALL1",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 76,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL2",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 76,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            }
+          ]
+        }
+      ],
+      "ifcRoundtrip": "passed",
+      "staleRejected": true,
+      "quantityRelease": false,
+      "engineeringApproved": false
+    },
+    {
+      "storeys": 2,
+      "use": "office",
+      "sourceRevision": 2,
+      "projectSHA256": "835e2b6e5a8d524645ca0fa2cbc862177e02992106227e3cca0aabfbf000fec2",
+      "designSHA256": "e20ef00d06e7e7ddb479adc5bafecf914c24d627a4121e66a43cdbc088c8cbdb",
+      "elementsSHA256": "a0cbd9cdfc339bf27cd4e2811acf01206fdc8cc13ca509ff4c052325c3cd9487",
+      "barCount": 324,
+      "slabBars": 80,
+      "wallBars": 82,
+      "maxMassErrorKg": 1.8474111129762605e-13,
+      "ifcBytes": 3918879,
+      "coverage": [
+        {
+          "objectId": "slab-L01",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB1",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 80,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB2",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 80,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "WALL1",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 82,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL2",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 82,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            }
+          ]
+        }
+      ],
+      "ifcRoundtrip": "passed",
+      "staleRejected": true,
+      "quantityRelease": false,
+      "engineeringApproved": false
+    },
+    {
+      "storeys": 4,
+      "use": "residential",
+      "sourceRevision": 1,
+      "projectSHA256": "e25d44b4316190605228fd5b870495d64189753c254e5662ccdc4caa0ad0fe66",
+      "designSHA256": "0d4be98af639137f18cdb5c10adcea53023ceab0b868343d7b1edb154734ec30",
+      "elementsSHA256": "89bb32522afd820ea3222c52855f479294143873174e15c42e0240f67c78e7ef",
+      "barCount": 696,
+      "slabBars": 84,
+      "wallBars": 90,
+      "maxMassErrorKg": 1.1368683772161603e-13,
+      "ifcBytes": 8439676,
+      "coverage": [
+        {
+          "objectId": "slab-L01",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "slab-L02",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "slab-L03",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB1",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 84,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB2",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 84,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB3",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 84,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P3",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P3",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB4",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 84,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P4",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P4",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "WALL1",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL2",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL3",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W3",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W3",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL4",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W4",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W4",
+              "elementCount": 2
+            }
+          ]
+        }
+      ],
+      "ifcRoundtrip": "passed",
+      "staleRejected": true,
+      "quantityRelease": false,
+      "engineeringApproved": false
+    },
+    {
+      "storeys": 4,
+      "use": "residential",
+      "sourceRevision": 2,
+      "projectSHA256": "0ea3749e00fdd68ff593615a0155efd7420be74845d02b96b6ee24f5bd040e3f",
+      "designSHA256": "8150f78e6ce78baac1f5542cd4158503c2cb5d8b6fbfb9b27a2770eccc8d1c90",
+      "elementsSHA256": "fa836dc543773a73934df8acda5c0486e7872282baf51e8812ebfca9e1aaee72",
+      "barCount": 720,
+      "slabBars": 90,
+      "wallBars": 90,
+      "maxMassErrorKg": 1.1368683772161603e-13,
+      "ifcBytes": 8727981,
+      "coverage": [
+        {
+          "objectId": "slab-L01",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "slab-L02",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "slab-L03",
+          "kind": "slab",
+          "status": "missing-explicit-host-selection",
+          "barCount": 0,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            },
+            {
+              "caseId": "strength",
+              "status": "missing-analysis-object",
+              "surfaceId": null,
+              "elementCount": null
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB1",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P1",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB2",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P2",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB3",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P3",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P3",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "SLAB4",
+          "kind": "slab",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P4",
+              "elementCount": 1
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "P4",
+              "elementCount": 1
+            }
+          ]
+        },
+        {
+          "objectId": "WALL1",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W1",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL2",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W2",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL3",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W3",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W3",
+              "elementCount": 2
+            }
+          ]
+        },
+        {
+          "objectId": "WALL4",
+          "kind": "wall",
+          "status": "native-review-candidates-prepared",
+          "barCount": 90,
+          "cases": [
+            {
+              "caseId": "characteristic",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W4",
+              "elementCount": 2
+            },
+            {
+              "caseId": "strength",
+              "status": "sampled-actions-recovered",
+              "surfaceId": "W4",
+              "elementCount": 2
+            }
+          ]
+        }
+      ],
+      "ifcRoundtrip": "passed",
+      "staleRejected": true,
+      "quantityRelease": false,
+      "engineeringApproved": false
+    }
+  ],
+  "limitations": [
+    "Existing fixture uses synthetic unbound frame/foundation analysis IDs; native surface geometry is the checked host scope, not complete BIM analysis authentication. The source model has unselected auto-generated slab(s), deliberately not ignored or designed from projection.",
+    "Two signed static combinations per host, sampled membrane/tie and flexural steel candidate only; no punching, shear, crack, anchorage, seismic, concrete capacity or foundation reinforcement approval.",
+    "Actual width +0.5 m revision replay and stale source rejection; no actual window/pipe/opening structural redesign or numerical invariance demonstration. Existing regression refuses opened-wall geometry mismatch and isolates missing material.",
+    "Actual internal IFC export/import, not independent external CAD/BIM receiver edit/save/signoff. Candidate steel excluded from physical quantity/cost. No real project or private data, no merge, deployment or shared registration."
+  ],
+  "note": "Per-host rows reconstructed from actual FULL_SURFACE_COVERAGE stdout; raw TAP digest recorded, no inferred calculation result. Each record counts the same model version separately."
+}
