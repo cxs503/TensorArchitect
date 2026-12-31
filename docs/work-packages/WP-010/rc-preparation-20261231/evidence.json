@@ -1,0 +1,192 @@
+{
+  "format": "tensorarchitect-structural-rc-preparation-comparison",
+  "schemaVersion": 1,
+  "date": "2026-12-31",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-014",
+    "REQ-015",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "claimIssue": 52,
+  "activeDraft": 899,
+  "baseCommit": "d2b134d528e8fb25ebc827ea35d5ea4a533497a1",
+  "observedMain": "b5cd06678aa112d705ac63bd27a6f819eb6b4911",
+  "claimComments": [
+    8254884171,
+    8255003433
+  ],
+  "baselineCI": {
+    "runId": 52961755194,
+    "verifyJobId": 163976853502,
+    "pass": 3577,
+    "fail": 0,
+    "fullDurationMs": 556707.075105,
+    "registeredFootingTestsMs": [
+      2942.122535,
+      3531.424198,
+      11052.961403,
+      11664.035794
+    ],
+    "validationArtifactId": 18329752886,
+    "validationSHA256": "58adea49a1f1dbc9a9b2c15e0b38925eff20f25d552ea81e57b9020ace776577",
+    "zipCrcValid": true,
+    "publishArtifactId": 18329752857,
+    "publishSHA256": "7ecc8e1d4cc9bbe87d90c8c2cb16d71170da42cf02e068a4b5f376b613d10dd5",
+    "publishZipCrcValid": true
+  },
+  "method": "Profile actual two/four-storey synthetic BIM candidate previews. Abandon scoped combination caching after paired outputs agreed but wall-clock improvement was not demonstrated. Optimize immutable circular RC geometry/section validation once per demand inversion instead. Retain per-strain concrete and physical circular limits, quadrature, material law, Newton search, witness tolerance, input/result schema, no cross-project or revision cache.",
+  "profile": {
+    "command": "node --cpu-prof --cpu-prof-dir=/mnt/data --cpu-prof-name=structural-scope.cpuprofile /mnt/data/structural-scope-replay.mjs",
+    "rawProfileBytes": 969481,
+    "rawProfileSHA256": "f9ef496c78381996ed9a01d2fdbf33658ac12ea843ec99f3caf5c35b226a148a",
+    "rawProfileNotEmbedded": true,
+    "sampledMsForValidationCloneHashStackInRcStrainDemand": 1827.2,
+    "interpretation": "Sampled CPU attribution across the comparison harness, not percentage of the whole product. The original profile is not a formal timing baseline; its experiment source and first unprofiled run output are preserved."
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "recoveredRuntime": "GitHub CI artifact cloudflare-assets.zip extracted in ta899; only the two changed production files overlaid in ta899-rc, vendor identical. Not a full exact main checkout; changed base blobs verified.",
+    "originalFiles": [
+      {
+        "path": "dist/core/structural-detailing/rc-biaxial-strain.js",
+        "sha": "5d661929a15b03fe8e5ecf94175b4d522e794183"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-biaxial-demand.js",
+        "sha": "20c3b525420d3053b2996036b026ec2448455c70"
+      }
+    ],
+    "commands": [
+      "node --check /mnt/data/ta899-rc/core/structural-detailing/rc-biaxial-strain.js",
+      "node --check /mnt/data/ta899-rc/core/structural-detailing/rc-biaxial-demand.js",
+      "node /mnt/data/structural-rc-replay.mjs",
+      "node /mnt/data/structural-rc-golden.mjs",
+      "node --test /mnt/data/ta899-rc/tests/structural-detailing/rc-prepared-isolated.test.mjs"
+    ],
+    "registeredRegression": "node --test --test-name-pattern='prepared circular RC section' tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "fullRegisteredSuite": "node --test tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+    "fullRegisteredSuiteNewHeadExecutedLocally": false,
+    "isolatedAppendExecuted": true,
+    "isolatedTAP": "rc-regression.tap",
+    "initialFailure": "Recovered copy lacked vendor/earcut.js symlink; corrected by linking same verified archive vendor directory, no solver change."
+  },
+  "reproduction": "Copy exact archived replay files to a scratch directory (original /mnt/data). Extract the verified nested cloudflare-assets.zip to ta899; copy core and link vendor in ta899-rc; overlay the two candidate RC production blobs. Run structural-rc-replay.mjs and structural-rc-golden.mjs with Node. For isolated TAP prepend imports for node:test, node:assert/strict, hashJSON and the same src string from the existing registered test to rc-regression-append.mjs under ta899-rc/tests/structural-detailing, with dist symlink to ta899-rc. For abandoned experiment only, copy baseline to /mnt/data/ta899-new, apply archived scope-experiment/patch_scope.py and run its replay in scratch. Do not apply experimental patch to production or merge it. Recovered source and raw output SHA references are recorded below.",
+  "outcomes": {
+    "directCircularDemand": {
+      "sections": 2,
+      "demands": 12,
+      "converged": 10,
+      "nonconvergedPreserved": 2,
+      "maxConvergedScaledResidual": 9.374682528526246e-9,
+      "invalidGeometryRejections": 6,
+      "invalidStrainRejections": 6,
+      "fullOldNewDeepEqual": true
+    },
+    "multiStorey": [
+      {
+        "storeys": 2,
+        "use": "office",
+        "walls": "2/2",
+        "slabs": "2/3",
+        "footings": "4/4",
+        "unmappedFrame": 8,
+        "bars": 364,
+        "beforeMedianMs": 600.0380420000001,
+        "afterMedianMs": 415.07089249999945
+      },
+      {
+        "storeys": 4,
+        "use": "residential",
+        "walls": "4/4",
+        "slabs": "4/7",
+        "footings": "4/4",
+        "unmappedFrame": 16,
+        "bars": 760,
+        "beforeMedianMs": 772.1971450000001,
+        "afterMedianMs": 569.5560104999995
+      }
+    ],
+    "timingMethod": "Four alternating paired measurements after initial warmup; median; preview only (no IFC export or receiver), same process/scratch runtime, all complete outputs deep equal including changed and missing conditions; no timing gate claimed.",
+    "maxIndependentVerticalReactionErrorN": 3.4924596548080444e-10,
+    "revisionChange": "Explicit footing thickness and corresponding explicit nodal load modified in each synthetic sample. Old/mixed source rejected, three unrelated footing geometries unchanged, missing selection isolates 16 bars.",
+    "abandonedScope": "Outputs equal but single-sample preview timing 725.372492→774.272083 ms and 759.652574→913.923092 ms; no timing benefit established. Experimental patch archived, not applied to production."
+  },
+  "files": [
+    {
+      "path": "dist/core/structural-detailing/rc-biaxial-strain.js",
+      "gitBlobSHA": "23c787c44e2e5095c3a1e86e7e5342ede1ada4e5",
+      "bytes": 8824
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-biaxial-demand.js",
+      "gitBlobSHA": "1d5e00fc9418d420ac87aedc4e6d767cc0e6c387",
+      "bytes": 6590
+    },
+    {
+      "path": "tests/structural-detailing/bim-footing-screened-reference.test.mjs",
+      "gitBlobSHA": "873d0d8d44c1729acb6fef74a03e71d4a71fe149",
+      "bytes": 31409
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/structural-rc-replay.mjs",
+      "gitBlobSHA": "bdf5764fbeb62fe6d7b117c6832d64bafee2d8b2",
+      "bytes": 14805
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/rc-output.log",
+      "gitBlobSHA": "e8ea11c7d35a58815c466b55a7dc168a2d9f30c4",
+      "bytes": 4214
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/structural-rc-golden.mjs",
+      "gitBlobSHA": "5dfe85e0d216fb77116daa18896871fcf489611d",
+      "bytes": 12765
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/rc-golden.log",
+      "gitBlobSHA": "4e2c0495468daba68f3f1a39528bbe99f5e2dc59",
+      "bytes": 1961
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/rc-regression-append.mjs",
+      "gitBlobSHA": "bc8d048b9aa4038f2b00e4c91c0c1f6494c7845d",
+      "bytes": 3095
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/rc-regression.tap",
+      "gitBlobSHA": "d8869b270252f947bfdbfbaccde6912280da5e7d",
+      "bytes": 386
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/scope-experiment/patch_scope.py",
+      "gitBlobSHA": "da5f3506a506bfc5e0d88dd9d5f22ffcf2785217",
+      "bytes": 4495
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/scope-experiment/structural-scope-replay.mjs",
+      "gitBlobSHA": "4f2f96afa1822a9db1521653b4d89bdaf6b62ddc",
+      "bytes": 12545
+    },
+    {
+      "path": "docs/work-packages/WP-010/rc-preparation-20261231/scope-experiment/scope-output.log",
+      "gitBlobSHA": "d1a43e84147582deaf4005f0db46fe5a322b3cfb",
+      "bytes": 2900
+    }
+  ],
+  "limits": [
+    "No new whole-building scope, steel adoption, code compliance or signoff. RC inversion is equilibrium witness, not capacity.",
+    "No new full registered suite or root plan gate execution at candidate head; exact CI required. No new IFC or external receiver test, previous 200 s local timeout not established resolved.",
+    "Same synthetic structural family, no private inputs. No shared registration edit, no main merge/deploy."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}

@@ -55,26 +55,52 @@ function diskIntegral(bar,h,e0,gx,gy,bands){
  }
  return [force,force*y+(g?relativeMoment*gy/g:0),force*x+(g?relativeMoment*gx/g:0)];
 }
-export function evaluateRcBiaxialStrain(input){
- checkJSON(input);plain(input,['format','schemaVersion','section','strain','circularBars'],'biaxial field');
- if(input.format!=='tensorarchitect-rc-biaxial-strain'||input.schemaVersion!==1)fail('Unsupported format');
- const s=plain(input.section,['widthMm','depthMm','patches','concrete','steel','source'],'section'),b=finite(s.widthMm,'width',50,10000),h=finite(s.depthMm,'depth',50,10000);text(s.source,'section source',4000);
+function sectionParameters(raw){
+ const s=plain(raw,['widthMm','depthMm','patches','concrete','steel','source'],'section'),b=finite(s.widthMm,'width',50,10000),h=finite(s.depthMm,'depth',50,10000);text(s.source,'section source',4000);
  const c=plain(s.concrete,['strengthMPa','peakStrain','ultimateStrain','source'],'concrete'),fc=finite(c.strengthMPa,'fc',1,200),ep=finite(c.peakStrain,'peak',.0001,.02),eu=finite(c.ultimateStrain,'ultimate',ep,.03);text(c.source,'concrete source',4000);
  const st=plain(s.steel,['yieldMPa','modulusMPa','ultimateStrain','source'],'steel'),fy=finite(st.yieldMPa,'fy',10,2000),E=finite(st.modulusMPa,'Es',10000,400000),es=finite(st.ultimateStrain,'steel ultimate',Math.max(eu,fy/E),.2);text(st.source,'steel source',4000);
+ return {s,b,h,fc,ep,eu,fy,E,es};
+}
+function circularGeometry(s,b,h,input){
+ const {bars}=prepareRcBiaxialCircularBars(b,h,input,s.source);
+ // Patches remain part of input identity, not the physical integration region.
+ for(const p of rows(s.patches,'equivalent steel rectangles',64)){
+  plain(p,['id','xMm','yMm','widthMm','depthMm','source'],'patch');text(p.source,'patch source',4000);
+ }
+ const guard=createRcBiaxialCircularStrainGuard(s,input);
+ const steelArea=bars.reduce((sum,bar)=>sum+Math.PI*(bar.diameterMm/2)**2,0);
+ return {bars,guard,steelArea};
+}
+// A demand inversion owns a private snapshot of one fully validated circular
+// section. No external prepared result can be supplied; every strain still
+// passes the physical circular and concrete limits before identical integration.
+export function prepareRcBiaxialCircularEvaluator(section,circularBars){
+ const snapshot=structuredClone(checkJSON({section,circularBars}));
+ const parameters=sectionParameters(snapshot.section),{s,b,h}=parameters;
+ const geometry=circularGeometry(s,b,h,snapshot.circularBars);
+ if(geometry.steelArea>.04*b*h)fail('Unsupported reinforcement area');
+ const prepared={parameters,geometry};
+ return strain=>{
+  const f=structuredClone(checkJSON(strain)),physicalCircularStrain=geometry.guard(f);
+  return evaluateInternal({strain:f},prepared,physicalCircularStrain);
+ };
+}
+export function evaluateRcBiaxialStrain(input){return evaluateInternal(input,null,null);}
+function evaluateInternal(input,prepared,guardResult){
+ if(!prepared){
+  checkJSON(input);plain(input,['format','schemaVersion','section','strain','circularBars'],'biaxial field');
+  if(input.format!=='tensorarchitect-rc-biaxial-strain'||input.schemaVersion!==1)fail('Unsupported format');
+ }
+ const {s,b,h,fc,ep,eu,fy,E,es}=prepared?prepared.parameters:sectionParameters(input.section);
  const f=plain(input.strain,['center','gradientXPerMm','gradientYPerMm','source'],'strain'),e0=finite(f.center,'center strain',-1,1),gx=finite(f.gradientXPerMm,'gradient X',-1,1),gy=finite(f.gradientYPerMm,'gradient Y',-1,1);text(f.source,'strain source',4000);
  const e=([x,y])=>e0+gx*x+gy*y,outer=rect(-b/2,b/2,-h/2,h/2);
  if(Math.max(...outer.map(e))>eu+1e-12)fail('Concrete compression strain limit exceeded');
- const circular=Object.hasOwn(input,'circularBars');
+ const circular=!!prepared||Object.hasOwn(input,'circularBars');
  let bars=null,physicalCircularStrain=null,patches=null,steelArea;
  if(circular){
-  const prepared=prepareRcBiaxialCircularBars(b,h,input.circularBars,s.source);
-  // Patches remain part of the input identity, but no longer define the
-  // physical integration region or strain bounds when circles are explicit.
-  for(const p of rows(s.patches,'equivalent steel rectangles',64)){
-   plain(p,['id','xMm','yMm','widthMm','depthMm','source'],'patch');text(p.source,'patch source',4000);
-  }
-  physicalCircularStrain=createRcBiaxialCircularStrainGuard(s,input.circularBars)(f);
-  bars=prepared.bars;steelArea=bars.reduce((sum,bar)=>sum+Math.PI*(bar.diameterMm/2)**2,0);
+  const geometry=prepared?prepared.geometry:circularGeometry(s,b,h,input.circularBars);
+  physicalCircularStrain=prepared?guardResult:geometry.guard(f);
+  bars=geometry.bars;steelArea=geometry.steelArea;
   if(steelArea>.04*b*h)fail('Unsupported reinforcement area');
  }else{
  patches=rows(s.patches,'equivalent steel rectangles',64).map(p=>{

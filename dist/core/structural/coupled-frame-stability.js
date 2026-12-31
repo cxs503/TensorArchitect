@@ -66,14 +66,18 @@ function bracketFrameStability(K,G,rhs,max){
 /** Multi-storey extension: actual source-bound reference solve and shared DOF assembly.
  * Elastic wall, plate and foundation stiffness only; no wall/plate initial stress.
  */
-export async function solveMultiSurfaceFrameStability(input){
+export async function solveMultiSurfaceFrameStability(input){return solveMultiSurfaceFrameStabilityInternal(input);}
+// Only the combination driver below may provide a fresh, internally solved reference.
+// Never accept a caller-supplied receipt or cross-invocation cache.
+async function solveMultiSurfaceFrameStabilityInternal(input,freshReference){
  checkJSON(input);
  const p=plain(structuredClone(input),['format','schemaVersion','staticRequest','referenceSource','maxLoadFactor'],'multi surface frame stability');
  if(p.format!=='tensorarchitect-multi-surface-frame-stability'||p.schemaVersion!==1)fail('Unsupported multi surface stability format');
  const source=text(p.referenceSource,'reference source',4000),max=finite(p.maxLoadFactor,'maxLoadFactor',1,1e9);
  const a=await assembleMultiSurfaceFrameSystem(p.staticRequest);
  if(a.free.length>250)fail('Coupled stability limited to 250 free DOFs');
- const reference=await solveMultiSurfaceFrame(p.staticRequest);
+ const reference=freshReference??await solveMultiSurfaceFrame(p.staticRequest);
+ if(reference.modelSHA256!==p.staticRequest.expectedModelSHA256||reference.sourceModelSHA256!==p.staticRequest.expectedSourceModelSHA256||reference.sourceRevision!==p.staticRequest.expectedSourceRevision||reference.caseId!==p.staticRequest.model.frame.loadCases[0].id)fail('Static stability reference binding mismatch');
  // A positive contact margin is necessary for the frozen full-contact tangent.
  if(reference.footings.some(f=>f.pressurePa.some(v=>!(v>0))))fail('Strict positive reference footing contact required');
  const {G,axial}=assembleFrameAxialGeometricStiffness(a,reference),K=a.A,g=a.free.map(i=>a.free.map(j=>G[i][j]));
@@ -94,7 +98,7 @@ export async function solveMultiSurfaceFrameStability(input){
 
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 
-/** Re-solve every explicitly signed static combination as its own initial-stress reference.
+/** Solve every explicitly signed static combination as its own initial-stress reference.
  * Neither critical factors nor separately maximized member forces may be superposed.
  */
 export async function solveMultiSurfaceCombinationStability(raw){
@@ -105,7 +109,7 @@ export async function solveMultiSurfaceCombinationStability(raw){
  const combinationResult=await solveMultiSurfaceLoadCombinations(p.combinationRequest);
  const stabilityReviews=[];
  for(const c of combinationResult.results){
-  const r=await solveMultiSurfaceFrameStability({format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest:c.request,referenceSource:c.source,maxLoadFactor:max});
+  const r=await solveMultiSurfaceFrameStabilityInternal({format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest:c.request,referenceSource:c.source,maxLoadFactor:max},c.result);
   if(r.modelSHA256!==c.request.expectedModelSHA256||r.modelSHA256!==c.result.modelSHA256||r.caseId!==c.id||
      r.sourceRevision!==combinationResult.sourceRevision||r.sourceModelSHA256!==combinationResult.sourceModelSHA256)
     fail('Combination stability reference binding mismatch');

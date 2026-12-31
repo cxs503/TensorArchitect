@@ -1,6 +1,5 @@
 /** Find an admissible biaxial section equilibrium witness, not a capacity surface. */
-import {evaluateRcBiaxialStrain} from './rc-biaxial-strain.js';
-import {createRcBiaxialCircularStrainGuard} from './rc-biaxial-circular-bars.js';
+import {evaluateRcBiaxialStrain,prepareRcBiaxialCircularEvaluator} from './rc-biaxial-strain.js';
 import {checkJSON,plain,finite,text,id,hashJSON} from '../production-data.js';
 const tol=1e-8, step=1e-5;
 const maxAbs=v=>Math.max(...v.map(Math.abs));
@@ -24,12 +23,10 @@ export async function solveRcBiaxialDemand(input){
  const target=['axialKN','momentXKNm','momentYKNm'].map(k=>finite(d[k],k,-1e12,1e12)),scales=target.map(v=>Math.max(1,Math.abs(v)));
  const strainSource='Numerically inverted plane strain for '+source;
  // Validate full section at zero before treating any candidate strain as inadmissible.
- const guard=Object.hasOwn(p,'circularBars')?createRcBiaxialCircularStrainGuard(p.section,p.circularBars):null;
+ const prepared=Object.hasOwn(p,'circularBars')?prepareRcBiaxialCircularEvaluator(p.section,p.circularBars):null;
  const evaluate=z=>{
   const strain={center:.001*z[0],gradientXPerMm:.001*z[1]/(p.section.widthMm/2),gradientYPerMm:.001*z[2]/(p.section.depthMm/2),source:strainSource.slice(0,4000)};
-  const physicalCircularStrain=guard?guard(strain):null;
-  const result=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain,...(guard?{circularBars:p.circularBars}:{})});
-  return guard?{...result,physicalCircularStrain}:result;
+  return prepared?prepared(strain):evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain});
  };
  const zero=evaluate([0,0,0]);let evaluations=1;
  const residual=r=>[r.axialKN,r.momentXKNm,r.momentYKNm].map((v,i)=>(v-target[i])/scales[i]);
