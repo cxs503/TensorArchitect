@@ -192,3 +192,22 @@ test('combined native surface and footing preview uses one actual combination ba
   console.log('COMBINED_PREVIEW',JSON.stringify({storeys:args[0],records,missingBars:16,unchangedFootings:3,staleRejected:true,mixedCombinationRejected:true}));
  }
 });
+
+import {solveMultiSurfaceFrameStability} from '../../dist/core/structural/coupled-frame-stability.js';
+test('combination stability fresh static reuse matches separate per-case solve and rejects stale binding',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const f=await footingFixture(...args),request={format:'tensorarchitect-multi-surface-combination-stability',schemaVersion:1,maxLoadFactor:100,combinationRequest:f.combinationRequest};
+  const originalInput=await hashJSON(request),result=await solveMultiSurfaceCombinationStability(request);
+  assert.equal(await hashJSON(request),originalInput);
+  assert.deepEqual(result.combinationResult,await solveMultiSurfaceLoadCombinations(request.combinationRequest));
+  for(const c of result.combinationResult.results){
+   const directRequest={format:'tensorarchitect-multi-surface-frame-stability',schemaVersion:1,staticRequest:c.request,referenceSource:c.source,maxLoadFactor:100};
+   assert.deepEqual(result.stabilityReviews.find(v=>v.id===c.id).stability,await solveMultiSurfaceFrameStability(directRequest));
+   await assert.rejects(()=>solveMultiSurfaceFrameStability({...directRequest,staticRequest:{...c.request,expectedModelSHA256:'0'.repeat(64)}}));
+  }
+  const stale=structuredClone(request);stale.combinationRequest.cases[0].request.expectedModelSHA256='0'.repeat(64);
+  await assert.rejects(()=>solveMultiSurfaceCombinationStability(stale),/Stale primitive model binding/);
+  assert.equal(result.engineeringApproved,false);
+  console.log('STABILITY_REUSE',JSON.stringify({storeys:args[0],cases:result.stabilityReviews.length,resultSHA256:await hashJSON(result),freeDofs:result.stabilityReviews.map(x=>x.stability.execution.freeDofs),stable:result.stableAtAllReferences}));
+ }
+});
