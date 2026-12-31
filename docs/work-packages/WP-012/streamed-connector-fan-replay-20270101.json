@@ -1,0 +1,79 @@
+{
+  "schema": "synthetic-streamed-connector-fan-replay/1",
+  "observedMain": "b884f54eddc8ac6e654e3a54d03b39eb282f1c7f",
+  "candidateParent": "f230ef77cd2d17b9803cd0cf7ad0fc46ff2cc223",
+  "candidateCommit": "2775f0c4fa5b7d3386acd1d34873e377b9df5952",
+  "environment": {
+    "node": "22.16.0",
+    "artifactId": 18346658321,
+    "artifactSHA256": "780a5648d6f98e307d3ea937d8fbd43a02ef0d2d46f0df975aebfd8e1a3a0b64",
+    "baseSourceBlob": "d89a0ce6fad499cc7ca7c941c3fab8e7eabf1db7",
+    "baseTestBlob": "7d8e74e8a8e763d4384f9a93334f0ee5cb4be402",
+    "sourceBlob": "22d9f247faf78315d398ded5da75f31b64249977",
+    "testBlob": "e0829cbcb9fbfa15c5af6a70321792746e80626b",
+    "partitionSolverBlob": "74c06ff3967fa3911d48521d131658d544e084f4"
+  },
+  "commands": [
+    "node --test --test-name-pattern='2 floors' tests/energy/fan-partition-production.test.mjs",
+    "node --test --test-name-pattern='4 floors' tests/energy/fan-partition-production.test.mjs"
+  ],
+  "baseline": {
+    "testsPassed": 2,
+    "testsFailed": 0
+  },
+  "candidate": {
+    "testsPassed": 2,
+    "testsFailed": 0,
+    "executedSeparately": true,
+    "results": [
+      {
+        "floors": 2,
+        "rooms": 22,
+        "activeEquipment": 118,
+        "unbound": 50,
+        "hours": 4,
+        "shaftW": 118.65158585748827,
+        "fanW": 146.93694843032605,
+        "fanKWh": 0.29887389686065213,
+        "completeKWh": 150.0990246789582,
+        "revisedKWh": 150.17249315317338,
+        "missingHours": 1,
+        "residual": -1.4210854715202004e-14
+      },
+      {
+        "floors": 4,
+        "rooms": 44,
+        "activeEquipment": 228,
+        "unbound": 94,
+        "hours": 4,
+        "shaftW": 251.90506143827773,
+        "fanW": 311.9567324313037,
+        "fanKWh": 0.6289134648626074,
+        "completeKWh": 296.2292150290577,
+        "revisedKWh": 296.38519339527335,
+        "missingHours": 1,
+        "residual": 0
+      }
+    ],
+    "checks": [
+      "actual connector fan shaft/motor duty replay",
+      "inline/streamed summary, hourly and equipment coverage equality",
+      "motor efficiency revision with unchanged dedicated and off-hour results",
+      "missing or absent fan duty excludes complete grid/carbon ledger",
+      "altered partition digest rejected",
+      "altered and stale receipts rejected",
+      "exact streamed replay"
+    ]
+  },
+  "failures": [
+    "Initial new test asserted exact zero floating residual; observed -1.4210854715202004e-14 kWh in two-floor case. Replaced exact equality with existing near tolerance; production gate unchanged.",
+    "Combined rerun timed out after two-floor pass. Both final cases then passed separately."
+  ],
+  "limitations": [
+    "Local candidate reconstructed from prior exact PR build artifact with production and test source blobs verified; full latest main and candidate CI not claimed.",
+    "Same public synthetic fixture generator, four hours, one fan, known nonfan lighting and dedicated devices; unbound HVAC objects retain unknown applicability.",
+    "Fan input uses verified connector pressure solve and declared motor/drive efficiencies; not an annual fan/thermal joint run, pump duty, real installation, workbench or professional approval.",
+    "Both independent and coupled partition passes still replay; overall input and receipt guards retained. No cross-process skip."
+  ],
+  "engineeringApproved": false
+}
