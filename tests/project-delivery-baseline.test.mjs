@@ -344,3 +344,5 @@ test('frozen CAD transport rejects rehashed mixed-version batches and altered ba
  }
  assert.equal((await receiveStageDelivery(first.bytes,{expectedSHA256:first.zipSHA256})).cadTransport.reconstructed,true);
 });
+
+import './project-delivery/native-mep-budget-stage.test.mjs';

@@ -182,3 +182,36 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  const delta=out.combinationReport.independentWrenchAudits[0].reactionForceN[2]-base.report.independentWrenchAudits[0].reactionForceN[2];assert.ok(Math.abs(delta-cfg.mass*9.81*1.2)<1e-6);
  console.log('EQUIPMENT_CAGE',JSON.stringify({bays:cfg.bays,memberCount,accepted:ok.length,bars,rings,mass,files:Object.keys(pkg.files).length,delta,extra,zeroFactorUnchanged:true,blocked:pkg.report.coverage.filter(v=>v.status!=='nominal-cage-reference').map(v=>({memberId:v.memberId,status:v.status,reason:v.reason}))}));
 });
+
+import {replayBimEquipmentOpeningRevision as jointRevision} from '../../dist/core/structural/bim-equipment-opening-revision.js';
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('joint authored opening and equipment load revision '+cfg.bays,async()=>{
+ const {raw,L,memberCount}=await fixture(cfg),snapshot=structuredClone(raw);
+ async function revise(source,openCells,massDelta){
+  const out=structuredClone(source),input=out.combinationInput,p=input.cases[0].input.project;
+  p.revision++;
+  const nx=4*cfg.bays,ny=4,dx=L/nx,dy=(cfg.height-.25)/ny;
+  p.bim.authoring.openings=[{id:'SYN-WINDOW',name:'Synthetic window',wallId:'WALL-1',kind:'window',anchor:'start',offset:dx,width:dx*openCells,height:dy,sill:dy,typeId:null,materialId:null}];
+  const project=normalizeBuildingProject(p),sha=await hashJSON(project);input.expectedProjectSHA256=sha;
+  for(const c of input.cases){c.input.project=project;c.input.expectedProjectSHA256=sha;
+   const w=c.input.walls.find(w=>w.objectId==='WALL-1');w.parameters.subdivisionsU=nx;w.parameters.subdivisionsV=ny;w.parameters.nodes=[];w.connections=[];
+   w.parameters.openingSources=[{objectId:'SYN-WINDOW',source:src}];
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const id=`W${i}:${j}`;w.parameters.nodes.push({id,fixed:[j===0,j===0],force:[0,0],supportSource:src,loadSource:src});
+    if(i%4===0&&(j===0||j===ny))w.connections.push({surfaceNodeId:id,frameNodeId:j===0?`N${i/4}-0-0`:`WT${i/4}-1`,source:src});
+   }
+  }
+  out.mass.sourceModelSHA256=sha;out.mass.sourceRevision=project.revision;out.mass.entries[0].massKg+=massDelta;out.mass.entries[0].attachments[0].massKg+=massDelta*.4;out.mass.entries[0].attachments[1].massKg+=massDelta*.6;
+  const base=await runPreparedBimBuildingCombinations(input);assert.equal(base.report.status,'candidate-combinations-solved',JSON.stringify(base.report.gaps));out.expectedCombinationReportSHA256=base.reportSHA256;return out;
+ }
+ const before=await revise(raw,1,0),after=await revise(before,2,100),old=await replayBimEquipmentGravity(before);
+ const request={before:{gravity:before},after:{gravity:after},expectedBeforeGravitySHA256:old.reportSHA256},out=await jointRevision(request);
+ assert.deepEqual(raw,snapshot);assert.equal(out.report.cases.length,2);assert.equal(out.report.priorResultsReusable,false);assert.equal(out.report.quantityRelease,false);
+ const impact=JSON.parse(out.files['opening-revision-impact.json']),expectedArea=L/(4*cfg.bays)*(cfg.height-.25)/4;
+ assert.ok(Math.abs(impact.openingChanges[0].areaDeltaM2-expectedArea)<1e-10);
+ for(const c of out.report.cases){assert.equal(c.members.length,memberCount);assert.ok(c.members.every(m=>m.reason===null&&m.delta.every((v,i)=>Math.abs(v-(m.after[i]-m.before[i]))<1e-12)));assert.ok(c.members.some(m=>m.delta.some(v=>Math.abs(v)>1e-6)));}
+ const b=out.before.combinationReport.independentWrenchAudits[0],a=out.after.combinationReport.independentWrenchAudits[0];
+ assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2]-100*9.81*1.2)<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError)<1e-8);
+ await assert.rejects(()=>jointRevision({...request,expectedBeforeGravitySHA256:'0'.repeat(64)}),/Stale previous/);
+ const missing=structuredClone(request);missing.after.gravity.combinationInput.cases[0].input.walls[0].parameters.openingSources=[];await assert.rejects(()=>jointRevision(missing),/Stale baseline|blocked|opening source/i);
+ console.log('JOINT_OPENING_EQUIPMENT',JSON.stringify({bays:cfg.bays,memberCount,areaDeltaM2:impact.openingChanges[0].areaDeltaM2,forceDeltaN:a.reactionForceN[2]-b.reactionForceN[2],relativeResidual:Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError),staleRejected:true,missingOpeningSourceRejected:true}));
+});
