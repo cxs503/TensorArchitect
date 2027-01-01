@@ -1,0 +1,53 @@
+{
+  "schema": "tensorarchitect.native-mep-quantity-budget-verification/1",
+  "base": "cfb9903f94efbe5edeb51e9e449425e71447cc61",
+  "node": "22.16.0",
+  "command": "node docs/work-packages/WP-013/native-mep-quantity-budget-20270101.mjs",
+  "artifact": {
+    "id": 18368052461,
+    "checksumsVerified": 10,
+    "checksumsTotal": 10,
+    "outerZipCRC": "pass",
+    "innerZipCRC": "pass"
+  },
+  "localBlobs": {
+    "dist/core/plumbing/room-mep-quantity-budget.js": "1f74eba9c2790635bb3e5716bd19cb7a2c36d188",
+    "docs/work-packages/WP-013/native-mep-quantity-budget-20270101.mjs": "38b81067623b02890cc4481af70dc9d4fe67764e"
+  },
+  "actual": [
+    {
+      "use": "residential",
+      "levels": 2,
+      "inventory": 12,
+      "owned": 10,
+      "unpriced": 2,
+      "knownCost": 720,
+      "revisedKnownCost": 760,
+      "unchanged": 11,
+      "staleRejected": true,
+      "conflictRejected": true,
+      "missingPriceIsolated": true,
+      "tamperRejected": true
+    },
+    {
+      "use": "office",
+      "levels": 4,
+      "inventory": 22,
+      "owned": 20,
+      "unpriced": 4,
+      "knownCost": 1680,
+      "revisedKnownCost": 1720,
+      "unchanged": 21,
+      "staleRejected": true,
+      "conflictRejected": true,
+      "missingPriceIsolated": true,
+      "tamperRejected": true
+    }
+  ],
+  "initialFailure": "24 x 18 m fixture rejected by existing bounded office layout solver, strip-packing infeasible. Enlarged first synthetic fixture to 28 x 18 m without changing product gate.",
+  "limitations": [
+    "Same existing office layout generator, two explicitly declared use labels and scales, not independently designed residential/office layouts.",
+    "Explicit synthetic unit rates; candidate native object quantities only. One unassigned and one review-only object per sample. No complete budget, hydraulic recalculation, fitting/support/cable conductors, drawings, workspace registration, real project reception or signature.",
+    "Local targeted execution against restored dist artifact only, no full repo planning scripts or full CI."
+  ]
+}
