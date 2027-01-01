@@ -6,7 +6,7 @@ import {createDesignProduction,createProductionTask,createProductionDelivery,nor
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {CROSS_SERVICE_TOOL,crossServiceObjectIds} from '../../dist/core/project-tasks/cross-service-production.js';
 import {sha256,hashJSON,utf8} from '../../dist/core/production-data.js';
-import {receiveStageObjectLinks} from './stage-object-receipt.mjs';
+import {receiveStageObjectLinks,receiveStageObjectLinksWithReceipt} from './stage-object-receipt.mjs';
 const time='2026-12-28T00:00:00Z';
 async function produce(project,revision){
   const input=createDesignProduction({project,name:project.name});
@@ -27,6 +27,11 @@ async function produce(project,revision){
 for(const [name,width,depth,floors] of [['住宅合成验证',28,18,2],['办公合成验证',28,18,1]])test(name+' model-linked family reception and window/pipe revision',async()=>{
   const project=createBimDemoProject({name,width,depth,floorCount:floors});
   const original=JSON.stringify(project),a=await produce(project,1);
+  const received=await receiveStageObjectLinksWithReceipt(a.packet.bytes,a.pin);
+  assert.deepEqual(received.objectLinks,a.receipt);
+  assert.equal(received.receipt.project.id,a.pin.projectId);
+  assert.equal(received.receipt.model.sha256,a.pin.modelSHA256);
+  assert.ok(received.members.has('delivery-index.json'));
   assert.equal(a.receipt.summary.families,33);assert.equal(a.receipt.professionalReceipt,false);
   assert.ok(a.receipt.referenceSheets.some(s=>s.objects.length));
   assert.ok(a.receipt.uncreditedTasks.find(t=>t.id==='service').objects.length);
@@ -38,6 +43,9 @@ for(const [name,width,depth,floors] of [['住宅合成验证',28,18,2],['办公�
   const b=await produce(normalizeBuildingProject(changed),2);
   assert.notEqual(a.pin.modelSHA256,b.pin.modelSHA256);assert.notEqual(a.pin.workspaceSHA256,b.pin.workspaceSHA256);
   await assert.rejects(receiveStageObjectLinks(a.packet.bytes,b.pin));
+  await assert.rejects(receiveStageObjectLinksWithReceipt(a.packet.bytes,b.pin));
+  const corrupt=new Uint8Array(b.packet.bytes);corrupt[0]^=1;
+  await assert.rejects(receiveStageObjectLinksWithReceipt(corrupt,b.pin));
   await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,modelSHA256:a.pin.modelSHA256}));
   await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,projectId:'foreign'}));
   await assert.rejects(receiveStageObjectLinks(b.packet.bytes,{...b.pin,workspaceSHA256:null}));
