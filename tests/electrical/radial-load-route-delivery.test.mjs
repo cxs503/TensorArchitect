@@ -462,7 +462,6 @@ for(const [purpose,n] of [['residential',3],['office',12]])test('terminal servic
  assert.deepEqual(before.coverageRows.slice(1),after.coverageRows.slice(1));
 });
 
-
 for(const [variant,updatedP,updatedQ] of [[{purpose:'Synthetic residence',roomWidth:6,occupants:2},5600,300],[{purpose:'Synthetic office',roomWidth:9,occupants:5},6400,700]])test('opt-in current terminal load ledger recompute '+variant.purpose,async()=>{
  const x=await terminalElectricalFixture(variant),before=await buildRoomTerminalElectricalDuty(x),oldArchive=await buildRoomTerminalElectricalDelivery(x);
  const original=structuredClone(x),project=normalizeBuildingProject(applyAuthoringCommands(x.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:2.2}}])),digest=await hashJSON(project);
