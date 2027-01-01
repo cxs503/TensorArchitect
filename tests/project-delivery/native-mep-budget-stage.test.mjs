@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
+import {buildRoomDrainageDemandHandoff} from '../../dist/core/plumbing/room-drainage-demand-handoff.js';
+import {buildRoomDrainageQuantityHandoff} from '../../dist/core/plumbing/room-drainage-quantity-handoff.js';
+import {buildNativeMepQuantityBudget,reconcileNativeMepMappedPipeBudget} from '../../dist/core/plumbing/room-mep-quantity-budget.js';
+import {inspectDrainageSegment} from '../../dist/core/project-tasks/gravity-drainage-production.js';
+const source='Synthetic explicit source';
+async function fixture(use,n,extension=0){
+ const p=createBimProject({id:'synthetic-'+use,name:'Synthetic '+use,floorCount:n,width:use==='residential'?28:36,depth:use==='residential'?18:24});p.brief.use=use;p.bim.systems.push({id:'waste',name:'Waste',discipline:'plumbing',description:source});
+ for(const [i,l] of p.levels.entries())p.bim.elements.push({id:'pipe-'+i,name:'Pipe '+i,category:'pipe',levelId:l.id,systemId:'waste',geometry:{kind:'segment',section:'circle',start:[2,2,2],end:[5+i+(i===0?extension:0),2,1.9],diameter:.1,wallThickness:.005}});
+ p.bim.elements.push({id:'independent-duct',name:'Synthetic duct',category:'duct',levelId:p.levels[0].id,geometry:{kind:'segment',section:'rectangle',start:[2,5,2],end:[4,5,2],width:.2,height:.1,wallThickness:.005}});
+ if(extension)p.revision++;
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project),nodes=[],pipes=[],hydraulics=[],otherInflows=[],items=[],rates=[];
+ for(const o of project.bim.elements.filter(o=>o.category==='pipe')){
+  const g=inspectDrainageSegment(project,o),a=o.id+'-a',b=o.id+'-b';
+  nodes.push({nodeId:a,buildingId:g.building.id,positionM:g.start,kind:'junction',source},{nodeId:b,buildingId:g.building.id,positionM:g.end,kind:'outlet',source});pipes.push({objectId:o.id,from:a,to:b,direction:'start-to-end',geometrySource:source,serviceSource:source});hydraulics.push({objectId:o.id,manningN:.012,roughnessSource:source,maxFillRatio:.5,fillLimitSource:source});otherInflows.push({nodeId:a,flowM3s:.0001,confirmed:true,source},{nodeId:b,flowM3s:0,confirmed:true,source});
+  const rate=o.id==='pipe-1'?null:20;items.push({objectId:o.id,discipline:'plumbing',ownershipSource:source,measurementBasis:'centreline metres, pipe body only',unitRate:rate,priceSource:rate===null?'':source,priceDate:rate===null?null:'2027-01-01'});if(rate!==null)rates.push({objectId:o.id,objectSHA256:await hashJSON(o),unitRate:rate,priceSource:source,priceDate:'2027-01-01'});
+ }
+ items.push({objectId:'independent-duct',discipline:'hvac',ownershipSource:source,measurementBasis:'centreline metres, duct body only',unitRate:13,priceSource:source,priceDate:'2027-01-01'});
+ const rooms=[...project.spaces,...(project.bim.authoring?.rooms??[])].map(r=>({spaceId:r.id,levelId:r.levelId,applicability:'not-applicable',nodeId:null,flowM3s:null,confirmed:true,source}));
+ const drainageRaw={project,expectedProjectSHA256,sourceRevision:String(project.revision),topology:{source,nodes,pipes,endpointToleranceM:.001},conditions:[{conditionId:'normal',conditionSource:source,rooms,otherInflows,hydraulics}]};
+ const drainageReceipt=await buildRoomDrainageDemandHandoff(drainageRaw),quantityReceipt=await buildRoomDrainageQuantityHandoff(drainageRaw,drainageReceipt);
+ const request={kind:'room-drainage',raw:drainageRaw,drainageReceipt,quantityReceipt,currency:'CNY',rates};const raw={project,expectedProjectSHA256,conditions:[{conditionId:'normal',items}]};
+ return {raw,request};
+}
+import test from 'node:test';
+import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
+import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
+import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
+import {previewMappedPipeStage} from '../../dist/design-production-ui.js';
+import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
+const time='2027-01-01T00:00:00.000Z';
+async function capture(workspace,report,revision){
+ const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:'synthetic-stage',name:'synthetic stage',stage:'design',revision,createdAt:time,updatedAt:time,aliases:[{kind:'building',id:'doc',scope:'local'}]},modelText=JSON.stringify(workspace.project),buildingRecord={id:'doc',project:workspace.project,revision,sha256:await sha256(modelText),bytes:utf8.encode(modelText).length};
+ const record={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId:platformProject.id,kind:'production',revision,createdAt:time,updatedAt:time,source:{page:'design-production'},migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}},raw=JSON.stringify(record),productionRecord={...record,sha256:await sha256(raw),bytes:utf8.encode(raw).length};
+ return captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord});
+}
+for(const [use,n] of [['residential',2],['office',4]])test('native MEP stage '+use,async()=>{
+ let previous;
+ for(const extension of [0,2]){
+  const a=await fixture(use,n,extension),w=createDesignProduction({project:a.raw.project});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
+  const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time}),state={workspace,report,canExport:true},asFile=v=>new File([JSON.stringify(v)],'drainage.json',{type:'application/json'});
+  const request={...a.request,expectedWorkspaceSHA256:report.workspaceSHA256,nativeMepBudget:{raw:a.raw,receipt:await buildNativeMepQuantityBudget(a.raw)}};
+  const original=await hashJSON(request),preview=await previewMappedPipeStage(asFile(request),state),b=preview.binding.nativeMepBudget;
+  assert.equal(b.rowCount,n+1);assert.equal(b.mappedReconciledCount,n);assert.equal(b.unpricedCount,1);assert.equal(b.totalCost,null);assert.equal(b.engineeringApproved,false);assert.ok(Math.abs(b.knownSubtotal-preview.binding.knownCost-26)<1e-8);
+  const bad=structuredClone(request);bad.nativeMepBudget.receipt.budget.knownCost+=100;await assert.rejects(previewMappedPipeStage(asFile(bad),state),/stale or altered/);
+  if(previous){const old={...request,nativeMepBudget:previous.request.nativeMepBudget};await assert.rejects(previewMappedPipeStage(asFile(old),state),/source|stale|foreign/);assert.ok(Math.abs(b.knownSubtotal-previous.cost-20*(Math.hypot(5,.1)-Math.hypot(3,.1)))<1e-8);assert.equal(report.tasks[0].resultSHA256,previous.pump);}
+  const baseline=await capture(workspace,report,extension?2:1),stage=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,mappedPipeStage:request}),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});
+  assert.deepEqual(received.mappedPipeStage.nativeMepBudget,b);assert.equal(received.mappedPipeStage.reconstructed,true);
+  const members=await readStageDeliveryMembers(stage.bytes),ledger=readStageDeliveryJSON(members.get('mapped-pipe-stage/native-mep-budget.json'),'native-mep-budget.json');assert.equal(await hashJSON(ledger),b.receiptSHA256);assert.ok(members.has('mapped-pipe-stage/native-mep-budget.csv'));assert.equal(await hashJSON(request),original);
+  if(previous)for(const row of previous.rows.filter(r=>r.id!=='pipe-0')){const now=ledger.budget.rows.find(r=>r.id===row.id);assert.equal(now.cost,row.cost);assert.equal(now.calculatedQuantity,row.calculatedQuantity);}
+  previous={request,cost:b.knownSubtotal,pump:report.tasks[0].resultSHA256,rows:ledger.budget.rows};console.log(JSON.stringify({use,n,extension,subtotal:b.knownSubtotal,mapped:b.mappedReconciledCount,rows:b.rowCount,unpriced:b.unpricedCount,files:members.size}));
+ }
+});
