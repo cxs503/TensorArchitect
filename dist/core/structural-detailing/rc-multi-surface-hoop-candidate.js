@@ -1,18 +1,22 @@
 /** Coupled-frame replay -> conditional closed-ring transverse steel candidates.
  * Only a supplied ideal shear-flow truss; never capacity, anchorage or construction approval.
  */
-import {replayRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
+import {replayRcMultiSurfaceFrame,snapshotFreshRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
 import {screenRcClosedHoopShearTorsion} from './rc-closed-hoop-shear-torsion.js';
 import {createRcClosedHoopGeometry} from './rc-closed-hoop-geometry.js';
 import {checkJSON,plain,rows,id,unique,text,finite,hashJSON,csv} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const signed=(axis,a)=>(axis[0]==='+'?1:-1)*a[axis[1]==='y'?'Vy':'Vz'];
 const hand=(x,y)=>(x[1]==='y'?1:-1)*(x[0]==='+'?1:-1)*(y[0]==='+'?1:-1);
-export async function selectRcMultiSurfaceHoops(raw){
+export async function selectRcMultiSurfaceHoops(raw){return selectHoops(raw,false);}
+/** Reuse the current RC replay exposed by the native combined preview; persisted receipts must be replayed. */
+export async function selectRcMultiSurfaceHoopsFromFreshReplay(raw,fresh){return selectHoops(raw,true,fresh);}
+async function selectHoops(raw,reuse,fresh){
  checkJSON(raw);
  const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members','coverageMode','invalidHoopPolicy'],'coupled hoop candidate');
  if(p.format!=='tensorarchitect-rc-multi-surface-hoop-candidate'||p.schemaVersion!==1)fail('Unsupported format');
- const replay=await replayRcMultiSurfaceFrame(p.replayRequest),replaySHA256=await hashJSON(replay);
+ const replay=await (reuse?snapshotFreshRcMultiSurfaceFrame(fresh):replayRcMultiSurfaceFrame(p.replayRequest)),replaySHA256=await hashJSON(replay);
+ if(replay.inputSHA256!==await hashJSON(p.replayRequest))fail('Stale replay input');
  if(replaySHA256!==p.expectedReplaySHA256)fail('Stale replay result');
  const mappings=rows(p.members,'hoop mappings',256);unique(mappings.map(m=>id(m.memberId)),'hoop member IDs');
  const partial=p.coverageMode==='selected-members-only';
