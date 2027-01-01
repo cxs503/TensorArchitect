@@ -1,0 +1,122 @@
+{
+  "date": "2027-01-01",
+  "claim": 8282676902,
+  "base": "a040ada4d019077ec571b30bc4ffceab1cadb970",
+  "parent": "4717edd57fc07344cb40ac773278d5691621c888",
+  "scope": "Public synthetic source placement; independent rectangle intersection arithmetic executed; production regression pending exact CI",
+  "priorExactCI": 53142062399,
+  "independentMethod": "positive overlap area of two axis-aligned rectangles in host-wall local coordinates; independent of producer's boolean interval overlap",
+  "cases": [
+    {
+      "floors": 2,
+      "widthM": 8,
+      "depthM": 5,
+      "missingField": "offset",
+      "requestRectangleM": [
+        4.2,
+        1,
+        0.2,
+        0.2
+      ],
+      "originalWindowRectangleM": [
+        4,
+        0.8,
+        2,
+        1.5
+      ],
+      "defaultedWindowRectangleM": [
+        6,
+        0.8,
+        2,
+        1.5
+      ],
+      "originalIntersectionM2": 0.04000000000000003,
+      "defaultedIntersectionM2": 0
+    },
+    {
+      "floors": 2,
+      "widthM": 8,
+      "depthM": 5,
+      "missingField": "sill",
+      "requestRectangleM": [
+        4.2,
+        1.6,
+        0.2,
+        0.2
+      ],
+      "originalWindowRectangleM": [
+        4,
+        0.8,
+        2,
+        1.5
+      ],
+      "defaultedWindowRectangleM": [
+        4,
+        0,
+        2,
+        1.5
+      ],
+      "originalIntersectionM2": 0.04000000000000003,
+      "defaultedIntersectionM2": 0
+    },
+    {
+      "floors": 3,
+      "widthM": 12,
+      "depthM": 7,
+      "missingField": "offset",
+      "requestRectangleM": [
+        8.2,
+        1,
+        0.2,
+        0.2
+      ],
+      "originalWindowRectangleM": [
+        8,
+        0.8,
+        2,
+        1.5
+      ],
+      "defaultedWindowRectangleM": [
+        10,
+        0.8,
+        2,
+        1.5
+      ],
+      "originalIntersectionM2": 0.03999999999999985,
+      "defaultedIntersectionM2": 0
+    },
+    {
+      "floors": 3,
+      "widthM": 12,
+      "depthM": 7,
+      "missingField": "sill",
+      "requestRectangleM": [
+        8.2,
+        1.6,
+        0.2,
+        0.2
+      ],
+      "originalWindowRectangleM": [
+        8,
+        0.8,
+        2,
+        1.5
+      ],
+      "defaultedWindowRectangleM": [
+        8,
+        0,
+        2,
+        1.5
+      ],
+      "originalIntersectionM2": 0.03999999999999985,
+      "defaultedIntersectionM2": 0
+    }
+  ],
+  "expected": "Explicit source overlap blocks; missing offset or window sill blocks despite normalized default apparently clear; explicit zero restores candidate if clear. Unrelated rows and original raw source unchanged, stale receipt rejected.",
+  "commands": [
+    "node --test --test-name-pattern='reservation waits for source opening' tests/hvac/room-condition-batch.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "limitations": "No full source checkout or production runtime locally (native Git DNS failed). Candidate tests not yet run. Same synthetic fixture generator; no structural approval, whole-building or real project acceptance. This guards reservation placement only; upstream normalization can erase absence; shared provenance remains integration responsibility."
+}

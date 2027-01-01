@@ -33,6 +33,14 @@ function group(row,name,record,checks){
  return out;
 }
 
+// A normalized editor opening can contain default dimensions absent from its source.
+function hasSourcedOpeningDimensions(ctx,o){
+ const p=ctx.p,raw=ctx.asserted.get(o.id);
+ const typeId=p.bim.assignments.find(v=>v.objectId===o.id)?.typeId??o.typeId;
+ const typed=p.bim.types.find(v=>v.id===typeId)?.parameters;
+ return !!typed||(raw?.width!=null&&raw?.height!=null);
+}
+
 function exterior(ctx,r,record,row,geometry,condition,design){
  const {p,a,active}=ctx;
  const edges=[...r.boundary,...r.holeBoundaries.flat()];
@@ -80,10 +88,8 @@ function exterior(ctx,r,record,row,geometry,condition,design){
   const point=d=>[f.a[0]+d*f.ux,f.a[1]+d*f.uy];
   const apertures=[];
   for(const o of a.openings.filter(v=>v.wallId===wallId&&active(v))){
-   const d=authoringOpeningDimensions(o,w,p),raw=ctx.asserted.get(o.id);
-   const typeId=p.bim.assignments.find(v=>v.objectId===o.id)?.typeId??o.typeId;
-   const typed=p.bim.types.find(v=>v.id===typeId)?.parameters;
-   if(!typed&&(raw?.width==null||raw?.height==null)){
+   const d=authoringOpeningDimensions(o,w,p);
+   if(!hasSourcedOpeningDimensions(ctx,o)){
     report(o.id,'width/height','missing-source-dimensions','architecture');
     complete=false;
     used.add(o.id);
@@ -150,14 +156,25 @@ function locateTerminal(ctx,r,record,row,thermal=false){
    if(wall&&number(10000)(request.offsetM)&&number(100)(request.bottomM)&&number(100,.001)(request.widthM)&&number(100,.001)(request.heightM)&&
       request.offsetM+request.widthM<=authoringWallFrame(wall,ctx.a).length&&
       request.bottomM+request.heightM<=authoringWallDimensions(wall,p).height){
-    const overlaps=ctx.a.openings.some(o=>{
-     if(o.wallId!==wall.id||!active(o))return false;
+    const hostOpenings=ctx.a.openings.filter(o=>o.wallId===wall.id&&active(o));
+    const unresolved=hostOpenings.some(o=>!hasSourcedOpeningDimensions(ctx,o));
+    // The editor's default offset and window sill are not source coordinates.
+    // Doors are constrained to the floor by the existing authoring contract.
+    const hasPlacement=o=>{
+     const raw=ctx.asserted.get(o.id);
+     return Number.isFinite(raw?.offset)&&(o.kind==='door'||Number.isFinite(raw?.sill));
+    };
+    const unresolvedPlacement=hostOpenings.some(o=>!hasPlacement(o));
+    const overlaps=hostOpenings.some(o=>{
+     if(!hasSourcedOpeningDimensions(ctx,o)||!hasPlacement(o))return false;
      const d=authoringOpeningDimensions(o,wall,p);
      return request.offsetM<d.offset+d.width&&request.offsetM+request.widthM>d.offset&&
             request.bottomM<d.sill+d.height&&request.bottomM+request.heightM>d.sill;
     });
     if(overlaps)terminal.coordinationIssues.push('overlapping-opening');
-    else terminal.penetration=request;
+    if(unresolved)terminal.coordinationIssues.push('unresolved-host-opening-dimensions');
+    if(unresolvedPlacement)terminal.coordinationIssues.push('unresolved-host-opening-placement');
+    if(!overlaps&&!unresolved&&!unresolvedPlacement)terminal.penetration=request;
    }else terminal.coordinationIssues.push('invalid-reservation');
   }
  }

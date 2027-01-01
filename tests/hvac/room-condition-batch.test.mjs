@@ -69,13 +69,13 @@ import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
 import {buildRoomOpeningDelivery as openingDelivery,verifyRoomOpeningDelivery as verifyOpening} from '../../dist/core/hvac/room-opening-delivery.js';
 
-async function openingFixture(){
- const p=createBuildingProject({floorCount:2});
+async function openingFixture(floorCount=2,width=8,depth=5){
+ const p=createBuildingProject({floorCount});
  Object.assign(p,{id:'SYNTHETIC-GALLERY',schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});
  p.site.northDegrees=20;
  p.bim.systems=[{id:'SYS',name:'Public test air',discipline:'mechanical'}];
  const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true};
- const xy=[[1,1],[9,1],[9,6],[1,6]];
+ const xy=[[1,1],[1+width,1],[1+width,1+depth],[1,1+depth]];
  a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
  for(const {id:levelId} of p.levels){
   const spaceId=levelId+'-R',terminalId=levelId+'-T';
@@ -743,5 +743,58 @@ test('outdoor air supply coverage is non-compensating and preserves unknown room
  const unknown=summarizeSolvedOutdoorAir(demand,flow,null,n*q);assert.equal(unknown.totalOutdoorSupplyM3S,null);assert.equal(unknown.unknownRooms,n);
  const partial=summarizeSolvedOutdoorAir(demand.map((x,i)=>i?x:{...x,minimumOutdoorM3S:null}),flow.slice(1),.4,n*q);assert.equal(partial.totalDemandM3S,null);assert.equal(partial.totalOutdoorSupplyM3S,null);assert.equal(partial.allRoomDemandMet,false);
  assert.throws(()=>summarizeSolvedOutdoorAir(demand,[...flow,flow[0]],.4,n*q),/duplicate/);assert.throws(()=>summarizeSolvedOutdoorAir(demand,flow,.4,n*q+.1),/balance/);assert.throws(()=>summarizeSolvedOutdoorAir(demand,flow,1.1,n*q),/fraction/);
+ }
+});
+
+// Unresolved opening geometry must never authorize an apparently clear reservation.
+for(const [floors,width,depth] of [[2,8,5],[3,12,7]])test(`reservation waits for source opening dimensions (${floors} levels)`,async()=>{
+ const x=await openingFixture(floors,width,depth),sourceHash=await hashJSON(x);
+ const offsetM=width-2-2+.2;
+ x.rooms[0].terminal.coordination={source:S,confirmed:true,mountingLoadN:120,serviceClearanceM:.5,penetration:{wallId:'L01-W0',offsetM,bottomM:1,widthM:.2,heightM:.2}};
+ const initial=await openingDelivery(x);assert.equal(initial.rooms[0].terminal.penetration,null);assert.ok(initial.rooms[0].terminal.coordinationIssues.includes('overlapping-opening'));
+ const raw=structuredClone(x.project);delete raw.bim.authoring.openings.find(o=>o.id==='L01-G').width;
+ const pending={...x,project:raw,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(raw)),sourceRevision:'synthetic-missing-opening-width'};
+ const result=await openingDelivery(pending),r=result.rooms[0];
+ assert.equal(r.sensibleW,null);assert.equal(r.terminal.penetration,null);assert.ok(r.terminal.coordinationIssues.includes('unresolved-host-opening-dimensions'));
+ assert.deepEqual(result.rooms.slice(1),initial.rooms.slice(1));await assert.rejects(verifyOpening(pending,initial),/stale/);
+ const repaired=structuredClone(raw);repaired.bim.authoring.openings.find(o=>o.id==='L01-G').width=1;
+ const next={...pending,project:repaired,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(repaired)),sourceRevision:'synthetic-confirmed-opening-width'};
+ const fresh=await openingDelivery(next);assert.deepEqual(fresh.rooms[0].terminal.penetration,x.rooms[0].terminal.coordination.penetration);
+ assert.ok(Number.isFinite(fresh.rooms[0].sensibleW));assert.deepEqual(fresh.rooms.slice(1),initial.rooms.slice(1));await assert.rejects(verifyOpening(next,result),/stale/);await verifyOpening(next,fresh);
+ // Missing geometry on a different wall may block the heat calculation, but not this reservation.
+ const unrelated=structuredClone(repaired);delete unrelated.bim.authoring.openings.find(o=>o.id==='L01-D').width;
+ const other=await openingDelivery({...next,project:unrelated,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(unrelated))});
+ assert.deepEqual(other.rooms[0].terminal.penetration,fresh.rooms[0].terminal.penetration);assert.equal(other.rooms[0].sensibleW,null);
+ const original=structuredClone(x);delete original.rooms[0].terminal.coordination;assert.equal(await hashJSON(original),sourceHash);
+ console.log(JSON.stringify({floors,width,depth,initial:initial.rooms[0].terminal.coordinationIssues,pending:r.terminal.coordinationIssues,restored:fresh.rooms[0].terminal.penetration,unaffected:floors-1,sensibleW:fresh.rooms[0].sensibleW}));
+});
+
+// A defaulted window location cannot be used as evidence that a reservation is clear.
+for(const [floors,width,depth] of [[2,8,5],[3,12,7]])test(`reservation waits for source opening placement (${floors} levels)`,async()=>{
+ for(const field of ['offset','sill']){
+  const x=await openingFixture(floors,width,depth);
+  const request={wallId:'L01-W0',offsetM:width-4+.2,bottomM:field==='sill'?1.6:1,widthM:.2,heightM:.2};
+  x.rooms[0].terminal.coordination={source:S,confirmed:true,mountingLoadN:120,serviceClearanceM:.5,penetration:request};
+  const initial=await openingDelivery(x);
+  assert.equal(initial.rooms[0].terminal.penetration,null);
+  assert.ok(initial.rooms[0].terminal.coordinationIssues.includes('overlapping-opening'));
+  const raw=structuredClone(x.project);
+  delete raw.bim.authoring.openings.find(o=>o.id==='L01-G')[field];
+  const rawHash=await hashJSON(raw);
+  const pending={...x,project:raw,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(raw)),sourceRevision:'synthetic-missing-opening-'+field};
+  const r=await openingDelivery(pending);
+  assert.equal(r.rooms[0].terminal.penetration,null);
+  assert.ok(r.rooms[0].terminal.coordinationIssues.includes('unresolved-host-opening-placement'));
+  assert.deepEqual(r.rooms.slice(1),initial.rooms.slice(1));
+  await assert.rejects(verifyOpening(pending,initial),/stale/);
+  const repaired=structuredClone(raw);
+  repaired.bim.authoring.openings.find(o=>o.id==='L01-G')[field]=0;
+  const next={...pending,project:repaired,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(repaired)),sourceRevision:'synthetic-explicit-zero-'+field};
+  const fresh=await openingDelivery(next);
+  assert.deepEqual(fresh.rooms[0].terminal.penetration,request);
+  assert.deepEqual(fresh.rooms.slice(1),initial.rooms.slice(1));
+  await assert.rejects(verifyOpening(next,r),/stale/);
+  await verifyOpening(next,fresh);
+  assert.equal(await hashJSON(raw),rawHash);
  }
 });
