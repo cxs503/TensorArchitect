@@ -70,3 +70,29 @@ for(const [use,n] of [['residential',2],['office',4]])test('native MEP stage cov
  const legacy=structuredClone(request);delete legacy.nativeMepBudget.coverageVersion;const previous=await previewMappedPipeStage(asFile(legacy),state);assert.equal(previous.binding.nativeMepBudget.coverage,undefined);assert.equal(previous.binding.nativeMepBudget.knownSubtotal,b.knownSubtotal);
  console.log(JSON.stringify({use,n,...b.coverage,knownSubtotal:b.knownSubtotal,files:members.size}));
 });
+
+for(const [use,n] of [['residential',2],['office',4]])test('native MEP coverage reissue '+use,async()=>{
+ let before;
+ for(const extension of [0,2]){
+  const a=await fixture(use,n,extension,true),w=createDesignProduction({project:a.raw.project});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
+  const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time}),state={workspace,report,canExport:true},asFile=v=>new File([JSON.stringify(v)],'drainage.json',{type:'application/json'});
+  const request={...a.request,expectedWorkspaceSHA256:report.workspaceSHA256,nativeMepBudget:{raw:a.raw,receipt:await buildNativeMepQuantityBudget(a.raw),coverageVersion:1}};
+  const original=await hashJSON(request),preview=await previewMappedPipeStage(asFile(request),state),b=preview.binding.nativeMepBudget;
+  const baseline=await capture(workspace,report,extension?2:1),stage=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,mappedPipeStage:request}),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});
+  const members=await readStageDeliveryMembers(stage.bytes),coverage=readStageDeliveryJSON(members.get('mapped-pipe-stage/native-mep-coverage.json'),'native-mep-coverage.json');
+  assert.equal(await hashJSON(coverage),b.coverage.sha256);assert.deepEqual(received.mappedPipeStage.nativeMepBudget.coverage,b.coverage);assert.equal(b.totalCost,null);assert.equal(b.coverage.inventoryCount,n+2);assert.equal(b.coverage.omittedCount,2);assert.equal(b.coverage.unpricedCount,1);assert.equal(b.coverage.pricedCount,n-1);
+  const row=coverage.rows.find(r=>r.objectId==='pipe-0');assert.equal(row.status,'priced');assert.ok(Math.abs(row.quantity-Math.hypot(3+extension,.1))<1e-8);assert.ok(Math.abs(row.cost-20*Math.hypot(3+extension,.1))<1e-8);
+  if(before){
+   assert.notEqual(coverage.projectSHA256,before.coverage.projectSHA256);assert.notEqual(coverage.sourceRevision,before.coverage.sourceRevision);assert.notEqual(b.coverage.sha256,before.digest);
+   assert.ok(Math.abs(b.knownSubtotal-before.subtotal-20*(Math.hypot(5,.1)-Math.hypot(3,.1)))<1e-8);
+   assert.equal(report.tasks[0].resultSHA256,before.pump);
+   const compare=r=>[r.objectId,r.status,r.unit,r.quantity,r.cost,r.unitRate,r.issues,r.blockedMappedReason];
+   for(const old of before.coverage.rows.filter(r=>r.objectId!=='pipe-0'))assert.deepEqual(compare(coverage.rows.find(r=>r.objectId===old.objectId)),compare(old));
+   await assert.rejects(previewMappedPipeStage(asFile({...request,nativeMepBudget:before.request.nativeMepBudget}),state),/source|stale|foreign/);
+   await assert.rejects(receiveStageDelivery(before.bytes,{expectedSHA256:stage.zipSHA256}),/SHA-256/);
+  }
+  assert.equal(await hashJSON(request),original);
+  before={coverage,digest:b.coverage.sha256,subtotal:b.knownSubtotal,pump:report.tasks[0].resultSHA256,request,bytes:stage.bytes};
+  console.log(JSON.stringify({use,n,extension,subtotal:b.knownSubtotal,quantity:row.quantity,price:row.cost,unrelated:n+1,omitted:b.coverage.omittedCount,unpriced:b.coverage.unpricedCount,files:members.size}));
+ }
+});
