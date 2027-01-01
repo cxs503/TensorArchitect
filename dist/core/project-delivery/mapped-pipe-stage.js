@@ -52,6 +52,8 @@ function productionResult(replay){
 }
 export async function runMappedPipeProductionTool(toolId,input){
  need(toolId===MAPPED_PIPE_TOOL,'unknown tool');checkJSON(input);plain(input,['project','request'],'mapped pipe production input');
+ // Bind the submitted model and rates before any asynchronous digest/replay.
+ input=structuredClone(input);
  const project=normalizeBuildingProject(input.project),replay=await (input.request?.kind==='room-drainage'?replayRoomDrainage(project,input.request):replayMappedPipe(project,input.request));
  return productionResult(replay);
 }
@@ -103,6 +105,8 @@ async function addRoomDrainageStage(workspace,report,request,add){
 }
 export async function addMappedPipeStage(workspace,report,request,add){
  checkJSON(request);
+ // Stage bytes, calculation, and provenance must use the same call-time inputs.
+ request=structuredClone(request);workspace=structuredClone(workspace);report=structuredClone(report);
  need(workspace.project&&report.workspaceSHA256===request.expectedWorkspaceSHA256&&await hashJSON(workspace)===request.expectedWorkspaceSHA256,'stale workspace');
  if(request.kind==='room-drainage')return addRoomDrainageStage(workspace,report,request,add);
  plain(request,['expectedWorkspaceSHA256','productionTaskId',...requestKeys],'mapped pipe request');
