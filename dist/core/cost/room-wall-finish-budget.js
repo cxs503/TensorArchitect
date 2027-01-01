@@ -41,10 +41,16 @@ export async function measureRoomWallFinishBudget(project,options){
     const patches=d.patches.map(p=>clipPatch(p,axis,origin,direction,a,b)).filter(Boolean);
     const quantities=d.quantities.map(q=>{const areaM2=sum(patches.filter(p=>p.role===q.role),p=>p.areaM2);return {...q,areaM2,amount:areaM2===0?0:q.rate===null?null:areaM2*q.rate.value};});
     const grossFaceM2=(b-a)*(options.topM-options.bottomM),netFaceM2=sum(quantities.filter(q=>q.role!=='reveal'),q=>q.areaM2);
-    const openings=project.openings.filter(o=>o.wallId===s.wallId).map(o=>({openingId:o.id,areaM2:Math.max(0,Math.min(b,o.offset+o.width)-Math.max(a,o.offset))*Math.max(0,Math.min(options.topM,o.sill+o.height)-Math.max(options.bottomM,o.sill))}));
+    const hostAtStart=(s.worldEndpoints[0][axis]-origin)*direction,hostAtEnd=(s.worldEndpoints[1][axis]-origin)*direction;
+    const localS=x=>(x-hostAtStart)*Math.sign(hostAtEnd-hostAtStart);
+    const openings=project.openings.filter(o=>o.wallId===s.wallId).map(o=>{
+      const u0=Math.max(a,o.offset),u1=Math.min(b,o.offset+o.width),z0=Math.max(options.bottomM,o.sill),z1=Math.min(options.topM,o.sill+o.height);
+      const areaM2=Math.max(0,u1-u0)*Math.max(0,z1-z0);
+      return {openingId:o.id,areaM2,localBoundsM:areaM2>0?{s:[localS(u0),localS(u1)].sort((a,b)=>a-b),z:[z0,z1]}:null};
+    });
     const openingDeductionM2=sum(openings,o=>o.areaM2);
     if(Math.abs(grossFaceM2-openingDeductionM2-netFaceM2)>EPS)fail('room face area not conserved: '+s.wallId);
-    details.push({edge:s.edge,wallId:s.wallId,side:s.side,hostFromM:a,hostToM:b,worldEndpoints:s.worldEndpoints,measurementSource:d.measurementSource,grossFaceM2,openingDeductionM2,netFaceM2,openings,patches,quantities});
+    details.push({edge:s.edge,wallId:s.wallId,side:s.side,hostFromM:a,hostToM:b,finishBandM:[options.bottomM,options.topM],worldEndpoints:s.worldEndpoints,measurementSource:d.measurementSource,grossFaceM2,openingDeductionM2,netFaceM2,openings,patches,quantities});
   }
   if(used.size!==selections.size)fail('selected wall side outside reviewed room');
   const lines=details.flatMap(d=>d.quantities.map(q=>({...q,spaceId:boundary.spaceId,levelId:boundary.levelId,side:d.side,edge:d.edge,measurementSource:d.measurementSource})));
