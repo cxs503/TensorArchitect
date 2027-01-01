@@ -1,0 +1,39 @@
+/** WP-011: same solved combination, native host inventory, candidate steel only. */
+import {prepareSurfaceFootingBudgetReview} from './surface-footing-budget-review.js';
+import {prepareRcMultiSurfaceHoopReviewQuantities} from './rc-multi-surface-hoop-candidate.js';
+import {checkJSON,hashJSON,csv,sha256,utf8,unique} from '../production-data.js';
+const fail=m=>{throw new RangeError(m);};
+export async function prepareCoupledSteelBudgetReview(surfaceRaw,hoopRaw){
+ const input=structuredClone(checkJSON(surfaceRaw)),h=hoopRaw===null?null:structuredClone(checkJSON(hoopRaw));
+ const surface=await prepareSurfaceFootingBudgetReview(input),p=surface.preview,replay=p.surface.frameSectionReference;
+ let hoops=null;
+ if(h!==null){
+  if(!replay)fail('Missing current coupled RC replay');
+  hoops=await prepareRcMultiSurfaceHoopReviewQuantities(h,replay);
+  const r=hoops.report;
+  if(r.sourceModelSHA256!==p.projectSHA256||r.sourceRevision!==p.sourceRevision||r.combinationResultSHA256!==p.combinationSHA256||r.duplicateObjectIds.length)fail('Mixed or ambiguous coupled hoop source');
+ }
+ const frames=new Map();for(const a of p.frameAxisAudit.rows){if(frames.has(a.objectId))fail('Ambiguous frame host');frames.set(a.objectId,a);}
+ const byHost=new Map();for(const r of hoops?.report.coverage??[]){if(byHost.has(r.objectId))fail('Duplicate hoop host');byHost.set(r.objectId,r);}
+ const rows=[];
+ const row=(host,kind,status,nominalKg,count,memberId=null)=>({objectId:host.objectId,levelId:host.levelId,hostKind:host.kind,kind,memberId,status,nominalKg,count,unit:'kg',quantityClass:'review-only',physicalQuantity:null,unitRate:null,cost:null});
+ for(const host of surface.report.rows){
+  if(['beam','column'].includes(host.kind)){
+   if(host.nominalKg!==null||host.barCount!==0)fail('Overlapping frame and surface quantity source');
+   const a=frames.get(host.objectId),v=byHost.get(host.objectId);byHost.delete(host.objectId);
+   if(v&&(!a||a.status!=='native-axis-matched'||a.memberId!==v.memberId||v.ambiguousObjectMapping))fail('Unmapped hoop host');
+   rows.push(row(host,'frame-ideal-ring',v?.status??'missing-hoop-review',v?.nominalMassKg??null,v?.nominalRingCount??null,a?.memberId??null));
+   rows.push(row(host,'frame-longitudinal','missing-coupled-longitudinal-geometry',null,null,a?.memberId??null));
+  }else if(['wall','slab','foundation'].includes(host.kind)){
+   rows.push(row(host,'surface-footing-straight',host.status,host.nominalKg,host.nominalKg===null?null:host.barCount));
+  }else fail('Unsupported structure host kind');
+ }
+ if(byHost.size)fail('Unmapped hoop inventory');
+ unique(rows.map(r=>JSON.stringify([r.objectId,r.kind])),'coupled steel row keys');
+ const report={format:'tensorarchitect-coupled-steel-budget-review',schemaVersion:1,projectSHA256:p.projectSHA256,sourceRevision:p.sourceRevision,combinationInputSHA256:p.combinationInputSHA256,combinationSHA256:p.combinationSHA256,surfaceReviewSHA256:surface.reviewSHA256,hoopReviewSHA256:hoops?.reviewSHA256??null,rows,unmappedAnalysisObjects:p.unmappedAnalysisObjects,quantityRelease:false,engineeringApproved:false,wholeBuildingVerified:false,budgetAmount:null,limitations:['Nominal ideal rings and straight surface/footing bars only. Frame longitudinal geometry is not supplied by this coupled route. Missing rows are not zero. No approved physical takeoff.']};
+ const pins=['projectSHA256','sourceRevision','combinationInputSHA256','combinationSHA256','surfaceReviewSHA256','hoopReviewSHA256'];
+ const keys=['objectId','levelId','hostKind','kind','memberId','status','nominalKg','count','unit','quantityClass','physicalQuantity','unitRate','cost'];
+ const content=csv([[...pins,...keys],...rows.map(r=>[...pins.map(k=>report[k]),...keys.map(k=>r[k])])]);
+ const file={name:'coupled-steel-budget-review.csv',content,byteCount:utf8.encode(content).length,sha256:await sha256(content)};
+ return {surface,hoops,report,file,reviewSHA256:await hashJSON({report,file})};
+}
