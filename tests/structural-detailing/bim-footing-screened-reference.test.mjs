@@ -379,3 +379,33 @@ test('fresh footing screening and native bars equal standalone outputs and rejec
   console.log('FRESH_FOOTING_PARITY',JSON.stringify({storeys:args[0],coverage:actualBars.coverage.length,bars:actualBars.elements.length,digest:await hashJSON(actualBars)}));
  }
 });
+
+test('fresh frame replay supplies hoop screening from current multi-storey solve',async()=>{
+ const {replayRcMultiSurfaceFrameFromFreshCombination}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
+ const {selectRcMultiSurfaceHoops,selectRcMultiSurfaceHoopsFromFreshReplay}=await import('../../dist/core/structural-detailing/rc-multi-surface-hoop-candidate.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),fresh=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
+  const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:await hashJSON(fresh),members};
+  const direct=await replayRcMultiSurfaceFrameFromFreshCombination(replayRequest,fresh);
+  const input=await combinedPreviewRequest(q);input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;assert.deepEqual(replay,direct);
+  const mappings=replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:12,coverMm:30,innerRadiusMm:24,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:280,leverArmYmm:280,cotTheta:1,source:src},stations:{endCoverUm:30000,minimumClearGapUm:20000,firstCenterUm:50000,lastCenterUm:Math.round(m.lengthM*1e6)-50000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]}));
+  const request={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,replayRequest,expectedReplaySHA256:await hashJSON(replay),members:mappings,coverageMode:'selected-members-only',invalidHoopPolicy:'isolate-explicit-hoop'};
+  const before=await hashJSON(request),standalone=await selectRcMultiSurfaceHoops(request),reused=await selectRcMultiSurfaceHoopsFromFreshReplay(request,replay);
+  assert.deepEqual(reused,standalone);assert.equal(await hashJSON(request),before);assert.equal(await hashJSON(replay),request.expectedReplaySHA256);
+  assert.equal(reused.members.length,5*args[0]);assert.equal(reused.engineeringApproved,false);assert.equal(reused.quantityRelease,false);
+  let cases=0,rings=0,maxError=0;
+  for(const m of reused.members){assert.equal(m.status,'conditional-nominal-candidate');const s=m.screened;const orig=replay.members.find(v=>v.memberId===m.memberId);rings+=m.rings.length;
+   assert.equal(s.cases.length,orig.actions.length);assert.ok(m.rings.length>0);
+   for(const [i,c] of s.cases.entries()){const a=orig.actions[i].frameActionsSI;const x=a.Vy/560,y=a.Vz/560,t=1000*a.T/(2*s.model.effectiveCellAreaMm2);const expected=Math.max(Math.abs(x+t),Math.abs(x-t),Math.abs(y+t),Math.abs(y-t));const error=Math.abs(expected-c.governingDemandNPerMm);assert.ok(error<=1e-10);maxError=Math.max(maxError,error);cases++;}
+  }
+  const partial=structuredClone(request);partial.members[0].geometry.coverMm=250;const blocked=await selectRcMultiSurfaceHoopsFromFreshReplay(partial,replay);assert.equal(blocked.members[0].status,'blocked-invalid-hoop-mapping');assert.equal(blocked.members[0].rings.length,0);assert.deepEqual(blocked.members.slice(1),reused.members.slice(1));
+  await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay(request,structuredClone(replay)),/same-process fresh RC/);
+  const stale=structuredClone(request);stale.replayRequest.members[0].basis+=' changed';await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay(stale,replay),/Stale replay input/);
+  await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay({...request,expectedReplaySHA256:'0'.repeat(64)},replay),/Stale replay result/);
+  replay.members[0].actions[0].frameActionsSI.Vy+=1;await assert.rejects(async()=>selectRcMultiSurfaceHoopsFromFreshReplay({...request,expectedReplaySHA256:await hashJSON(replay)},replay),/was modified/);
+  console.log('FRESH_FRAME_HOOPS',JSON.stringify({storeys:args[0],members:reused.members.length,cases,rings,maxError,unchanged:blocked.members.length-1}));
+ }
+});
