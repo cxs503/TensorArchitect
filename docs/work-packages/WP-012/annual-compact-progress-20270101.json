@@ -1,0 +1,148 @@
+{
+  "schema": "synthetic-annual-compact-progress-execution/1",
+  "fixedMain": "cfb9903f94efbe5edeb51e9e449425e71447cc61",
+  "mergedPR": 910,
+  "mergedCommit": "81414f616615ea80f15d60e7f925a21949e84fea",
+  "productionBlob": "ab2ae0e5644a1f5298d8ee331f8755346ce4fad4",
+  "fixtureBlob": "13dd693fdae1efede6ff57dac0bef72c239e366a",
+  "scriptBlob": "0e15118f355ec90232e5f3eeed08e183f69195b2",
+  "runtime": "Node 22.16.0",
+  "artifact": {
+    "id": 18368052461,
+    "run": 53056383116,
+    "sha256": "948b88446a82af41350fbb7cf1e86c72d9be1151acd599640678718de6e6b244",
+    "outerCRC": true,
+    "innerCRC": true,
+    "publishChecksums": "10/10",
+    "mainJobs": "6/6 success"
+  },
+  "priorCI": {
+    "cancelled": 53052814250,
+    "failed": 53052883111,
+    "reason": "platform-plan changed WP-016 files outside declared scope; verify skipped",
+    "mergePushCancelled": 53055938865
+  },
+  "commands": [
+    "node docs/work-packages/WP-012/annual-compact-progress-20270101.mjs 24 /tmp/compact24",
+    "timeout 240s node --max-old-space-size=4096 docs/work-packages/WP-012/annual-compact-progress-20270101.mjs 8760 /tmp/compact8760"
+  ],
+  "day": {
+    "status": "all assertions completed",
+    "rooms": 11,
+    "roomHours": 264,
+    "equipment": 34,
+    "hours": 24,
+    "persistedPartitions": 11,
+    "persistedBytes": 50403,
+    "previousFullBytes": 825743,
+    "receiptSHA256": "6e8ec3f391231b28399953b0e625fa4cdd572b463c0ef6b57f7d724793c18a20",
+    "exactPreviousAggregateDigest": true,
+    "demandKWh": 311.37642746877987,
+    "gridKWh": 299.37642746877987,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0,
+    "maxAnalyticErrorKWh": 3.1086244689504383e-15,
+    "elapsedSeconds": 2.2698342339999997,
+    "independentReplayCount": 1,
+    "staleRejected": true,
+    "forgedRejected": true
+  },
+  "annual": {
+    "status": "all script assertions completed; final JSON observed; tool request timed out while process continued within its 240s cap; process exit status not captured",
+    "rooms": 11,
+    "roomHours": 96360,
+    "equipment": 34,
+    "hours": 8760,
+    "manifestBytes": 5958180,
+    "largestPartitionBytes": 16112630,
+    "aggregateReceiptBytes": 35171122,
+    "persistedPartitions": 11,
+    "persistedBytes": 11870266,
+    "previousFullFirstPartitionBytes": 23997837,
+    "compactFirstPartitionBytes": 1079111,
+    "readbackDigestAndProjectionParityCount": 11,
+    "independentSolverReplayCount": 1,
+    "staleRejected": true,
+    "forgedRejected": true,
+    "projectSHA256": "20e61699854f705480a0adbd1f3d43b09d2d86c1d02256ff48f797d945bd4786",
+    "inputSHA256": "5dfc3ec235962fb25cd979b037fc13be7bdb459db3e268748ecc6d657149780b",
+    "receiptSHA256": "1fd09592ad27bacafbf7dbb37aa181c83e3930704cbc640d0f0b7987c47ab0ee",
+    "demandKWh": 113652.39497770055,
+    "dedicatedKWh": 96132.39497770053,
+    "sharedFanKWh": 17520,
+    "pvSelfUseKWh": 4380,
+    "gridKWh": 109272.39497770055,
+    "operationalKgCO2e": 65563.43698662032,
+    "electricityResidualKWh": 0,
+    "photovoltaicResidualKWh": 0,
+    "maxAnalyticErrorKWh": 1.09253051050473e-10,
+    "maxHourlyElectricalResidualKWh": 0,
+    "elapsedSolverAndReplaySeconds": 195.174963475,
+    "completeCalendarYear": true,
+    "persisted": [
+      {
+        "index": 0,
+        "bytes": 1079111,
+        "projectionSHA256": "2b3bcfb98603d136e334963ca22c9e6e33d5bf9d520d7fa51ba7732168e1ba6e"
+      },
+      {
+        "index": 1,
+        "bytes": 1079111,
+        "projectionSHA256": "b84567ea290cc1cb44e6df288d28ff1f08a5e2758ccf47c4e9f2c558f59d2039"
+      },
+      {
+        "index": 2,
+        "bytes": 1079113,
+        "projectionSHA256": "af4e05404e07aae45648b49cff15de4670385f2ba4ad66f59035ea648eac62fb"
+      },
+      {
+        "index": 3,
+        "bytes": 1079113,
+        "projectionSHA256": "35c2ef9baef1c5ebbb0c9dfadb11f2f3569bd79dbed70a89c7b6aa9ad7e45b95"
+      },
+      {
+        "index": 4,
+        "bytes": 1079119,
+        "projectionSHA256": "bbd0866015fd30a2b4e2eb9c7e0e3704804c468354cb6eccd1bd8e80bd081cec"
+      },
+      {
+        "index": 5,
+        "bytes": 1079117,
+        "projectionSHA256": "cda924b1fa2304dfb76cb2098052e31c7f6c31fd344ad1a47cf71eecdfce853a"
+      },
+      {
+        "index": 6,
+        "bytes": 1079111,
+        "projectionSHA256": "e1771a18706cdb10f3cebef113d6be025a9d8059ca02633d1d2eb61fe622bfcb"
+      },
+      {
+        "index": 7,
+        "bytes": 1079117,
+        "projectionSHA256": "ba13752a94e89fe96d1191963e5fbd9b22ca283a9c9e689620388fa6dc3d0768"
+      },
+      {
+        "index": 8,
+        "bytes": 1079118,
+        "projectionSHA256": "950bd7bdb8514b8f292b0cce452f591599a9de5274b0ec022e5f54ac6618a5b6"
+      },
+      {
+        "index": 9,
+        "bytes": 1079118,
+        "projectionSHA256": "6abcb4901f0fd46a1664efcd3227bd647cccb2044bc7aba0bb7be1b8eb1f516f"
+      },
+      {
+        "index": 10,
+        "bytes": 1079118,
+        "projectionSHA256": "75bb1a202792b3f95a466bbe8889ebd0a9862e816d4f3991369203d85594bc16"
+      }
+    ]
+  },
+  "limitations": [
+    "Existing synthetic generator, independent thermal partitions, prescribed fan/PV, not actual derived fan/pump annual integration or independent residential/office sample.",
+    "Only one partition independently replayed by solver; all 11 projections verified against aggregate and digest. Raw temporary receipt files are not a cross-session recovery mechanism.",
+    "No production source changes, no detailed receipt substitution or trusted resume, no workspace adoption, real engineering approval or signature. Native git DNS failure, artifact restoration; no full local planning check."
+  ],
+  "thermalCouplingVerified": false,
+  "buildingEnergyVerified": false,
+  "engineeringApproved": false
+}
