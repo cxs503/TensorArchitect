@@ -213,7 +213,7 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2]-100*9.81*1.2)<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError)<1e-8);
  await assert.rejects(()=>jointRevision({...request,expectedBeforeGravitySHA256:'0'.repeat(64)}),/Stale previous/);
  const missing=structuredClone(request);missing.after.gravity.combinationInput.cases[0].input.walls[0].parameters.openingSources=[];await assert.rejects(()=>jointRevision(missing),/Stale baseline|blocked|opening source/i);
- const {buildJointOpeningEquipmentCageRevision}=await import('../../dist/core/structural-detailing/rc-bim-joint-revision-cage.js');
+ const {buildJointOpeningEquipmentCageRevision,verifyJointOpeningEquipmentCageRevision}=await import('../../dist/core/structural-detailing/rc-bim-joint-revision-cage.js');
  async function cageInput(out){
  const section={widthMm:400,depthMm:250,patches:[-140,140].flatMap((x,i)=>[-65,65].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
  const frame=out.combinationReport.combinationRequest.cases[0].request.model.frame,sectionSHA256=await hashJSON(section);
@@ -226,6 +226,22 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  const missingId=afterCage.assignments.shift().objectId;
  const cageRequest={jointRequest:request,expectedJointSHA256:out.reportSHA256,beforeCage,afterCage};
  const cageSnapshot=await hashJSON(cageRequest),cage=await buildJointOpeningEquipmentCageRevision(cageRequest);
+ const checked=await verifyJointOpeningEquipmentCageRevision(cageRequest,JSON.parse(JSON.stringify(cage)),cage.reportSHA256);
+ assert.equal(checked.fileCount,Object.keys(cage.files).length+Object.keys(cage.before.files).length+Object.keys(cage.after.files).length);assert.equal(checked.quantityRelease,false);
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,cage,'0'.repeat(64)),/Stale or changed joint cage report/);
+ const edited=structuredClone(cage);edited.after.files[Object.keys(edited.after.files).find(n=>n.endsWith('.dxf'))]+='tamper';
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,edited,cage.reportSHA256),/package or file mismatch/);
+ const changedRequest=structuredClone(cageRequest),target=changedRequest.afterCage.assignments.find(a=>!a.memberId.endsWith('stub'));
+ changedRequest.afterCage.hoopMembers.find(m=>m.memberId===target.memberId).candidates=[{id:'P75',maximumPitchUm:75000,source:src}];
+ const changed=await buildJointOpeningEquipmentCageRevision(changedRequest),row=changed.report.rows.find(v=>v.objectId===target.objectId);
+ assert.equal(row.geometryUnchanged,false);assert.ok(row.deltaMassKg>0);
+ assert.equal(changed.report.rows.find(v=>v.objectId===missingId).deltaMassKg,null);
+ assert.equal(changed.report.rows.filter(v=>v.geometryUnchanged===true).length,memberCount-2);
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(changedRequest,cage,cage.reportSHA256),/Stale or changed joint cage replay/);
+ const forged=structuredClone(cage);forged.report.rows.find(v=>v.deltaMassKg!==null).deltaMassKg+=1;forged.reportSHA256=await hashJSON(forged.report);forged.files['joint-cage-revision.json']=JSON.stringify(forged.report,null,2)+'\n';
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,forged,forged.reportSHA256),/Stale or changed joint cage replay/);
+ console.log('JOINT_RECEIVER',JSON.stringify({bays:cfg.bays,memberCount,files:checked.fileCount,changedMassKg:row.deltaMassKg,unchanged:memberCount-2,missing:1,staleRejected:true,tamperRejected:true,rehashedRejected:true}));
+
  assert.equal(await hashJSON(cageRequest),cageSnapshot);assert.equal(cage.report.rows.length,memberCount);
  assert.equal(cage.reportSHA256,await hashJSON(cage.report));assert.equal(cage.report.quantityRelease,false);assert.equal(cage.report.budgetAmount,null);
  assert.equal(cage.report.beforeProjectSHA256,out.report.beforeProjectSHA256);assert.equal(cage.report.afterProjectSHA256,out.report.afterProjectSHA256);
