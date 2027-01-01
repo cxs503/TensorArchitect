@@ -34,14 +34,17 @@ export async function measureAuthoredPolygonWallEdge(input,options){
   if(w.id!==options.wallId||side!==options.side||lo<-EPS||hi>f.length+EPS)fail('selected host side does not cover entire edge');
   if(options.topM>authoringClearHeight(p,r.levelId)+EPS)fail('finish exceeds room clear height');
   const from=Math.max(0,lo),to=Math.min(f.length,hi);
-  const openingRows=[];
+  const openingRows=[],hostAtA=dot(sub(A,f.a),[f.ux,f.uy]),hostAtB=dot(sub(B,f.a),[f.ux,f.uy]);
+  const localS=x=>(x-hostAtA)*Math.sign(hostAtB-hostAtA);
   for(const o of a.openings.filter(o=>o.wallId===w.id)){
     const q=authoringOpeningDimensions(o,w,p),end=q.offset+q.width;
     const overlap=Math.min(to,end)-Math.max(from,q.offset);
     if(Math.abs(q.offset-to)<=EPS||Math.abs(end-from)<=EPS)fail('opening touches room edge endpoint: '+o.id);
     if(overlap>EPS){
       if(q.offset<=from+EPS||end>=to-EPS)fail('opening touches or crosses room edge endpoint: '+o.id);
-      openingRows.push({openingId:o.id,areaM2:overlap*Math.max(0,Math.min(options.topM,q.sill+q.height)-Math.max(options.bottomM,q.sill))});
+      const z0=Math.max(options.bottomM,q.sill),z1=Math.min(options.topM,q.sill+q.height);
+      const localBoundsM=z1>z0?{s:[localS(q.offset),localS(end)].sort((a,b)=>a-b),z:[z0,z1]}:null;
+      openingRows.push({openingId:o.id,areaM2:overlap*Math.max(0,z1-z0),localBoundsM});
     }
   }
   const {spaceId,edgeIndex,...wallOptions}=options,result=await measureAuthoredWallFinishDetail(input,wallOptions);
@@ -56,7 +59,7 @@ export async function measureAuthoredPolygonWallEdge(input,options){
   const grossFaceM2=(to-from)*(options.topM-options.bottomM),openingDeductionM2=sum(openingRows,o=>o.areaM2),netFaceM2=sum(quantities.filter(q=>q.role!=='reveal'),q=>q.areaM2);
   if(Math.abs(grossFaceM2-openingDeductionM2-netFaceM2)>Math.max(EPS,grossFaceM2*1e-10))fail('clipped room face area not conserved');
   const unknownRoles=quantities.filter(q=>q.amount===null).map(q=>q.role),knownSubtotal=sum(quantities,q=>q.amount??0),building=p.buildings.find(b=>b.id===p.levels.find(l=>l.id===r.levelId).buildingId);
-  return {projectId:p.id,projectRevision:p.revision,projectSHA256:digest,spaceId,edgeIndex,levelId:r.levelId,wallId:w.id,side,units:'m',measurementSource:result.measurementSource,hostFromM:from,hostToM:to,worldEndpoints:[A,B].map(v=>[building.x+v[0],building.y+v[1],origin[2]]),grossFaceM2,openingDeductionM2,netFaceM2,openings:openingRows,patches,quantities,budget:{currency:options.currency,knownSubtotal,total:unknownRoles.length?null:knownSubtotal,unknownRoles},wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'One selected outer-ring edge; no other edges, inner holes, corner joints, other-wall intrusion, opposite-side coordination or whole-room approval.'};
+  return {projectId:p.id,projectRevision:p.revision,projectSHA256:digest,spaceId,edgeIndex,levelId:r.levelId,wallId:w.id,side,units:'m',measurementSource:result.measurementSource,hostFromM:from,hostToM:to,finishBandM:[options.bottomM,options.topM],worldEndpoints:[A,B].map(v=>[building.x+v[0],building.y+v[1],origin[2]]),grossFaceM2,openingDeductionM2,netFaceM2,openings:openingRows,patches,quantities,budget:{currency:options.currency,knownSubtotal,total:unknownRoles.length?null:knownSubtotal,unknownRoles},wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'One selected outer-ring edge; no other edges, inner holes, corner joints, other-wall intrusion, opposite-side coordination or whole-room approval.'};
 }
 
 /** Measure every reviewed outer edge of one authored room at one finish band.
