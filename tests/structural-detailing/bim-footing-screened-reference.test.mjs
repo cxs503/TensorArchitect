@@ -382,7 +382,7 @@ test('fresh footing screening and native bars equal standalone outputs and rejec
 
 test('fresh frame replay supplies hoop screening from current multi-storey solve',async()=>{
  const {replayRcMultiSurfaceFrameFromFreshCombination}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
- const {selectRcMultiSurfaceHoops,selectRcMultiSurfaceHoopsFromFreshReplay}=await import('../../dist/core/structural-detailing/rc-multi-surface-hoop-candidate.js');
+ const {selectRcMultiSurfaceHoops,selectRcMultiSurfaceHoopsFromFreshReplay,prepareRcMultiSurfaceHoopReviewQuantities}=await import('../../dist/core/structural-detailing/rc-multi-surface-hoop-candidate.js');
  for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
   const q=await footingFixture(...args,0,true),fresh=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
   const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
@@ -393,7 +393,29 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
   const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;assert.deepEqual(replay,direct);
   const mappings=replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:12,coverMm:30,innerRadiusMm:24,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:280,leverArmYmm:280,cotTheta:1,source:src},stations:{endCoverUm:30000,minimumClearGapUm:20000,firstCenterUm:50000,lastCenterUm:Math.round(m.lengthM*1e6)-50000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]}));
   const request={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,replayRequest,expectedReplaySHA256:await hashJSON(replay),members:mappings,coverageMode:'selected-members-only',invalidHoopPolicy:'isolate-explicit-hoop'};
-  const before=await hashJSON(request),standalone=await selectRcMultiSurfaceHoops(request),reused=await selectRcMultiSurfaceHoopsFromFreshReplay(request,replay);
+  const before=await hashJSON(request),standalone=await selectRcMultiSurfaceHoops(request),quantity=await prepareRcMultiSurfaceHoopReviewQuantities(request,replay),reused=quantity.screening;
+  const {report,file,reviewSHA256}=quantity;
+  assert.equal(reviewSHA256,await hashJSON({screening:reused,report,file}));
+  assert.equal(file.sha256,await sha256(file.content));assert.equal(file.byteCount,new TextEncoder().encode(file.content).length);
+  assert.equal(report.inventoryMemberCount,5*args[0]);assert.equal(report.candidateMemberCount,5*args[0]);assert.equal(report.blockedOrMissingMemberCount,0);
+  assert.equal(report.quantityRelease,false);assert.equal(report.physicalQuantity,null);assert.equal(report.budgetAmount,null);
+  assert.equal(report.sourceModelSHA256,reused.sourceModelSHA256);assert.equal(report.screeningSHA256,await hashJSON(reused));
+  let length=0,mass=0;
+  for(const r of report.coverage){
+   const m=reused.members.find(v=>v.memberId===r.memberId),g=m.ring,d=g.diameterMm,R=g.innerRadiusMm+d/2;
+   const perRingM=(2*(g.outerWidthMm+g.outerHeightMm-2*d-4*R)+2*Math.PI*R)/1000;
+   const kg=perRingM*Math.PI*(d/2000)**2*g.densityKgM3;
+   assert.equal(r.objectId,m.objectId);assert.equal(r.nominalRingCount,m.rings.length);assert.equal(r.physicalAdmission,false);
+   assert.ok(Math.abs(r.nominalLengthM-perRingM*m.rings.length)<1e-9);
+   assert.ok(Math.abs(r.nominalMassKg-kg*m.rings.length)<1e-9);
+   length+=perRingM*m.rings.length;mass+=kg*m.rings.length;
+  }
+  assert.ok(Math.abs(report.candidateSubtotal.nominalLengthM-length)<1e-8);assert.ok(Math.abs(report.candidateSubtotal.nominalMassKg-mass)<1e-8);
+  const changed=structuredClone(request);changed.members[0].geometry.coverMm=35;
+  const changedQuantity=await prepareRcMultiSurfaceHoopReviewQuantities(changed,replay);
+  assert.notEqual(changedQuantity.report.coverage[0].nominalLengthM,report.coverage[0].nominalLengthM);
+  assert.deepEqual(changedQuantity.report.coverage.slice(1),report.coverage.slice(1));
+  assert.notEqual(changedQuantity.reviewSHA256,reviewSHA256);
   assert.deepEqual(reused,standalone);assert.equal(await hashJSON(request),before);assert.equal(await hashJSON(replay),request.expectedReplaySHA256);
   assert.equal(reused.members.length,5*args[0]);assert.equal(reused.engineeringApproved,false);assert.equal(reused.quantityRelease,false);
   let cases=0,rings=0,maxError=0;
@@ -401,11 +423,22 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
    assert.equal(s.cases.length,orig.actions.length);assert.ok(m.rings.length>0);
    for(const [i,c] of s.cases.entries()){const a=orig.actions[i].frameActionsSI;const x=a.Vy/560,y=a.Vz/560,t=1000*a.T/(2*s.model.effectiveCellAreaMm2);const expected=Math.max(Math.abs(x+t),Math.abs(x-t),Math.abs(y+t),Math.abs(y-t));const error=Math.abs(expected-c.governingDemandNPerMm);assert.ok(error<=1e-10);maxError=Math.max(maxError,error);cases++;}
   }
-  const partial=structuredClone(request);partial.members[0].geometry.coverMm=250;const blocked=await selectRcMultiSurfaceHoopsFromFreshReplay(partial,replay);assert.equal(blocked.members[0].status,'blocked-invalid-hoop-mapping');assert.equal(blocked.members[0].rings.length,0);assert.deepEqual(blocked.members.slice(1),reused.members.slice(1));
+  const partial=structuredClone(request);partial.members[0].geometry.coverMm=250;const blockedQuantity=await prepareRcMultiSurfaceHoopReviewQuantities(partial,replay),blocked=blockedQuantity.screening;
+  assert.equal(blockedQuantity.report.coverage[0].nominalMassKg,null);assert.equal(blockedQuantity.report.blockedOrMissingMemberCount,1);
+  assert.deepEqual(blockedQuantity.report.coverage.slice(1),report.coverage.slice(1));
+  const omittedRequest=structuredClone(request);omittedRequest.replayRequest.members.shift();omittedRequest.members.shift();
+  const omittedReplay=await replayRcMultiSurfaceFrameFromFreshCombination(omittedRequest.replayRequest,fresh);
+  omittedRequest.expectedReplaySHA256=await hashJSON(omittedReplay);
+  const omittedQuantity=await prepareRcMultiSurfaceHoopReviewQuantities(omittedRequest,omittedReplay);
+  assert.equal(omittedQuantity.report.inventoryMemberCount,report.inventoryMemberCount);
+  const missing=omittedQuantity.report.coverage.find(r=>r.memberId===request.members[0].memberId);
+  assert.equal(missing.status,'missing-section-mapping');assert.equal(missing.nominalRingCount,null);assert.equal(missing.nominalMassKg,null);
+  await assert.rejects(()=>prepareRcMultiSurfaceHoopReviewQuantities(request,omittedReplay),/Stale replay input/);
+  assert.equal(blocked.members[0].status,'blocked-invalid-hoop-mapping');assert.equal(blocked.members[0].rings.length,0);assert.deepEqual(blocked.members.slice(1),reused.members.slice(1));
   await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay(request,structuredClone(replay)),/same-process fresh RC/);
   const stale=structuredClone(request);stale.replayRequest.members[0].basis+=' changed';await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay(stale,replay),/Stale replay input/);
   await assert.rejects(()=>selectRcMultiSurfaceHoopsFromFreshReplay({...request,expectedReplaySHA256:'0'.repeat(64)},replay),/Stale replay result/);
   replay.members[0].actions[0].frameActionsSI.Vy+=1;await assert.rejects(async()=>selectRcMultiSurfaceHoopsFromFreshReplay({...request,expectedReplaySHA256:await hashJSON(replay)},replay),/was modified/);
-  console.log('FRESH_FRAME_HOOPS',JSON.stringify({storeys:args[0],members:reused.members.length,cases,rings,maxError,unchanged:blocked.members.length-1}));
+  console.log('FRESH_FRAME_HOOPS',JSON.stringify({storeys:args[0],members:reused.members.length,cases,rings,maxError,unchanged:blocked.members.length-1,nominalLengthM:length,nominalMassKg:mass,quantityReviewOnly:true}));
  }
 });
