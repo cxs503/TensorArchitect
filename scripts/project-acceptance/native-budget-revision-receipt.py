@@ -104,7 +104,7 @@ def verify_strict_source(report, binding):
     demand(type(report.get('sourceBindingVersion')) is int and report['sourceBindingVersion'] == 2, 'strict v2 producer report required')
     evidence = report.get('externalPacketEvidence')
     demand(isinstance(evidence, list), 'strict external packet evidence required')
-    sources, refs = set(), set()
+    sources, refs = set(), {}
     for packet in evidence:
         demand(isinstance(packet, dict), 'invalid packet evidence')
         source = packet.get('sourceId')
@@ -118,10 +118,23 @@ def verify_strict_source(report, binding):
             demand(isinstance(price, dict) and isinstance(price.get('rowId'), str) and price['rowId'].strip(), 'invalid price evidence identity')
             ref = (source, price['rowId'])
             demand(ref not in refs, 'duplicate packet row evidence')
-            refs.add(ref)
+            demand(all(k in price for k in ('unitRate', 'priceSource', 'priceDate')), 'missing price evidence field')
+            rate, origin_text, date = (price[k] for k in ('unitRate', 'priceSource', 'priceDate'))
+            demand(origin_text is None or isinstance(origin_text, str), 'invalid price source evidence')
+            demand(date is None or isinstance(date, str), 'invalid price date evidence')
+            refs[ref] = (None if rate is None else number(rate), (origin_text or '').strip(), date or None)
+    used = set()
     for row in report['rows']:
         for origin in row['provenance']:
-            demand(origin['sourceId'] == 'verified-native-mep' or (origin['sourceId'], origin['rowId']) in refs, 'missing external row evidence')
+            if origin['sourceId'] == 'verified-native-mep':
+                continue
+            ref = (origin['sourceId'], origin['rowId'])
+            demand(ref in refs and ref not in used, 'missing or reused external row evidence')
+            rate = row['unitRate']
+            actual = (None if rate is None else number(rate), row['priceSource'], row['priceDate'])
+            demand(refs[ref] == actual, 'external price evidence differs from selected row')
+            used.add(ref)
+    demand(used == set(refs), 'unconsumed external row evidence')
 
 
 def compare(before, after, request):

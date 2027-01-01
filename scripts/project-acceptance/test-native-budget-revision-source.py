@@ -55,6 +55,27 @@ for use in ('residential', 'office'):
         report = copy.deepcopy(strict_a if side == 'before' else b)
         del report['externalPacketEvidence']
         strict_cases.append(('missing-' + side + '-packet-evidence', report if side == 'before' else strict_a, report if side == 'after' else b))
+    # Tamper the copied evidence without changing the real priced totals.
+    # Every external source row must be consumed exactly once and agree with
+    # the selected normalized rate, source and date.
+    for side in ('before', 'after'):
+        for label in ('rate', 'source', 'date', 'missing', 'orphan', 'reused'):
+            report = copy.deepcopy(strict_a if side == 'before' else b)
+            prices = report['externalPacketEvidence'][0]['priceEvidence']
+            price = prices[0]
+            if label == 'rate':
+                price['unitRate'] += 1
+            elif label == 'source':
+                price['priceSource'] += ' changed'
+            elif label == 'date':
+                price['priceDate'] = '2000-01-01'
+            elif label == 'missing':
+                del price['unitRate']
+            elif label == 'orphan':
+                prices.append({**price, 'rowId': 'unused-synthetic-evidence'})
+            elif label == 'reused':
+                report['rows'][0]['provenance'].append(copy.deepcopy(report['rows'][1]['provenance'][0]))
+            strict_cases.append((side + '-price-' + label, report if side == 'before' else strict_a, report if side == 'after' else b))
     for label, x, y in strict_cases:
         try:
             mod.compare(x, y, strict_request)

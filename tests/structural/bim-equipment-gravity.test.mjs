@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createBimDemoProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
-import {hashJSON} from '../../dist/core/production-data.js';
+import {hashJSON,csv} from '../../dist/core/production-data.js';
 import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
 import {replayBimEquipmentGravity} from '../../dist/core/structural/bim-equipment-gravity.js';
 import {replayBimEquipmentFrameFromFreshGravity} from '../../dist/core/structural-detailing/bim-equipment-frame-replay.js';
@@ -226,11 +226,28 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  const missingId=afterCage.assignments.shift().objectId;
  const cageRequest={jointRequest:request,expectedJointSHA256:out.reportSHA256,beforeCage,afterCage};
  const cageSnapshot=await hashJSON(cageRequest),cage=await buildJointOpeningEquipmentCageRevision(cageRequest);
- const checked=await verifyJointOpeningEquipmentCageRevision(cageRequest,JSON.parse(JSON.stringify(cage)),cage.reportSHA256);
+ const reopened=JSON.parse(JSON.stringify(cage));
+ // Persistence may reorder object keys without changing their canonical content.
+ const reversedKeys=o=>Object.fromEntries(Object.entries(o).reverse());
+ reopened.report=reversedKeys(reopened.report);reopened.report.rows=reopened.report.rows.map(reversedKeys);
+ const checked=await verifyJointOpeningEquipmentCageRevision(cageRequest,reopened,cage.reportSHA256);
  assert.equal(checked.fileCount,Object.keys(cage.files).length+Object.keys(cage.before.files).length+Object.keys(cage.after.files).length);assert.equal(checked.quantityRelease,false);
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,cage,'0'.repeat(64)),/Stale or changed joint cage report/);
  const edited=structuredClone(cage);edited.after.files[Object.keys(edited.after.files).find(n=>n.endsWith('.dxf'))]+='tamper';
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,edited,cage.reportSHA256),/package or file mismatch/);
+ // An invalid replay request proves these malformed archives fail before solving.
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},edited,cage.reportSHA256),/package or file mismatch/);
+ const missingFile=structuredClone(cage);delete missingFile.before.files[Object.keys(missingFile.before.files)[0]];
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},missingFile,cage.reportSHA256),/package or file mismatch/);
+ const extraFile=structuredClone(cage);extraFile.after.files['unlisted.txt']='unexpected';
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},extraFile,cage.reportSHA256),/package or file mismatch/);
+ const badCSV=structuredClone(cage);badCSV.files['joint-cage-quantity-delta.csv']+='tamper';
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},badCSV,cage.reportSHA256),/package or file mismatch/);
+ const badJSON=structuredClone(cage);badJSON.files['joint-cage-revision.json']='{';
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},badJSON,cage.reportSHA256),/package or file mismatch/);
+ const forgedManifest=structuredClone(cage);forgedManifest.after.manifest.files[0].bytes++;
+ forgedManifest.after.manifestSHA256=await hashJSON(forgedManifest.after.manifest);
+ await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision({},forgedManifest,cage.reportSHA256),/package or file mismatch/);
  const changedRequest=structuredClone(cageRequest),target=changedRequest.afterCage.assignments.find(a=>!a.memberId.endsWith('stub'));
  changedRequest.afterCage.hoopMembers.find(m=>m.memberId===target.memberId).candidates=[{id:'P75',maximumPitchUm:75000,source:src}];
  const changed=await buildJointOpeningEquipmentCageRevision(changedRequest),row=changed.report.rows.find(v=>v.objectId===target.objectId);
@@ -239,6 +256,7 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  assert.equal(changed.report.rows.filter(v=>v.geometryUnchanged===true).length,memberCount-2);
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(changedRequest,cage,cage.reportSHA256),/Stale or changed joint cage replay/);
  const forged=structuredClone(cage);forged.report.rows.find(v=>v.deltaMassKg!==null).deltaMassKg+=1;forged.reportSHA256=await hashJSON(forged.report);forged.files['joint-cage-revision.json']=JSON.stringify(forged.report,null,2)+'\n';
+ forged.files['joint-cage-quantity-delta.csv']=csv([['objectId','beforeMemberId','afterMemberId','beforeStatus','afterStatus','beforeMassKg','afterMassKg','deltaMassKg','geometryUnchanged'],...forged.report.rows.map(r=>Object.values(r))]);
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,forged,forged.reportSHA256),/Stale or changed joint cage replay/);
  console.log('JOINT_RECEIVER',JSON.stringify({bays:cfg.bays,memberCount,files:checked.fileCount,changedMassKg:row.deltaMassKg,unchanged:memberCount-2,missing:1,staleRejected:true,tamperRejected:true,rehashedRejected:true}));
 
