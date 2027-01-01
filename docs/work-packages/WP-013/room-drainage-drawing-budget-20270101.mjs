@@ -86,3 +86,59 @@ for(const use of ['residential','office']){
  await verifyRoomDrainageDrawingBudgetHandoff(a,r);
  console.log(JSON.stringify({use,unmappedReview:r.coverage.reviewOnlyPipeIds,mapped:r.coverage.mappedPipeCount,review:r.coverage.reviewPipeCount,verified:true}));
 }
+
+
+// Explicit converging topology, not the parallel-branch generator above. The first
+// floor has multiple room discharges feeding a common trunk; other floors have
+// separately routed outlets. All inputs are public synthetic, not design defaults.
+async function connectedFixture(use,changed=false,missing=false){
+ const residential=use==='residential',n=residential?2:3,branches=residential?2:3;
+ const p=createBimProject({id:'connected-'+use,name:'Synthetic connected '+use,floorCount:n,width:residential?28:36,depth:residential?18:24});p.brief.use=use;
+ p.bim.systems.push({id:'waste-connected',name:'Waste',discipline:'plumbing',description:source});
+ const edges=[],nodeLocal=new Map(),roomsByNode=new Map();
+ const add=(id,level,from,to,start,end,diameter)=>{p.bim.elements.push({id,name:id,category:'pipe',levelId:level.id,systemId:'waste-connected',geometry:{kind:'segment',section:'circle',start,end,diameter,wallThickness:.005}});edges.push({id,from,to});};
+ const l=p.levels[0],junction=[9,8,2.1],tail=[15,8,1.9];
+ for(let i=0;i<branches;i++){
+  const start=[3-(i===0&&changed?1:0),4+4*i,2.4];
+  add('branch-'+i,l,'room-node-'+i,'merge-node',start,junction,.1);nodeLocal.set('room-node-'+i,0);
+  roomsByNode.set('room-node-'+i,{levelId:l.id,index:i,flow:.0002*(i+1)+(i===0&&changed?.00015:0)});
+ }
+ add('trunk',l,'merge-node','outlet-main',junction,tail,.15);nodeLocal.set('merge-node',.00005);nodeLocal.set('outlet-main',0);
+ for(const [i,f] of p.levels.slice(1).entries()){
+  add('other-'+i,f,'other-in-'+i,'other-out-'+i,[4,4,2.2],[9+i,4,2],.1);nodeLocal.set('other-in-'+i,0);nodeLocal.set('other-out-'+i,0);roomsByNode.set('other-in-'+i,{levelId:f.id,index:0,flow:.00012});
+ }
+ if(changed)p.revision++;
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project),nodeMap=new Map(),pipes=[],hydraulics=[],rates=[];
+ for(const e of edges){const o=project.bim.elements.find(o=>o.id===e.id),g=inspectDrainageSegment(project,o);for(const [nodeId,positionM] of [[e.from,g.start],[e.to,g.end]]){const old=nodeMap.get(nodeId);if(old)assert.deepEqual(positionM,old.positionM);else nodeMap.set(nodeId,{nodeId,buildingId:g.building.id,positionM,kind:edges.some(x=>x.from===nodeId)?'junction':'outlet',source});}pipes.push({objectId:e.id,from:e.from,to:e.to,direction:'start-to-end',geometrySource:source,serviceSource:source});hydraulics.push({objectId:e.id,manningN:.012,roughnessSource:source,maxFillRatio:.5,fillLimitSource:source});if(e.id!=='other-0')rates.push({objectId:e.id,objectSHA256:await hashJSON(o),unitRate:20,priceSource:source,priceDate:'2027-01-01'});}
+ const inventory=[...project.spaces,...(project.bim.authoring?.rooms??[])];
+ const allocations=new Map([...roomsByNode].map(([nodeId,v])=>[inventory.filter(r=>r.levelId===v.levelId)[v.index].id,{...v,nodeId}]));
+ const conditions=['normal','peak'].map((conditionId,i)=>({conditionId,conditionSource:source,rooms:inventory.map(r=>{const a=allocations.get(r.id);return {spaceId:r.id,levelId:r.levelId,applicability:a?'required':'not-applicable',nodeId:a?.nodeId??null,flowM3s:a&&!(missing&&a.nodeId==='room-node-0')?a.flow*(i+1):null,confirmed:true,source};}),otherInflows:[...nodeLocal].map(([nodeId,flowM3s])=>({nodeId,flowM3s:flowM3s*(i+1),confirmed:true,source})),hydraulics}));
+ const raw={project,expectedProjectSHA256,sourceRevision:String(project.revision),topology:{source,nodes:[...nodeMap.values()],pipes,endpointToleranceM:.001},conditions};
+ const drainageReceipt=await buildRoomDrainageDemandHandoff(raw),quantityReceipt=await buildRoomDrainageQuantityHandoff(raw,drainageReceipt),allowances=[];
+ for(const object of project.bim.elements){const level=project.levels.find(l=>l.id===object.levelId),building=project.buildings.find(b=>b.id===level.buildingId),system=project.bim.systems.find(s=>s.id===object.systemId);allowances.push({objectId:object.id,objectContextSHA256:await hashJSON({object,level,building,system}),radialAllowanceM:0,source});}
+ return {request:{kind:'room-drainage',raw,drainageReceipt,quantityReceipt,currency:'CNY',rates},spaceInput:{project,expectedProjectSHA256,allowances},clearanceRequirements:[],cuts:[{buildingId:project.buildings[0].id,axis:'x',positionM:7}]};
+}
+for(const use of ['residential','office']){
+ const a=await connectedFixture(use),b=await connectedFixture(use,true),m=await connectedFixture(use,true,true),original=await hashJSON(a),before=await buildRoomDrainageDrawingBudgetHandoff(a),after=await buildRoomDrainageDrawingBudgetHandoff(b),missing=await buildRoomDrainageDrawingBudgetHandoff(m);
+ const row=(x,id)=>x.physicalRows.find(v=>v.objectId===id),n=use==='residential'?2:3;
+ assert.equal(after.physicalRows.length,2*n); // branches + trunk + independent floors
+ for(let i=0;i<2;i++){
+  const c=after.physicalRows.find(v=>v.objectId==='trunk').hydraulicConditions[i];
+  const expect=(.0002*n*(n+1)/2+.00015+.00005)*(i+1);
+  assert.ok(Math.abs(c.demandM3s-expect)<1e-12);
+  const cap=Math.PI*.14**2/8*(.14/4)**(2/3)*Math.sqrt(.2/6)/.012;
+  assert.ok(Math.abs(c.capacityM3s-cap)<1e-12);
+  assert.equal(row(missing,'trunk').hydraulicConditions[i].demandM3s,null);
+  assert.equal(row(missing,'branch-0').hydraulicConditions[i].demandM3s,null);
+  assert.equal(row(missing,'other-0').hydraulicConditions[i].demandM3s,.00012*(i+1));
+  assert.ok(Math.abs(b.request.drainageReceipt.continuity.ledgers[i].globalDemandResidualM3s)<1e-12);
+  assert.equal(m.request.drainageReceipt.continuity.ledgers[i].globalDemandResidualM3s,null);
+ }
+ for(const v of before.physicalRows.filter(v=>!['branch-0','trunk'].includes(v.objectId)))assert.deepEqual(row(after,v.objectId),v);
+ assert.equal(row(before,'trunk').quantityM,row(after,'trunk').quantityM);
+ const delta=20*(Math.hypot(7,4,.3)-Math.hypot(6,4,.3));assert.ok(Math.abs(after.coverage.knownCost-before.coverage.knownCost-delta)<1e-8);
+ assert.equal(after.coverage.missingRatePipeIds[0],'other-0');assert.equal(after.coverage.totalCost,null);
+ assert.equal(await hashJSON(a),original);await verifyRoomDrainageDrawingBudgetHandoff(b,after);await assert.rejects(()=>verifyRoomDrainageDrawingBudgetHandoff(b,before),/stale or altered/);
+ const altered=structuredClone(after);row(altered,'trunk').hydraulicConditions[0].demandM3s=0;await assert.rejects(()=>verifyRoomDrainageDrawingBudgetHandoff(b,altered),/stale or altered/);
+ console.log(JSON.stringify({use,connected:true,pipeCount:after.physicalRows.length,roomDemandCount:n+(n-1),trunkBefore:row(before,'trunk').hydraulicConditions,trunkAfter:row(after,'trunk').hydraulicConditions,unaffected:after.physicalRows.length-2,delta,actualDelta:after.coverage.knownCost-before.coverage.knownCost,missingTrunkIsolated:true,missingRate:after.coverage.missingRatePipeIds,oldAndAlteredRejected:true,dxfCount:after.files.filter(v=>v.name.endsWith('.dxf')).length}));
+}

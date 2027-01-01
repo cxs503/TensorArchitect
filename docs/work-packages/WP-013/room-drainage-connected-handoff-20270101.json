@@ -1,0 +1,85 @@
+{
+  "date": "2027-01-01",
+  "claim": 8278562630,
+  "scope": "Public synthetic connected gravity demand, drawings and quantity budget; not whole-building verification",
+  "base": "ebe9e71916b8c914cc87bb15f3c296f4640d39d5",
+  "priorHead": "8ae1792f32473857069e7c6d38071237b432b470",
+  "artifact": {
+    "id": 18393366820,
+    "sha256": "3f6c0974eaf773862e4a6037f28bfd9b1ae4640eed3a3fa1459b4f7eee97ee5b",
+    "publishChecksums": 10,
+    "outerAndNestedCRC": "pass"
+  },
+  "node": "22.16.0",
+  "commands": [
+    "node docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs",
+    "node --test --test-name-pattern='drainage drawing budget and source-bound review regression|drainage drawing and native budget reconciliation regression' tests/mep-system-design.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "initialFixture": "layout-infeasible at smaller residential footprint; adjusted synthetic fixture dimensions",
+    "exitCode": 1,
+    "error": "hydraulicConditions undefined on old producer"
+  },
+  "after": {
+    "exitCode": 0,
+    "rootTests": {
+      "pass": 2,
+      "fail": 0
+    },
+    "planCheck": "pass",
+    "planRenderCheck": "pass",
+    "cases": [
+      {
+        "use": "residential",
+        "floors": 2,
+        "pipeCount": 4,
+        "roomDemandCount": 3,
+        "trunkDemandBeforeM3s": [
+          0.0006500000000000001,
+          0.0013000000000000002
+        ],
+        "trunkDemandAfterM3s": [
+          0.0008,
+          0.0016
+        ],
+        "trunkCapacityM3s": 0.012530049303967603,
+        "unaffectedRows": 2,
+        "priceDeltaCNY": 17.009943006110575,
+        "dxfCount": 5
+      },
+      {
+        "use": "office",
+        "floors": 3,
+        "pipeCount": 6,
+        "roomDemandCount": 5,
+        "trunkDemandBeforeM3s": [
+          0.00125,
+          0.0025
+        ],
+        "trunkDemandAfterM3s": [
+          0.0014,
+          0.0028
+        ],
+        "trunkCapacityM3s": 0.012530049303967603,
+        "unaffectedRows": 4,
+        "priceDeltaCNY": 17.00994300611069,
+        "dxfCount": 7
+      }
+    ],
+    "expectedDeltaCNY": 17.009943006110575,
+    "balanceResidualAbsM3sBelow": 1e-12,
+    "missingRoomDemandBlocksBranchAndTrunk": true,
+    "independentOutletPreserved": true,
+    "missingRatePerCase": 1,
+    "totalCost": null,
+    "oldAndAlteredRejected": true,
+    "sourceUnchanged": true
+  },
+  "localBlob": {
+    "production": "672c5953b1dc1b83d15ef1cda3cf818c3169df30",
+    "test": "77953fb6584b38f75051eef574caec29f6eb8508"
+  },
+  "limitations": "Restored prior candidate not full exact latest main; connected horizontal gravity branches on first floor plus separate outlets on upper floors; same base building layout generator, no vertical stack solution, fixture-unit derivation, real CAD client, actual project or signoff. Source explicit synthetic price 20 CNY/m. New structured receipt field changes candidate replay; prior draft receipts must be regenerated, no shared registration edited."
+}
