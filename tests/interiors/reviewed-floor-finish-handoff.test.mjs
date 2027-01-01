@@ -10,6 +10,37 @@ import {measureAuthoredMultilevelFinish} from '../../dist/core/interiors/authore
 import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
 const source='public synthetic source conditions',rate=value=>({value,source,region:'synthetic',date:'2026-12-13'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]});
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,`${x} != ${y}`),J=x=>JSON.stringify(x,null,2)+'\n';
+// Independent source fixture dimensions and native DXF entity readback; the
+// sidecar is checked against geometry and is not the dimensional reference.
+function checkFinishPlanDimensions(delivery,root,depth){
+ const plans=delivery.horizontalDrawings.plans;
+ assert.equal(plans.length,2);
+ for(const plan of plans){
+  assert.equal(plan.dimensions.length,8);
+  for(const room of plan.rooms){
+   const dims=plan.dimensions.filter(d=>d.spaceId===room.spaceId);
+   assert.equal(dims.length,4);
+   assert.deepEqual(dims.map(d=>Math.round(d.lengthMm)).sort((a,b)=>a-b),[4000,4000,depth*1000,depth*1000].sort((a,b)=>a-b));
+   for(const d of dims){assert.equal(d.scheduleRowIndex,room.scheduleRowIndex);near(Math.hypot(d.endpointsWorldM[1][0]-d.endpointsWorldM[0][0],d.endpointsWorldM[1][1]-d.endpointsWorldM[0][1])*1000,d.lengthMm);}
+  }
+  const target=path.join(root,delivery.model.revision+'-dimension-'+plan.name);fs.writeFileSync(target,delivery.files.find(f=>f.name===plan.name).content);
+  const check=spawnSync('python',['-c',`import ezdxf,json,sys,math
+p=json.loads(sys.argv[2]); doc=ezdxf.readfile(sys.argv[1]); assert doc.units==4 and not doc.audit().errors
+for document in [doc]:
+ entities=list(document.modelspace()); assert len(entities)==p['entityCount']
+ for d in p['dimensions']:
+  e=entities[d['firstEntityOrdinal']-1:d['firstEntityOrdinal']+3]
+  assert [x.dxftype() for x in e]==['LINE','LINE','LINE','TEXT'] and all(x.dxf.layer=='TA_TABLE' for x in e)
+  for w,point in zip(e[:2],d['endpointsWorldM']): assert math.dist(list(w.dxf.start)[:2],[point[0]*1000,point[1]*1000])<1e-5
+  assert math.dist(e[0].dxf.end,e[2].dxf.start)<1e-5 and math.dist(e[1].dxf.end,e[2].dxf.end)<1e-5
+  assert abs(math.dist(e[2].dxf.start,e[2].dxf.end)-d['lengthMm'])<1e-5
+  assert abs(float(e[3].dxf.text)-d['lengthMm'])<.001
+# Editable native line/text, not a claim of associative DIMENSION or target-client acceptance.
+entities=list(doc.modelspace()); line=entities[p['dimensions'][0]['firstEntityOrdinal']+1]; old=line.dxf.end; line.dxf.end=(old.x+1,old.y,old.z); doc.saveas(sys.argv[1]+'.edited.dxf'); reopened=ezdxf.readfile(sys.argv[1]+'.edited.dxf'); assert not reopened.audit().errors; assert abs(list(reopened.modelspace())[p['dimensions'][0]['firstEntityOrdinal']+1].dxf.end.x-old.x-1)<1e-5`,target,JSON.stringify(plan)],{encoding:'utf8'});
+  assert.equal(check.status,0,check.stdout+'\n'+check.stderr);
+ }
+}
+
 test('actual two-level source DXF to same native room, shared door, finish and budget candidate',async()=>{
  const root=process.env.FLOOR_FINISH_INPUT??fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-floor-finish-'));
  if(!process.env.FLOOR_FINISH_INPUT){const r=spawnSync('python',['scripts/project-acceptance/make_reviewed_floor_finish_fixture.py',root],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
@@ -63,10 +94,12 @@ for(const [depths,level,newDepth] of [[[4,4],0,5],[[5,4.5],1,5.5]]){
    for(const collection of ['rooms','walls','openings','nodes'])assert.deepEqual(out.model.bim.authoring[collection].filter(v=>!v.id.startsWith(prefix)),first.model.bim.authoring[collection].filter(v=>!v.id.startsWith(prefix)));
    const total=d=>{const perimeter=4*(4+d),sk=(perimeter-2*1.2)*.1,wall=perimeter*top-2*2.1*1.2-sk;return 8*d*(40+50)+wall*10+sk*20+.2*(4.2+1.2)*30;};
    near(old.result.selectedScopeTotal,total(depths[level]));near(out.result.selectedScopeTotal,total(newDepth));near(out.result.selectedScopeTotal-old.result.selectedScopeTotal,total(newDepth)-total(depths[level]));
+   checkFinishPlanDimensions(old,root,depths[level]);checkFinishPlanDimensions(out,root,newDepth);
    assert.equal(out.result.wholeProjectBudget,null);assert.equal(out.receipt.engineeringApproved,false);assert.equal(out.receipt.persisted,false);
    assert.deepEqual(out.result.selectedRooms,[prefix+'R0',prefix+'R1']);assert.ok(out.links.every(l=>l.spaceId.startsWith(prefix)));
    for(const f of out.receipt.files)assert.equal(await sha256(out.files.find(x=>x.name===f.name).content),f.sha256);
    const missing=structuredClone(options);missing.pairs[0].rooms[0].ceiling.rate=null;const partial=await run(missing);assert.equal(partial.result.selectedScopeTotal,null);near(partial.result.knownSubtotal,total(newDepth)-4*newDepth*50);
+   assert.deepEqual(partial.horizontalDrawings.plans.map(p=>p.dimensions),out.horizontalDrawings.plans.map(p=>p.dimensions));
    await assert.rejects(run(oldOptions),/Stale replayed model/);await assert.rejects(run(options,null),/previous receipt/);await assert.rejects(run(options,map+' '),/SHA256 mismatch/);
    assert.deepEqual(await Promise.all(original.inputs.map(i=>sha256(i.sourceBytes))),originalHash);
    console.log(JSON.stringify({level,oldDepth:depths[level],newDepth,before:old.result.selectedScopeTotal,after:out.result.selectedScopeTotal,missing:partial.result.knownSubtotal,linkedRows:out.links.length}));
@@ -217,10 +250,11 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
      for(const room of plan.rooms){near(room.netAreaM2,4*depths[level]);near(room.netAreaM2,x.schedule.rows[room.scheduleRowIndex].areaM2);}
      const file=x.files.find(f=>f.name===plan.name),target=path.join(root,x.model.revision+'-'+file.name);
      fs.writeFileSync(target,file.content);
-     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(plan.groups.reduce((n,g)=>n+g.verticesM.length,0))],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
+     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(plan.groups.reduce((n,g)=>n+g.verticesM.length,0)+3*plan.dimensions.length)],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
     }
    }
    assert.deepEqual(out.horizontalDrawings.plans.map(p=>p.groups),old.horizontalDrawings.plans.map(p=>p.groups));
+   assert.deepEqual(out.horizontalDrawings.plans.map(p=>p.dimensions),old.horizontalDrawings.plans.map(p=>p.dimensions));
    const horizontalNames=x=>['finish-horizontal-drawings.json','finish-schedule.json','finish-schedule.csv',...JSON.parse(x.files.find(f=>f.name==='finish-horizontal-drawings.json').content).plans.map(q=>q.name)].sort();
    const horizontalFiles=x=>x.files.filter(f=>horizontalNames(x).includes(f.name));
    const readHorizontal=files=>receiveReviewedFloorFinishHorizontalFiles(p,a,ah,inputs,options,files,map);
