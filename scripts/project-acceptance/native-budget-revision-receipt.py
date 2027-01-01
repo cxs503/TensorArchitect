@@ -100,6 +100,13 @@ def compare(before, after, request):
     project, currency = request['projectId'], request['currency']
     old, new = request['before'], request['after']
     demand(new['revision'] > old['revision'] and new['projectKey'] != old['projectKey'], 'not a forward revision')
+    # Full-source reports must not silently fall back to a geometry-only receipt.
+    full_pinned = any('projectSHA256' in value for value in (before, after, old, new))
+    if full_pinned:
+        for report, binding in ((before, old), (after, new)):
+            expected = binding.get('projectSHA256')
+            demand(isinstance(expected, str) and len(expected) == 64 and all(c in '0123456789abcdef' for c in expected), 'trusted full project SHA required')
+            demand(report.get('projectSHA256') == expected, 'stale or foreign full project source')
     affected = request['affectedObjectIds']
     demand(isinstance(affected, list) and affected and len(set(affected)) == len(affected) and all(isinstance(x, str) and x.strip() for x in affected), 'explicit unique affected objects required')
     a, total_a = index(before, old, project, currency)
