@@ -498,3 +498,27 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
   console.log('FRESH_FRAME_HOOPS',JSON.stringify({storeys:args[0],members:reused.members.length,cases,rings,maxError,unchanged:blocked.members.length-1,nominalLengthM:length,nominalMassKg:mass,quantityReviewOnly:true}));
  }
 });
+
+import {receiveSurfaceFootingBudgetRevision} from '../../dist/core/structural-detailing/surface-footing-budget-review.js';
+test('paired surface footing budget revision replays actual multi-storey quantities and refuses stale evidence',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),a=await prepareSurfaceFootingBudgetReview(input);
+  const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45));next.footingMaterialSelections=next.footingMaterialSelections.filter(v=>v.objectId!=='BASE1');next.footingRequest.trials.find(v=>v.objectId==='BASE0').axes.X.count=9;
+  const b=await prepareSurfaceFootingBudgetReview(next),pins={beforeReviewSHA256:a.reviewSHA256,afterReviewSHA256:b.reviewSHA256};
+  const saved=r=>({report:r.report,file:r.file,reviewSHA256:r.reviewSHA256});
+  const revision=await receiveSurfaceFootingBudgetRevision(input,next,saved(a),saved(b),pins),rows=revision.report.rows;
+  assert.equal(await hashJSON(input),original);assert.equal(await hashJSON({report:revision.report,file:revision.file}),revision.revisionSHA256);
+  assert.equal(rows.length,a.report.rows.length);assert.equal(new Set(rows.map(r=>r.objectId)).size,rows.length);
+  const get=id=>rows.find(r=>r.objectId===id);assert.equal(get('BASE0').geometryUnchanged,false);assert.ok(get('BASE0').deltaNominalKg>0);assert.equal(get('BASE1').afterNominalKg,null);assert.equal(get('BASE1').deltaNominalKg,null);
+  for(const id of ['BASE2','BASE3']){assert.equal(get(id).deltaNominalKg,0);assert.equal(get(id).geometryUnchanged,true);}
+  const mass=(r,id)=>r.preview.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===id)).reduce((n,e)=>n+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0);
+  for(const row of rows){assert.equal(row.cost,null);assert.equal(row.physicalQuantity,null);if(row.deltaNominalKg!==null)assert.ok(Math.abs(row.deltaNominalKg-(mass(b,row.objectId)-mass(a,row.objectId)))<1e-8);}
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(input,next,saved(a),saved(a),pins),/Stale or changed surface budget review/);
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(next,input,saved(b),saved(a),{beforeReviewSHA256:b.reviewSHA256,afterReviewSHA256:a.reviewSHA256}),/Expected newer revision/);
+  const forged=structuredClone(saved(b));forged.report.rows.find(r=>r.nominalKg!==null).nominalKg+=1;forged.reviewSHA256=await hashJSON({report:forged.report,file:forged.file});
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(input,next,saved(a),forged,{...pins,afterReviewSHA256:forged.reviewSHA256}),/Stale or changed surface budget replay/);
+  console.log('PAIRED_SURFACE_BUDGET',JSON.stringify({storeys:args[0],rows:rows.length,comparable:rows.filter(r=>r.deltaNominalKg!==null).length,unchanged:rows.filter(r=>r.geometryUnchanged===true).length,revisionSHA256:revision.revisionSHA256,base0Delta:get('BASE0').deltaNominalKg}));
+ }
+});

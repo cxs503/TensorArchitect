@@ -188,6 +188,42 @@ async function summarizeTasks(workspace, report, index, receipt, tools, members)
   return tasks;
 }
 
+// The receiver has reconstructed the register from actual task outputs and drawings.
+// Preserve family identity and selected scope; a missing/unselected family is not deletion.
+function drawingFamilyRows(index,receipt) {
+  if(!receipt.drawingRegister?.reconstructed)return null;
+  const register=index.drawingRegister;
+  const rows=register.disciplines.flatMap(d=>d.deliverables.map(f=>({
+    discipline:d.id,id:f.id,label:f.label??f.id,status:f.status,
+    tasks:f.taskIds.map(id=>{
+      const t=d.tasks.find(t=>t.id===id);
+      requireMatch(t?.use==='current','图纸类别的当前任务凭据不符：'+id);
+      return {id,inputSHA256:t.inputSHA256,resultSHA256:t.resultSHA256,drawingIds:t.drawings.map(x=>x.id).sort()};
+    }).sort((a,b)=>a.id.localeCompare(b.id))
+  })));
+  requireMatch(rows.length===receipt.drawingRegister.deliverableCount&&
+    new Set(rows.map(r=>JSON.stringify([r.discipline,r.id]))).size===rows.length,'图纸类别身份或数量不符。');
+  return rows;
+}
+function drawingFamilyComparison(previous,current) {
+  const a=previous.drawingFamilies,b=current.drawingFamilies;
+  if(!a&&!b)return null;
+  const refusal=reason=>({comparable:false,reason,rows:[],engineeringApproved:false});
+  if(!a||!b)return refusal('missing-register');
+  if(!previous.modelIncluded||!current.modelIncluded||!previous.modelDocumentId||!current.modelDocumentId)return refusal('missing-model');
+  if(previous.modelDocumentId!==current.modelDocumentId)return refusal('different-model-document');
+  if(previous.modelRevision>current.modelRevision)return refusal('reversed-model-revision');
+  if(previous.modelRevision===current.modelRevision&&previous.modelSHA256!==current.modelSHA256)return refusal('conflicting-model-revision');
+  const key=r=>JSON.stringify([r.discipline,r.id]);
+  const old=new Map(a.map(r=>[key(r),r])),next=new Map(b.map(r=>[key(r),r]));
+  const rows=[...new Set([...old.keys(),...next.keys()])].sort().map(id=>{
+    const before=old.get(id)??null,after=next.get(id)??null;
+    return {discipline:(after??before).discipline,id:(after??before).id,label:(after??before).label,
+      change:!before?'scope-only-after':!after?'scope-only-before':equal(before,after)?'unchanged':'changed',before,after};
+  });
+  return {comparable:true,reason:null,rows,engineeringApproved:false};
+}
+
 /** expectedSHA256 is optional and must come from a separate channel to establish an archive match. */
 export async function reviewProductionDelivery(input, {expectedSHA256 = '', expectedProjectId = null} = {}) {
   requireMatch(input instanceof Uint8Array && input.length >= 22 && input.length <= STAGE_ARCHIVE_MAX_BYTES,
@@ -251,6 +287,7 @@ export async function reviewProductionDelivery(input, {expectedSHA256 = '', expe
     archiveSHA256:receipt.archiveSHA256, verification:receipt.verification, createdAt:report.createdAt,
     fileCount:receipt.memberCount, drawingCount:receipt.drawingCount,
     wholeBuilding:receipt.wholeBuilding, drawingRegister:receipt.drawingRegister,
+    drawingFamilies:drawingFamilyRows(index,receipt),
     ...(receipt.roomCoordination?{roomCoordination:receipt.roomCoordination,roomActionItems}:{}),
     ...(mappedPipeBudget?{mappedPipeBudget}:{}),
     calculationBookCount:tasks.filter(t => t.calculationBook).length,
@@ -410,10 +447,12 @@ export function compareDeliveryReviews(previous,current) {
   const finishChanges=finishCostChanges(previous,current);
   const roomEvidence=roomEvidenceComparison(previous,current);
   const pipeComparison=mappedPipeComparison(previous,current);
+  const drawingFamilyDiff=drawingFamilyComparison(previous,current);
   return {
     ...(finishChanges.length?{finishCostChanges:finishChanges}:{}),
     ...(roomEvidence?{roomEvidenceComparison:roomEvidence}:{}),
     ...(pipeComparison?{mappedPipeComparison:pipeComparison}:{}),
+    ...(drawingFamilyDiff?{drawingFamilyComparison:drawingFamilyDiff}:{}),
     projectId:current.projectId, fromRevision:previous.revision, toRevision:current.revision,
     modelChanged:['modelSHA256','modelDocumentId','modelIncluded'].some(key => previous[key] !== current[key]),
     ...(previous.wholeBuilding || current.wholeBuilding ? {wholeBuildingChange:

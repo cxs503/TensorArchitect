@@ -33,3 +33,40 @@ export async function prepareSurfaceFootingBudgetReview(raw){
  const file={name:'surface-footing-budget-review.csv',content,byteCount:utf8.encode(content).length,sha256:await sha256(content)};
  return {preview,report,file,reviewSHA256:await hashJSON({report,file})};
 }
+
+/** Compare two externally pinned reviews by re-solving both current inputs. Candidate quantities only. */
+export async function receiveSurfaceFootingBudgetRevision(beforeRaw,afterRaw,beforeSaved,afterSaved,pins){
+ const beforeInput=structuredClone(checkJSON(beforeRaw)),afterInput=structuredClone(checkJSON(afterRaw));
+ const p=normalizeBuildingProject(beforeInput.surfaceRequest.project),q=normalizeBuildingProject(afterInput.surfaceRequest.project);
+ if(p.id!==q.id||q.revision<=p.revision)fail('Expected newer revision of same project');
+ const expected=[pins?.beforeReviewSHA256,pins?.afterReviewSHA256],saved=[beforeSaved,afterSaved];
+ for(let i=0;i<2;i++){
+  const s=saved[i];
+  if(!/^[a-f0-9]{64}$/.test(expected[i]??'')||!s||await hashJSON({report:s.report,file:s.file})!==expected[i]||s.reviewSHA256!==expected[i])fail('Stale or changed surface budget review');
+ }
+ const before=await prepareSurfaceFootingBudgetReview(beforeInput),after=await prepareSurfaceFootingBudgetReview(afterInput);
+ if(before.reviewSHA256!==expected[0]||after.reviewSHA256!==expected[1])fail('Stale or changed surface budget replay');
+ async function byHost(review){
+  const groups=new Map();unique(review.report.rows.map(r=>r.objectId),'budget revision host IDs');
+  for(const e of review.preview.elements){
+   const host=e.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId')?.value;
+   const group=groups.get(host)??[];group.push({id:e.id,geometry:e.geometry,materialId:e.materialId,levelId:e.levelId});groups.set(host,group);
+  }
+  const rows=new Map();for(const r of review.report.rows){
+   const group=groups.get(r.objectId)??[];groups.delete(r.objectId);
+   rows.set(r.objectId,{...r,geometrySHA256:group.length?await hashJSON(group.sort((a,b)=>a.id.localeCompare(b.id))):null});
+  }
+  if(groups.size)fail('Unmapped revision bars');return rows;
+ }
+ const a=await byHost(before),b=await byHost(after);
+ const rows=[...new Set([...a.keys(),...b.keys()])].sort().map(objectId=>{
+  const x=a.get(objectId),y=b.get(objectId),comparable=x&&y&&x.levelId===y.levelId&&x.kind===y.kind&&x.nominalKg!==null&&y.nominalKg!==null;
+  return {objectId,beforeLevelId:x?.levelId??null,afterLevelId:y?.levelId??null,beforeKind:x?.kind??null,afterKind:y?.kind??null,beforeStatus:x?.status??'not-covered',afterStatus:y?.status??'not-covered',beforeNominalKg:x?.nominalKg??null,afterNominalKg:y?.nominalKg??null,deltaNominalKg:comparable?y.nominalKg-x.nominalKg:null,geometryUnchanged:comparable?x.geometrySHA256===y.geometrySHA256:null,unit:'kg',quantityClass:'review-only',physicalQuantity:null,unitRate:null,cost:null};
+ });
+ const report={format:'tensorarchitect-surface-footing-budget-revision',schemaVersion:1,projectId:p.id,beforeRevision:p.revision,afterRevision:q.revision,beforeProjectSHA256:before.report.projectSHA256,afterProjectSHA256:after.report.projectSHA256,beforeReviewSHA256:expected[0],afterReviewSHA256:expected[1],rows,quantityRelease:false,engineeringApproved:false,budgetAmount:null};
+ const keys=['objectId','beforeLevelId','afterLevelId','beforeKind','afterKind','beforeStatus','afterStatus','beforeNominalKg','afterNominalKg','deltaNominalKg','geometryUnchanged','unit','quantityClass','physicalQuantity','unitRate','cost'];
+ const fields=['projectId','beforeRevision','afterRevision','beforeProjectSHA256','afterProjectSHA256','beforeReviewSHA256','afterReviewSHA256'];
+ const content=csv([[...fields,...keys],...rows.map(r=>[...fields.map(k=>report[k]),...keys.map(k=>r[k])])]);
+ const file={name:'surface-footing-budget-revision.csv',content,byteCount:utf8.encode(content).length,sha256:await sha256(content)};
+ return {report,file,revisionSHA256:await hashJSON({report,file})};
+}

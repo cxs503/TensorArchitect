@@ -134,6 +134,18 @@ function render(doc, report, locate) {
       const labels={'receipt-only-after':'仅本版有凭据','receipt-only-before':'仅基准版有凭据',changed:'凭据内容变化',unchanged:'凭据内容相同'};
       changes.append(el('p','房间跨专业附件：'+labels[difference.roomCoordinationChange]+'。不以附件缺失推断专业成果删除，也不以凭据一致推断工程批准。'));
     }
+    if(difference.drawingFamilyComparison){
+      const f=difference.drawingFamilyComparison;
+      const refusal={'missing-register':'缺可复算图册目录','missing-model':'缺来源模型','different-model-document':'模型文档不同','reversed-model-revision':'模型修订倒序','conflicting-model-revision':'同版模型内容冲突'};
+      if(!f.comparable)changes.append(el('p','不能比较专业成果类别：'+(refusal[f.reason]??f.reason),'review-warning'));
+      else {
+        const status={missing:'缺项','reference-only':'仅参考',partial:'部分成果'};
+        const change={changed:'凭据变化',unchanged:'凭据相同','scope-only-before':'仅基准版范围','scope-only-after':'仅本版范围'};
+        const describe=r=>r?(status[r.status]??r.status)+'；当前任务 '+(r.tasks.map(t=>t.id+'（'+t.drawingIds.length+' 图）').join('、')||'无'):'未纳入本包范围';
+        const details=group('逐类施工图成果差异',f.rows.map(r=>r.discipline+' / '+r.id+' · '+change[r.change]+'；原：'+describe(r.before)+'；现：'+describe(r.after)));
+        details.open=true;changes.append(details,el('p','仅比较经重建的目录、任务输入/结果摘要与图纸身份；不等于图纸字节一致、整类完成、复用许可或签审。未选范围不是删除。','review-warning'));
+      }
+    }
     const roomEvidence=difference.roomEvidenceComparison;
     if(roomEvidence){
       const reasonLabels={'missing-room-receipt':'缺房间复算凭据','missing-model':'缺来源模型',
