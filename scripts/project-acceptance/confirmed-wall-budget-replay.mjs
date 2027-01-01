@@ -17,7 +17,7 @@ export function collectNativeBudget(project,packets,{currency,requiredDiscipline
       const row=normalizeConstructionBudget({currency,items:[raw],sourceProjectKey:key},p).items[0];
       require(row.currency===currency&&row.objectIds.length===1&&row.scopeCode&&row.measurementBasis&&row.quantitySource!=='manual','explicit single-object native scope required');
       const sourceRow=token(packet.sourceId,row.id);require(!ids.has(sourceRow),'duplicate source row');ids.add(sourceRow);
-      const k=token(row.objectIds[0],row.scopeCode),sig=token(...fields.map(f=>row[f]));
+      const k=token(row.objectIds[0],row.kind,row.scopeCode),sig=token(...fields.map(f=>row[f]));
       const provenance={sourceId:packet.sourceId,rowId:row.id,discipline:row.discipline};
       if(rows.has(k)){const current=rows.get(k);require(current.sig===sig,'conflicting duplicate scope');current.sources.push(provenance);}
       else rows.set(k,{row,sig,sources:[provenance]});
@@ -27,5 +27,5 @@ export function collectNativeBudget(project,packets,{currency,requiredDiscipline
   const items=entries.map(([k,e])=>({...e.row,id:'native-scope-'+createHash('sha256').update(k).digest('hex')}));
   const report=calculateConstructionBudget(p,{currency,scope:'Selected native object cost handoff; not whole-project scope',scopeDeclaredComplete:false,sourceProjectKey:key,items},{requiredDisciplines});
   const ledger=report.rows.map((row,i)=>({...row,scopeIdentity:entries[i][0],provenance:entries[i][1].sources.sort((a,b)=>token(a.sourceId,a.rowId).localeCompare(token(b.sourceId,b.rowId)))}));
-  return {...report,rows:ledger,duplicateCount:ids.size-ledger.length,reviewOnly:true,engineeringApproved:false,readyForConstruction:false};
+  return {...report,rows:ledger,scopeIdentityVersion:2,duplicateCount:ids.size-ledger.length,reviewOnly:true,engineeringApproved:false,readyForConstruction:false};
 }
