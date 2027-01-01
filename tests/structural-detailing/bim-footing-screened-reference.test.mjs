@@ -159,6 +159,7 @@ test('native footing stage attachment shares the frozen architectural and power 
 });
 
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
+import {prepareSurfaceFootingBudgetReview} from '../../dist/core/structural-detailing/surface-footing-budget-review.js';
 import {rcMultiSurfaceActionsCSV} from '../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
@@ -173,7 +174,7 @@ async function combinedPreviewRequest(f){
 }
 test('combined native surface and footing preview uses one actual combination basis and preserves omissions',async()=>{
  for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
-  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input);
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),ra=await prepareSurfaceFootingBudgetReview(input),a=ra.preview;
   assert.equal(await hashJSON(input),original);assert.equal(a.quantityRelease,false);
   const active=listBimObjects(q.project).filter(o=>['beam','column','wall','slab','foundation'].includes(o.category)&&o.phase!=='demolished');
   assert.deepEqual(a.coverage.map(r=>r.objectId).sort(),active.map(o=>o.id).sort());
@@ -181,10 +182,25 @@ test('combined native surface and footing preview uses one actual combination ba
   assert.equal(a.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,4*args[0]);
   const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
   const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
-  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45)),b=await prepareSurfaceFootingNativePreview(next);
+  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45)),rb=await prepareSurfaceFootingBudgetReview(next),b=rb.preview;
   await assert.rejects(()=>prepareSurfaceFootingNativePreview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
   const mixed=structuredClone(input);mixed.footingRequest=structuredClone(mixed.footingRequest);mixed.footingRequest.combinationRequest.combinations[0].factors[0].factor=2;await assert.rejects(()=>prepareSurfaceFootingNativePreview(mixed),/Mixed combination input/);
-  const missing=structuredClone(input);missing.footingMaterialSelections.shift();const partial=await prepareSurfaceFootingNativePreview(missing);assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
+  const missing=structuredClone(input);missing.footingMaterialSelections.shift();const rm=await prepareSurfaceFootingBudgetReview(missing),partial=rm.preview;assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
+  for(const review of [ra,rb,rm]){
+   assert.equal(review.report.rows.length,review.preview.coverage.length);assert.equal(review.report.budgetAmount,null);assert.equal(review.report.quantityRelease,false);
+   assert.equal(await hashJSON({report:review.report,file:review.file}),review.reviewSHA256);
+   assert.equal(review.report.projectSHA256,review.preview.projectSHA256);
+   for(const row of review.report.rows){
+    const bars=review.preview.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===row.objectId));
+    const mass=bars.reduce((n,e)=>n+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0);
+    assert.equal(row.barCount,bars.length);assert.equal(row.physicalQuantity,null);assert.equal(row.cost,null);assert.equal(row.unitRate,null);
+    if(bars.length)assert.ok(Math.abs(row.nominalKg-mass)<1e-8);else assert.equal(row.nominalKg,null);
+   }
+  }
+  assert.notEqual(ra.reviewSHA256,rb.reviewSHA256);assert.equal(rm.report.rows.find(r=>r.objectId==='BASE0').nominalKg,null);
+  for(const id of ['BASE1','BASE2','BASE3'])assert.equal(ra.report.rows.find(r=>r.objectId===id).nominalKg,rb.report.rows.find(r=>r.objectId===id).nominalKg);
+  await assert.rejects(()=>prepareSurfaceFootingBudgetReview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
+  console.log('BUDGET_REVIEW',JSON.stringify({storeys:args[0],rows:ra.report.rows.length,ready:ra.report.rows.filter(r=>r.nominalKg!==null).length,missing:rm.report.rows.filter(r=>r.nominalKg===null).length,before:ra.reviewSHA256,after:rb.reviewSHA256}));
   const geom=(r,id)=>r.footing.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===id)).map(e=>e.geometry);
   assert.notDeepEqual(geom(a,'BASE0'),geom(b,'BASE0'));for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(a,id),geom(b,id));
   const records=[];
