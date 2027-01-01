@@ -46,6 +46,22 @@ for(const [use,n] of [['residential',2],['office',4]]){
  const invalid=structuredClone(b);invalid.packets[0].projectRevision--;const reject=run(invalid);invalid.packets[0].projectRevision++;await assert.rejects(reject);
  const blocked=structuredClone(b);blocked.raw.conditions[0].items=blocked.raw.conditions[0].items.filter(r=>r.objectId!=='pipe-0');blocked.receipt=await buildNativeMepQuantityBudget(blocked.raw);await assert.rejects(run(blocked),/unresolved MEP ownership or scope/);blocked.packets=blocked.packets.slice(0,1);const partial=await run(blocked);assert.equal(partial.mappedPipeReconciliation.blocked.length,1);assert.ok(!partial.rows.some(r=>r.objectIds.includes('pipe-0')));assert.equal(partial.totalCost,null);
  const legacy=await collectCombinedNativeBudget(b.raw,b.receipt,b.packets,b.opts);assert.equal(legacy.knownCost,after.knownCost);assert.equal(legacy.rows.length,after.rows.length);
+ // Full source evidence changes without a geometry-key change.
+ const changed=structuredClone(b.raw.project);changed.provenance.reference+=' / changed source evidence';changed.provenance.geometryReviewed=!changed.provenance.geometryReviewed;
+ const current=normalizeBuildingProject(changed),full=await hashJSON(current);assert.notEqual(full,b.raw.expectedProjectSHA256);assert.equal(buildingProjectKey(current),buildingProjectKey(b.raw.project));
+ const raw={...b.raw,project:current,expectedProjectSHA256:full},receipt=await buildNativeMepQuantityBudget(raw);
+ const strict={...b.opts,sourceBindingVersion:2},pinned=b.packets.map(p=>({...p,projectSHA256:b.raw.expectedProjectSHA256,sourceEvidence:source}));
+ const mixed=await collectCombinedNativeBudget(raw,receipt,b.packets,b.opts);assert.equal(mixed.projectSHA256,full);assert.equal(mixed.reviewOnly,true);
+ await assert.rejects(collectCombinedNativeBudget(raw,receipt,pinned,strict),/full project SHA/);
+ await assert.rejects(collectCombinedNativeBudget(raw,receipt,b.packets,strict),/full project SHA/);
+ const refreshed=pinned.map(p=>({...p,projectSHA256:full}));
+ const fresh=await collectCombinedNativeBudget(raw,receipt,refreshed,strict);assert.equal(fresh.projectSHA256,full);assert.equal(fresh.sourceBindingVersion,2);assert.equal(fresh.knownCost,mixed.knownCost);assert.deepEqual(fresh.rows,mixed.rows);assert.equal(fresh.totalCost,null);assert.equal(fresh.reviewOnly,true);
+ for(const [i,p] of refreshed.entries()){const e=fresh.externalPacketEvidence[i];assert.equal(e.sourceId,p.sourceId);assert.equal(e.projectSHA256,full);assert.equal(e.packetSHA256,await hashJSON(p));assert.equal(e.sourceEvidence,source);assert.deepEqual(e.priceEvidence,p.items.map(r=>({rowId:r.id,unitRate:r.unitRate??null,priceSource:r.priceSource??null,priceDate:r.priceDate??null})));}
+ const missing=structuredClone(refreshed);delete missing[0].sourceEvidence;await assert.rejects(collectCombinedNativeBudget(raw,receipt,missing,strict),/source evidence/);
+ await assert.rejects(collectCombinedNativeBudget(raw,receipt,refreshed,{...strict,sourceBindingVersion:3}),/source binding version/);
+ const strictMapped=await collectCombinedNativeBudget(b.raw,b.receipt,pinned,strict,b.request);assert.deepEqual(strictMapped.rows,after.rows);assert.equal(strictMapped.knownCost,after.knownCost);
+ if(out)await writeFile(`${out}/${use}-strict.json`,JSON.stringify({fresh,strictMapped},null,2));
+ console.log(JSON.stringify({use,strictRejects:4,legacyProvenanceRelabel:true,strictFresh:true,strictMapped:true,externalPackets:refreshed.length}));
  assert.equal(await hashJSON(a),digest);
  const summary={use,n,rows:after.rows.length,mapped:n,duplicateCount:after.duplicateCount,unchanged,unpriced:1,knownBefore:before.knownCost,knownAfter:after.knownCost,delta:after.knownCost-before.knownCost,negativeChecks:8,blockedExcluded:1,legacyStable:true,snapshotStable:true};
  if(out)await writeFile(`${out}/${use}.json`,JSON.stringify({summary,before,after},null,2));console.log(JSON.stringify(summary));

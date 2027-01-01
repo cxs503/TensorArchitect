@@ -13,6 +13,20 @@ export async function collectCombinedNativeBudget(raw,mepReceipt,otherPackets,op
   const p=normalizeBuildingProject(raw.project),key=buildingProjectKey(p);
   check(options.currency===budgetInput.currency,'currency conflict');
   check(Array.isArray(otherPackets),'explicit other packets required');
+  const sourceBindingVersion=options.sourceBindingVersion??1;
+  check([1,2].includes(sourceBindingVersion),'unsupported source binding version');
+  const externalPacketEvidence=[];
+  if(sourceBindingVersion===2){
+    const full=await hashJSON(p);
+    check(full===native.association.projectSHA256,'native full project SHA mismatch');
+    for(const packet of otherPackets){
+      check(packet.projectSHA256===full,'external packet full project SHA mismatch');
+      check(typeof packet.sourceEvidence==='string'&&packet.sourceEvidence.trim(),'external packet source evidence required');
+      check(Array.isArray(packet.items),'explicit packet items required');
+      externalPacketEvidence.push({sourceId:packet.sourceId,projectSHA256:full,packetSHA256:await hashJSON(packet),sourceEvidence:packet.sourceEvidence,
+        priceEvidence:packet.items.map(r=>({rowId:r.id,unitRate:r.unitRate??null,priceSource:r.priceSource??null,priceDate:r.priceDate??null}))});
+    }
+  }
   const inventory=new Map(native.quantityRows.map(r=>[r.objectId,r]));
   const eligible=new Map(budgetInput.items.map(r=>[r.objectIds[0],r]));
   // Mapped and native pipe bodies have already been reconciled by #920.
@@ -28,6 +42,7 @@ export async function collectCombinedNativeBudget(raw,mepReceipt,otherPackets,op
   const packets=[...otherPackets,...(mepPacket.items.length?[mepPacket]:[])];
   const report=collectNativeBudget(p,packets,options);
   return {...report,mepInventory:native.quantityRows,mepReceiptSHA256:await hashJSON(native),
+    ...(sourceBindingVersion===2?{sourceBindingVersion,externalPacketEvidence}:{}),
     ...(reconciliation?{mappedPipeReconciliation:reconciliation}:{}),
     projectSHA256:native.association.projectSHA256,wholeBuildingQuantityVerified:false,
     engineeringApproved:false,readyForConstruction:false};
