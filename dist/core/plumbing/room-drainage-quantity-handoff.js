@@ -46,6 +46,8 @@ export function summarizeDrainagePhysicalQuantities(project,continuity){
  return {rows,conditionIds:scopes.map(s=>s.conditionId),mappedPipeCount:mapped.length,knownPipeCount:known.length,blockedMappedPipeIds:blocked.map(r=>r.objectId),unmappedPipeIds:rows.filter(r=>!r.mapped&&r.issues.includes('unmapped-pipe')).map(r=>r.objectId),knownMappedLengthM:sum('lengthM'),knownMappedMaterialVolumeM3:sum('materialVolumeM3'),completeMappedLengthM:mapped.length&&!blocked.length?sum('lengthM'):null,completeMappedMaterialVolumeM3:mapped.length&&!blocked.length?sum('materialVolumeM3'):null};
 }
 export async function buildRoomDrainageQuantityHandoff(raw,receipt){
+ // The model used for geometry must be the same one verified for demand.
+ checkJSON(raw);checkJSON(receipt);raw=structuredClone(raw);receipt=structuredClone(receipt);
  const verified=await verifyRoomDrainageDemandHandoff(raw,receipt),project=normalizeBuildingProject(raw.project);
  const quantities=summarizeDrainagePhysicalQuantities(project,verified.continuity);
  const association={...verified.association,drainageReceiptSHA256:await hashJSON(verified)};
@@ -54,7 +56,9 @@ export async function buildRoomDrainageQuantityHandoff(raw,receipt){
  return {schema:'tensorarchitect.room-drainage-quantity-handoff/1',association,...quantities,quantityCSV,wholeBuildingQuantityVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Mapped straight hollow circular native BIM pipe centreline length and analytic material volume only; not statutory quantities, fittings, supports, insulation, waste, prices, installed clearance or whole-system coverage. Hydraulic conditions are not additional physical objects.']};
 }
 export async function verifyRoomDrainageQuantityHandoff(raw,drainageReceipt,quantityReceipt){
- checkJSON(quantityReceipt);const current=await buildRoomDrainageQuantityHandoff(raw,drainageReceipt);
+ checkJSON(raw);checkJSON(drainageReceipt);checkJSON(quantityReceipt);
+ raw=structuredClone(raw);drainageReceipt=structuredClone(drainageReceipt);quantityReceipt=structuredClone(quantityReceipt);
+ const current=await buildRoomDrainageQuantityHandoff(raw,drainageReceipt);
  if(await hashJSON(current)!==await hashJSON(quantityReceipt))throw new RangeError('stale or altered quantity receipt');
  return current;
 }
