@@ -55,7 +55,10 @@ export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV,exp
  const block=issue=>({...result,issue});
  if(!point||point.status!=='candidate-terminal-electrical-point'||point.phase!=='balanced-three-phase')return block('missing-or-invalid-balanced-room-point');
  if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||Object.keys(envelope).some(k=>!['confirmed','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','equipmentContext'].includes(k))||envelope.confirmed!==true||typeof envelope.source!=='string'||!envelope.source.trim()||envelope.source.length>500||/[\x00-\x1f\x7f]/.test(envelope.source))return block('missing-or-unconfirmed-equipment-envelope');
- const keys=['projectId','spaceId','objectId','systemId','equipmentSource'];
+ // A catalogue/source can describe several models; the selected candidate is an independent identity pin.
+ const candidateBound=Object.hasOwn(expectedEquipmentContext??{},'candidateId')||Object.hasOwn(point,'candidateId');
+ const keys=['projectId','spaceId','objectId','systemId','equipmentSource',...(candidateBound?['candidateId']:[])];
+ if(Object.hasOwn(point,'candidateId')&&point.candidateId!==expectedEquipmentContext?.candidateId)return block('missing-or-stale-equipment-envelope-context');
  const validContext=c=>c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===keys.length&&keys.every(k=>Object.hasOwn(c,k)&&typeof c[k]==='string'&&c[k].trim()&&c[k].length<=500&&!/[\x00-\x1f\x7f]/.test(c[k]));
  if(!validContext(expectedEquipmentContext)||!validContext(envelope.equipmentContext)||keys.some(k=>envelope.equipmentContext[k]!==expectedEquipmentContext[k]))return block('missing-or-stale-equipment-envelope-context');
  const lo=envelope.minimumLineVoltageV,hi=envelope.maximumLineVoltageV,imax=envelope.maximumContinuousOperatingCurrentA;
@@ -149,7 +152,7 @@ export async function buildRoomTerminalElectricalDuty(raw){
  const solvedNodes=new Map((radial?.results.loadRows??[]).map(v=>[v.nodeId,v]));
  for(const row of out){
   const terminal=rm.get(row.spaceId)?.thermalTerminal,point=terminal?.electricalPoint,b=map.get(row.spaceId);
-  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source};
+  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source,...(terminal?.capacitySelection?{candidateId:terminal.capacitySelection.selectedId}:{})};
   if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV,context);
  }
  const envelopeRows=out.filter(r=>r.operatingEnvelopeCheck),envelopeSummary=envelopeRows.length?{scope:'selected-room-operating-points-only',required:envelopeRows.length,passed:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status==='pass').length,blockedSpaceIds:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status!=='pass').map(r=>r.spaceId),allPassed:envelopeRows.every(r=>r.operatingEnvelopeCheck.status==='pass')}:null;
