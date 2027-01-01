@@ -362,3 +362,11 @@ import './intelligent/room-network-coverage.test.mjs';
 // Integration: execute same-version room network UPS AC circuit handoff in the MEP gate.
 import './electrical/room-network-ups-circuit-handoff.test.mjs';
 import './plumbing/room-mep-coverage.test.mjs';
+
+// Integration: run both existing native MEP budget replays under the full MEP gate.
+test('native MEP quantity budget and missing-rate/stale receipt regression',async()=>{
+ await import('../docs/work-packages/WP-013/native-mep-quantity-budget-20270101.mjs');
+});
+test('native and mapped pipe budget reconciliation and hydraulic revision regression',async()=>{
+ await import('../docs/work-packages/WP-013/native-mep-mapped-scope-20270101.mjs');
+});

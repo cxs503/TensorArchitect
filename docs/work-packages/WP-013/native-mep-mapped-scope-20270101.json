@@ -1,0 +1,52 @@
+{
+  "date": "2027-01-01",
+  "claim": 8270621516,
+  "base": "3ec28ef875d90331799ad1c67a6489dd1989c2f2",
+  "previousHead": "7786ee62fe9e4b38b23d25718150190d6a639700",
+  "artifact": 18368052461,
+  "artifactSHA256": "948b88446a82af41350fbb7cf1e86c72d9be1151acd599640678718de6e6b244",
+  "publishChecksumsPassed": 10,
+  "scope": "Scoped prior verified artifact; relevant source blobs match fixed main, not whole current checkout",
+  "node": "22.16.0",
+  "command": "node docs/work-packages/WP-013/native-mep-mapped-scope-20270101.mjs",
+  "exit": 0,
+  "sourceBlob": "f71ea7738ed23ef38f9ae4d3c5016d9b9677dd5f",
+  "testBlob": "aea0115af851262dc8b0c196800d191e2d826efd",
+  "cases": [
+    {
+      "use": "residential",
+      "floors": 2,
+      "duplicateRowsRemoved": 2,
+      "unpriced": 1,
+      "knownCost": 60.03332407921454,
+      "revisedCost": 100.0199980003999,
+      "unchanged": 1
+    },
+    {
+      "use": "office",
+      "floors": 4,
+      "duplicateRowsRemoved": 4,
+      "unpriced": 1,
+      "knownCost": 280.06998758903444,
+      "revisedCost": 320.0566615102198,
+      "unchanged": 3
+    }
+  ],
+  "both": {
+    "baselineCapacityM3s": 0.003857074640629284,
+    "revisedCapacityM3s": 0.0029876771696472344,
+    "maxFlowResidualM3s": 9.317633470340425e-16,
+    "demandResidualM3s": 0,
+    "independentHalfFullManningToleranceM3s": 1e-12,
+    "oldNativeAndMappedRejected": true,
+    "conflictingRateAndOwnershipRejected": true,
+    "inputUnchanged": true,
+    "totalCost": null
+  },
+  "limitations": [
+    "same generator at different scales; synthetic explicit non-room inflows, all rooms declared not applicable",
+    "actual mapped drainage replay, no hydronic or whole-network installation verification",
+    "no independent residential layout, shared workbench or budget registration, full plan checks or full CI, actual engineering approval or signature",
+    "previous exact #920 CI 53066057973 cancelled Blender, verify skipped; retained; #918 five required checks passed"
+  ]
+}
