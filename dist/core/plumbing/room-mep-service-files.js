@@ -3,7 +3,7 @@ import {sha256,json} from '../production-data.js';
 import {drainageContinuityReviewFiles} from './drainage-flow-continuity.js';
 
 // Called only on freshly calculated nested receipts; the matrix verifier rebuilds all files.
-export async function buildRoomMepServiceFiles(association,{drainage,fire=[],network=[],power=[]}){
+export async function buildRoomMepServiceFiles(association,{opening=[],drainage,fire=[],network=[],power=[]}){
  const files=[],index=[],names=new Set();
  const add=async(scope,conditionIds,child,prefix,file)=>{
   if(child?.projectSHA256!==association.projectSHA256||!/^[a-f0-9]{64}$/.test(child.inputSHA256??''))throw new RangeError('mixed MEP service receipt');
@@ -14,6 +14,15 @@ export async function buildRoomMepServiceFiles(association,{drainage,fire=[],net
   index.push({name,mime:file.mime,scope,conditionIds,projectSHA256:child.projectSHA256,sourceInputSHA256:child.inputSHA256,sha256:await sha256(file.content)});
  };
  const output=(name,value)=>({name,mime:'application/json',content:json(value)});
+ for(const [i,{conditionId,receipt}] of opening.entries()){
+  const prefix='opening-'+(i+1),ids=[conditionId],a=receipt.association;
+  await add('hvac-opening',ids,a,prefix,{name:'equipment.csv',mime:'text/csv',content:receipt.equipmentCSV});
+  await add('hvac-opening',ids,a,prefix,{name:'calculation.json',mime:'application/json',content:receipt.calculationJSON});
+  for(const [j,s] of receipt.sheets.entries()){
+   await add('hvac-opening',ids,a,prefix,{name:'room-'+(j+1)+'-plan.svg',mime:'image/svg+xml',content:s.planSVG});
+   await add('hvac-opening',ids,a,prefix,{name:'room-'+(j+1)+'-system.svg',mime:'image/svg+xml',content:s.systemSVG});
+  }
+ }
  if(drainage){
   const ids=drainage.allocations.map(a=>a.conditionId),a=drainage.association;
   await add('drainage',ids,a,'drainage',{name:'rooms.csv',mime:'text/csv',content:drainage.roomCSV});
