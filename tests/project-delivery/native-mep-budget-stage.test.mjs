@@ -96,3 +96,28 @@ for(const [use,n] of [['residential',2],['office',4]])test('native MEP coverage 
   console.log(JSON.stringify({use,n,extension,subtotal:b.knownSubtotal,quantity:row.quantity,price:row.cost,unrelated:n+1,omitted:b.coverage.omittedCount,unpriced:b.coverage.unpricedCount,files:members.size}));
  }
 });
+
+for(const [use,n] of [['residential',2],['office',4]])test('native room and mapped budget share one receipt '+use,async()=>{
+ let previous;
+ for(const extension of [0,2]){
+  const a=await fixture(use,n,extension),w=createDesignProduction({project:a.raw.project});
+  const task=createProductionTask('plumbing.room-mep-coverage.bim',{taskId:'room-budget',project:w.project});
+  task.input={project:null,expectedProjectSHA256:a.raw.expectedProjectSHA256,drainage:{topology:a.request.raw.topology,conditions:a.request.raw.conditions},nativeBudgetConditions:a.raw.conditions};
+  w.tasks=[task,createProductionTask('plumbing.pump-input-power',{taskId:'independent-pump',example:true})];
+  const workspace=normalizeDesignProduction(w),report=await runDesignProduction(workspace,{createdAt:time}),state={workspace,report,canExport:true},asFile=v=>new File([JSON.stringify(v)],'drainage.json',{type:'application/json'});
+  const room=report.tasks.find(t=>t.id==='room-budget');assert.equal(room.status,'requires-correction',room.error?.message);
+  const request={...a.request,expectedWorkspaceSHA256:report.workspaceSHA256,nativeMepBudget:{raw:a.raw,receipt:await buildNativeMepQuantityBudget(a.raw),roomBudgetTaskId:'room-budget'}};
+  const original=await hashJSON(request),preview=await previewMappedPipeStage(asFile(request),state),b=preview.binding.nativeMepBudget;
+  assert.equal(b.roomBudgetTask.taskId,'room-budget');assert.equal(b.roomBudgetTask.resultSHA256,room.resultSHA256);assert.equal(b.roomBudgetTask.additionalCost,null);assert.equal(b.rowCount,n+1);assert.equal(b.totalCost,null);assert.equal(b.unpricedCount,1);
+  const expected=26+Array.from({length:n},(_,i)=>i===1?0:20*Math.hypot(3+i+(i===0?extension:0),.1)).reduce((x,y)=>x+y,0);
+  assert.ok(Math.abs(b.knownSubtotal-expected)<1e-8);
+  const different=structuredClone(request);different.nativeMepBudget.raw.conditions[0].items.find(r=>r.objectId==='independent-duct').unitRate=17;different.nativeMepBudget.receipt=await buildNativeMepQuantityBudget(different.nativeMepBudget.raw);
+  await assert.rejects(previewMappedPipeStage(asFile(different),state),/room MEP and mapped budget source conflict/);
+  const wrong=structuredClone(request);wrong.nativeMepBudget.roomBudgetTaskId='independent-pump';await assert.rejects(previewMappedPipeStage(asFile(wrong),state),/missing current room MEP budget task/);
+  const baseline=await capture(workspace,report,extension?2:1),stage=await createProductionDelivery(workspace,{createdAt:time,projectBaseline:baseline,mappedPipeStage:request}),received=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});
+  assert.deepEqual(received.mappedPipeStage.nativeMepBudget,b);assert.equal(received.mappedPipeStage.reconstructed,true);
+  const members=await readStageDeliveryMembers(stage.bytes),ledger=readStageDeliveryJSON(members.get('mapped-pipe-stage/native-mep-budget.json'),'native-mep-budget.json');assert.equal(await hashJSON(ledger),b.receiptSHA256);assert.equal(await hashJSON(request),original);
+  if(previous){assert.ok(Math.abs(b.knownSubtotal-previous.subtotal-20*(Math.hypot(5,.1)-Math.hypot(3,.1)))<1e-8);assert.equal(report.tasks[1].resultSHA256,previous.pump);for(const row of previous.rows.filter(r=>r.id!=='pipe-0')){const now=ledger.budget.rows.find(r=>r.id===row.id);assert.equal(now.cost,row.cost);assert.equal(now.calculatedQuantity,row.calculatedQuantity);}await assert.rejects(receiveStageDelivery(previous.bytes,{expectedSHA256:stage.zipSHA256}),/SHA-256/);}
+  previous={subtotal:b.knownSubtotal,pump:report.tasks[1].resultSHA256,rows:ledger.budget.rows,bytes:stage.bytes};console.log(JSON.stringify({use,n,extension,subtotal:b.knownSubtotal,rows:b.rowCount,unpriced:b.unpricedCount,files:members.size,additionalCost:b.roomBudgetTask.additionalCost}));
+ }
+});
