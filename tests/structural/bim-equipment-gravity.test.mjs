@@ -242,6 +242,41 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,forged,forged.reportSHA256),/Stale or changed joint cage replay/);
  console.log('JOINT_RECEIVER',JSON.stringify({bays:cfg.bays,memberCount,files:checked.fileCount,changedMassKg:row.deltaMassKg,unchanged:memberCount-2,missing:1,staleRejected:true,tamperRejected:true,rehashedRejected:true}));
 
+ // Calibrated synthetic threshold challenge: identical explicit screening inputs on both revisions.
+ const thresholdRequest=structuredClone(cageRequest),options=[];
+ for(const h of thresholdRequest.afterCage.hoopMembers){
+  if(!thresholdRequest.afterCage.assignments.some(v=>v.memberId===h.memberId)||h.memberId.endsWith('stub'))continue;
+  const {diameterMm:d,coverMm:cover,innerRadiusMm:ri,densityKgM3:rho}=h.geometry;
+  const {widthMm,depthMm}=thresholdRequest.afterCage.frameInput.members.find(v=>v.memberId===h.memberId).section;
+  const w=widthMm-2*cover-d,z=depthMm-2*cover-d,r=ri+d/2,A=w*z-(4-Math.PI)*r*r;
+  const barArea=Math.PI*d*d/4,ringMass=barArea*(2*(w+z-4*r)+2*Math.PI*r)*rho/1e9;
+  const demand=side=>Math.max(...out.report.cases.flatMap(c=>{
+   const e=c.members.find(v=>v.objectId===h.objectId)[side];
+   return [0,6].map(i=>(Math.max(Math.abs(e[i+1])/(2*h.truss.leverArmXmm),Math.abs(e[i+2])/(2*h.truss.leverArmYmm))+Math.abs(e[i+3])*1000/(2*A))/h.truss.cotTheta);
+  }));
+  const span=h.stations.lastCenterUm-h.stations.firstCenterUm,intervals=p=>Math.ceil(span/p);
+  const pitch=p=>Math.max(Math.ceil(span/intervals(p)),2*h.stations.firstCenterUm,80000)/1000;
+  const bDemand=demand('before'),aDemand=demand('after'),coarse=pitch(150000),fine=pitch(100000);
+  const lo=Math.max(bDemand*coarse,aDemand*fine),hi=Math.min(aDemand*coarse,h.steel.yieldMPa*barArea);
+  if(hi-lo>1e-5&&intervals(100000)>intervals(150000))options.push({memberId:h.memberId,objectId:h.objectId,bDemand,aDemand,coarse,fine,stress:(hi+lo)/2/barArea,margin:hi-lo,bCount:intervals(150000)+1,aCount:intervals(100000)+1,ringMass});
+ }
+ options.sort((x,y)=>y.margin-x.margin||x.memberId.localeCompare(y.memberId));
+ assert.ok(options.length,'No load-driven threshold-crossing member in synthetic fixture');
+ const t=options[0];
+ for(const side of [thresholdRequest.beforeCage,thresholdRequest.afterCage])side.hoopMembers.find(v=>v.memberId===t.memberId).steel.effectiveStressMPa=t.stress;
+ assert.deepEqual(thresholdRequest.beforeCage.hoopMembers,thresholdRequest.afterCage.hoopMembers);
+ const threshold=await buildJointOpeningEquipmentCageRevision(thresholdRequest);
+ const tr=threshold.report.rows.find(v=>v.objectId===t.objectId);
+ const geometry=pkg=>{const v=pkg.report.coverage.find(x=>x.objectId===t.objectId);assert.equal(v.status,'nominal-cage-reference');return JSON.parse(pkg.files[v.files.find(n=>n.endsWith('/geometry.json'))]);};
+ const gb=geometry(threshold.before),ga=geometry(threshold.after);
+ assert.equal(gb.transverse.rings.length,t.bCount);assert.equal(ga.transverse.rings.length,t.aCount);
+ assert.deepEqual(gb.longitudinal,ga.longitudinal);assert.equal(tr.geometryUnchanged,false);
+ assert.ok(Math.abs(tr.deltaMassKg-(t.aCount-t.bCount)*t.ringMass)<1e-8);
+ assert.equal(threshold.report.rows.filter(v=>v.geometryUnchanged===true).length,memberCount-2);
+ assert.equal(threshold.report.rows.find(v=>v.objectId===missingId).deltaMassKg,null);
+ assert.equal(threshold.report.quantityRelease,false);assert.equal(threshold.report.budgetAmount,null);
+ console.log('JOINT_LOAD_THRESHOLD',JSON.stringify({bays:cfg.bays,memberCount,...t,deltaMassKg:tr.deltaMassKg,unchanged:memberCount-2,missing:1}));
+
  assert.equal(await hashJSON(cageRequest),cageSnapshot);assert.equal(cage.report.rows.length,memberCount);
  assert.equal(cage.reportSHA256,await hashJSON(cage.report));assert.equal(cage.report.quantityRelease,false);assert.equal(cage.report.budgetAmount,null);
  assert.equal(cage.report.beforeProjectSHA256,out.report.beforeProjectSHA256);assert.equal(cage.report.afterProjectSHA256,out.report.afterProjectSHA256);
