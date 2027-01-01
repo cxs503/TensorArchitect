@@ -34,3 +34,13 @@ for(const [use,n] of [['residential',2],['office',4]]){
  const owner=structuredClone(a.raw);owner.conditions[0].items[0].discipline='hvac';await assert.rejects(reconcileNativeMepMappedPipeBudget(owner,await buildNativeMepQuantityBudget(owner),a.request),/conflicting mapped pipe ownership/);
  assert.equal(await hashJSON(a),digest);console.log(JSON.stringify({use,n,knownCost:merged.budget.knownCost,revisedCost:next.budget.knownCost,unchanged:n-1,unpriced:1,duplicateRowsRemoved:n,staleRejected:true,conflictingRateRejected:true,conflictingOwnershipRejected:true}));
 }
+
+for(const [use,n] of [['residential',2],['office',4]]){
+const a=await fixture(use,n),b=await fixture(use,n,2);
+const v=[a,b].map(x=>x.request.drainageReceipt.continuity),rr=v.map(x=>x.batch.conditions[0].rows);
+const expected=(L)=>((Math.PI*.09**2/8)*(.09/4)**(2/3)*Math.sqrt(.1/L))/.012;
+for(const [j,rows] of rr.entries())for(const [i,row] of rows.entries()){assert.equal(row.status,'solved');assert.ok(Math.abs(row.capacityM3s-expected(3+i+(j===1&&i===0?2:0)))<1e-12);assert.ok(Math.abs(row.flowResidualM3s)<1e-10);}
+for(const x of v)assert.ok(Math.abs(x.ledgers[0].globalDemandResidualM3s)<1e-12);
+for(const [i,row] of rr[0].entries())if(i)assert.deepEqual(rr[1][i],row);
+console.log(JSON.stringify({use,n,baselineCapacity:rr[0][0].capacityM3s,revisedCapacity:rr[1][0].capacityM3s,maxFlowResidual:Math.max(...rr.flat().map(r=>Math.abs(r.flowResidualM3s))),demandResiduals:v.map(x=>x.ledgers[0].globalDemandResidualM3s)}));
+}
