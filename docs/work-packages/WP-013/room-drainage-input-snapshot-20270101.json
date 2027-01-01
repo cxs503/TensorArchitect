@@ -1,0 +1,244 @@
+{
+  "date": "2027-01-01",
+  "fixedMain": "606c9dbb5666be7c1789424da50ec0af74e0ead8",
+  "restoredArtifact": 18385801675,
+  "artifactPublishChecksums": "10/10 verified",
+  "node": "22.16.0",
+  "scope": "Scoped exact source blobs; not full current-main checkout. Synthetic fixtures derived from existing mapped-scope regression, same layout generator, not full residential/office engineering.",
+  "beforeExitCode": 1,
+  "afterExitCode": 0,
+  "before": [
+    {
+      "use": "residential",
+      "n": 2,
+      "results": [
+        {
+          "name": "verify demand valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "verify demand invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "build quantity valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "build quantity invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "verify quantity valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "verify quantity invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "invalid quantity receipt repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "valid quantity receipt mutated",
+          "pass": false,
+          "error": "stale or altered quantity receipt"
+        },
+        {
+          "name": "old revision rejected",
+          "pass": true
+        },
+        {
+          "name": "length and original unchanged",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "use": "office",
+      "n": 4,
+      "results": [
+        {
+          "name": "verify demand valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "verify demand invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "build quantity valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "build quantity invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "verify quantity valid input mutated",
+          "pass": false,
+          "error": "stale project digest"
+        },
+        {
+          "name": "verify quantity invalid input repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "invalid quantity receipt repaired",
+          "pass": false,
+          "error": "Missing expected rejection."
+        },
+        {
+          "name": "valid quantity receipt mutated",
+          "pass": false,
+          "error": "stale or altered quantity receipt"
+        },
+        {
+          "name": "old revision rejected",
+          "pass": true
+        },
+        {
+          "name": "length and original unchanged",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "use": "residential",
+      "n": 2,
+      "results": [
+        {
+          "name": "verify demand valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "verify demand invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "build quantity valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "build quantity invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "verify quantity valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "verify quantity invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "invalid quantity receipt repaired",
+          "pass": true
+        },
+        {
+          "name": "valid quantity receipt mutated",
+          "pass": true
+        },
+        {
+          "name": "old revision rejected",
+          "pass": true
+        },
+        {
+          "name": "length and original unchanged",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "use": "office",
+      "n": 4,
+      "results": [
+        {
+          "name": "verify demand valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "verify demand invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "build quantity valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "build quantity invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "verify quantity valid input mutated",
+          "pass": true
+        },
+        {
+          "name": "verify quantity invalid input repaired",
+          "pass": true
+        },
+        {
+          "name": "invalid quantity receipt repaired",
+          "pass": true
+        },
+        {
+          "name": "valid quantity receipt mutated",
+          "pass": true
+        },
+        {
+          "name": "old revision rejected",
+          "pass": true
+        },
+        {
+          "name": "length and original unchanged",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "mappedReplay": {
+    "exitCode": 0,
+    "maxFlowResidualM3s": 9.317633470340425e-16,
+    "globalDemandResidualM3s": [
+      0,
+      0
+    ],
+    "unrelatedUnchanged": 4,
+    "duplicateRowsRemoved": 6,
+    "unpriced": 2,
+    "priorSnapshotChecksPassed": 12,
+    "knownCost": [
+      [
+        60.03332407921454,
+        100.0199980003999
+      ],
+      [
+        280.06998758903444,
+        320.0566615102198
+      ]
+    ]
+  },
+  "planCheckExitCode": 0,
+  "planRenderCheckExitCode": 0,
+  "productionAndTestBlobs": [
+    "98744020ff5ac80c1dc8c2289e95fbaee27f1336",
+    "070d0645515821a555464f1710e33ba966e1615b",
+    "d74238d61eccfdeb93b7076d3722ae4275d39a4e"
+  ],
+  "engineeringApproved": false
+}

@@ -68,6 +68,8 @@ export async function buildRoomDrainageDemandHandoff(raw){
  return {schema:'tensorarchitect.room-drainage-demand-handoff/1',association,allocations,continuityInput,continuity,roomCSV,nodeCSV:schedule.nodeCSV,allRoomAllocationsKnown:allocations.length>0&&allocations.every(a=>a.allRoomAllocationsKnown),wholeBuildingDrainageVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['One declared topology and one receiving junction per required room. Explicit coincident design flow, not fixture-unit derivation or actual connection. Unmapped rooms prevent full room coverage; local pipe results are declared-scope candidates only. No vent, surcharge, installation or statutory approval.']};
 }
 export async function verifyRoomDrainageDemandHandoff(raw,receipt){
- checkJSON(receipt);const expected=await hashJSON(receipt),current=await buildRoomDrainageDemandHandoff(raw);
+ // Both inputs must reflect the invocation, even while the receipt digest is pending.
+ checkJSON(raw);checkJSON(receipt);raw=structuredClone(raw);receipt=structuredClone(receipt);
+ const expected=await hashJSON(receipt),current=await buildRoomDrainageDemandHandoff(raw);
  if(await hashJSON(current)!==expected)throw new RangeError('stale or altered room drainage handoff');return current;
 }
