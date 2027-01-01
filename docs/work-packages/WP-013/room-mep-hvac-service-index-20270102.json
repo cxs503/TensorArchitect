@@ -1,0 +1,104 @@
+{
+  "date": "2027-01-02",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8285140090",
+  "base": "7ebeb66ba385b833164f0ce59f4f3dee242c17b7",
+  "scope": "Synthetic WP-013 matrix opening evidence indexed by child source/condition, no project approval",
+  "sourceArtifact": {
+    "run": 53155823120,
+    "artifact": 18410103974,
+    "mergeTree": "8d06aeac47d04689edbd6a43f5b2fd855f6276cd",
+    "outerSHA256": "82322682d1872607219aaa9482b48cbd86677fdfd1020572ee088554486b0952",
+    "publishChecks": "10/10",
+    "assetsCRC": "pass",
+    "note": "Recovered prior exact PR #933 CI source + vendor archives; all three modified source/test starting blobs equal fixed main; local dependency tree includes prior independent WP-012 draft #933. Exact new PR CI required."
+  },
+  "files": [
+    {
+      "path": "dist/core/plumbing/room-mep-coverage.js",
+      "before": "faad388c952d94570d9704c38d282775fbabc906",
+      "after": "d3a2e6de13bd67ef3f99700e7faac986dece8c9f",
+      "bytes": 19517
+    },
+    {
+      "path": "dist/core/plumbing/room-mep-service-files.js",
+      "before": "cad91cfac4ac7bccad95bac8f6553220de8d597f",
+      "after": "f208825c65aa68b158602364a2600a746590ff2e",
+      "bytes": 4630
+    },
+    {
+      "path": "tests/plumbing/room-opening-mep-coverage.test.mjs",
+      "before": "0b4e0bfe0aed435875282dd5e98873c75536d6ab",
+      "after": "7f75c568aaa2edda299500ed5482b22fffd26985",
+      "bytes": 10082
+    }
+  ],
+  "execution": {
+    "node": "22.16.0",
+    "baseline": {
+      "command": "node --test tests/plumbing/room-opening-mep-coverage.test.mjs",
+      "passed": 0,
+      "failed": 2,
+      "error": "missing unified service index"
+    },
+    "modified": {
+      "command": "node --test tests/plumbing/room-mep-coverage.test.mjs",
+      "passed": 10,
+      "failed": 0,
+      "durationMs": 14853.868468
+    },
+    "prior933": {
+      "command": "node --test tests/hvac/room-condition-batch.test.mjs",
+      "passed": 35,
+      "failed": 0,
+      "durationMs": 11165.099115,
+      "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; recovered exact vendor archive and reran"
+    },
+    "planCheck": "pass",
+    "planRenderCheck": "pass"
+  },
+  "cases": [
+    {
+      "kind": "residential",
+      "levels": 1,
+      "activeRooms": 3,
+      "selectedOpeningRooms": 2,
+      "baseW": 612.8,
+      "afterW": 665.6,
+      "referenceDeltaW": 52.8,
+      "indexedFiles": 6,
+      "twoConditionIndexedFiles": 12,
+      "unrelatedRows": 2,
+      "oldIndexRejected": true,
+      "missingIndexVerified": true
+    },
+    {
+      "kind": "office",
+      "levels": 2,
+      "activeRooms": 5,
+      "selectedOpeningRooms": 4,
+      "baseW": 1531.2,
+      "afterW": 1623.6,
+      "referenceDeltaW": 92.4,
+      "indexedFiles": 10,
+      "twoConditionIndexedFiles": 20,
+      "unrelatedRows": 4,
+      "oldIndexRejected": true,
+      "missingIndexVerified": true
+    }
+  ],
+  "checks": [
+    "Independent Node crypto SHA256 recomputation for every indexed file, child condition/source-input digest, project hash, MIME, unique names; old revision receipt and old index transplanted into new receipt rejected by full replay; missing U-value isolates affected room; independent rectangular residential and concave office geometry; existing non-opening drainage/fire/network/power matrix tests pass."
+  ],
+  "interface": {
+    "entry": "buildRoomMepCoverage(raw) / verifyRoomMepCoverage(raw,receipt)",
+    "file": "room-mep-service-index.json",
+    "scope": "hvac-opening",
+    "inputs": "Existing project, expectedProjectSHA256, openingConditions (confirmed conditions and room input). Window width/height m, U W/(m2 K), irradiance W/m2, loads W.",
+    "result": "Existing opening equipment.csv, calculation.json, per-room plan/system SVG filenames and order preserved; index now includes per-file sha256, MIME, conditionIds, projectSHA256 and sourceInputSHA256. Existing root test import unchanged."
+  },
+  "limitations": [
+    "Native git DNS failure; recovered CI artifact, not exact main checkout. New branch exact CI pending.",
+    "No single fixture with every profession simultaneously active; separate existing service regressions and opening variants run. No new HVAC numerical method, no cross-discipline budget recompute, no workbench UI or receiving client test, no real project or formal approval.",
+    "Old opening receipts generated without index require regeneration; index is evidence of calculation replay, not authenticated signature or installed system verification. No merge/deploy or shared registration."
+  ]
+}
