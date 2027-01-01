@@ -7,7 +7,7 @@ import {createDesignProduction,createProductionTask,normalizeDesignProduction,ru
 import {captureProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
 import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 import {hashJSON,sha256,utf8} from '../../dist/core/production-data.js';
-import {addMappedPipeStage} from '../../dist/core/project-delivery/mapped-pipe-stage.js';
+import {addMappedPipeStage,runMappedPipeProductionTool,MAPPED_PIPE_TOOL} from '../../dist/core/project-delivery/mapped-pipe-stage.js';
 import {previewMappedPipeStage,readMappedPipeStageExportRequest,createProductionController,prepareMappedPipeProductionTask,mappedPipeRequestFromTask} from '../../dist/design-production-ui.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 const time='2026-12-28T00:00:00.000Z';
@@ -217,6 +217,23 @@ for(const floors of [2,4])test('room drainage stage isolates missing demand, blo
  const allRates=await Promise.all(edges.map(async([objectId])=>({objectId,objectSHA256:await hashJSON(workspace.project.bim.elements.find(o=>o.id===objectId)),unitRate:37,priceSource:src,priceDate:'2026-12-29'})));
  const replay=async(input,rates=allRates)=>{const drainageReceipt=await buildRoomDrainageDemandHandoff(input),quantityReceipt=await buildRoomDrainageQuantityHandoff(input,drainageReceipt),request={kind:'room-drainage',expectedWorkspaceSHA256:report.workspaceSHA256,raw:input,drainageReceipt,quantityReceipt,currency:'CNY',rates};let budget;const index=await addMappedPipeStage(workspace,report,request,(n,c)=>{if(n.endsWith('/budget.json'))budget=JSON.parse(c);});return {index,budget,request};};
  const full=await replay(raw),one=37*Math.hypot(10,.1);near(full.index.knownCost,3*one);assert.equal(full.index.mappedCount,3);assert.equal(full.index.unpricedCount,0);assert.equal(full.index.totalCost,null);
+ // A caller editing a price while an asynchronous replay is running must not change the submitted snapshot.
+ const {expectedWorkspaceSHA256,...taskRequest}=full.request;
+ const direct={project:workspace.project,request:structuredClone(taskRequest)};
+ const reference=await runMappedPipeProductionTool(MAPPED_PIPE_TOOL,direct);
+ const badDirect=structuredClone(direct);badDirect.request.rates[0].unitRate=-1;
+ const badDirectRun=runMappedPipeProductionTool(MAPPED_PIPE_TOOL,badDirect);badDirect.request.rates[0].unitRate=37;
+ await assert.rejects(badDirectRun,/rate/);
+ const mutableDirect=structuredClone(direct),directRun=runMappedPipeProductionTool(MAPPED_PIPE_TOOL,mutableDirect);
+ mutableDirect.request.rates[0].unitRate=99;assert.deepEqual(await directRun,reference);
+ const badStage=structuredClone(full.request);badStage.rates[0].unitRate=-1;
+ const rejectedFiles=[],badStageRun=addMappedPipeStage(workspace,report,badStage,(...f)=>rejectedFiles.push(f));badStage.rates[0].unitRate=37;
+ await assert.rejects(badStageRun,/rate/);assert.equal(rejectedFiles.length,0);
+ const mutableStage=structuredClone(full.request),stageFiles=new Map(),stageRun=addMappedPipeStage(workspace,report,mutableStage,(n,c)=>stageFiles.set(n,c));
+ mutableStage.rates[0].unitRate=99;const snapIndex=await stageRun;
+ assert.deepEqual(snapIndex,full.index);assert.deepEqual(JSON.parse(stageFiles.get('mapped-pipe-stage/request.json')),full.request);
+ assert.deepEqual(JSON.parse(stageFiles.get('mapped-pipe-stage/budget.json')),full.budget);
+
  const missing=structuredClone(raw);missing.conditions[0].rooms.find(r=>r.spaceId===a.id).flowM3s=null;const partial=await replay(missing);assert.equal(partial.index.allRoomAllocationsKnown,false);near(partial.index.knownCost,full.index.knownCost);assert.equal(partial.index.engineeringApproved,false);
  const mismatch=structuredClone(raw);mismatch.topology.nodes.find(n=>n.nodeId==='O').positionM[0]+=.02;const bad=await replay(mismatch);assert.deepEqual(bad.index.blockedMappedPipeIds,['A2']);near(bad.index.knownCost,2*one);const blocked=bad.budget.lines.find(r=>r.objectId==='A2');assert.equal(blocked.quantityM,null);assert.equal(blocked.amount,null);assert.equal(blocked.status,'blocked-quantity');assert.deepEqual(bad.budget.lines.find(r=>r.objectId==='B1'),full.budget.lines.find(r=>r.objectId==='B1'));
  const noPrice=await replay(raw,[]);assert.equal(noPrice.index.unpricedCount,3);assert.equal(noPrice.index.totalCost,null);assert.ok(noPrice.budget.lines.every(r=>r.amount===null));
