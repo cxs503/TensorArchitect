@@ -85,6 +85,18 @@ export function calculateConstructionBudget(project,input={},options={}){
     const key=JSON.stringify([objectId,item.kind,item.scopeCode]),prior=scopes.get(key);
     if(prior!==undefined){overlaps.add(prior);overlaps.add(item.id);}else scopes.set(key,item.id);
   }
+  // Missing scope cannot establish disjoint costs across disciplines for the same object/kind.
+  // Preserve legacy single-discipline rows; never infer a scope or choose a winning owner.
+  const claims=new Map(),unresolved=new Set();
+  for(const item of budget.items)for(const objectId of item.objectIds){
+    const key=JSON.stringify([objectId,item.kind]);
+    if(!claims.has(key))claims.set(key,{rows:[],disciplines:new Set(),unscoped:new Set()});
+    const group=claims.get(key);group.rows.push(item);group.disciplines.add(item.discipline);
+    if(!item.scopeCode)group.unscoped.add(item.discipline);
+  }
+  for(const group of claims.values())if(group.disciplines.size>1&&group.unscoped.size)for(const item of group.rows){
+    if(!item.scopeCode||[...group.unscoped].some(discipline=>discipline!==item.discipline))unresolved.add(item.id);
+  }
   const rows=budget.items.map(item=>{
     const result=byId.get(item.id),reasons=[],add=(code,message)=>reasons.push({code,message});
     let quantity=result.baseQuantity;
@@ -105,7 +117,8 @@ export function calculateConstructionBudget(project,input={},options={}){
     if(!item.priceDate)add('price-date-missing','尚未记录单价适用日期。');
     if(!item.measurementBasis)add('measurement-basis-missing','尚未记录本清单的计量口径。');
     if(overlaps.has(item.id))add('overlapping-cost-scope','同一构件、费用类型和范围代码存在重复清单；请合并相同项或确认唯一计价归属。');
-    const adjusted=quantity===null?null:quantity*item.factor,amount=adjusted===null||item.unitRate===null||overlaps.has(item.id)?null:adjusted*item.unitRate;
+    if(unresolved.has(item.id))add('unresolved-cost-scope','同一构件和费用类型存在跨专业清单且费用范围未明确；需确认互斥范围或唯一计价归属。');
+    const adjusted=quantity===null?null:quantity*item.factor,amount=adjusted===null||item.unitRate===null||overlaps.has(item.id)||unresolved.has(item.id)?null:adjusted*item.unitRate;
     if(amount!==null&&!Number.isFinite(amount))throw new RangeError('清单金额溢出');
     return {...item,baseQuantity:quantity,calculatedQuantity:adjusted,cost:amount,missingObjectIds:result.missingObjectIds,status:reasons.some(reason=>reason.code==='manual-quantity-stale')?'stale':reasons.length?'incomplete':'priced',reasons,quantityMethod:item.quantitySource==='manual'?'explicit-manual':item.quantitySource==='netVolume'&&budget.measurementMode==='project-deduction'?'project-deduction':'native-bim-geometry'};
   });
@@ -135,7 +148,7 @@ export function calculateConstructionBudget(project,input={},options={}){
 
 export function exportConstructionBudgetCSV(report){
   const escape=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
-  const rows=[['清单ID','名称','专业','数量来源','计量方式','数量','单位','单价','币种','已计算金额','状态','单价来源','单价日期','计量依据','关联构件','待补事项','项目编号','模型修订','模型版本键']];
-  for(const row of report.rows)rows.push([row.id,row.name,row.discipline,row.quantitySource,row.quantityMethod,row.calculatedQuantity,row.unit,row.unitRate,row.currency,row.cost,row.status,row.priceSource,row.priceDate,row.measurementBasis,row.objectIds.join(';'),row.reasons.map(reason=>reason.message).join(';'),report.projectId,report.projectRevision,report.projectKey]);
+  const rows=[['清单ID','名称','专业','数量来源','计量方式','数量','单位','单价','币种','已计算金额','状态','单价来源','单价日期','计量依据','关联构件','待补事项','费用范围代码','清单来源版本键','项目编号','模型修订','模型版本键']];
+  for(const row of report.rows)rows.push([row.id,row.name,row.discipline,row.quantitySource,row.quantityMethod,row.calculatedQuantity,row.unit,row.unitRate,row.currency,row.cost,row.status,row.priceSource,row.priceDate,row.measurementBasis,row.objectIds.join(';'),row.reasons.map(reason=>reason.message).join(';'),row.scopeCode,row.sourceProjectKey,report.projectId,report.projectRevision,report.projectKey]);
   return '\ufeff'+rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
 }
