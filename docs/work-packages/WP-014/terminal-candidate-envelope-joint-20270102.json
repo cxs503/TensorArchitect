@@ -1,0 +1,117 @@
+{
+  "schema": "tensorarchitect.synthetic-engineering-evidence/1",
+  "claim": "8292030262",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004 supporting only",
+    "SCN-008"
+  ],
+  "fixedMain": "e282187444e760898cfe6e3f6311fe37176ca20d",
+  "parentPR937": "7dcda434509e2389f3df8963174a625f874e7026",
+  "jointPR939": "3971f87ec0aaff7edc583d84341735842ec305de",
+  "scope": "Only public synthetic same-source VRF cooling candidate model identity and balanced-three-phase constant-PQ radial diagnostic; no real project, actual installation, protection approval, budget or whole-building acceptance.",
+  "recovered": {
+    "artifactId": 18425457395,
+    "runId": 53177798964,
+    "sha256": "9bb4d0673e798a13f5ddbfa60d6e9e6909747c7d51f7a1f909360f374897534a",
+    "publishChecksumsVerified": 10,
+    "assetSourceVendorZipCRCsVerified": true,
+    "nativeGit": "git ls-remote exit 128: Could not resolve host github.com",
+    "sourceBaselineNote": "Restored #936 exact CI source/vendor package, not full exact latest main checkout. Initial extraction script accidentally matched distribution JSON; corrected ZIP suffix and verified archives.",
+    "mainMatchingBlobs": {
+      "dist/core/hvac/room-opening-delivery.js": "967ad5f4234ae7b087be3027c148dc6b5f0e5322",
+      "dist/core/plumbing/room-mep-coverage.js": "5888454ac83c6f1caa9fd99af19ac43f9a8426ce",
+      "dist/core/electrical/radial-load-route-delivery.js": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+    },
+    "exactRestoredOverlayBlobs": {
+      "#937 source": "db9867388e1f059e996151944ec40b5e1a960b5d",
+      "#937 tests": "7e969c41eb1a3a215a812f3732fa21ad504a2469",
+      "#939 source": "549c5183e7c5e56b633b0a4490e36ef1eb450082"
+    }
+  },
+  "execution": {
+    "node": "22.16.0",
+    "before": "node --test --test-name-pattern='candidate model identity' tests/electrical/radial-load-route-delivery.test.mjs: 0/1, expected stale issue, got null (legacy shared-source envelope accepted)",
+    "after": "node --test tests/electrical/radial-load-route-delivery.test.mjs: 54/54 both with exact #939 source overlay and without it; actual legacy standalone test rerun 54/54",
+    "joint": "In isolated checkout only, overlay exact #939 source blob, append retained fragment to existing electrical test file, then node --test --test-name-pattern='joint candidate selection' tests/electrical/radial-load-route-delivery.test.mjs: 2/2. Do not append permanently until both PRs are integrated.",
+    "planCheck": "npm run plan:check and npm run plan:render -- --check passed on restored source (not exact new CI).",
+    "jointFragmentPath": "docs/work-packages/WP-014/terminal-candidate-joint-20270102.test-fragment.txt",
+    "jointFragmentGitBlob": "182248c5a5d4bdaa2980ab018eb603592738a6c3",
+    "executedSourceBlob": "18c0983701f4022e24353b2ab32e20844c7eccf4",
+    "executedTestBlob": "f166b616e38c6d172d599c41e698fb2be0bdf059"
+  },
+  "inputs": {
+    "windowWidthM": [
+      2,
+      2.2
+    ],
+    "heightM": 1.5,
+    "wallUWM2K": 0.5,
+    "windowUWM2K": 2,
+    "deltaT_K": 10,
+    "shgc": 0.4,
+    "irradianceWM2": 350,
+    "voltageV": 400,
+    "powerFactor": 0.8,
+    "explicitReactiveToApparentRatio": 0.6,
+    "unaffectedPowerW": 7000,
+    "candidateContext": "projectId/spaceId/objectId/systemId/equipmentSource/candidateId; two different candidates share identical source. New ID must be explicit. Legacy direct mode unchanged.",
+    "limits": "Synthetic operating points and explicit P/Q, not inferred from load or from PF alone; model placement and hardware remain candidates."
+  },
+  "results": [
+    {
+      "purpose": "Synthetic residence",
+      "widthM": 6,
+      "occupants": 2,
+      "beforeW": 1095,
+      "afterW": 1141.5,
+      "deltaW": 46.50000000000001,
+      "oldP": 277.1281292110204,
+      "newP": 443.4050067376327,
+      "newQ": 332.55375505322445,
+      "pResidual": -4.281019982954604e-12,
+      "qResidual": -7.971401316808624e-14,
+      "files": 18,
+      "unaffectedW": 7000
+    },
+    {
+      "purpose": "Synthetic office",
+      "widthM": 9,
+      "occupants": 5,
+      "beforeW": 1410,
+      "afterW": 1456.5,
+      "deltaW": 46.50000000000001,
+      "oldP": 665.1075101064489,
+      "newP": 942.2356393174692,
+      "newQ": 706.6767294881018,
+      "pResidual": -1.3926637620897964e-12,
+      "qResidual": -9.192646643896296e-14,
+      "files": 18,
+      "unaffectedW": 7000
+    }
+  ],
+  "independentReference": "Window delta area * ((Uwindow-Uwall)*deltaT + SHGC*irradiance) = 46.5 W; P/Q source declarations and power conservation with computed line losses/absorption.",
+  "negatives": [
+    "Old room dependency blocks radial",
+    "Current candidate with old same-catalogue envelope blocks envelope check, preserves radial diagnostics",
+    "Missing candidate ID or foreign candidate ID rejected",
+    "Old archive rejected; new archive verifies",
+    "Unrelated row and input unchanged"
+  ],
+  "remaining": [
+    "Two variants share fixture generator; not independent full buildings",
+    "No same-run budget, equipment geometry, single phase, fire or annual energy integration",
+    "No new UI operation; integrator must register candidateId and joint test, reconcile pricing and same-source deliverables",
+    "Exact updated PR CI and full main CI required",
+    "No actual project or formal signoff"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "wholeBuildingMEPVerified": false
+}
