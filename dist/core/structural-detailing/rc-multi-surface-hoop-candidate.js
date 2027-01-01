@@ -92,10 +92,11 @@ async function buildHoopReviewQuantities(screening,replay,inventory){
   quantityBasis:'ideal continuous closed ring centerline only; no hooks, fabrication, anchorage, lap or longitudinal bars',
   inventoryMemberCount:coverage.length,candidateMemberCount:candidates.length,blockedOrMissingMemberCount:coverage.length-candidates.length,
   duplicateObjectIds:duplicates,coverage,
-  candidateSubtotal:duplicates.length?null:{nominalRingCount:candidates.reduce((s,r)=>s+r.nominalRingCount,0),nominalLengthM:candidates.reduce((s,r)=>s+r.nominalLengthM,0),nominalMassKg:candidates.reduce((s,r)=>s+r.nominalMassKg,0)},
+  candidateSubtotalScope:duplicates.length?'blocked-ambiguous-object':!candidates.length?'no-candidate':candidates.length===coverage.length?'complete-inventory':'partial-inventory',
+  candidateSubtotal:duplicates.length||!candidates.length?null:{nominalRingCount:candidates.reduce((s,r)=>s+r.nominalRingCount,0),nominalLengthM:candidates.reduce((s,r)=>s+r.nominalLengthM,0),nominalMassKg:candidates.reduce((s,r)=>s+r.nominalMassKg,0)},
   physicalAdmission:false,quantityRelease:false,physicalQuantity:null,budgetAmount:null,engineeringApproved:false,readyForConstruction:false};
  const keys=['memberId','objectId','sectionSHA256','actionSHA256','status','reason','ambiguousObjectMapping','nominalRingCount','nominalLengthM','nominalMassKg','quantityClass','physicalAdmission','pricingStatus'];
- const head=['sourceRevision','sourceModelSHA256','combinationResultSHA256','replaySHA256','screeningSHA256'];
+ const head=['sourceRevision','sourceModelSHA256','combinationResultSHA256','replaySHA256','screeningSHA256','candidateSubtotalScope'];
  const content=csv([[...head,...keys],...coverage.map(r=>[...head.map(k=>report[k]),...keys.map(k=>r[k])])]);
  const file={name:'native-frame-hoop-review-quantities.csv',content,byteCount:utf8.encode(content).length,sha256:await sha256(content)};
  const payload={screening,report,file};

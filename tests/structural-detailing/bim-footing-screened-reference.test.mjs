@@ -399,6 +399,7 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
   assert.equal(file.sha256,await sha256(file.content));assert.equal(file.byteCount,new TextEncoder().encode(file.content).length);
   assert.equal(report.inventoryMemberCount,5*args[0]);assert.equal(report.candidateMemberCount,5*args[0]);assert.equal(report.blockedOrMissingMemberCount,0);
   assert.equal(report.quantityRelease,false);assert.equal(report.physicalQuantity,null);assert.equal(report.budgetAmount,null);
+  assert.equal(report.candidateSubtotalScope,'complete-inventory');assert.ok(file.content.includes('candidateSubtotalScope'));
   assert.equal(report.sourceModelSHA256,reused.sourceModelSHA256);assert.equal(report.screeningSHA256,await hashJSON(reused));
   let length=0,mass=0;
   for(const r of report.coverage){
@@ -426,6 +427,16 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
   const partial=structuredClone(request);partial.members[0].geometry.coverMm=250;const blockedQuantity=await prepareRcMultiSurfaceHoopReviewQuantities(partial,replay),blocked=blockedQuantity.screening;
   assert.equal(blockedQuantity.report.coverage[0].nominalMassKg,null);assert.equal(blockedQuantity.report.blockedOrMissingMemberCount,1);
   assert.deepEqual(blockedQuantity.report.coverage.slice(1),report.coverage.slice(1));
+  assert.equal(blockedQuantity.report.candidateSubtotalScope,'partial-inventory');
+  assert.ok(Math.abs(blockedQuantity.report.candidateSubtotal.nominalMassKg-(report.candidateSubtotal.nominalMassKg-report.coverage[0].nominalMassKg))<1e-8);
+  const allBlocked=structuredClone(request);for(const m of allBlocked.members)m.geometry.coverMm=250;
+  const noQuantity=await prepareRcMultiSurfaceHoopReviewQuantities(allBlocked,replay);
+  assert.equal(noQuantity.report.candidateSubtotalScope,'no-candidate');assert.equal(noQuantity.report.candidateSubtotal,null);
+  assert.equal(noQuantity.report.blockedOrMissingMemberCount,report.inventoryMemberCount);
+  assert.ok(noQuantity.report.coverage.every(r=>r.nominalMassKg===null));
+  const duplicate=structuredClone(q.combinationRequest);for(const c of duplicate.cases){const model=c.request.model;model.frame.members[1].objectId=model.frame.members[0].objectId;c.request.expectedModelSHA256=await hashJSON(model);}
+  await assert.rejects(()=>solveMultiSurfaceLoadCombinations(duplicate),/frame object IDs/i);
+  console.log('HOOP_SUBTOTAL_SCOPE',JSON.stringify({storeys:args[0],complete:report.inventoryMemberCount,partial:blockedQuantity.report.candidateMemberCount,allBlocked:noQuantity.report.blockedOrMissingMemberCount,subtotal:null,duplicateRejected:true}));
   const omittedRequest=structuredClone(request);omittedRequest.replayRequest.members.shift();omittedRequest.members.shift();
   const omittedReplay=await replayRcMultiSurfaceFrameFromFreshCombination(omittedRequest.replayRequest,fresh);
   omittedRequest.expectedReplaySHA256=await hashJSON(omittedReplay);
