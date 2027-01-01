@@ -48,7 +48,7 @@ function selectCapacity(t,condition,design,placement,valid,kind,oppositeMode,sen
 }
 
 export function assessThermalTerminal(row,condition,design,raw,placement,identity){
- const t=plain(raw??{},['confirmed','source','objectId','kind','conditionId','period','indoorC','outdoorC','relativeHumidity','sensibleCapacityW','moistureCapacityKgS','water','coordination','electricalPoint','capacityCandidates'],'thermal terminal');
+ const t=plain(raw??{},['confirmed','source','objectId','kind','conditionId','period','indoorC','outdoorC','relativeHumidity','sensibleCapacityW','moistureCapacityKgS','water','coordination','electricalPoint','capacityCandidates','candidateElectricalPoints'],'thermal terminal');
  const issues=[],issue=(field,code)=>issues.push({owner:'HVAC',objectId:t.objectId??row.spaceId,field:'thermalTerminal.'+field,code});
  const kind=['vrf-cooling','radiant-heating'].includes(t.kind)?t.kind:null;
  if(!kind)issue('kind','missing-or-invalid');
@@ -91,6 +91,24 @@ export function assessThermalTerminal(row,condition,design,raw,placement,identit
  if(moistureShortfallKgS>0)issue('moistureCapacityKgS','insufficient-capacity');
  const result={kind,source:selection?selection.selectedSource:valid?t.source:null,placement,loadScope,netSensibleW,netMoistureKgS,sensibleDemandW,moistureDemandKgS,sensibleCapacityW,moistureCapacityKgS,availableW,sensibleShortfallW,moistureShortfallKgS,water,status:issues.length?'incomplete':'candidate-room-duty',issues,installedServiceVerified:false,wholeSystemVerified:false};
  if(selection)result.capacitySelection=selection;
- if(Object.hasOwn(t,'electricalPoint'))result.electricalPoint=assessRoomTerminalElectricalPoint(t.electricalPoint,result,condition,design,identity);
+ if(Object.hasOwn(t,'candidateElectricalPoints')){
+  // One explicitly sourced point per capacity ID; never infer or interpolate power.
+  const points=t.candidateElectricalPoints,selectedId=selection?.selectedId;
+  let issue=null,chosen=null;
+  if(Object.hasOwn(t,'electricalPoint'))issue='mixed-electrical-point-mode';
+  else if(!selectedId||result.status!=='candidate-room-duty')issue='candidate-capacity-not-ready';
+  else if(!Array.isArray(points)||!points.length||points.length>100)issue='invalid-candidate-electrical-points';
+  else{
+   const known=new Set(selection.trials.map(c=>c.id).filter(label)),seen=new Set();
+   for(const p of points){
+    if(!p||typeof p!=='object'||Array.isArray(p)||![Object.prototype,null].includes(Object.getPrototypeOf(p))||!label(p.candidateId)||!known.has(p.candidateId)){issue='unknown-candidate-electrical-point';break;}
+    if(seen.has(p.candidateId)){issue='duplicate-candidate-electrical-point';break;}
+    seen.add(p.candidateId);if(p.candidateId===selectedId)chosen=p;
+   }
+   if(!issue&&!chosen)issue='missing-selected-candidate-electrical-point';
+  }
+  const assessed=assessRoomTerminalElectricalPoint(issue?null:chosen,result,condition,design,identity);
+  result.electricalPoint=issue?{...assessed,issue}:assessed.status==='candidate-terminal-electrical-point'?{...assessed,candidateId:selectedId}:assessed;
+ }else if(Object.hasOwn(t,'electricalPoint'))result.electricalPoint=assessRoomTerminalElectricalPoint(t.electricalPoint,result,condition,design,identity);
  return result;
 }
