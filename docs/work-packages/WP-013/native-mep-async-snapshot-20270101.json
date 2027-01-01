@@ -1,0 +1,59 @@
+{
+  "date": "2027-01-01",
+  "claim": 8273520919,
+  "baseMain": "934084c31cbde508429ead8bffef79448952f71a",
+  "oldHead": "b661cda96b3eaca3fc25a2c9d0e47f956de6015a",
+  "artifact": 18380188840,
+  "artifactChecksums": "10/10",
+  "node": "22.16.0",
+  "command": "node docs/work-packages/WP-013/native-mep-mapped-scope-20270101.mjs",
+  "old": {
+    "exit": 1,
+    "error": "AssertionError [ERR_ASSERTION]: Missing expected rejection.",
+    "firstFailure": "bad receipt repaired after invocation accepted",
+    "setupFailure": "ERR_MODULE_NOT_FOUND vendor/earcut.js; restored vendor from same verified artifact"
+  },
+  "new": {
+    "exit": 0,
+    "sourceBlob": "dd035d507a9678a5177d3aaa4081a362d90f00ac",
+    "testBlob": "67fe2b8415ba629aaef0db32ba1a8d8b36efbb8f",
+    "cases": [
+      {
+        "use": "residential",
+        "n": 2,
+        "knownCost": 60.03332407921454,
+        "revisedCost": 100.0199980003999,
+        "unchanged": 1,
+        "unpriced": 1,
+        "duplicateRowsRemoved": 2,
+        "asyncSnapshotChecks": 6,
+        "invalidAtCallRejected": 3,
+        "validAtCallStable": 3
+      },
+      {
+        "use": "office",
+        "n": 4,
+        "knownCost": 280.06998758903444,
+        "revisedCost": 320.0566615102198,
+        "unchanged": 3,
+        "unpriced": 1,
+        "duplicateRowsRemoved": 4,
+        "asyncSnapshotChecks": 6,
+        "invalidAtCallRejected": 3,
+        "validAtCallStable": 3
+      }
+    ],
+    "capacityM3s": [
+      0.003857074640629284,
+      0.0029876771696472344
+    ],
+    "maxFlowResidualM3s": 9.317633470340425e-16,
+    "globalDemandResidualM3s": 0
+  },
+  "limitations": [
+    "Same synthetic layout generator with two scales, not independently authored buildings",
+    "Exact previous PR publication artifact plus owned replay script; not full repository checkout",
+    "No new CAD receiver, workbench, project, signature or deployment",
+    "Full current CI and root ownership remain with integration owner"
+  ]
+}
