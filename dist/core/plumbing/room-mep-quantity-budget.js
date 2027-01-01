@@ -55,7 +55,7 @@ export async function buildNativeMepQuantityBudget(raw){
  return {schema:'tensorarchitect.native-mep-quantity-budget/1',association,quantityRows,budgetInput,budget,quantityCSV,wholeBuildingQuantityVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Native new pipe/duct/cabletray centreline length and equipment count only; no fittings, supports, insulation, cable conductors, taxes, labour or statutory measurement. Explicit ownership and qualified supplied rate required; no inferred prices. Do not combine duplicate object rows with another budget.']};
 }
 export async function verifyNativeMepQuantityBudget(raw,receipt){
- checkJSON(receipt);const expected=await buildNativeMepQuantityBudget(raw);
+ checkJSON(receipt);receipt=clone(receipt);const expected=await buildNativeMepQuantityBudget(raw);
  if(await hashJSON(expected)!==await hashJSON(receipt))throw new RangeError('stale or altered native MEP budget');
  return expected;
 }
@@ -63,6 +63,9 @@ export async function verifyNativeMepQuantityBudget(raw,receipt){
 /** Reconcile only replayed mapped pipe material against the native candidate.
  * Both paths must agree; source evidence is retained, never sum both budgets. */
 export async function reconcileNativeMepMappedPipeBudget(raw,receipt,request){
+ // Capture caller-owned JSON before any asynchronous replay or hash.
+ checkJSON(raw);checkJSON(receipt);checkJSON(request);
+ raw=clone(raw);receipt=clone(receipt);request=clone(request);
  const native=await verifyNativeMepQuantityBudget(raw,receipt);
  const {runMappedPipeProductionTool,MAPPED_PIPE_TOOL}=await import('../project-delivery/mapped-pipe-stage.js');
  const mapped=await runMappedPipeProductionTool(MAPPED_PIPE_TOOL,{project:raw.project,request});

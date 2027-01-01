@@ -44,3 +44,18 @@ for(const x of v)assert.ok(Math.abs(x.ledgers[0].globalDemandResidualM3s)<1e-12)
 for(const [i,row] of rr[0].entries())if(i)assert.deepEqual(rr[1][i],row);
 console.log(JSON.stringify({use,n,baselineCapacity:rr[0][0].capacityM3s,revisedCapacity:rr[1][0].capacityM3s,maxFlowResidual:Math.max(...rr.flat().map(r=>Math.abs(r.flowResidualM3s))),demandResiduals:v.map(x=>x.ledgers[0].globalDemandResidualM3s)}));
 }
+
+// Integration return: arguments are validated and captured at invocation, not after await.
+for(const [use,n] of [['residential',2],['office',4]]){
+ const a=await fixture(use,n),receipt=await buildNativeMepQuantityBudget(a.raw),baseline=await reconcileNativeMepMappedPipeBudget(a.raw,receipt,a.request);
+ const verify=(await import('../../../dist/core/plumbing/room-mep-quantity-budget.js')).verifyNativeMepQuantityBudget;
+ const bad=structuredClone(receipt);bad.budget.knownCost+=100;const badCheck=verify(a.raw,bad);bad.budget.knownCost=receipt.budget.knownCost;
+ await assert.rejects(badCheck,/stale or altered/);
+ const good=structuredClone(receipt),goodCheck=verify(a.raw,good);good.budget.knownCost+=100;assert.deepEqual(await goodCheck,receipt);
+ const badRequest=structuredClone(a.request);badRequest.rates[0].unitRate=99;const badRun=reconcileNativeMepMappedPipeBudget(a.raw,receipt,badRequest);badRequest.rates[0].unitRate=20;
+ await assert.rejects(badRun,/conflicting mapped pipe quantity or rate/);
+ const goodRequest=structuredClone(a.request),goodRun=reconcileNativeMepMappedPipeBudget(a.raw,receipt,goodRequest);goodRequest.rates[0].unitRate=99;assert.deepEqual(await goodRun,baseline);
+ const goodRaw=structuredClone(a.raw),rawRun=reconcileNativeMepMappedPipeBudget(goodRaw,receipt,a.request);goodRaw.project.revision++;assert.deepEqual(await rawRun,baseline);
+ const badRaw=structuredClone(a.raw);badRaw.project.revision++;const rawReject=reconcileNativeMepMappedPipeBudget(badRaw,receipt,a.request);badRaw.project.revision--;await assert.rejects(rawReject,/stale project/);
+ console.log(JSON.stringify({use,n,asyncSnapshotChecks:6,invalidAtCallRejected:3,validAtCallStable:3}));
+}
