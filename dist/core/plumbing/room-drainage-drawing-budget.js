@@ -22,12 +22,14 @@ export async function buildRoomDrainageDrawingBudgetHandoff(raw){
  const association={projectSHA256:binding.projectSHA256,sourceRevision:binding.sourceRevision,inputSHA256:await hashJSON(x),mappedResultSHA256:await hashJSON(mapped),reviewInputSHA256:review.association.inputSHA256};
  const keys=['objectId','objectSHA256','scopeCode','unit','quantityM','unitRate','amount','currency','priceSource','priceDate','status','quantityStatus','quantityIssues','conditionIds','profileFiles','sectionFiles','clearanceStatuses'];
  const files=[...review.files,{name:'mapped-pipe-body-budget.csv',mime:'text/csv',content:csv([['projectSHA256','sourceRevision',...keys],...physicalRows.map(r=>[association.projectSHA256,association.sourceRevision,...keys.map(k=>safe(Array.isArray(r[k])?r[k].join(';'):r[k]))])])}];
- validateFileNames(files);
- const fileIndex=await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)})));
  const blockedMappedPipeIds=physicalRows.filter(r=>r.quantityM===null).map(r=>r.objectId);
  const missingRatePipeIds=physicalRows.filter(r=>r.quantityM!==null&&r.unitRate===null).map(r=>r.objectId);
  const reviewOnlyPipeIds=[...byId.keys()].filter(id=>!seen.has(id));
  const coverage={blockedMappedPipeIds,missingRatePipeIds,reviewOnlyPipeIds,mappedPipeCount:physicalRows.length,reviewPipeCount:byId.size,conditionRows:review.rows.length,unpricedCount:physicalRows.filter(r=>r.amount===null).length,knownCost:binding.knownCost,totalCost:null};
+ const register={schema:'tensorarchitect.mapped-pipe-body-register/1',association,coverage,physicalRows,engineeringApproved:false,readyForConstruction:false};
+ files.push({name:'mapped-pipe-body-register.json',mime:'application/json',content:JSON.stringify(register,null,2)+'\n'});
+ validateFileNames(files);
+ const fileIndex=await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,sha256:await sha256(f.content)})));
  const manifest={schema:'tensorarchitect.room-drainage-drawing-budget/1',association,coverage,fileIndex,engineeringApproved:false,readyForConstruction:false};
  return checkJSON({...manifest,physicalRows,files:[...files,{name:'drawing-budget-manifest.json',mime:'application/json',content:JSON.stringify(manifest,null,2)+'\n'}],limitations:['Mapped pipe bodies only; use existing mapped budget scope once, never add this review copy to another budget. Review CAD files and conservative clearance are not construction drawings or client acceptance.']});
 }

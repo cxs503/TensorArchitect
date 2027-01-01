@@ -1,0 +1,58 @@
+{
+  "date": "2027-01-01",
+  "claim": 8279467152,
+  "base": "ebe9e71916b8c914cc87bb15f3c296f4640d39d5",
+  "priorHead": "40760ec36329f27a355c5d41c45ab52926968653",
+  "artifact": {
+    "id": 18397215081,
+    "sha256": "3219ed735fcd474ae369db308a86e1cb919160a6976b00c5d27582c28a122402",
+    "publishChecksums": 10,
+    "assetsCRC": "pass"
+  },
+  "node": "22.16.0",
+  "before": {
+    "exitCode": 1,
+    "error": "machine-readable mapped pipe register missing"
+  },
+  "after": {
+    "exitCode": 0,
+    "registerReadbacks": 6,
+    "rehashedRegisterRejections": 2,
+    "rootTests": {
+      "pass": 2,
+      "fail": 0
+    },
+    "planCheck": "pass",
+    "planRenderCheck": "pass",
+    "cases": [
+      {
+        "use": "residential",
+        "pipeCount": 4,
+        "registerReadbacks": 3,
+        "unchangedRows": 2,
+        "priceDeltaCNY": 17.009943006110575
+      },
+      {
+        "use": "office",
+        "pipeCount": 6,
+        "registerReadbacks": 3,
+        "unchangedRows": 4,
+        "priceDeltaCNY": 17.00994300611069
+      }
+    ],
+    "missingDemandIsolated": true,
+    "oldReceiptRejected": true,
+    "totalCost": null
+  },
+  "commands": [
+    "node docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs",
+    "node --test --test-name-pattern='drainage drawing budget and source-bound review regression|drainage drawing and native budget reconciliation regression' tests/mep-system-design.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "localBlobs": {
+    "production": "1484bc69430709b04fc2c32cc9bdb129f861f0bd",
+    "test": "545663b9f48ed9e8a479885f056ddad03cb15658"
+  },
+  "limitations": "Public synthetic fixtures share a building generator, horizontal gravity network only. Restored exact prior CI artifact, not full native Git checkout. JSON register is an archive review copy of existing quantities, not additive budget, new solver, workbench action, actual engineering review or signoff."
+}

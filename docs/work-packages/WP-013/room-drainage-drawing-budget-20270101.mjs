@@ -140,5 +140,13 @@ for(const use of ['residential','office']){
  assert.equal(after.coverage.missingRatePipeIds[0],'other-0');assert.equal(after.coverage.totalCost,null);
  assert.equal(await hashJSON(a),original);await verifyRoomDrainageDrawingBudgetHandoff(b,after);await assert.rejects(()=>verifyRoomDrainageDrawingBudgetHandoff(b,before),/stale or altered/);
  const altered=structuredClone(after);row(altered,'trunk').hydraulicConditions[0].demandM3s=0;await assert.rejects(()=>verifyRoomDrainageDrawingBudgetHandoff(b,altered),/stale or altered/);
+ const registerName='mapped-pipe-body-register.json';
+ for(const receipt of [before,after,missing]){
+  const f=receipt.files.find(v=>v.name===registerName);assert.ok(f,'machine-readable mapped pipe register missing');
+  const saved=JSON.parse(f.content);assert.deepEqual(saved.association,receipt.association);assert.deepEqual(saved.coverage,receipt.coverage);assert.deepEqual(saved.physicalRows,receipt.physicalRows);assert.equal(saved.engineeringApproved,false);assert.equal(saved.readyForConstruction,false);
+  assert.equal(receipt.fileIndex.find(v=>v.name===registerName).sha256,await sha256(f.content));
+ }
+ const alteredFile=structuredClone(after);const f=alteredFile.files.find(v=>v.name===registerName),parsed=JSON.parse(f.content);row(parsed,'trunk').hydraulicConditions[0].demandM3s=0;f.content=JSON.stringify(parsed,null,2)+'\n';alteredFile.fileIndex.find(v=>v.name===registerName).sha256=await sha256(f.content);await assert.rejects(()=>verifyRoomDrainageDrawingBudgetHandoff(b,alteredFile),/stale or altered/);
+ console.log(JSON.stringify({use,registerRows:after.physicalRows.length,registerReplays:3,alteredRehashedRegisterRejected:true}));
  console.log(JSON.stringify({use,connected:true,pipeCount:after.physicalRows.length,roomDemandCount:n+(n-1),trunkBefore:row(before,'trunk').hydraulicConditions,trunkAfter:row(after,'trunk').hydraulicConditions,unaffected:after.physicalRows.length-2,delta,actualDelta:after.coverage.knownCost-before.coverage.knownCost,missingTrunkIsolated:true,missingRate:after.coverage.missingRatePipeIds,oldAndAlteredRejected:true,dxfCount:after.files.filter(v=>v.name.endsWith('.dxf')).length}));
 }
