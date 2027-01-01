@@ -1,0 +1,93 @@
+{
+  "date": "2027-01-02",
+  "scope": "WP-012 room-side candidate review only, public synthetic inputs",
+  "base": "3995c781c84f076dc7e8abb6ac305853bacd1878",
+  "sourceBeforeBlob": "828351327e77b6a1131c155b3ba3bd4127028daf",
+  "dependencyBlob": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+  "sourceAfterBlob": "92e8fbf4a5a7c2e43955693d0d28cadc4113866f",
+  "testBlob": "bf8230ad39858fb8d7e7541de7e8e7ea162694b9",
+  "node": "22.16.0",
+  "command": "node --test tests/hvac/room-thermal-terminal-candidates.test.mjs",
+  "execution": {
+    "before": {
+      "exit": 1,
+      "pass": 0,
+      "fail": 3,
+      "error": "thermal terminal 包含未知字段 capacityCandidates"
+    },
+    "after": {
+      "exit": 0,
+      "pass": 3,
+      "fail": 0
+    },
+    "environment": "Native git DNS failed; fixed-base source and entire direct production-data dependency reconstructed and Git blob verified; isolated actual production module, not full project checkout. No mock."
+  },
+  "method": "Independent steady sensible heat Q=(A_wall*U_wall+A_window*U_window)*deltaT+occupants*70+other+solar, explicit moisture generation, then exact production capacity assessment. Electrical power is independent explicitly provided single-phase operating point V*I*PF, not inferred from cooling duty.",
+  "cases": [
+    {
+      "name": "residential",
+      "windowAreaM2": [
+        2,
+        6
+      ],
+      "sensibleDemandW": [
+        580,
+        620
+      ],
+      "deltaW": 40,
+      "moistureKgS": 0.00004,
+      "selected": [
+        "small",
+        "large"
+      ],
+      "selectedCapacityW": [
+        580,
+        630
+      ],
+      "explicitPowerW": [
+        128.8,
+        165.60000000000002
+      ]
+    },
+    {
+      "name": "office",
+      "windowAreaM2": [
+        3,
+        7
+      ],
+      "sensibleDemandW": [
+        1570,
+        1630
+      ],
+      "deltaW": 60,
+      "moistureKgS": 0.00015000000000000001,
+      "selected": [
+        "small",
+        "large"
+      ],
+      "selectedCapacityW": [
+        1570,
+        1640
+      ],
+      "explicitPowerW": [
+        128.8,
+        165.60000000000002
+      ]
+    }
+  ],
+  "negativeCases": [
+    "missing or stale/unconfirmed ratings",
+    "insufficient sensible or moisture capacity",
+    "duplicate candidate IDs",
+    "mixed direct and candidate capacity modes",
+    "unsupported heating candidate mode",
+    "missing or opposite-mode load, blocked outdoor exchange",
+    "no placement",
+    "old or mismatched candidate electrical point"
+  ],
+  "otherRoomUnchanged": true,
+  "originalInputUnchanged": true,
+  "legacyDirectModePreserved": true,
+  "ranking": "minimum adequate sensible W, then moisture kg/s, then ID; no cost or product recommendation",
+  "integration": "Existing opening delivery delegates to assessThermalTerminal; optional thermalTerminal.capacityCandidates and electricalPoint.candidateId need shared input/UX and root test registration by integration owner; result carries capacitySelection. Exact end-to-end CI, equipment compatibility, geometry/port/routing, actual catalogue and prices, whole-building service, actual project, construction acceptance not verified. No merge/deploy."
+}
