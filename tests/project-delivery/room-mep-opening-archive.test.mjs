@@ -196,3 +196,34 @@ for(const f of fixtures)test(f.kind+' native window schedule and paired budget w
  }
  console.log(JSON.stringify({kind:f.kind,stageMembers:[out.before.stage.files.length,out.after.stage.files.length],constructionMembers:[out.link.before.constructionMembers,out.link.after.constructionMembers],windowCostDelta:changed.delta,slabCostDelta,slabAreaBefore:by(before,slabIds[0]).result.results.association.areaM2,slabAreaAfter:by(after,slabIds[0]).result.results.association.areaM2,pipeCostDelta:pipeDelta,pipeCount:pipes.length,pipeBeforeCapacity:by(before,pipes[0].id).result.results.analysis.capacity.flowM3s,pipeAfterCapacity:by(after,pipes[0].id).result.results.analysis.capacity.flowM3s,finishCostDelta:compareStageFinishCosts(costA,costB).selectedDelta,unpriced:out.link.comparison.rows.find(r=>r.id==='unpriced-wall').afterStatus,review:out.link.after.reviewRecords[0].status,finishRooms:costB.rows.length,missingPriceStage:missingStage!==null}));
 });
+
+// Native MEP quantity review in the existing task and frozen archive, never an additional budget charge.
+for(const f of fixtures)test(f.kind+' native MEP budget task frozen reissue',async()=>{
+ const {listRoomMepProductionTools}=await import('../../dist/core/project-tasks/room-mep-production.js');
+ assert.equal(listRoomMepProductionTools()[0].inputExample.nativeBudgetConditions,null);
+ const x=await fixture(f),run=f.kind==='residential'?3:6,drop=.1,rate=20,pipeId='budget-pipe',unpricedId=x.project.bim.elements[0].id;
+ x.project.bim.systems.push({id:'BUDGET-DRAIN',name:'Synthetic drainage quantity scope',discipline:'plumbing',description:S});
+ x.project.bim.elements.push({id:pipeId,name:pipeId,category:'pipe',levelId:x.project.levels[0].id,systemId:'BUDGET-DRAIN',geometry:{kind:'segment',start:[1,1,2.3],end:[1+run,1,2.3-drop],section:'circle',diameter:.22,wallThickness:.01}});
+ x.project=normalizeBuildingProject(x.project);x.expectedProjectSHA256=await hashJSON(x.project);
+ x.nativeBudgetConditions=[{conditionId:'design',items:x.project.bim.elements.map(e=>({objectId:e.id,discipline:e.id===pipeId?'plumbing':'hvac',ownershipSource:S,measurementBasis:e.id===pipeId?'synthetic centreline length':'synthetic equipment count',unitRate:e.id===unpricedId?null:e.id===pipeId?rate:100,priceSource:e.id===unpricedId?'':S,priceDate:e.id===unpricedId?null:'2027-01-01'}))}];
+ const original=await hashJSON(x),w=workspace(x),a=await runDesignProduction(w,time),t=a.tasks[0];assert.equal(t.status,'requires-correction',t.error?.message);
+ w.reviews=[{id:'budget-review',taskId,role:'checker',reviewer:'Synthetic record',date:time.createdAt,decision:'accepted',resultSHA256:t.resultSHA256,note:'Not formal approval'}];
+ const next=structuredClone(x);next.project.bim.elements.find(e=>e.id===pipeId).geometry.end[0]+=f.delta;next.project.revision++;next.project=normalizeBuildingProject(next.project);next.expectedProjectSHA256=await hashJSON(next.project);
+ const nw=workspace(next);nw.reviews=structuredClone(w.reviews);const b=await runDesignProduction(nw,time),u=b.tasks[0];assert.equal(u.status,'requires-correction',u.error?.message);assert.equal(b.reviews[0].status,'stale-record');
+ const before=await deliver(w),after=await deliver(nw),prefix='tasks/'+taskId+'/room-mep-service/',path=prefix+'native-mep-budget-review.json',csvPath=prefix+'native-mep-budget-quantities.csv',decode=new TextDecoder(),read=(p,n)=>JSON.parse(decode.decode(p.members.get(n)));
+ const old=read(before,path),fresh=read(after,path),expectedDelta=rate*(Math.hypot(run+f.delta,drop)-Math.hypot(run,drop));
+ for(const [packet,result,model,budget] of [[before,t,x,old],[after,u,next,fresh]]){
+  assert.equal(budget.association.projectSHA256,model.expectedProjectSHA256);assert.equal(budget.budget.totalCost,null);assert.equal(budget.engineeringApproved,false);assert.equal(budget.quantityRows.find(r=>r.objectId===unpricedId).cost,null);
+  const files=result.result.results.serviceFiles;for(const name of [path,csvPath]){const f=files.find(v=>prefix+v.name===name);assert.deepEqual(packet.members.get(name),utf8.encode(f.content));assert.equal(f.sha256,await sha256(packet.members.get(name)));}
+  const index=read(packet,prefix+'room-mep-service-index.json'),entries=index.files.filter(v=>v.scope==='native-mep-budget-review');assert.equal(entries.length,2);assert.ok(entries.every(v=>v.projectSHA256===model.expectedProjectSHA256&&v.sourceInputSHA256===budget.association.inputSHA256));
+ }
+ near(old.budget.knownCost,rate*Math.hypot(run,drop)+100*(x.project.bim.elements.length-2));near(fresh.budget.knownCost-old.budget.knownCost,expectedDelta);
+ assert.deepEqual(old.quantityRows.filter(r=>r.objectId!==pipeId),fresh.quantityRows.filter(r=>r.objectId!==pipeId));const [oldCondition]=t.result.results.conditions,[newCondition]=u.result.results.conditions;assert.notEqual(oldCondition.hvacConditionSource,newCondition.hvacConditionSource);assert.deepEqual(oldCondition.roomRows,newCondition.roomRows);assert.deepEqual(oldCondition.coverage,newCondition.coverage);assert.deepEqual(oldCondition.levels,newCondition.levels);
+ await assert.rejects(()=>receiveStageDelivery(before.archive.bytes,{expectedSHA256:after.archive.zipSHA256}));
+ const members=new Map(after.members),manifest=read(after,'manifest.json'),index=read(after,'delivery-index.json');
+ const replace=async(name,bytes)=>{members.set(name,bytes);for(const rows of [manifest.files,index.files]){const row=rows.find(f=>f.name===name);if(row){row.bytes=bytes.length;row.sha256=await sha256(bytes);}}};
+ await replace(path,before.members.get(path));await replace('delivery-index.json',utf8.encode(json(index)));members.set('manifest.json',utf8.encode(json(manifest)));
+ await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...members].map(([name,content])=>({name,content})))),/房间机电专业文件复算不符/);
+ assert.equal(await hashJSON(x),original);
+ console.log(JSON.stringify({kind:f.kind,inventory:fresh.quantityRows.length,unaffected:fresh.quantityRows.length-1,oldCost:old.budget.knownCost,newCost:fresh.budget.knownCost,expectedDelta,files:[before.archive.files.length,after.archive.files.length],unpriced:unpricedId,total:null}));
+});
