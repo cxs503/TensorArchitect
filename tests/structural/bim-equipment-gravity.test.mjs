@@ -230,8 +230,26 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  // Persistence may reorder object keys without changing their canonical content.
  const reversedKeys=o=>Object.fromEntries(Object.entries(o).reverse());
  reopened.report=reversedKeys(reopened.report);reopened.report.rows=reopened.report.rows.map(reversedKeys);
- const checked=await verifyJointOpeningEquipmentCageRevision(cageRequest,reopened,cage.reportSHA256);
+ const {receiveJointCageBudgetReview}=await import('../../dist/core/structural-detailing/rc-bim-joint-cage-budget-review.js');
+ const budgetReview=await receiveJointCageBudgetReview(cageRequest,reopened,cage.reportSHA256),checked=budgetReview.report.sourceReceipt;
  assert.equal(checked.fileCount,Object.keys(cage.files).length+Object.keys(cage.before.files).length+Object.keys(cage.after.files).length);assert.equal(checked.quantityRelease,false);
+ assert.equal(budgetReview.report.rows.length,memberCount*2);
+ assert.equal(budgetReview.report.budgetAmount,null);assert.equal(budgetReview.report.physicalAdmission,false);
+ assert.equal(budgetReview.reviewSHA256,await hashJSON({report:budgetReview.report,file:budgetReview.file}));
+ assert.equal(new Set(budgetReview.report.rows.map(r=>JSON.stringify([r.objectId,r.kind]))).size,memberCount*2);
+ for(const r of budgetReview.report.rows){
+  assert.equal(r.unit,'kg');assert.equal(r.physicalQuantity,null);assert.equal(r.unitRate,null);assert.equal(r.cost,null);
+  for(const side of ['before','after']){
+   const v=cage[side].report.coverage.find(v=>v.objectId===r.objectId);
+   assert.equal(r[side+'LevelId'],v.levelId);assert.equal(r[side+'BindingSHA256'],v.bindingSHA256??null);
+   const g=v.status==='nominal-cage-reference'?JSON.parse(cage[side].files[v.files.find(n=>n.endsWith('/geometry.json'))]):null;
+   const expected=!g?null:r.kind==='straight-longitudinal'?g.longitudinal.solids.reduce((s,q)=>s+Math.PI*q.diameterMm**2/4*q.lengthMm*7850/1e9,0):g.transverse.schedule.reduce((s,q)=>s+Math.PI*q.diameterMm**2/4*q.nominalLengthMm*7850/1e9,0);
+   if(expected===null)assert.equal(r[side+'NominalKg'],null);else assert.ok(Math.abs(r[side+'NominalKg']-expected)<1e-8);
+  }
+  if(r.objectId===missingId){assert.equal(r.afterNominalKg,null);assert.equal(r.deltaNominalKg,null);}else assert.ok(Math.abs(r.deltaNominalKg-(r.afterNominalKg-r.beforeNominalKg))<1e-8);
+ }
+ await assert.rejects(()=>receiveJointCageBudgetReview(cageRequest,cage,'0'.repeat(64)),/Stale or changed joint cage report/);
+ console.log('CAGE_BUDGET_REVIEW',JSON.stringify({bays:cfg.bays,members:memberCount,rows:budgetReview.report.rows.length,missingRows:budgetReview.report.rows.filter(r=>r.afterNominalKg===null).length,comparableRows:budgetReview.report.rows.filter(r=>r.deltaNominalKg!==null).length,budgetAmount:null,reviewSHA256:budgetReview.reviewSHA256}));
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,cage,'0'.repeat(64)),/Stale or changed joint cage report/);
  const edited=structuredClone(cage);edited.after.files[Object.keys(edited.after.files).find(n=>n.endsWith('.dxf'))]+='tamper';
  await assert.rejects(()=>verifyJointOpeningEquipmentCageRevision(cageRequest,edited,cage.reportSHA256),/package or file mismatch/);
