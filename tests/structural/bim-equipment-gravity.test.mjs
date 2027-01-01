@@ -5,6 +5,7 @@ import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 import {runPreparedBimBuildingCombinations} from '../../dist/core/structural/bim-building-load-combinations.js';
 import {replayBimEquipmentGravity} from '../../dist/core/structural/bim-equipment-gravity.js';
+import {replayBimEquipmentFrameFromFreshGravity} from '../../dist/core/structural-detailing/bim-equipment-frame-replay.js';
 const src='Independent synthetic fixture, not an engineering condition';
 // Two different fully fixed-base two-storey buildings with explicit coupled slabs.
 async function fixture({bays,width,depth,height,mass}){
@@ -111,4 +112,22 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,additionalNodalMass:raw.mass}}),/additionalNodalMass/);
  await assert.rejects(()=>replayBimEquipmentCoupled({gravity:raw,modalReview:{...settings,caseId:'U'}}),/nonzero/);
  console.log('COUPLED_EQUIPMENT',JSON.stringify({bays:cfg.bays,massKg:cfg.mass,memberCount,deltaMomentNm:delta,residual:Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError),frequencyBefore:before.modalReport.modal.result.modes[0].frequencyHz,frequencyAfter:after.modalReport.modal.result.modes[0].frequencyHz,driftBefore:before.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio,driftAfter:after.modalReport.modal.spectrumReview.driftPairs[0].peakDriftRatio}));
+});
+
+for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('fresh equipment gravity to frame section witnesses '+cfg.bays,async()=>{
+ const {raw,base,memberCount}=await fixture(cfg),out=await replayBimEquipmentGravity(raw);
+ assert.equal(out.report.status,'candidate-gravity-replayed');
+ const section={widthMm:400,depthMm:250,patches:[-140,140].flatMap((x,i)=>[-65,65].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+ const members=out.combinationReport.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const input={expectedGravityReportSHA256:out.reportSHA256,members},result=await replayBimEquipmentFrameFromFreshGravity(out,input);
+ assert.equal(result.report.memberCount,memberCount);assert.equal(result.report.omittedMemberIds.length,0);assert.equal(result.report.engineeringApproved,false);
+ assert.equal(result.report.frameReplaySHA256,await hashJSON(result.replay));
+ const loaded=out.combinationReport.combinations.results.find(v=>v.id==='C'),unloaded=out.combinationReport.combinations.results.find(v=>v.id==='U');
+ const original=base.report.combinations.results.find(v=>v.id==='U');assert.deepEqual(unloaded.result.frameMembers,original.result.frameMembers);
+ for(const m of result.replay.members)for(const a of m.actions){const c=a.caseId==='C'?loaded:unloaded,v=c.result.frameMembers.find(q=>q.id===m.memberId).localEndForces;assert.equal(a.frameActionsSI.N,a.station==='end-i'?-v[0]:v[6]);}
+ const delta=out.combinationReport.independentWrenchAudits[0].reactionForceN[2]-base.report.independentWrenchAudits[0].reactionForceN[2];assert.ok(Math.abs(delta-cfg.mass*9.81*1.2)<1e-6);
+ await assert.rejects(()=>replayBimEquipmentFrameFromFreshGravity(structuredClone(out),input),/fresh equipment gravity receipt/);
+ await assert.rejects(()=>replayBimEquipmentFrameFromFreshGravity(out,{...input,expectedGravityReportSHA256:'0'.repeat(64)}),/Stale equipment/);
+ out.report.attachments[0].weightN+=1;await assert.rejects(()=>replayBimEquipmentFrameFromFreshGravity(out,input),/fresh equipment gravity receipt/);
+ console.log('EQUIPMENT_FRAME',JSON.stringify({bays:cfg.bays,members:memberCount,actions:result.replay.members.reduce((n,m)=>n+m.actions.length,0),unproven:result.report.unproven.length,delta,zeroFactorUnchanged:true}));
 });

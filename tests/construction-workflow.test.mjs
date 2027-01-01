@@ -271,3 +271,27 @@ for(const [floorCount,width,depth] of [[2,28,18],[4,36,24]])test(`explicit cross
   assert.notEqual(revised.rows[0].baseQuantity,duplicate.rows[0].baseQuantity);assert.equal(revised.totalCost,null);
   const reverse=read(p,[c,b,a]);assert.equal(reverse.knownCost,duplicate.knownCost);
 });
+
+for(const [floorCount,width,depth] of [[2,30,20],[4,38,26]])test(`unresolved cross-discipline scope cannot produce a priced overlap (${floorCount} storeys)`,()=>{
+  const p=createBuildingProject({floorCount,width,depth}),[w0,w1,w2]=p.walls;
+  const make=(id,objectIds,extra={})=>line({id,objectIds,quantitySource:'netVolume',quantity:null,unit:'m3',kind:'material',scopeCode:'wall-body',measurementBasis:'native net wall volume',...extra});
+  const a=make('A',[w0.id,w1.id]),b=make('B',[w1.id],{discipline:'structure',scopeCode:''}),c=make('C',[w2.id],{scopeCode:'independent'}),d=make('D',[w1.id],{kind:'labor',discipline:'structure',scopeCode:''});
+  const read=(project,items)=>calculateConstructionBudget(project,budget({items,limit:null}),{requiredDisciplines:['architecture','structure']});
+  const result=read(p,[a,b,c,d]);
+  assert.equal(result.complete,false);assert.equal(result.totalCost,null);
+  assert.deepEqual(result.rows.slice(0,2).map(r=>r.cost),[null,null]);
+  assert.equal(result.missing.filter(r=>r.code==='unresolved-cost-scope').length,2);
+  assert.equal(result.knownCost,result.rows[2].cost+result.rows[3].cost);
+  assert.equal(result.rows[2].cost,100*listBimObjects(p).find(r=>r.id===w2.id).quantities.netVolume);
+  const csv=exportConstructionBudgetCSV(result),header=csv.split('\r\n')[0];
+  assert.ok(header.includes('"费用范围代码","清单来源版本键"'));assert.ok(csv.includes('"wall-body","'+result.rows[0].sourceProjectKey+'"'));
+  const resolved=read(p,[a,{...b,scopeCode:'wall-other'},c,d]);assert.equal(resolved.complete,true);
+  const knownDuplicate=read(p,[a,{...b,scopeCode:'wall-body'},c,d]);assert.equal(knownDuplicate.missing.filter(r=>r.code==='overlapping-cost-scope').length,2);
+  const sameDiscipline=read(p,[a,{...b,discipline:'architecture'},c,d]);assert.ok(!sameDiscipline.missing.some(r=>r.code==='unresolved-cost-scope'));
+  const bothUnscoped=read(p,[{...a,scopeCode:''},b,c,d]);assert.equal(bothUnscoped.missing.filter(r=>r.code==='unresolved-cost-scope').length,2);
+  const missing=read(p,[a,{...b,unitRate:null},c,d]);assert.deepEqual(missing.rows.slice(0,2).map(r=>r.cost),[null,null]);assert.ok(missing.missing.some(r=>r.code==='unit-rate-unknown'));
+  const reverse=read(p,[d,c,b,a]);assert.equal(reverse.knownCost,result.knownCost);
+  const next=structuredClone(p);next.revision++;next.walls[1].thickness-=.02;const revised=read(normalizeBuildingProject(next),[a,b,c,d]);
+  assert.notEqual(revised.rows[1].baseQuantity,result.rows[1].baseQuantity);assert.equal(revised.rows[2].cost,result.rows[2].cost);assert.equal(revised.totalCost,null);
+  console.log(JSON.stringify({floorCount,objects:p.walls.length,ambiguous:result.rows.filter(r=>r.reasons.some(v=>v.code==='unresolved-cost-scope')).length,independentCost:result.rows[2].cost,quantityBefore:result.rows[1].baseQuantity,quantityAfter:revised.rows[1].baseQuantity,knownSubtotal:result.knownCost,total:result.totalCost}));
+});

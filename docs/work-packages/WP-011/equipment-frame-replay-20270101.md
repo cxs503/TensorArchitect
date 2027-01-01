@@ -1,0 +1,11 @@
+# WP-010/011 explicit mounted equipment to frame replay — 2027-01-01
+
+Refs #52, claim 8272603724; REQ-014/015; SCN-003/004. Fixed source 9446605a8b712a399018cc9e14d735f19ba71198; main observed 934084c31cbde508429ead8bffef79448952f71a. Prior run 53079358524 five required checks successful, publish skipped. Workbench artifact 18377228927 SHA256 2e2227e7e8f2c297f2031d702a55f44989f91170f2b436267100ade924b2e659, ZIP CRC passed. Git DNS failed (Could not resolve host). Restored core/vendor and locally reconstructed existing two-bay fixture function and new test body; this is scoped execution, not complete latest checkout or exact registered full test file.
+
+Actual Node 22.16.0 targeted test 2/2, 4.754s, log SHA256 c9b864a77e3427d65c0fe89472fbf5f6acd42c1a37ea2dd30d074d33e37a5bcf.
+- 1 bay / 2 storeys: 20 members, 80 action rows, 0 unproven discrete section witnesses, reaction delta 11772.00000000001 N.
+- 2 bays / 2 storeys: 32 members, 128 rows, 0 unproven, reaction delta 8593.559999999961 N.
+- Explicit mass 1000 / 730 kg, gravity 9.81 m/s2, factor 1.2 / 0. Zero-factor member arrays unchanged, independent reaction increment compared to mass*g*factor, axial actions matched actual global results at both ends. Copied receipt, stale report hash and edited attachment refused. Explicit modeled support is not physical approval.
+
+Reproduce registered tests: node --test --test-name-pattern='fresh equipment gravity to frame section witnesses' tests/structural/bim-equipment-gravity.test.mjs
+Use replayBimEquipmentGravity(raw) followed by replayBimEquipmentFrameFromFreshGravity(gravity,{expectedGravityReportSHA256:gravity.reportSHA256,members,invalidSectionPolicy?}). Existing member mappings use object/member/material/section identity, signed local axes, explicit mm/MPa section inputs. No new global solve after gravity handoff. Returns fresh replay and replayRequest usable by existing hoop screening, report and equipment-frame-actions.csv (N, N m, kN, kN m) and equipment-frame-replay.json. Integration owner registers handoff in shared workbench. No automatic inference of mass/support, no actual seismic/resistance/design approval, no physical cage or price, no real project acceptance, no merge or deployment. Exact CI and shared workbench integration still required. Plan check/render not locally executable in scoped artifact.

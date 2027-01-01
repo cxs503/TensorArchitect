@@ -3,10 +3,18 @@
  * factors, physical support inference or engineering approval. SI. */
 import {checkJSON,plain,rows,id,text,finite,unique,hashJSON,csv} from '../production-data.js';
 import {runPreparedBimBuilding,runPreparedBimBuildingUnilateral,prepareBimBuildingUnilateralPattern} from './bim-building-model-input.js';
-import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations} from './multi-surface-load-combinations.js';
+import {solveMultiSurfaceLoadCombinations,solveMultiSurfaceUnilateralLoadCombinations,snapshotFreshMultiSurfaceCombination} from './multi-surface-load-combinations.js';
 import {reviewGlobalWrench} from './global-wrench-review.js';
 import {combinationMemberActionRows} from './combination-member-action-rows.js';
 const fail=m=>{throw new RangeError(m);};
+const freshPreparedCombinations=new WeakMap();
+/** Return only a current genuine linear combination; never promote a serialized receipt. */
+export async function freshBimBuildingCombination(receipt){
+ const binding=freshPreparedCombinations.get(receipt);
+ if(!binding||receipt.reportSHA256!==binding.sha||await hashJSON(receipt.report)!==binding.sha)fail('Expected unmodified fresh BIM combination receipt');
+ await snapshotFreshMultiSurfaceCombination(binding.combined);
+ return binding.combined;
+}
 export async function runPreparedBimBuildingCombinations(raw){return runPreparedCombinations(raw,false);}
 /** Separate explicit nonlinear candidate. Never accepted as the legacy linear design receipt. */
 export async function runPreparedBimBuildingUnilateralCombinations(raw){return runPreparedCombinations(raw,true);}
@@ -64,5 +72,7 @@ async function runPreparedCombinations(raw,unilateral){
   files['combination-balance.csv']=csv([['projectSHA256','sourceRevision','combinationId','modelSHA256','appliedFxN','appliedFyN','appliedFzN','appliedMxNm','appliedMyNm','appliedMzNm','reactionFxN','reactionFyN','reactionFzN','reactionMxNm','reactionMyNm','reactionMzNm','relativeForceError','relativeMomentError'],...audits.map(a=>[...prefix,a.combinationId,a.modelSHA256,...a.appliedForceN,...a.appliedMomentNm,...a.reactionForceN,...a.reactionMomentNm,a.relativeForceError,a.relativeMomentError])]);
   files['frame-control-actions.csv']=csv([['projectSHA256','sourceRevision','memberId','objectId','component','unit','minCombinationId','min','maxCombinationId','max'],...combined.frameMemberControls.flatMap(m=>m.localEndForces.map((v,i)=>[...prefix,m.id,m.objectId,['Fx','Fy','Fz','Mx','My','Mz'][i%6]+(i<6?'1':'2'),i%6<3?'N':'N m',v.min.caseId,v.min.value,v.max.caseId,v.max.value]))]);
  }
- return {report,reportSHA256:await hashJSON(report),files};
+ const receipt={report,reportSHA256:await hashJSON(report),files};
+ if(combined&&!unilateral)freshPreparedCombinations.set(receipt,{sha:receipt.reportSHA256,combined});
+ return receipt;
 }
