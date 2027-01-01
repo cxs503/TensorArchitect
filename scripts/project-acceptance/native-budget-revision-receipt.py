@@ -30,6 +30,34 @@ def close(a, b):
     return abs(a-b) <= max(Decimal('0.0000001'), max(abs(a), abs(b))*Decimal('0.0000000001'))
 
 
+def verify_summaries(report, rows, currency, subtotal):
+    selected = list(rows.values())
+    complete = all(r['status'] == 'priced' for r in selected)
+    totals = report['totals']
+    demand(len(totals) == 1 and totals[0]['currency'] == currency, 'invalid currency totals')
+    t = totals[0]
+    demand(close(number(t['knownCost']), subtotal) and t['complete'] is complete and t['unpricedCount'] == sum(r['cost'] is None for r in selected) and t['incompleteCount'] == sum(r['status'] != 'priced' for r in selected), 'invalid currency summary')
+    demand((t['totalCost'] is not None and close(number(t['totalCost']), subtotal)) if complete else t['totalCost'] is None, 'invalid currency total')
+    disciplines = report['byDiscipline']
+    ids = [d['id'] for d in disciplines]
+    demand(len(ids) == len(set(ids)) and all(r['discipline'] in ids for r in selected), 'missing or duplicate discipline summary')
+    required_gaps = set()
+    for d in disciplines:
+        group = [r for r in selected if r['discipline'] == d['id']]
+        amount = sum((number(r['cost']) for r in group if r['cost'] is not None), Decimal(0))
+        ready = bool(group) and all(r['status'] == 'priced' for r in group)
+        demand(d['discipline'] == d['id'] and d['currency'] == currency and type(d['required']) is bool and d['rowCount'] == len(group) and close(number(d['knownCost']), amount) and d['complete'] is ready and d['status'] == ('priced' if ready else 'incomplete' if group else 'not-configured'), 'invalid discipline summary')
+        demand((d['totalCost'] is not None and close(number(d['totalCost']), amount)) if ready else d['totalCost'] is None, 'invalid discipline total')
+        if d['required'] and not group:
+            required_gaps.add(d['id'])
+    gaps = report['missing']
+    actual = [g['discipline'] for g in gaps if g['code'] == 'discipline-cost-missing']
+    demand(len(actual) == len(required_gaps) and set(actual) == required_gaps, 'missing required discipline gap')
+    expected = sorted(canonical({'itemId':r['id'], 'discipline':r['discipline'], **reason}) for r in selected for reason in r['reasons'])
+    observed = sorted(canonical(g) for g in gaps if 'itemId' in g)
+    demand(expected == observed and any(g['code'] == 'scope-unconfirmed' for g in gaps), 'missing or altered row issue')
+
+
 def index(report, binding, project, currency):
     rev, key = binding['revision'], binding['projectKey']
     demand(type(rev) is int and rev >= 0 and isinstance(key, str) and bool(key), 'invalid binding')
@@ -47,6 +75,8 @@ def index(report, binding, project, currency):
         refs = [(p['sourceId'], p['rowId']) for p in row['provenance']]
         demand(len(set(refs)) == len(refs) and all(isinstance(x, str) and x.strip() for p in refs for x in p), 'invalid provenance')
         q, adjusted, rate, cost = (row[k] for k in ('baseQuantity', 'calculatedQuantity', 'unitRate', 'cost'))
+        demand(isinstance(row['reasons'], list) and row['status'] in ('priced', 'incomplete'), 'invalid native row status')
+        demand((cost is not None and not row['reasons']) if row['status'] == 'priced' else (cost is None and bool(row['reasons'])), 'inconsistent amount and row status')
         factor = number(row['factor'])
         if q is None:
             demand(adjusted is None and cost is None, 'unknown quantity counted')
@@ -62,6 +92,7 @@ def index(report, binding, project, currency):
                 subtotal += number(cost)
         result[identity] = row
     demand(close(subtotal, number(report['knownCost'])), 'subtotal mismatch')
+    verify_summaries(report, result, currency, subtotal)
     return result, subtotal
 
 
@@ -74,6 +105,7 @@ def compare(before, after, request):
     a, total_a = index(before, old, project, currency)
     b, total_b = index(after, new, project, currency)
     demand(before['measurementMode'] == after['measurementMode'], 'measurement mode changed')
+    demand({(d['id'], d['required']) for d in before['byDiscipline']} == {(d['id'], d['required']) for d in after['byDiscipline']}, 'discipline scope changed')
     changes, unchanged = [], []
     for identity in sorted(a.keys() | b.keys()):
         x, y = a.get(identity), b.get(identity)
