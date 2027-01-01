@@ -20,7 +20,7 @@ export function buildFinishHorizontalDrawings(result,schedule){
   }
   need(seen.size===schedule.selectedRooms.length&&schedule.selectedRooms.every(id=>seen.has(id)),'Measured room coverage mismatch');
   for(const [levelId,rooms] of levels)for(const role of ['floor','ceiling']){
-    const primitives=[],groups=[],roomRows=[];
+    const primitives=[],groups=[],roomRows=[],dimensions=[];
     const outline=(vertices,layer,refs)=>{
       const firstEntityOrdinal=primitives.length+1;
       vertices.forEach((p,i)=>primitives.push({type:'line',layer,a:p.slice(0,2).map(v=>v*1000),b:vertices[(i+1)%vertices.length].slice(0,2).map(v=>v*1000)}));
@@ -38,13 +38,31 @@ export function buildFinishHorizontalDrawings(result,schedule){
       for(const [i,q] of surface.patches.entries())add(q.vertices,'FRAME','net-patch',{patchIndex:i});
       roomRows.push({...refs,worldElevationM:z,grossAreaM2:gross,deductionM2:deduction,netAreaM2:net,finishSource:row.finishSource??null,priceStatus:row.priceStatus,amount:row.amount});
     }
+    // Keep geometry entity ordinals stable. Dimensions are additive native
+    // LINE/TEXT entities, not associative CAD dimensions or a print layout.
+    for(const group of groups.filter(g=>g.kind==='room')){
+      const vertices=group.verticesM,[ox,oy]=vertices[0];
+      const signed=vertices.reduce((sum,a,i)=>{const b=vertices[(i+1)%vertices.length];return sum+(a[0]-ox)*(b[1]-oy)-(b[0]-ox)*(a[1]-oy);},0);
+      need(Number.isFinite(signed)&&signed!==0,'Invalid dimension boundary winding');
+      for(const [edgeIndex,a] of vertices.entries()){
+        const b=vertices[(edgeIndex+1)%vertices.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+        need(Number.isFinite(length)&&length>1e-9,'Degenerate measured dimension edge');
+        const normal=[-dy/length*Math.sign(signed),dx/length*Math.sign(signed)],inset=Math.min(.12,length/4),size=Math.min(35,length*1000/12);
+        const mm=v=>v.slice(0,2).map(x=>x*1000),offset=v=>v.slice(0,2).map((x,i)=>(x+normal[i]*inset)*1000);
+        const da=offset(a),db=offset(b),firstEntityOrdinal=primitives.length+1;
+        for(const [start,end] of [[mm(a),da],[mm(b),db],[da,db]])primitives.push({type:'line',layer:'TABLE',a:start,b:end});
+        const lengthMm=length*1000,label=String(Number(lengthMm.toFixed(3)));
+        primitives.push({type:'text',layer:'TABLE',value:label,at:da.map((x,i)=>(x+db[i])/2+normal[i]*size),size});
+        dimensions.push({spaceId:group.spaceId,scheduleRowIndex:group.scheduleRowIndex,edgeIndex,endpointsWorldM:[a.slice(),b.slice()],lengthMm,firstEntityOrdinal,entityCount:4,layer:'TA_TABLE',annotationKind:'editable-line-text',layoutReviewRequired:true});
+      }
+    }
     const xmax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[0]))),ymax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[1])));
-    const notes=[role.toUpperCase()+' SUBSTRATE - REVIEW ONLY','LEVEL '+levelId+' REV '+schedule.projectRevision,'WORLD XY 1:1 mm; elevations in index',...roomRows.map(q=>q.spaceId+' NET '+q.netAreaM2.toFixed(3)+' m2 Z '+q.worldElevationM.toFixed(3)+' m')];
+    const notes=[role.toUpperCase()+' SUBSTRATE - REVIEW ONLY','LEVEL '+levelId+' REV '+schedule.projectRevision,'WORLD XY 1:1 mm; dimensions mm; layout review required; elevations in index',...roomRows.map(q=>q.spaceId+' NET '+q.netAreaM2.toFixed(3)+' m2 Z '+q.worldElevationM.toFixed(3)+' m')];
     notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[(xmax+.5)*1000,(ymax-i*.2)*1000],size:80}));
     const name='finish-'+role+'-'+String(plans.length+1).padStart(3,'0')+'.dxf';
-    files.push({name,content:exportProductionSheetDXF({primitives})});plans.push({name,levelId,role,rooms:roomRows,groups,entityCount:primitives.length});
+    files.push({name,content:exportProductionSheetDXF({primitives})});plans.push({name,levelId,role,rooms:roomRows,groups,dimensions,entityCount:primitives.length});
   }
-  const index={schema:'reviewed-finish-horizontal-drawings/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',plans,engineeringApproved:false,readyForConstruction:false,scope:'Measured selected horizontal substrates only; no tile pattern, material specification, ceiling terminal layout, construction details, print or whole-building coverage inferred.'};
+  const index={schema:'reviewed-finish-horizontal-drawings/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',plans,engineeringApproved:false,readyForConstruction:false,scope:'Measured selected horizontal substrates with outer boundary dimensions as editable line/text; dimension layout requires review; no associative DIMENSION, tile pattern, material specification, ceiling terminal layout, construction details, print or whole-building coverage inferred.'};
   return {index,files:[...files,{name:'finish-horizontal-drawings.json',content:JSON.stringify(index,null,2)+'\n'}]};
 }
 
