@@ -10,7 +10,7 @@ export function roomMepRefs(raw){
  return {spaceIds:[...p.spaces,...(p.bim.authoring?.rooms??[])].filter(active).map(r=>r.id),objectIds:p.bim.elements.filter(active).map(e=>e.id)};
 }
 const limitations=['只评估明确提交的房间暖通需求、重力排水、消防供水、普通供配电及弱电工况；工况标识不代表同时运行。','全年能碳及未提交服务均不作为已验收。无正式签审。'];
-export function listRoomMepProductionTools(){return [{id:ROOM_MEP_TOOL,name:'当前 BIM 全楼房间机电服务覆盖',discipline:'plumbing',description:'复用房间机电实际计算矩阵，输出按工况及楼层的覆盖、缺项和结果。',inputExample:{project:null,expectedProjectSHA256:null,hvacConditions:null,drainage:null,fireConditions:null,networkConditions:null,powerConditions:null,openingConditions:null},inputUnits:{length:'m'},limitations,sources:[]}];}
+export function listRoomMepProductionTools(){return [{id:ROOM_MEP_TOOL,name:'当前 BIM 全楼房间机电服务覆盖',discipline:'plumbing',description:'复用房间机电实际计算矩阵，输出按工况及楼层的覆盖、缺项和结果。',inputExample:{project:null,expectedProjectSHA256:null,hvacConditions:null,drainage:null,fireConditions:null,networkConditions:null,powerConditions:null,openingConditions:null,nativeBudgetConditions:null},inputUnits:{length:'m'},limitations,sources:[]}];}
 export async function runRoomMepProductionTool(toolId,input){
  if(toolId!==ROOM_MEP_TOOL)throw new RangeError('Unknown room MEP tool');
  const refs=roomMepRefs(input),receipt=await buildRoomMepCoverage(input);
