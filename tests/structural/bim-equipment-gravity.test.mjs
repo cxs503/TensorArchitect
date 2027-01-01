@@ -213,5 +213,31 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  assert.ok(Math.abs(a.reactionForceN[2]-b.reactionForceN[2]-100*9.81*1.2)<1e-6);assert.ok(Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError)<1e-8);
  await assert.rejects(()=>jointRevision({...request,expectedBeforeGravitySHA256:'0'.repeat(64)}),/Stale previous/);
  const missing=structuredClone(request);missing.after.gravity.combinationInput.cases[0].input.walls[0].parameters.openingSources=[];await assert.rejects(()=>jointRevision(missing),/Stale baseline|blocked|opening source/i);
+ const {buildJointOpeningEquipmentCageRevision}=await import('../../dist/core/structural-detailing/rc-bim-joint-revision-cage.js');
+ async function cageInput(out){
+ const section={widthMm:400,depthMm:250,patches:[-140,140].flatMap((x,i)=>[-65,65].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+ const frame=out.combinationReport.combinationRequest.cases[0].request.model.frame,sectionSHA256=await hashJSON(section);
+ const members=frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ const hoopMembers=frame.members.map(m=>{const a=frame.nodes.find(n=>n.id===m.from).position,b=frame.nodes.find(n=>n.id===m.to).position,L=Math.round(Math.hypot(...a.map((v,i)=>v-b[i]))*1e6);return {memberId:m.id,objectId:m.objectId,sectionSHA256,geometry:{diameterMm:8,coverMm:20,innerRadiusMm:16,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:180,leverArmYmm:300,cotTheta:1,source:src},stations:{endCoverUm:20000,minimumClearGapUm:10000,firstCenterUm:40000,lastCenterUm:L-40000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]};});
+ const assignments=members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256,bars:section.patches.map(p=>({id:p.id,xMm:p.xMm,yMm:p.yMm,diameterMm:Math.sqrt(4*p.widthMm*p.depthMm/Math.PI)})),geometry:{sideCoverMm:20,startCoverMm:20,endCoverMm:20,minimumGapMm:10,densityKgM3:7850,sides:8,geometrySource:src,densitySource:src,clearanceSource:src},minimumLinkGapMm:1}));
+ return {frameInput:{expectedGravityReportSHA256:out.reportSHA256,members},hoopMembers,assignments};
+ }
+ const beforeCage=await cageInput(out.before),afterCage=await cageInput(out.after);
+ const missingId=afterCage.assignments.shift().objectId;
+ const cageRequest={jointRequest:request,expectedJointSHA256:out.reportSHA256,beforeCage,afterCage};
+ const cageSnapshot=await hashJSON(cageRequest),cage=await buildJointOpeningEquipmentCageRevision(cageRequest);
+ assert.equal(await hashJSON(cageRequest),cageSnapshot);assert.equal(cage.report.rows.length,memberCount);
+ assert.equal(cage.reportSHA256,await hashJSON(cage.report));assert.equal(cage.report.quantityRelease,false);assert.equal(cage.report.budgetAmount,null);
+ assert.equal(cage.report.beforeProjectSHA256,out.report.beforeProjectSHA256);assert.equal(cage.report.afterProjectSHA256,out.report.afterProjectSHA256);
+ const omitted=cage.report.rows.find(v=>v.objectId===missingId);assert.equal(omitted.afterMassKg,null);assert.equal(omitted.deltaMassKg,null);assert.equal(omitted.geometryUnchanged,null);
+ for(const pkg of [cage.before,cage.after])for(const v of pkg.report.coverage.filter(v=>v.status==='nominal-cage-reference')){
+  const g=JSON.parse(pkg.files[v.files.find(n=>n.endsWith('/geometry.json'))]);
+  const expected=g.longitudinal.solids.reduce((s,q)=>s+Math.PI*q.diameterMm**2/4*q.lengthMm*7850/1e9,0)+g.transverse.schedule.reduce((s,q)=>s+Math.PI*q.diameterMm**2/4*q.nominalLengthMm*7850/1e9,0);
+  assert.ok(Math.abs(v.nominalCageMassKg-expected)<1e-8);
+ }
+ for(const v of cage.report.rows.filter(v=>v.deltaMassKg!==null))assert.ok(Math.abs(v.deltaMassKg-(v.afterMassKg-v.beforeMassKg))<1e-10);
+ assert.equal(cage.report.rows.filter(v=>v.deltaMassKg!==null).length,memberCount-1);
+ await assert.rejects(()=>buildJointOpeningEquipmentCageRevision({...cageRequest,afterCage:beforeCage}),/Stale equipment gravity report/);
+ console.log('JOINT_CAGE_REVISION',JSON.stringify({bays:cfg.bays,memberCount,comparable:memberCount-1,missing:1,unchanged:cage.report.rows.filter(v=>v.geometryUnchanged===true).length,changed:cage.report.rows.filter(v=>v.geometryUnchanged===false).length,staleRejected:true}));
  console.log('JOINT_OPENING_EQUIPMENT',JSON.stringify({bays:cfg.bays,memberCount,areaDeltaM2:impact.openingChanges[0].areaDeltaM2,forceDeltaN:a.reactionForceN[2]-b.reactionForceN[2],relativeResidual:Math.max(a.relativeForceError,a.relativeMomentError,b.relativeForceError,b.relativeMomentError),staleRejected:true,missingOpeningSourceRejected:true}));
 });
