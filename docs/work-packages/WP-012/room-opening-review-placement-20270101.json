@@ -1,0 +1,166 @@
+{
+  "date": "2027-01-01",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-8283782246",
+  "base": "7ebeb66ba385b833164f0ce59f4f3dee242c17b7",
+  "scope": "WP-012 synthetic opening placement review; no project or construction approval",
+  "sourceBlob": "66c4b13f9377eb5dc02c6497dcb6a82b69e92012",
+  "testBlob": "aecaa2a016106030cea19e81e00bcee95bce7ee8",
+  "executed": {
+    "node": "22.16.0",
+    "method": "Isolated exact new sourcedOpeningPlacement helper copied from committed source; analytical heat balance compared by net wall areas vs gross wall plus incremental aperture U-values; four cases passed. Not full production runtime.",
+    "cases": [
+      {
+        "levels": 2,
+        "widthM": 8,
+        "depthM": 5,
+        "missing": "offset",
+        "oldSegmentM": [
+          [
+            7,
+            1
+          ],
+          [
+            9,
+            1
+          ]
+        ],
+        "oldSillM": 0.8,
+        "newSegmentM": null,
+        "restoredZeroSegmentM": [
+          [
+            7,
+            1
+          ],
+          [
+            9,
+            1
+          ]
+        ],
+        "areaM2": 3,
+        "steadySensibleW": 1475,
+        "independentResidualW": 0
+      },
+      {
+        "levels": 2,
+        "widthM": 8,
+        "depthM": 5,
+        "missing": "sill",
+        "oldSegmentM": [
+          [
+            5,
+            1
+          ],
+          [
+            7,
+            1
+          ]
+        ],
+        "oldSillM": 0,
+        "newSegmentM": null,
+        "restoredZeroSegmentM": [
+          [
+            5,
+            1
+          ],
+          [
+            7,
+            1
+          ]
+        ],
+        "areaM2": 3,
+        "steadySensibleW": 1475,
+        "independentResidualW": 0
+      },
+      {
+        "levels": 3,
+        "widthM": 12,
+        "depthM": 7,
+        "missing": "offset",
+        "oldSegmentM": [
+          [
+            11,
+            1
+          ],
+          [
+            13,
+            1
+          ]
+        ],
+        "oldSillM": 0.8,
+        "newSegmentM": null,
+        "restoredZeroSegmentM": [
+          [
+            11,
+            1
+          ],
+          [
+            13,
+            1
+          ]
+        ],
+        "areaM2": 3,
+        "steadySensibleW": 1655,
+        "independentResidualW": 0
+      },
+      {
+        "levels": 3,
+        "widthM": 12,
+        "depthM": 7,
+        "missing": "sill",
+        "oldSegmentM": [
+          [
+            9,
+            1
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "oldSillM": 0,
+        "newSegmentM": null,
+        "restoredZeroSegmentM": [
+          [
+            9,
+            1
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "areaM2": 3,
+        "steadySensibleW": 1655,
+        "independentResidualW": 0
+      }
+    ]
+  },
+  "reproduce": [
+    "node --test tests/hvac/room-condition-batch.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "notExecuted": [
+    "full updated production runtime and end-to-end regression",
+    "plan checks",
+    "target CAD/BIM receiving",
+    "private project"
+  ],
+  "limitations": [
+    "Native git ls-remote failed: Could not resolve host: github.com",
+    "Two geometries use same existing fixture builder",
+    "Upstream must preserve original absence before normalization",
+    "No new user action, shared registration or schema change for valid openings; review-only missing placement marker and nullable geometry",
+    "No annual heat load, installed service, structural approval, merged or deployed claim"
+  ],
+  "previous": {
+    "merged": [
+      923,
+      925,
+      929
+    ],
+    "replacementRun": 53149146494,
+    "requiredJobsPassed": 5,
+    "cancelledRun": 53149085845
+  }
+}
