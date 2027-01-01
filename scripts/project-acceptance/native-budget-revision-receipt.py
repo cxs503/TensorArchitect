@@ -96,17 +96,51 @@ def index(report, binding, project, currency):
     return result, subtotal
 
 
+def valid_sha(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
+
+
+def verify_strict_source(report, binding):
+    demand(type(report.get('sourceBindingVersion')) is int and report['sourceBindingVersion'] == 2, 'strict v2 producer report required')
+    evidence = report.get('externalPacketEvidence')
+    demand(isinstance(evidence, list), 'strict external packet evidence required')
+    sources, refs = set(), set()
+    for packet in evidence:
+        demand(isinstance(packet, dict), 'invalid packet evidence')
+        source = packet.get('sourceId')
+        demand(isinstance(source, str) and source.strip() and source != 'verified-native-mep' and source not in sources, 'invalid packet source identity')
+        sources.add(source)
+        demand(packet.get('projectSHA256') == binding['projectSHA256'] and valid_sha(packet.get('packetSHA256')), 'stale or invalid packet evidence')
+        demand(isinstance(packet.get('sourceEvidence'), str) and packet['sourceEvidence'].strip(), 'missing packet source evidence')
+        prices = packet.get('priceEvidence')
+        demand(isinstance(prices, list), 'missing packet price evidence')
+        for price in prices:
+            demand(isinstance(price, dict) and isinstance(price.get('rowId'), str) and price['rowId'].strip(), 'invalid price evidence identity')
+            ref = (source, price['rowId'])
+            demand(ref not in refs, 'duplicate packet row evidence')
+            refs.add(ref)
+    for row in report['rows']:
+        for origin in row['provenance']:
+            demand(origin['sourceId'] == 'verified-native-mep' or (origin['sourceId'], origin['rowId']) in refs, 'missing external row evidence')
+
+
 def compare(before, after, request):
     project, currency = request['projectId'], request['currency']
     old, new = request['before'], request['after']
     demand(new['revision'] > old['revision'] and new['projectKey'] != old['projectKey'], 'not a forward revision')
     # Full-source reports must not silently fall back to a geometry-only receipt.
-    full_pinned = any('projectSHA256' in value for value in (before, after, old, new))
+    mode = request.get('sourceBindingVersion', 1)
+    demand(type(mode) is int and mode in (1, 2), 'unsupported receiving source binding version')
+    full_pinned = mode == 2 or any('projectSHA256' in value for value in (before, after, old, new))
     if full_pinned:
         for report, binding in ((before, old), (after, new)):
             expected = binding.get('projectSHA256')
-            demand(isinstance(expected, str) and len(expected) == 64 and all(c in '0123456789abcdef' for c in expected), 'trusted full project SHA required')
+            demand(valid_sha(expected), 'trusted full project SHA required')
             demand(report.get('projectSHA256') == expected, 'stale or foreign full project source')
+    if mode == 2:
+        demand(old['projectSHA256'] != new['projectSHA256'], 'distinct full sources required')
+        verify_strict_source(before, old)
+        verify_strict_source(after, new)
     affected = request['affectedObjectIds']
     demand(isinstance(affected, list) and affected and len(set(affected)) == len(affected) and all(isinstance(x, str) and x.strip() for x in affected), 'explicit unique affected objects required')
     a, total_a = index(before, old, project, currency)
@@ -124,7 +158,7 @@ def compare(before, after, request):
         demand(oid in affected, 'unexpected change outside declared affected objects: '+identity)
         ca, cb = (row['cost'] if row is not None else None for row in (x, y))
         changes.append({'scopeIdentity':identity, 'objectId':oid, 'change':'added' if x is None else 'removed' if y is None else 'modified', 'before':x, 'after':y, 'comparableCostDelta':str(number(cb)-number(ca)) if ca is not None and cb is not None else None})
-    return {'format':'tensorarchitect-native-budget-revision-candidate', 'schemaVersion':1, 'projectId':project, 'currency':currency, 'before':old, 'after':new, 'inputDigests':{'before':digest(before),'after':digest(after),'request':digest(request)}, 'changed':changes,'unchangedScopeIdentities':unchanged, 'unpricedBefore':[k for k,r in a.items() if r['cost'] is None], 'unpricedAfter':[k for k,r in b.items() if r['cost'] is None], 'affectedWithoutChangedRows':sorted(set(affected)-{x['objectId'] for x in changes}), 'knownSubtotalBefore':str(total_a),'knownSubtotalAfter':str(total_b),'knownSubtotalDelta':str(total_b-total_a), 'totalCost':None,'reviewOnly':True,'engineeringApproved':False,'readyForConstruction':False}
+    return {'format':'tensorarchitect-native-budget-revision-candidate', 'schemaVersion':1, **({'sourceBindingVersion':2, 'sourceEvidenceAuthenticated':False} if mode == 2 else {}), 'projectId':project, 'currency':currency, 'before':old, 'after':new, 'inputDigests':{'before':digest(before),'after':digest(after),'request':digest(request)}, 'changed':changes,'unchangedScopeIdentities':unchanged, 'unpricedBefore':[k for k,r in a.items() if r['cost'] is None], 'unpricedAfter':[k for k,r in b.items() if r['cost'] is None], 'affectedWithoutChangedRows':sorted(set(affected)-{x['objectId'] for x in changes}), 'knownSubtotalBefore':str(total_a),'knownSubtotalAfter':str(total_b),'knownSubtotalDelta':str(total_b-total_a), 'totalCost':None,'reviewOnly':True,'engineeringApproved':False,'readyForConstruction':False}
 
 
 if __name__ == '__main__':

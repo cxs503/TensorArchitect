@@ -60,7 +60,11 @@ for(const [use,n] of [['residential',2],['office',4]]){
  const missing=structuredClone(refreshed);delete missing[0].sourceEvidence;await assert.rejects(collectCombinedNativeBudget(raw,receipt,missing,strict),/source evidence/);
  await assert.rejects(collectCombinedNativeBudget(raw,receipt,refreshed,{...strict,sourceBindingVersion:3}),/source binding version/);
  const strictMapped=await collectCombinedNativeBudget(b.raw,b.receipt,pinned,strict,b.request);assert.deepEqual(strictMapped.rows,after.rows);assert.equal(strictMapped.knownCost,after.knownCost);
- if(out)await writeFile(`${out}/${use}-strict.json`,JSON.stringify({fresh,strictMapped},null,2));
+ const oldPinned=a.packets.map(p=>({...p,projectSHA256:a.raw.expectedProjectSHA256,sourceEvidence:source}));
+ const strictBefore=await collectCombinedNativeBudget(a.raw,a.receipt,oldPinned,{...a.opts,sourceBindingVersion:2},a.request);
+ assert.deepEqual(strictBefore.rows,before.rows);assert.equal(strictBefore.knownCost,before.knownCost);
+ assert.equal(strictBefore.sourceBindingVersion,2);assert.notEqual(strictBefore.projectSHA256,strictMapped.projectSHA256);
+ if(out)await writeFile(`${out}/${use}-strict.json`,JSON.stringify({fresh,strictMapped,strictBefore},null,2));
  console.log(JSON.stringify({use,strictRejects:4,legacyProvenanceRelabel:true,strictFresh:true,strictMapped:true,externalPackets:refreshed.length}));
  assert.equal(await hashJSON(a),digest);
  const summary={use,n,rows:after.rows.length,mapped:n,duplicateCount:after.duplicateCount,unchanged,unpriced:1,knownBefore:before.knownCost,knownAfter:after.knownCost,delta:after.knownCost-before.knownCost,negativeChecks:8,blockedExcluded:1,legacyStable:true,snapshotStable:true};
