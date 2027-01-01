@@ -249,3 +249,25 @@ test('a preset section outside a scoped model keeps its budget and other drawing
   assert.throws(()=>createBimDrawingSet(project),/没有可出图的实体/);
   assert.throws(()=>createBimDrawingSet(project,{allowEmptyViews:true,scale:0}));
 });
+
+// Two multi-storey scales use actual native quantities, not mock receipts.
+for(const [floorCount,width,depth] of [[2,28,18],[4,36,24]])test(`explicit cross-discipline cost scope overlap isolates only conflicting rows (${floorCount} storeys)`,()=>{
+  const p=createBuildingProject({floorCount,width,depth}),[w0,w1,w2]=p.walls;
+  const make=(id,objectIds,extra={})=>line({id,objectIds,quantitySource:'netVolume',quantity:null,unit:'m3',kind:'material',scopeCode:'wall-body',measurementBasis:'native net wall volume',...extra});
+  const a=make('A',[w0.id]),b=make('B',[w0.id],{discipline:'structure'}),c=make('C',[w2.id]);
+  const read=(project,items)=>calculateConstructionBudget(project,budget({items,limit:null}),required);
+  const single=read(p,[a,c]),duplicate=read(p,[a,b,c]);
+  assert.equal(single.complete,true);assert.equal(duplicate.complete,false);assert.equal(duplicate.totalCost,null);
+  assert.equal(duplicate.rows[0].cost,null);assert.equal(duplicate.rows[1].cost,null);
+  assert.equal(duplicate.rows[2].cost,single.rows[1].cost);assert.equal(duplicate.knownCost,single.rows[1].cost);
+  assert.equal(duplicate.missing.filter(r=>r.code==='overlapping-cost-scope').length,2);
+  const grouped=read(p,[make('A',[w0.id,w1.id]),make('B',[w1.id]),c]);
+  assert.deepEqual(grouped.rows.slice(0,2).map(r=>r.cost),[null,null]);assert.equal(grouped.rows[2].cost,single.rows[1].cost);
+  const distinct=read(p,[a,make('B',[w0.id],{scopeCode:'wall-other'}),make('C',[w0.id],{kind:'labor'})]);
+  assert.equal(distinct.complete,true);assert.equal(distinct.knownCost,3*single.rows[0].cost);
+  const missing=read(p,[a,make('B',[w0.id],{unitRate:null}),c]);assert.equal(missing.rows[0].cost,null);assert.equal(missing.rows[1].cost,null);
+  const next=structuredClone(p);next.revision++;next.walls[0].thickness-=.02;
+  const revised=read(normalizeBuildingProject(next),[a,b,c]);assert.equal(revised.rows[2].cost,duplicate.rows[2].cost);
+  assert.notEqual(revised.rows[0].baseQuantity,duplicate.rows[0].baseQuantity);assert.equal(revised.totalCost,null);
+  const reverse=read(p,[c,b,a]);assert.equal(reverse.knownCost,duplicate.knownCost);
+});
