@@ -1,0 +1,79 @@
+{
+  "schema": "tensorarchitect.synthetic-drainage-drawing-budget-evidence/1",
+  "date": "2027-01-01",
+  "fixedMain": "934084c31cbde508429ead8bffef79448952f71a",
+  "runtime": "Node 22.16.0",
+  "command": "node docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs",
+  "exitCode": 0,
+  "artifact": {
+    "id": 18368052461,
+    "run": 53056383116,
+    "publishChecksumsVerified": 10,
+    "publishChecksumsTotal": 10,
+    "scope": "restored runtime; construction-cost.js overlaid and exact current blob verified; selected dependencies matched current main, not full checkout"
+  },
+  "blobs": {
+    "dist/core/plumbing/room-drainage-drawing-budget.js": "a924daa65709fac4ed83569ba21b3ffe057cc261",
+    "docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs": "0ae59ee17c1183861623dfe1c78b8aeef53fee45",
+    "dist/core/construction-cost.js": "f54549282e417fd345bc0973d1ad6c60cfea9720",
+    "dist/core/plumbing/drainage-review-package.js": "94692a062ac4a650f843bb36dc953d28396b7a76",
+    "dist/core/plumbing/drainage-coordination-handoff.js": "4184dab5653ea68edfb0af37390f314154c338e1",
+    "dist/core/plumbing/room-drainage-quantity-handoff.js": "b92fcb6b83867b6b357629e2585e8f75dfcf7b79",
+    "dist/core/project-delivery/mapped-pipe-stage.js": "f34be51a99a4bcfd5f1eebb63d0b3ac878f5bce3",
+    "dist/core/hvac/cross-service-envelope.js": "0349cb0c22e4d4c03f64975631c50d9a4490b2bb",
+    "dist/core/plumbing/room-drainage-demand-handoff.js": "f94f69b968e5a362222c1a5ddd52795a1747ac79",
+    "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae"
+  },
+  "results": [
+    {
+      "use": "residential",
+      "n": 2,
+      "conditionRows": 4,
+      "unpriced": 1,
+      "dxf": 5,
+      "files": 12,
+      "knownBefore": 60.03332407921454,
+      "knownAfter": 100.0199980003999,
+      "capacityBefore": 0.003857074640629284,
+      "capacityAfter": 0.0029876771696472344,
+      "unchanged": 1,
+      "staleRejected": true,
+      "tamperedRejected": true,
+      "missingAllowanceIsolated": true
+    },
+    {
+      "use": "office",
+      "n": 4,
+      "conditionRows": 8,
+      "unpriced": 1,
+      "dxf": 9,
+      "files": 16,
+      "knownBefore": 340.05594658988736,
+      "knownAfter": 380.0476160043371,
+      "capacityBefore": 0.0057041264377352035,
+      "capacityAfter": 0.004657399733590242,
+      "unchanged": 3,
+      "staleRejected": true,
+      "tamperedRejected": true,
+      "missingAllowanceIsolated": true
+    }
+  ],
+  "checks": [
+    "independent half-full Manning formula absolute tolerance 1e-12 m3/s",
+    "global demand residual absolute tolerance 1e-12 m3/s",
+    "independent centreline length times explicit synthetic 20 CNY/m",
+    "all indexed file SHA256 verified",
+    "mixed model rejected",
+    "async raw mutation isolated",
+    "all non-edited physical rows unchanged",
+    "old version and altered DXF rejected",
+    "missing allowance isolated without replacing price",
+    "original input unchanged"
+  ],
+  "limitations": [
+    "same base layout generator, parallel branches, different orientations and diameters; all rooms explicitly not-applicable, declared non-room inflows; not independent complete building designs",
+    "review drawing bytes generated in memory, not real CAD client edit/save/print",
+    "no fittings, supports, wall openings, whole system design, professional approval or formal acceptance",
+    "exact candidate CI pending; full local planning scripts unavailable; no merge/deploy"
+  ]
+}
