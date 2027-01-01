@@ -132,6 +132,9 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  console.log('EQUIPMENT_FRAME',JSON.stringify({bays:cfg.bays,members:memberCount,actions:result.replay.members.reduce((n,m)=>n+m.actions.length,0),unproven:result.report.unproven.length,delta,zeroFactorUnchanged:true}));
 });
 
+import {buildBimEquipmentCageNativeStraight,verifyBimEquipmentCageNativeStraight} from '../../dist/core/structural-detailing/rc-bim-cage-native-straight.js';
+import {bimQuantities} from '../../dist/core/bim-model.js';
+import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {buildBimEquipmentRcCageReference,verifyBimEquipmentRcCageReference} from '../../dist/core/structural-detailing/rc-bim-cage-reference.js';
 for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,depth:4,height:3.2,mass:730}])test('fresh equipment gravity to BIM cage reference '+cfg.bays,async()=>{
  const {raw,base,memberCount}=await fixture(cfg),out=await replayBimEquipmentGravity(raw);
@@ -161,6 +164,21 @@ for(const cfg of [{bays:1,width:2,depth:3,height:3,mass:1000},{bays:2,width:3,de
  const extra=newGravity.combinationReport.independentWrenchAudits[0].reactionForceN[2]-out.combinationReport.independentWrenchAudits[0].reactionForceN[2];assert.ok(Math.abs(extra-100*9.81*1.2)<1e-6);
  assert.deepEqual(newGravity.combinationReport.combinations.results[1].result.frameMembers,out.combinationReport.combinations.results[1].result.frameMembers);
  await assert.rejects(()=>verifyBimEquipmentRcCageReference(newGravity,newInput,pkg,pkg.manifestSHA256),/Stale or changed equipment cage replay/);
+ const materials=members.map((m,i)=>({memberId:m.memberId,objectId:m.objectId,materialId:'MAT-STEEL',idPrefix:'SYN-BAR-'+i,source:src}));
+ const nativeInput={cageRequest:input,cageReference:pkg,expectedCageManifestSHA256:pkg.manifestSHA256,materials,createdAt:'2027-01-01T00:00:00Z'};
+ const native=await buildBimEquipmentCageNativeStraight(out,nativeInput);
+ assert.equal(native.report.gravityReportSHA256,out.reportSHA256);assert.equal(native.report.bars.length,bars,JSON.stringify(native.report.coverage));assert.equal(native.report.quantityRelease,false);
+ assert.equal(native.report.coverage.reduce((sum,v)=>sum+v.unexportedRingCount,0),rings);
+ const read=importBIMIFC(native.files['candidate-model.ifc']);assert.equal(read.validation.status,'passed');assert.equal(await hashJSON(read.project),native.report.generatedProjectSHA256);
+ const quantities=bimQuantities(read.project,{objectIds:native.report.bars.map(b=>b.id)});assert.equal(quantities.totals.physicalCount,0);assert.equal(quantities.totals.knownMass,0);
+ for(const b of native.report.bars){assert.ok(Math.abs(b.massKg-Math.PI*b.diameterM**2/4*b.lengthM*7850)<1e-8);}
+ const missingNative=await buildBimEquipmentCageNativeStraight(out,{...nativeInput,materials:materials.slice(1)});assert.equal(missingNative.report.coverage[0].status,'missing-native-material-mapping');assert.equal(missingNative.report.coverage[0].nominalStraightMassKg,null);assert.deepEqual(missingNative.report.bars,native.report.bars.filter(b=>b.memberId!==members[0].memberId));
+ const receipt=await verifyBimEquipmentCageNativeStraight(out,nativeInput,native,native.manifestSHA256);assert.equal(receipt.exportedStraightCount,bars);
+ const badNative=structuredClone(native);badNative.files['candidate-model.ifc']+='tamper';await assert.rejects(()=>verifyBimEquipmentCageNativeStraight(out,nativeInput,badNative,native.manifestSHA256),/file mismatch/);
+ const newNativeInput={...nativeInput,cageRequest:newInput,cageReference:changed,expectedCageManifestSHA256:changed.manifestSHA256};
+ const newNative=await buildBimEquipmentCageNativeStraight(newGravity,newNativeInput);assert.equal(newNative.report.bars.length,bars);assert.notEqual(newNative.manifestSHA256,native.manifestSHA256);
+ await assert.rejects(()=>verifyBimEquipmentCageNativeStraight(newGravity,newNativeInput,native,native.manifestSHA256),/Stale or changed equipment native straight replay/);
+ console.log('EQUIPMENT_NATIVE_STRAIGHT',JSON.stringify({bays:cfg.bays,exported:native.report.bars.length,unexportedRings:rings,nominalMassKg:native.report.bars.reduce((s,b)=>s+b.massKg,0),physicalCount:quantities.totals.physicalCount,unchanged:missingNative.report.bars.length,ifcBytes:Buffer.byteLength(native.files['candidate-model.ifc'])}));
  const delta=out.combinationReport.independentWrenchAudits[0].reactionForceN[2]-base.report.independentWrenchAudits[0].reactionForceN[2];assert.ok(Math.abs(delta-cfg.mass*9.81*1.2)<1e-6);
  console.log('EQUIPMENT_CAGE',JSON.stringify({bays:cfg.bays,memberCount,accepted:ok.length,bars,rings,mass,files:Object.keys(pkg.files).length,delta,extra,zeroFactorUnchanged:true,blocked:pkg.report.coverage.filter(v=>v.status!=='nominal-cage-reference').map(v=>({memberId:v.memberId,status:v.status,reason:v.reason}))}));
 });
