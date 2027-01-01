@@ -552,3 +552,34 @@ test('coupled steel budget review uses same solved frame and native surface inve
   console.log('COUPLED_STEEL_REVIEW',JSON.stringify({storeys:args[0],rows:r.rows.length,ready:r.rows.filter(v=>v.nominalKg!==null).length,missing:r.rows.filter(v=>v.nominalKg===null).length,unchanged:r.rows.filter(v=>v.objectId!==key).length,sha:review.reviewSHA256}));
  }
 });
+
+test('coupled longitudinal candidate shares the native whole-building solve and isolates explicit geometry failures',async()=>{
+ const {prepareCoupledSteelBudgetReview}=await import('../../dist/core/structural-detailing/coupled-steel-budget-review.js');
+ const {prepareRcBiaxialCircularBars}=await import('../../dist/core/structural-detailing/rc-biaxial-circular-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q);
+  const bars=[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,depthMm:200-y,diameterMm:16})));
+  const section={widthMm:400,depthMm:400,patches:prepareRcBiaxialCircularBars(400,400,bars,src).patches,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:i%2?{x:'-z',y:'-y'}:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:q.expectedCombinationSHA256,members};
+  const mappings=replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,bars:structuredClone(bars),geometry:{sideCoverMm:30,startCoverMm:30,endCoverMm:30,minimumGapMm:20,densityKgM3:7850,sides:12,geometrySource:src,densitySource:src,clearanceSource:src}}));
+  const request={replayRequest,expectedReplaySHA256:await hashJSON(replay),members:mappings};
+  const pin=await hashJSON({input,request}),review=await prepareCoupledSteelBudgetReview(input,null,request);
+  assert.equal(review.report.longitudinalReviewSHA256,review.longitudinal.reviewSHA256);assert.equal(review.report.combinationSHA256,q.expectedCombinationSHA256);
+  const candidates=review.report.rows.filter(r=>r.kind==='frame-longitudinal');assert.equal(candidates.length,5*args[0]);assert.ok(candidates.every(r=>r.nominalKg>0&&r.count===4),JSON.stringify(candidates));
+  let maxResidual=0;
+  for(const r of candidates){const v=review.longitudinal.report.members.find(m=>m.objectId===r.objectId),m=replay.members.find(m=>m.objectId===r.objectId);assert.ok(v.checks.every(c=>c.check.converged));maxResidual=Math.max(maxResidual,...v.checks.map(c=>c.check.maxScaledResidual));assert.ok(Math.abs(r.nominalKg-4*Math.PI*(.016/2)**2*(m.lengthM-.06)*7850)<1e-8);for(const b of v.geometry.solids)assert.ok(Math.abs(Math.hypot(...b.endMm.map((x,i)=>x-b.startMm[i]))/1000-(m.lengthM-.06))<1e-9);}
+  const changed=structuredClone(request);changed.members[0].geometry.startCoverMm=50;changed.members[1].bars[0].diameterMm=20;changed.members.pop();
+  const next=await prepareCoupledSteelBudgetReview(input,null,changed),keys=r=>JSON.stringify([r.objectId,r.kind]),nextRows=new Map(next.report.rows.map(r=>[keys(r),r]));
+  const changedIds=new Set([mappings[0].objectId,mappings[1].objectId,mappings.at(-1).objectId]);
+  let unchanged=0;for(const r of review.report.rows){const n=nextRows.get(keys(r));if(r.kind!=='frame-longitudinal'||!changedIds.has(r.objectId)){assert.deepEqual(n,r);unchanged++;}}
+  const get=id=>next.report.rows.find(r=>r.objectId===id&&r.kind==='frame-longitudinal');
+  assert.ok(Math.abs(candidates.find(r=>r.objectId===mappings[0].objectId).nominalKg-get(mappings[0].objectId).nominalKg-4*Math.PI*(.016/2)**2*.02*7850)<1e-8);
+  assert.equal(get(mappings[1].objectId).status,'blocked-invalid-longitudinal-mapping');assert.equal(get(mappings[1].objectId).nominalKg,null);assert.equal(get(mappings.at(-1).objectId).nominalKg,null);
+  await assert.rejects(()=>prepareCoupledSteelBudgetReview(input,null,{...request,expectedReplaySHA256:'0'.repeat(64)}),/Stale longitudinal replay/);
+  assert.equal(await hashJSON({input,request}),pin);assert.ok(next.report.rows.every(r=>r.physicalQuantity===null&&r.unitRate===null&&r.cost===null));
+  console.log('COUPLED_LONGITUDINAL',JSON.stringify({storeys:args[0],members:candidates.length,rows:review.report.rows.length,unchanged,maxResidual,deltaKg:4*Math.PI*(.016/2)**2*.02*7850,missing:2}));
+ }
+});
