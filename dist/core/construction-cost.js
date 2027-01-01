@@ -78,6 +78,13 @@ export function calculateConstructionBudget(project,input={},options={}){
   const p=normalizeBuildingProject(project),projectKey=buildingProjectKey(p),budget=normalizeConstructionBudget(input,p,{sourceProjectKey:options.sourceProjectKey}),nativeObjects=listBimObjects(p),objects=options.objects??nativeObjects;
   const raw=calculateCostItems(lifecycle(budget.items.map(core)),objects),byId=new Map(raw.rows.map(row=>[row.id,row]));
   const reviewOnlyIds=new Set([...nativeObjects,...objects].filter(isQuantityReviewOnly).map(o=>o.id));
+  // A nonempty scope code identifies the same declared cost scope across disciplines.
+  // Do not choose a winning owner or silently count an overlapping grouped item.
+  const scopes=new Map(),overlaps=new Set();
+  for(const item of budget.items)if(item.scopeCode)for(const objectId of item.objectIds){
+    const key=JSON.stringify([objectId,item.kind,item.scopeCode]),prior=scopes.get(key);
+    if(prior!==undefined){overlaps.add(prior);overlaps.add(item.id);}else scopes.set(key,item.id);
+  }
   const rows=budget.items.map(item=>{
     const result=byId.get(item.id),reasons=[],add=(code,message)=>reasons.push({code,message});
     let quantity=result.baseQuantity;
@@ -97,7 +104,8 @@ export function calculateConstructionBudget(project,input={},options={}){
     if(!item.priceSource)add('price-source-missing','尚未记录单价来源。');
     if(!item.priceDate)add('price-date-missing','尚未记录单价适用日期。');
     if(!item.measurementBasis)add('measurement-basis-missing','尚未记录本清单的计量口径。');
-    const adjusted=quantity===null?null:quantity*item.factor,amount=adjusted===null||item.unitRate===null?null:adjusted*item.unitRate;
+    if(overlaps.has(item.id))add('overlapping-cost-scope','同一构件、费用类型和范围代码存在重复清单；请合并相同项或确认唯一计价归属。');
+    const adjusted=quantity===null?null:quantity*item.factor,amount=adjusted===null||item.unitRate===null||overlaps.has(item.id)?null:adjusted*item.unitRate;
     if(amount!==null&&!Number.isFinite(amount))throw new RangeError('清单金额溢出');
     return {...item,baseQuantity:quantity,calculatedQuantity:adjusted,cost:amount,missingObjectIds:result.missingObjectIds,status:reasons.some(reason=>reason.code==='manual-quantity-stale')?'stale':reasons.length?'incomplete':'priced',reasons,quantityMethod:item.quantitySource==='manual'?'explicit-manual':item.quantitySource==='netVolume'&&budget.measurementMode==='project-deduction'?'project-deduction':'native-bim-geometry'};
   });
