@@ -481,3 +481,15 @@ for(const [variant,updatedP,updatedQ] of [[{purpose:'Synthetic residence',roomWi
  assert.equal(original.openingInput.project.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
  console.log('mapped load recompute',JSON.stringify({purpose:variant.purpose,beforeW:before.rows[0].realPowerW,afterW:updatedP,afterVar:updatedQ,unchangedW:rr.loadRows[1].realPowerW,pResidual,qResidual,sourceW:sol.sendingRealPowerW,sourceVar:sol.sendingReactivePowerVar,files:archive.files.length,recomputed:r.normalLoadReplay.recomputedNodeIds}));
 });
+
+test('candidate model identity is required even when catalogue source is shared',()=>{
+ const ctx={projectId:'synthetic',spaceId:'room',objectId:'terminal',systemId:'hvac',equipmentSource:S,candidateId:'larger'};
+ const p={status:'candidate-terminal-electrical-point',phase:'balanced-three-phase',candidateId:'larger',voltageV:400,currentA:1,apparentVA:Math.sqrt(3)*400};
+ const env={confirmed:true,source:S,minimumLineVoltageV:380,maximumLineVoltageV:420,maximumContinuousOperatingCurrentA:2,equipmentContext:ctx};
+ const old={...ctx,candidateId:'smaller'},legacy={...ctx};delete legacy.candidateId;
+ assert.equal(assessRoomPointOperatingEnvelope(p,{...env,equipmentContext:old},399,ctx).issue,'missing-or-stale-equipment-envelope-context');
+ assert.equal(assessRoomPointOperatingEnvelope(p,{...env,equipmentContext:legacy},399,ctx).issue,'missing-or-stale-equipment-envelope-context');
+ assert.equal(assessRoomPointOperatingEnvelope(p,{...env,equipmentContext:legacy},399,legacy).issue,'missing-or-stale-equipment-envelope-context');
+ assert.equal(assessRoomPointOperatingEnvelope({...p,candidateId:'smaller'},env,399,ctx).issue,'missing-or-stale-equipment-envelope-context');
+ const a=assessRoomPointOperatingEnvelope(p,env,399,ctx);assert.equal(a.status,'pass');assert.equal(a.equipmentContext.candidateId,'larger');assert.ok(Math.abs(a.terminalOperatingCurrentA-400/399)<1e-12);
+});
