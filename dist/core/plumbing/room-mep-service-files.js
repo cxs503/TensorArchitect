@@ -3,7 +3,7 @@ import {sha256,json} from '../production-data.js';
 import {drainageContinuityReviewFiles} from './drainage-flow-continuity.js';
 
 // Called only on freshly calculated nested receipts; the matrix verifier rebuilds all files.
-export async function buildRoomMepServiceFiles(association,{opening=[],drainage,fire=[],network=[],power=[]}){
+export async function buildRoomMepServiceFiles(association,{opening=[],drainage,fire=[],network=[],power=[],nativeBudget=null,budgetConditionIds=[]}){
  const files=[],index=[],names=new Set();
  const add=async(scope,conditionIds,child,prefix,file)=>{
   if(child?.projectSHA256!==association.projectSHA256||!/^[a-f0-9]{64}$/.test(child.inputSHA256??''))throw new RangeError('mixed MEP service receipt');
@@ -43,6 +43,10 @@ export async function buildRoomMepServiceFiles(association,{opening=[],drainage,
   if(ups){for(const f of ups.files)await add('ups',[conditionId],ups.association,prefix+'-ups',f);await system('ups',conditionId,prefix+'-ups',ups,ups.distribution);}
  }
  for(const [i,{conditionId,receipt}] of power.entries())await system('power',conditionId,'power-'+(i+1),receipt,receipt.distribution);
- if(files.length)files.push(output('room-mep-service-index.json',{schema:'tensorarchitect.room-mep-service-index/1',association,files:index,engineeringApproved:false,readyForConstruction:false,limitations:['Separate declared conditions, not simultaneous operation. Profiles show review centrelines only, not invert levels, installation or customer CAD/BIM reception. System JSON preserves solver tables, topology and quantities without claiming construction drawings.']}));
+ if(nativeBudget){
+  await add('native-mep-budget-review',budgetConditionIds,nativeBudget.association,'native-mep-budget',output('review.json',nativeBudget));
+  await add('native-mep-budget-review',budgetConditionIds,nativeBudget.association,'native-mep-budget',{name:'quantities.csv',mime:'text/csv',content:nativeBudget.quantityCSV});
+ }
+ if(files.length)files.push(output('room-mep-service-index.json',{schema:'tensorarchitect.room-mep-service-index/1',association,files:index,engineeringApproved:false,readyForConstruction:false,limitations:['Separate declared conditions, not simultaneous operation. Profiles show review centrelines only, not invert levels, installation or customer CAD/BIM reception. System JSON preserves solver tables, topology and quantities without claiming construction drawings.',...(nativeBudget?['Native quantity/budget files are a deduplicated candidate review only; do not add their subtotal to another budget. Unowned, unpriced and unsupported scope remain explicit.']:[])]}));
  return files;
 }
