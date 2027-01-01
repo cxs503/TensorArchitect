@@ -41,7 +41,7 @@ export async function buildNativeMepQuantityBudget(raw){
   if(!issues.length)quantity=quantitySource==='count'?1:o.quantities.length;
   if(!b)issues.push('missing-ownership');
   if(b&&(b.unitRate===null||!b.priceSource||!b.priceDate))issues.push('missing-qualified-rate');
-  if(quantity!==null&&b)items.push({id:o.id,name:o.name,objectIds:[o.id],unit,quantitySource,quantity:null,unitRate:issues.includes('missing-qualified-rate')?null:b.unitRate,currency:p.bim.settings.currency,kind:'material',factor:1,discipline:b.discipline,priceSource:b.priceSource,priceDate:b.priceDate,measurementBasis:b.measurementBasis,scopeCode:'native-mep-object',sourceProjectKey});
+  if(quantity!==null&&b)items.push({id:o.id,name:o.name,objectIds:[o.id],unit,quantitySource,quantity:null,unitRate:issues.includes('missing-qualified-rate')?null:b.unitRate,currency:p.bim.settings.currency,kind:'material',factor:1,discipline:b.discipline,priceSource:b.priceSource,priceDate:b.priceDate,measurementBasis:b.measurementBasis,scopeCode:o.category==='pipe'?'mapped-pipe-body':'native-mep-object',sourceProjectKey});
   inventory.push({objectId:o.id,category:o.category,levelId:o.levelId,buildingId:o.buildingId,systemId:o.systemId,phase:o.phase,discipline:b?.discipline??null,ownershipSource:b?.ownershipSource??null,conditionIds:ref?.conditionIds??[],quantitySource,unit,quantity,issues});
  }
  // Scope is deliberately incomplete: this adapter does not count fittings, wires,
@@ -58,4 +58,26 @@ export async function verifyNativeMepQuantityBudget(raw,receipt){
  checkJSON(receipt);const expected=await buildNativeMepQuantityBudget(raw);
  if(await hashJSON(expected)!==await hashJSON(receipt))throw new RangeError('stale or altered native MEP budget');
  return expected;
+}
+
+/** Reconcile only replayed mapped pipe material against the native candidate.
+ * Both paths must agree; source evidence is retained, never sum both budgets. */
+export async function reconcileNativeMepMappedPipeBudget(raw,receipt,request){
+ const native=await verifyNativeMepQuantityBudget(raw,receipt);
+ const {runMappedPipeProductionTool,MAPPED_PIPE_TOOL}=await import('../project-delivery/mapped-pipe-stage.js');
+ const mapped=await runMappedPipeProductionTool(MAPPED_PIPE_TOOL,{project:raw.project,request});
+ const {binding,lines}=mapped.results;
+ if(binding.projectSHA256!==native.association.projectSHA256||binding.sourceRevision!==native.association.sourceRevision||binding.currency!==native.budgetInput.currency)throw new RangeError('mapped pipe source or currency conflict');
+ const inventory=new Map(native.quantityRows.map(r=>[r.objectId,r])),items=new Map(native.budgetInput.items.map(r=>[r.id,r])),costs=new Map(native.budget.rows.map(r=>[r.id,r]));
+ const seen=new Set(),reconciled=[],blocked=[];
+ for(const line of lines){
+  const objectId=line.objectId,r=inventory.get(objectId),item=items.get(objectId),cost=costs.get(objectId);
+  if(seen.has(objectId)||r?.category!=='pipe')throw new RangeError('foreign or duplicate mapped pipe');seen.add(objectId);
+  if(!item||line.quantityM===null){items.delete(objectId);blocked.push({objectId,reason:'missing native ownership or eligible replayed quantity',nativeQuantity:r.quantity,mappedQuantity:line.quantityM});continue;}
+  if(item.discipline!==mapped.discipline||item.scopeCode!=='mapped-pipe-body'||item.kind!=='material'||item.unit!=='m'||item.quantitySource!=='length'||item.factor!==1)throw new RangeError('conflicting mapped pipe ownership or scope');
+  if(Math.abs(r.quantity-line.quantityM)>1e-9*Math.max(1,r.quantity)||item.unitRate!==line.unitRate||item.priceSource!==line.priceSource||item.priceDate!==line.priceDate||cost.cost!==line.amount)throw new RangeError('conflicting mapped pipe quantity or rate');
+  reconciled.push({objectId,scopeCode:item.scopeCode,ownershipSource:r.ownershipSource,nativeMeasurementBasis:item.measurementBasis,mappedObjectSHA256:line.objectSHA256,quantityM:line.quantityM,amount:line.amount});
+ }
+ const budgetInput={...native.budgetInput,items:[...items.values()]};
+ return {schema:'tensorarchitect.native-mep-mapped-pipe-reconciliation/1',association:native.association,nativeReceiptSHA256:await hashJSON(native),mappedRequestSHA256:await hashJSON(request),mappedResultSHA256:await hashJSON(mapped),reconciled,blocked,budgetInput,budget:calculateConstructionBudget(raw.project,budgetInput),wholeBuildingQuantityVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
