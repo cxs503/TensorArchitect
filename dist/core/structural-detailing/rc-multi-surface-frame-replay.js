@@ -21,8 +21,19 @@ function stations(e,L){
 export async function replayRcMultiSurfaceFrame(raw){return replayFrame(raw,false);}
 export async function replayRcMultiSurfaceFrameUnilateral(raw){return replayFrame(raw,true);}
 /** For an already executed current linear combination only; persisted inputs use the original replay entry. */
+const freshFrameReplays=new WeakMap();
 export async function replayRcMultiSurfaceFrameFromFreshCombination(raw,fresh){
- return replayFrame(raw,false,await snapshotFreshMultiSurfaceCombination(fresh));
+ const result=await replayFrame(raw,false,await snapshotFreshMultiSurfaceCombination(fresh));
+ freshFrameReplays.set(result,await hashJSON(result));
+ return result;
+}
+/** Only a same-process replay derived from a genuine fresh linear solve is reusable. */
+export async function snapshotFreshRcMultiSurfaceFrame(result){
+ const digest=freshFrameReplays.get(result);
+ if(!digest)fail('Expected same-process fresh RC frame replay');
+ const snapshot=structuredClone(result);
+ if(await hashJSON(snapshot)!==digest)fail('Fresh RC frame replay was modified');
+ return snapshot;
 }
 async function replayFrame(raw,unilateral,fresh){
  checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','combinationRequest','expectedCombinationInputSHA256','expectedCombinationResultSHA256','members','invalidSectionPolicy'],'multi-surface RC replay');

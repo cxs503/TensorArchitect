@@ -1,5 +1,5 @@
 /** Candidate straight bars only; use native BIM and IFC without adopting the source. */
-import {buildBimRcCageReference} from './rc-bim-cage-reference.js';
+import {buildBimRcCageReference,buildBimEquipmentRcCageReference} from './rc-bim-cage-reference.js';
 import {normalizeBuildingProject} from '../building-project.js';
 import {bimBaseObjectRefs} from '../bim-schema.js';
 import {federationObjectRefs} from '../bim-federation-schema.js';
@@ -14,7 +14,19 @@ export async function buildBimCageNativeStraight(raw){
  const p=plain(structuredClone(checkJSON(raw)),['cageRequest','cageReference','expectedCageManifestSHA256','materials','createdAt'],'native cage request');
  const createdAt=validTime(p.createdAt),fresh=await buildBimRcCageReference(p.cageRequest);
  if(fresh.manifestSHA256!==p.expectedCageManifestSHA256||await hashJSON(fresh)!==await hashJSON(p.cageReference))fail('Stale or changed cage reference');
- const source=normalizeBuildingProject(p.cageRequest.hoopRequest.referenceRequest.project),r=fresh.report;
+ const source=normalizeBuildingProject(p.cageRequest.hoopRequest.referenceRequest.project);
+ return assembleNativeStraight(p,fresh,source,createdAt);
+}
+/** Same current equipment gravity receipt, current cage replay and derived candidate-only native BIM. */
+export async function buildBimEquipmentCageNativeStraight(gravity,raw){
+ const p=plain(structuredClone(checkJSON(raw)),['cageRequest','cageReference','expectedCageManifestSHA256','materials','createdAt'],'equipment native cage request');
+ const createdAt=validTime(p.createdAt),fresh=await buildBimEquipmentRcCageReference(gravity,p.cageRequest);
+ if(fresh.manifestSHA256!==p.expectedCageManifestSHA256||await hashJSON(fresh)!==await hashJSON(p.cageReference))fail('Stale or changed equipment cage reference');
+ const source=normalizeBuildingProject(gravity.combinationInput.cases[0].input.project);
+ return assembleNativeStraight(p,fresh,source,createdAt,{gravityReportSHA256:fresh.report.gravityReportSHA256,frameReplaySHA256:fresh.report.frameReplaySHA256});
+}
+async function assembleNativeStraight(p,fresh,source,createdAt,context={}){
+ const r=fresh.report;
  if(await hashJSON(source)!==r.projectSHA256||source.revision!==r.sourceRevision)fail('Source BIM mismatch');
  const maps=rows(p.materials,'native cage material mappings',256);unique(maps.map(m=>id(m.memberId)),'native member IDs');
  for(const m of maps){plain(m,['memberId','objectId','materialId','idPrefix','source'],'native material mapping');id(m.objectId);id(m.materialId);if(id(m.idPrefix).length>65)fail('Bar ID prefix too long');text(m.source,'material mapping source');if(!r.coverage.some(v=>v.memberId===m.memberId&&v.objectId===m.objectId))fail('Native mapping host mismatch');}
@@ -114,7 +126,7 @@ export async function buildBimCageNativeStraight(raw){
   if(conflicts.length){row.status='blocked-native-id-conflict';row.conflictingBarIds=conflicts.sort();continue;}
   commands.push(...candidates.map(c=>c.command));bars.push(...candidates.map(c=>c.bar));Object.assign(row,{status:'straight-candidates-only',exportedStraightCount:candidates.length,nominalStraightMassKg:candidates.reduce((s,c)=>s+c.bar.massKg,0)});
  }
- const report={format:'tensorarchitect-bim-cage-native-straight',schemaVersion:1,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,cageManifestSHA256:fresh.manifestSHA256,coverage,bars,generatedProjectSHA256:null,quantityRelease:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only native straight bars in a derived candidate model. All rings remain unexported, uncomputed members unknown. No anchorage, full member design or arbitrary third-party IFC edit import.']};
+ const report={format:'tensorarchitect-bim-cage-native-straight',schemaVersion:1,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,cageManifestSHA256:fresh.manifestSHA256,...context,coverage,bars,generatedProjectSHA256:null,quantityRelease:false,engineeringApproved:false,readyForConstruction:false,limitations:['Only native straight bars in a derived candidate model. All rings remain unexported, uncomputed members unknown. No anchorage, full member design or arbitrary third-party IFC edit import.']};
  const files={};
  if(commands.length){
   const generated=applyBimCommands(source,commands,{expectedRevision:source.revision}),quantities=bimQuantities(generated,{objectIds:bars.map(b=>b.id)});
@@ -140,4 +152,15 @@ export async function verifyBimCageNativeStraight(raw,pkg,expectedManifestSHA256
  const names=Object.keys(fresh.files).sort();
  if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('Native straight reference file mismatch');
  return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,cageManifestSHA256:fresh.report.cageManifestSHA256,manifestSHA256:fresh.manifestSHA256,generatedProjectSHA256:fresh.report.generatedProjectSHA256,fileCount:names.length,exportedStraightCount:fresh.report.bars.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
+}
+
+/** Rebuild the current candidate package and compare all original bytes; never adopt edits. */
+export async function verifyBimEquipmentCageNativeStraight(gravity,raw,pkg,expectedManifestSHA256){
+ const saved=plain(structuredClone(checkJSON(pkg,{maxBytes:160*1024*1024})),['report','manifest','manifestSHA256','files'],'equipment native straight package');
+ if(typeof expectedManifestSHA256!=='string'||!/^[a-f0-9]{64}$/.test(expectedManifestSHA256)||saved.manifestSHA256!==expectedManifestSHA256||await hashJSON(saved.manifest)!==expectedManifestSHA256||await hashJSON(saved.report)!==saved.manifest.reportSHA256)fail('Stale or changed equipment native straight manifest');
+ const fresh=await buildBimEquipmentCageNativeStraight(gravity,raw);
+ if(fresh.manifestSHA256!==expectedManifestSHA256)fail('Stale or changed equipment native straight replay');
+ const names=Object.keys(fresh.files);
+ if(!saved.files||typeof saved.files!=='object'||Array.isArray(saved.files)||Object.keys(saved.files).length!==names.length||names.some(n=>!Object.hasOwn(saved.files,n)||saved.files[n]!==fresh.files[n]))fail('Equipment native straight reference file mismatch');
+ return {projectSHA256:fresh.report.projectSHA256,sourceRevision:fresh.report.sourceRevision,gravityReportSHA256:fresh.report.gravityReportSHA256,manifestSHA256:fresh.manifestSHA256,generatedProjectSHA256:fresh.report.generatedProjectSHA256,exportedStraightCount:fresh.report.bars.length,engineeringApproved:false,readyForConstruction:false,quantityRelease:false};
 }

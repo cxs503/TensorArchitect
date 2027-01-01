@@ -1,18 +1,24 @@
 /** Coupled-frame replay -> conditional closed-ring transverse steel candidates.
  * Only a supplied ideal shear-flow truss; never capacity, anchorage or construction approval.
  */
-import {replayRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
+import {replayRcMultiSurfaceFrame,snapshotFreshRcMultiSurfaceFrame} from './rc-multi-surface-frame-replay.js';
 import {screenRcClosedHoopShearTorsion} from './rc-closed-hoop-shear-torsion.js';
 import {createRcClosedHoopGeometry} from './rc-closed-hoop-geometry.js';
-import {checkJSON,plain,rows,id,unique,text,finite,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,rows,id,unique,text,finite,hashJSON,sha256,utf8,csv} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const signed=(axis,a)=>(axis[0]==='+'?1:-1)*a[axis[1]==='y'?'Vy':'Vz'];
 const hand=(x,y)=>(x[1]==='y'?1:-1)*(x[0]==='+'?1:-1)*(y[0]==='+'?1:-1);
-export async function selectRcMultiSurfaceHoops(raw){
+export async function selectRcMultiSurfaceHoops(raw){return selectHoops(raw,false);}
+/** Reuse the current RC replay exposed by the native combined preview; persisted receipts must be replayed. */
+export async function selectRcMultiSurfaceHoopsFromFreshReplay(raw,fresh){return selectHoops(raw,true,fresh);}
+/** Candidate-only takeoff from the same current solve. No adopted bars or budget lines are emitted. */
+export async function prepareRcMultiSurfaceHoopReviewQuantities(raw,fresh){return selectHoops(raw,true,fresh,true);}
+async function selectHoops(raw,reuse,fresh,withQuantities=false){
  checkJSON(raw);
  const p=plain(structuredClone(raw),['format','schemaVersion','replayRequest','expectedReplaySHA256','members','coverageMode','invalidHoopPolicy'],'coupled hoop candidate');
  if(p.format!=='tensorarchitect-rc-multi-surface-hoop-candidate'||p.schemaVersion!==1)fail('Unsupported format');
- const replay=await replayRcMultiSurfaceFrame(p.replayRequest),replaySHA256=await hashJSON(replay);
+ const replay=await (reuse?snapshotFreshRcMultiSurfaceFrame(fresh):replayRcMultiSurfaceFrame(p.replayRequest)),replaySHA256=await hashJSON(replay);
+ if(replay.inputSHA256!==await hashJSON(p.replayRequest))fail('Stale replay input');
  if(replaySHA256!==p.expectedReplaySHA256)fail('Stale replay result');
  const mappings=rows(p.members,'hoop mappings',256);unique(mappings.map(m=>id(m.memberId)),'hoop member IDs');
  const partial=p.coverageMode==='selected-members-only';
@@ -54,8 +60,59 @@ export async function selectRcMultiSurfaceHoops(raw){
    output.push({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,sectionAxes:m.sectionAxes,actionSHA256,sectionEquilibriumDemonstrated:m.actions.every(a=>a.sectionalCheck.converged),status:'blocked-invalid-hoop-mapping',reason:e.message,screened:null,ring:null,rings:[],totalNominalMassKg:null});
   }
  }
- return {format:'tensorarchitect-rc-multi-surface-hoop-candidate-result',schemaVersion:1,inputSHA256:await hashJSON(p),replaySHA256,sourceRevision:replay.sourceRevision,sourceModelSHA256:replay.sourceModelSHA256,combinationResultSHA256:replay.combinationResultSHA256,members:output,status:replay.omittedMemberIds.length?(output.every(v=>v.status==='conditional-nominal-candidate')?'partial-conditional-nominal-candidates':'partial-blocked-members-present'):(output.every(v=>v.status==='conditional-nominal-candidate')?'conditional-nominal-candidates':'blocked-members-present'),...(partial?{coverageMode:p.coverageMode,omittedMemberIds:replay.omittedMemberIds,quantityRelease:false}:{}),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Nominal closed rounded rings in local section coordinates, not fabricated hooks or a verified cage. No longitudinal bar clearance, joint closure, anchorage, concrete strut or longitudinal torsion checks.','Explicit synthetic or reviewed geometry, truss and material inputs only; no inferred code applicability or capacity. Both nodal-only end actions retained. No actual BIM admission, stability or seismic approval.']};
+ const result={format:'tensorarchitect-rc-multi-surface-hoop-candidate-result',schemaVersion:1,inputSHA256:await hashJSON(p),replaySHA256,sourceRevision:replay.sourceRevision,sourceModelSHA256:replay.sourceModelSHA256,combinationResultSHA256:replay.combinationResultSHA256,members:output,status:replay.omittedMemberIds.length?(output.every(v=>v.status==='conditional-nominal-candidate')?'partial-conditional-nominal-candidates':'partial-blocked-members-present'):(output.every(v=>v.status==='conditional-nominal-candidate')?'conditional-nominal-candidates':'blocked-members-present'),...(partial?{coverageMode:p.coverageMode,omittedMemberIds:replay.omittedMemberIds,quantityRelease:false}:{}),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Nominal closed rounded rings in local section coordinates, not fabricated hooks or a verified cage. No longitudinal bar clearance, joint closure, anchorage, concrete strut or longitudinal torsion checks.','Explicit synthetic or reviewed geometry, truss and material inputs only; no inferred code applicability or capacity. Both nodal-only end actions retained. No actual BIM admission, stability or seismic approval.']};
+ if(!withQuantities)return result;
+ return buildHoopReviewQuantities(result,replay,p.replayRequest.combinationRequest.cases[0].request.model.frame.members);
+}
+async function buildHoopReviewQuantities(screening,replay,inventory){
+ const byMember=new Map(screening.members.map(m=>[m.memberId,m]));
+ unique(inventory.map(m=>m.id),'quantity inventory member IDs');
+ const objectCounts=new Map();
+ for(const m of inventory)objectCounts.set(m.objectId,(objectCounts.get(m.objectId)??0)+1);
+ const ringIds=screening.members.flatMap(m=>m.rings.map(h=>h.id));
+ unique(ringIds,'nominal review ring IDs');
+ const coverage=inventory.map(v=>{
+  const m=byMember.get(v.id),sectionFailure=replay.blockedMembers?.find(q=>q.memberId===v.id);
+  if(m&&m.objectId!==v.objectId)fail('Hoop quantity host mismatch');
+  if(!m&&!replay.omittedMemberIds.includes(v.id))fail('Hoop quantity inventory mismatch');
+  const candidate=m?.status==='conditional-nominal-candidate';
+  return {memberId:v.id,objectId:v.objectId,sectionSHA256:m?.sectionSHA256??null,actionSHA256:m?.actionSHA256??null,
+   status:m?.status??sectionFailure?.status??'missing-section-mapping',
+   reason:candidate?null:(m?.reason??sectionFailure?.reason??(m?'conditional hoop screening not demonstrated':'no current RC section mapping')),
+   ambiguousObjectMapping:objectCounts.get(v.objectId)>1,
+   nominalRingCount:candidate?m.rings.length:null,nominalLengthM:candidate?m.rings.length*m.ring.centerlineLengthMm/1000:null,
+   nominalMassKg:candidate?m.totalNominalMassKg:null,quantityClass:'review-only',physicalAdmission:false,pricingStatus:'not-eligible-review-only'};
+ });
+ if(screening.members.some(m=>!inventory.some(v=>v.id===m.memberId)))fail('Hoop quantity member not in source inventory');
+ const duplicates=[...objectCounts].filter(([,n])=>n>1).map(([id])=>id);
+ const candidates=coverage.filter(r=>r.nominalRingCount!==null);
+ const report={format:'tensorarchitect-rc-hoop-review-quantity',schemaVersion:1,sourceRevision:screening.sourceRevision,
+  sourceModelSHA256:screening.sourceModelSHA256,combinationResultSHA256:screening.combinationResultSHA256,
+  replaySHA256:screening.replaySHA256,screeningSHA256:await hashJSON(screening),
+  quantityBasis:'ideal continuous closed ring centerline only; no hooks, fabrication, anchorage, lap or longitudinal bars',
+  inventoryMemberCount:coverage.length,candidateMemberCount:candidates.length,blockedOrMissingMemberCount:coverage.length-candidates.length,
+  duplicateObjectIds:duplicates,coverage,
+  candidateSubtotalScope:duplicates.length?'blocked-ambiguous-object':!candidates.length?'no-candidate':candidates.length===coverage.length?'complete-inventory':'partial-inventory',
+  candidateSubtotal:duplicates.length||!candidates.length?null:{nominalRingCount:candidates.reduce((s,r)=>s+r.nominalRingCount,0),nominalLengthM:candidates.reduce((s,r)=>s+r.nominalLengthM,0),nominalMassKg:candidates.reduce((s,r)=>s+r.nominalMassKg,0)},
+  physicalAdmission:false,quantityRelease:false,physicalQuantity:null,budgetAmount:null,engineeringApproved:false,readyForConstruction:false};
+ const keys=['memberId','objectId','sectionSHA256','actionSHA256','status','reason','ambiguousObjectMapping','nominalRingCount','nominalLengthM','nominalMassKg','quantityClass','physicalAdmission','pricingStatus'];
+ const head=['sourceRevision','sourceModelSHA256','combinationResultSHA256','replaySHA256','screeningSHA256','candidateSubtotalScope'];
+ const content=csv([[...head,...keys],...coverage.map(r=>[...head.map(k=>report[k]),...keys.map(k=>r[k])])]);
+ const file={name:'native-frame-hoop-review-quantities.csv',content,byteCount:utf8.encode(content).length,sha256:await sha256(content)};
+ const payload={screening,report,file};
+ return {...payload,reviewSHA256:await hashJSON(payload)};
 }
 export function rcMultiSurfaceHoopCSV(r){
  return csv([['sourceRevision','sourceModelSHA256','replaySHA256','memberId','objectId','sectionSHA256','actionSHA256','ringId','stationUm','diameterMm','outerWidthMm','outerHeightMm','innerRadiusMm','nominalLengthMm','nominalMassKg'],...r.members.flatMap(m=>m.rings.map(h=>[r.sourceRevision,r.sourceModelSHA256,r.replaySHA256,m.memberId,m.objectId,m.sectionSHA256,m.actionSHA256,h.id,h.stationUm,m.ring.diameterMm,m.ring.outerWidthMm,m.ring.outerHeightMm,m.ring.innerRadiusMm,m.ring.centerlineLengthMm,m.ring.nominalMassKg]))]);
+}
+
+/** Verify an untrusted review-only quantity receipt against the current genuine RC replay.
+ * Never accept a self-consistent receipt hash as evidence of a current calculation.
+ */
+export async function verifyRcMultiSurfaceHoopReviewQuantities(raw,fresh,receipt){
+ checkJSON(receipt);
+ const submitted=structuredClone(receipt);
+ const actual=await prepareRcMultiSurfaceHoopReviewQuantities(raw,fresh);
+ if(await hashJSON(submitted)!==await hashJSON(actual))fail('Stale or mismatched hoop review quantity receipt');
+ return actual;
 }

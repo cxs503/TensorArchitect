@@ -2,11 +2,18 @@
  * SI, candidate only. Baseline exclusion is an author assertion, not a physical audit. */
 import {checkJSON,plain,rows,id,text,finite,unique,hashJSON} from '../production-data.js';
 import {normalizeBuildingProject} from '../building-project.js';
-import {runPreparedBimBuildingCombinations} from './bim-building-load-combinations.js';
+import {runPreparedBimBuildingCombinations,freshBimBuildingCombination} from './bim-building-load-combinations.js';
 import {readAdditionalNodalMass} from './additional-nodal-mass.js';
 import {reviewBimMassAttachments} from './bim-nodal-mass-attachment.js';
 const fail=m=>{throw new RangeError(m);};
 const casePrefix='explicit-equipment-gravity:';
+const freshEquipmentReplays=new WeakMap();
+/** Same-process handoff for downstream discrete member checks. */
+export async function freshBimEquipmentCombination(receipt){
+ const binding=freshEquipmentReplays.get(receipt);
+ if(!binding||receipt.reportSHA256!==binding.sha||await hashJSON(receipt.report)!==binding.sha||await hashJSON(receipt.combinationReport)!==receipt.report.revisedReportSHA256||await hashJSON(receipt.combinationInput)!==receipt.combinationReport.inputSHA256)fail('Expected unmodified fresh equipment gravity receipt');
+ return freshBimBuildingCombination(binding.replay);
+}
 export async function replayBimEquipmentGravity(raw){
  const p=plain(structuredClone(checkJSON(raw)),['combinationInput','expectedCombinationReportSHA256','mass','gravityAccelerationMPerS2','gravitySource','baselineExclusions','caseId','factors'],'equipment gravity replay');
  const g=finite(p.gravityAccelerationMPerS2,'explicit gravity acceleration m/s2',1e-9,100),source=text(p.gravitySource,'gravity source',4000),caseId=casePrefix+id(p.caseId,'equipment gravity case');id(caseId);
@@ -49,5 +56,7 @@ export async function replayBimEquipmentGravity(raw){
  for(const c of next.combinations)c.factors.push({caseId,factor:byId.get(c.id).factor});
  const replay=await runPreparedBimBuildingCombinations(next);
  const report={format:'tensorarchitect-bim-equipment-gravity-replay',schemaVersion:1,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,baselineReportSHA256:base.reportSHA256,caseId,gravityAccelerationMPerS2:g,gravitySource:source,baselineExclusions:exclusions,factors,attachments,primitiveAppliedWrench:wrench,revisedReportSHA256:replay.reportSHA256,status:replay.report.combinations?'candidate-gravity-replayed':'blocked',gaps:replay.report.gaps,engineeringApproved:false,readyForConstruction:false,limitations:['Baseline exclusions are author assertions, not independent proof that aggregated loads exclude equipment.','Modeled support consistency is not verification of physical load path, attachment strength or eccentricity.','Existing primitive and combination equilibrium gates apply; no inferred gravity or design factors.']};
- return {report,reportSHA256:await hashJSON(report),combinationInput:next,combinationReport:replay.report,files:{...replay.files,'equipment-gravity-replay.json':JSON.stringify(report,null,2)+'\n'}};
+ const receipt={report,reportSHA256:await hashJSON(report),combinationInput:next,combinationReport:replay.report,files:{...replay.files,'equipment-gravity-replay.json':JSON.stringify(report,null,2)+'\n'}};
+ if(report.status==='candidate-gravity-replayed')freshEquipmentReplays.set(receipt,{sha:receipt.reportSHA256,replay});
+ return receipt;
 }
