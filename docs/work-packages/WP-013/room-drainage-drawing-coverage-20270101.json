@@ -1,0 +1,78 @@
+{
+  "date": "2027-01-01",
+  "scope": "Public synthetic mapped drainage drawing/quantity review; no approval",
+  "claim": 8277562197,
+  "priorCandidate": "ec9c9534738ace6a858478ad0456b0f30c1d993f",
+  "fixedMain": "efda35d41e46caf9087f0b82c67fb67ade2d31b5",
+  "artifact": {
+    "id": 18390333272,
+    "sha256": "1434590411553880ad5629182c457c829636cd87a3427a7fb4dcfbbd25a8b82f",
+    "publishChecksums": 10,
+    "outerAssetsSourceVendorCRC": "pass"
+  },
+  "node": "22.16.0",
+  "command": "node docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs",
+  "before": {
+    "exitCode": 1,
+    "firstFailedAssertion": "blockedMappedPipeIds expected ['pipe-0'], actual undefined",
+    "existingTwoCasesPassed": true
+  },
+  "after": {
+    "exitCode": 0,
+    "registeredRoot": {
+      "pass": 2,
+      "fail": 0,
+      "command": "node --test --test-name-pattern='drainage drawing budget and source-bound review regression|drainage drawing and native budget reconciliation regression' tests/mep-system-design.test.mjs"
+    },
+    "planCheck": "pass",
+    "planRenderCheck": "pass",
+    "cases": [
+      {
+        "use": "residential",
+        "mapped": 2,
+        "review": 2,
+        "blocked": [
+          "pipe-0"
+        ],
+        "missingRate": [
+          "pipe-1"
+        ],
+        "knownCost": 0,
+        "blockedCostDelta": 60.03332407921454,
+        "unchanged": 1,
+        "unmappedVariant": {
+          "mapped": 1,
+          "review": 2,
+          "reviewOnly": [
+            "pipe-1"
+          ]
+        }
+      },
+      {
+        "use": "office",
+        "mapped": 4,
+        "review": 4,
+        "blocked": [
+          "pipe-0"
+        ],
+        "missingRate": [
+          "pipe-1"
+        ],
+        "knownCost": 260.0309504949171,
+        "blockedCostDelta": 80.02499609497028,
+        "unchanged": 3,
+        "unmappedVariant": {
+          "mapped": 3,
+          "review": 4,
+          "reviewOnly": [
+            "pipe-1"
+          ]
+        }
+      }
+    ],
+    "totalCost": null,
+    "coverageTamperRejected": true
+  },
+  "basis": "20 CNY/m explicitly synthetic; endpoint misalignment 0.02 m vs tolerance 0.001 m. Independent cost delta 20*hypot(horizontalLength,0.1) with horizontal lengths 3/4 m.",
+  "limitations": "Local artifact of previous PR merge tree, not full exact latest main checkout. Two samples share layout generator; independent topology cases but not whole building. Review files only, no CAD client or signoff. No deployment."
+}

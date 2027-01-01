@@ -370,3 +370,11 @@ test('native MEP quantity budget and missing-rate/stale receipt regression',asyn
 test('native and mapped pipe budget reconciliation and hydraulic revision regression',async()=>{
  await import('../docs/work-packages/WP-013/native-mep-mapped-scope-20270101.mjs');
 });
+
+// Integration: retain same-source drainage drawing and native budget replay in the MEP gate.
+test('drainage drawing budget and source-bound review regression',async()=>{
+ await import('../docs/work-packages/WP-013/room-drainage-drawing-budget-20270101.mjs');
+});
+test('drainage drawing and native budget reconciliation regression',async()=>{
+ await import('../docs/work-packages/WP-013/room-drainage-native-budget-regression-20270101.mjs');
+});
