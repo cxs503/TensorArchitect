@@ -200,3 +200,26 @@ for(const n of [2,4])test(n+' levels: same-source declared service matrix and na
  assert.equal(await hashJSON(x),original);
  console.log(JSON.stringify({levels:n,rooms:c.coverage.expectedRooms,fire:c.coverage.fireCheckedRooms,network:c.coverage.networkMappedRooms,power:c.coverage.powerMappedRooms,inventory:q.quantityRows.length,unowned:q.quantityRows.filter(r=>r.issues.includes('missing-ownership')).length,knownCost:q.budget.knownCost,afterCost:b.nativeBudget.budget.knownCost,delta,unaffectedBudget:q.quantityRows.length-1,unaffectedRooms:c.roomRows.filter(r=>r.levelId!==row.levelId).length,capacityBefore:row.drainagePath[0].capacityM3s,capacityAfter:after.drainagePath[0].capacityM3s,totalCost:null,files:entries.length,drainageBalance:d.drainageBalanceResidualM3s}));
 });
+
+
+for(const [use,n,width,depth,oldRate,newRate] of [['residential',2,30,20,800,1250],['office',3,36,24,1700,2350]])test(`${use}: native equipment type quotation replay isolates stale price`,async()=>{
+ const {buildNativeMepQuantityBudget:budget,verifyNativeMepQuantityBudget:verifyBudget}=await import('../../dist/core/plumbing/room-mep-quantity-budget.js');
+ const p=createBuildingProject({name:'Synthetic '+use,floorCount:n,width,depth});p.brief.use=use;p.schemaVersion=2;p.bim=emptyBimData();
+ p.bim.systems.push({id:'HV',name:'HVAC',discipline:'mechanical',description:S});
+ p.bim.types.push({id:'small',name:'Synthetic small terminal',category:'equipment'},{id:'large',name:'Synthetic large terminal',category:'equipment'},{id:'other',name:'Unrelated terminal',category:'equipment'});
+ for(const [i,l] of p.levels.entries())p.bim.elements.push({id:'E'+i,name:'Terminal '+i,category:'equipment',typeId:i===0?'small':'other',systemId:'HV',levelId:l.id,geometry:{kind:'box',x:2+i,y:2,z:2,width:.6+i*.1,depth:.35,height:.25,rotation:0}});
+ const project=normalizeBuildingProject(p),pin=async(project,typeId)=>({typeId,typeSHA256:await hashJSON(project.bim.types.find(t=>t.id===typeId))});
+ const items=[];for(const e of project.bim.elements)items.push({objectId:e.id,discipline:'hvac',ownershipSource:S,measurementBasis:'native device count',unitRate:e.id==='E0'?oldRate:300,priceSource:S,priceDate:'2027-01-01',equipmentTypePin:await pin(project,e.typeId)});
+ const raw={project,expectedProjectSHA256:await hashJSON(project),conditions:[{conditionId:'summer',items},{conditionId:'winter',items:structuredClone(items)}]},snapshot=await hashJSON(raw),row=(r,id='E0')=>r.quantityRows.find(x=>x.objectId===id);
+ const a=await budget(raw);assert.equal(a.budget.knownCost,oldRate+(n-1)*300);assert.equal(row(a).equipmentTypeReview.status,'matched');assert.equal(row(a).quantity,1);assert.equal(a.quantityRows.length,n);
+ const edited=structuredClone(raw);edited.project.bim.elements[0].typeId='large';edited.project.bim.elements[0].geometry.width=.95;edited.project.revision++;edited.project=normalizeBuildingProject(edited.project);edited.expectedProjectSHA256=await hashJSON(edited.project);
+ const b=await budget(edited);assert.equal(row(b).quantity,1);assert.equal(row(b).cost,null);assert.equal(row(b).unitRate,null);assert.equal(row(b).equipmentTypeReview.status,'stale');assert.ok(row(b).issues.includes('stale-equipment-type-quote'));assert.equal(b.budget.knownCost,(n-1)*300);assert.equal(b.budget.totalCost,null);assert.deepEqual(b.quantityRows.slice(1),a.quantityRows.slice(1));await assert.rejects(verifyBudget(edited,a),/stale or altered/);
+ for(const c of edited.conditions){const v=c.items[0];v.equipmentTypePin=await pin(edited.project,'large');v.unitRate=newRate;}
+ const c=await budget(edited);assert.equal(row(c).cost,newRate);assert.equal(row(c).equipmentTypeReview.status,'matched');assert.equal(c.budget.knownCost-a.budget.knownCost,newRate-oldRate);assert.deepEqual(c.quantityRows.slice(1),a.quantityRows.slice(1));assert.equal(c.budget.totalCost,null);await verifyBudget(edited,c);
+ const changed=structuredClone(edited);changed.project.bim.types.find(t=>t.id==='large').description='Changed synthetic catalogue revision';changed.project.revision++;changed.project=normalizeBuildingProject(changed.project);changed.expectedProjectSHA256=await hashJSON(changed.project);const d=await budget(changed);assert.equal(row(d).cost,null);assert.equal(row(d).equipmentTypeReview.status,'stale');assert.equal(row(d).quantity,1);
+ const missing=structuredClone(edited);for(const x of missing.conditions)x.items[0].unitRate=null;assert.equal(row(await budget(missing)).cost,null);
+ const conflict=structuredClone(edited);conflict.conditions[1].items[0].equipmentTypePin=items[0].equipmentTypePin;await assert.rejects(budget(conflict),/conflicting ownership or rate/);
+ const malformed=structuredClone(edited);malformed.conditions[0].items[0].equipmentTypePin.typeSHA256='bad';await assert.rejects(budget(malformed),/invalid equipment type digest/);
+ assert.match(c.quantityCSV,/equipmentTypeStatus/);assert.equal(await hashJSON(raw),snapshot);
+ console.log(JSON.stringify({use,levels:n,objects:n,oldCost:a.budget.knownCost,staleCost:b.budget.knownCost,newCost:c.budget.knownCost,delta:newRate-oldRate,unaffected:n-1,quantity:row(c).quantity,totalCost:null}));
+});
