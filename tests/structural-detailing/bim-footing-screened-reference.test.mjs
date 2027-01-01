@@ -583,3 +583,41 @@ test('coupled longitudinal candidate shares the native whole-building solve and 
   console.log('COUPLED_LONGITUDINAL',JSON.stringify({storeys:args[0],members:candidates.length,rows:review.report.rows.length,unchanged,maxResidual,deltaKg:4*Math.PI*(.016/2)**2*.02*7850,missing:2}));
  }
 });
+
+test('coupled steel joint cage uses actual same-source longitudinal and hoop candidates',async()=>{
+ const {prepareCoupledSteelBudgetReview}=await import('../../dist/core/structural-detailing/coupled-steel-budget-review.js');
+ const {prepareRcBiaxialCircularBars}=await import('../../dist/core/structural-detailing/rc-biaxial-circular-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q);
+  const bars=[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,depthMm:200-y,diameterMm:16})));
+  const section={widthMm:400,depthMm:400,patches:prepareRcBiaxialCircularBars(400,400,bars,src).patches,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:i%2?{x:'-z',y:'-y'}:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:q.expectedCombinationSHA256,members};
+  const expectedReplaySHA256=await hashJSON(replay),identity=m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256});
+  const longitudinal={replayRequest,expectedReplaySHA256,members:replay.members.map(m=>({...identity(m),bars:structuredClone(bars),geometry:{sideCoverMm:30,startCoverMm:30,endCoverMm:30,minimumGapMm:20,densityKgM3:7850,sides:12,geometrySource:src,densitySource:src,clearanceSource:src}}))};
+  const hoop={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,replayRequest,expectedReplaySHA256,members:replay.members.map(m=>({...identity(m),geometry:{diameterMm:12,coverMm:30,innerRadiusMm:24,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:280,leverArmYmm:280,cotTheta:1,source:src},stations:{endCoverUm:30000,minimumClearGapUm:20000,firstCenterUm:50000,lastCenterUm:Math.round(m.lengthM*1e6)-50000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]})),coverageMode:'selected-members-only',invalidHoopPolicy:'isolate-explicit-hoop'};
+  const cage={members:replay.members.slice(0,3).map(m=>({memberId:m.memberId,objectId:m.objectId,minimumLinkGapMm:2,clearanceSource:src}))};
+  const inputPin=await hashJSON({input,hoop,longitudinal,cage}),review=await prepareCoupledSteelBudgetReview(input,hoop,longitudinal,cage);
+  assert.equal(review.report.cageReviewSHA256,review.cage.reviewSHA256);assert.equal(review.cage.report.combinationSHA256,q.expectedCombinationSHA256);
+  const accepted=review.cage.report.coverage.filter(v=>v.status==='nominal-cage-reference');assert.equal(accepted.length,3,JSON.stringify(review.cage.report.coverage));
+  assert.equal(review.cage.files.length,15);
+  for(const a of accepted){const m=replay.members.find(v=>v.memberId===a.memberId),g=JSON.parse(review.cage.files.find(f=>f.name===a.files[0]).content);const L=(2*(340+340-24-4*30)+2*Math.PI*30)/1000;
+   assert.ok(Math.abs(a.nominalMassKg-7850*(4*Math.PI*.008**2*(m.lengthM-.06)+a.ringCount*Math.PI*.006**2*L))<1e-8);
+   assert.equal(g.transverse.rings.length,a.ringCount);assert.equal(g.longitudinal.solids.length,4);assert.ok(g.transverse.enclosure.every(b=>b.pass));assert.ok(g.transverse.clearance.pass);
+   assert.equal(review.report.rows.filter(r=>r.objectId===a.objectId).reduce((s,r)=>s+r.nominalKg,0),a.nominalMassKg);
+  }
+  for(const f of review.cage.files){assert.equal(await sha256(f.content),f.sha256);assert.equal(new TextEncoder().encode(f.content).length,f.byteCount);if(f.name.endsWith('.dxf'))assert.match(f.content,/ENTITIES/);}
+  const changed=structuredClone(cage);changed.members[0].minimumLinkGapMm=20;delete changed.members[1].minimumLinkGapMm;
+  const next=await prepareCoupledSteelBudgetReview(input,hoop,longitudinal,changed),key=new Set(changed.members.slice(0,2).map(m=>m.objectId));
+  assert.equal(next.cage.report.coverage.find(r=>r.objectId===changed.members[0].objectId).reason,'bar-not-enclosed-with-clearance');
+  assert.equal(next.cage.report.coverage.find(r=>r.objectId===changed.members[1].objectId).status,'blocked-cage-input');
+  assert.ok(next.report.rows.filter(r=>key.has(r.objectId)).every(r=>r.nominalKg===null));
+  assert.deepEqual(next.report.rows.filter(r=>!key.has(r.objectId)),review.report.rows.filter(r=>!key.has(r.objectId)));
+  assert.equal(next.cage.files.length,5);assert.ok(next.report.rows.every(r=>r.physicalQuantity===null&&r.unitRate===null&&r.cost===null));
+  await assert.rejects(()=>prepareCoupledSteelBudgetReview(input,hoop,{...longitudinal,expectedReplaySHA256:'0'.repeat(64)},cage),/Stale longitudinal replay/);
+  assert.equal(await hashJSON({input,hoop,longitudinal,cage}),inputPin);
+  console.log('COUPLED_JOINT_CAGE',JSON.stringify({storeys:args[0],frameInventory:replay.members.length,accepted:accepted.length,rings:accepted.reduce((n,r)=>n+r.ringCount,0),bars:12,files:review.cage.files.length,blockedAfter:2,unchanged:next.report.rows.filter(r=>!key.has(r.objectId)).length,maxCageKg:Math.max(...accepted.map(r=>r.nominalMassKg)),reviewSHA256:review.cage.reviewSHA256}));
+ }
+});
