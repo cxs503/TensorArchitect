@@ -101,6 +101,7 @@ test('same project revisions distinguish added, removed and revised work and pre
   assert.equal(b.staleReviewCount,1);
   assert.equal(b.changeRequestCount,0);
   assert.deepEqual(compareDeliveryReviews(a,b),{
+    drawingFamilyComparison:{comparable:false,reason:'missing-model',rows:[],engineeringApproved:false},
     projectId:a.projectId,fromRevision:1,toRevision:2,modelChanged:false,
     added:['added'],removed:['retire'],changed:['revise','stale'],unchanged:['keep'],dependencyImpacts:[],
     reviewChanges:[{id:'check',change:'status-changed',previous:a.reviews[0],current:b.reviews[0]}],

@@ -1,3 +1,4 @@
+import './project-delivery/frozen-drawing-family-diff.test.mjs';
 import './project-delivery/surface-footing-stage.test.mjs';
 import './project-delivery/room-mep-opening-archive.test.mjs';
 import './project-delivery/task-binding-receipt.test.mjs';
