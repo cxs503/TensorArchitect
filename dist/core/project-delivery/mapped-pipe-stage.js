@@ -97,13 +97,26 @@ async function addRoomDrainageStage(workspace,report,request,add){
  const {kind,sourceRevision,...rest}=binding;
  const index={format:'tensorarchitect-mapped-pipe-stage/1',kind,projectSHA256,sourceRevision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),...rest};
  if(productionTaskId!==undefined)index.productionTask=await bindProductionTask(workspace,report,productionTaskId,taskRequest,replay);
- let native;
+ let native,coverage;
  if(nativeMepBudget!==undefined){
-  plain(nativeMepBudget,['raw','receipt'],'native MEP budget attachment');
+  plain(nativeMepBudget,['raw','receipt','coverageVersion'],'native MEP budget attachment');
+  need(nativeMepBudget.coverageVersion===undefined||nativeMepBudget.coverageVersion===1,'unsupported native MEP coverage version');
   const {reconcileNativeMepMappedPipeBudget}=await import('../plumbing/room-mep-quantity-budget.js');
   native=await reconcileNativeMepMappedPipeBudget(nativeMepBudget.raw,nativeMepBudget.receipt,taskRequest);
   need(native.association.projectSHA256===projectSHA256&&native.association.sourceRevision===sourceRevision&&native.budget.currency===currency&&native.budget.totalCost===null,'native MEP attachment source or scope mismatch');
   index.nativeMepBudget={schema:'tensorarchitect.native-mep-stage/1',projectSHA256,sourceRevision,currency,rowCount:native.budget.rows.length,unpricedCount:native.budget.rows.filter(r=>r.cost===null).length,mappedReconciledCount:native.reconciled.length,blockedMappedCount:native.blocked.length,knownSubtotal:native.budget.rows.length?native.budget.knownCost:null,totalCost:null,receiptSHA256:await hashJSON(native),includesMappedPipeBodies:true,engineeringApproved:false};
+  // The reconciler above verified the exact native receipt before accepting it.
+  // Keep excluded inventory visible without treating candidate quantities as priced rows.
+  // Opt-in version preserves byte-exact replay of existing frozen deliveries.
+  if(nativeMepBudget.coverageVersion===1){
+   const priced=new Map(native.budget.rows.map(r=>[r.id,r])),blocked=new Map(native.blocked.map(r=>[r.objectId,r]));
+   const inventory=nativeMepBudget.receipt.quantityRows.map(r=>{
+    const row=priced.get(r.objectId),reason=blocked.get(r.objectId)?.reason??null;
+    return {...r,status:!row?'omitted':row.cost===null?'unpriced':'priced',cost:row?.cost??null,unitRate:row?.unitRate??null,blockedMappedReason:reason};
+   });
+   coverage={schema:'tensorarchitect.native-mep-coverage/1',projectSHA256,sourceRevision,currency,rows:inventory,engineeringApproved:false,wholeBuildingQuantityVerified:false};
+   index.nativeMepBudget.coverage={inventoryCount:inventory.length,omittedCount:inventory.filter(r=>r.status==='omitted').length,unpricedCount:inventory.filter(r=>r.status==='unpriced').length,pricedCount:inventory.filter(r=>r.status==='priced').length,blockedMappedCount:native.blocked.length,sha256:await hashJSON(coverage)};
+  }
  }
  const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',pipeQuantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
  const keys=['objectId','objectSHA256','systemId','lengthM','quantityM','unitRate','amount','status','priceSource','priceDate'];add(prefix+'budget.csv',csv([[...keys,'currency','projectSHA256'],...lines.map(v=>[...keys.map(k=>safe(v[k])),currency,projectSHA256])]),'text/csv');
@@ -113,6 +126,11 @@ async function addRoomDrainageStage(workspace,report,request,add){
   add(prefix+'native-mep-budget.json',json(native));
   const fields=['id','discipline','kind','scopeCode','unit','calculatedQuantity','unitRate','cost','status','priceSource','priceDate','measurementBasis','sourceProjectKey'];
   add(prefix+'native-mep-budget.csv',csv([[...fields,'objectIds','currency','projectSHA256'],...native.budget.rows.map(r=>[...fields.map(k=>safe(r[k])),safe(r.objectIds.join(';')),currency,projectSHA256])]),'text/csv');
+  if(coverage){
+   add(prefix+'native-mep-coverage.json',json(coverage));
+   const keys=['objectId','category','buildingId','levelId','systemId','phase','discipline','ownershipSource','conditionIds','quantitySource','unit','quantity','unitRate','cost','status','issues','blockedMappedReason'];
+   add(prefix+'native-mep-coverage.csv',csv([['projectSHA256','sourceRevision','currency',...keys],...coverage.rows.map(r=>[projectSHA256,sourceRevision,currency,...keys.map(k=>safe(Array.isArray(r[k])?r[k].join(';'):r[k]))])]),'text/csv');
+  }
  }
  return index;
 }
