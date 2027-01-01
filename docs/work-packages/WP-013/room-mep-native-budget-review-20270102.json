@@ -1,0 +1,157 @@
+{
+  "schema": "tensorarchitect.specialist-evidence/1",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "supportOnly": [
+    "SCN-004"
+  ],
+  "scope": "Public synthetic declared room services and native MEP quantity/budget candidate, not complete building design or acceptance.",
+  "base": "7ebeb66ba385b833164f0ce59f4f3dee242c17b7",
+  "priorHead": "e883fa509b7060858e111751fa7a601e846cc186",
+  "priorWorkflow": {
+    "run": 53163936848,
+    "requiredSuccess": 5,
+    "publisher": "skipped"
+  },
+  "runtime": {
+    "node": "22.16.0",
+    "artifact": 18412332867,
+    "artifactSHA256": "d585ba67c56a276b0ca174f40a0129fae3ceadc65c22feb7e2e520d54aeeaf65",
+    "publishChecksumsPassed": 10,
+    "assetSourceVendorZipCRC": "passed",
+    "nativeGit": "DNS resolution failure",
+    "boundary": "Recovered prior PR CI merge-tree source and vendor; not fresh complete main checkout. New exact CI required."
+  },
+  "executedFiles": [
+    {
+      "path": "dist/core/plumbing/room-mep-coverage.js",
+      "blob": "5888454ac83c6f1caa9fd99af19ac43f9a8426ce",
+      "bytes": 20361
+    },
+    {
+      "path": "dist/core/plumbing/room-mep-service-files.js",
+      "blob": "be01d90ca9671e636479ad1da30e0c7c55ba8cf8",
+      "bytes": 5208
+    },
+    {
+      "path": "tests/plumbing/room-mep-coverage.test.mjs",
+      "blob": "233d0950573eefec3d8f7297e12a62b657cc0194",
+      "bytes": 29424
+    }
+  ],
+  "commands": [
+    {
+      "command": "node --test --test-name-pattern='native budget review' tests/plumbing/room-mep-coverage.test.mjs",
+      "oldSource": true,
+      "exit": 1,
+      "pass": 0,
+      "fail": 2,
+      "error": "room MEP coverage 包含未知字段 nativeBudgetConditions"
+    },
+    {
+      "command": "node --test tests/plumbing/room-mep-coverage.test.mjs",
+      "exit": 0,
+      "pass": 12,
+      "fail": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "retainedInitialFailure": {
+    "pass": 10,
+    "fail": 2,
+    "reason": "First synthetic test erroneously assigned every pipe including fire pipe to plumbing, independent expected subtotal excluded fire pipes; corrected explicit system ownership and independent geometry/rate sum, did not change solver or tolerance.",
+    "observed": [
+      885.5306818746761,
+      2084.9149231834094
+    ],
+    "incorrectExpected": [
+      200.0099997500125,
+      600.0299992500375
+    ]
+  },
+  "cases": [
+    {
+      "levels": 2,
+      "rooms": 22,
+      "fireChecked": 2,
+      "networkMapped": 12,
+      "powerMapped": 22,
+      "inventory": 42,
+      "unowned": 1,
+      "unpriced": 1,
+      "knownSubtotal": 3704.671193468174,
+      "changedSubtotal": 3744.6695269068236,
+      "unaffectedBudgetRows": 41,
+      "unaffectedRooms": 11
+    },
+    {
+      "levels": 4,
+      "rooms": 44,
+      "fireChecked": 4,
+      "networkMapped": 24,
+      "powerMapped": 44,
+      "inventory": 82,
+      "unowned": 1,
+      "unpriced": 1,
+      "knownSubtotal": 7693.578616133438,
+      "changedSubtotal": 7733.576949572088,
+      "unaffectedBudgetRows": 81,
+      "unaffectedRooms": 33
+    }
+  ],
+  "independent": {
+    "pipeHorizontalLengthBeforeM": 10,
+    "pipeHorizontalLengthAfterM": 12,
+    "verticalDropM": 0.1,
+    "syntheticPipeRateCNYPerM": 20,
+    "expectedCostDeltaCNY": 39.99833343864992,
+    "capacityBeforeM3s": 0.016399220082825544,
+    "capacityAfterM3s": 0.01497037127475881,
+    "expectedCapacityRatio": "sqrt(10/12)",
+    "drainageBalanceResidualM3s": 0,
+    "totalCost": null,
+    "tolerance": 1e-9
+  },
+  "negativeChecks": [
+    "missing rate only blocks cost, service rows unchanged",
+    "same object across two comparison labels counted once",
+    "conflicting rate across comparison labels rejected",
+    "unrelated comparison label rejected",
+    "old receipt rejected after geometry revision",
+    "old review JSON transplanted into fresh receipt rejected",
+    "original input hash unchanged"
+  ],
+  "outputs": [
+    "native-mep-budget-review.json",
+    "native-mep-budget-quantities.csv",
+    "room-mep-service-index.json"
+  ],
+  "input": {
+    "field": "nativeBudgetConditions",
+    "schema": "array of {conditionId, items:[{objectId,discipline,ownershipSource,measurementBasis,unitRate,priceSource,priceDate}]}",
+    "units": "native geometry m; equipment ea; supplied rates in model currency per unit; null rate remains unknown; condition IDs must be existing service labels",
+    "entry": "existing plumbing.room-mep-coverage.bim; tested direct production tool call and serviceFiles readback"
+  },
+  "limitations": [
+    "Two/four-level fixtures share building generator; electrical phases differ; not independent full-building geometry.",
+    "HVAC room thermal demand is explicit UA only in these budget cases; no HVAC equipment selection or window-to-power recomputation.",
+    "Fire checks only 2/22 and 4/44 rooms; no complete fire service, yearly energy, physical installation or formal approval.",
+    "Native quantity budget is candidate review, not added to another budget; only explicit native equipment counts and centreline quantities.",
+    "Integrator must register optional input and coordinate frozen-stage budget reconciliation; no shared path, UI, merge, deployment or actual project."
+  ]
+}

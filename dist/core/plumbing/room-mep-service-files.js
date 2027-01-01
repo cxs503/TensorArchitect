@@ -3,7 +3,7 @@ import {sha256,json} from '../production-data.js';
 import {drainageContinuityReviewFiles} from './drainage-flow-continuity.js';
 
 // Called only on freshly calculated nested receipts; the matrix verifier rebuilds all files.
-export async function buildRoomMepServiceFiles(association,{drainage,fire=[],network=[],power=[]}){
+export async function buildRoomMepServiceFiles(association,{opening=[],drainage,fire=[],network=[],power=[],nativeBudget=null,budgetConditionIds=[]}){
  const files=[],index=[],names=new Set();
  const add=async(scope,conditionIds,child,prefix,file)=>{
   if(child?.projectSHA256!==association.projectSHA256||!/^[a-f0-9]{64}$/.test(child.inputSHA256??''))throw new RangeError('mixed MEP service receipt');
@@ -14,6 +14,15 @@ export async function buildRoomMepServiceFiles(association,{drainage,fire=[],net
   index.push({name,mime:file.mime,scope,conditionIds,projectSHA256:child.projectSHA256,sourceInputSHA256:child.inputSHA256,sha256:await sha256(file.content)});
  };
  const output=(name,value)=>({name,mime:'application/json',content:json(value)});
+ for(const [i,{conditionId,receipt}] of opening.entries()){
+  const prefix='opening-'+(i+1),ids=[conditionId],a=receipt.association;
+  await add('hvac-opening',ids,a,prefix,{name:'equipment.csv',mime:'text/csv',content:receipt.equipmentCSV});
+  await add('hvac-opening',ids,a,prefix,{name:'calculation.json',mime:'application/json',content:receipt.calculationJSON});
+  for(const [j,s] of receipt.sheets.entries()){
+   await add('hvac-opening',ids,a,prefix,{name:'room-'+(j+1)+'-plan.svg',mime:'image/svg+xml',content:s.planSVG});
+   await add('hvac-opening',ids,a,prefix,{name:'room-'+(j+1)+'-system.svg',mime:'image/svg+xml',content:s.systemSVG});
+  }
+ }
  if(drainage){
   const ids=drainage.allocations.map(a=>a.conditionId),a=drainage.association;
   await add('drainage',ids,a,'drainage',{name:'rooms.csv',mime:'text/csv',content:drainage.roomCSV});
@@ -34,6 +43,10 @@ export async function buildRoomMepServiceFiles(association,{drainage,fire=[],net
   if(ups){for(const f of ups.files)await add('ups',[conditionId],ups.association,prefix+'-ups',f);await system('ups',conditionId,prefix+'-ups',ups,ups.distribution);}
  }
  for(const [i,{conditionId,receipt}] of power.entries())await system('power',conditionId,'power-'+(i+1),receipt,receipt.distribution);
- if(files.length)files.push(output('room-mep-service-index.json',{schema:'tensorarchitect.room-mep-service-index/1',association,files:index,engineeringApproved:false,readyForConstruction:false,limitations:['Separate declared conditions, not simultaneous operation. Profiles show review centrelines only, not invert levels, installation or customer CAD/BIM reception. System JSON preserves solver tables, topology and quantities without claiming construction drawings.']}));
+ if(nativeBudget){
+  await add('native-mep-budget-review',budgetConditionIds,nativeBudget.association,'native-mep-budget',output('review.json',nativeBudget));
+  await add('native-mep-budget-review',budgetConditionIds,nativeBudget.association,'native-mep-budget',{name:'quantities.csv',mime:'text/csv',content:nativeBudget.quantityCSV});
+ }
+ if(files.length)files.push(output('room-mep-service-index.json',{schema:'tensorarchitect.room-mep-service-index/1',association,files:index,engineeringApproved:false,readyForConstruction:false,limitations:['Separate declared conditions, not simultaneous operation. Profiles show review centrelines only, not invert levels, installation or customer CAD/BIM reception. System JSON preserves solver tables, topology and quantities without claiming construction drawings.',...(nativeBudget?['Native quantity/budget files are a deduplicated candidate review only; do not add their subtotal to another budget. Unowned, unpriced and unsupported scope remain explicit.']:[])]}));
  return files;
 }

@@ -170,3 +170,33 @@ for(const n of [2,4])test(n+' levels: explicit room power load and distribution 
 });
 
 import './room-opening-mep-coverage.test.mjs';
+
+for(const n of [2,4])test(n+' levels: same-source declared service matrix and native budget review',async()=>{
+ const x=await withPower(n),source=S,rate=20;
+ const declared={D:{discipline:'plumbing',rate},F:{discipline:'fire',rate:35},NET:{discipline:'low-voltage',rate:70},POWER:{discipline:'electrical',rate:100},'ROOM-PWR':{discipline:'electrical',rate:55}};
+ const items=x.project.bim.elements.filter(e=>e.id!=='EQ-PWR-0').map(e=>({objectId:e.id,discipline:declared[e.systemId].discipline,ownershipSource:source,measurementBasis:e.category==='pipe'?'synthetic centreline pipe body':'synthetic equipment count',unitRate:e.id==='P1'?null:declared[e.systemId].rate,priceSource:e.id==='P1'?'':source,priceDate:e.id==='P1'?null:'2027-01-01'}));
+ const expectedCost=x.project.bim.elements.filter(e=>!['P1','EQ-PWR-0'].includes(e.id)).reduce((sum,e)=>sum+declared[e.systemId].rate*(e.category==='pipe'?Math.hypot(...e.geometry.start.map((v,i)=>v-e.geometry.end[i])):1),0);
+ x.nativeBudgetConditions=[{conditionId:'base',items}];
+ const original=await hashJSON(x),a=await run(x),c=a.conditions[0],q=a.nativeBudget;
+ assert.equal(await hashJSON(x),original);assert.equal(q.association.projectSHA256,a.association.projectSHA256);assert.equal(q.association.sourceRevision,a.association.sourceRevision);
+ const length=Math.hypot(10,.1);near(q.budget.knownCost,expectedCost);assert.equal(q.budget.totalCost,null);
+ assert.equal(q.quantityRows.find(r=>r.objectId==='P1').cost,null);assert.deepEqual(q.quantityRows.filter(r=>r.issues.includes('missing-ownership')).map(r=>r.objectId),['EQ-PWR-0']);assert.equal(q.quantityRows.find(r=>r.objectId==='P0').discipline,'plumbing');assert.equal(q.quantityRows.find(r=>r.objectId==='FP0').discipline,'fire');
+ assert.deepEqual(JSON.parse(file(a,'native-mep-budget-review.json')),q);assert.equal(file(a,'native-mep-budget-quantities.csv'),q.quantityCSV);
+ const index=checkServiceIndex(a),entries=index.files.filter(v=>v.scope==='native-mep-budget-review');assert.equal(entries.length,2);assert.ok(entries.every(v=>v.sourceInputSHA256===q.association.inputSHA256&&v.conditionIds.length===1&&v.conditionIds[0]==='base'));
+ assert.equal(a.wholeBuildingMEPVerified,false);assert.equal(q.engineeringApproved,false);assert.equal(c.coverage.powerMappedRooms,c.coverage.expectedRooms);assert.equal(c.coverage.drainagePathsCalculated,c.coverage.expectedRooms);assert.equal(c.coverage.fireCheckedRooms,n);assert.ok(c.coverage.networkMappedRooms>0);near(c.drainageBalanceResidualM3s,0);await verify(x,a);
+ const {runRoomMepProductionTool,ROOM_MEP_TOOL}=await import('../../dist/core/project-tasks/room-mep-production.js');const tool=await runRoomMepProductionTool(ROOM_MEP_TOOL,x);assert.equal(tool.status,'requires-correction');assert.equal(tool.results.serviceFiles.find(f=>f.name==='native-mep-budget-review.json').content,file(a,'native-mep-budget-review.json'));assert.equal(tool.results.serviceFiles.find(f=>f.name==='native-mep-budget-quantities.csv').content,q.quantityCSV);
+ const next=structuredClone(x),pipe=next.project.bim.elements.find(e=>e.id==='P0');pipe.geometry.end[0]+=2;next.drainage.topology.nodes.find(v=>v.nodeId==='O0').positionM[0]+=2;next.project.revision++;next.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(next.project));
+ const b=await run(next),d=b.conditions[0],delta=rate*(Math.hypot(12,.1)-length);near(b.nativeBudget.budget.knownCost-q.budget.knownCost,delta);assert.equal(b.nativeBudget.budget.totalCost,null);
+ const row=c.roomRows.find(r=>r.drainagePath.some(p=>p.objectId==='P0')),after=d.roomRows.find(r=>r.spaceId===row.spaceId);
+ near(after.drainagePath[0].capacityM3s,row.drainagePath[0].capacityM3s*Math.sqrt(10/12));near(d.drainageBalanceResidualM3s,0);
+ assert.deepEqual(d.roomRows.filter(r=>r.levelId!==row.levelId),c.roomRows.filter(r=>r.levelId!==row.levelId));
+ assert.deepEqual(b.nativeBudget.quantityRows.filter(r=>r.objectId!=='P0'),q.quantityRows.filter(r=>r.objectId!=='P0'));
+ await assert.rejects(verify(next,a),/stale/);await verify(next,b);checkServiceIndex(b);
+ const missing=structuredClone(x);missing.nativeBudgetConditions[0].items.find(v=>v.objectId==='P0').unitRate=null;const m=await run(missing);assert.equal(m.nativeBudget.quantityRows.find(r=>r.objectId==='P0').cost,null);assert.deepEqual(m.conditions,a.conditions);near(m.nativeBudget.budget.knownCost,q.budget.knownCost-length*rate);
+ const multi=structuredClone(x),alternative=structuredClone(multi.powerConditions[0]);alternative.conditionId='alternative';multi.powerConditions.push(alternative);multi.nativeBudgetConditions.push({conditionId:'alternative',items:structuredClone(items)});const repeated=await run(multi);near(repeated.nativeBudget.budget.knownCost,expectedCost);assert.equal(repeated.nativeBudget.quantityRows.length,q.quantityRows.length);assert.deepEqual(repeated.nativeBudget.quantityRows.find(v=>v.objectId==='P0').conditionIds,['base','alternative']);
+ const conflict=structuredClone(multi);conflict.nativeBudgetConditions[1].items.find(v=>v.objectId==='P0').unitRate+=1;await assert.rejects(run(conflict),/conflicting ownership or rate/);
+ const wrong=structuredClone(x);wrong.nativeBudgetConditions[0].conditionId='unrelated';await assert.rejects(run(wrong),/not in service matrix/);
+ const bad=structuredClone(b);bad.files.find(v=>v.name==='native-mep-budget-review.json').content=file(a,'native-mep-budget-review.json');await assert.rejects(verify(next,bad),/altered/);
+ assert.equal(await hashJSON(x),original);
+ console.log(JSON.stringify({levels:n,rooms:c.coverage.expectedRooms,fire:c.coverage.fireCheckedRooms,network:c.coverage.networkMappedRooms,power:c.coverage.powerMappedRooms,inventory:q.quantityRows.length,unowned:q.quantityRows.filter(r=>r.issues.includes('missing-ownership')).length,knownCost:q.budget.knownCost,afterCost:b.nativeBudget.budget.knownCost,delta,unaffectedBudget:q.quantityRows.length-1,unaffectedRooms:c.roomRows.filter(r=>r.levelId!==row.levelId).length,capacityBefore:row.drainagePath[0].capacityM3s,capacityAfter:after.drainagePath[0].capacityM3s,totalCost:null,files:entries.length,drainageBalance:d.drainageBalanceResidualM3s}));
+});
