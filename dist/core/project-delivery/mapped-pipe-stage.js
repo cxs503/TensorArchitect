@@ -91,16 +91,29 @@ async function bindProductionTask(workspace,report,taskId,taskRequest,replay){
  return {taskId,inputSHA256:r.inputSHA256,resultSHA256:r.resultSHA256,objectIds:refs,...(taskRequest.kind==='room-drainage'?{spaceIds:spaces}:{}),professionalSignoff:false};
 }
 async function addRoomDrainageStage(workspace,report,request,add){
- const {expectedWorkspaceSHA256,productionTaskId,...taskRequest}=request;
+ const {expectedWorkspaceSHA256,productionTaskId,nativeMepBudget,...taskRequest}=request;
  const replay=await replayRoomDrainage(workspace.project,taskRequest),{binding,budget,lines,profiles,pipeQuantityCSV}=replay;
  const {projectSHA256,currency}=binding;
  const {kind,sourceRevision,...rest}=binding;
  const index={format:'tensorarchitect-mapped-pipe-stage/1',kind,projectSHA256,sourceRevision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),...rest};
  if(productionTaskId!==undefined)index.productionTask=await bindProductionTask(workspace,report,productionTaskId,taskRequest,replay);
+ let native;
+ if(nativeMepBudget!==undefined){
+  plain(nativeMepBudget,['raw','receipt'],'native MEP budget attachment');
+  const {reconcileNativeMepMappedPipeBudget}=await import('../plumbing/room-mep-quantity-budget.js');
+  native=await reconcileNativeMepMappedPipeBudget(nativeMepBudget.raw,nativeMepBudget.receipt,taskRequest);
+  need(native.association.projectSHA256===projectSHA256&&native.association.sourceRevision===sourceRevision&&native.budget.currency===currency&&native.budget.totalCost===null,'native MEP attachment source or scope mismatch');
+  index.nativeMepBudget={schema:'tensorarchitect.native-mep-stage/1',projectSHA256,sourceRevision,currency,rowCount:native.budget.rows.length,unpricedCount:native.budget.rows.filter(r=>r.cost===null).length,mappedReconciledCount:native.reconciled.length,blockedMappedCount:native.blocked.length,knownSubtotal:native.budget.rows.length?native.budget.knownCost:null,totalCost:null,receiptSHA256:await hashJSON(native),includesMappedPipeBodies:true,engineeringApproved:false};
+ }
  const prefix='mapped-pipe-stage/';add(prefix+'request.json',json(request));add(prefix+'index.json',json(index));add(prefix+'pipe-quantities.csv',pipeQuantityCSV,'text/csv');add(prefix+'budget.json',json({...budget,lines}));
  const keys=['objectId','objectSHA256','systemId','lengthM','quantityM','unitRate','amount','status','priceSource','priceDate'];add(prefix+'budget.csv',csv([[...keys,'currency','projectSHA256'],...lines.map(v=>[...keys.map(k=>safe(v[k])),currency,projectSHA256])]),'text/csv');
  add(prefix+'room-demand.csv',request.drainageReceipt.roomCSV,'text/csv');add(prefix+'node-demand.csv',request.drainageReceipt.nodeCSV,'text/csv');
  for(const f of profiles.files)add(prefix+'profiles/'+f.name,f.content,f.mime);
+ if(native){
+  add(prefix+'native-mep-budget.json',json(native));
+  const fields=['id','discipline','kind','scopeCode','unit','calculatedQuantity','unitRate','cost','status','priceSource','priceDate','measurementBasis','sourceProjectKey'];
+  add(prefix+'native-mep-budget.csv',csv([[...fields,'objectIds','currency','projectSHA256'],...native.budget.rows.map(r=>[...fields.map(k=>safe(r[k])),safe(r.objectIds.join(';')),currency,projectSHA256])]),'text/csv');
+ }
  return index;
 }
 export async function addMappedPipeStage(workspace,report,request,add){
