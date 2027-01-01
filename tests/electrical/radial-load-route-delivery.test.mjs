@@ -461,3 +461,24 @@ for(const [purpose,n] of [['residential',3],['office',12]])test('terminal servic
  assert.equal(after.coverageRows[0].scopeStatus,'incomplete-terminal-duty');
  assert.deepEqual(before.coverageRows.slice(1),after.coverageRows.slice(1));
 });
+
+
+for(const [variant,updatedP,updatedQ] of [[{purpose:'Synthetic residence',roomWidth:6,occupants:2},5600,300],[{purpose:'Synthetic office',roomWidth:9,occupants:5},6400,700]])test('opt-in current terminal load ledger recompute '+variant.purpose,async()=>{
+ const x=await terminalElectricalFixture(variant),before=await buildRoomTerminalElectricalDuty(x),oldArchive=await buildRoomTerminalElectricalDelivery(x);
+ const original=structuredClone(x),project=normalizeBuildingProject(applyAuthoringCommands(x.openingInput.project,[{op:'update',collection:'openings',id:'L01-G',changes:{width:2.2}}])),digest=await hashJSON(project);
+ Object.assign(x.openingInput,{project,expectedProjectSHA256:digest});Object.assign(x.radialInput.routeInput,{project,expectedProjectSHA256:digest});
+ const stale=await buildRoomTerminalElectricalDuty({...x,recomputeMappedNormalLoads:true});assert.equal(stale.radial,null);assert.equal(stale.rows[0].status,'blocked');
+ const o=await buildRoomOpeningDelivery(x.openingInput);Object.assign(x.bindings[0],{roomDependencySHA256:o.rooms[0].dependencySHA256,realPowerW:updatedP,reactivePowerVar:updatedQ});
+ assert.equal((await buildRoomTerminalElectricalDuty(x)).ledger[0].status,'load-mismatch');
+ x.recomputeMappedNormalLoads=true;const inputCopy=structuredClone(x),r=await buildRoomTerminalElectricalDuty(x),archive=await buildRoomTerminalElectricalDelivery(x);
+ assert.ok(r.radial);assert.equal(r.ledger[0].status,'recomputed');assert.deepEqual(r.normalLoadReplay.recomputedNodeIds,['a']);assert.deepEqual(r.rows[1],before.rows[1]);assert.deepEqual(x,inputCopy);
+ const rr=r.radial.results;assert.equal(rr.loadRows[0].realPowerW,updatedP);assert.equal(rr.loadRows[0].reactivePowerVar,updatedQ);assert.equal(rr.loadRows[1].realPowerW,7000);
+ const sol=rr.normal.solution,pResidual=sol.sendingRealPowerW-updatedP-7000-sol.realLossW,qResidual=sol.sendingReactivePowerVar-updatedQ-sol.reactiveAbsorptionVar;
+ assert.ok(Math.abs(pResidual)<1e-7);assert.ok(Math.abs(qResidual)<1e-7);assert.equal(r.normalLoadReplay.resolvedInputSHA256,rr.association.inputSHA256);
+ assert.deepEqual(archive.manifest.normalLoadReplay,r.normalLoadReplay);assert.deepEqual(archive.manifest.unmatchedNodeIds,[]);assert.equal(archive.manifest.engineeringApproved,false);
+ await verifyRoomTerminalElectricalDelivery(x,archive);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,oldArchive),/stale or altered/);
+ const changed=structuredClone(archive);changed.manifest.normalLoadReplay.resolvedInputSHA256='0'.repeat(64);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,changed),/altered/);
+ const missing=structuredClone(x);missing.backgroundLoads[0].realPowerW=null;const m=await buildRoomTerminalElectricalDuty(missing);assert.equal(m.radial,null);assert.equal(m.ledger[0].status,'blocked');assert.deepEqual(m.rows[1],before.rows[1]);
+ assert.equal(original.openingInput.project.bim.authoring.openings.find(o=>o.id==='L01-G').width,2);
+ console.log('mapped load recompute',JSON.stringify({purpose:variant.purpose,beforeW:before.rows[0].realPowerW,afterW:updatedP,afterVar:updatedQ,unchangedW:rr.loadRows[1].realPowerW,pResidual,qResidual,sourceW:sol.sendingRealPowerW,sourceVar:sol.sendingReactivePowerVar,files:archive.files.length,recomputed:r.normalLoadReplay.recomputedNodeIds}));
+});
