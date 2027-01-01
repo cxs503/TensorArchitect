@@ -6,6 +6,7 @@ import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/pr
 import {sha256,hashJSON} from '../../dist/core/production-data.js';
 import {buildLinkedGeometryBudget} from './linked-geometry-budget.mjs';
 import {linkStageFinishCosts,compareStageFinishCosts} from './linked-stage-finish-cost.mjs';
+import {receiveStageObjectLinks} from './stage-object-receipt.mjs';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const read=(m,n)=>readStageDeliveryJSON(m.get(n),n);
 export async function createLinkedStageBudgetRevision(before,after,{context,createdAt,scheduleTaskId}={}){
@@ -50,8 +51,24 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
       windowLinks.push({rowId:row.id,objectIds:row.objectIds,areaM2:area});
     }
     need(windowLinks.length,'Selected window area budget link required');
+    // Read the actual frozen archive using its independently supplied model and
+    // workspace pins. An object reference is traceability, not proof of drawing
+    // completeness, geometry correctness, discipline approval or bill coverage.
+    const familyReceipt=await receiveStageObjectLinks(stage.bytes,{
+      projectId:v.baseline.project.id,modelSHA256:v.baseline.model.sha256,
+      workspaceSHA256:v.baseline.production.workspaceSHA256,archiveSHA256:stage.zipSHA256});
+    const familyLinks={stageSHA256:familyReceipt.archiveSHA256,modelSHA256:familyReceipt.modelSHA256,
+      workspaceSHA256:familyReceipt.workspaceSHA256,summary:familyReceipt.summary,
+      families:familyReceipt.families.map(f=>({id:f.id,discipline:f.discipline,status:f.status,
+        taskIds:f.tasks.map(t=>t.id)})),
+      rows:geometryCostRows.map(row=>({rowId:row.id,objects:row.objectIds.map(id=>{
+        const taskReferences=familyReceipt.families.flatMap(f=>f.tasks.filter(t=>t.objects.some(o=>o.id===id))
+          .map(t=>({familyId:f.id,taskId:t.id,resultSHA256:t.resultSHA256,drawingIds:t.drawings.map(d=>d.id),tableIds:t.tables.map(t=>t.id)})));
+        const referenceSheetIds=familyReceipt.referenceSheets.filter(s=>s.objects.some(o=>o.id===id&&o.modelObject)).map(s=>s.id);
+        return {id,taskReferences,referenceSheetIds,linkStatus:taskReferences.length?'explicit-task-reference':referenceSheetIds.length?'reference-sheet-only':'not-linked'};
+      })})),engineeringApproved:false,readyForConstruction:false};
     const finishCosts=await linkStageFinishCosts(v.workspace,stage.report);
-    pairs.push({stage,construction:pack,receipt,link:{finishCosts,geometryCosts,modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
+    pairs.push({stage,construction:pack,receipt,link:{finishCosts,geometryCosts,familyLinks,modelSHA256:v.baseline.model.sha256,workspaceSHA256:stage.report.workspaceSHA256,stageSHA256:stage.zipSHA256,constructionSHA256:pack.zipSHA256,ifcSHA256:await sha256(cm.get('model.ifc')),scheduleTaskId,scheduleResultSHA256:task.resultSHA256,windowLinks,reviewRecords:stage.report.reviews.map(r=>({id:r.id,taskId:r.taskId,status:r.status,resultSHA256:r.resultSHA256})),constructionMembers:cm.size}});
   }
   const link={projectId:a.baseline.project.id,before:pairs[0].link,after:pairs[1].link,comparison:budget.comparison,finishComparison:compareStageFinishCosts(pairs[0].link.finishCosts,pairs[1].link.finishCosts),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false};
   return {before:pairs[0],after:pairs[1],link,linkSHA256:await hashJSON(link)};

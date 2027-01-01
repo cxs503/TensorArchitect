@@ -35,6 +35,19 @@ for(const [name,width,depth,win,pipe] of [['residential',28,18,1.2,4],['office',
  const context={budget:{currency:'CNY',scope:'selected synthetic lines only',scopeDeclaredComplete:false,measurementMode:'raw',items:[item('window','V','architecture','area','m2',100),item('wall','W','architecture','netVolume','m3',200),item('pipe','PIPE','plumbing','length','m',50),item('column','COL','structure','netVolume','m3',300),item('unknown','PIPE','plumbing','netVolume','m3',null)]}};
  const opts={context,createdAt:time,scheduleTaskId:'schedule'},out=await createLinkedStageBudgetRevision(a,b,opts);
  near(out.link.before.windowLinks[0].areaM2,win*1.2);near(out.link.after.windowLinks[0].areaM2,(win-.2)*1.2);near(out.link.comparison.knownSubtotalDelta,-39.4);assert.equal(out.link.comparison.comparableSelectedDelta,null);assert.equal(out.link.comparison.wholeProjectBudget,null);
+ for(const [side,version] of [['before',a],['after',b]]){
+   const link=out.link[side],family=link.familyLinks;
+   assert.equal(family.stageSHA256,link.stageSHA256);assert.equal(family.modelSHA256,version.baseline.model.sha256);assert.equal(family.workspaceSHA256,version.baseline.production.workspaceSHA256);
+   assert.equal(family.summary.families,33);assert.equal(family.families.length,33);assert.equal(new Set(family.families.map(f=>f.id)).size,33);
+   assert.ok(family.summary.missing>0);assert.equal(family.families.filter(f=>f.status==='missing').length,family.summary.missing);
+   assert.equal(family.engineeringApproved,false);assert.equal(family.readyForConstruction,false);
+   assert.deepEqual(family.rows.map(r=>r.rowId),link.geometryCosts.rows.map(r=>r.id));
+   for(const row of family.rows)assert.deepEqual(row.objects.map(o=>o.id),link.geometryCosts.rows.find(r=>r.id===row.rowId).objectIds);
+   const window=family.rows.find(r=>r.rowId==='window').objects[0];assert.equal(window.id,'V');assert.equal(window.linkStatus,'explicit-task-reference');
+   assert.ok(window.taskReferences.some(t=>t.taskId==='schedule'&&t.resultSHA256===link.scheduleResultSHA256));
+   const pipe=family.rows.find(r=>r.rowId==='pipe').objects[0];assert.equal(pipe.taskReferences.length,0);assert.notEqual(pipe.linkStatus,'explicit-task-reference');
+ }
+ assert.notEqual(out.link.before.familyLinks.stageSHA256,out.link.after.familyLinks.stageSHA256);
  assert.notEqual(out.link.before.ifcSHA256,out.link.after.ifcSHA256);assert.equal(out.link.after.reviewRecords[0].status,'stale-record');assert.equal(out.link.after.reviewRecords[0].resultSHA256,review.resultSHA256);assert.equal(out.after.stage.report.reviews[0].professionalSignoff,false);
  assert.equal(out.before.stage.report.tasks.find(t=>t.id==='pump').resultSHA256,out.after.stage.report.tasks.find(t=>t.id==='pump').resultSHA256);near(out.link.comparison.rows.find(r=>r.id==='column').delta,0);assert.equal(out.linkSHA256,await hashJSON(out.link));assert.equal(JSON.stringify(p),original);
  await assert.rejects(createLinkedStageBudgetRevision(a,{...b,baseline:a.baseline},opts),/基线|不同|改变|版本/);
