@@ -201,7 +201,6 @@ for(const n of [2,4])test(n+' levels: same-source declared service matrix and na
  console.log(JSON.stringify({levels:n,rooms:c.coverage.expectedRooms,fire:c.coverage.fireCheckedRooms,network:c.coverage.networkMappedRooms,power:c.coverage.powerMappedRooms,inventory:q.quantityRows.length,unowned:q.quantityRows.filter(r=>r.issues.includes('missing-ownership')).length,knownCost:q.budget.knownCost,afterCost:b.nativeBudget.budget.knownCost,delta,unaffectedBudget:q.quantityRows.length-1,unaffectedRooms:c.roomRows.filter(r=>r.levelId!==row.levelId).length,capacityBefore:row.drainagePath[0].capacityM3s,capacityAfter:after.drainagePath[0].capacityM3s,totalCost:null,files:entries.length,drainageBalance:d.drainageBalanceResidualM3s}));
 });
 
-
 for(const [use,n,width,depth,oldRate,newRate] of [['residential',2,30,20,800,1250],['office',3,36,24,1700,2350]])test(`${use}: native equipment type quotation replay isolates stale price`,async()=>{
  const {buildNativeMepQuantityBudget:budget,verifyNativeMepQuantityBudget:verifyBudget}=await import('../../dist/core/plumbing/room-mep-quantity-budget.js');
  const p=createBuildingProject({name:'Synthetic '+use,floorCount:n,width,depth});p.brief.use=use;p.schemaVersion=2;p.bim=emptyBimData();
