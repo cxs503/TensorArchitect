@@ -6,6 +6,7 @@ import '../scripts/project-acceptance/test-slab-opening-candidate.mjs';
 import '../scripts/project-acceptance/test-slab-opening-finish.mjs';
 import './project-delivery/slab-opening-workbench.test.mjs';
 import './project-delivery/combined-budget-full-replay.test.mjs';
+import './project-delivery/native-cross-discipline-budget.test.mjs';
 import './project-delivery/mapped-pipe-stage.test.mjs';
 import './project-delivery/current-finish-archive.test.mjs';
 import './project-delivery/drawing-register.test.mjs';
