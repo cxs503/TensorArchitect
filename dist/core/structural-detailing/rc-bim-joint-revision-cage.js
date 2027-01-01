@@ -28,3 +28,13 @@ export async function buildJointOpeningEquipmentCageRevision(raw){
  const reportSHA256=await hashJSON(report);
  return {report,reportSHA256,before,after,files:{'joint-cage-revision.json':JSON.stringify(report,null,2)+'\n','joint-cage-quantity-delta.csv':csv([['objectId','beforeMemberId','afterMemberId','beforeStatus','afterStatus','beforeMassKg','afterMassKg','deltaMassKg','geometryUnchanged'],...rows.map(r=>Object.values(r))])}};
 }
+
+/** Verify a saved review-only delta and both nested packages by actual fresh replay. */
+export async function verifyJointOpeningEquipmentCageRevision(raw,pkg,expectedReportSHA256){
+ const saved=plain(checkJSON(pkg,{maxBytes:256*1024*1024,maxItems:2400000}),['report','reportSHA256','before','after','files'],'joint cage receipt');
+ if(!/^[a-f0-9]{64}$/.test(expectedReportSHA256??'')||saved.reportSHA256!==expectedReportSHA256||await hashJSON(saved.report)!==expectedReportSHA256)fail('Stale or changed joint cage report');
+ const fresh=await buildJointOpeningEquipmentCageRevision(raw);
+ if(fresh.reportSHA256!==expectedReportSHA256)fail('Stale or changed joint cage replay');
+ if(canonicalJSON(saved)!==canonicalJSON(fresh))fail('Joint cage package or file mismatch');
+ return {reportSHA256:fresh.reportSHA256,beforeRevision:fresh.report.beforeRevision,afterRevision:fresh.report.afterRevision,beforeProjectSHA256:fresh.report.beforeProjectSHA256,afterProjectSHA256:fresh.report.afterProjectSHA256,beforeCageManifestSHA256:fresh.before.manifestSHA256,afterCageManifestSHA256:fresh.after.manifestSHA256,fileCount:Object.keys(fresh.files).length+Object.keys(fresh.before.files).length+Object.keys(fresh.after.files).length,quantityRelease:false,budgetAmount:null,engineeringApproved:false,readyForConstruction:false};
+}
