@@ -1,0 +1,64 @@
+{
+  "date": "2027-01-01",
+  "claim": 8280566208,
+  "base": "ebe9e71916b8c914cc87bb15f3c296f4640d39d5",
+  "scope": "Public synthetic source-bound opening geometry and candidate terminal reservation, not structural approval",
+  "artifact": {
+    "id": 18398163907,
+    "sha256": "cf2392d9880d3ccc38f97fc579d42c5869b9c0c3f2caac88fce17ea56a176539",
+    "publishChecksums": 10,
+    "assetCRC": "pass",
+    "sourceCRC": "pass"
+  },
+  "before": {
+    "targetedPass": 0,
+    "targetedFail": 2,
+    "exitCode": 1,
+    "error": "missing source width returned non-null reservation using normalized default"
+  },
+  "after": {
+    "targetedPass": 2,
+    "targetedFail": 0,
+    "exitCode": 0,
+    "crossRegressionPass": 104,
+    "crossRegressionFail": 0,
+    "planCheckExit": 0,
+    "planRenderExit": 0,
+    "cases": [
+      {
+        "floors": 2,
+        "widthM": 8,
+        "depthM": 5,
+        "requestedOffsetM": 4.2,
+        "confirmedNarrowWidthM": 1,
+        "sensibleW": 1242.5,
+        "unaffectedRooms": 1
+      },
+      {
+        "floors": 3,
+        "widthM": 12,
+        "depthM": 7,
+        "requestedOffsetM": 8.2,
+        "confirmedNarrowWidthM": 1,
+        "sensibleW": 1422.5,
+        "unaffectedRooms": 2
+      }
+    ],
+    "knownOverlapBlocked": true,
+    "missingHostWidthBlocked": true,
+    "unrelatedWallMissingIsolated": true,
+    "staleReceiptRejected": true,
+    "originalPreserved": true
+  },
+  "commands": [
+    "node --test --test-name-pattern='reservation waits' tests/hvac/room-condition-batch.test.mjs",
+    "node --test tests/hvac/room-condition-batch.test.mjs tests/hvac/room-terminal-pipe-route.test.mjs tests/electrical/radial-load-route-delivery.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "blobs": {
+    "production": "0db2108c4c2beccd6ce699845439dffca1b85b55",
+    "test": "6b2b4c51867af631876b7c8adc3523d9465f622c"
+  },
+  "limitations": "Node22.16.0, restored exact #923 CI candidate source archive plus vendor, not full main checkout; two modified test fixtures share generator. Raw missing width must reach professional interface before normalization; no new workbench, no full HVAC/structural coordination or actual project signoff. Candidate reservation is not a cut command."
+}
