@@ -111,8 +111,9 @@ function exterior(ctx,r,record,row,geometry,condition,design){
    }
    const placement=sourcedOpeningPlacement(ctx,o,d,point);
    if(placement.placementStatus)report(o.id,'openingPlacement','missing-source-placement','architecture');
-   const item={openingId:o.id,wallId,kind:o.kind,widthM:d.width,heightM:d.height,
-    ...placement,azimuthDeg,areaM2:d.width*d.height};
+   const item={openingId:o.id,wallId,kind:o.kind,widthM:d.width,heightM:d.height,sillM:placement.sillM,
+    offsetM:placement.offsetM,azimuthDeg,areaM2:d.width*d.height,segmentM:placement.segmentM,
+    ...(placement.placementStatus?{placementStatus:placement.placementStatus}:{})};
    conduct(item,o.id);
    apertures.push(item);
    if(o.kind==='window'){
