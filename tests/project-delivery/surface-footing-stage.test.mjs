@@ -114,7 +114,18 @@ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']])test('combined frozen surf
   const rehash=async(rows,name)=>{const row=rows.find(x=>x.name===name);row.sha256=await sha256(nm.get(name));row.bytes=nm.get(name).length;};
   await rehash(index.files,path);await rehash(index.models,path);nm.set('delivery-index.json',utf8.encode(JSON.stringify(index)));await rehash(manifest.files,path);await rehash(manifest.files,'delivery-index.json');nm.set('manifest.json',utf8.encode(JSON.stringify(manifest)));
   await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...nm].map(([name,content])=>({name,content})))),/Footing stage replay mismatch/);
+ }
+ {
   const partialReceipt=await receiveStageDelivery(part.bytes,{expectedSHA256:part.zipSHA256});assert.equal(partialReceipt.footingStage.barCount,idx.barCount-16);
+  assert.equal(partialReceipt.footingStage.frameActions.stationCount,20*args[0]-8);assert.equal(partialReceipt.footingStage.frameActions.blockedCount,1);assert.equal(partialReceipt.footingStage.frameActions.omittedCount,2);assert.equal(partialReceipt.footingStage.physicalCount,0);
+  const quantityPath='bim-and-coordination/model-and-coordination/quantities.json',budgetPath='bim-and-coordination/model-and-coordination/budget.json';
+  for(const [archive,volume,revision] of [[members,.9,q.project.revision],[await readStageDeliveryMembers(after.bytes),1.0125,next.project.revision],[await readStageDeliveryMembers(part.bytes),1.0125,next.project.revision]]){
+   const quantities=read(archive,quantityPath),budget=read(archive,budgetPath);
+   assert.equal(new Set(quantities.rows.map(v=>v.id)).size,quantities.rows.length);assert.ok(quantities.rows.every(v=>v.category!=='rebar'));
+   assert.ok(Math.abs(quantities.rows.find(v=>v.id==='BASE0').netVolume-volume)<1e-8);
+   for(const id of ['BASE1','BASE2','BASE3'])assert.ok(Math.abs(quantities.rows.find(v=>v.id===id).netVolume-.9)<1e-8);
+   assert.equal(budget.projectRevision,revision);assert.equal(budget.totalCost,null);assert.equal(budget.complete,false);assert.equal(budget.scopeDeclaredComplete,false);
+  }
  }
  assert.equal(await hashJSON(q.project),original);
  if(process.env.TA_COMBINED_STAGE_EVIDENCE_DIR){const dir=process.env.TA_COMBINED_STAGE_EVIDENCE_DIR;await mkdir(dir,{recursive:true});for(const [label,v] of [['before',before],['after',after],['missing-material',part]])await writeFile(join(dir,args[0]+'-storeys-'+label+'.zip'),v.bytes);}

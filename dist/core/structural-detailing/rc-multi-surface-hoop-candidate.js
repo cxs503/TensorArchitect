@@ -104,3 +104,14 @@ async function buildHoopReviewQuantities(screening,replay,inventory){
 export function rcMultiSurfaceHoopCSV(r){
  return csv([['sourceRevision','sourceModelSHA256','replaySHA256','memberId','objectId','sectionSHA256','actionSHA256','ringId','stationUm','diameterMm','outerWidthMm','outerHeightMm','innerRadiusMm','nominalLengthMm','nominalMassKg'],...r.members.flatMap(m=>m.rings.map(h=>[r.sourceRevision,r.sourceModelSHA256,r.replaySHA256,m.memberId,m.objectId,m.sectionSHA256,m.actionSHA256,h.id,h.stationUm,m.ring.diameterMm,m.ring.outerWidthMm,m.ring.outerHeightMm,m.ring.innerRadiusMm,m.ring.centerlineLengthMm,m.ring.nominalMassKg]))]);
 }
+
+/** Verify an untrusted review-only quantity receipt against the current genuine RC replay.
+ * Never accept a self-consistent receipt hash as evidence of a current calculation.
+ */
+export async function verifyRcMultiSurfaceHoopReviewQuantities(raw,fresh,receipt){
+ checkJSON(receipt);
+ const submitted=structuredClone(receipt);
+ const actual=await prepareRcMultiSurfaceHoopReviewQuantities(raw,fresh);
+ if(await hashJSON(submitted)!==await hashJSON(actual))fail('Stale or mismatched hoop review quantity receipt');
+ return actual;
+}
