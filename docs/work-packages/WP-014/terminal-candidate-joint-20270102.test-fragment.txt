@@ -1,0 +1,30 @@
+
+for(const [variant,current,nextCurrent] of [[{purpose:'Synthetic residence',roomWidth:6,occupants:2},.5,.8],[{purpose:'Synthetic office',roomWidth:9,occupants:5},1.2,1.7]])test('joint candidate selection and mapped load replay '+variant.purpose,async()=>{
+ const x=await terminalElectricalFixture(variant),original=structuredClone(x.openingInput.project),record=x.openingInput.rooms[0].thermalTerminal,b=x.bindings[0],node=x.radialInput.normalInput.nodes[0];
+ record.sensibleCapacityW=5000;record.moistureCapacityKgS=.001;
+ const revised=normalizeBuildingProject(applyAuthoringCommands(original,[{op:'update',collection:'openings',id:'L01-G',changes:{width:2.2}}])),digest=await hashJSON(revised);
+ const pre=(await buildRoomOpeningDelivery(x.openingInput)).rooms[0],post=(await buildRoomOpeningDelivery({...x.openingInput,project:revised,expectedProjectSHA256:digest})).rooms[0];
+ const a=pre.thermalTerminal,beta=post.thermalTerminal,delta=.2*1.5*((2-.5)*10+.4*350);
+ assert.ok(Math.abs(beta.sensibleDemandW-a.sensibleDemandW-delta)<1e-7);
+ const at={conditionId:record.conditionId,period:record.period,indoorC:record.indoorC,outdoorC:record.outdoorC,relativeHumidity:record.relativeHumidity};
+ const cap=(id,t)=>({id,confirmed:true,source:S,...at,sensibleCapacityW:t.sensibleDemandW+1,moistureCapacityKgS:t.moistureDemandKgS+.00001});
+ const low=cap('small',a),high=cap('large',beta);
+ delete record.sensibleCapacityW;delete record.moistureCapacityKgS;record.capacityCandidates=[low,high];
+ const point=(c,t,amp)=>({confirmed:true,source:S,scope:'vrf-indoor-terminal-only',projectId:original.id,spaceId:pre.spaceId,objectId:t.placement.objectId,systemId:t.placement.systemId,...at,loadScope:t.loadScope,sensibleDemandW:t.sensibleDemandW,moistureDemandKgS:t.moistureDemandKgS,sensibleCapacityW:c.sensibleCapacityW,moistureCapacityKgS:c.moistureCapacityKgS,equipmentSource:S,candidateId:c.id,phase:'balanced-three-phase',voltageV:400,currentA:amp,powerFactor:.8});
+ record.candidateElectricalPoints=[point(low,a,current),point(high,beta,nextCurrent)];
+ const refresh=async amp=>{const room=(await buildRoomOpeningDelivery(x.openingInput)).rooms[0];const apparent=Math.sqrt(3)*400*amp;Object.assign(b,{roomDependencySHA256:room.dependencySHA256,realPowerW:.8*apparent,reactivePowerVar:.6*apparent,pointPQBasis:'balanced-sinusoidal-constant-pq',pointPQSource:S});return room;};
+ const first=await refresh(current);assert.equal(first.thermalTerminal.capacitySelection.selectedId,'small');
+ Object.assign(node,{realPowerW:b.realPowerW,reactivePowerVar:b.reactivePowerVar});
+ const ctx={projectId:original.id,spaceId:pre.spaceId,objectId:a.placement.objectId,systemId:a.placement.systemId,equipmentSource:S,candidateId:'small'};
+ b.operatingEnvelope={confirmed:true,source:S,minimumLineVoltageV:380,maximumLineVoltageV:420,maximumContinuousOperatingCurrentA:3,equipmentContext:ctx};
+ x.recomputeMappedNormalLoads=true;
+ const before=await buildRoomTerminalElectricalDuty(x),archive=await buildRoomTerminalElectricalDelivery(x);assert.ok(before.radial);assert.equal(before.rows[0].operatingEnvelopeCheck.status,'pass');
+ Object.assign(x.openingInput,{project:revised,expectedProjectSHA256:digest});Object.assign(x.radialInput.routeInput,{project:revised,expectedProjectSHA256:digest});
+ assert.equal((await buildRoomTerminalElectricalDuty(x)).radial,null);
+ const afterRoom=await refresh(nextCurrent);assert.equal(afterRoom.thermalTerminal.capacitySelection.selectedId,'large');assert.equal(afterRoom.thermalTerminal.electricalPoint.candidateId,'large');
+ const stale=await buildRoomTerminalElectricalDuty(x);assert.ok(stale.radial);assert.equal(stale.rows[0].operatingEnvelopeCheck.issue,'missing-or-stale-equipment-envelope-context');assert.equal(stale.operatingEnvelope.allPassed,false);
+ b.operatingEnvelope={...b.operatingEnvelope,equipmentContext:{...ctx,candidateId:'large'}};
+ const snapshot=structuredClone(x),after=await buildRoomTerminalElectricalDuty(x),fresh=await buildRoomTerminalElectricalDelivery(x);assert.equal(after.rows[0].operatingEnvelopeCheck.status,'pass');assert.deepEqual(after.rows[1],before.rows[1]);assert.deepEqual(after.normalLoadReplay.recomputedNodeIds,['a']);assert.deepEqual(x,snapshot);
+ const sol=after.radial.results.normal.solution,pResidual=sol.sendingRealPowerW-b.realPowerW-7000-sol.realLossW,qResidual=sol.sendingReactivePowerVar-b.reactivePowerVar-sol.reactiveAbsorptionVar;assert.ok(Math.abs(pResidual)<1e-7);assert.ok(Math.abs(qResidual)<1e-7);await assert.rejects(()=>verifyRoomTerminalElectricalDelivery(x,archive),/stale or altered/);await verifyRoomTerminalElectricalDelivery(x,fresh);
+ console.log('joint candidate replay',JSON.stringify({purpose:variant.purpose,beforeW:a.sensibleDemandW,afterW:beta.sensibleDemandW,deltaW:delta,oldP:before.rows[0].realPowerW,newP:after.rows[0].realPowerW,newQ:after.rows[0].reactivePowerVar,pResidual,qResidual,files:fresh.files.length,unaffected:after.rows[1].realPowerW}));
+});
