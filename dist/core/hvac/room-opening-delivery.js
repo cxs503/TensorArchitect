@@ -158,15 +158,23 @@ function locateTerminal(ctx,r,record,row,thermal=false){
       request.bottomM+request.heightM<=authoringWallDimensions(wall,p).height){
     const hostOpenings=ctx.a.openings.filter(o=>o.wallId===wall.id&&active(o));
     const unresolved=hostOpenings.some(o=>!hasSourcedOpeningDimensions(ctx,o));
+    // The editor's default offset and window sill are not source coordinates.
+    // Doors are constrained to the floor by the existing authoring contract.
+    const hasPlacement=o=>{
+     const raw=ctx.asserted.get(o.id);
+     return Number.isFinite(raw?.offset)&&(o.kind==='door'||Number.isFinite(raw?.sill));
+    };
+    const unresolvedPlacement=hostOpenings.some(o=>!hasPlacement(o));
     const overlaps=hostOpenings.some(o=>{
-     if(!hasSourcedOpeningDimensions(ctx,o))return false;
+     if(!hasSourcedOpeningDimensions(ctx,o)||!hasPlacement(o))return false;
      const d=authoringOpeningDimensions(o,wall,p);
      return request.offsetM<d.offset+d.width&&request.offsetM+request.widthM>d.offset&&
             request.bottomM<d.sill+d.height&&request.bottomM+request.heightM>d.sill;
     });
     if(overlaps)terminal.coordinationIssues.push('overlapping-opening');
     if(unresolved)terminal.coordinationIssues.push('unresolved-host-opening-dimensions');
-    if(!overlaps&&!unresolved)terminal.penetration=request;
+    if(unresolvedPlacement)terminal.coordinationIssues.push('unresolved-host-opening-placement');
+    if(!overlaps&&!unresolved&&!unresolvedPlacement)terminal.penetration=request;
    }else terminal.coordinationIssues.push('invalid-reservation');
   }
  }
