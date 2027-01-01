@@ -7,7 +7,7 @@ import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/pr
 import {listBimObjects} from '../../dist/core/bim-model.js';
 const requireMatch=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-export async function receiveStageObjectLinks(bytes,pin){
+export async function receiveStageObjectLinksWithReceipt(bytes,pin){
   requireMatch(pin&&hex(pin.archiveSHA256)&&hex(pin.modelSHA256)&&hex(pin.workspaceSHA256)&&typeof pin.projectId==='string'&&pin.projectId,'Independent current project/model/workspace/archive pins required');
   bytes=new Uint8Array(bytes);
   const receipt=await receiveStageDelivery(bytes,{expectedSHA256:pin.archiveSHA256});
@@ -42,11 +42,15 @@ export async function receiveStageObjectLinks(bytes,pin){
     const request=requests.get(t.id);
     return {id:t.id,toolId:t.toolId,use:t.use,status:t.status,objects:[...new Set([...request.objectIds,...request.spaceIds])].map(id=>({id,modelObject:objects.get(id)??null})),drawings:t.drawings,modelspace:t.modelspace};
   });
-  return {format:'tensorarchitect-stage-object-receipt',schemaVersion:1,archiveSHA256:pin.archiveSHA256,projectId:pin.projectId,modelSHA256:pin.modelSHA256,workspaceSHA256:pin.workspaceSHA256,families,referenceSheets,models,uncreditedTasks,
+  const objectLinks={format:'tensorarchitect-stage-object-receipt',schemaVersion:1,archiveSHA256:pin.archiveSHA256,projectId:pin.projectId,modelSHA256:pin.modelSHA256,workspaceSHA256:pin.workspaceSHA256,families,referenceSheets,models,uncreditedTasks,
     summary:{families:families.length,missing:families.filter(f=>f.status==='missing').length,referenceOnly:families.filter(f=>f.status==='reference-only').length,
       explicitTaskFamilies:families.filter(f=>f.tasks.some(t=>t.scope==='explicit-task-references')).length,
       modelOnlyFamilies:families.filter(f=>f.tasks.length&&!f.tasks.some(t=>t.scope==='explicit-task-references')).length},
     engineeringApproved:false,professionalReceipt:false,readyForConstruction:false};
+  return {receipt,members,objectLinks};
+}
+export async function receiveStageObjectLinks(bytes,pin){
+  return (await receiveStageObjectLinksWithReceipt(bytes,pin)).objectLinks;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [archive,pin,out]=process.argv.slice(2);
