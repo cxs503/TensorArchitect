@@ -1,5 +1,6 @@
 /** Explicit, version-bound selected substrate material assemblies; never infer an installed finish. */
 import {csv} from '../production-data.js';
+import {appendFinishSectionDimensions} from './finish-section-dimensions.js';
 import {exportProductionSheetDXF} from '../production-drawings.js';
 const need=(ok,m)=>{if(!ok)throw new RangeError(m);};
 export function buildFinishMaterialSchedule(delivery,spec){
@@ -82,11 +83,12 @@ export function buildFinishRevealMaterialSections(delivery,material){
       line([0,fromMm],[depthMm,fromMm]);line([depthMm,fromMm],[depthMm,toMm]);line([depthMm,toMm],[0,toMm]);line([0,toMm],[0,fromMm]);
       return {...l,ordinal:i+1,fromMm,toMm};
     });
+    const dimensions=appendFinishSectionDimensions(primitives,depthMm,layers);
     const notes=['REVIEW ONLY - LAYER SECTION 1:1 mm',p.openingId+' / '+p.openingEdge,'MEASURED STRIP '+depthMm.toFixed(3)+' mm; LAYERS '+totalMm.toFixed(3)+' mm','LOCAL DEPTH / DIAGRAMMATIC THICKNESS; NO FRAME OR FIXINGS',...layers.map(l=>l.ordinal+' '+l.materialId+' '+l.thicknessMm+' mm')];
     notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[depthMm+20,totalMm+20-i*8],size:4}));
     const name='finish-reveal-material-section-'+String(sections.length+1).padStart(3,'0')+'.dxf';
     files.push({name,content:exportProductionSheetDXF({primitives})});
-    sections.push({...refs,name,depthMm,depthAxis,depthRangeM:[lo[depthAxis],hi[depthAxis]],totalThicknessMm:totalMm,layers,source:row.specificationSource,substratePatchAreaM2:p.areaM2});
+    sections.push({...refs,name,depthMm,depthAxis,depthRangeM:[lo[depthAxis],hi[depthAxis]],totalThicknessMm:totalMm,layers,dimensions,source:row.specificationSource,substratePatchAreaM2:p.areaM2});
   }
   const result={schema:'reviewed-finish-reveal-material-sections/v1',...Object.fromEntries(binding.map(k=>[k,material[k]])),drawingUnits:'mm',sections,blocked,engineeringApproved:false,readyForConstruction:false,scope:'Actual-size ordered layer rectangles across rectangular measured reveal strips only. No inferred installation direction, host or frame section, fixing, waterproofing or approved construction detail.'};
   return {index:result,files:[...files,{name:'finish-reveal-material-sections.json',content:JSON.stringify(result,null,2)+'\n'}]};
@@ -126,11 +128,12 @@ export function buildFinishWallMaterialSections(delivery,material,requests){
     need(f.originWorldM?.length===3&&f.originWorldM.every(Number.isFinite)&&f.axisWorldXY?.length===2&&f.axisWorldXY.every(Number.isFinite)&&Math.abs(Math.hypot(...f.axisWorldXY)-1)<=tol,'Invalid wall section world transform');
     const patch=candidates[0],lengthMm=(q.zToM-q.zFromM)*1000,primitives=[],line=(a,b)=>primitives.push({type:'line',layer:'GEOMETRY',a,b});let totalMm=0;
     const layers=row.layers.map((l,i)=>{const fromMm=totalMm,toMm=fromMm+l.thicknessMm;need(Number.isFinite(toMm)&&toMm>fromMm,'Invalid accumulated wall section thickness');totalMm=toMm;line([0,fromMm],[lengthMm,fromMm]);line([lengthMm,fromMm],[lengthMm,toMm]);line([lengthMm,toMm],[0,toMm]);line([0,toMm],[0,fromMm]);return {...l,ordinal:i+1,fromMm,toMm};});
+    const dimensions=appendFinishSectionDimensions(primitives,lengthMm,layers);
     const notes=['REVIEW ONLY - WALL FINISH LAYERS 1:1 mm',q.id+' / '+f.wallId,'CUT '+lengthMm.toFixed(3)+' mm; LAYERS '+totalMm.toFixed(3)+' mm','DIAGRAMMATIC THICKNESS; NO HOST, FIXINGS OR INSTALLATION DIRECTION',...layers.map(l=>l.ordinal+' '+l.materialId+' '+l.thicknessMm+' mm')];
     notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[lengthMm+20,totalMm+20-i*8],size:4}));
     const name='finish-wall-material-section-'+String(ids.size).padStart(3,'0')+'.dxf';
     const world=z=>[f.originWorldM[0]+q.sM*f.axisWorldXY[0],f.originWorldM[1]+q.sM*f.axisWorldXY[1],f.originWorldM[2]+z];
-    files.push({name,content:exportProductionSheetDXF({primitives})});sections.push({...refs,name,worldEndpointsM:[world(q.zFromM),world(q.zToM)],patchFirstEntityOrdinal:patch.firstEntityOrdinal,substratePatchAreaM2:patch.areaM2,lengthMm,totalThicknessMm:totalMm,layers,specificationSource:row.specificationSource});
+    files.push({name,content:exportProductionSheetDXF({primitives})});sections.push({...refs,name,worldEndpointsM:[world(q.zFromM),world(q.zToM)],patchFirstEntityOrdinal:patch.firstEntityOrdinal,substratePatchAreaM2:patch.areaM2,lengthMm,totalThicknessMm:totalMm,layers,dimensions,specificationSource:row.specificationSource});
   }
   const result={schema:'reviewed-finish-wall-material-sections/v1',...Object.fromEntries(binding.map(k=>[k,material[k]])),drawingUnits:'mm',worldUnits:'m',sections,blocked,engineeringApproved:false,readyForConstruction:false,scope:'Explicit vertical cuts within single rectangular measured wall patches, diagrammatic layer thickness only. No host or installation detail, fixing, waterproofing, print or construction approval.'};
   return {index:result,files:[...files,{name:'finish-wall-material-sections.json',content:JSON.stringify(result,null,2)+'\n'}]};
