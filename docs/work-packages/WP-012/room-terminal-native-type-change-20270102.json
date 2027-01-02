@@ -1,0 +1,62 @@
+{
+  "date": "2027-01-02",
+  "claim": 8294192754,
+  "base": "e282187444e760898cfe6e3f6311fe37176ca20d",
+  "priorHead": "91bf81534db7df846a9f5274f656b227b9de7e4e",
+  "node": "22.16.0",
+  "command": "node --test tests/hvac/room-terminal-type-change.test.mjs",
+  "result": {
+    "passed": 2,
+    "failed": 0
+  },
+  "samples": [
+    {
+      "use": "dwelling",
+      "floors": 2,
+      "beforeW": 1230,
+      "afterW": 1462.5,
+      "unaffectedRooms": 1
+    },
+    {
+      "use": "office",
+      "floors": 3,
+      "beforeW": 1695,
+      "afterW": 1927.5,
+      "unaffectedRooms": 2
+    }
+  ],
+  "oracle": "Explicit wall/window UA, 10 K difference, solar and people gains; window width 2 to 3 m, height 1.5 m, delta 232.5 W. Explicit type mapping and box width 0.9 m, unchanged object ID and other rooms.",
+  "negativeCases": [
+    "unconfirmed mapping",
+    "old candidate",
+    "wrong type digest",
+    "oversize height",
+    "foreign object",
+    "old receipt"
+  ],
+  "priorFailures": [
+    "native Git DNS exit 128",
+    "missing vendor earcut in source archive; restored from published assets",
+    "0/2 fixture orientation mismatch: 160 deg supplied, actual 180 deg; corrected input only"
+  ],
+  "recovery": {
+    "artifact": 18425457395,
+    "outerSHA256": "9bb4d0673e798a13f5ddbfa60d6e9e6909747c7d51f7a1f909360f374897534a",
+    "checksums": "10/10",
+    "sourceCRC": "pass",
+    "candidateBlob": "549c5183e7c5e56b633b0a4490e36ef1eb450082",
+    "directDependencies": "opening, BIM model, production data, building project and authoring commands blobs match exact #939 head"
+  },
+  "executedBlobs": {
+    "dist/core/hvac/room-terminal-type-change.js": "984f2885d075cfd99f38e5cbd970601766163ed9",
+    "tests/hvac/room-terminal-type-change.test.mjs": "6f989abe1034a0e8267fd3b4b519da2d2793710d"
+  },
+  "planning": "plan:check and plan:render -- --check passed on recovered tree; no changed-file check",
+  "limits": [
+    "Shared synthetic fixture generator; not full independent whole-building design",
+    "Only new box equipment without explicit material override or occurrence properties",
+    "Preview not saved to shared workspace; existing BIM command and current opening receipt replay only",
+    "Old coordination source removed; mounting loads, clearances and penetrations need renewed confirmation",
+    "No electrical network, budget joint replay, root registration, private project, construction approval or deployment"
+  ]
+}
