@@ -42,16 +42,43 @@ export function buildFinishWallElevations(result,schedule){
         const measured=row.role==='reveal'?d.patches.filter(p=>p.role==='reveal').reduce((n,p)=>n+p.areaM2,0):sums[row.role];
         need(near(row.areaM2,measured),'Wall elevation schedule area mismatch');
       }
+      const band=d.finishBandM;
+      need(Array.isArray(band)&&band.length===2&&band.every(Number.isFinite)&&band[1]>band[0]&&near((band[1]-band[0])*length,d.grossFaceM2),'Invalid measured finish band');
+      const dimensions=[],openingIds=new Set();let heightLane=-.25;
+      // Separate dimension lanes outside the face. Labels are millimetres, not installed frame sizes.
+      const dimension=(opening,axis,a,b,lane)=>{
+        const lengthM=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const p=axis==='width'?[a[0],lane]:[lane,a[1]],q=axis==='width'?[b[0],lane]:[lane,b[1]];
+        const firstEntityOrdinal=primitives.length+1;
+        for(const [v,w] of [[a,p],[b,q],[p,q]])primitives.push({type:'line',layer:'SYSTEM',a:v.map(x=>x*1000),b:w.map(x=>x*1000)});
+        const label=opening.openingId+' '+axis.toUpperCase()+' '+Number((lengthM*1000).toFixed(3))+' mm';
+        primitives.push({type:'text',layer:'SYSTEM',value:label,at:axis==='width'?[p[0]*1000,lane*1000+30]:[lane*1000-80*label.length,((p[1]+q[1])/2)*1000],size:60});
+        dimensions.push({openingId:opening.openingId,axis,scheduleRowIndex:rows[0].index,localEndpointsM:[a,b],lengthM,firstEntityOrdinal,entityCount:4,label});
+        return label;
+      };
+      for(const o of d.openings){
+        need(typeof o.openingId==='string'&&!openingIds.has(o.openingId),'Invalid or duplicate wall opening');openingIds.add(o.openingId);
+        if(o.areaM2===0){need(o.localBoundsM===null,'Unexpected outside-band opening bounds');continue;}
+        need(rows[0].sourceObjectIds.includes(o.openingId),'Unbound wall opening');
+        const bounds=o.localBoundsM;
+        need(bounds&&[bounds.s,bounds.z].every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[1]>v[0]),'Missing measured opening bounds');
+        const [a,b]=bounds.s,[c,e]=bounds.z;
+        need(a>=-1e-7&&b<=length+1e-7&&c>=band[0]-1e-7&&e<=band[1]+1e-7&&near((b-a)*(e-c),o.areaM2),'Opening bounds mismatch');
+        const slot=dimensions.length/2;
+        dimension(o,'width',[a,e],[b,e],band[1]+.25*(slot+1));
+        const heightLabel=dimension(o,'height',[a,c],[a,e],heightLane);
+        heightLane-=.25+.08*heightLabel.length;
+      }
       const notes=['MEASURED WALL SUBSTRATE - REVIEW ONLY',refs.levelId+' / '+refs.spaceId+' / '+refs.wallId+' / '+refs.side,'LOCAL S,Z 1:1 mm; world transform in index','NET '+d.netFaceM2.toFixed(3)+' m2 / OPENING '+deduction.toFixed(3)+' m2','REVEAL DEVELOPMENT NOT DRAWN'];
       notes.forEach((value,i)=>primitives.push({type:'text',layer:'NOTE',value,at:[(length+.2)*1000,-i*150],size:80}));
       const name='finish-wall-elevation-'+String(faces.length+1).padStart(3,'0')+'.dxf';
       files.push({name,content:exportProductionSheetDXF({primitives})});
-      faces.push({...refs,name,originWorldM:origin.slice(),axisWorldXY:u,lengthM:length,grossFaceM2:d.grossFaceM2,openingDeductionM2:deduction,netFaceM2:d.netFaceM2,openings:d.openings.map(o=>({...o})),rows:rows.map(r=>({index:r.index,role:r.role,areaM2:r.areaM2,sourceObjectIds:r.sourceObjectIds,measurementSource:r.measurementSource,priceStatus:r.priceStatus,amount:r.amount,drawn:r.role!=='reveal'})),patches,entityCount:primitives.length});
+      faces.push({...refs,name,originWorldM:origin.slice(),axisWorldXY:u,lengthM:length,grossFaceM2:d.grossFaceM2,openingDeductionM2:deduction,netFaceM2:d.netFaceM2,openings:d.openings.map(o=>({...o})),rows:rows.map(r=>({index:r.index,role:r.role,areaM2:r.areaM2,sourceObjectIds:r.sourceObjectIds,measurementSource:r.measurementSource,priceStatus:r.priceStatus,amount:r.amount,drawn:r.role!=='reveal'})),patches,dimensions,entityCount:primitives.length});
     }
   }
   need(seen.size===schedule.selectedRooms.length&&schedule.selectedRooms.every(id=>seen.has(id)),'Wall elevation room coverage mismatch');
   need(schedule.rows.filter(r=>['wall','skirting','reveal'].includes(r.role)).every(r=>used.has(r.index)),'Unmapped wall schedule row');
-  const index={schema:'reviewed-finish-wall-elevations/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',faces,engineeringApproved:false,readyForConstruction:false,scope:'Selected measured wall and skirting substrates only; opening deductions indexed, reveal development not drawn; no material specification, installed thickness, detail, print or whole-building coverage inferred.'};
+  const index={schema:'reviewed-finish-wall-elevations/v1',projectId:schedule.projectId,projectRevision:schedule.projectRevision,projectSHA256:schedule.projectSHA256,optionsSHA256:schedule.optionsSHA256,sourceBindingsSHA256:schedule.sourceBindingsSHA256,worldUnits:'m',drawingUnits:'mm',faces,engineeringApproved:false,readyForConstruction:false,scope:'Selected measured wall and skirting substrates only; opening deductions and clipped opening dimensions indexed, reveal development not drawn; no material specification, installed thickness, detail, print or whole-building coverage inferred.'};
   return {index,files:[...files,{name:'finish-wall-elevations.json',content:JSON.stringify(index,null,2)+'\n'}]};
 }
 

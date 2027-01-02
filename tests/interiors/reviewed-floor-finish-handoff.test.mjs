@@ -5,6 +5,7 @@ import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-fl
 import {deliverReviewedFloorFinishes,deliverReviewedFloorFinishMaterials,receiveReviewedFloorFinishSchedule,receiveReviewedFloorFinishDrawingLinks,receiveReviewedFloorFinishDrawingFiles,receiveReviewedFloorFinishHorizontalFiles} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
 import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
+import {buildFinishWallElevations} from '../../dist/core/interiors/finish-wall-elevations.js';
 import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
 import {measureAuthoredMultilevelFinish} from '../../dist/core/interiors/authored-multilevel-finish.js';
 import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
@@ -49,6 +50,22 @@ test('actual two-level source DXF to same native room, shared door, finish and b
  for(let i=0;i<2;i++){const prefix=`F${i}-`,rooms=[];for(let j=0;j<2;j++){const o={expectedProjectSHA256:sha,expectedRevision:model.revision,spaceId:prefix+'R'+j,selectionSource:source},b=await review(model,o);rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(i?2.6:2.5,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId===prefix+'SHARED'?[{openingId:prefix+'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}pairs.push({openingId:prefix+'SHARED-D',rooms});}
  const options={expectedProjectSHA256:sha,expectedRevision:model.revision,pairs},run=(o=options,bytes=inputs)=>deliverReviewedFloorFinishes(p,a,ah,bytes,o),out=await run();
  assert.equal(out.receipt.admittedObjects,20);assert.equal(out.model.bim.authoring.rooms.length,4);assert.equal(out.model.bim.authoring.walls.length,14);assert.equal(out.model.bim.authoring.openings.length,2);assert.equal(out.links.length,56);assert.equal(out.links.filter(x=>x.openingId).length,12);
+ // Independent actual DXF check for both shared door sides on both floors.
+ const sharedFaces=out.wallElevations.faces.filter(f=>f.dimensions.length);assert.equal(sharedFaces.length,4);
+ for(const f of sharedFaces){assert.equal(f.dimensions.length,2);const target=path.join(root,'dimension-'+f.name);fs.writeFileSync(target,out.files.find(q=>q.name===f.name).content);
+  for(const q of f.dimensions){const expected=q.axis==='width'?1.2:2.1;near(q.lengthM,expected);assert.ok(out.schedule.rows[q.scheduleRowIndex].sourceObjectIds.includes(q.openingId));}
+  const check=spawnSync('python',['-c',`import ezdxf,json,sys,math
+D=ezdxf.readfile(sys.argv[1]); assert D.units==4 and not D.audit().errors
+E=list(D.modelspace())
+for q in json.loads(sys.argv[2]):
+ a,b,c,t=E[q['firstEntityOrdinal']-1:q['firstEntityOrdinal']+3]
+ assert all(x.dxftype()=='LINE' for x in (a,b,c)) and t.dxf.text==q['label']
+ assert math.isclose((c.dxf.end-c.dxf.start).magnitude,1200 if q['axis']=='width' else 2100,abs_tol=1e-6)
+ t.dxf.text+=' CHECK'
+D.saveas(sys.argv[1]+'.reopened.dxf')
+R=ezdxf.readfile(sys.argv[1]+'.reopened.dxf'); assert not R.audit().errors and sum(t.dxf.text.endswith(' CHECK') for t in R.modelspace().query('TEXT'))==2`,target,JSON.stringify(f.dimensions)],{encoding:'utf8'});assert.equal(check.status,0,check.stderr);
+ }
+ const tampered=structuredClone(out.result),opening=tampered.results.flatMap(p=>p.measurements).flatMap(m=>m.rooms).flatMap(r=>r.wall.details).flatMap(d=>d.openings).find(o=>o.areaM2>0);opening.localBoundsM.s[1]+=.05;assert.throws(()=>buildFinishWallElevations(tampered,out.schedule),/Opening bounds mismatch/);
  const edited=applyAuthoringCommands(out.model,[{op:'update',collection:'walls',id:'F0-SHARED',changes:{height:3.2}}],{expectedRevision:out.model.revision});assert.equal(edited.revision,out.model.revision+1);assert.deepEqual(importBIMIFC(exportBIMIFC(edited)).project,edited);await assert.rejects(measureAuthoredMultilevelFinish(edited,options),/stale project/);
  for(const [i,v] of out.result.results.entries()){const top=i?2.6:2.5,sk=2*(16-1.2)*.1,wall=32*top-2*2.1*1.2-sk,reveal=.2*(4.2+1.2);near(v.knownSubtotal,32*40+32*50+wall*10+sk*20+reveal*30);near(v.coordinatedSelectedScopeTotal,v.knownSubtotal);}
  near(out.result.selectedScopeTotal,7415.2);assert.equal(out.result.wholeProjectBudget,null);assert.equal(out.receipt.persisted,false);assert.equal(out.receipt.coverageDenominator,null);
@@ -272,11 +289,25 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
      near(face.patches.reduce((n,q)=>n+q.areaM2,0),face.netFaceM2);
      for(const row of face.rows){near(row.areaM2,x.schedule.rows[row.index].areaM2);assert.equal(row.drawn,row.role!=='reveal');}
      const target=path.join(root,x.model.revision+'-'+face.name);fs.writeFileSync(target,x.files.find(f=>f.name===face.name).content);
-     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(face.patches.reduce((n,q)=>n+q.localVerticesM.length,0))],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
+     const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; assert len(d.modelspace().query("LINE"))==int(sys.argv[2]); d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target,String(face.patches.reduce((n,q)=>n+q.localVerticesM.length,0)+3*face.dimensions.length)],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\\n'+read.stderr);
     }
    }
    const faceOf=x=>x.wallElevations.faces.find(f=>f.wallId===host);
    near(faceOf(out).netFaceM2-faceOf(old).netFaceM2,-(next-widths[level])*1.1);
+   for(const [x,width] of [[old,widths[level]],[out,next]]){
+    const face=faceOf(x),dims=face.dimensions;assert.equal(dims.length,4);
+    for(const [id,w] of [[windowId,width],[prefix+'WINDOW-B',.8]]){
+     const selected=dims.filter(d=>d.openingId===id);assert.equal(selected.length,2);
+     for(const [axis,expected] of [['width',w],['height',1.1]]){
+      const d=selected.find(q=>q.axis===axis);near(d.lengthM,expected);near(Math.hypot(...d.localEndpointsM[0].map((v,i)=>v-d.localEndpointsM[1][i])),expected);
+      assert.ok(x.schedule.rows[d.scheduleRowIndex].sourceObjectIds.includes(id));
+      const target=path.join(root,x.model.revision+'-'+face.name);
+      const read=spawnSync('python',['-c','import ezdxf,sys,math; e=list(ezdxf.readfile(sys.argv[1]).modelspace()); i=int(sys.argv[2])-1; a,b,c,t=e[i:i+4]; assert all(q.dxftype()=="LINE" and q.dxf.layer=="TA_SYSTEM" for q in (a,b,c)); assert t.dxftype()=="TEXT" and t.dxf.text==sys.argv[4]; assert math.isclose((c.dxf.end-c.dxf.start).magnitude,float(sys.argv[3])*1000,abs_tol=1e-6)',target,String(d.firstEntityOrdinal),String(expected),d.label],{encoding:'utf8'});assert.equal(read.status,0,read.stderr);
+     }
+    }
+   }
+   const unchangedDims=x=>faceOf(x).dimensions.filter(q=>q.openingId===prefix+'WINDOW-B').map(({firstEntityOrdinal,...q})=>q);assert.deepEqual(unchangedDims(out),unchangedDims(old));
+
    assert.deepEqual(out.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches),old.wallElevations.faces.filter(f=>f.wallId!==host).map(f=>f.patches));
    // Actual allocated reveal strips, independent area and opening membership.
    for(const [x,w] of [[old,widths[level]],[out,next]]){
