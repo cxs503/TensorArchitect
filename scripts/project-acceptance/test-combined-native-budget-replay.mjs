@@ -37,4 +37,46 @@ for(const [use,n,w,d] of [['residential',2,28,18],['office',4,36,24]]){
   assert.equal(await hashJSON(a),digest);
   const summary={use,levels:n,rows:br.rows.length,inventory:br.mepInventory.length,duplicates:br.duplicateCount,unknown:br.rows.filter(r=>r.cost===null).length,knownBefore:ar.knownCost,knownAfter:br.knownCost,delta:br.knownCost-ar.knownCost,unchanged,negativeChecks:10};
   if(out)await writeFile(`${out}/${use}.json`,JSON.stringify({summary,before:ar,after:br},null,2));console.log(JSON.stringify(summary));
+  // Reuse the same whole-building intake, but change only a physical structural
+  // object. These are native geometric quantities, not structural design approval.
+  const structural=structuredClone(a.project),ids=[];
+  for(const [i,l] of structural.levels.entries()){
+    const id=`physical-column-${i}`,width=.4+i*.05,depth=.5,height=2.8;
+    structural.bim.elements.push({id,name:id,category:'column',levelId:l.id,geometry:{kind:'box',x:1,y:1,z:0,width,depth,height}});ids.push(id);
+  }
+  const candidateId='candidate-column';
+  structural.bim.elements.push({...structuredClone(structural.bim.elements.find(e=>e.id===ids[0])),id:candidateId,name:candidateId,properties:[{set:'Review',name:'QuantityEligible',type:'boolean',value:false,unit:''}]});
+  const strict={...opts,sourceBindingVersion:2};
+  const allPackets=async (p,m)=>{
+    const key=buildingProjectKey(p),full=await hashJSON(p);
+    const row=(id,rate)=>({id,name:'column body',objectIds:[id],scopeCode:'column-net-volume',quantitySource:'netVolume',unit:'m3',unitRate:rate,currency:'CNY',kind:'material',factor:1,discipline:'structure',priceSource:rate===null?'':'explicit synthetic rate',priceDate:rate===null?null:'2027-01-01',measurementBasis:'native box geometry',sourceProjectKey:key});
+    const rows=ids.map((id,i)=>row(id,i===n-1?null:120));rows.push(row(candidateId,120));
+    const structuralPacket={sourceId:'structure',projectId:p.id,projectRevision:p.revision,projectKey:key,items:rows};
+    const coordination=packets(p,m);coordination[1].items.push({...rows[0],id:'duplicate-column'});
+    return [...coordination,structuralPacket].map(packet=>({...packet,projectSHA256:full,sourceEvidence:'Synthetic declared native geometry; not professional verification'}));
+  };
+  const sa=await raw(structural),original=await hashJSON(sa),sam=await buildNativeMepQuantityBudget(sa),sap=await allPackets(sa.project,sam),sar=await collectCombinedNativeBudget(sa,sam,sap,strict);
+  const changed=structuredClone(sa.project);changed.revision++;changed.bim.elements.find(e=>e.id===ids[0]).geometry.width+=.2;
+  const sb=await raw(changed),sbm=await buildNativeMepQuantityBudget(sb),sbp=await allPackets(sb.project,sbm),sbr=await collectCombinedNativeBudget(sb,sbm,sbp,strict);
+  const costById=(report,id)=>report.rows.find(r=>r.objectIds[0]===id);
+  for(const [request,report] of [[sa,sar],[sb,sbr]]){
+    assert.equal(report.rows.length,n*6+3);assert.equal(report.duplicateCount,2);assert.equal(report.totalCost,null);assert.equal(report.complete,false);
+    assert.equal(report.wholeBuildingQuantityVerified,false);assert.equal(report.engineeringApproved,false);assert.equal(report.readyForConstruction,false);
+    assert.equal(report.projectSHA256,await hashJSON(request.project));
+    assert.equal(report.rows.filter(r=>r.cost===null).length,n+3);
+    for(const [i,id] of ids.entries()){
+      const row=costById(report,id),g=request.project.bim.elements.find(e=>e.id===id).geometry;
+      approx(row.baseQuantity,g.width*g.depth*g.height);
+      if(i===n-1)assert.equal(row.cost,null);else approx(row.cost,g.width*g.depth*g.height*120);
+    }
+    const candidate=costById(report,candidateId);assert.equal(candidate.baseQuantity,null);assert.equal(candidate.cost,null);assert.ok(candidate.reasons.some(r=>r.code==='review-only-objects'));
+  }
+  approx(sbr.knownCost-sar.knownCost,.2*.5*2.8*120);
+  const oldByKey=new Map(sar.rows.map(r=>[r.scopeIdentity,r]));let retained=0;
+  for(const row of sbr.rows){const old=oldByKey.get(row.scopeIdentity);assert.ok(old);if(row.objectIds[0]===ids[0]){approx(row.baseQuantity-old.baseQuantity,.2*.5*2.8);assert.equal(row.provenance.length,2);}else{assert.equal(row.baseQuantity,old.baseQuantity);assert.equal(row.cost,old.cost);retained++;}}
+  await assert.rejects(collectCombinedNativeBudget(sb,sam,sbp,strict));await assert.rejects(collectCombinedNativeBudget(sb,sbm,sap,strict));
+  const stale=structuredClone(sbp);stale[2].projectSHA256=await hashJSON(sa.project);await assert.rejects(collectCombinedNativeBudget(sb,sbm,stale,strict),/full project SHA mismatch/);
+  const conflicting=structuredClone(sbp);conflicting[1].items[1].unitRate=121;await assert.rejects(collectCombinedNativeBudget(sb,sbm,conflicting,strict),/conflicting duplicate scope/);
+  assert.equal(await hashJSON(sa),original);
+  console.log(JSON.stringify({use,structuralRows:n+1,rows:sbr.rows.length,duplicates:sbr.duplicateCount,candidateQuantity:null,unknown:sbr.rows.filter(r=>r.cost===null).length,structuralDelta:sbr.knownCost-sar.knownCost,retained,negativeChecks:4}));
 }
