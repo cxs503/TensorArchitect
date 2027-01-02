@@ -61,7 +61,21 @@ for(const c of [{id:'residential',L:6,H:3,z:3.6,parts:[.1,.12,.03],width:1,newWi
     near(host.netHostAreaM2,area);assert.equal(host.quantityEligible,false);assert.equal(draw.index.readyForConstruction,false);
     near(draw.index.worldFrame.faceOffsetM,(c.side==='left'?1:-1)*T/2);
     let v=-T/2;host.layers.forEach((l,j)=>{assert.equal(l.materialId,'M'+j);near(l.v0M,v);v+=c.parts[j];near(l.v1M,v);near(l.netVolumeM3,area*c.parts[j]);});
-    for(const s of [plan,section]){assert.equal(s.diagram.cut.constructionLayers.length,c.parts.length);assert.equal(s.diagram.lines.length,s.diagram.cut.solidIntervalsM.length*(4+c.parts.length-1));}
+    for(const s of [plan,section]){
+      const {cut,dimensions}=s.diagram,ref=s.sourceReferences[0],isPlan=cut.fixedAxis==='z';
+      assert.equal(cut.constructionLayers.length,c.parts.length);assert.equal(s.diagram.lines.length,cut.solidIntervalsM.length*(4+c.parts.length-1));
+      assert.equal(cut.layerDimensions.length,c.parts.length);
+      const anchor=cut.solidIntervalsM.at(-1)[1];let normal=-T/2;
+      for(const [j,link] of cut.layerDimensions.entries()){
+        assert.equal(link.layerIndex,j);assert.equal(link.typeId,'WT');assert.equal(link.materialId,'M'+j);near(link.thicknessM,c.parts[j]);
+        const d=dimensions[link.dimensionIndex],r=ref.dimensions[link.dimensionIndex];
+        const point=v=>isPlan?[anchor,v]:[v,anchor];
+        assert.deepEqual(d.a,point(normal));normal+=c.parts[j];assert.deepEqual(d.b,point(normal));
+        assert.deepEqual(r.a,d.a);assert.deepEqual(r.b,d.b);near(r.lengthMm,c.parts[j]*1000);
+        assert.ok(isPlan?d.offset<0:d.offset>0);
+      }
+      near(normal,T/2);
+    }
     const revealSheets=draw.index.sheets.filter(s=>s.diagram.openingId==='F'&&s.diagram.edge);
     assert.equal(revealSheets.length,4);
     for(const {diagram:d} of revealSheets){
