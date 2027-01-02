@@ -70,3 +70,26 @@ export async function createCeilingServiceAccess(raw){
   const unboundReservations=service.reservations.filter(r=>!selected.has(r.reservationId)).map(r=>r.reservationId),unboundOpenings=assembly.unmatchedOpenings.filter(h=>!used.has(key(h.spaceId,h.openingId)));
   return {files,manifest:{projectId:service.projectId,projectRevision:service.projectRevision,projectSHA256:service.projectSHA256,assemblyManifestSHA256,serviceSHA256,inputsSHA256:await hashJSON(q),units:'mm',toleranceM:EPS,checks,sections,unboundReservations,unboundOpenings,uncoveredSelectedSpaces:service.uncoveredSelectedSpaces,unselectedBaseSpaces:service.unselectedBaseSpaces,assemblyTerminalChecks:assembly.checks,selectedAccessClear:checks.every(c=>c.selectedAccessClear)&&!unboundReservations.length,engineeringApproved:false,readyForConstruction:false,scope:'Explicit bottom-face rectangular service reserves through selected rectangular voids assumed continuous through solid ceiling layers. Other openings and terminal checks remain separate; selected duct/tray obstacle tests only. No personnel route, hatch hardware, supports, fire rating, all-model coverage, native DWG, print or professional approval.'}};
 }
+
+/** Accept only the exact review package reproduced from the active trusted task.
+ * A matching uploaded digest alone is not evidence of a valid geometry or revision. */
+export async function receiveCeilingServiceAccess(raw){
+  checkJSON(raw,{maxBytes:32*1024*1024});plain(raw,['trustedInput','manifest','files'],'service access receipt');
+  const {trustedInput,manifest,files}=clone(raw);
+  checkJSON(trustedInput);checkJSON(manifest);
+  const received=rows(files,'access receipt files',200);
+  if(!received.length)throw new RangeError('access receipt files required');
+  for(const f of received){
+    plain(f,['name','mime','content','sha256'],'access receipt file');
+    if(typeof f.name!=='string'||!/^ceiling-access-[0-9]{3}\.dxf$/.test(f.name)||f.mime!=='application/dxf'||typeof f.content!=='string'||typeof f.sha256!=='string'||!/^[a-f0-9]{64}$/.test(f.sha256))throw new TypeError('invalid access receipt file');
+    if(await sha256(f.content)!==f.sha256)throw new RangeError('access receipt digest mismatch');
+  }
+  unique(received.map(f=>f.name),'access receipt file');
+  const replay=await createCeilingServiceAccess(trustedInput),manifestSHA256=await hashJSON(replay.manifest);
+  if(await hashJSON(manifest)!==manifestSHA256)throw new RangeError('access receipt native manifest replay mismatch');
+  const byName=new Map(received.map(f=>[f.name,f]));
+  if(received.length!==replay.files.length)throw new RangeError('access receipt file coverage mismatch');
+  for(const f of replay.files){const actual=byName.get(f.name);if(!actual||actual.mime!==f.mime||actual.sha256!==f.sha256||actual.content!==f.content)throw new RangeError('access receipt native drawing replay mismatch: '+f.name);}
+  const m=replay.manifest,receipt={projectId:m.projectId,projectRevision:m.projectRevision,projectSHA256:m.projectSHA256,inputsSHA256:m.inputsSHA256,manifestSHA256,files:replay.files.map(({name,sha256})=>({name,sha256})),nativeReplayVerified:true,selectedAccessClear:m.selectedAccessClear,engineeringApproved:false,readyForConstruction:false};
+  return {receipt,manifest:m,receiptSHA256:await hashJSON(receipt)};
+}

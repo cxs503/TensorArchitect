@@ -25,3 +25,77 @@ test('occupied opening, insufficient thickness crossing, edge threshold and obst
 test('all intersecting openings are subtracted, boundary cut and unbound openings are explicit',async()=>{const f=fixture();f.assemblyRequest.coordinationInput.finishOptions.selections[0].ceiling.exclusions.push({id:'OTHER',x:4.5,y:2.75,width:.5,depth:.5,source:src});let m=(await run(f)).manifest;assert.deepEqual(m.sections[0].intervals,[[100,102],[104,104.5],[105,108]]);assert.deepEqual(m.unboundOpenings,[{spaceId:'R',openingId:'OTHER'}]);f.assemblyRequest.coordinationInput.finishOptions.selections[0].ceiling.exclusions[2].y=3;m=(await run(f)).manifest;assert.equal(m.selectedAccessClear,false);assert.ok(m.checks[0].reasons.includes('section-boundary-review'));assert.deepEqual(m.sections[0].boundaryOpeningIds,['OTHER']);});
 test('actual saved/reopened model changes geometry, stale assembly/service/project or mismatched finishes rejected',async()=>{const dir=await mkdtemp(join(tmpdir(),'ceiling-access-'));try{const f=await bind(fixture()),r=await access(f),path=join(dir,'model.json');await writeFile(path,JSON.stringify(f));const q=JSON.parse(await readFile(path,'utf8'));host(q).x=2.1;await writeFile(path,JSON.stringify(q));const reopened=JSON.parse(await readFile(path,'utf8'));await assert.rejects(access(reopened),/same current project/);const next=await run(reopened);assert.equal(next.manifest.selectedAccessClear,false);assert.notEqual(next.manifest.projectSHA256,r.manifest.projectSHA256);assert.notEqual(next.files[0].sha256,r.files[0].sha256);const x=await bind(fixture());x.serviceInput.finishOptions.selections[0].ceiling.offsetM=3.1;await assert.rejects(access(x),/same current project/);for(const field of ['expectedAssemblyManifestSHA256','expectedServiceSHA256']){const z=await bind(fixture());z[field]='0'.repeat(64);await assert.rejects(access(z),/stale/);}}finally{await rm(dir,{recursive:true,force:true});}});
 test('missing sources, wrong service face, duplicate or unknown bindings fail closed',async()=>{let n=0;for(const mutate of [f=>delete f.bindings[0].openingPurposeSource,f=>delete f.bindings[0].gapSource,f=>f.bindings[0].requiredEdgeGapM=-1,f=>f.bindings[0].openingId='X',f=>f.bindings[0].spaceId='X',f=>f.bindings[0].reservationId='X',f=>f.serviceInput.reservations[0].face='+z',f=>f.bindings.push(structuredClone(f.bindings[0])),f=>f.bindings=[],f=>f.bindings[0].unknown=1]){const f=fixture();mutate(f);await assert.rejects(run(f));n++;}console.log(n+' invalid access bindings rejected');});
+
+test('native access receiver replays both axes against trusted current input and rejects coherently rehashed revisions',async()=>{
+  const {receiveCeilingServiceAccess:receive}=await import('../../dist/core/mep-layout/ceiling-service-access.js');
+  for(const [offset,depth] of [[0,1.8],[30,2.2]]){
+    const previous=fixture(),p=previous.assemblyRequest.coordinationInput.project;
+    p.buildings[0].x+=offset;p.levels[0].elevation+=offset;p.spaces[0].width+=offset?1:0;
+    previous.serviceInput.reservations[0].depthM=depth;
+    await bind(previous);const snapshot=JSON.stringify(previous),before=await access(previous);
+    const packet={trustedInput:previous,...before},accepted=await receive(packet);
+    assert.equal(accepted.receipt.nativeReplayVerified,true);assert.equal(accepted.receipt.readyForConstruction,false);
+    assert.equal(accepted.receipt.manifestSHA256,await hashJSON(before.manifest));assert.equal(accepted.receiptSHA256,await hashJSON(accepted.receipt));
+    assert.equal(accepted.receipt.files.length,2);
+    const current=structuredClone(previous);current.assemblyRequest.coordinationInput.project.revision++;current.serviceInput.reservations[0].depthM=depth+.1;
+    await bind(current);const after=await access(current),next=await receive({trustedInput:current,...after});
+    assert.equal(next.receipt.projectRevision,2);assert.notEqual(next.receipt.inputsSHA256,accepted.receipt.inputsSHA256);
+    near(after.manifest.checks[0].belowFinishM-before.manifest.checks[0].belowFinishM,.1);
+    assert.deepEqual(after.manifest.checks[0].equipmentWorldBoundsM,before.manifest.checks[0].equipmentWorldBoundsM);
+    assert.deepEqual(after.manifest.checks[0].openingWorldVertices,before.manifest.checks[0].openingWorldVertices);
+    assert.notEqual(after.files[0].sha256,before.files[0].sha256);
+    await assert.rejects(receive({trustedInput:current,...before}),/native manifest replay mismatch/);
+    await assert.rejects(receive({...packet,files:before.files.slice(0,1)}),/coverage mismatch/);
+    await assert.rejects(receive({...packet,files:[before.files[0],before.files[0]]}),/重复/);
+    const forged=structuredClone(packet);forged.files[0].content=forged.files[0].content.replace('REVIEW ONLY','APPROVED');forged.files[0].sha256=await sha256(forged.files[0].content);forged.manifest.sections[0].sha256=forged.files[0].sha256;
+    await assert.rejects(receive(forged),/native manifest replay mismatch/);
+    forged.manifest=structuredClone(before.manifest);await assert.rejects(receive(forged),/native drawing replay mismatch/);
+    const altered=structuredClone(packet);altered.manifest.readyForConstruction=true;await assert.rejects(receive(altered),/native manifest replay mismatch/);
+    const missing=structuredClone(packet);delete missing.trustedInput.bindings[0].gapSource;await assert.rejects(receive(missing));
+    const badDigest=structuredClone(packet);badDigest.files[0].sha256='0'.repeat(64);await assert.rejects(receive(badDigest),/digest mismatch/);
+    const badMime=structuredClone(packet);badMime.files[0].mime='text/plain';await assert.rejects(receive(badMime),/invalid access receipt file/);
+    const reordered=await receive({...packet,files:[...before.files].reverse()});assert.equal(reordered.receiptSHA256,accepted.receiptSHA256);
+    const conflict=structuredClone(current);conflict.assemblyRequest.coordinationInput.project.revision++;host(conflict).x=1.8;await bind(conflict);
+    const review=await access(conflict),rejectedScope=await receive({trustedInput:conflict,...review});
+    assert.equal(rejectedScope.receipt.nativeReplayVerified,true);assert.equal(rejectedScope.receipt.selectedAccessClear,false);assert.equal(rejectedScope.receipt.engineeringApproved,false);
+    assert.equal(JSON.stringify(previous),snapshot);
+  }
+});
+
+test('multi-storey access delivery retains unchanged floor drawings and refuses mixed changed-floor files',async()=>{
+  const {receiveCeilingServiceAccess:receive}=await import('../../dist/core/mep-layout/ceiling-service-access.js');
+  for(const [count,offset,depth] of [[2,0,1.8],[3,35,2.1]]){
+    const f=fixture(),a=f.assemblyRequest,i=a.coordinationInput,p=i.project;
+    p.buildings[0].x+=offset;
+    for(let j=1;j<count;j++){
+      const tag=String(j),levelId='L'+tag,spaceId='R'+tag;
+      p.levels.push({...p.levels[0],id:levelId,elevation:p.levels[0].elevation+6*j});
+      p.spaces.push({...p.spaces[0],id:spaceId,levelId,width:8+j*.25});
+      for(const e of p.bim.elements.slice(0,3))p.bim.elements.push({...structuredClone(e),id:e.id+tag,levelId});
+      i.finishOptions.selections.push({...structuredClone(i.finishOptions.selections[0]),spaceId});
+      i.pairs.push({...i.pairs[0],spaceId,equipmentId:'TERM'+tag});
+      a.assemblies.push({...structuredClone(a.assemblies[0]),spaceId});
+      const r=structuredClone(f.serviceInput.reservations[0]);r.id='Z'+tag;r.spaceId=spaceId;r.equipmentId='E'+tag;r.segments[0].segmentId='D'+tag;r.depthM=depth+j*.05;
+      f.serviceInput.reservations.push(r);
+      f.bindings.push({...f.bindings[0],reservationId:r.id,spaceId});
+    }
+    f.serviceInput.reservations[0].depthM=depth;
+    await bind(f);const snapshot=JSON.stringify(f),before=await access(f),initial=await receive({trustedInput:f,...before});
+    assert.equal(initial.receipt.selectedAccessClear,true);assert.equal(initial.receipt.engineeringApproved,false);
+    assert.equal(before.files.length,2*count);assert.equal(new Set(before.manifest.sections.map(s=>s.levelId)).size,count);
+    const current=structuredClone(f);current.assemblyRequest.coordinationInput.project.revision++;current.serviceInput.reservations[0].depthM+=.15;
+    await bind(current);const after=await access(current),received=await receive({trustedInput:current,...after});
+    assert.equal(received.receipt.projectRevision,2);assert.notEqual(received.receipt.projectSHA256,initial.receipt.projectSHA256);
+    near(after.manifest.checks[0].belowFinishM-before.manifest.checks[0].belowFinishM,.15);
+    assert.deepEqual(after.manifest.checks.slice(1),before.manifest.checks.slice(1));
+    assert.deepEqual(after.manifest.sections.slice(2),before.manifest.sections.slice(2));
+    assert.deepEqual(after.files.slice(2),before.files.slice(2));
+    for(let k=0;k<2;k++)assert.notEqual(after.files[k].sha256,before.files[k].sha256);
+    await assert.rejects(receive({trustedInput:current,...before}),/native manifest replay mismatch/);
+    const mixed=[before.files[0],...after.files.slice(1)];await assert.rejects(receive({trustedInput:current,manifest:after.manifest,files:mixed}),/native drawing replay mismatch/);
+    const wrongFloor=structuredClone(current);wrongFloor.bindings[0].spaceId='R1';wrongFloor.bindings[0].openingId='T';await assert.rejects(access(wrongFloor),/same-room bottom-face/);
+    const missing=structuredClone(current);delete missing.bindings[0].gapSource;await assert.rejects(access(missing));
+    assert.equal(JSON.stringify(f),snapshot);
+    console.log(`${count} storeys: ${2*count} drawings per revision, ${2*(count-1)} unchanged drawing bytes, 2 revised drawings, 4 negative cases`);
+  }
+});
