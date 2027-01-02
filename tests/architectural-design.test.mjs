@@ -189,3 +189,6 @@ import './interiors/polygon-shared-finish.test.mjs';
 
 // Include the merged specialist suite in the normal root regression gate.
 import './interiors/stair-stone-source.test.mjs';
+
+// Register the measured material-section DXF regression in the architectural root gate.
+import './interiors/finish-material-section-dimensions.test.mjs';
