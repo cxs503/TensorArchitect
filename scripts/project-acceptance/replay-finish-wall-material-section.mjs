@@ -99,7 +99,7 @@ for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office
    }
   }
   fs.writeFileSync(path.join(temp,'manifest.json'),JSON.stringify(manifest));
-  execFileSync('python',['-c',String.raw`import ezdxf,sys,json,math
+  execFileSync(process.env.PYTHON || 'python3',['-c',String.raw`import ezdxf,sys,json,math
 from pathlib import Path
 p=Path(sys.argv[1]); items=json.loads((p/'manifest.json').read_text()); dims=0; refs=0
 for item in items:
