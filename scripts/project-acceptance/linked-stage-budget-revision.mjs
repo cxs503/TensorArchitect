@@ -1,12 +1,11 @@
 /** Pair existing frozen stage and selected geometry budget packages. No shared storage writes. */
 import {normalizeDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
 import {validateProductionBaseline} from '../../dist/core/project-delivery/production-baseline.js';
-import {receiveStageDelivery} from '../../dist/core/project-delivery/stage-receipt.js';
 import {readStageDeliveryMembers,readStageDeliveryJSON} from '../../dist/core/project-intake-archive.js';
 import {sha256,hashJSON} from '../../dist/core/production-data.js';
 import {buildLinkedGeometryBudget} from './linked-geometry-budget.mjs';
 import {linkStageFinishCosts,compareStageFinishCosts} from './linked-stage-finish-cost.mjs';
-import {receiveStageObjectLinks} from './stage-object-receipt.mjs';
+import {receiveStageObjectLinksWithReceipt} from './stage-object-receipt.mjs';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const read=(m,n)=>readStageDeliveryJSON(m.get(n),n);
 export async function createLinkedStageBudgetRevision(before,after,{context,createdAt,scheduleTaskId}={}){
@@ -23,9 +22,12 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
   const pairs=[];
   for(const [i,v] of versions.entries()){
     const stage=await createProductionDelivery(v.workspace,{projectBaseline:v.baseline,createdAt});
-    const receipt=await receiveStageDelivery(stage.bytes,{expectedSHA256:stage.zipSHA256});
+    // A single verified receive supplies the receipt, members and family links.
+    const {receipt,members:sm,objectLinks:familyReceipt}=await receiveStageObjectLinksWithReceipt(stage.bytes,{
+      projectId:v.baseline.project.id,modelSHA256:v.baseline.model.sha256,
+      workspaceSHA256:v.baseline.production.workspaceSHA256,archiveSHA256:stage.zipSHA256});
     const pack=i===0?budget.initial:budget.revised;
-    const sm=await readStageDeliveryMembers(stage.bytes),cm=await readStageDeliveryMembers(pack.bytes);
+    const cm=await readStageDeliveryMembers(pack.bytes);
     const model=read(cm,'project.tensorarchitect-building.json');
     need(receipt.project.id===v.baseline.project.id&&receipt.model.sha256===v.baseline.model.sha256&&await sha256(JSON.stringify(model))===v.baseline.model.sha256,'Stage and budget model mismatch');
     const manifest=read(cm,'manifest.json');
@@ -54,9 +56,6 @@ export async function createLinkedStageBudgetRevision(before,after,{context,crea
     // Read the actual frozen archive using its independently supplied model and
     // workspace pins. An object reference is traceability, not proof of drawing
     // completeness, geometry correctness, discipline approval or bill coverage.
-    const familyReceipt=await receiveStageObjectLinks(stage.bytes,{
-      projectId:v.baseline.project.id,modelSHA256:v.baseline.model.sha256,
-      workspaceSHA256:v.baseline.production.workspaceSHA256,archiveSHA256:stage.zipSHA256});
     const familyLinks={stageSHA256:familyReceipt.archiveSHA256,modelSHA256:familyReceipt.modelSHA256,
       workspaceSHA256:familyReceipt.workspaceSHA256,summary:familyReceipt.summary,
       families:familyReceipt.families.map(f=>({id:f.id,discipline:f.discipline,status:f.status,
