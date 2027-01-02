@@ -1,6 +1,6 @@
 /** Replay specialist hydronic quantities inside the frozen project stage delivery. */
 import {normalizeBuildingProject} from '../building-project.js';
-import {checkJSON,plain,rows,id,text,finite,hashJSON,json,csv} from '../production-data.js';
+import {checkJSON,plain,rows,id,text,finite,hashJSON,sha256,json,csv} from '../production-data.js';
 import {verifyZonedSharedHydronics} from '../energy/zoned-shared-hydronics.js';
 import {calculateConstructionBudget} from '../construction-cost.js';
 const need=(ok,message)=>{if(!ok)throw new RangeError('Mapped pipe stage: '+message);};
@@ -99,12 +99,24 @@ async function addRoomDrainageStage(workspace,report,request,add){
  if(productionTaskId!==undefined)index.productionTask=await bindProductionTask(workspace,report,productionTaskId,taskRequest,replay);
  let native,coverage;
  if(nativeMepBudget!==undefined){
-  plain(nativeMepBudget,['raw','receipt','coverageVersion'],'native MEP budget attachment');
+  plain(nativeMepBudget,['raw','receipt','coverageVersion','roomBudgetTaskId'],'native MEP budget attachment');
   need(nativeMepBudget.coverageVersion===undefined||nativeMepBudget.coverageVersion===1,'unsupported native MEP coverage version');
   const {reconcileNativeMepMappedPipeBudget}=await import('../plumbing/room-mep-quantity-budget.js');
   native=await reconcileNativeMepMappedPipeBudget(nativeMepBudget.raw,nativeMepBudget.receipt,taskRequest);
   need(native.association.projectSHA256===projectSHA256&&native.association.sourceRevision===sourceRevision&&native.budget.currency===currency&&native.budget.totalCost===null,'native MEP attachment source or scope mismatch');
   index.nativeMepBudget={schema:'tensorarchitect.native-mep-stage/1',projectSHA256,sourceRevision,currency,rowCount:native.budget.rows.length,unpricedCount:native.budget.rows.filter(r=>r.cost===null).length,mappedReconciledCount:native.reconciled.length,blockedMappedCount:native.blocked.length,knownSubtotal:native.budget.rows.length?native.budget.knownCost:null,totalCost:null,receiptSHA256:await hashJSON(native),includesMappedPipeBodies:true,engineeringApproved:false};
+  if(nativeMepBudget.roomBudgetTaskId!==undefined){
+   const taskId=id(nativeMepBudget.roomBudgetTaskId),t=workspace.tasks.find(v=>v.id===taskId),r=report.tasks.find(v=>v.id===taskId);
+   const tool='plumbing.room-mep-coverage.bim';
+   need(t?.enabled&&t.toolId===tool&&r?.toolId===tool&&r.association==='current-reference'&&['calculated','requires-correction'].includes(r.status)&&r.result&&r.input,'missing current room MEP budget task');
+   need(r.status===r.result.status&&await hashJSON({inputSHA256:r.inputSHA256,result:r.result})===r.resultSHA256,'room MEP task result mismatch');
+   need(await hashJSON(normalizeBuildingProject(r.input.project))===projectSHA256,'room MEP model mismatch');
+   const f=r.result.results.serviceFiles?.filter(v=>v.name==='native-mep-budget-review.json')??[];
+   need(f.length===1&&f[0].sha256===await sha256(f[0].content),'missing or altered room MEP budget receipt');
+   const room=JSON.parse(f[0].content);
+   need(await hashJSON(room)===native.nativeReceiptSHA256,'room MEP and mapped budget source conflict');
+   index.nativeMepBudget.roomBudgetTask={taskId,inputSHA256:r.inputSHA256,resultSHA256:r.resultSHA256,reviewFileSHA256:f[0].sha256,nativeReceiptSHA256:native.nativeReceiptSHA256,reviewOnly:true,additionalCost:null};
+  }
   // The reconciler above verified the exact native receipt before accepting it.
   // Keep excluded inventory visible without treating candidate quantities as priced rows.
   // Opt-in version preserves byte-exact replay of existing frozen deliveries.
