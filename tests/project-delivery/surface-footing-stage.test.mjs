@@ -75,7 +75,7 @@ const now='2026-12-31T00:00:00.000Z';
   const serialized=JSON.stringify(snapshot),productionRecord={...snapshot,sha256:await sha256(serialized),bytes:utf8.encode(serialized).length};
   const {project:discard,...reference}=q,materialSelections=q.trials.map(t=>({objectId:t.objectId,materialId:'STEEL',source:src,expectedCombinationSHA256:q.expectedCombinationSHA256}));
   if(missing)materialSelections.shift();
-  const footingStage={expectedWorkspaceSHA256:await hashJSON(workspace),reference,materialSelections,surfaceReference};
+  const footingStage={expectedWorkspaceSHA256:await hashJSON(workspace),reference,materialSelections,surfaceReference,steelBudgetReview:true};
   const projectBaseline=await captureProductionBaseline({workspace,platformProject,buildingRecord,productionRecord});
   return {workspace,footingStage,projectBaseline};
  }
@@ -87,6 +87,11 @@ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']])test('combined frozen surf
  const before=await createProductionDelivery(a.workspace,opts(a)),receipt=await receiveStageDelivery(before.bytes,{expectedSHA256:before.zipSHA256}),idx=receipt.footingStage;
  assert.equal(idx.scope,'surface-and-footing');assert.equal(idx.reconstructed,true);assert.ok(idx.barCount>300);assert.equal(idx.physicalCount,0);assert.equal(idx.modelAdopted,false);assert.equal(idx.batches.reduce((s,b)=>s+b.count,0),idx.barCount);assert.ok(idx.batches.every(b=>b.count>0&&b.count<=300&&b.toRevision===b.fromRevision+1));assert.equal(idx.batches[0].fromRevision,q.project.revision);assert.equal(receipt.models.filter(m=>m.role==='unadopted-surface-footing-candidate').length,2);assert.equal(receipt.professionalReceipt,false);
  const members=await readStageDeliveryMembers(before.bytes),read=(m,name)=>JSON.parse(new TextDecoder().decode(m.get(name))),candidate=read(members,'footing-stage/combined-candidate.tensorarchitect-building.json'),result=read(members,'footing-stage/candidate-result.json');
+ const steelPath='footing-stage/steel-budget-review.json',steel=read(members,steelPath);
+ assert.equal(idx.steelBudgetReview.rowCount,steel.rows.length);assert.equal(steel.projectSHA256,await hashJSON(q.project));assert.equal(steel.budgetAmount,null);
+ assert.ok(steel.rows.every(r=>r.physicalQuantity===null&&r.cost===null&&r.unitRate===null));
+ assert.equal(steel.rows.filter(r=>r.kind.startsWith('frame-')).length,10*args[0]);
+ assert.ok(steel.rows.filter(r=>r.kind.startsWith('frame-')).every(r=>r.nominalKg===null));
  const actionPath='footing-stage/native-frame-actions.csv',actionBytes=members.get(actionPath),frame=result.surface.frameSectionReference;
  assert.equal(idx.frameActions.stationCount,20*args[0]);assert.equal(idx.frameActions.memberCount,5*args[0]);assert.equal(idx.frameActions.sha256,await sha256(actionBytes));assert.equal(idx.frameActions.bytes,actionBytes.length);assert.equal(idx.frameActions.referenceOnly,true);assert.equal(idx.frameActions.omittedCount,0);
  assert.equal(new TextDecoder().decode(actionBytes),new TextDecoder().decode(utf8.encode(result.frameActionFile.content)));assert.equal(frame.engineeringApproved,false);assert.ok(frame.members.every(m=>m.actions.every(a=>a.sectionalCheck.converged&&a.sectionalCheck.maxScaledResidual<=1e-8)));
@@ -99,13 +104,19 @@ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']])test('combined frozen surf
  assert.equal(fresh.footingStage.barCount,idx.barCount);assert.notEqual(fresh.footingStage.candidateModelSHA256,idx.candidateModelSHA256);
  const nm=await readStageDeliveryMembers(after.bytes),nc=read(nm,'footing-stage/combined-candidate.tensorarchitect-building.json'),geom=(v,h)=>v.bim.elements.filter(e=>e.category==='rebar'&&e.properties.some(x=>x.name==='HostId'&&x.value===h)).map(e=>e.geometry);
  assert.notDeepEqual(geom(candidate,'BASE0'),geom(nc,'BASE0'));for(const h of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(candidate,h),geom(nc,h));
+ const nextSteel=read(nm,steelPath);assert.notEqual(fresh.footingStage.steelBudgetReview.reviewSHA256,idx.steelBudgetReview.reviewSHA256);
+ for(const host of ['BASE1','BASE2','BASE3'])assert.deepEqual(nextSteel.rows.filter(r=>r.objectId===host),steel.rows.filter(r=>r.objectId===host));
  const pump=v=>v.report.tasks.find(t=>t.id==='independent-1');assert.equal(pump(before).resultSHA256,pump(after).resultSHA256);
  await assert.rejects(()=>receiveStageDelivery(before.bytes,{expectedSHA256:after.zipSHA256}),/SHA-256/);
  const mixed=structuredClone(b.footingStage);mixed.reference=structuredClone(mixed.reference);mixed.reference.combinationRequest.combinations[0].factors[0].factor=2;await assert.rejects(()=>createProductionDelivery(b.workspace,{...opts(b),footingStage:mixed}),/Mixed combination input/);
  const partialReference=structuredClone(nextSurface);partialReference.designRequest.members.pop();partialReference.designRequest.members[0].section.widthMm=410;partialReference.designRequest.invalidSectionPolicy='isolate-explicit-section';
  const partial=await setup(next,partialReference,true),part=await createProductionDelivery(partial.workspace,opts(partial));assert.equal(part.deliveryIndex.footingStage.barCount,idx.barCount-16);assert.equal(part.deliveryIndex.footingStage.frameActions.stationCount,20*args[0]-8);assert.equal(part.deliveryIndex.footingStage.frameActions.blockedCount,1);assert.equal(part.deliveryIndex.footingStage.frameActions.omittedCount,2);assert.equal(pump(part).resultSHA256,pump(after).resultSHA256);
  if(args[0]===2){
-  const actionTampered=new Map(nm),ai=read(nm,'delivery-index.json'),am=read(nm,'manifest.json');actionTampered.set(actionPath,actionBytes);
+  const oldSteel=new Map(nm),si=read(nm,'delivery-index.json'),sm=read(nm,'manifest.json');oldSteel.set(steelPath,members.get(steelPath));
+ for(const rows of [si.files,sm.files]){const row=rows.find(x=>x.name===steelPath);row.sha256=await sha256(oldSteel.get(steelPath));row.bytes=oldSteel.get(steelPath).length;}
+ oldSteel.set('delivery-index.json',utf8.encode(JSON.stringify(si)));const sr=sm.files.find(x=>x.name==='delivery-index.json');sr.sha256=await sha256(oldSteel.get('delivery-index.json'));sr.bytes=oldSteel.get('delivery-index.json').length;oldSteel.set('manifest.json',utf8.encode(JSON.stringify(sm)));
+ await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...oldSteel].map(([name,content])=>({name,content})))),/Footing stage replay mismatch/);
+ const actionTampered=new Map(nm),ai=read(nm,'delivery-index.json'),am=read(nm,'manifest.json');actionTampered.set(actionPath,actionBytes);
   const actionHash=await sha256(actionBytes);for(const rows of [ai.files,am.files]){const row=rows.find(x=>x.name===actionPath);row.sha256=actionHash;row.bytes=actionBytes.length;}
   actionTampered.set('delivery-index.json',utf8.encode(JSON.stringify(ai)));const ar=am.files.find(x=>x.name==='delivery-index.json');ar.sha256=await sha256(actionTampered.get('delivery-index.json'));ar.bytes=actionTampered.get('delivery-index.json').length;actionTampered.set('manifest.json',utf8.encode(JSON.stringify(am)));
   await assert.rejects(()=>receiveStageDelivery(createDesignArchive([...actionTampered].map(([name,content])=>({name,content})))),/Footing stage replay mismatch/);
@@ -129,5 +140,5 @@ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']])test('combined frozen surf
  }
  assert.equal(await hashJSON(q.project),original);
  if(process.env.TA_COMBINED_STAGE_EVIDENCE_DIR){const dir=process.env.TA_COMBINED_STAGE_EVIDENCE_DIR;await mkdir(dir,{recursive:true});for(const [label,v] of [['before',before],['after',after],['missing-material',part]])await writeFile(join(dir,args[0]+'-storeys-'+label+'.zip'),v.bytes);}
- console.log('COMBINED_STAGE',JSON.stringify({storeys:args[0],bars:idx.barCount,hosts:idx.candidateHostCount,totalHosts:idx.hostCount,batches:idx.batches.map(b=>b.count),unmappedAnalysis:idx.unmappedAnalysisCount,beforeBytes:before.bytes.length,afterBytes:after.bytes.length,partialBars:idx.barCount-16,frameMembers:idx.frameActions.memberCount,frameStations:idx.frameActions.stationCount,partialStations:part.deliveryIndex.footingStage.frameActions.stationCount,physicalCount:0,unrelated:3,oldRejected:true,stageReplay:true}));
+ console.log('COMBINED_STAGE',JSON.stringify({storeys:args[0],bars:idx.barCount,hosts:idx.candidateHostCount,totalHosts:idx.hostCount,batches:idx.batches.map(b=>b.count),unmappedAnalysis:idx.unmappedAnalysisCount,beforeBytes:before.bytes.length,afterBytes:after.bytes.length,partialBars:idx.barCount-16,frameMembers:idx.frameActions.memberCount,frameStations:idx.frameActions.stationCount,partialStations:part.deliveryIndex.footingStage.frameActions.stationCount,steelRows:steel.rows.length,steelMissing:idx.steelBudgetReview.missingCount,physicalCount:0,unrelated:3,oldRejected:true,stageReplay:true}));
 });
