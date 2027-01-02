@@ -785,6 +785,21 @@ for(const [floors,width,depth] of [[2,8,5],[3,12,7]])test(`reservation waits for
   const r=await openingDelivery(pending);
   assert.equal(r.rooms[0].terminal.penetration,null);
   assert.ok(r.rooms[0].terminal.coordinationIssues.includes('unresolved-host-opening-placement'));
+  const pendingWindow=r.rooms[0].windows.find(o=>o.openingId==='L01-G');
+  assert.equal(pendingWindow.placementStatus,'unresolved-source-placement');
+  assert.equal(pendingWindow.segmentM,null);
+  assert.equal(pendingWindow[field==='offset'?'offsetM':'sillM'],null);
+  assert.equal(pendingWindow.areaM2,3);
+  // Independent steady wall conduction + solar + internal gain; placement
+  // changes neither sourced area nor the declared whole-window irradiance.
+  const expectedW=((2*(width+depth)*3-3-2)*.5+3*2+2*1.5)*10+3*.4*350+6*75+150;
+  near(r.rooms[0].sensibleW,expectedW);
+  near(r.rooms[0].sensibleW,initial.rooms[0].sensibleW);
+  assert.equal(r.rooms[0].status,'incomplete');
+  assert.ok(r.rooms[0].issues.some(i=>i.objectId==='L01-G'&&i.code==='missing-source-placement'));
+  assert.ok(!r.sheets[0].planSVG.includes('data-id="L01-G"'));
+  assert.ok(r.sheets[0].planSVG.includes('Unlocated openings: 1'));
+  assert.deepEqual(JSON.parse(r.calculationJSON).rooms[0].windows[0],pendingWindow);
   assert.deepEqual(r.rooms.slice(1),initial.rooms.slice(1));
   await assert.rejects(verifyOpening(pending,initial),/stale/);
   const repaired=structuredClone(raw);
@@ -792,6 +807,11 @@ for(const [floors,width,depth] of [[2,8,5],[3,12,7]])test(`reservation waits for
   const next={...pending,project:repaired,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(repaired)),sourceRevision:'synthetic-explicit-zero-'+field};
   const fresh=await openingDelivery(next);
   assert.deepEqual(fresh.rooms[0].terminal.penetration,request);
+  assert.ok(Array.isArray(fresh.rooms[0].windows[0].segmentM));
+  assert.ok(!fresh.rooms[0].windows[0].placementStatus);
+  assert.ok(fresh.sheets[0].planSVG.includes('data-id="L01-G"'));
+  assert.ok(!fresh.sheets[0].planSVG.includes('Unlocated openings:'));
+  near(fresh.rooms[0].sensibleW,expectedW);
   assert.deepEqual(fresh.rooms.slice(1),initial.rooms.slice(1));
   await assert.rejects(verifyOpening(next,r),/stale/);
   await verifyOpening(next,fresh);

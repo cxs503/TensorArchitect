@@ -41,6 +41,18 @@ function hasSourcedOpeningDimensions(ctx,o){
  return !!typed||(raw?.width!=null&&raw?.height!=null);
 }
 
+// The normalized editor may fill missing location coordinates with zero.
+// Area is independent of placement: preserve known thermal dimensions while
+// withholding spatial drawing/coordination evidence that has no source.
+function sourcedOpeningPlacement(ctx,o,d,point){
+ const raw=ctx.asserted.get(o.id);
+ const offsetM=Number.isFinite(raw?.offset)?d.offset:null;
+ const sillM=o.kind==='door'||Number.isFinite(raw?.sill)?d.sill:null;
+ const located=offsetM!==null&&sillM!==null;
+ return {offsetM,sillM,segmentM:located?[point(offsetM),point(offsetM+d.width)]:null,
+  ...(located?{}:{placementStatus:'unresolved-source-placement'})};
+}
+
 function exterior(ctx,r,record,row,geometry,condition,design){
  const {p,a,active}=ctx;
  const edges=[...r.boundary,...r.holeBoundaries.flat()];
@@ -97,8 +109,11 @@ function exterior(ctx,r,record,row,geometry,condition,design){
     apertures.push({areaM2:null});
     continue;
    }
-   const item={openingId:o.id,wallId,kind:o.kind,widthM:d.width,heightM:d.height,sillM:d.sill,
-    offsetM:d.offset,azimuthDeg,areaM2:d.width*d.height,segmentM:[point(d.offset),point(d.offset+d.width)]};
+   const placement=sourcedOpeningPlacement(ctx,o,d,point);
+   if(placement.placementStatus)report(o.id,'openingPlacement','missing-source-placement','architecture');
+   const item={openingId:o.id,wallId,kind:o.kind,widthM:d.width,heightM:d.height,sillM:placement.sillM,
+    offsetM:placement.offsetM,azimuthDeg,areaM2:d.width*d.height,segmentM:placement.segmentM,
+    ...(placement.placementStatus?{placementStatus:placement.placementStatus}:{})};
    conduct(item,o.id);
    apertures.push(item);
    if(o.kind==='window'){
@@ -256,8 +271,10 @@ function review(row,a){
  const x0=Math.min(...xs),y0=Math.max(...ys),scale=Math.min(680/(Math.max(...xs)-x0),282/(y0-Math.min(...ys)));
  const xy=([x,y])=>[40+(x-x0)*scale,84+(y0-y)*scale].join(',');
  const loop=ring=>'M'+ring.map(xy).join('L')+'Z';
- const windows=row.windows.map(o=>'<polyline data-id="'+o.openingId+'" points="'+o.segmentM.map(xy).join(' ')+'" stroke="#1075b4" stroke-width="6"><title>'+o.openingId+' '+display(o.areaM2)+' m²</title></polyline>').join('');
- const planSVG=header+'<text x="24" y="58" font-size="13">Local plan · '+display(row.areaM2)+' m² · '+row.geometryStatus+' · blue windows · '+((terminal??placed)?.objectId??'terminal pending')+'</text>'+
+ const unlocated=[...row.windows,...row.doors].filter(o=>o.placementStatus==='unresolved-source-placement');
+ const placementNote=unlocated.length?'<text x="24" y="74" font-size="10">Unlocated openings: '+unlocated.length+' · no spatial approval; see calculation issues</text>':'';
+ const windows=row.windows.filter(o=>o.segmentM!==null).map(o=>'<polyline data-id="'+o.openingId+'" points="'+o.segmentM.map(xy).join(' ')+'" stroke="#1075b4" stroke-width="6"><title>'+o.openingId+' '+display(o.areaM2)+' m²</title></polyline>').join('');
+ const planSVG=header+'<text x="24" y="58" font-size="13">Local plan · '+display(row.areaM2)+' m² · '+row.geometryStatus+' · blue windows · '+((terminal??placed)?.objectId??'terminal pending')+'</text>'+placementNote+
   '<path fill-rule="evenodd" fill="#f0f4f6" stroke="#415b72" d="'+[profileM,...holesM].map(loop).join(' ')+'"/>'+windows+
   (terminal?'<path data-id="'+terminal.objectId+'" fill="#ca621e" stroke="#6b3011" d="'+loop(terminal.footprintM)+'"/>':'')+(placed?'<path data-id="'+placed.objectId+'" fill="#17856a" stroke="#095445" d="'+loop(placed.footprintM)+'"/>':'')+footer;
  const systemSVG=header+'<text x="24" y="58" font-size="13">Service mapping only · no duct route or network solution</text>'+
