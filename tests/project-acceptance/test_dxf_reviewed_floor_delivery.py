@@ -404,6 +404,24 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.read
             self.assertEqual(g['selectedRoomCount'],2);self.assertEqual(len(g['levels']),2);self.assertAlmostEqual(g['selectedScopePriceDelta'],412)
             self.assertAlmostEqual(g['levels'][1]['selectedScopePriceDelta'],0);self.assertIsNone(g['wholeProjectBudget'])
             self.assertAlmostEqual(next(q['delta'] for q in g['quantities'] if q['role']=='floor'),4)
+            price=g['priceReview']
+            self.assertAlmostEqual(price['knownSubtotalDelta'],412)
+            self.assertAlmostEqual(price['levels'][1]['knownSubtotalDelta'],0)
+            self.assertEqual(price['after']['unpricedRows'],[])
+            missing_group_paths=[]
+            for tag,p in zip(('old','new'),grouped_paths):
+                opts=json.loads(p.read_text());opts[1]['options']['ceiling']['rate']=None
+                missing_group_paths.append(write(tag+'-groups-missing.json',opts))
+            missing_group=grouped(*missing_group_paths);self.assertEqual(missing_group.returncode,0,missing_group.stderr)
+            mg=json.loads(missing_group.stdout)['groupedFinishRevision'];pr=mg['priceReview']
+            self.assertIsNone(mg['selectedScopeAfter']);self.assertIsNone(mg['selectedScopePriceDelta'])
+            self.assertAlmostEqual(pr['knownSubtotalDelta'],412)
+            self.assertAlmostEqual(pr['after']['knownSubtotalCoverageCompleteGroups'],sum(x['current']['knownSubtotal'] for x in mg['groups']))
+            for stage in ('before','after'):
+                self.assertEqual(len(pr[stage]['unpricedRows']),1);row=pr[stage]['unpricedRows'][0]
+                self.assertEqual((row['spaceId'],row['role'],row['unit']),('F1-R','ceiling','m2'))
+                self.assertAlmostEqual(row['areaM2'],24);self.assertIsNone(row['amount']);self.assertIsNone(row['rate'])
+                self.assertEqual(pr[stage]['blockedGroups'][0]['roomIds'],['F1-R'])
             print('Two-floor finish revision: floor 48 -> 52 m2, retained floor delta 0, selected synthetic price delta 412 CNY; duplicate/stale/missing price isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.

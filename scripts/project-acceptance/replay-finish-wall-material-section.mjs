@@ -10,6 +10,7 @@ import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interi
 import {measureAuthoredMultilevelFinish as measure} from '../../dist/core/interiors/authored-multilevel-finish.js';
 import {buildFinishHorizontalDrawings} from '../../dist/core/interiors/finish-horizontal-drawings.js';
 import {buildFinishWallElevations,buildFinishRevealDevelopments} from '../../dist/core/interiors/finish-wall-elevations.js';
+import {deliverAuthoredFinishes,receiveAuthoredFinishes} from '../../dist/core/interiors/authored-finish-delivery.js';
 import {buildFinishMaterialSchedule,buildFinishWallMaterialSections} from '../../dist/core/interiors/finish-material-schedule.js';
 const source='independent synthetic geometry and rates',rate=value=>({value,source,region:'synthetic',date:'2026-12-31'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office',w:5.4,v:6.2,d:5.2,t:.24,delta:.4}]){
@@ -37,10 +38,10 @@ for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office
   const result=await measure(model,{expectedProjectSHA256:digest,expectedRevision:model.revision,pairs});
   const schedule={...result,sourceBindingsSHA256:await hashJSON(model.bim.authoring),rows:result.lines.map((r,index)=>({...r,index,wallId:r.wallId??null,side:r.side??null,edge:r.edge??null,priceStatus:r.rate===null?'unpriced':'quoted',sourceObjectIds:[r.spaceId,...(r.wallId?[r.wallId,...model.bim.authoring.openings.filter(o=>o.wallId===r.wallId).map(o=>o.id)]:[])]}))};
   const h=buildFinishHorizontalDrawings(result,schedule),w=buildFinishWallElevations(result,schedule),r=buildFinishRevealDevelopments(result,schedule);
-  return {schedule,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,files:[...h.files,...w.files,...r.files]};
+  return {options:{expectedProjectSHA256:digest,expectedRevision:model.revision,pairs},schedule,horizontalDrawings:h.index,wallElevations:w.index,revealDevelopments:r.index,files:[...h.files,...w.files,...r.files]};
  }
  const before=await run(p),next=structuredClone(p);next.bim.authoring.openings.find(o=>o.id==='L1-WIN').width+=c.delta;next.revision++;
- const after=await run(normalizeBuildingProject(next));
+ const revised=normalizeBuildingProject(next),after=await run(revised);
  const binding=['projectId','projectRevision','projectSHA256','optionsSHA256','sourceBindingsSHA256'];
  const inputs=q=>{
   const rows=['L0-W0','L1-W0'].map(id=>q.schedule.rows.find(r=>r.wallId===id&&r.role==='wall'));
@@ -64,14 +65,60 @@ for(const c of [{use:'residential',w:3.6,v:4.4,d:4.2,t:.2,delta:.2},{use:'office
  assert.equal(buildFinishWallMaterialSections(after,buildFinishMaterialSchedule(after,missing).index,two.requests).index.blocked[0].reason,'missing-layer-thickness');
  const proposed=structuredClone(two.spec);proposed.entries[0].status='proposed';
  assert.equal(buildFinishWallMaterialSections(after,buildFinishMaterialSchedule(after,proposed).index,two.requests).index.blocked[0].reason,'material-not-confirmed');
- const crossing=structuredClone(one.requests[0]);crossing.zFromM=.7;
- assert.equal(buildFinishWallMaterialSections(before,oldMat,[crossing]).index.blocked[0].reason,'cut-not-inside-single-measured-rectangular-patch');
+ const crossRequests=q=>q.requests.map(r=>({...r,zFromM:.7}));
+ const oldInput={specification:one.spec,wallSections:crossRequests(one)},newInput={specification:two.spec,wallSections:crossRequests(two)};
+ const fullOld=await deliverAuthoredFinishes(p,before.options,oldInput),fullNew=await deliverAuthoredFinishes(revised,after.options,newInput);
+ const crossOld=fullOld.materialDelivery.wallSections,crossNew=fullNew.materialDelivery.wallSections;
+ assert.equal(crossOld.sections.length,2);assert.equal(crossOld.blocked.length,0);
+ assert.equal(crossNew.sections.length,1);assert.equal(crossNew.blocked.length,1);assert.equal(crossNew.blocked[0].id,'cut-1');
+ assert.equal(crossNew.blocked[0].reason,'cut-not-covered-by-contiguous-measured-rectangular-patches');
+ assert.deepEqual(crossOld.sections[0],crossNew.sections[0]);
+ const file=(delivery,name)=>delivery.files.find(f=>f.name===name).content;
+ assert.equal(file(fullOld,crossOld.sections[0].name),file(fullNew,crossNew.sections[0].name));
+ assert.deepEqual(await receiveAuthoredFinishes(p,before.options,fullOld.files,oldInput),fullOld.receipt);
+ assert.deepEqual(await receiveAuthoredFinishes(revised,after.options,fullNew.files,newInput),fullNew.receipt);
+ await assert.rejects(()=>receiveAuthoredFinishes(revised,after.options,fullOld.files,newInput),/Finish (file set|replay) mismatch/);
+ assert.equal(fullNew.receipt.wholeProjectBudget,null);assert.equal(fullNew.receipt.engineeringApproved,false);
  assert.throws(()=>buildFinishWallMaterialSections(before,oldMat,[{...one.requests[0],scheduleRowIndex:-1}]),/measured wall row/);
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'wall-section-'));
- try{for(const [i,drawing] of [...old.files,...current.files].filter(f=>f.name.endsWith('.dxf')).entries()){
-  const name=path.join(temp,i+'.dxf');fs.writeFileSync(name,drawing.content);
-  execFileSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; ls=list(d.modelspace().query("LINE")); assert len(ls)==8; pts=[p for l in ls for p in (l.dxf.start,l.dxf.end)]; assert abs(max(p.x for p in pts)-500)<1e-6 and abs(max(p.y for p in pts)-15.5)<1e-6; ls[0].dxf.start=(1,0,0); d.saveas(sys.argv[1]+".edited.dxf"); e=ezdxf.readfile(sys.argv[1]+".edited.dxf"); assert not e.audit().errors and list(e.modelspace().query("LINE"))[0].dxf.start.x==1',name]);
- }}finally{fs.rmSync(temp,{recursive:true,force:true});}
+ try{
+  const manifest=[];
+  for(const [batch,delivery,index,expected] of [['old',before,old.index,500],['new',after,current.index,500],['cross-old',fullOld,crossOld,900],['cross-new',fullNew,crossNew,900]]){
+   const output=batch==='old'?old:batch==='new'?current:delivery;
+   for(const [i,section] of index.sections.entries()){
+    const name=batch+'-'+i+'.dxf',sourceName=batch+'-'+i+'-source.dxf';
+    const elevation=delivery.wallElevations.faces.find(f=>f.name===section.sourceDrawing);
+    assert.ok(elevation);
+    if(batch.startsWith('cross')){
+     assert.equal(section.patchFirstEntityOrdinal,null);assert.equal(section.substratePatchAreaM2,null);
+     assert.equal(section.patchCoverage.length,2);
+     for(const [j,range] of [[0,[.7,.9]],[1,[.9,1.6]]])for(let k=0;k<2;k++)near(section.patchCoverage[j].zRangeM[k],range[k]);
+    }else{assert.equal(section.patchCoverage.length,1);assert.equal(section.patchFirstEntityOrdinal,section.patchCoverage[0].firstEntityOrdinal);}
+    fs.writeFileSync(path.join(temp,name),file(output,section.name));fs.writeFileSync(path.join(temp,sourceName),file(delivery,section.sourceDrawing));
+    manifest.push({name,sourceName,section,expected});
+   }
+  }
+  fs.writeFileSync(path.join(temp,'manifest.json'),JSON.stringify(manifest));
+  execFileSync(process.env.PYTHON || 'python3',['-c',String.raw`import ezdxf,sys,json,math
+from pathlib import Path
+p=Path(sys.argv[1]); items=json.loads((p/'manifest.json').read_text()); dims=0; refs=0
+for item in items:
+ d=ezdxf.readfile(p/item['name']); assert d.units==4 and not d.audit().errors
+ m=list(d.modelspace()); ls=list(d.modelspace().query('LINE[layer=="TA_GEOMETRY"]')); assert len(ls)==8
+ pts=[v for l in ls for v in (l.dxf.start,l.dxf.end)]; assert abs(max(v.x for v in pts)-item['expected'])<1e-6 and abs(max(v.y for v in pts)-15.5)<1e-6
+ sec=item['section']; expected=[item['expected'],12,3.5,15.5]
+ for a,n in zip(sec['dimensions'],expected,strict=True):
+  start=a['firstEntityOrdinal']-1; x,y,z,label=m[start:start+4]; assert [q.dxftype() for q in (x,y,z,label)]==['LINE','LINE','LINE','TEXT']; assert abs(z.dxf.start.distance(z.dxf.end)-n)<1e-6 and label.dxf.text==a['label']; dims+=1
+ source=ezdxf.readfile(p/item['sourceName']); assert source.units==4 and not source.audit().errors; entities=list(source.modelspace()); prev=sec['zFromM']
+ for coverage in sec['patchCoverage']:
+  i=coverage['firstEntityOrdinal']-1; edges=entities[i:i+4]; assert len(edges)==4 and all(e.dxftype()=='LINE' and e.dxf.layer=='TA_GEOMETRY' for e in edges)
+  points=[v for e in edges for v in (e.dxf.start,e.dxf.end)]; lo=min(v.x for v in points)/1000; hi=max(v.x for v in points)/1000; bottom=min(v.y for v in points)/1000; top=max(v.y for v in points)/1000
+  assert lo<sec['sM']<hi; assert abs((hi-lo)*(top-bottom)-coverage['patchAreaM2'])<1e-7; a,b=coverage['zRangeM']; assert abs(a-max(bottom,sec['zFromM']))<1e-7 and abs(b-min(top,sec['zToM']))<1e-7 and abs(prev-a)<1e-7; prev=b; refs+=1
+ assert abs(prev-sec['zToM'])<1e-7
+ ls[0].dxf.start=(1,0,0); out=p/('edit-'+item['name']); d.saveas(out); e=ezdxf.readfile(out); assert e.units==4 and not e.audit().errors and list(e.modelspace().query('LINE[layer=="TA_GEOMETRY"]'))[0].dxf.start.x==1
+ assert len(list(e.modelspace()))==len(m)
+print('native CAD:',len(items),'edit/reopen;',dims,'dimensions;',refs,'source patches')`,temp],{stdio:'inherit'});
+ }finally{fs.rmSync(temp,{recursive:true,force:true});}
  assert.equal(JSON.stringify(p),original);
- console.log(JSON.stringify({use:c.use,rooms:4,rows:before.schedule.rows.length,beforeSections:old.index.sections.length,afterSections:current.index.sections.length,blocked:current.index.blocked.length,dxfReadEditReopen:3,budgetDelta:after.schedule.knownSubtotal-before.schedule.knownSubtotal,negative:6}));
+ console.log(JSON.stringify({use:c.use,rooms:4,rows:before.schedule.rows.length,beforeSections:old.index.sections.length,afterSections:current.index.sections.length,blocked:current.index.blocked.length,dxfReadEditReopen:6,sourcePatchRefs:9,fullReceipts:2,crossSections:[crossOld.sections.length,crossNew.sections.length],budgetDelta:after.schedule.knownSubtotal-before.schedule.knownSubtotal,negative:6}));
 }
