@@ -192,3 +192,6 @@ import './interiors/stair-stone-source.test.mjs';
 
 // Register the measured material-section DXF regression in the architectural root gate.
 import './interiors/finish-material-section-dimensions.test.mjs';
+
+// Register specialist grouped finish price comparability in the root regression gate.
+import './cost/grouped-finish-price-review.test.mjs';
