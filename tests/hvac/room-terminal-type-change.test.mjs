@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {buildRoomOpeningDelivery,verifyRoomOpeningDelivery} from '../../dist/core/hvac/room-opening-delivery.js';
+import {previewRoomTerminalTypeChange} from '../../dist/core/hvac/room-terminal-type-change.js';
+const S='Explicit public synthetic conditions';
+for(const [use,floors,w,d,people] of [['dwelling',2,8,5,3],['office',3,10,6,8]])test(use+' window selection to native type change and placement replay',async()=>{
+ const p=createBuildingProject({floorCount:floors,width:30,depth:20});
+ Object.assign(p,{id:'synthetic-'+use,schemaVersion:2,spaces:[],walls:[],openings:[],program:[],bim:emptyBimData()});p.brief.use=use==='dwelling'?'residential':'office';
+ p.bim.systems=[{id:'SYS',name:'Synthetic air',discipline:'mechanical'}];
+ p.bim.types=[{id:'small-type',name:'Small',category:'equipment'},{id:'large-type',name:'Large',category:'equipment'}];
+ const a=p.bim.authoring=emptyAuthoringData(),rooms=[],basis={source:S,confirmed:true},xy=[[1,1],[1+w,1],[1+w,1+d],[1,1+d]];
+ a.nodes=xy.map(([x,y],i)=>({id:'N'+i,buildingId:p.buildings[0].id,x,y}));
+ for(const {id:levelId} of p.levels){
+  const spaceId=levelId+'-R',objectId=levelId+'-T',boundary=xy.map((_,i)=>{const wallId=levelId+'-W'+i;a.walls.push({id:wallId,startNodeId:'N'+i,endNodeId:'N'+((i+1)%4),levelId,kind:'external',thickness:.2,heightMode:'fixed',height:3});return {wallId};});
+  a.rooms.push({id:spaceId,levelId,boundary});a.openings.push({id:levelId+'-G',wallId:boundary[0].wallId,kind:'window',offset:2,width:2,height:1.5,sill:.8});
+  p.bim.elements.push({id:objectId,name:objectId,category:'equipment',typeId:'small-type',levelId,systemId:'SYS',geometry:{kind:'box',x:4,y:3,z:2.2,width:.5,depth:.4,height:.25,rotation:0}});
+  rooms.push({spaceId,geometry:{...basis},envelope:{...basis,components:[...boundary.map(e=>({objectId:e.wallId,uWM2K:.5})),{objectId:levelId+'-G',uWM2K:2,azimuthDeg:180,shgc:.4,irradianceWM2:350}]},design:{...basis,temperatureC:25,relativeHumidity:.55,minimumSupplyM3S:.03,outdoorM3SPerPerson:.004,outdoorM3SPerM2:.0002},use:{...basis,purpose:use,occupants:people,sensibleWPerPerson:75,otherSensibleW:150,moistureKgSPerPerson:.00001,otherMoistureKgS:.00002},terminal:{...basis,objectId,maximumFlowM3S:.13}});
+ }
+ const project=normalizeBuildingProject(p),supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},condition={...basis,conditionId:'summer',period:'peak',outdoorC:35,supply};
+ const raw={project,expectedProjectSHA256:await hashJSON(project),sourceRevision:'r1',condition,rooms};
+ const baseline=await buildRoomOpeningDelivery(raw),load=baseline.rooms[0].sensibleW,moisture=baseline.rooms[0].moistureKgS;
+ const reference=((2*(w+d)*3-3)*.5+3*2)*10+3*.4*350+people*75+150;
+ assert.ok(Math.abs(load-reference)<1e-8);
+ const r=raw.rooms[0],objectId=r.terminal.objectId,at={conditionId:'summer',period:'peak',indoorC:25,outdoorC:35,relativeHumidity:.55};delete r.terminal;
+ const small={id:'small',...basis,...at,sensibleCapacityW:load,moistureCapacityKgS:moisture},large={...small,id:'large',sensibleCapacityW:load+250};
+ r.thermalTerminal={...basis,...at,objectId,kind:'vrf-cooling',capacityCandidates:[small,large],coordination:{...basis,mountingLoadN:200,serviceClearanceM:.4}};
+ const before=await buildRoomOpeningDelivery(raw);assert.equal(before.rooms[0].thermalTerminal.capacitySelection.selectedId,'small');
+ const changed=clone(raw),edited=applyAuthoringCommands(project,[{op:'update',collection:'openings',id:p.levels[0].id+'-G',changes:{width:3}}]);
+ Object.assign(changed,{project:edited,expectedProjectSHA256:await hashJSON(edited),sourceRevision:'r2'});
+ const current=await buildRoomOpeningDelivery(changed);assert.equal(current.rooms[0].thermalTerminal.capacitySelection.selectedId,'large');assert.ok(Math.abs(current.rooms[0].sensibleW-load-232.5)<1e-8);
+ const mapping={...basis,spaceId:r.spaceId,objectId,candidateId:'large',candidateSHA256:await hashJSON(large),typeId:'large-type',typeSHA256:await hashJSON(edited.bim.types.find(t=>t.id==='large-type')),dimensionsM:{width:.9,depth:.5,height:.3},nextSourceRevision:'r3'};
+ const snapshot=await hashJSON(changed),out=await previewRoomTerminalTypeChange(changed,current,mapping),e=out.input.project.bim.elements[0];
+ assert.equal(e.id,objectId);assert.equal(e.typeId,'large-type');assert.equal(e.geometry.width,.9);assert.equal(out.input.project.revision,edited.revision+1);assert.equal(out.result.association.projectSHA256,out.input.expectedProjectSHA256);
+ assert.deepEqual(out.input.project.bim.elements.slice(1),edited.bim.elements.slice(1));assert.deepEqual(out.result.rooms.slice(1),current.rooms.slice(1));
+ assert.equal(out.result.rooms[0].thermalTerminal.placement.mountingLoadN,null);assert.equal(out.result.rooms[0].thermalTerminal.placement.serviceClearanceM,null);assert.equal(out.result.rooms[0].thermalTerminal.capacitySelection.selectedId,'large');
+ assert.equal(await hashJSON(changed),snapshot);await verifyRoomOpeningDelivery(out.input,out.result);await assert.rejects(verifyRoomOpeningDelivery(out.input,current),/stale/);
+ for(const bad of [{...mapping,confirmed:false},{...mapping,candidateId:'small'},{...mapping,typeSHA256:'bad'},{...mapping,dimensionsM:{...mapping.dimensionsM,height:2}},{...mapping,objectId:'other'}])await assert.rejects(previewRoomTerminalTypeChange(changed,current,bad));
+ await assert.rejects(previewRoomTerminalTypeChange(changed,before,mapping),/stale/);
+ assert.equal(out.readyForConstruction,false);
+ console.log(JSON.stringify({use,floors,beforeW:load,afterW:current.rooms[0].sensibleW,type:e.typeId,widthM:e.geometry.width,unaffected:floors-1,revision:out.input.project.revision}));
+});
+const clone=structuredClone;
