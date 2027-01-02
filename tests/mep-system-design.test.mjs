@@ -381,3 +381,4 @@ test('drainage drawing and native budget reconciliation regression',async()=>{
 
 // Integration: register the current room terminal capacity and explicit electrical-point regressions.
 import './hvac/room-thermal-terminal-candidates.test.mjs';
+import './hvac/room-terminal-type-change.test.mjs';
