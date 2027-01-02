@@ -55,7 +55,10 @@ export function assessRoomPointOperatingEnvelope(point,envelope,nodeVoltageV,exp
  const block=issue=>({...result,issue});
  if(!point||point.status!=='candidate-terminal-electrical-point'||point.phase!=='balanced-three-phase')return block('missing-or-invalid-balanced-room-point');
  if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||Object.keys(envelope).some(k=>!['confirmed','source','minimumLineVoltageV','maximumLineVoltageV','maximumContinuousOperatingCurrentA','equipmentContext'].includes(k))||envelope.confirmed!==true||typeof envelope.source!=='string'||!envelope.source.trim()||envelope.source.length>500||/[\x00-\x1f\x7f]/.test(envelope.source))return block('missing-or-unconfirmed-equipment-envelope');
- const keys=['projectId','spaceId','objectId','systemId','equipmentSource'];
+ // A catalogue/source can describe several models; the selected candidate is an independent identity pin.
+ const candidateBound=Object.hasOwn(expectedEquipmentContext??{},'candidateId')||Object.hasOwn(point,'candidateId');
+ const keys=['projectId','spaceId','objectId','systemId','equipmentSource',...(candidateBound?['candidateId']:[])];
+ if(Object.hasOwn(point,'candidateId')&&point.candidateId!==expectedEquipmentContext?.candidateId)return block('missing-or-stale-equipment-envelope-context');
  const validContext=c=>c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===keys.length&&keys.every(k=>Object.hasOwn(c,k)&&typeof c[k]==='string'&&c[k].trim()&&c[k].length<=500&&!/[\x00-\x1f\x7f]/.test(c[k]));
  if(!validContext(expectedEquipmentContext)||!validContext(envelope.equipmentContext)||keys.some(k=>envelope.equipmentContext[k]!==expectedEquipmentContext[k]))return block('missing-or-stale-equipment-envelope-context');
  const lo=envelope.minimumLineVoltageV,hi=envelope.maximumLineVoltageV,imax=envelope.maximumContinuousOperatingCurrentA;
@@ -90,7 +93,9 @@ export function summarizeTerminalServiceCoverage(rows,unselectedSpaceIds,otherSe
 
 export async function buildRoomTerminalElectricalDuty(raw){
  checkJSON(raw);const x=structuredClone(raw);
- plain(x,['openingInput','radialInput','bindings','backgroundLoads'],'terminal electrical duty');
+ plain(x,['openingInput','radialInput','bindings','backgroundLoads','recomputeMappedNormalLoads'],'terminal electrical duty');
+ if(Object.hasOwn(x,'recomputeMappedNormalLoads')&&typeof x.recomputeMappedNormalLoads!=='boolean')throw new TypeError('explicit boolean recomputeMappedNormalLoads required');
+ const recompute=x.recomputeMappedNormalLoads===true;
  const opening=await buildRoomOpeningDelivery(x.openingInput),p=normalizeBuildingProject(x.radialInput.routeInput.project);
  if(await hashJSON(p)!==opening.association.projectSHA256||x.radialInput.routeInput.expectedProjectSHA256!==opening.association.projectSHA256)throw new RangeError('mixed project versions');
  const selected=opening.rooms.filter(r=>r.thermalTerminal),rm=new Map(selected.map(r=>[r.spaceId,r]));
@@ -126,18 +131,34 @@ export async function buildRoomTerminalElectricalDuty(raw){
   const P=known?b.realPowerW+(r?.realPowerW??0):null,Q=known?b.reactivePowerVar+(r?.reactivePowerVar??0):null;
   return {nodeId,realPowerW:P,reactivePowerVar:Q,backgroundSource:b?.source??null,status:!known?'blocked':close(P,n.realPowerW)&&close(Q,n.reactivePowerVar)?'matched':'load-mismatch'};
  });
- const complete=selected.length>0&&out.every(r=>r.status==='candidate-declared-duty')&&ledger.every(r=>r.status==='matched')&&opening.association.conditionId!==null;
- const radial=complete?await buildRadialLoadRouteDelivery(x.radialInput):null;
+ // Opt in only to replacement of duplicate normal loads at explicitly mapped, current terminal nodes.
+ // Never replace background-only mismatches, missing declarations or unsupported original load values.
+ const validLoad=v=>typeof v==='number'&&Number.isFinite(v)&&(v===0||v>=1e-9)&&v<=1e9;
+ const candidates=recompute?ledger.filter(l=>l.status==='load-mismatch'&&mapped.has(l.nodeId)&&[l.realPowerW,l.reactivePowerVar,loads.get(l.nodeId).realPowerW,loads.get(l.nodeId).reactivePowerVar].every(validLoad)):[];
+ const requestedIds=new Set(candidates.map(l=>l.nodeId));
+ const complete=selected.length>0&&out.every(r=>r.status==='candidate-declared-duty')&&ledger.every(r=>r.status==='matched'||requestedIds.has(r.nodeId))&&opening.association.conditionId!==null;
+ const radialInput=complete&&recompute?structuredClone(x.radialInput):x.radialInput;
+ const changes=[];
+ if(complete&&recompute)for(const l of candidates){
+  const n=radialInput.normalInput.nodes.find(v=>v.id===l.nodeId),r=mapped.get(l.nodeId);
+  changes.push({nodeId:l.nodeId,previousRealPowerW:n.realPowerW,previousReactivePowerVar:n.reactivePowerVar,previousSource:n.source,realPowerW:l.realPowerW,reactivePowerVar:l.reactivePowerVar,backgroundSource:l.backgroundSource,terminalPowerSource:r.powerSource});
+  // Preserve and validate the original source rather than silently repairing an invalid declaration.
+  if(typeof n.source!=='string'||!n.source.trim()||n.source.length>2000||/[\x00-\x1f]/.test(n.source))throw new RangeError('invalid original normal load source');
+  Object.assign(n,{realPowerW:l.realPowerW,reactivePowerVar:l.reactivePowerVar,source:'Recomputed from confirmed terminal and background load ledger'});l.status='recomputed';
+ }
+ const radial=complete?await buildRadialLoadRouteDelivery(radialInput):null;
+ const normalLoadReplay=recompute?{status:radial?'replayed':'blocked',declaredInputSHA256:await hashJSON(x.radialInput),resolvedInputSHA256:radial?await hashJSON(radialInput):null,recomputedNodeIds:changes.map(c=>c.nodeId),changes}:null;
+ if(normalLoadReplay&&radial&&normalLoadReplay.resolvedInputSHA256!==radial.results.association.inputSHA256)throw new RangeError('resolved radial load input mismatch');
  const solvedNodes=new Map((radial?.results.loadRows??[]).map(v=>[v.nodeId,v]));
  for(const row of out){
   const terminal=rm.get(row.spaceId)?.thermalTerminal,point=terminal?.electricalPoint,b=map.get(row.spaceId);
-  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source};
+  const context={projectId:p.id,spaceId:row.spaceId,objectId:terminal?.placement?.objectId,systemId:terminal?.placement?.systemId,equipmentSource:terminal?.source,...(terminal?.capacitySelection?{candidateId:terminal.capacitySelection.selectedId}:{})};
   if(point!==undefined||Object.hasOwn(b??{},'operatingEnvelope'))row.operatingEnvelopeCheck=assessRoomPointOperatingEnvelope(row.pointReconciliation?point:null,b?.operatingEnvelope,solvedNodes.get(row.nodeId)?.lineVoltageV,context);
  }
  const envelopeRows=out.filter(r=>r.operatingEnvelopeCheck),envelopeSummary=envelopeRows.length?{scope:'selected-room-operating-points-only',required:envelopeRows.length,passed:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status==='pass').length,blockedSpaceIds:envelopeRows.filter(r=>r.operatingEnvelopeCheck.status!=='pass').map(r=>r.spaceId),allPassed:envelopeRows.every(r=>r.operatingEnvelopeCheck.status==='pass')}:null;
  const roomServiceCoverage=summarizeTerminalServiceCoverage(out,opening.coverage.unselectedSpaceIds,opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId),opening.coverage.activeRooms);
  const association={...opening.association,electricalInputSHA256:await hashJSON(x)};
- const report={schema:'tensorarchitect.room-terminal-electrical-duty/1',association,coverage:{selectedRooms:selected.length,boundRooms:map.size,calculatedRooms:out.filter(r=>r.realPowerW!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId)},roomServiceCoverage,rows:out,ledger,radial,...(envelopeSummary?{operatingEnvelope:envelopeSummary}:{}),engineeringApproved:false,readyForConstruction:false,limitations:['Explicit coincident balanced three-phase constant-P/Q duties only. Electrical connection objects are declared associations, not installed port verification. No inferred COP, actual consumption, single-phase, starting, harmonics or whole-building acceptance. An incomplete or mismatched demand ledger withholds the network.']};
+ const report={schema:'tensorarchitect.room-terminal-electrical-duty/1',association,coverage:{selectedRooms:selected.length,boundRooms:map.size,calculatedRooms:out.filter(r=>r.realPowerW!==null).length,unselectedSpaceIds:opening.coverage.unselectedSpaceIds,otherSelectedSpaceIds:opening.rooms.filter(r=>!rm.has(r.spaceId)).map(r=>r.spaceId)},roomServiceCoverage,rows:out,ledger,radial,...(normalLoadReplay?{normalLoadReplay}:{}),...(envelopeSummary?{operatingEnvelope:envelopeSummary}:{}),engineeringApproved:false,readyForConstruction:false,limitations:['Explicit coincident balanced three-phase constant-P/Q duties only. Electrical connection objects are declared associations, not installed port verification. No inferred COP, actual consumption, single-phase, starting, harmonics or whole-building acceptance. An incomplete or mismatched demand ledger withholds the network.']};
  const cols=['spaceId','levelId','objectId','electricalObjectId','nodeId','thermalStatus','sensibleDemandW','realPowerW','reactivePowerVar','connectionSource','powerSource','status','issue'];
  const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  const pointCols=['basis','source','pointSource','apparentVA','activeW','declaredReactiveVar'],hasPoint=selected.some(r=>Object.hasOwn(r.thermalTerminal,'electricalPoint'));
@@ -161,14 +182,14 @@ export async function buildRoomTerminalElectricalDelivery(raw){
  table('room-service-coverage.csv',['projectSHA256','electricalInputSHA256','spaceId','scopeStatus','thermalStatus','electricalStatus','operatingEnvelopeStatus'],r.roomServiceCoverage.coverageRows.map(row=>({...row,projectSHA256:r.association.projectSHA256,electricalInputSHA256:r.association.electricalInputSHA256})));
  table('load-ledger.csv',['nodeId','realPowerW','reactivePowerVar','backgroundSource','status'],r.ledger);
  if(radial){
-  if(rr.association.projectSHA256!==r.association.projectSHA256||rr.association.inputSHA256!==await hashJSON(input.radialInput))throw new RangeError('mixed electrical delivery dependency');
+  if(rr.association.projectSHA256!==r.association.projectSHA256||rr.association.inputSHA256!==(r.normalLoadReplay?.resolvedInputSHA256??await hashJSON(input.radialInput)))throw new RangeError('mixed electrical delivery dependency');
   for(const t of radial.tables){const name='tables/'+t.id+'.csv';table(name,t.columns.map(c=>c.key),t.rows);tables.push({file:electricalArchivePrefix+name,id:t.id,title:t.title,columns:t.columns});}
   const sheets=createProductionSheets(radial,{projectName:input.openingInput.project.name,discipline:'electrical',taskId:'room-terminal-electrical',revision:1,inputSHA256:rr.association.inputSHA256});
   for(const [i,s] of sheets.entries())if(s.sourceReferences.some(v=>v.diagramId?.startsWith('radial-route-')))add('route-'+(i+1)+'.dxf',exportProductionSheetDXF(s),'application/dxf');
  }
  add('tables-index.json',json(tables));
  const allChecks=rr?rr.allDeclaredChecksPassed&&r.roomServiceCoverage.allSelectedTerminalDutiesCandidate&&(r.operatingEnvelope?.allPassed??true):null;
- const manifest={schema:'tensorarchitect.room-terminal-electrical-delivery/1',association:r.association,coverage:r.coverage,roomServiceCoverage:r.roomServiceCoverage,status:!rr?'blocked-network':allChecks?'replayed-checks-passed-not-approved':'replayed-checks-not-demonstrated',blockedSpaceIds:r.rows.filter(v=>v.status==='blocked').map(v=>v.spaceId),unmatchedNodeIds:r.ledger.filter(v=>v.status!=='matched').map(v=>v.nodeId),normalStatus:rr?.normal.status??null,backupDutyStatus:rr?.duty.status??null,allDeclaredChecksPassed:allChecks,...(r.operatingEnvelope?{operatingEnvelope:r.operatingEnvelope}:{}),files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Replayed candidate results, not approved equipment or construction drawings. No network tables or route sheets when the load ledger is blocked; unknown is not zero. Normal load, fault/backup and thermal duty statuses remain distinct. DXF is a carrier reference view, not installed cable geometry. No single-phase, startup, harmonics or whole-building acceptance.']};
+ const manifest={schema:'tensorarchitect.room-terminal-electrical-delivery/1',association:r.association,coverage:r.coverage,roomServiceCoverage:r.roomServiceCoverage,status:!rr?'blocked-network':allChecks?'replayed-checks-passed-not-approved':'replayed-checks-not-demonstrated',blockedSpaceIds:r.rows.filter(v=>v.status==='blocked').map(v=>v.spaceId),unmatchedNodeIds:r.ledger.filter(v=>!['matched','recomputed'].includes(v.status)).map(v=>v.nodeId),...(r.normalLoadReplay?{normalLoadReplay:r.normalLoadReplay}:{}),normalStatus:rr?.normal.status??null,backupDutyStatus:rr?.duty.status??null,allDeclaredChecksPassed:allChecks,...(r.operatingEnvelope?{operatingEnvelope:r.operatingEnvelope}:{}),files:await Promise.all(files.map(async f=>({name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)}))),engineeringApproved:false,readyForConstruction:false,limitations:['Replayed candidate results, not approved equipment or construction drawings. No network tables or route sheets when the load ledger is blocked; unknown is not zero. Normal load, fault/backup and thermal duty statuses remain distinct. DXF is a carrier reference view, not installed cable geometry. No single-phase, startup, harmonics or whole-building acceptance.']};
  add('index.json',json(manifest));validateFileNames(files);return {manifest,files};
 }
 export async function verifyRoomTerminalElectricalDelivery(raw,receipt){

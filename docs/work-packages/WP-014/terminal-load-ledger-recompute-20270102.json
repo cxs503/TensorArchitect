@@ -1,0 +1,79 @@
+{
+  "date": "2027-01-02",
+  "scope": "public synthetic selected room terminals, balanced radial constant-PQ; not automatic equipment selection, whole-building service or approval",
+  "base": "3995c781c84f076dc7e8abb6ac305853bacd1878",
+  "claim": 8288653308,
+  "restoredArtifact": {
+    "id": 18412332867,
+    "sha256": "d585ba67c56a276b0ca174f40a0129fae3ceadc65c22feb7e2e520d54aeeaf65",
+    "publishChecksums": "10/10",
+    "boundary": "prior CI artifact, not exact current full tree; checked four starting source/test/dependency blobs against fixed main"
+  },
+  "blobs": {
+    "production": "db9867388e1f059e996151944ec40b5e1a960b5d",
+    "test": "7e969c41eb1a3a215a812f3732fa21ad504a2469",
+    "baseProduction": "91fc3914e3ff70c4fd0c99c9ca01a081c0c57c77",
+    "baseTest": "913421e404e3fad366770b8b73ac20cd2d551dce",
+    "radialSolverAdapter": "9c26d74d044f59f89c7a60d962b5588346cd51e4",
+    "opening": "967ad5f4234ae7b087be3027c148dc6b5f0e5322"
+  },
+  "commands": {
+    "node": "22.16.0",
+    "target": "node --test --test-name-pattern='opt-in current terminal' tests/electrical/radial-load-route-delivery.test.mjs",
+    "before": "0/2, TypeError unknown field recomputeMappedNormalLoads",
+    "after": "2/2",
+    "full": "node --test tests/electrical/radial-load-route-delivery.test.mjs: 53/53",
+    "planCheck": "pass",
+    "planRenderCheck": "pass"
+  },
+  "reference": "Psource = sum declared mapped terminal and background P + 3 I^2 R losses; Qsource = sum Q + reactive absorption; residual tolerance 1e-7 W/var. Explicit synthetic new P/Q values, not inferred from change in heat load.",
+  "cases": [
+    {
+      "purpose": "Synthetic residence",
+      "beforeW": 5000,
+      "afterW": 5600,
+      "afterVar": 300,
+      "unchangedW": 7000,
+      "pResidualW": -6.110667527536862e-12,
+      "qResidualVar": -9.85878045867139e-14,
+      "sourceW": 12632.29050128238,
+      "sourceVar": 302.61243967410314,
+      "files": 18,
+      "recomputed": [
+        "a"
+      ]
+    },
+    {
+      "purpose": "Synthetic office",
+      "beforeW": 5000,
+      "afterW": 6400,
+      "afterVar": 700,
+      "unchangedW": 7000,
+      "pResidualW": -8.284928298962768e-12,
+      "qResidualVar": -6.261657858885883e-14,
+      "sourceW": 13434.95884074171,
+      "sourceVar": 702.8791430254741,
+      "files": 18,
+      "recomputed": [
+        "a"
+      ]
+    }
+  ],
+  "negativeChecks": [
+    "stale room binding blocks",
+    "default mode load mismatch",
+    "missing background W blocks",
+    "old archive rejected",
+    "altered resolved digest rejected",
+    "unrelated room unchanged",
+    "original input unchanged"
+  ],
+  "handoff": {
+    "optionalInput": "recomputeMappedNormalLoads boolean; default false",
+    "units": "realPowerW W; reactivePowerVar var; confirmed background excludes terminal; explicit power and connection sources required",
+    "outputs": "normalLoadReplay, resolved radial input digest, per-node old/new P/Q and source provenance; existing archive input, terminal.csv, load-ledger.csv, calculation, route DXF, index",
+    "integration": "owner to expose optional input and reconcile frozen stage budget; existing root regression no registration change"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
