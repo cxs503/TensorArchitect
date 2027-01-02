@@ -71,7 +71,6 @@ export async function createCeilingServiceAccess(raw){
   return {files,manifest:{projectId:service.projectId,projectRevision:service.projectRevision,projectSHA256:service.projectSHA256,assemblyManifestSHA256,serviceSHA256,inputsSHA256:await hashJSON(q),units:'mm',toleranceM:EPS,checks,sections,unboundReservations,unboundOpenings,uncoveredSelectedSpaces:service.uncoveredSelectedSpaces,unselectedBaseSpaces:service.unselectedBaseSpaces,assemblyTerminalChecks:assembly.checks,selectedAccessClear:checks.every(c=>c.selectedAccessClear)&&!unboundReservations.length,engineeringApproved:false,readyForConstruction:false,scope:'Explicit bottom-face rectangular service reserves through selected rectangular voids assumed continuous through solid ceiling layers. Other openings and terminal checks remain separate; selected duct/tray obstacle tests only. No personnel route, hatch hardware, supports, fire rating, all-model coverage, native DWG, print or professional approval.'}};
 }
 
-
 /** Accept only the exact review package reproduced from the active trusted task.
  * A matching uploaded digest alone is not evidence of a valid geometry or revision. */
 export async function receiveCeilingServiceAccess(raw){
