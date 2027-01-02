@@ -53,3 +53,36 @@ for(const [span,depth,t] of [[1.2,.13,[2.5,12,8]],[.35,.21,[.75,5.25,18,2]]]){
     b.material.rows[1].specificationStatus='proposed';assert.equal(reveal(b).index.blocked[0].reason,'material-not-confirmed');
   });
 }
+
+// Independent wall bands alongside an opening; exact shared edges, not inferred bridges.
+for(const [tag,bands,s,z0,z1,axis,origin,ts] of [
+  ['office',[[0,1.2],[1.2,2.1],[2.1,3.6]],.75,.3,3.2,[1,0],[10,20,3],[2,10]],
+  ['warehouse',[[.1,1.5],[1.5,4.8]],1.25,.5,4.3,[0,-1],[-6,14,9],[4,18,3]]
+]){
+  test('contiguous measured wall section '+tag,()=>{
+    const make=(revision,end,gap=0,overlap=0)=>{
+      const x=fixture(revision,1,.2,ts),f=x.delivery.wallElevations.faces[0];
+      f.originWorldM=origin;f.axisWorldXY=axis;
+      f.patches=bands.map(([lo,hi],i)=>{
+        const bottom=lo+(i===1?gap-overlap:0),width=2+i*.5;
+        return {role:'wall',scheduleRowIndex:1,firstEntityOrdinal:1+i*4,localVerticesM:[[0,bottom],[width,bottom],[width,hi],[0,hi]],areaM2:width*(hi-bottom)};
+      }).reverse();
+      x.requests[0]={...x.requests[0],sM:s,zFromM:z0,zToM:end};return x;
+    };
+    const wall=x=>buildFinishWallMaterialSections(x.delivery,x.material,x.requests),reveal=x=>buildFinishRevealMaterialSections(x.delivery,x.material);
+    const a=make(1,z1),b=make(2,z1-.15),sum=ts.reduce((n,v)=>n+v,0);
+    for(const [x,end] of [[a,z1],[b,z1-.15]]){
+      const result=wall(x),section=result.index.sections[0];check(result,[(end-z0)*1000,...ts,sum]);
+      assert.equal(section.patchFirstEntityOrdinal,null);assert.equal(section.substratePatchAreaM2,null);
+      assert.deepEqual(section.patchCoverage.map(p=>p.firstEntityOrdinal),bands.map((_,i)=>1+i*4));
+      assert.deepEqual(section.patchCoverage.map(p=>p.zRangeM),bands.map(([lo,hi])=>[Math.max(lo,z0),Math.min(hi,end)]));
+      assert.deepEqual(section.worldEndpointsM,[z0,end].map(z=>[origin[0]+s*axis[0],origin[1]+s*axis[1],origin[2]+z]));
+    }
+    assert.equal(reveal(a).files[0].content,reveal(b).files[0].content);
+    assert.throws(()=>buildFinishWallMaterialSections(b.delivery,a.material,b.requests),/revision mismatch/);
+    for(const gap of [.04,1e-8]){const bad=wall(make(2,z1,gap));assert.equal(bad.index.sections.length,0);assert.equal(bad.index.blocked[0].reason,'cut-not-covered-by-contiguous-measured-rectangular-patches');assert.equal(bad.files.length,1);}
+    assert.throws(()=>wall(make(2,z1,0,.02)),/Ambiguous wall section patch overlap/);
+    const noRef=make(2,z1);delete noRef.delivery.wallElevations.faces[0].patches[0].firstEntityOrdinal;assert.throws(()=>wall(noRef),/Missing measured wall patch entity ordinal/);
+    b.material.rows[0].layers[0].thicknessMm=null;assert.equal(wall(b).index.blocked[0].reason,'missing-layer-thickness');assert.equal(reveal(b).index.sections.length,1);
+  });
+}

@@ -805,6 +805,23 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     expected_reveal=(2*2.1+1.2)*.2
                     close(retained_reveal['before'],expected_reveal);close(retained_reveal['after'],expected_reveal)
                     close(retained_reveal['delta'],0)
+                    self.assertAlmostEqual(g['priceReview']['knownSubtotalDelta'],824)
+                    self.assertEqual(g['priceReview']['after']['unpricedRows'],[])
+                    missing_groups=[]
+                    for tag,p in zip(('old','new'),group_paths):
+                        opts=json.loads(p.read_text());opts[0]['options']['rooms'][0]['ceiling']['rate']=None
+                        missing_groups.append(write(f'mixed-{tag}-groups-missing.json',opts))
+                    rr=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(missing_groups[0]),sha(missing_groups[0]),str(missing_groups[1]),sha(missing_groups[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(rr.returncode,0,rr.stderr)
+                    missing=json.loads(rr.stdout)['groupedFinishRevision'];pr=missing['priceReview']
+                    self.assertIsNone(missing['selectedScopeAfter']);self.assertIsNone(missing['selectedScopePriceDelta'])
+                    self.assertEqual(pr['after']['coverageCompleteGroupCount'],2)
+                    self.assertEqual(len(pr['after']['unpricedRows']),1)
+                    row=pr['after']['unpricedRows'][0]
+                    self.assertEqual((row['spaceId'],row['role'],row['groupKind']),('R0','ceiling','joint'))
+                    self.assertEqual(row['groupRoomIds'],['R0','R1']);self.assertIsNone(row['amount'])
+                    self.assertAlmostEqual(pr['after']['knownSubtotalCoverageCompleteGroups'],sum(x['current']['knownSubtotal'] for x in missing['groups']))
+                    self.assertAlmostEqual(pr['levels'][1]['knownSubtotalDelta'],0)
                     # An actual 1 mm overshoot is not representational roundoff;
                     # even consistently rebound options must be rejected.
                     bad_paths=[]

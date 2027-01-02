@@ -5,11 +5,12 @@ import {exportBIMIFC,importBIMIFC} from '../bim-exchange.js';
 import {prepareBimFootingNativeBars} from '../structural-detailing/bim-footing-native-bars.js';
 const need=(ok,message)=>{if(!ok)throw new RangeError('Footing stage: '+message);};
 export async function addFootingStage(workspace,report,request,add){
- checkJSON(request);plain(request,['expectedWorkspaceSHA256','reference','materialSelections','surfaceReference'],'footing stage request');
+ checkJSON(request);plain(request,['expectedWorkspaceSHA256','reference','materialSelections','surfaceReference','steelBudgetReview'],'footing stage request');
  const project=workspace.project,projectSHA256=await hashJSON(project);
  need(project&&await hashJSON(workspace)===request.expectedWorkspaceSHA256&&report.workspaceSHA256===request.expectedWorkspaceSHA256,'stale workspace');
  const reference=plain(request.reference,['expectedProjectSHA256','combinationRequest','expectedCombinationSHA256','assignments','ledgers','trials','conditions'],'footing stage reference');
  need(reference.expectedProjectSHA256===projectSHA256,'stale model');
+ if(Object.hasOwn(request,'steelBudgetReview'))need(request.steelBudgetReview===true&&Object.hasOwn(request,'surfaceReference'),'steel budget review requires explicit combined stage');
  if(Object.hasOwn(request,'surfaceReference'))return addCombinedStage(workspace,report,request,reference,projectSHA256,add);
  const result=await prepareBimFootingNativeBars({...reference,project},request.materialSelections);
  need(result.projectSHA256===projectSHA256&&result.sourceRevision===project.revision&&result.quantityRelease===false&&result.engineeringApproved===false,'candidate source or scope mismatch');
@@ -35,7 +36,13 @@ export async function addFootingStage(workspace,report,request,add){
 async function addCombinedStage(workspace,report,request,reference,projectSHA256,add){
  const project=workspace.project,surfaceReference=plain(request.surfaceReference,['expectedProjectSHA256','designRequest','hostSelections'],'surface stage reference');
  const {prepareSurfaceFootingNativePreview}=await import('../structural-detailing/surface-footing-native-preview.js');
- const result=await prepareSurfaceFootingNativePreview({surfaceRequest:{...surfaceReference,project},footingRequest:{...reference,project},footingMaterialSelections:request.materialSelections});
+ const input={surfaceRequest:{...surfaceReference,project},footingRequest:{...reference,project},footingMaterialSelections:request.materialSelections};
+ let steelReview=null;
+ if(request.steelBudgetReview===true){
+  const {prepareCoupledSteelBudgetReview}=await import('../structural-detailing/coupled-steel-budget-review.js');
+  steelReview=await prepareCoupledSteelBudgetReview(input,null);
+ }
+ const result=steelReview?.surface.preview??await prepareSurfaceFootingNativePreview(input);
  need(result.projectSHA256===projectSHA256&&result.sourceRevision===project.revision&&result.quantityRelease===false&&result.engineeringApproved===false&&result.physicalBIMWriteback===false,'combined candidate source or scope mismatch');
  const prefix='footing-stage/',ids=result.elements.map(e=>e.id),batches=[];
  const index={format:'tensorarchitect-surface-footing-stage/1',scope:'surface-and-footing',projectSHA256,sourceRevision:project.revision,workspaceSHA256:report.workspaceSHA256,requestSHA256:await hashJSON(request),combinationSHA256:result.combinationSHA256,combinationInputSHA256:result.combinationInputSHA256,elementsSHA256:result.elementsSHA256,hostCount:result.coverage.length,candidateHostCount:result.coverage.filter(x=>x.barCount>0).length,unmappedAnalysisCount:result.unmappedAnalysisObjects.length,barCount:ids.length,physicalCount:0,candidateModelSHA256:null,batches,status:'no-eligible-candidate',engineeringApproved:false,readyForConstruction:false,quantityRelease:false,wholeBuildingVerified:false,modelAdopted:false};
@@ -52,6 +59,14 @@ async function addCombinedStage(workspace,report,request,reference,projectSHA256
   need(native.validation.status==='passed'&&await hashJSON(native.project)===digest,'combined IFC readback mismatch');
   index.candidateModelSHA256=digest;index.status='reference-candidate-generated';
   add(prefix+'combined-candidate.tensorarchitect-building.json',json(candidate));add(prefix+'combined-candidate.ifc',ifc,'application/x-step');
+ }
+ if(steelReview){
+  const {report:steel,file,reviewSHA256}=steelReview;
+  need(steel.projectSHA256===projectSHA256&&steel.sourceRevision===project.revision&&steel.combinationSHA256===result.combinationSHA256&&steel.quantityRelease===false&&steel.engineeringApproved===false&&steel.budgetAmount===null,'steel review source or scope mismatch');
+  need(steel.rows.every(r=>r.quantityClass==='review-only'&&r.physicalQuantity===null&&r.unitRate===null&&r.cost===null),'steel review cannot enter physical budget');
+  need(file.name==='coupled-steel-budget-review.csv'&&file.byteCount===utf8.encode(file.content).length&&file.sha256===await sha256(file.content)&&reviewSHA256===await hashJSON({report:steel,file}),'steel review file mismatch');
+  index.steelBudgetReview={reviewSHA256,rowCount:steel.rows.length,missingCount:steel.rows.filter(r=>r.nominalKg===null).length,quantityRelease:false,budgetAmount:null};
+  add(prefix+'steel-budget-review.json',json(steel));add(prefix+file.name,file.content,'text/csv');
  }
  if(result.frameActionFile){
   const f=result.frameActionFile,rc=result.surface.frameSectionReference;
