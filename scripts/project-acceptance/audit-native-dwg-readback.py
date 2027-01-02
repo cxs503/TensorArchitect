@@ -71,15 +71,19 @@ def audit(path, expected_archive, expected_source):
                    'readbackEditReopenPassed': False}
             for kind in ('source', 'readback'):
                 try:
-                    doc = ezdxf.read(io.StringIO(blobs[kind].decode('utf-8-sig')))
-                    need(doc.units == 4 and not doc.audit().errors, 'invalid mm DXF or audit errors')
-                    row[kind + 'ParsePassed'] = True
-                    if kind == 'readback':
-                        # Edit a separate copy, with deterministic 1 mm displacement.
-                        line = next(iter(doc.modelspace().query('LINE')))
-                        old = line.dxf.end
-                        line.dxf.end = (old.x + 1, old.y, old.z)
-                        with tempfile.TemporaryDirectory() as tmp:
+                    # Use actual file receiving: readfile handles DXF encoding
+                    # and newline semantics; the raw stream parser is not equivalent.
+                    with tempfile.TemporaryDirectory() as tmp:
+                        incoming = pathlib.Path(tmp) / 'incoming.dxf'
+                        incoming.write_bytes(blobs[kind])
+                        doc = ezdxf.readfile(incoming)
+                        need(doc.units == 4 and not doc.audit().errors, 'invalid mm DXF or audit errors')
+                        row[kind + 'ParsePassed'] = True
+                        if kind == 'readback':
+                            # Edit a separate copy, with deterministic 1 mm displacement.
+                            line = next(iter(doc.modelspace().query('LINE')))
+                            old = line.dxf.end
+                            line.dxf.end = (old.x + 1, old.y, old.z)
                             output = pathlib.Path(tmp) / 'edited.dxf'
                             doc.saveas(output)
                             reopened = ezdxf.readfile(output)
@@ -87,12 +91,14 @@ def audit(path, expected_archive, expected_source):
                             end = next(iter(reopened.modelspace().query('LINE'))).dxf.end
                             need(abs(end.x-old.x-1) < 1e-6 and abs(end.y-old.y) < 1e-6 and
                                  abs(end.z-old.z) < 1e-6, 'edit persistence mismatch')
-                        row['readbackEditReopenPassed'] = True
+                            row['readbackEditReopenPassed'] = True
+                        need(digest(incoming.read_bytes()) == digest(blobs[kind]), 'incoming DXF changed during audit')
                 except Exception as exc:
                     row[kind + 'Error'] = type(exc).__name__ + ': ' + str(exc)
             results.append(row)
         passed = (not manifest['failed'] and not manifest['cancelled'] and bool(results) and
-                  seen == set(pins) and all(r['sourceParsePassed'] and r['readbackEditReopenPassed'] for r in results))
+                  seen == set(pins) and all(r['sourceParsePassed'] and r['readbackEditReopenPassed'] and
+                      'sourceError' not in r and 'readbackError' not in r for r in results))
     need(digest(path.read_bytes()) == expected_archive, 'conversion archive changed during audit')
     return {'archiveSHA256': expected_archive, 'sourceArchiveSHA256': expected_source,
             'selectedDrawings': selection['count'], 'totalSourceDrawings': selection['total'],
