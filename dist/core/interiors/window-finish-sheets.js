@@ -190,8 +190,21 @@ function writeWindowFinishSheets(revision,project,side,inputSHA256,sourceReplay)
     cut:{axes:['v','z'],fixedAxis:'u',fixedM:uCut,worldOriginM:origin.map((v,i)=>v+uCut*u[i]),solidIntervalsM:vertical},
     lines:vertical.flatMap(([a,b])=>[...rect(-T/2,a,T,b-a),...interfaces.map(v=>line([v,a],[v,b]))]),
     dimensions:[{a:[T/2,opening.sill],b:[T/2,opening.sill+opening.height],offset:-.12},{a:[-T/2,0],b:[T/2,0],offset:-.12}],notes}];
-  if(layers.length)for(const cut of cuts)cut.cut.constructionLayers=layers;
   if(opening.sill>1e-9)cuts[1].dimensions.push({a:[-T/2,0],b:[-T/2,opening.sill],offset:.12});
+  if(layers.length)for(const cut of cuts){
+    cut.cut.constructionLayers=layers;
+    // Dimension the actual declared normal-direction interfaces at a real solid
+    // edge of this cut, not at an opening or a fictional installed frame.
+    const plan=cut.cut.fixedAxis==='z',edge=cut.cut.solidIntervalsM.at(-1)?.[1];
+    need(Number.isFinite(edge),'no solid host interval for layer dimensions');
+    const step=plan?Math.max(.35,L/12):Math.max(.25,H/16);
+    cut.cut.layerDimensions=layers.map((l,i)=>{
+      const a=plan?[edge,l.v0M]:[l.v0M,edge],b=plan?[edge,l.v1M]:[l.v1M,edge];
+      const dimensionIndex=cut.dimensions.length;
+      cut.dimensions.push({a,b,offset:(plan?-1:1)*step*(i+1)});
+      return {dimensionIndex,layerIndex:l.index,typeId:l.typeId,materialId:l.materialId,thicknessM:l.thickness};
+    });
+  }
   const diagrams=[{id:'host-elevation',title:'Selected host wall / interior elevation',kind:'geometry',units:'m',lines:distinct(elevation),dimensions:dims,
     notes:['Review only. Partition edges are calculation cells, not finish joints.','Dimensions mm; local wall direction and level datum in sheet index.','No material, construction or metering approval.']},...reveals,...cuts];
   const sheets=createProductionSheets({diagrams},{projectName:project.id,discipline:'Architecture / interiors',taskId:'window-finish-'+side,revision:project.revision,inputSHA256});
