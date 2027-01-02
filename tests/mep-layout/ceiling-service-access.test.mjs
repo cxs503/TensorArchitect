@@ -61,3 +61,41 @@ test('native access receiver replays both axes against trusted current input and
     assert.equal(JSON.stringify(previous),snapshot);
   }
 });
+
+test('multi-storey access delivery retains unchanged floor drawings and refuses mixed changed-floor files',async()=>{
+  const {receiveCeilingServiceAccess:receive}=await import('../../dist/core/mep-layout/ceiling-service-access.js');
+  for(const [count,offset,depth] of [[2,0,1.8],[3,35,2.1]]){
+    const f=fixture(),a=f.assemblyRequest,i=a.coordinationInput,p=i.project;
+    p.buildings[0].x+=offset;
+    for(let j=1;j<count;j++){
+      const tag=String(j),levelId='L'+tag,spaceId='R'+tag;
+      p.levels.push({...p.levels[0],id:levelId,elevation:p.levels[0].elevation+6*j});
+      p.spaces.push({...p.spaces[0],id:spaceId,levelId,width:8+j*.25});
+      for(const e of p.bim.elements.slice(0,3))p.bim.elements.push({...structuredClone(e),id:e.id+tag,levelId});
+      i.finishOptions.selections.push({...structuredClone(i.finishOptions.selections[0]),spaceId});
+      i.pairs.push({...i.pairs[0],spaceId,equipmentId:'TERM'+tag});
+      a.assemblies.push({...structuredClone(a.assemblies[0]),spaceId});
+      const r=structuredClone(f.serviceInput.reservations[0]);r.id='Z'+tag;r.spaceId=spaceId;r.equipmentId='E'+tag;r.segments[0].segmentId='D'+tag;r.depthM=depth+j*.05;
+      f.serviceInput.reservations.push(r);
+      f.bindings.push({...f.bindings[0],reservationId:r.id,spaceId});
+    }
+    f.serviceInput.reservations[0].depthM=depth;
+    await bind(f);const snapshot=JSON.stringify(f),before=await access(f),initial=await receive({trustedInput:f,...before});
+    assert.equal(initial.receipt.selectedAccessClear,true);assert.equal(initial.receipt.engineeringApproved,false);
+    assert.equal(before.files.length,2*count);assert.equal(new Set(before.manifest.sections.map(s=>s.levelId)).size,count);
+    const current=structuredClone(f);current.assemblyRequest.coordinationInput.project.revision++;current.serviceInput.reservations[0].depthM+=.15;
+    await bind(current);const after=await access(current),received=await receive({trustedInput:current,...after});
+    assert.equal(received.receipt.projectRevision,2);assert.notEqual(received.receipt.projectSHA256,initial.receipt.projectSHA256);
+    near(after.manifest.checks[0].belowFinishM-before.manifest.checks[0].belowFinishM,.15);
+    assert.deepEqual(after.manifest.checks.slice(1),before.manifest.checks.slice(1));
+    assert.deepEqual(after.manifest.sections.slice(2),before.manifest.sections.slice(2));
+    assert.deepEqual(after.files.slice(2),before.files.slice(2));
+    for(let k=0;k<2;k++)assert.notEqual(after.files[k].sha256,before.files[k].sha256);
+    await assert.rejects(receive({trustedInput:current,...before}),/native manifest replay mismatch/);
+    const mixed=[before.files[0],...after.files.slice(1)];await assert.rejects(receive({trustedInput:current,manifest:after.manifest,files:mixed}),/native drawing replay mismatch/);
+    const wrongFloor=structuredClone(current);wrongFloor.bindings[0].spaceId='R1';wrongFloor.bindings[0].openingId='T';await assert.rejects(access(wrongFloor),/same-room bottom-face/);
+    const missing=structuredClone(current);delete missing.bindings[0].gapSource;await assert.rejects(access(missing));
+    assert.equal(JSON.stringify(f),snapshot);
+    console.log(`${count} storeys: ${2*count} drawings per revision, ${2*(count-1)} unchanged drawing bytes, 2 revised drawings, 4 negative cases`);
+  }
+});
