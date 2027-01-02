@@ -66,11 +66,38 @@ export function summarizeGroupedFinishPriceReview(groups){
     require(knownSubtotalCoverageCompleteGroups===null||Number.isFinite(knownSubtotalCoverageCompleteGroups),'Nonfinite grouped known subtotal');
     return {knownSubtotalCoverageCompleteGroups,coverageCompleteGroupCount:included.length,excludedGroups,unpricedRows,blockedGroups};
   };
+  // A partial known-subtotal change is not a fully priced room/role change.
+  // Retain the measured scope and show both price coverage states explicitly.
+  const compareRows=items=>{
+    const roles=['floor','ceiling','wall','skirting','reveal'];
+    const rows=items.flatMap(g=>g.roomIds.flatMap(spaceId=>roles.flatMap(role=>{
+      const sides=['previous','current'].map(key=>{
+        const s=g[key],coverageComplete=g.kind==='room'||s.coverageComplete===true;
+        const lines=s.lines.filter(l=>l.spaceId===spaceId&&l.role===role);
+        const missing=lines.filter(l=>l.amount===null);
+        const areaM2=lines.reduce((n,l)=>n+l.areaM2,0),unpricedAreaM2=missing.reduce((n,l)=>n+l.areaM2,0);
+        const known=lines.reduce((n,l)=>n+(l.amount??0),0);
+        require([areaM2,unpricedAreaM2,known].every(Number.isFinite),'Nonfinite room role price review');
+        return {lineCount:lines.length,unpricedLineCount:missing.length,areaM2,unpricedAreaM2,
+          knownSubtotal:coverageComplete&&lines.length?known:null,
+          status:!coverageComplete?'excluded-coverage':!lines.length?'absent':missing.length?'missing-price':'priced'};
+      });
+      const [before,after]=sides;
+      if(!before.lineCount&&!after.lineCount)return [];
+      const fullyPricedDelta=before.status==='priced'&&after.status==='priced'?after.knownSubtotal-before.knownSubtotal:null;
+      return [{levelId:g.levelId,spaceId,role,unit:'m2',before,after,fullyPricedDelta}];
+    })));
+    const comparable=rows.filter(r=>r.fullyPricedDelta!==null);
+    const fullyPricedRowsDelta=comparable.length?comparable.reduce((n,r)=>n+r.fullyPricedDelta,0):null;
+    require(fullyPricedRowsDelta===null||Number.isFinite(fullyPricedRowsDelta),'Nonfinite fully priced row delta');
+    return {rows,fullyPricedRowsDelta,fullyPricedRowCount:comparable.length,excludedRowCount:rows.length-comparable.length,
+      scope:'Room/role rows priced and coverage-complete in both revisions only; not a whole-budget or pure price change.'};
+  };
   const pair=items=>{
     const before=stage(items,'previous'),after=stage(items,'current');
     const knownSubtotalDelta=before.excludedGroups.length||after.excludedGroups.length?null:after.knownSubtotalCoverageCompleteGroups-before.knownSubtotalCoverageCompleteGroups;
     require(knownSubtotalDelta===null||Number.isFinite(knownSubtotalDelta),'Nonfinite grouped known subtotal delta');
-    return {before,after,knownSubtotalDelta};
+    return {before,after,knownSubtotalDelta,comparison:compareRows(items)};
   };
   return {...pair(groups),levels:[...new Set(groups.map(g=>g.levelId))].map(levelId=>({levelId,...pair(groups.filter(g=>g.levelId===levelId))})),scope:'Diagnostic known area-price subtotal of coverage-complete selected finish groups only; not a coordinated or whole-project budget.'};
 }

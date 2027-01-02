@@ -422,6 +422,15 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.read
                 self.assertEqual((row['spaceId'],row['role'],row['unit']),('F1-R','ceiling','m2'))
                 self.assertAlmostEqual(row['areaM2'],24);self.assertIsNone(row['amount']);self.assertIsNone(row['rate'])
                 self.assertEqual(pr[stage]['blockedGroups'][0]['roomIds'],['F1-R'])
+            self.assertAlmostEqual(pr['comparison']['fullyPricedRowsDelta'],412)
+            missing_ceiling=next(x for x in pr['comparison']['rows'] if x['spaceId']=='F1-R' and x['role']=='ceiling')
+            self.assertEqual(missing_ceiling['before']['status'],'missing-price')
+            self.assertEqual(missing_ceiling['after']['status'],'missing-price')
+            self.assertAlmostEqual(missing_ceiling['before']['unpricedAreaM2'],24)
+            self.assertAlmostEqual(missing_ceiling['after']['unpricedAreaM2'],24)
+            self.assertIsNone(missing_ceiling['fullyPricedDelta'])
+            self.assertAlmostEqual(pr['levels'][1]['comparison']['fullyPricedRowsDelta'],0)
+            self.assertIn('scope or prices changed',grouped(old=missing_group_paths[0]).stderr)
             print('Two-floor finish revision: floor 48 -> 52 m2, retained floor delta 0, selected synthetic price delta 412 CNY; duplicate/stale/missing price isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.
