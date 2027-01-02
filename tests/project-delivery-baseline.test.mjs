@@ -348,3 +348,5 @@ test('frozen CAD transport rejects rehashed mixed-version batches and altered ba
 });
 
 import './project-delivery/native-mep-budget-stage.test.mjs';
+
+import './project-delivery/terminal-type-quote-joint.test.mjs';
