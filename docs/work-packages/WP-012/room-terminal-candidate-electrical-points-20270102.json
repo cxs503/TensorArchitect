@@ -1,0 +1,110 @@
+{
+  "schema": "tensorarchitect.work-package-evidence/1",
+  "wp": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "supportingScenario": "SCN-004",
+  "main": "3995c781c84f076dc7e8abb6ac305853bacd1878",
+  "parent": "435a876b0e410e337ca0c929186fd0ff69a5ac57",
+  "claim": 8290849515,
+  "scope": "public synthetic room terminal candidate capacity to explicit electrical point; not full project",
+  "node": "22.16.0",
+  "command": "node --test tests/hvac/room-thermal-terminal-candidates.test.mjs",
+  "sourceRecovery": {
+    "nativeGit": "exit 128 DNS Could not resolve host: github.com",
+    "verifiedGitBlobs": {
+      "oldSource": "92e8fbf4a5a7c2e43955693d0d28cadc4113866f",
+      "oldTest": "bf8230ad39858fb8d7e7541de7e8e7ea162694b9",
+      "productionData": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "executedSource": "549c5183e7c5e56b633b0a4490e36ef1eb450082",
+      "executedTest": "bde1ee9fe36bae8c5f81a78b57ce7c6910b09b47"
+    }
+  },
+  "before": {
+    "total": 5,
+    "pass": 3,
+    "fail": 2,
+    "exit": 1,
+    "reason": "old production source rejected candidateElectricalPoints as unknown field"
+  },
+  "after": {
+    "total": 5,
+    "pass": 5,
+    "fail": 0,
+    "exit": 0
+  },
+  "cases": [
+    {
+      "name": "dwelling",
+      "loadW": [
+        492,
+        540
+      ],
+      "apparentVA": [
+        184,
+        253.00000000000003
+      ],
+      "activeW": [
+        150.88,
+        207.46
+      ],
+      "phase": "single-phase",
+      "voltageV": 230,
+      "currentA": [
+        0.8,
+        1.1
+      ],
+      "powerFactor": 0.82
+    },
+    {
+      "name": "office",
+      "loadW": [
+        1182,
+        1278
+      ],
+      "apparentVA": [
+        831.384387633061,
+        1177.7945491468365
+      ],
+      "activeW": [
+        748.2459488697549,
+        1060.015094232153
+      ],
+      "phase": "balanced-three-phase",
+      "voltageV": 400,
+      "currentA": [
+        1.2,
+        1.7
+      ],
+      "powerFactor": 0.9
+    }
+  ],
+  "reference": "explicit conduction area substitution + declared internal gains, S=V*I or sqrt(3)*V*I; P=S*PF, no power derived from thermal capacity",
+  "negativeCases": [
+    "missing selected point",
+    "duplicate/unknown candidate",
+    "foreign project",
+    "unconfirmed point",
+    "wrong temperature",
+    "changed load for same candidate",
+    "empty list",
+    "mixed modes",
+    "no capacity selection"
+  ],
+  "input": "optional candidateElectricalPoints, one point per capacity ID, existing electricalPoint schema and units; chosen point must match current project/room/object/system, condition, demand, capacity, source; cannot mix direct electricalPoint mode",
+  "output": "existing electricalPoint result with candidateId on success; activeW=null on blocked, thermal calculation retained where valid",
+  "limitations": [
+    "unselected points' electrical values are not validated until selected",
+    "synthetic room parameterizations not independent full buildings",
+    "no P/Q network solve or protection check this round; single-phase point not accepted by current radial downstream",
+    "no automatic equipment placement or power curve inference",
+    "no full checkout or local planning/whole production tests; exact CI and root registration needed",
+    "no actual project, signoff, merge, deploy or new workbench action"
+  ]
+}

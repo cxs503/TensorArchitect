@@ -378,3 +378,6 @@ test('drainage drawing budget and source-bound review regression',async()=>{
 test('drainage drawing and native budget reconciliation regression',async()=>{
  await import('../docs/work-packages/WP-013/room-drainage-native-budget-regression-20270101.mjs');
 });
+
+// Integration: register the current room terminal capacity and explicit electrical-point regressions.
+import './hvac/room-thermal-terminal-candidates.test.mjs';
