@@ -355,7 +355,22 @@ for(const [level,depths,widths,next] of [[0,[4,5],[.8,1.4],1.4],[1,[5,6],[.8,1.4
    for(const q of sections){
     near(q.depthMm,100);near(q.totalThicknessMm,15.5);assert.deepEqual(q.layers.map(l=>[l.fromMm,l.toMm]),[[0,12],[12,15.5]]);
     const file=sectionDelivery.files.find(f=>f.name===q.name),target=path.join(root,q.name);fs.writeFileSync(target,file.content);
-    const read=spawnSync('python',['-c','import ezdxf,sys; d=ezdxf.readfile(sys.argv[1]); assert d.units==4 and not d.audit().errors; ls=list(d.modelspace().query("LINE")); assert len(ls)==8; pts=[p for l in ls for p in (l.dxf.start,l.dxf.end)]; assert abs(max(p.x for p in pts)-100)<1e-6 and abs(max(p.y for p in pts)-15.5)<1e-6; d.saveas(sys.argv[1]+".reopened.dxf"); assert not ezdxf.readfile(sys.argv[1]+".reopened.dxf").audit().errors',target],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
+    // Preserve the eight substrate lines and independently check all added dimension entities.
+    const read=spawnSync('python',['-c',`import ezdxf,sys,json,math
+D=ezdxf.readfile(sys.argv[1]); assert D.units==4 and not D.audit().errors
+E=list(D.modelspace()); dims=json.loads(sys.argv[2]); expected=json.loads(sys.argv[3]); depth=expected[0]; total=expected[-1]; n=len(expected)-2
+lines=list(D.modelspace().query('LINE')); geometry=[l for l in lines if l.dxf.layer=='TA_GEOMETRY']; system=[l for l in lines if l.dxf.layer=='TA_SYSTEM']; assert len(geometry)==4*n and len(system)==3*len(expected) and len(lines)==len(geometry)+len(system)
+pts=[p for l in geometry for p in (l.dxf.start,l.dxf.end)]; assert abs(min(p.x for p in pts))<1e-6 and abs(min(p.y for p in pts))<1e-6 and abs(max(p.x for p in pts)-depth)<1e-6 and abs(max(p.y for p in pts)-total)<1e-6
+assert len(dims)==len(expected) and len(D.modelspace().query('TEXT[layer=="TA_SYSTEM"]'))==len(expected)
+for i,(d,v) in enumerate(zip(dims,expected)):
+ a,b,c,t=E[4*n+4*i:4*n+4*i+4]; assert d['firstEntityOrdinal']==4*n+4*i+1 and d['entityCount']==4
+ assert [x.dxftype() for x in (a,b,c,t)]==['LINE','LINE','LINE','TEXT'] and all(x.dxf.layer=='TA_SYSTEM' for x in (a,b,c,t))
+ assert abs(d['lengthMm']-v)<1e-6 and abs((c.dxf.end-c.dxf.start).magnitude-v)<1e-6
+ assert math.dist(a.dxf.end,c.dxf.start)<1e-6 and math.dist(b.dxf.end,c.dxf.end)<1e-6
+ assert abs((b.dxf.start-a.dxf.start).magnitude-v)<1e-6 and t.dxf.text==d['label'] and abs(float(t.dxf.text.split()[1])-v)<1e-6
+ t.dxf.text+=' CHECK'
+D.saveas(sys.argv[1]+'.reopened.dxf'); R=ezdxf.readfile(sys.argv[1]+'.reopened.dxf'); assert not R.audit().errors and R.units==4 and len(R.modelspace())==len(E)
+assert sum(t.dxf.text.endswith(' CHECK') for t in R.modelspace().query('TEXT'))==len(expected)`,target,JSON.stringify(q.dimensions),JSON.stringify([100,12,3.5,15.5])],{encoding:'utf8'});assert.equal(read.status,0,read.stdout+'\n'+read.stderr);
    }
    const incomplete=structuredClone(revealSpec);incomplete.entries[1].layers[1].thicknessMm=null;
    const incompleteResult=(await runMaterial(incomplete)).revealMaterialSections;assert.equal(incompleteResult.sections.length,0);assert.ok(incompleteResult.blocked.some(q=>q.scheduleRowIndex===revealRow.index&&q.reason==='missing-layer-thickness'));
