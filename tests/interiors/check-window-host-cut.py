@@ -6,7 +6,7 @@ import sys
 import ezdxf
 
 root = Path(sys.argv[1])
-count = lines = typed = expected_lines = 0
+count = lines = typed = expected_lines = layer_dims = 0
 
 def expected_layer_segments(cut):
     layers = cut['constructionLayers']
@@ -56,6 +56,34 @@ for idx in sorted(root.glob('*/*/index.json')):
             assert sorted(actual) == sorted(segment_key(a, b) for a, b in expected), 'typed layer cut mismatch'
             expected_lines += len(expected)
             typed += 1
+            # Actual dimension witness lines and visible labels in the received
+            # A3 DXF. Recover source lengths independently from paper scale.
+            links = cut['layerDimensions']
+            assert len(links) == len(cut['constructionLayers'])
+            dim_lines = list(d.modelspace().query('LINE[layer=="TA_TABLE"]'))
+            assert len(dim_lines) == 5 * len(s['diagram']['dimensions'])
+            labels = []
+            for label in d.modelspace().query('TEXT[layer=="TA_TEXT"]'):
+                try:
+                    labels.append(float(label.dxf.text))
+                except ValueError:
+                    pass
+            assert len(labels) == len(s['diagram']['dimensions'])
+            anchor = cut['solidIntervalsM'][-1][1]
+            for i, link in enumerate(links):
+                layer = cut['constructionLayers'][i]
+                assert (link['layerIndex'], link['typeId'], link['materialId']) == (i, layer['typeId'], layer['materialId'])
+                k = link['dimensionIndex']; witness_a, witness_b, dim, _, _ = dim_lines[k*5:k*5+5]
+                is_plan = cut['axes'] == ['u', 'v']
+                point = lambda v: (anchor, v) if is_plan else (v, anchor)
+                for actual, expected in [(source_point(witness_a.dxf.start), point(layer['v0M'])),
+                                         (source_point(witness_b.dxf.start), point(layer['v1M']))]:
+                    assert all(abs(a-b) < 1e-7 for a,b in zip(actual, expected))
+                expected_mm = layer['thickness'] * 1000
+                assert abs(dim.dxf.start.distance(dim.dxf.end) * r['scale'] - expected_mm) < 1e-5
+                assert abs(labels[k] - expected_mm) < 1e-6
+                assert abs(link['thicknessM'] - layer['thickness']) < 1e-8
+                layer_dims += 1
         else:
             expected_lines += 4 * len(cut['solidIntervalsM'])
         for e, ln in zip(ents, seg):
@@ -74,4 +102,4 @@ assert count == 8 and lines == expected_lines, (count, lines, expected_lines)
 # Preserve the original unlayered regression baseline.
 if not typed:
     assert lines == 80, lines
-print('DXF cut edit/reopen:', count, 'geometry lines:', lines)
+print('DXF cut edit/reopen:', count, 'geometry lines:', lines, 'source-linked layer dimensions:', layer_dims)
