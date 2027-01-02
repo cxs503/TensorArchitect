@@ -408,6 +408,60 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.read
             self.assertAlmostEqual(price['knownSubtotalDelta'],412)
             self.assertAlmostEqual(price['levels'][1]['knownSubtotalDelta'],0)
             self.assertEqual(price['after']['unpricedRows'],[])
+            # Compare native object rows to actual replayed line evidence and
+            # the independent source fixture's explicitly assigned native IDs.
+            def check_native_object_rows(result, missing=False):
+                diagnostic=result['priceReview']['objectComparison']
+                self.assertEqual(diagnostic['unboundRows'],[])
+                rows=diagnostic['rows']
+                def identity(line):
+                    horizontal=line['role'] in ('floor','ceiling')
+                    return (line['levelId'],line['spaceId'],line['role'],
+                            line['spaceId'] if horizontal else line['wallId'],
+                            None if horizontal else line['side'],line['unit'])
+                expected={}
+                for group in result['groups']:
+                    for side in ('previous','current'):
+                        for line in group[side]['lines']:
+                            key=identity(line)
+                            self.assertNotIn(side,expected.setdefault(key,{}))
+                            expected[key][side]=line
+                actual={(r['levelId'],r['spaceId'],r['role'],r['objectId'],r['side'],r['unit']):r for r in rows}
+                self.assertEqual(len(rows),len(actual))
+                self.assertEqual(set(actual),set(expected))
+                self.assertEqual(len(rows),28)
+                for i in range(2):
+                    room=f'F{i}-R'
+                    self.assertEqual({(r['role'],r['objectId']) for r in rows if r['spaceId']==room},
+                        {(role,room) for role in ('floor','ceiling')} |
+                        {(role,f'F{i}-W{j}') for j in range(4) for role in ('wall','skirting','reveal')})
+                for key,r in actual.items():
+                    for source_side,review_side in (('previous','before'),('current','after')):
+                        line=expected[key][source_side]
+                        state=r[review_side]
+                        self.assertEqual(state['lines'],[line])
+                        self.assertTrue(line['measurementSource'])
+                        self.assertEqual(state['status'],'missing-price' if line['amount'] is None else 'priced')
+                        self.assertAlmostEqual(state['areaM2'],line['areaM2'])
+                        self.assertEqual(state['amount'],line['amount'])
+                    a,b=expected[key]['previous']['amount'],expected[key]['current']['amount']
+                    if a is None or b is None:
+                        self.assertIsNone(r['fullyPricedDelta'])
+                    else:
+                        self.assertAlmostEqual(r['fullyPricedDelta'],b-a)
+                        if r['spaceId']=='F1-R':
+                            self.assertAlmostEqual(r['fullyPricedDelta'],0)
+                self.assertAlmostEqual(diagnostic['fullyPricedObjectsDelta'],412)
+                self.assertEqual(diagnostic['fullyPricedObjectCount'],27 if missing else 28)
+                self.assertEqual(diagnostic['excludedObjectCount'],1 if missing else 0)
+                retained=next(l for l in result['priceReview']['levels'] if l['levelId']==next(r['levelId'] for r in rows if r['spaceId']=='F1-R'))
+                self.assertAlmostEqual(retained['objectComparison']['fullyPricedObjectsDelta'],0)
+                if missing:
+                    ceiling=next(r for r in rows if r['objectId']=='F1-R' and r['role']=='ceiling')
+                    self.assertAlmostEqual(ceiling['before']['areaM2'],24)
+                    self.assertAlmostEqual(ceiling['after']['areaM2'],24)
+                    self.assertIsNone(ceiling['fullyPricedDelta'])
+            check_native_object_rows(g)
             missing_group_paths=[]
             for tag,p in zip(('old','new'),grouped_paths):
                 opts=json.loads(p.read_text());opts[1]['options']['ceiling']['rate']=None
@@ -422,6 +476,16 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.read
                 self.assertEqual((row['spaceId'],row['role'],row['unit']),('F1-R','ceiling','m2'))
                 self.assertAlmostEqual(row['areaM2'],24);self.assertIsNone(row['amount']);self.assertIsNone(row['rate'])
                 self.assertEqual(pr[stage]['blockedGroups'][0]['roomIds'],['F1-R'])
+            self.assertAlmostEqual(pr['comparison']['fullyPricedRowsDelta'],412)
+            missing_ceiling=next(x for x in pr['comparison']['rows'] if x['spaceId']=='F1-R' and x['role']=='ceiling')
+            self.assertEqual(missing_ceiling['before']['status'],'missing-price')
+            self.assertEqual(missing_ceiling['after']['status'],'missing-price')
+            self.assertAlmostEqual(missing_ceiling['before']['unpricedAreaM2'],24)
+            self.assertAlmostEqual(missing_ceiling['after']['unpricedAreaM2'],24)
+            self.assertIsNone(missing_ceiling['fullyPricedDelta'])
+            self.assertAlmostEqual(pr['levels'][1]['comparison']['fullyPricedRowsDelta'],0)
+            check_native_object_rows(mg,missing=True)
+            self.assertIn('scope or prices changed',grouped(old=missing_group_paths[0]).stderr)
             print('Two-floor finish revision: floor 48 -> 52 m2, retained floor delta 0, selected synthetic price delta 412 CNY; duplicate/stale/missing price isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.
