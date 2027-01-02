@@ -159,6 +159,7 @@ test('native footing stage attachment shares the frozen architectural and power 
 });
 
 import {prepareSurfaceFootingNativePreview} from '../../dist/core/structural-detailing/surface-footing-native-preview.js';
+import {prepareSurfaceFootingBudgetReview} from '../../dist/core/structural-detailing/surface-footing-budget-review.js';
 import {rcMultiSurfaceActionsCSV} from '../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js';
 import {solveMultiSurfaceCombinationStability} from '../../dist/core/structural/coupled-frame-stability.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
@@ -173,7 +174,7 @@ async function combinedPreviewRequest(f){
 }
 test('combined native surface and footing preview uses one actual combination basis and preserves omissions',async()=>{
  for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
-  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),a=await prepareSurfaceFootingNativePreview(input);
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),ra=await prepareSurfaceFootingBudgetReview(input),a=ra.preview;
   assert.equal(await hashJSON(input),original);assert.equal(a.quantityRelease,false);
   const active=listBimObjects(q.project).filter(o=>['beam','column','wall','slab','foundation'].includes(o.category)&&o.phase!=='demolished');
   assert.deepEqual(a.coverage.map(r=>r.objectId).sort(),active.map(o=>o.id).sort());
@@ -181,10 +182,25 @@ test('combined native surface and footing preview uses one actual combination ba
   assert.equal(a.unmappedAnalysisObjects.filter(r=>r.kind==='frame-member').length,4*args[0]);
   const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
   const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
-  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45)),b=await prepareSurfaceFootingNativePreview(next);
+  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45)),rb=await prepareSurfaceFootingBudgetReview(next),b=rb.preview;
   await assert.rejects(()=>prepareSurfaceFootingNativePreview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
   const mixed=structuredClone(input);mixed.footingRequest=structuredClone(mixed.footingRequest);mixed.footingRequest.combinationRequest.combinations[0].factors[0].factor=2;await assert.rejects(()=>prepareSurfaceFootingNativePreview(mixed),/Mixed combination input/);
-  const missing=structuredClone(input);missing.footingMaterialSelections.shift();const partial=await prepareSurfaceFootingNativePreview(missing);assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
+  const missing=structuredClone(input);missing.footingMaterialSelections.shift();const rm=await prepareSurfaceFootingBudgetReview(missing),partial=rm.preview;assert.equal(partial.elements.length,a.elements.length-16);assert.deepEqual(partial.surface.elements,a.surface.elements);
+  for(const review of [ra,rb,rm]){
+   assert.equal(review.report.rows.length,review.preview.coverage.length);assert.equal(review.report.budgetAmount,null);assert.equal(review.report.quantityRelease,false);
+   assert.equal(await hashJSON({report:review.report,file:review.file}),review.reviewSHA256);
+   assert.equal(review.report.projectSHA256,review.preview.projectSHA256);
+   for(const row of review.report.rows){
+    const bars=review.preview.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===row.objectId));
+    const mass=bars.reduce((n,e)=>n+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0);
+    assert.equal(row.barCount,bars.length);assert.equal(row.physicalQuantity,null);assert.equal(row.cost,null);assert.equal(row.unitRate,null);
+    if(bars.length)assert.ok(Math.abs(row.nominalKg-mass)<1e-8);else assert.equal(row.nominalKg,null);
+   }
+  }
+  assert.notEqual(ra.reviewSHA256,rb.reviewSHA256);assert.equal(rm.report.rows.find(r=>r.objectId==='BASE0').nominalKg,null);
+  for(const id of ['BASE1','BASE2','BASE3'])assert.equal(ra.report.rows.find(r=>r.objectId===id).nominalKg,rb.report.rows.find(r=>r.objectId===id).nominalKg);
+  await assert.rejects(()=>prepareSurfaceFootingBudgetReview({...next,surfaceRequest:input.surfaceRequest}),/Mixed BIM source/);
+  console.log('BUDGET_REVIEW',JSON.stringify({storeys:args[0],rows:ra.report.rows.length,ready:ra.report.rows.filter(r=>r.nominalKg!==null).length,missing:rm.report.rows.filter(r=>r.nominalKg===null).length,before:ra.reviewSHA256,after:rb.reviewSHA256}));
   const geom=(r,id)=>r.footing.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===id)).map(e=>e.geometry);
   assert.notDeepEqual(geom(a,'BASE0'),geom(b,'BASE0'));for(const id of ['BASE1','BASE2','BASE3'])assert.deepEqual(geom(a,id),geom(b,id));
   const records=[];
@@ -480,5 +496,128 @@ test('fresh frame replay supplies hoop screening from current multi-storey solve
   console.log('HOOP_QUANTITY_RECEIVER_REVISION',JSON.stringify({storeys:args[0],members:revisedQuantity.report.inventoryMemberCount,addedN,caseCount:revisedFresh.results.length,oldReceiptRejected:true,forgedReceiptRejected:true}));
   replay.members[0].actions[0].frameActionsSI.Vy+=1;await assert.rejects(async()=>selectRcMultiSurfaceHoopsFromFreshReplay({...request,expectedReplaySHA256:await hashJSON(replay)},replay),/was modified/);
   console.log('FRESH_FRAME_HOOPS',JSON.stringify({storeys:args[0],members:reused.members.length,cases,rings,maxError,unchanged:blocked.members.length-1,nominalLengthM:length,nominalMassKg:mass,quantityReviewOnly:true}));
+ }
+});
+
+import {receiveSurfaceFootingBudgetRevision} from '../../dist/core/structural-detailing/surface-footing-budget-review.js';
+test('paired surface footing budget revision replays actual multi-storey quantities and refuses stale evidence',async()=>{
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args),input=await combinedPreviewRequest(q),original=await hashJSON(input),a=await prepareSurfaceFootingBudgetReview(input);
+  const p=structuredClone(q.project);p.revision++;const base=p.bim.elements.find(e=>e.id==='BASE0');base.geometry.height=.45;base.geometry.z=-.45;
+  const cr=structuredClone(q.combinationRequest);cr.cases[0].request.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='N0_0').forces[2]=-20250;
+  const next=await combinedPreviewRequest(await bind(normalizeBuildingProject(p),cr,.45));next.footingMaterialSelections=next.footingMaterialSelections.filter(v=>v.objectId!=='BASE1');next.footingRequest.trials.find(v=>v.objectId==='BASE0').axes.X.count=9;
+  const b=await prepareSurfaceFootingBudgetReview(next),pins={beforeReviewSHA256:a.reviewSHA256,afterReviewSHA256:b.reviewSHA256};
+  const saved=r=>({report:r.report,file:r.file,reviewSHA256:r.reviewSHA256});
+  const revision=await receiveSurfaceFootingBudgetRevision(input,next,saved(a),saved(b),pins),rows=revision.report.rows;
+  assert.equal(await hashJSON(input),original);assert.equal(await hashJSON({report:revision.report,file:revision.file}),revision.revisionSHA256);
+  assert.equal(rows.length,a.report.rows.length);assert.equal(new Set(rows.map(r=>r.objectId)).size,rows.length);
+  const get=id=>rows.find(r=>r.objectId===id);assert.equal(get('BASE0').geometryUnchanged,false);assert.ok(get('BASE0').deltaNominalKg>0);assert.equal(get('BASE1').afterNominalKg,null);assert.equal(get('BASE1').deltaNominalKg,null);
+  for(const id of ['BASE2','BASE3']){assert.equal(get(id).deltaNominalKg,0);assert.equal(get(id).geometryUnchanged,true);}
+  const mass=(r,id)=>r.preview.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===id)).reduce((n,e)=>n+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0);
+  for(const row of rows){assert.equal(row.cost,null);assert.equal(row.physicalQuantity,null);if(row.deltaNominalKg!==null)assert.ok(Math.abs(row.deltaNominalKg-(mass(b,row.objectId)-mass(a,row.objectId)))<1e-8);}
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(input,next,saved(a),saved(a),pins),/Stale or changed surface budget review/);
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(next,input,saved(b),saved(a),{beforeReviewSHA256:b.reviewSHA256,afterReviewSHA256:a.reviewSHA256}),/Expected newer revision/);
+  const forged=structuredClone(saved(b));forged.report.rows.find(r=>r.nominalKg!==null).nominalKg+=1;forged.reviewSHA256=await hashJSON({report:forged.report,file:forged.file});
+  await assert.rejects(()=>receiveSurfaceFootingBudgetRevision(input,next,saved(a),forged,{...pins,afterReviewSHA256:forged.reviewSHA256}),/Stale or changed surface budget replay/);
+  console.log('PAIRED_SURFACE_BUDGET',JSON.stringify({storeys:args[0],rows:rows.length,comparable:rows.filter(r=>r.deltaNominalKg!==null).length,unchanged:rows.filter(r=>r.geometryUnchanged===true).length,revisionSHA256:revision.revisionSHA256,base0Delta:get('BASE0').deltaNominalKg}));
+ }
+});
+
+test('coupled steel budget review uses same solved frame and native surface inventory',async()=>{
+ const {replayRcMultiSurfaceFrameFromFreshCombination}=await import('../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js');
+ const {prepareCoupledSteelBudgetReview}=await import('../../dist/core/structural-detailing/coupled-steel-budget-review.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),fresh=await solveMultiSurfaceLoadCombinations(q.combinationRequest);
+  const section={widthMm:400,depthMm:400,patches:[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,yMm:y,widthMm:16,depthMm:16,source:src}))),concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:await hashJSON(fresh),members};
+  const direct=await replayRcMultiSurfaceFrameFromFreshCombination(replayRequest,fresh);
+  const input=await combinedPreviewRequest(q);input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;assert.deepEqual(replay,direct);
+  const mappings=replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,geometry:{diameterMm:12,coverMm:30,innerRadiusMm:24,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:280,leverArmYmm:280,cotTheta:1,source:src},stations:{endCoverUm:30000,minimumClearGapUm:20000,firstCenterUm:50000,lastCenterUm:Math.round(m.lengthM*1e6)-50000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]}));
+  const request={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,replayRequest,expectedReplaySHA256:await hashJSON(replay),members:mappings,coverageMode:'selected-members-only',invalidHoopPolicy:'isolate-explicit-hoop'};
+  const pin=await hashJSON(input),review=await prepareCoupledSteelBudgetReview(input,request),r=review.report;
+  assert.equal(await hashJSON(input),pin);assert.equal(r.combinationSHA256,await hashJSON(fresh));assert.equal(r.budgetAmount,null);assert.equal(r.quantityRelease,false);
+  assert.equal(r.rows.length,review.surface.report.rows.length+5*args[0]);assert.equal(r.rows.filter(v=>v.kind==='frame-longitudinal'&&v.nominalKg===null).length,5*args[0]);
+  for(const v of r.rows){assert.equal(v.physicalQuantity,null);assert.equal(v.cost,null);assert.equal(v.unitRate,null);
+   if(v.kind==='frame-ideal-ring'){const m=review.hoops.screening.members.find(x=>x.objectId===v.objectId),g=m.ring,d=g.diameterMm,R=g.innerRadiusMm+d/2;const L=(2*(g.outerWidthMm+g.outerHeightMm-2*d-4*R)+2*Math.PI*R)/1000;assert.ok(Math.abs(v.nominalKg-m.rings.length*L*Math.PI*(d/2000)**2*g.densityKgM3)<1e-8);}
+   if(v.kind==='surface-footing-straight'&&v.nominalKg!==null){const bars=review.surface.preview.elements.filter(e=>e.properties.some(p=>p.name==='HostId'&&p.value===v.objectId));assert.ok(Math.abs(v.nominalKg-bars.reduce((n,e)=>n+Math.PI*e.geometry.diameter**2/4*Math.hypot(...e.geometry.end.map((x,i)=>x-e.geometry.start[i]))*7850,0))<1e-8);}
+  }
+  const changed=structuredClone(request);changed.members[0].geometry.coverMm=35;const next=await prepareCoupledSteelBudgetReview(input,changed);const key=changed.members[0].objectId;
+  assert.notEqual(next.report.rows.find(v=>v.objectId===key&&v.kind==='frame-ideal-ring').nominalKg,r.rows.find(v=>v.objectId===key&&v.kind==='frame-ideal-ring').nominalKg);
+  assert.deepEqual(next.report.rows.filter(v=>v.objectId!==key),r.rows.filter(v=>v.objectId!==key));
+  const missing=await prepareCoupledSteelBudgetReview(input,null);assert.ok(missing.report.rows.filter(v=>v.kind==='frame-ideal-ring').every(v=>v.nominalKg===null));
+  const stale=structuredClone(request);stale.expectedReplaySHA256='0'.repeat(64);await assert.rejects(()=>prepareCoupledSteelBudgetReview(input,stale),/Stale replay result/);
+  assert.equal(review.reviewSHA256,await hashJSON({report:r,file:review.file}));
+  console.log('COUPLED_STEEL_REVIEW',JSON.stringify({storeys:args[0],rows:r.rows.length,ready:r.rows.filter(v=>v.nominalKg!==null).length,missing:r.rows.filter(v=>v.nominalKg===null).length,unchanged:r.rows.filter(v=>v.objectId!==key).length,sha:review.reviewSHA256}));
+ }
+});
+
+test('coupled longitudinal candidate shares the native whole-building solve and isolates explicit geometry failures',async()=>{
+ const {prepareCoupledSteelBudgetReview}=await import('../../dist/core/structural-detailing/coupled-steel-budget-review.js');
+ const {prepareRcBiaxialCircularBars}=await import('../../dist/core/structural-detailing/rc-biaxial-circular-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q);
+  const bars=[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,depthMm:200-y,diameterMm:16})));
+  const section={widthMm:400,depthMm:400,patches:prepareRcBiaxialCircularBars(400,400,bars,src).patches,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:i%2?{x:'-z',y:'-y'}:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:q.expectedCombinationSHA256,members};
+  const mappings=replay.members.map(m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256,bars:structuredClone(bars),geometry:{sideCoverMm:30,startCoverMm:30,endCoverMm:30,minimumGapMm:20,densityKgM3:7850,sides:12,geometrySource:src,densitySource:src,clearanceSource:src}}));
+  const request={replayRequest,expectedReplaySHA256:await hashJSON(replay),members:mappings};
+  const pin=await hashJSON({input,request}),review=await prepareCoupledSteelBudgetReview(input,null,request);
+  assert.equal(review.report.longitudinalReviewSHA256,review.longitudinal.reviewSHA256);assert.equal(review.report.combinationSHA256,q.expectedCombinationSHA256);
+  const candidates=review.report.rows.filter(r=>r.kind==='frame-longitudinal');assert.equal(candidates.length,5*args[0]);assert.ok(candidates.every(r=>r.nominalKg>0&&r.count===4),JSON.stringify(candidates));
+  let maxResidual=0;
+  for(const r of candidates){const v=review.longitudinal.report.members.find(m=>m.objectId===r.objectId),m=replay.members.find(m=>m.objectId===r.objectId);assert.ok(v.checks.every(c=>c.check.converged));maxResidual=Math.max(maxResidual,...v.checks.map(c=>c.check.maxScaledResidual));assert.ok(Math.abs(r.nominalKg-4*Math.PI*(.016/2)**2*(m.lengthM-.06)*7850)<1e-8);for(const b of v.geometry.solids)assert.ok(Math.abs(Math.hypot(...b.endMm.map((x,i)=>x-b.startMm[i]))/1000-(m.lengthM-.06))<1e-9);}
+  const changed=structuredClone(request);changed.members[0].geometry.startCoverMm=50;changed.members[1].bars[0].diameterMm=20;changed.members.pop();
+  const next=await prepareCoupledSteelBudgetReview(input,null,changed),keys=r=>JSON.stringify([r.objectId,r.kind]),nextRows=new Map(next.report.rows.map(r=>[keys(r),r]));
+  const changedIds=new Set([mappings[0].objectId,mappings[1].objectId,mappings.at(-1).objectId]);
+  let unchanged=0;for(const r of review.report.rows){const n=nextRows.get(keys(r));if(r.kind!=='frame-longitudinal'||!changedIds.has(r.objectId)){assert.deepEqual(n,r);unchanged++;}}
+  const get=id=>next.report.rows.find(r=>r.objectId===id&&r.kind==='frame-longitudinal');
+  assert.ok(Math.abs(candidates.find(r=>r.objectId===mappings[0].objectId).nominalKg-get(mappings[0].objectId).nominalKg-4*Math.PI*(.016/2)**2*.02*7850)<1e-8);
+  assert.equal(get(mappings[1].objectId).status,'blocked-invalid-longitudinal-mapping');assert.equal(get(mappings[1].objectId).nominalKg,null);assert.equal(get(mappings.at(-1).objectId).nominalKg,null);
+  await assert.rejects(()=>prepareCoupledSteelBudgetReview(input,null,{...request,expectedReplaySHA256:'0'.repeat(64)}),/Stale longitudinal replay/);
+  assert.equal(await hashJSON({input,request}),pin);assert.ok(next.report.rows.every(r=>r.physicalQuantity===null&&r.unitRate===null&&r.cost===null));
+  console.log('COUPLED_LONGITUDINAL',JSON.stringify({storeys:args[0],members:candidates.length,rows:review.report.rows.length,unchanged,maxResidual,deltaKg:4*Math.PI*(.016/2)**2*.02*7850,missing:2}));
+ }
+});
+
+test('coupled steel joint cage uses actual same-source longitudinal and hoop candidates',async()=>{
+ const {prepareCoupledSteelBudgetReview}=await import('../../dist/core/structural-detailing/coupled-steel-budget-review.js');
+ const {prepareRcBiaxialCircularBars}=await import('../../dist/core/structural-detailing/rc-biaxial-circular-bars.js');
+ for(const args of [[2,4,3,3.2,'+X'],[4,3,5,3.5,'+Y']]){
+  const q=await footingFixture(...args,0,true),input=await combinedPreviewRequest(q);
+  const bars=[-140,140].flatMap((x,i)=>[-140,140].map((y,j)=>({id:'B'+i+j,xMm:x,depthMm:200-y,diameterMm:16})));
+  const section={widthMm:400,depthMm:400,patches:prepareRcBiaxialCircularBars(400,400,bars,src).patches,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source:src},source:src};
+  const members=q.combinationRequest.cases[0].request.model.frame.members.map((m,i)=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:i%2?{x:'-z',y:'-y'}:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+  input.surfaceRequest.designRequest.members=members;
+  const preview=await prepareSurfaceFootingNativePreview(input),replay=preview.surface.frameSectionReference;
+  const replayRequest={format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q.combinationRequest,expectedCombinationInputSHA256:await hashJSON(q.combinationRequest),expectedCombinationResultSHA256:q.expectedCombinationSHA256,members};
+  const expectedReplaySHA256=await hashJSON(replay),identity=m=>({memberId:m.memberId,objectId:m.objectId,sectionSHA256:m.sectionSHA256});
+  const longitudinal={replayRequest,expectedReplaySHA256,members:replay.members.map(m=>({...identity(m),bars:structuredClone(bars),geometry:{sideCoverMm:30,startCoverMm:30,endCoverMm:30,minimumGapMm:20,densityKgM3:7850,sides:12,geometrySource:src,densitySource:src,clearanceSource:src}}))};
+  const hoop={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,replayRequest,expectedReplaySHA256,members:replay.members.map(m=>({...identity(m),geometry:{diameterMm:12,coverMm:30,innerRadiusMm:24,densityKgM3:7850,surfaceChordToleranceMm:.5,radialSides:8,geometrySource:src,densitySource:src},steel:{yieldMPa:400,effectiveStressMPa:300,source:src},truss:{leverArmXmm:280,leverArmYmm:280,cotTheta:1,source:src},stations:{endCoverUm:30000,minimumClearGapUm:20000,firstCenterUm:50000,lastCenterUm:Math.round(m.lengthM*1e6)-50000,source:src},candidates:[{id:'P100',maximumPitchUm:100000,source:src},{id:'P150',maximumPitchUm:150000,source:src}]})),coverageMode:'selected-members-only',invalidHoopPolicy:'isolate-explicit-hoop'};
+  const cage={members:replay.members.slice(0,3).map(m=>({memberId:m.memberId,objectId:m.objectId,minimumLinkGapMm:2,clearanceSource:src}))};
+  const inputPin=await hashJSON({input,hoop,longitudinal,cage}),review=await prepareCoupledSteelBudgetReview(input,hoop,longitudinal,cage);
+  assert.equal(review.report.cageReviewSHA256,review.cage.reviewSHA256);assert.equal(review.cage.report.combinationSHA256,q.expectedCombinationSHA256);
+  const accepted=review.cage.report.coverage.filter(v=>v.status==='nominal-cage-reference');assert.equal(accepted.length,3,JSON.stringify(review.cage.report.coverage));
+  assert.equal(review.cage.files.length,15);
+  for(const a of accepted){const m=replay.members.find(v=>v.memberId===a.memberId),g=JSON.parse(review.cage.files.find(f=>f.name===a.files[0]).content);const L=(2*(340+340-24-4*30)+2*Math.PI*30)/1000;
+   assert.ok(Math.abs(a.nominalMassKg-7850*(4*Math.PI*.008**2*(m.lengthM-.06)+a.ringCount*Math.PI*.006**2*L))<1e-8);
+   assert.equal(g.transverse.rings.length,a.ringCount);assert.equal(g.longitudinal.solids.length,4);assert.ok(g.transverse.enclosure.every(b=>b.pass));assert.ok(g.transverse.clearance.pass);
+   assert.equal(review.report.rows.filter(r=>r.objectId===a.objectId).reduce((s,r)=>s+r.nominalKg,0),a.nominalMassKg);
+  }
+  for(const f of review.cage.files){assert.equal(await sha256(f.content),f.sha256);assert.equal(new TextEncoder().encode(f.content).length,f.byteCount);if(f.name.endsWith('.dxf'))assert.match(f.content,/ENTITIES/);}
+  const changed=structuredClone(cage);changed.members[0].minimumLinkGapMm=20;delete changed.members[1].minimumLinkGapMm;
+  const next=await prepareCoupledSteelBudgetReview(input,hoop,longitudinal,changed),key=new Set(changed.members.slice(0,2).map(m=>m.objectId));
+  assert.equal(next.cage.report.coverage.find(r=>r.objectId===changed.members[0].objectId).reason,'bar-not-enclosed-with-clearance');
+  assert.equal(next.cage.report.coverage.find(r=>r.objectId===changed.members[1].objectId).status,'blocked-cage-input');
+  assert.ok(next.report.rows.filter(r=>key.has(r.objectId)).every(r=>r.nominalKg===null));
+  assert.deepEqual(next.report.rows.filter(r=>!key.has(r.objectId)),review.report.rows.filter(r=>!key.has(r.objectId)));
+  assert.equal(next.cage.files.length,5);assert.ok(next.report.rows.every(r=>r.physicalQuantity===null&&r.unitRate===null&&r.cost===null));
+  await assert.rejects(()=>prepareCoupledSteelBudgetReview(input,hoop,{...longitudinal,expectedReplaySHA256:'0'.repeat(64)},cage),/Stale longitudinal replay/);
+  assert.equal(await hashJSON({input,hoop,longitudinal,cage}),inputPin);
+  console.log('COUPLED_JOINT_CAGE',JSON.stringify({storeys:args[0],frameInventory:replay.members.length,accepted:accepted.length,rings:accepted.reduce((n,r)=>n+r.ringCount,0),bars:12,files:review.cage.files.length,blockedAfter:2,unchanged:next.report.rows.filter(r=>!key.has(r.objectId)).length,maxCageKg:Math.max(...accepted.map(r=>r.nominalMassKg)),reviewSHA256:review.cage.reviewSHA256}));
  }
 });
