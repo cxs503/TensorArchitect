@@ -41,3 +41,36 @@ export function assertGroupedSourceClosure(mapping,roomIds,scopeObjectIds){
       throw new RangeError('Shared finish source requires all witnessed rooms in one group');
   }
 }
+
+/** Diagnostic partial pricing of the existing disjoint, replayed finish groups.
+ * A joint group with unresolved physical allocation is excluded from aggregation;
+ * missing-price lines are retained even in that group. No price is inferred. */
+export function summarizeGroupedFinishPriceReview(groups){
+  const require=(v,m)=>{if(!v)throw new RangeError(m);};
+  const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8+1e-10*Math.max(Math.abs(a),Math.abs(b));
+  const stage=(items,key)=>{
+    const included=[],excludedGroups=[],unpricedRows=[],blockedGroups=[];
+    for(const g of items){
+      const s=g[key],coverageComplete=g.kind==='room'||s.coverageComplete===true;
+      require(s.levelId===g.levelId&&Array.isArray(s.lines)&&s.lines.every(l=>l.levelId===g.levelId&&g.roomIds.includes(l.spaceId)&&l.unit==='m2'&&Number.isFinite(l.areaM2)&&l.areaM2>=0&&(l.amount===null||(Number.isFinite(l.amount)&&l.amount>=0))),'Invalid grouped price review line');
+      const subtotal=s.lines.reduce((n,l)=>n+(l.amount??0),0),missing=s.lines.filter(l=>l.amount===null);
+      require(close(subtotal,s.knownSubtotal),'Grouped price review subtotal mismatch');
+      const scope={kind:g.kind,levelId:g.levelId,roomIds:g.roomIds};
+      if(coverageComplete)included.push(subtotal);else excludedGroups.push(scope);
+      unpricedRows.push(...missing.map(l=>({...l,groupKind:g.kind,groupRoomIds:g.roomIds,coverageComplete})));
+      const heightComplete=g.kind==='room'?s.heightStatus==='above-target':s.heightComplete===true;
+      const eligibleTotal=g.kind==='room'?s.heightAndPriceGatedSelectedScopeTotal:s.coordinatedSelectedScopeTotal;
+      if(eligibleTotal===null)blockedGroups.push({...scope,coverageComplete,heightComplete,missingPriceCount:missing.length});
+    }
+    const knownSubtotalCoverageCompleteGroups=included.length?included.reduce((a,b)=>a+b,0):null;
+    require(knownSubtotalCoverageCompleteGroups===null||Number.isFinite(knownSubtotalCoverageCompleteGroups),'Nonfinite grouped known subtotal');
+    return {knownSubtotalCoverageCompleteGroups,coverageCompleteGroupCount:included.length,excludedGroups,unpricedRows,blockedGroups};
+  };
+  const pair=items=>{
+    const before=stage(items,'previous'),after=stage(items,'current');
+    const knownSubtotalDelta=before.excludedGroups.length||after.excludedGroups.length?null:after.knownSubtotalCoverageCompleteGroups-before.knownSubtotalCoverageCompleteGroups;
+    require(knownSubtotalDelta===null||Number.isFinite(knownSubtotalDelta),'Nonfinite grouped known subtotal delta');
+    return {before,after,knownSubtotalDelta};
+  };
+  return {...pair(groups),levels:[...new Set(groups.map(g=>g.levelId))].map(levelId=>({levelId,...pair(groups.filter(g=>g.levelId===levelId))})),scope:'Diagnostic known area-price subtotal of coverage-complete selected finish groups only; not a coordinated or whole-project budget.'};
+}

@@ -9,7 +9,7 @@ import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {measureAuthoredCombinedRoomFinishBudget,measureAuthoredJointCombinedRoomFinishBudget} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {jointFinishRevisionLedger} from '../../dist/core/cost/joint-finish-revision-ledger.js';
-import {assertGroupedSourceClosure,summarizeGroupedFinishRevision} from '../../dist/core/cost/grouped-finish-revision.js';
+import {assertGroupedSourceClosure,summarizeGroupedFinishRevision,summarizeGroupedFinishPriceReview} from '../../dist/core/cost/grouped-finish-revision.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -402,7 +402,7 @@ async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOption
     groups.push({kind,roomIds,...result});
     summaries.push({kind,roomIds,levelId:result.levelId,currency:result.current.currency,scopeObjectIds:result.scopeObjectIds,quantities:result.quantities,beforeTotal,afterTotal});
   }
-  return {...verified.receipt,groupedFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,groups,...summarizeGroupedFinishRevision(summaries)}};
+  return {...verified.receipt,groupedFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,groups,...summarizeGroupedFinishRevision(summaries),priceReview:summarizeGroupedFinishPriceReview(groups)}};
 }
 
 const args=process.argv.slice(2);
