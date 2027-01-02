@@ -37,6 +37,8 @@ def audit(archive, directory):
     prefix = directory.rstrip('/') + '/' if directory else ''
     result = dict(archive_sha256=digest, sheets=0, lines=0, texts=0,
                   associated_dimension_texts=0, overall_dimension_values=0,
+                  overall_dimension_lines=0, overall_dimension_text_positions=0,
+                  header_positions=0,
                   max_position_error_mm=0.0, unpaired_paper_annotations=0,
                   unpaired_dxf_annotations=0, unpaired_overall_dimension_lines=0,
                   target_client_verified=False, physical_print_verified=False,
@@ -124,13 +126,49 @@ def audit(archive, directory):
                 result['associated_dimension_texts'] += int(e.dxf.layer == 'TA_DIM')
             if not room:
                 need(all(e.dxf.layer == 'TA_DIM' for e in dl[len(sl):]), 'unexpected overall lines')
-                result['unpaired_overall_dimension_lines'] += 6
+                x0,y0 = (v*1000 for v in lo)
+                x1,y1 = (v*1000 for v in hi)
+                k = scale
+                expected_lines = [((x0,y0-2*k),(x0,y0-10*k)),
+                                  ((x1,y0-2*k),(x1,y0-10*k)),
+                                  ((x0,y0-7*k),(x1,y0-7*k)),
+                                  ((x1+2*k,y0),(x1+10*k,y0)),
+                                  ((x1+2*k,y1),(x1+10*k,y1)),
+                                  ((x1+7*k,y0),(x1+7*k,y1))]
+                for e,(a,b) in zip(dl[len(sl):], expected_lines):
+                    position(e.dxf.start, (*a,0.0))
+                    position(e.dxf.end, (*b,0.0))
+                    result['overall_dimension_lines'] += 1
                 for e, role in zip(dt[len(st):len(st)+2], ('horizontal-dimension','vertical-dimension')):
                     matching = [f for f in root.iter(NS+'text') if f.get('data-role') == role]
                     need(len(matching) == 1 and e.dxf.layer == 'TA_DIM' and e.dxf.text == matching[0].text,
                          'overall dimension value mismatch')
+                    f = matching[0]
+                    expected_length = (hi[0]-lo[0]) if role == 'horizontal-dimension' else (hi[1]-lo[1])
+                    need(abs(float(f.get('data-measurement-metres'))-expected_length)*1000 <= TOL_MM,
+                         'overall dimension measurement mismatch')
+                    expected = world(f,'x','y')
+                    position(e.dxf.insert, expected)
+                    position(e.dxf.align_point, expected)
+                    need(e.dxf.halign == 1 and e.dxf.valign == 0 and
+                         abs(e.dxf.height-2.4*scale) <= TOL_MM,
+                         'overall dimension text format mismatch')
+                    angle = 0 if role == 'horizontal-dimension' else 90
+                    need(abs((e.dxf.rotation-angle+180)%360-180) <= 1e-6,
+                         'overall dimension rotation mismatch')
                     result['overall_dimension_values'] += 1
+                    result['overall_dimension_text_positions'] += 1
             need(all(e.dxf.layer == 'TA_TEXT' for e in dt[-3:]), 'unexpected DXF title annotations')
+            for i,e in enumerate(dt[-3:]):
+                expected = (lo[0]*1000,hi[1]*1000+(14-i*4)*scale,0.0)
+                position(e.dxf.insert, expected)
+                position(e.dxf.align_point, expected)
+                need(e.dxf.halign == 0 and e.dxf.valign == 0 and
+                     abs(e.dxf.height-2.5*scale) <= TOL_MM and
+                     abs((e.dxf.rotation+180)%360-180) <= 1e-6,
+                     'drawing header text format mismatch')
+                result['header_positions'] += 1
+            # Header values and paper-only annotations remain outside this positional audit.
             result['unpaired_dxf_annotations'] += 3
             result['unpaired_paper_annotations'] += sum(not e.get('data-layer') for e in root.iter(NS+'text'))-(0 if room else 2)
             result['sheets'] += 1
@@ -147,7 +185,8 @@ def negative_replay(archive, directory):
         name = prefix+sheet['dxf']
         original_dxf = original.read(name).decode('utf-8-sig')
         result = {}
-        for mode in ('translated_line', 'changed_text', 'shifted_text_alignment', 'rotated_text'):
+        for mode in ('translated_line', 'changed_text', 'shifted_text_alignment', 'rotated_text',
+                     'translated_overall_dimension', 'shifted_overall_label', 'shifted_header'):
             doc = ezdxf.read(io.StringIO(original_dxf))
             msp = doc.modelspace()
             line = next(e for e in msp.query('LINE') if e.dxf.layer != 'TA_DIM')
@@ -160,8 +199,16 @@ def negative_replay(archive, directory):
                 text.dxf.text += '!'
             elif mode == 'shifted_text_alignment':
                 text.dxf.align_point += ezdxf.math.Vec3(25,0,0)
-            else:
+            elif mode == 'rotated_text':
                 text.dxf.rotation += 15
+            elif mode == 'translated_overall_dimension':
+                line = list(msp.query('LINE'))[-1]
+                line.dxf.start += ezdxf.math.Vec3(25,0,0)
+                line.dxf.end += ezdxf.math.Vec3(25,0,0)
+            else:
+                text = list(msp.query('TEXT'))[-5 if mode == 'shifted_overall_label' else -1]
+                text.dxf.insert += ezdxf.math.Vec3(25,0,0)
+                text.dxf.align_point += ezdxf.math.Vec3(25,0,0)
             out = io.StringIO()
             doc.write(out)
             candidate = pathlib.Path(tmp)/'mutation.zip'
