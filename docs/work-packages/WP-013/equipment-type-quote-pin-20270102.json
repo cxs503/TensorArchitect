@@ -1,0 +1,115 @@
+{
+  "date": "2027-01-02",
+  "claim": 8293175248,
+  "base": "e282187444e760898cfe6e3f6311fe37176ca20d",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Optional explicit native equipment type quotation replay, not installed equipment selection or full estimate",
+  "input": {
+    "equipmentTypePin": {
+      "typeId": "current normalized BIM equipment type ID",
+      "typeSHA256": "SHA-256 of canonical JSON of normalized BIM type record"
+    },
+    "unitRate": "explicit CNY per equipment unit in synthetic tests; no inference",
+    "priceSource": "explicit quoted source",
+    "priceDate": "explicit YYYY-MM-DD"
+  },
+  "baselineSource": {
+    "artifactId": 18425457395,
+    "outerSHA256": "9bb4d0673e798a13f5ddbfa60d6e9e6909747c7d51f7a1f909360f374897534a",
+    "publishChecksums": "10/10",
+    "sourceZipCRC": "pass",
+    "nativeGit": "exit 128 DNS failure",
+    "notFullExactCheckout": true,
+    "matchedMainBlobs": {
+      "dist/core/plumbing/room-mep-quantity-budget.js": "dd035d507a9678a5177d3aaa4081a362d90f00ac",
+      "tests/plumbing/room-mep-coverage.test.mjs": "233d0950573eefec3d8f7297e12a62b657cc0194",
+      "dist/core/plumbing/room-mep-coverage.js": "5888454ac83c6f1caa9fd99af19ac43f9a8426ce",
+      "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/construction-cost.js": "f54549282e417fd345bc0973d1ad6c60cfea9720",
+      "dist/core/production-data.js": "5fba825144c8ab2e2b5d526144270a63a27b27ae",
+      "dist/core/bim-schema.js": "1739358c5eef128693bce6cf7814008f453a888e"
+    }
+  },
+  "executedBlobs": {
+    "dist/core/plumbing/room-mep-quantity-budget.js": "7c1434ca14e679242fa7f52909f86b2545520a81",
+    "tests/plumbing/room-mep-coverage.test.mjs": "b165d4dfc079d56929a9a58fda87788a380ea74a"
+  },
+  "commands": [
+    "node --test --test-name-pattern='native equipment type quotation' tests/plumbing/room-mep-coverage.test.mjs",
+    "node --test tests/plumbing/room-mep-coverage.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "environment": "Node 22.16.0",
+  "failures": [
+    "initial source ZIP lacked dist/vendor/earcut.js; restored real vendor files from verified asset ZIP",
+    "24x16 m residential generator infeasible with retained program; enlarged synthetic case to 30x20 without reducing acceptance",
+    "corrected fixture on original production module: 0/2 unknown field equipmentTypePin"
+  ],
+  "results": {
+    "focused": "2/2 pass",
+    "fullSpecialist": "14/14 pass (7.574 s)",
+    "planCheck": "pass; PR changed-file check not run locally",
+    "planRender": "pass",
+    "cases": [
+      {
+        "use": "residential",
+        "levels": 2,
+        "widthM": 30,
+        "depthM": 20,
+        "objects": 2,
+        "oldKnownCostCNY": 1100,
+        "staleKnownCostCNY": 300,
+        "newKnownCostCNY": 1550,
+        "deltaCNY": 450,
+        "unaffectedRows": 1,
+        "changedQuantityEa": 1,
+        "totalCost": null
+      },
+      {
+        "use": "office",
+        "levels": 3,
+        "widthM": 36,
+        "depthM": 24,
+        "objects": 3,
+        "oldKnownCostCNY": 2300,
+        "staleKnownCostCNY": 600,
+        "newKnownCostCNY": 2950,
+        "deltaCNY": 650,
+        "unaffectedRows": 2,
+        "changedQuantityEa": 1,
+        "totalCost": null
+      }
+    ],
+    "negativeChecks": [
+      "same object ID with new type rejects old price",
+      "same type ID with changed normalized type record rejects old quote",
+      "old receipt rejected",
+      "null rate remains unknown",
+      "conflicting condition pins rejected",
+      "malformed digest rejected",
+      "original input unchanged"
+    ],
+    "oracle": "Independent one unit per native equipment and explicit sum of supplied per-unit rates; duplicate summer/winter conditions do not double count."
+  },
+  "outputs": [
+    "native-mep-budget-review.json (existing matrix integration)",
+    "native-mep-budget-quantities.csv (existing matrix integration; conditional equipmentTypeStatus and quoted/current type ID and digest columns)"
+  ],
+  "limitations": [
+    "New tests execute actual native adapter directly; existing service matrix regression passes, no new pinned full-stage/workbench test.",
+    "Both synthetic use/size variants share base layout generator.",
+    "Optional pin only; legacy unpinned review remains unchanged. Pin verifies normalized type identity, not commercial quotation authenticity, geometry/installation compatibility or candidate ID mapping.",
+    "No automatic BIM type replacement, physical equipment compatibility, full-system or whole-building approval.",
+    "Integration owner must map selected candidate to actual BIM type and quote pin, expose optional field and run exact CI and frozen receiving; no shared edits, merge, deployment or private project."
+  ]
+}

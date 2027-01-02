@@ -20,18 +20,24 @@ export async function buildNativeMepQuantityBudget(raw){
   if(conditionIds.has(conditionId))throw new RangeError('duplicate condition');conditionIds.add(conditionId);
   const seen=new Set();
   for(const a of rows(c.items,'quantity bindings',1000)){
-   plain(a,['objectId','discipline','ownershipSource','measurementBasis','unitRate','priceSource','priceDate'],'quantity binding');
+   plain(a,['objectId','discipline','ownershipSource','measurementBasis','unitRate','priceSource','priceDate','equipmentTypePin'],'quantity binding');
    const objectId=id(a.objectId),o=byId.get(objectId);
    if(!o||seen.has(objectId))throw new RangeError('foreign or duplicate condition object');seen.add(objectId);
    if(!allowed[o.category].includes(a.discipline))throw new RangeError('incompatible discipline');
    const b={objectId,discipline:a.discipline,ownershipSource:text(a.ownershipSource,'ownership source'),measurementBasis:text(a.measurementBasis,'measurement basis',4000),unitRate:a.unitRate==null?null:finite(a.unitRate,'unit rate',0,1e12),priceSource:text(a.priceSource??'','price source',2000,true),priceDate:a.priceDate??null};
    if(b.priceDate!==null&&(typeof b.priceDate!=='string'||!/^\d{4}-\d\d-\d\d$/.test(b.priceDate)||!Number.isFinite(Date.parse(b.priceDate+'T00:00:00Z'))||new Date(b.priceDate+'T00:00:00Z').toISOString().slice(0,10)!==b.priceDate))throw new RangeError('invalid price date');
+   if(Object.hasOwn(a,'equipmentTypePin')){
+    if(o.category!=='equipment')throw new RangeError('equipment type pin requires equipment');
+    const pin=plain(a.equipmentTypePin,['typeId','typeSHA256'],'equipment type pin');
+    if(typeof pin.typeSHA256!=='string'||!/^[a-f0-9]{64}$/.test(pin.typeSHA256))throw new RangeError('invalid equipment type digest');
+    b.equipmentTypePin={typeId:id(pin.typeId),typeSHA256:pin.typeSHA256};
+   }
    const prior=bindings.get(objectId);
    if(prior&&canonicalJSON(prior.binding)!==canonicalJSON(b))throw new RangeError('conflicting ownership or rate for physical object');
    if(prior)prior.conditionIds.push(conditionId);else bindings.set(objectId,{binding:b,conditionIds:[conditionId]});
   }
  }
- const inventory=[],items=[];
+ const inventory=[],items=[],typeDigests=new Map();
  for(const o of objects){
   const ref=bindings.get(o.id),b=ref?.binding,quantitySource=o.category==='equipment'?'count':'length',unit=quantitySource==='count'?'ea':'m';
   const issues=[];let quantity=null;
@@ -41,8 +47,17 @@ export async function buildNativeMepQuantityBudget(raw){
   if(!issues.length)quantity=quantitySource==='count'?1:o.quantities.length;
   if(!b)issues.push('missing-ownership');
   if(b&&(b.unitRate===null||!b.priceSource||!b.priceDate))issues.push('missing-qualified-rate');
-  if(quantity!==null&&b)items.push({id:o.id,name:o.name,objectIds:[o.id],unit,quantitySource,quantity:null,unitRate:issues.includes('missing-qualified-rate')?null:b.unitRate,currency:p.bim.settings.currency,kind:'material',factor:1,discipline:b.discipline,priceSource:b.priceSource,priceDate:b.priceDate,measurementBasis:b.measurementBasis,scopeCode:o.category==='pipe'?'mapped-pipe-body':'native-mep-object',sourceProjectKey});
-  inventory.push({objectId:o.id,category:o.category,levelId:o.levelId,buildingId:o.buildingId,systemId:o.systemId,phase:o.phase,discipline:b?.discipline??null,ownershipSource:b?.ownershipSource??null,conditionIds:ref?.conditionIds??[],quantitySource,unit,quantity,issues});
+  let equipmentTypeReview=null;
+  if(b?.equipmentTypePin){
+   const type=p.bim.types.find(t=>t.id===o.typeId);
+   if(type&&!typeDigests.has(type.id))typeDigests.set(type.id,await hashJSON(type));
+   const currentTypeId=type?.id??null,currentTypeSHA256=type?typeDigests.get(type.id):null;
+   const status=currentTypeId===b.equipmentTypePin.typeId&&currentTypeSHA256===b.equipmentTypePin.typeSHA256?'matched':'stale';
+   equipmentTypeReview={status,quotedTypeId:b.equipmentTypePin.typeId,quotedTypeSHA256:b.equipmentTypePin.typeSHA256,currentTypeId,currentTypeSHA256};
+   if(status==='stale')issues.push('stale-equipment-type-quote');
+  }
+  if(quantity!==null&&b)items.push({id:o.id,name:o.name,objectIds:[o.id],unit,quantitySource,quantity:null,unitRate:issues.includes('missing-qualified-rate')||equipmentTypeReview?.status==='stale'?null:b.unitRate,currency:p.bim.settings.currency,kind:'material',factor:1,discipline:b.discipline,priceSource:equipmentTypeReview?.status==='stale'?'':b.priceSource,priceDate:equipmentTypeReview?.status==='stale'?null:b.priceDate,measurementBasis:b.measurementBasis,scopeCode:o.category==='pipe'?'mapped-pipe-body':'native-mep-object',sourceProjectKey});
+  inventory.push({objectId:o.id,category:o.category,levelId:o.levelId,buildingId:o.buildingId,systemId:o.systemId,phase:o.phase,discipline:b?.discipline??null,ownershipSource:b?.ownershipSource??null,conditionIds:ref?.conditionIds??[],quantitySource,unit,quantity,issues,...(equipmentTypeReview?{equipmentTypeReview}:{})});
  }
  // Scope is deliberately incomplete: this adapter does not count fittings, wires,
  // labour, measures or systems absent from the native model. No total budget claim.
@@ -51,7 +66,8 @@ export async function buildNativeMepQuantityBudget(raw){
  const quantityRows=inventory.map(r=>({...r,unitRate:byCost.get(r.objectId)?.unitRate??null,cost:byCost.get(r.objectId)?.cost??null}));
  const association={projectSHA256,inputSHA256:await hashJSON(x),sourceProjectKey,sourceRevision:p.revision};
  const keys=['objectId','category','levelId','buildingId','systemId','phase','discipline','ownershipSource','conditionIds','quantitySource','unit','quantity','unitRate','cost','issues'];
- const quantityCSV=csv([['projectSHA256','sourceRevision',...keys],...quantityRows.map(r=>[projectSHA256,p.revision,...keys.map(k=>safe(Array.isArray(r[k])?r[k].join(';'):r[k]))])]);
+ const typeKeys=['status','quotedTypeId','quotedTypeSHA256','currentTypeId','currentTypeSHA256'],hasTypeReview=quantityRows.some(r=>r.equipmentTypeReview);
+ const quantityCSV=csv([['projectSHA256','sourceRevision',...keys,...(hasTypeReview?['equipmentTypeStatus',...typeKeys.slice(1)]:[])],...quantityRows.map(r=>[projectSHA256,p.revision,...keys.map(k=>safe(Array.isArray(r[k])?r[k].join(';'):r[k])),...(hasTypeReview?typeKeys.map(k=>safe(r.equipmentTypeReview?.[k])):[])])]);
  return {schema:'tensorarchitect.native-mep-quantity-budget/1',association,quantityRows,budgetInput,budget,quantityCSV,wholeBuildingQuantityVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Native new pipe/duct/cabletray centreline length and equipment count only; no fittings, supports, insulation, cable conductors, taxes, labour or statutory measurement. Explicit ownership and qualified supplied rate required; no inferred prices. Do not combine duplicate object rows with another budget.']};
 }
 export async function verifyNativeMepQuantityBudget(raw,receipt){
